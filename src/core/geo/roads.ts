@@ -127,15 +127,23 @@ export function splitIntoRoads(world: WorldDef, line: Vec2[], kind: Id, locator 
   return out;
 }
 
-/** Adds roads, skipping exact duplicates (same pair and kind). Returns ids of the added roads. */
+/**
+ * Adds roads, skipping duplicates (same regions, kind and ends). Two different
+ * roads of one kind between the same regions are allowed: the faster one counts
+ * for movement. Returns ids of the added roads.
+ */
 export function addRoads(world: WorldDef, roads: Omit<RoadDef, "id">[]): Id[] {
-  const have = new Set(world.roads.map((r) => `${edgeKey(r.a, r.b)}|${r.kind}`));
+  const keyOf = (r: Omit<RoadDef, "id">) => {
+    const e = [r.points[0], r.points[r.points.length - 1]].map((p) => `${Math.round(p[0])},${Math.round(p[1])}`).sort();
+    return `${edgeKey(r.a, r.b)}|${r.kind}|${e.join("|")}`;
+  };
+  const have = new Set(world.roads.map(keyOf));
   const ids = new Set(world.roads.map((r) => r.id));
   const added: Id[] = [];
   let n = world.roads.length;
   for (const r of roads) {
-    const key = `${edgeKey(r.a, r.b)}|${r.kind}`;
-    if (have.has(key) || r.a === r.b) continue;
+    const key = keyOf(r);
+    if (have.has(key) || r.points.length < 2) continue;
     have.add(key);
     while (ids.has(`road_${++n}`));
     const id = `road_${n}`;

@@ -187,6 +187,33 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
     );
   }
 
+  if (sel.kind === "feature") {
+    const f = (world.features ?? []).find((x) => x.id === sel.id);
+    if (!f) return null;
+    const set = (patch: Partial<typeof f>) => {
+      const w = clone();
+      Object.assign(w.features!.find((x) => x.id === f.id)!, patch);
+      onChange(w);
+    };
+    return (
+      <div className="ed-props">
+        <h3>Obiekt terenu</h3>
+        <Field label="Rodzaj">
+          <select value={f.kind} onChange={(e) => set({ kind: e.target.value as typeof f.kind })}>
+            <option value="lake">Jezioro</option>
+            <option value="river">Rzeka</option>
+            <option value="mountains">Góry</option>
+          </select>
+        </Field>
+        <Field label="Nazwa">
+          <TextInput value={f.name ?? ""} onCommit={(name) => set({ name: name || undefined })} />
+        </Field>
+        <p className="muted tiny">{f.points.length} punktów obrysu. To tylko wygląd mapy: przejścia wyznaczają drogi.</p>
+        <button className="danger" onClick={onDelete}>Usuń obiekt</button>
+      </div>
+    );
+  }
+
   if (sel.kind === "vertex") {
     const v = world.vertices[sel.id];
     if (!v) return null;

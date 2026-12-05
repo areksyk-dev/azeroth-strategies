@@ -40,6 +40,8 @@ export interface WorldDef {
   /** Roads are the movement graph: every road joins two regions (Stellaris hyperlanes). */
   roads: RoadDef[];
   settlements: SettlementDef[];
+  /** Lakes, rivers and mountains drawn on the map (look only; movement is by roads). */
+  features?: FeatureDef[];
   /** Optional editor-only info about the tracing image (never the image itself). */
   reference?: { x: number; y: number; scale: number; opacity: number };
 }
@@ -76,7 +78,8 @@ export interface RegionDef {
  * for movement exactly when a road joins them. The kind (from content.roadKinds)
  * sets speed; the drawn line sets length, so travel time = length / speed.
  * Kinds such as "wild" (no road, cross-country), "sea" or "portal" cover
- * links that are not built roads.
+ * links that are not built roads. A road with a === b is a local road inside
+ * one region (between its settlements): drawn, but not a connection.
  */
 export interface RoadDef {
   id: Id;
@@ -84,6 +87,17 @@ export interface RoadDef {
   b: Id;
   kind: Id;
   /** Drawn line from a point in region a to a point in region b. */
+  points: Vec2[];
+  name?: string;
+}
+
+export type FeatureKind = "lake" | "river" | "mountains";
+
+/** A map feature: an outline (closed polygon) of water or mountains. */
+export interface FeatureDef {
+  id: Id;
+  kind: FeatureKind;
+  /** Closed outline in map units. */
   points: Vec2[];
   name?: string;
 }

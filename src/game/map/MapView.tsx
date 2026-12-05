@@ -1,8 +1,8 @@
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GameData, Id, Vec2 } from "../../core/data/types";
-import { edgeOwners, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
+import { edgeOwners, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
 import { dashes, geometryFrom, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
@@ -18,7 +18,7 @@ interface Props {
   focus?: CameraFocus;
 }
 
-const H = { ground: -0.5, fill: 0, edge: 0.15, areaEdge: 0.2, road: 0.3, border: 0.45, select: 0.6, label: 0.9 };
+const H = { ground: -0.5, mountainBase: -0.2, fill: 0, water: 0.08, edge: 0.15, areaEdge: 0.2, road: 0.3, border: 0.45, select: 0.6, label: 0.9 };
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
@@ -30,9 +30,12 @@ export function MapView(props: Props) {
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#1b140d"]} />
+      <ambientLight intensity={1.6} />
+      <directionalLight position={[-400, 600, -200]} intensity={1.8} />
       <CameraRig size={[w, h]} focus={props.focus} />
       <Ground size={[w, h]} />
       <Regions {...props} />
+      <Features data={props.data} />
       <RegionEdges data={props.data} />
       <HierarchyBorders data={props.data} />
       <Roads data={props.data} mode={props.mode} />
@@ -41,6 +44,7 @@ export function MapView(props: Props) {
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
       <Labels data={props.data} state={props.state} />
+      <SettlementLabels data={props.data} />
       <AreaLabels data={props.data} />
     </Canvas>
   );
@@ -174,6 +178,101 @@ function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
       {groups.map((g) => (
         <mesh key={g.id} geometry={g.geo}>
           <meshBasicMaterial color={g.color} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Lakes and rivers (water over the land) and mountains (relief with little peaks). */
+function Features({ data }: { data: GameData }) {
+  const built = useMemo(() => {
+    const feats = data.world.features ?? [];
+    const water = feats.filter((f) => f.kind !== "mountains");
+    const mountains = feats.filter((f) => f.kind === "mountains");
+    const shore: number[] = [];
+    for (const f of water) ribbon([...f.points, f.points[0], f.points[1]], 1.4, H.water + 0.02, shore);
+    // Peaks: a loose grid inside each mountain outline, jittered deterministically.
+    const peaks: { x: number; z: number; s: number }[] = [];
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const f of mountains) {
+      const [x0, y0, x1, y1] = bbox(f.points);
+      const step = 16;
+      for (let y = y0 + step / 2; y < y1; y += step)
+        for (let x = x0 + step / 2; x < x1; x += step) {
+          const p: Vec2 = [x + (rnd() - 0.5) * step * 0.7, y + (rnd() - 0.5) * step * 0.7];
+          if (pointInRing(p, f.points)) peaks.push({ x: p[0], z: p[1], s: 0.7 + rnd() * 0.6 });
+        }
+    }
+    return {
+      water: water.length ? polygonGeometry(water.map((f) => f.points), H.water) : null,
+      shore: geometryFrom(shore),
+      mountains: mountains.length ? polygonGeometry(mountains.map((f) => f.points), H.mountainBase) : null,
+      peaks,
+    };
+  }, [data.world]);
+  const peakRef = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = peakRef.current;
+    if (!m) return;
+    const o = new THREE.Object3D();
+    built.peaks.forEach((p, i) => {
+      o.position.set(p.x, 4 * p.s, p.z);
+      o.scale.set(p.s, p.s, p.s);
+      o.rotation.y = (i * 1.7) % Math.PI;
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+  }, [built]);
+  return (
+    <group>
+      {built.mountains && (
+        <mesh geometry={built.mountains}>
+          <meshBasicMaterial color="#6e5b44" side={THREE.DoubleSide} />
+        </mesh>
+      )}
+      {built.peaks.length > 0 && (
+        <instancedMesh ref={peakRef} args={[undefined, undefined, built.peaks.length]}>
+          <coneGeometry args={[7, 8, 4]} />
+          <meshLambertMaterial color="#9a8a72" flatShading />
+        </instancedMesh>
+      )}
+      {built.water && (
+        <mesh geometry={built.water}>
+          <meshBasicMaterial color="#4f86a8" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} />
+        </mesh>
+      )}
+      <mesh geometry={built.shore}>
+        <meshBasicMaterial color="#cfe3ea" transparent opacity={0.55} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-5} polygonOffsetUnits={-5} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Settlement names next to their markers, shown when zoomed in. */
+function SettlementLabels({ data }: { data: GameData }) {
+  const items = useMemo(
+    () =>
+      data.world.settlements.map((s) => {
+        const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
+        const h = s.kind === "capital" ? 11 : 8;
+        return { id: s.id, p: s.pos, tex, aspect, h };
+      }),
+    [data.world],
+  );
+  const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  useFrame(({ camera }) => {
+    const o = THREE.MathUtils.clamp((900 - camera.position.y) / 300, 0, 1);
+    for (const m of mats.current) if (m) m.opacity = o;
+  });
+  return (
+    <group>
+      {items.map((it, i) => (
+        <mesh key={it.id} position={[it.p[0], H.label + 0.1, it.p[1] + it.h + 6]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={12}>
+          <planeGeometry args={[it.h * it.aspect, it.h]} />
+          <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent depthWrite={false} />
         </mesh>
       ))}
     </group>

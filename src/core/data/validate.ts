@@ -117,18 +117,18 @@ export function validateWorld(world: WorldDef, content?: ContentDef): Issue[] {
   for (const r of world.roads) {
     const rec = r.id;
     if (!regionIds.has(r.a) || !regionIds.has(r.b)) err({ kind: "road", record: rec, message: `Droga „${rec}” wskazuje nieistniejący podregion (${r.a} – ${r.b}).` });
-    if (r.a === r.b) err({ kind: "road", record: rec, message: `Droga „${rec}” łączy podregion z samym sobą.` });
     if (roadKindIds && !roadKindIds.has(r.kind)) err({ kind: "road", record: rec, field: "kind", message: `Droga „${rec}” ma nieznany rodzaj „${r.kind}”.` });
     if (r.points.length < 2) err({ kind: "road", record: rec, field: "points", message: `Droga „${rec}” ma mniej niż 2 punkty.` });
-    const key = `${r.a < r.b ? r.a + "|" + r.b : r.b + "|" + r.a}|${r.kind}`;
-    if (roadKeys.has(key)) warn({ kind: "road", record: rec, message: `Droga „${rec}” dubluje inną drogę tego samego rodzaju między tymi podregionami.` });
+    const ends = r.points.length ? [r.points[0], r.points[r.points.length - 1]].map((p) => `${Math.round(p[0])},${Math.round(p[1])}`).sort().join("|") : "";
+    const key = `${r.a < r.b ? r.a + "|" + r.b : r.b + "|" + r.a}|${r.kind}|${ends}`;
+    if (roadKeys.has(key)) warn({ kind: "road", record: rec, message: `Droga „${rec}” dubluje inną drogę (ten sam rodzaj, podregiony i końce).` });
     roadKeys.add(key);
     const ra = regionById.get(r.a), rb = regionById.get(r.b);
     if (ra && rb && r.points.length >= 2 && (!pointInRegion(world, ra, r.points[0]) || !pointInRegion(world, rb, r.points[r.points.length - 1])))
       warn({ kind: "road", record: rec, message: `Droga „${rec}” nie zaczyna się w „${r.a}” albo nie kończy w „${r.b}”.` });
   }
 
-  const linked = new Set(world.roads.flatMap((l) => [l.a, l.b]));
+  const linked = new Set(world.roads.filter((l) => l.a !== l.b).flatMap((l) => [l.a, l.b]));
   for (const r of world.regions) {
     const impassable = content?.terrains.find((t) => t.id === r.terrain)?.impassable;
     if (!impassable && !linked.has(r.id)) warn({ kind: "region", record: r.id, message: `Podregion „${r.id}” nie ma żadnej drogi – armie nie wejdą do niego.` });

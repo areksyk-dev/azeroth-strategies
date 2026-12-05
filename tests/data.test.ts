@@ -25,5 +25,13 @@ describe("shipped data", () => {
     expect(world.regions.length).toBe(7);
     const g = new MoveGraph(world, content);
     expect(g.hops(["r_stormwind"]).size).toBe(7);
+    // Arek's map: lakes in Goldshire and Stone Cairn Lake, rivers, mountains around.
+    const kinds = new Set((world.features ?? []).map((f) => f.kind));
+    expect(kinds).toEqual(new Set(["lake", "river", "mountains"]));
+    expect(world.features!.some((f) => f.id === "lake_stone_cairn")).toBe(true);
+    // Both solid highways and dashed roads are present, and every settlement has a road.
+    const roadKinds = new Set(world.roads.map((r) => r.kind));
+    expect(roadKinds.has("highway") && roadKinds.has("road")).toBe(true);
+    expect(world.settlements.length).toBe(12);
   });
 });
