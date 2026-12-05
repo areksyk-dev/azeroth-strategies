@@ -477,7 +477,8 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
       });
       for (const point of data.content.pointsOfInterest ?? []) {
         if (point.city !== s.id) continue;
-        rows.push({ icon: point.reward ? "scroll" : "gear", color: "#e7bb72", built: !point.building || built.has(point.building) });
+        const building = data.content.buildings.find((b) => b.id === point.building);
+        rows.push({ icon: point.reward ? "scroll" : building?.housing ? "people" : "gear", color: "#e7bb72", built: !point.building || built.has(point.building) });
       }
       if (!rows.length) return null;
       const { tex, aspect } = yieldsTexture(rows);

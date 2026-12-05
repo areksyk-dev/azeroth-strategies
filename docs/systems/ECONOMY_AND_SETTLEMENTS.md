@@ -22,14 +22,18 @@ Punkty są przypisane po identyfikatorze istniejącej osady w `public/data/conte
 | --- | --- | --- |
 | 18 | Stormwind | Odlewnia zużywa rudę i drewno, produkuje materiały wojskowe. |
 | 18 | Eastvale Logging Camp | Stolarnia przerabia drewno na dobra konsumpcyjne. |
+| 18 | Eastvale Logging Camp | Parcele pozwalają dobudować domy dla 24 pracowników i ich rodzin. |
 | 18 | Tower of Azora | Archiwum daje zwiadowcom jednorazowe badania. |
 | 27 | Jangolode Mine | Zakład przeróbki rudy zamienia rudę na złoto. |
 | 27 | Saldean's Farm | Wytwórnia przerabia żywność i drewno na dobra konsumpcyjne. |
+| 27 | Saldean's Farm | Parcele pozwalają dobudować domy dla 24 mieszkańców. |
 | 27 | Westfall Lighthouse | Dziennik daje zwiadowcom jednorazowe badania i wpływy. |
 
 Budowniczowie stawiają placówkę w posiadanym miejscu. Gdy kopalnia lub obóz drwali pełni funkcję miasta głównego, ma bazowe mieszkania dla ludności. Przy rozliczeniu miesiąca zwykły dochód, utrzymanie i wyżywienie są rozliczane przed recepturami. Obsada skaluje zużycie i produkcję. Placówka z niedoborem surowców wstrzymuje cykl i podejmuje go przy kolejnym rozliczeniu z dostępnymi surowcami. Kilka placówek rezerwuje wejścia w kolejności miast i budynków. Ich produkty trafiają do zapasów po rozliczeniu wszystkich receptur.
 
 Panel miasta pokazuje odkryte punkty, postęp budowy, recepturę oraz powód przestoju. Zapis korzysta z istniejącej informacji o rozpoznaniu miejsca i zbudowanych placówkach.
+
+Domy zwiększają pojemność dopiero po ukończeniu budowy. Gdy frakcja ma dość żywności, przy miesięcznym rozliczeniu liczba mieszkańców rośnie w granicach pojemności. Dotyczy to także pustej placówki, która zyskała pierwsze mieszkania. Własne osady i podlokacje z tego samego podregionu korzystają ze wspólnej puli pracowników frakcji.
 
 ## Proponowane kryteria odbioru M2
 

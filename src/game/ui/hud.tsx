@@ -278,9 +278,10 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
               return (
                 <li key={point.id} className="settlement-row">
                   <div>
-                    <b><Icon name={point.reward ? "scroll" : "gear"} size={14} /> {point.name}</b>
+                    <b><Icon name={point.reward ? "scroll" : b?.housing ? "people" : "gear"} size={14} /> {point.name}</b>
                     <div className="muted tiny">{point.description}</div>
                     {point.reward && <div className="tiny">Znalezisko · <Cost bag={point.reward} data={data} /></div>}
+                    {b?.housing != null && <div className="tiny">{built ? "Mieszkania" : "Po ukończeniu"} · +{b.housing} miejsc{!cs.owner && " · wymaga własnego posterunku"}</div>}
                     {recipe && (
                       <div className="tiny">
                         <div>Miesięcznie {active && !active.blocked ? "przy bieżącej obsadzie" : "przy pełnej obsadzie"}: <Cost bag={active && !active.blocked ? active.inputs : recipe.inputs} data={data} precision={2} /> → <Cost bag={active && !active.blocked ? active.outputs : recipe.outputs} data={data} precision={2} /></div>
@@ -295,7 +296,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
                       <Cost bag={b.cost} data={data} have={have} /> · {b.days} dni
                     </ActionButton>
                   )}
-                  {!mine && built && <span className="tiny muted">Placówka istnieje.</span>}
+                  {!mine && built && !b?.housing && <span className="tiny muted">Placówka istnieje.</span>}
                 </li>
               );
             })}
@@ -579,7 +580,11 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
     title = known ? def.name : "Nieznane miejsce";
     const cs = state.cities[id];
     const sel = state.units.find((x) => x.id === selectedUnit && x.faction === me);
-    const sub = (b: BuildingDef) => b.recipe ? "placówka produkcyjna" : b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych";
+    const sub = (b: BuildingDef) => {
+      if (b.housing != null) return `mieszkania dla ${b.housing} osób`;
+      if (b.recipe) return "placówka produkcyjna";
+      return b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych";
+    };
     if (sel) {
       items.push({ label: "Idź tutaj", result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
       if (sel.kind === "scout") {

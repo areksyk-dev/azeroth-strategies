@@ -196,8 +196,11 @@ export function validateContent(c: ContentDef): Issue[] {
     check(`rules.outpostLevels[${l.level}].upgradeCost`, l.upgradeCost);
     check(`rules.outpostLevels[${l.level}].upkeep`, l.upkeep);
   }
-  const recipeIds = new Set(c.buildings.filter((b) => b.recipe).map((b) => b.id));
+  const localBuildingIds = new Set(c.buildings.filter((b) => b.recipe || b.housing != null).map((b) => b.id));
   for (const b of c.buildings) {
+    if (b.housing != null && (!Number.isInteger(b.housing) || b.housing <= 0 || b.resource || b.trains || b.recipe)) {
+      out.push({ severity: "error", file: "content", field: `buildings.${b.id}.housing`, message: "Budynek mieszkalny wymaga dodatniej całkowitej pojemności i jest osobną placówką." });
+    }
     if (!b.recipe) continue;
     const field = `buildings.${b.id}.recipe`;
     checkAmounts(`${field}.inputs`, b.recipe.inputs);
@@ -212,7 +215,7 @@ export function validateContent(c: ContentDef): Issue[] {
     const field = `pointsOfInterest.${p.id}`;
     if (!p.city || !p.name?.trim() || !p.description?.trim() || !!p.building === !!p.reward)
       out.push({ severity: "error", file: "content", field, message: "Punkt wymaga miejsca, nazwy, opisu i jednego efektu." });
-    if (p.building && !recipeIds.has(p.building))
+    if (p.building && !localBuildingIds.has(p.building))
       out.push({ severity: "error", file: "content", field, message: `Nieznana placówka „${p.building}”.` });
     if (p.reward) checkAmounts(`${field}.reward`, p.reward);
   }
