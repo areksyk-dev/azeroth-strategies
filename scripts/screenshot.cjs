@@ -10,6 +10,7 @@ const { chromium } = require("playwright");
   await p.goto(url);
   await p.waitForTimeout(2500);
   for (const a of JSON.parse(actions || "[]")) {
+    if (a.rclick) await p.mouse.click(a.rclick[0], a.rclick[1], { button: "right" });
     if (a.click) await p.mouse.click(a.click[0], a.click[1]);
     if (a.sel) await p.click(a.sel);
     if (a.key) await p.keyboard.press(a.key);

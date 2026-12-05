@@ -40,7 +40,7 @@ describe("engine", () => {
     const gold = e.state.factions.f_kingdom.resources.gold;
     expect(e.apply({ type: "claim", faction: "f_kingdom", region: "r_dabrowa" }).ok).toBe(true);
     expect(e.state.factions.f_kingdom.resources.gold).toBe(gold - 40);
-    e.run(e.content.rules.outpost.days);
+    e.run(e.content.rules.outpost.days + 40);
     expect(e.state.regions["r_dabrowa"].owner).toBe("f_kingdom");
     expect(e.state.log.some((l) => l.text.includes("Dąbrowa"))).toBe(true);
   });

@@ -491,3 +491,89 @@ export function sketchTexture(): THREE.CanvasTexture {
   sketchTex.anisotropy = 4;
   return sketchTex;
 }
+
+const unitIcons = new Map<string, THREE.CanvasTexture>();
+/** Round medallion in the faction colour with a drawn glyph: spyglass (scouts) or hammer and trowel (builders). */
+export function unitIconTexture(kind: "scout" | "builder", color: string): THREE.CanvasTexture {
+  const key = `${kind}:${color}`;
+  const hit = unitIcons.get(key);
+  if (hit) return hit;
+  const S = 256, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const ctx = c.getContext("2d")!;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  const ink = "#2e2014", cream = "#f2e4bd", gold = "#d8b04a";
+  // Shadow, gold rim, faction ring, parchment centre.
+  ctx.fillStyle = "rgba(30,18,6,0.35)";
+  ctx.beginPath(); ctx.arc(S / 2 + 6, S / 2 + 9, 112, 0, 7); ctx.fill();
+  ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(S / 2, S / 2, 114, 0, 7); ctx.fill();
+  ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(S / 2, S / 2, 106, 0, 7); ctx.fill();
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(S / 2, S / 2, 94, 0, 7); ctx.fill();
+  ctx.fillStyle = cream; ctx.beginPath(); ctx.arc(S / 2, S / 2, 74, 0, 7); ctx.fill();
+  ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(S / 2, S / 2, 74, 0, 7); ctx.stroke();
+  const line = (pts: [number, number][], w: number, col = ink) => {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  };
+  const poly = (pts: [number, number][], fill: string) => {
+    ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.stroke();
+  };
+  ctx.save();
+  ctx.translate(S / 2, S / 2);
+  if (kind === "scout") {
+    // A spyglass pointing up and to the right: three brass tubes and lens rings.
+    ctx.rotate(-Math.PI / 4);
+    poly([[-52, -10], [-8, -15], [-8, 15], [-52, 10]], "#8a5a2b");
+    poly([[-8, -19], [28, -23], [28, 23], [-8, 19]], "#c9973c");
+    poly([[28, -27], [54, -30], [54, 30], [28, 27]], "#8a5a2b");
+    line([[54, -30], [54, 30]], 8, ink);
+    line([[-8, -17], [-8, 17]], 5); line([[28, -25], [28, 25]], 5);
+    ctx.fillStyle = "#9fd0e8"; ctx.beginPath(); ctx.ellipse(55, 0, 6, 24, 0, 0, 7); ctx.fill();
+  } else {
+    // A hammer crossed with a trowel.
+    ctx.rotate(Math.PI / 4);
+    line([[0, -50], [0, 52]], 13, ink); line([[0, -50], [0, 52]], 7, "#8a5a2b");
+    poly([[-30, -58], [30, -58], [30, -34], [-30, -34]], "#9aa0a8");
+    ctx.rotate(-Math.PI / 2);
+    line([[0, 0], [0, 50]], 12, ink); line([[0, 0], [0, 50]], 6, "#8a5a2b");
+    poly([[0, -52], [16, -26], [0, -2], [-16, -26]], "#c4c8cc");
+  }
+  ctx.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace;
+  unitIcons.set(key, t);
+  return t;
+}
+
+const yieldTex = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
+/** A row of small resource chips (coloured disc with the resource's initial) with an amount each. */
+export function yieldsTexture(items: { letter: string; color: string; value: number }[]): { tex: THREE.CanvasTexture; aspect: number } {
+  const key = items.map((i) => `${i.letter}${i.color}${i.value}`).join("|");
+  const hit = yieldTex.get(key);
+  if (hit) return hit;
+  const H = 64, chip = 54, gap = 14, textW = 40;
+  const W = Math.max(1, items.length) * (chip + textW + gap);
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  ctx.textBaseline = "middle";
+  items.forEach((it, i) => {
+    const x = i * (chip + textW + gap) + chip / 2 + 4;
+    ctx.fillStyle = "#2e2014"; ctx.beginPath(); ctx.arc(x, H / 2, chip / 2, 0, 7); ctx.fill();
+    ctx.fillStyle = it.color; ctx.beginPath(); ctx.arc(x, H / 2, chip / 2 - 4, 0, 7); ctx.fill();
+    ctx.font = "bold 28px Marcellus, serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(20,12,4,.85)"; ctx.lineWidth = 4;
+    ctx.strokeText(it.letter, x, H / 2 + 1); ctx.fillText(it.letter, x, H / 2 + 1);
+    ctx.font = "bold 46px Marcellus, serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff6dc";
+    ctx.strokeText(String(it.value), x + chip / 2 + 4, H / 2 + 1); ctx.fillText(String(it.value), x + chip / 2 + 4, H / 2 + 1);
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const r = { tex: t, aspect: W / H };
+  yieldTex.set(key, r);
+  return r;
+}

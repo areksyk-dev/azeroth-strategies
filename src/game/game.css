@@ -148,3 +148,10 @@
 .modal p { margin: 12px 0 0; text-align: center; }
 
 .ol-row.sel { background: linear-gradient(90deg, rgba(255, 209, 0, .35), rgba(255, 209, 0, .08)); box-shadow: inset 2px 0 0 var(--brass-hi); }
+
+.ctx-backdrop { position: fixed; inset: 0; z-index: 40; }
+.ctx { position: fixed; z-index: 41; width: 260px; padding-bottom: 4px; }
+.ctx-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 5px 12px; background: none; border: none; cursor: pointer; font-size: 14px; text-align: left; color: var(--brass-hi); text-shadow: var(--tshadow); }
+.ctx-item:hover:not(:disabled) { background: linear-gradient(90deg, rgba(255, 209, 0, .28), rgba(255, 209, 0, .04)); }
+.ctx-item:disabled { opacity: .5; cursor: default; }
+.ctx-item .muted { text-shadow: none; white-space: normal; }

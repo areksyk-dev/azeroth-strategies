@@ -29,6 +29,8 @@ const migrations: Record<number, (s: any) => any> = {
   // 2 -> 3: population of main towns (filled in from the rules when loading).
   2: (s) => ({ ...s, pop: {} }),
   // 3 -> 4: scout units replace "survey" projects (the units themselves are created when loading).
+  // 4 -> 5: builders (running outposts, stations and upgrades keep going without one; a builder is added on load).
+  4: (s) => s,
   3: (s) => ({
     ...s,
     units: [],
@@ -68,6 +70,11 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
       const cap = state.regions[f.capital]?.owner === f.id ? f.capital : Object.keys(state.regions).find((r) => state.regions[r].owner === f.id);
       if (cap) state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: cap, route: [] });
     }
+  }
+  for (const f of data.scenario.factions) {
+    if (state.units.some((u: any) => u.faction === f.id && u.kind === "builder")) continue;
+    const cap = state.regions[f.capital]?.owner === f.id ? f.capital : Object.keys(state.regions).find((r) => state.regions[r].owner === f.id);
+    if (cap) state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: cap, route: [] });
   }
   state.units = state.units.filter((u: any) => state.regions[u.at] && state.factions[u.faction]);
   state.pop ??= {};

@@ -31,14 +31,14 @@ describe("main towns and sites (Stellaris-like)", () => {
     expect(e.canStation(me, "s_goldshire").ok).toBe(false); // a main town is not a site
     e.state.factions[me].surveyed.push("r_goldshire");
     expect(e.apply({ type: "claim", faction: me, region: "r_goldshire" }).ok).toBe(true);
-    e.run(e.content.rules.outpost.days);
+    e.run(e.content.rules.outpost.days + 40);
     expect(e.state.regions.r_goldshire.owner).toBe(me);
     e.state.pop.r_goldshire = 40; // a full town: enough hands for the town and the farm
     const without = e.monthlyBalance(me).total.food ?? 0;
     e.state.factions[me].resources.gold = 999;
     e.state.factions[me].resources.influence = 999;
     expect(e.apply({ type: "station", faction: me, site: "s_stonefield_farm" }).ok).toBe(true);
-    e.run(e.content.rules.station.days);
+    e.run(e.content.rules.station.days + 40);
     expect(e.state.stations.s_stonefield_farm).toBe(me);
     const farm = e.content.settlementKinds.find((k) => k.id === "farm")!;
     expect(e.monthlyBalance(me).total.food ?? 0).toBeCloseTo(without + (farm.yields.food ?? 0), 0); // (the capital also grew a little and eats more)
@@ -110,7 +110,7 @@ describe("scout parties (M2)", () => {
     e.state.factions[me].resources.gold = 500;
     expect(e.apply({ type: "scout", faction: me }).ok).toBe(true);
     e.run(e.content.rules.scout.days);
-    expect(e.unitsOf(me).length).toBe(2);
+    expect(e.unitsOf(me).filter((u) => u.kind === "scout").length).toBe(2);
   });
 
   it("old saves get a scout party for each faction", () => {
@@ -118,6 +118,29 @@ describe("scout parties (M2)", () => {
     const raw: any = JSON.parse(JSON.stringify(toSave(Engine.newGame(data).state).state));
     delete raw.units;
     const r = fromSave({ format: "azeroth-strategies-save", saveVersion: 3, worldId: data.world.id, worldDataVersion: data.world.dataVersion, scenarioId: "x", state: raw }, data);
-    expect(r.state?.units.length).toBe(data.scenario.factions.length);
+    expect(r.state?.units.filter((u) => u.kind === "scout").length).toBe(data.scenario.factions.length);
+    expect(r.state?.units.filter((u) => u.kind === "builder").length).toBe(data.scenario.factions.length);
+  });
+});
+
+describe("builder parties (M2)", () => {
+  it("an outpost needs a builder who walks there first; work starts on arrival", () => {
+    const e = Engine.newGame(kraina());
+    const me = "f_crown";
+    const builder = e.unitsOf(me).find((u) => u.kind === "builder")!;
+    e.state.factions[me].surveyed.push("r_goldshire");
+    expect(e.apply({ type: "claim", faction: me, region: "r_goldshire" }).ok).toBe(true);
+    const p = e.state.factions[me].projects[0];
+    expect(p.builder).toBe(builder.id);
+    expect(builder.leg).toBeDefined();
+    expect(e.pickBuilder(me, "r_goldshire")).toBeUndefined(); // the only builder is busy
+    const total = p.daysLeft;
+    e.run(1);
+    expect(p.daysLeft).toBe(total); // still walking
+    e.run(builder.leg!.daysLeft + 5);
+    expect(builder.at).toBe("r_goldshire");
+    expect(p.daysLeft).toBeLessThan(total);
+    e.run(total + 5);
+    expect(e.state.regions.r_goldshire.owner).toBe(me);
   });
 });
