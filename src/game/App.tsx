@@ -8,7 +8,7 @@ import { regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
 import { MapView, type MapMenu, type MapMode } from "./map/MapView";
 import type { CameraFocus } from "./map/CameraRig";
-import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar } from "./ui/hud";
+import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
 import { GameMenu } from "./ui/GameMenu";
 import { sandboxScenario } from "../shared/sandbox";
 
@@ -142,7 +142,8 @@ export function App({ data: rawData }: { data: GameData }) {
       <TopBar data={data} state={state} engine={engine} speed={client.speed} onSpeed={setSpeed} onMenu={() => setMenu(true)} />
       <LeftNav tab={tab} onTab={(t) => (t === "region" && !selected ? setTab("realm") : setTab(t))} />
       {panel && <div className="leftpanel">{panel}</div>}
-      <Outliner data={data} state={state} onFocus={focusCity} onCommand={onCommand} selectedUnit={selectedUnit} onSelectUnit={(id) => {
+      {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
+      <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} selectedUnit={selectedUnit} onSelectUnit={(id) => {
         setSelectedUnit(id);
         const u = state.units.find((x) => x.id === id);
         if (u) {

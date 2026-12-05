@@ -563,7 +563,12 @@
     },
     "unitDaysFactor": 10,
     "anomalyChance": 0.4,
-    "centerShare": 0.4
+    "centerShare": 0.4,
+    "leader": {
+      "cost": {
+        "gold": 25
+      }
+    }
   },
   "buildings": [
     {
@@ -732,6 +737,30 @@
       "upkeep": {
         "gold": 0.5
       }
+    },
+    {
+      "id": "builders_yard",
+      "trains": "builder",
+      "name": "Warsztat budowniczych",
+      "cost": {
+        "gold": 40,
+        "wood": 20
+      },
+      "days": 40,
+      "jobs": 0,
+      "upkeep": {}
+    },
+    {
+      "id": "scout_lodge",
+      "trains": "scout",
+      "name": "Chata zwiadowców",
+      "cost": {
+        "gold": 30,
+        "wood": 10
+      },
+      "days": 30,
+      "jobs": 0,
+      "upkeep": {}
     }
   ],
   "anomalies": [

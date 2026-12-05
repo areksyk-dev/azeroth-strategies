@@ -162,33 +162,55 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onOrder }: Props) 
     return k;
   }, [seen, cityRegion]);
   const [hover, setHover] = useState<Id | null>(null);
-  const click = (id: Id, region: Id) => (e: ThreeEvent<MouseEvent>) => {
-    if (e.delta > 6) return; // was a drag
-    e.stopPropagation();
-    onSelect(region);
-    onSelectCity?.(id);
+  const [w, h] = data.world.size;
+  /** The city whose territory holds the point: by the cells, else the nearest city of the subregion under it. */
+  const hit = (x: number, y: number): { id: Id; region: Id } | null => {
+    for (const [id, rings] of cells) if (rings.some((r) => pointInRing([x, y], r))) return { id, region: cityRegion.get(id)! };
+    for (const r of data.world.regions) {
+      if (!regionRings(data.world, r).some((ring) => pointInRing([x, y], ring))) continue;
+      let best: { id: Id; d: number } | null = null;
+      for (const c of data.world.settlements) {
+        if (c.region !== r.id) continue;
+        const d = Math.hypot(c.pos[0] - x, c.pos[1] - y);
+        if (!best || d < best.d) best = { id: c.id, d };
+      }
+      if (best) return { id: best.id, region: r.id };
+    }
+    return null;
   };
+  const at = (e: ThreeEvent<MouseEvent | PointerEvent>) => hit(e.point.x, e.point.z);
   return (
     <group>
       {geos.map(({ id, region, geo }) => (
-        <mesh
-          key={id}
-          geometry={geo}
-          onClick={click(id, region)}
-          onContextMenu={(e) => {
-            e.nativeEvent.preventDefault();
-            e.stopPropagation();
-            onOrder?.(id, { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY });
-          }}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHover(id);
-          }}
-          onPointerOut={() => setHover((h) => (h === id ? null : h))}
-        >
+        <mesh key={id} geometry={geo}>
           <meshBasicMaterial color={cellColor(data, state, id, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide} transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.9} />
         </mesh>
       ))}
+      {/* One invisible plane takes the clicks, so a gap in the drawn cells never swallows an order. */}
+      <mesh
+        position={[w / 2, H.fill + 0.2, h / 2]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        onClick={(e) => {
+          if (e.delta > 6) return; // was a drag
+          const c = at(e);
+          if (!c) return;
+          e.stopPropagation();
+          onSelect(c.region);
+          onSelectCity?.(c.id);
+        }}
+        onContextMenu={(e) => {
+          e.nativeEvent.preventDefault();
+          const c = at(e);
+          if (!c) return;
+          e.stopPropagation();
+          onOrder?.(c.id, { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY });
+        }}
+        onPointerMove={(e) => setHover(at(e)?.id ?? null)}
+        onPointerOut={() => setHover(null)}
+      >
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
@@ -563,7 +585,7 @@ function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { d
       {shown.map((u) => {
         // Idle parties standing in the same town are lined up side by side.
         const mates = u.leg ? [u] : shown.filter((o) => !o.leg && o.at === u.at);
-        const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 40;
+        const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 34;
         return <UnitMarker key={u.id} data={data} unit={u} slot={slot} selected={u.id === selectedUnit} onSelect={onSelectUnit} onContext={onContext} />;
       })}
     </group>
@@ -574,7 +596,7 @@ function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data:
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const pos = unitPos(graph, data.world, unit);
-  const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 26)];
+  const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 18)];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
   const tex = useMemo(() => unitIconTexture(unit.kind, color), [unit.kind, color]);
   const first = useRef(true);
@@ -590,7 +612,7 @@ function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data:
       g.position.z += (target[1] - g.position.z) * k;
     }
   });
-  const size = selected ? 46 : 38;
+  const size = selected ? 29 : 24;
   return (
     <group
       ref={ref}

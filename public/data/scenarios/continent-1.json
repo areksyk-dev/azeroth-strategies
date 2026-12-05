@@ -39,8 +39,8 @@
     },
     {
       "id": "f_bandits",
-      "name": "Bandits",
-      "adjective": "bandit",
+      "name": "Defias Brotherhood",
+      "adjective": "Defias",
       "color": "#8a2f2f",
       "playable": true,
       "ai": "expander",

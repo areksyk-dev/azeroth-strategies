@@ -158,6 +158,8 @@ describe("scout and builder parties (M2)", () => {
   it("new parties can be raised and units can be stopped", () => {
     const e = solo();
     e.state.factions[me].resources.gold = 500;
+    expect(e.apply({ type: "scout", faction: me }).reason).toMatch(/przywódc/);
+    expect(e.apply({ type: "hire", faction: me }).ok).toBe(true);
     expect(e.apply({ type: "scout", faction: me }).ok).toBe(true);
     expect(e.apply({ type: "builder", faction: me }).ok).toBe(true);
     e.run(e.content.rules.builder.days + 1);
@@ -167,6 +169,17 @@ describe("scout and builder parties (M2)", () => {
     expect(scout.route.length).toBeGreaterThan(0);
     e.apply({ type: "stop", faction: me, unit: scout.id });
     expect(scout.route.length).toBe(0);
+  });
+
+  it("parties need a building (and scouts a hired leader)", () => {
+    const e = solo();
+    e.state.factions[me].resources.gold = 500;
+    const cap = e.capitalCity(me)!;
+    expect(e.state.cities[cap].buildings).toEqual(expect.arrayContaining(["builders_yard", "scout_lodge"]));
+    e.state.cities[cap].buildings = e.state.cities[cap].buildings.filter((b) => b !== "builders_yard");
+    expect(e.apply({ type: "builder", faction: me }).reason).toMatch(/Warsztat/);
+    e.state.cities[cap].buildings = e.state.cities[cap].buildings.filter((b) => b !== "scout_lodge");
+    expect(e.apply({ type: "hire", faction: me }).ok).toBe(false);
   });
 
   it("saves from before ownership by city are refused", () => {

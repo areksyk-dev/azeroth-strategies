@@ -239,6 +239,8 @@ export interface RulesDef {
   unitDaysFactor: number;
   /** Raising a new scout party at the capital. */
   scout: { cost: ResourceBag; days: number };
+  /** Hiring a leader (a named person) for a scout party. */
+  leader: { cost: ResourceBag };
   /** Raising a new builder party at the capital (outposts, stations and upgrades are built by builders on the spot). */
   builder: { cost: ResourceBag; days: number };
   outpost: { cost: ResourceBag; costPerDistance: ResourceBag; days: number };
@@ -254,8 +256,10 @@ export interface RulesDef {
 /** A building that turns a city's deposit of one resource into production (like a Stellaris station). */
 export interface BuildingDef {
   id: Id;
-  /** The resource of the deposit it works. */
-  resource: Id;
+  /** The resource of the deposit it works (none for buildings that raise parties). */
+  resource?: Id;
+  /** A building that raises this kind of party, like a shipyard in Stellaris. */
+  trains?: "scout" | "builder";
   name: string;
   cost: ResourceBag;
   days: number;
