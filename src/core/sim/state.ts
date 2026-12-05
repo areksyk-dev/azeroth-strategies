@@ -1,6 +1,6 @@
 import type { Id, ResourceBag } from "../data/types";
 
-export const SAVE_SCHEMA_VERSION = 2;
+export const SAVE_SCHEMA_VERSION = 3;
 
 export interface GameDate {
   year: number;
@@ -58,6 +58,8 @@ export interface GameState {
   /** Fixed iteration order (scenario order) for determinism. */
   factionOrder: Id[];
   regions: Record<Id, RegionState>;
+  /** Population of the main town of each owned subregion (M2). */
+  pop: Record<Id, number>;
   /** Stations (sub-outposts) at sites: settlement id -> owning faction. */
   stations: Record<Id, Id>;
   log: LogEntry[];
