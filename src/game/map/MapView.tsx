@@ -334,13 +334,10 @@ function SettlementLabels({ data }: { data: GameData }) {
   const items = useMemo(
     () =>
       data.world.settlements
-        // The capital is drawn big enough to read, and a main town that carries its subregion's name
-        // is already named by the subregion label right next to it.
-        .filter((s) => s.kind !== "capital" && !(!isSite(data.world, s) && data.world.regions.find((r) => r.id === s.region)?.name === s.name))
         .map((s) => {
           const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
           const h = isSite(data.world, s) ? 7 : 9;
-          return { id: s.id, p: s.pos, tex, aspect, h, dy: h + 7 };
+          return { id: s.id, p: s.pos, tex, aspect, h, dy: s.kind === "capital" ? h + 34 : h + 7 };
         })
         // Names that would overlap (at a typical zoom) are moved down one line.
         .sort((a, b) => a.p[0] - b.p[0])
