@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
 import { formatDate, type Engine, type RecipeStatus } from "../../core/sim/engine";
+import type { Workplace } from "../../core/sim/pop";
 import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
 import type { MapMode } from "../map/MapView";
@@ -154,6 +155,43 @@ export function Panel({ title, onClose, children, sub, kind, crumbs, parchment }
   );
 }
 
+export function Occupations({ data, workforce, onPriority }: { data: GameData; workforce: ReturnType<Engine["workforce"]>; onPriority: (id: Id | null) => void }) {
+  const occupations = new Map<Id | undefined, { filled: number; capacity: number }>();
+  for (const place of workforce.places) {
+    const group = occupations.get(place.occupation) ?? { filled: 0, capacity: 0 };
+    group.filled += place.filled;
+    group.capacity += place.capacity;
+    occupations.set(place.occupation, group);
+  }
+  const options = (data.content.occupations ?? []).filter((occupation) => occupations.has(occupation.id));
+  return (
+    <section className="workforce">
+      <h3>Zawody w podregionie</h3>
+      <dl className="workforce-table">
+        <div><dt>Obsadzone stanowiska</dt><dd>{workforce.employed} / {workforce.capacity}</dd></div>
+        <div><dt>Pracownicy bez przydziału</dt><dd>{workforce.workers - workforce.employed}</dd></div>
+        <div><dt>Poza pulą pracowników</dt><dd>{workforce.pop - workforce.workers}</dd></div>
+        {[...occupations].map(([id, group]) => (
+          <div key={id ?? "general"}>
+            <dt>{options.find((occupation) => occupation.id === id)?.name ?? "Praca ogólna"}</dt>
+            <dd>{group.filled} / {group.capacity}</dd>
+          </div>
+        ))}
+      </dl>
+      {(options.length > 1 || workforce.priority) && (
+        <label className="work-priority">
+          Pierwszeństwo zatrudnienia
+          <select value={options.some((option) => option.id === workforce.priority) ? workforce.priority : ""}
+            onChange={(event) => onPriority(event.currentTarget.value || null)}>
+            <option value="">Równomierny przydział</option>
+            {options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
+          </select>
+        </label>
+      )}
+    </section>
+  );
+}
+
 export function RegionPanel({ data, state, engine, id, selectedCity, onClose, onCommand, selectedUnit }: { data: GameData; state: GameState; engine: Engine; id: Id; selectedCity?: Id | null; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null }) {
   const region = data.world.regions.find((r) => r.id === id);
   if (!region) return null;
@@ -165,6 +203,7 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
   const cities = data.world.settlements.filter((s) => s.region === id).sort((a, b) => (a.id === center?.id ? -1 : b.id === center?.id ? 1 : 0));
   const seen = engine.seen(me);
   const recipes = engine.monthlyBalance(me).recipes;
+  const workforce = engine.workforce(id, me);
   const held = new Map<Id, number>();
   for (const c of cities) {
     const o = engine.ownerOf(c.id);
@@ -187,24 +226,19 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
             );
           })}
         </b>
-        {engine.workers(id, me) + engine.jobs(id, me) > 0 && (
-          <>
-            <span>Obsada miejsc pracy</span>
-            <b title="Produkcja budynków jest proporcjonalna do obsady.">{Math.round(engine.staffing(id, me) * 100)}% ({engine.workers(id, me)} / {engine.jobs(id, me)})</b>
-          </>
-        )}
       </div>
+      {workforce.pop + workforce.capacity > 0 && <Occupations data={data} workforce={workforce} onPriority={(occupation) => onCommand({ type: "workPriority", faction: me, region: id, occupation })} />}
       <p className="muted tiny">Każde zajęte miasto przejmuje własny kawałek podregionu. Nazwa podregionu jest tylko odnośnikiem.</p>
       {terrain?.impassable && <p className="muted">Teren nie do przebycia.</p>}
       {!terrain?.impassable &&
         cities.map((c) => (
-          <CityBlock key={c.id} data={data} state={state} engine={engine} city={c.id} main={c.id === center?.id} known={seen.has(c.id)} selected={c.id === selectedCity} selectedUnit={selectedUnit} onCommand={onCommand} recipes={recipes} />
+          <CityBlock key={c.id} data={data} state={state} engine={engine} city={c.id} main={c.id === center?.id} known={seen.has(c.id)} selected={c.id === selectedCity} selectedUnit={selectedUnit} onCommand={onCommand} recipes={recipes} workplaces={workforce.places.filter((place) => place.city === c.id)} />
         ))}
     </Panel>
   );
 }
 
-function CityBlock({ data, state, engine, city, main, known, selected, selectedUnit, onCommand, recipes }: { data: GameData; state: GameState; engine: Engine; city: Id; main: boolean; known: boolean; selected: boolean; selectedUnit?: number | null; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; recipes: RecipeStatus[] }) {
+function CityBlock({ data, state, engine, city, main, known, selected, selectedUnit, onCommand, recipes, workplaces }: { data: GameData; state: GameState; engine: Engine; city: Id; main: boolean; known: boolean; selected: boolean; selectedUnit?: number | null; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; recipes: RecipeStatus[]; workplaces: Workplace[] }) {
   const me = state.player;
   const def = data.world.settlements.find((s) => s.id === city)!;
   const cs = state.cities[city];
@@ -243,13 +277,14 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
               const b = engine.buildingFor(d.resource);
               const r = data.content.resources.find((x) => x.id === d.resource);
               const built = !!b && cs.buildings.includes(b.id);
+              const workplace = workplaces.find((place) => place.building === b?.id);
               const inProgress = projects.find((p) => p.kind === "building" && p.building === b?.id);
               const can = b ? engine.canBuild(me, city, b.id) : { ok: false, reason: "Brak budynku dla tego złoża." };
               return (
                 <li key={d.resource} className="settlement-row">
                   <span>
                     <Icon name={r?.icon ?? "coin"} color={r?.color} size={14} /> <b>{r?.name ?? d.resource}</b> +{d.amount}{" "}
-                    <span className="muted tiny">{built ? `· ${b!.name} działa` : b ? `· ${b.name}` : ""}</span>
+                    <span className="muted tiny">{b && `· ${b.name}`}{workplace && ` · obsada ${workplace.filled}/${workplace.capacity}`}</span>
                   </span>
                   {inProgress && <ProjectRow p={inProgress} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: inProgress.id })} />}
                   {mine && b && !built && !inProgress && (
@@ -273,6 +308,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
               const recipe = b?.recipe;
               const built = !!b && cs.buildings.includes(b.id);
               const active = recipes.find((r) => r.city === city && r.building === b?.id);
+              const workplace = workplaces.find((place) => place.building === b?.id);
               const project = projects.find((p) => p.kind === "building" && p.building === b?.id);
               const status = active?.blocked === "inputs" ? "Przestój: brakuje surowców." : active?.blocked === "workers" ? "Przestój: brak obsady." : active ? "Gotowa do produkcji w następnym rozliczeniu." : null;
               return (
@@ -285,6 +321,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
                     {recipe && (
                       <div className="tiny">
                         <div>Miesięcznie {active && !active.blocked ? "przy bieżącej obsadzie" : "przy pełnej obsadzie"}: <Cost bag={active && !active.blocked ? active.inputs : recipe.inputs} data={data} precision={2} /> → <Cost bag={active && !active.blocked ? active.outputs : recipe.outputs} data={data} precision={2} /></div>
+                        {workplace && <div>Obsada {workplace.filled} / {workplace.capacity}</div>}
                         {status && <div>{status}</div>}
                         {!cs.owner && <div>Budowa wymaga własnego posterunku.</div>}
                       </div>
@@ -372,7 +409,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
     <div className="project">
       <div className="project-top">
         <button className="link" onClick={onFocus}>
-          {PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""})` : ""}: {name}
+          {p.kind === "building" && p.level ? "Rozbudowa" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : ""}: {name}
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">
@@ -581,6 +618,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
     const cs = state.cities[id];
     const sel = state.units.find((x) => x.id === selectedUnit && x.faction === me);
     const sub = (b: BuildingDef) => {
+      if (b.district) return "dzielnica";
       if (b.housing != null) return `mieszkania dla ${b.housing} osób`;
       if (b.recipe) return "placówka produkcyjna";
       return b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych";

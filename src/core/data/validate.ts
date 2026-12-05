@@ -195,11 +195,31 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const l of c.rules.outpostLevels) {
     check(`rules.outpostLevels[${l.level}].upgradeCost`, l.upgradeCost);
     check(`rules.outpostLevels[${l.level}].upkeep`, l.upkeep);
+    if (l.districtSlots != null && (!Number.isInteger(l.districtSlots) || l.districtSlots < 0))
+      out.push({ severity: "error", file: "content", field: `rules.outpostLevels[${l.level}].districtSlots`, message: "Limit dzielnic musi być liczbą całkowitą większą lub równą zero." });
   }
-  const localBuildingIds = new Set(c.buildings.filter((b) => b.recipe || b.housing != null).map((b) => b.id));
+  for (const [index, profile] of (c.rules.buildingLevels ?? []).entries()) {
+    const factors = [profile.cost, profile.days, profile.output, profile.jobs, profile.housing, profile.upkeep, profile.training];
+    if (profile.level !== index + 1 || factors.some((factor) => !Number.isFinite(factor) || factor <= 0))
+      out.push({ severity: "error", file: "content", field: `rules.buildingLevels[${index}]`, message: "Poziomy budynków muszą być kolejne od 1 i mieć dodatnie mnożniki." });
+  }
+  const localBuildingIds = new Set(c.buildings.filter((b) => !b.district && (b.recipe || b.housing != null)).map((b) => b.id));
+  const terrainIds = new Set(c.terrains.map((terrain) => terrain.id));
+  const occupations = c.occupations ?? [];
+  const occupationIds = new Set(occupations.map((occupation) => occupation.id));
+  for (const id of dupes(occupations.map((occupation) => occupation.id)))
+    out.push({ severity: "error", file: "content", field: "occupations", message: `Zdublowany zawód „${id}”.` });
   for (const b of c.buildings) {
+    if (!Number.isInteger(b.jobs) || b.jobs < 0 || (b.occupation != null && (!occupationIds.has(b.occupation) || b.jobs === 0)))
+      out.push({ severity: "error", file: "content", field: `buildings.${b.id}.occupation`, message: "Stanowiska wymagają całkowitej liczby miejsc pracy oraz poprawnego zawodu, jeśli go określono." });
     if (b.housing != null && (!Number.isInteger(b.housing) || b.housing <= 0 || b.resource || b.trains || b.recipe)) {
       out.push({ severity: "error", file: "content", field: `buildings.${b.id}.housing`, message: "Budynek mieszkalny wymaga dodatniej całkowitej pojemności i jest osobną placówką." });
+    }
+    if (b.district) {
+      const field = `buildings.${b.id}.district`;
+      if (b.district.output) checkAmounts(`${field}.output`, b.district.output);
+      if (b.resource || b.trains || b.recipe || (!b.housing && !b.district.output) || b.district.terrains?.some((terrain) => !terrainIds.has(terrain)))
+        out.push({ severity: "error", file: "content", field, message: "Dzielnica wymaga efektu oraz prawidłowych typów terenu." });
     }
     if (!b.recipe) continue;
     const field = `buildings.${b.id}.recipe`;

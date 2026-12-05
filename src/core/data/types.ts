@@ -202,6 +202,7 @@ export interface OutpostLevelDef {
   upgradeCost: ResourceBag;
   upgradeDays: number;
   upkeep: ResourceBag;
+  districtSlots?: number;
 }
 
 export interface PopRulesDef {
@@ -242,12 +243,24 @@ export interface RulesDef {
   builder: { cost: ResourceBag; days: number };
   outpost: { cost: ResourceBag; costPerDistance: ResourceBag; days: number };
   outpostLevels: OutpostLevelDef[];
+  buildingLevels?: BuildingLevelDef[];
   /** A sub-outpost (station) at a site in your own subregion. */
   station: { cost: ResourceBag; days: number; upkeep: ResourceBag };
   /** Population of main towns (M2): growth, food, workforce. */
   pop: PopRulesDef;
   /** How many projects of each kind may run at the same time per faction. */
   maxParallelProjects: number;
+}
+
+export interface BuildingLevelDef {
+  level: number;
+  cost: number;
+  days: number;
+  output: number;
+  jobs: number;
+  housing: number;
+  upkeep: number;
+  training: number;
 }
 
 /** A building that works a deposit, trains parties, houses people or runs a local recipe. */
@@ -262,9 +275,13 @@ export interface BuildingDef {
   days: number;
   /** Work places it needs staffed from the subregion's population. */
   jobs: number;
+  /** Occupation of workers at this building. */
+  occupation?: Id;
   upkeep: ResourceBag;
   /** Additional residents this building can house. */
   housing?: number;
+  /** Districts reserve a slot and may provide local, staffed production. */
+  district?: { terrains?: Id[]; output?: ResourceBag };
   /** Monthly inputs and outputs at full staffing, unlocked by a point of interest. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
@@ -293,6 +310,7 @@ export interface ContentDef {
   buildings: BuildingDef[];
   anomalies: AnomalyDef[];
   pointsOfInterest?: PointOfInterestDef[];
+  occupations?: { id: Id; name: string }[];
   rules: RulesDef;
 }
 

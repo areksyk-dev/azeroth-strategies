@@ -316,3 +316,91 @@ describe("points of interest in Regions 18 and 27", () => {
     expect(loaded.popOf(city)).toBe(engine.popOf(city));
   });
 });
+
+describe("city development", () => {
+  it("reserves a district slot during construction and preserves the district in a save", () => {
+    const e = solo();
+    const city = "s_stormwind";
+    const state = e.state.cities[city];
+    state.level = 1;
+    const originalHousing = e.housing(city);
+    e.world.regions.find((region) => region.id === e.regionOf(city))!.terrain = "plains";
+    expect(e.canBuild(me, city, "district_mining").reason).toContain("Teren");
+    const command = { type: "build", faction: me, city, building: "district_housing" } as const;
+    expect(e.apply(command).ok).toBe(true);
+    expect(e.districtSlots(city)).toEqual({ built: 0, queued: 1, limit: 1 });
+    expect(e.canBuild(me, city, "district_farm").reason).toContain("Brak wolnych miejsc");
+    expect(e.housing(city)).toBe(originalHousing);
+    const project = e.state.factions[me].projects.find((item) => item.building === command.building)!;
+    expect(e.apply({ type: "cancel", faction: me, project: project.id }).ok).toBe(true);
+    expect(e.districtSlots(city).queued).toBe(0);
+    Object.assign(e.state.factions[me].resources, { gold: 150, wood: 80, stone: 60 });
+    expect(e.apply(command).ok).toBe(true);
+    until(e, () => e.state.cities[city].buildings.includes(command.building));
+    expect(e.housing(city)).toBe(originalHousing + 36);
+    expect(e.districtSlots(city)).toEqual({ built: 1, queued: 0, limit: 1 });
+
+    const data = { world: e.world, scenario: e.scenario, content: e.content };
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    expect(loaded.housing(city)).toBe(originalHousing + 36);
+    expect(loaded.districtSlots(city)).toEqual(e.districtSlots(city));
+  });
+
+  it("assigns whole workers, changes district production with a priority and saves that choice", () => {
+    const e = solo();
+    const city = "s_stormwind";
+    const region = e.regionOf(city);
+    e.content.rules.pop.workerShare = 0.5;
+    e.state.cities[city].pop = 8;
+    e.state.cities[city].buildings = ["district_farm", "stormwind_foundry"];
+    Object.assign(e.state.factions[me].resources, { ore: 30, wood: 30 });
+    const workforce = e.workforce(region, me);
+    expect(workforce).toMatchObject({ pop: 8, workers: 4, employed: 4, capacity: 10 });
+    expect(workforce.places.map((place) => place.filled)).toEqual([2, 2]);
+    expect(e.monthlyBalance(me).recipes[0].outputs.alloys).toBe(1);
+    expect(e.monthlyBalance(me).lines.find((entry) => entry.label.includes("Produkcja dzielnic"))?.bag.food).toBe(4);
+    expect(e.apply({ type: "workPriority", faction: "f_bandits", region, occupation: "smith" }).ok).toBe(false);
+    expect(e.apply({ type: "workPriority", faction: me, region, occupation: "mage" }).ok).toBe(false);
+    expect(e.apply({ type: "workPriority", faction: me, region, occupation: "smith" }).ok).toBe(true);
+    expect(e.workforce(region, me).places.map((place) => place.filled)).toEqual([0, 4]);
+    expect(e.monthlyBalance(me).recipes[0].outputs.alloys).toBe(2);
+    expect(e.monthlyBalance(me).lines.some((entry) => entry.label.includes("Produkcja dzielnic"))).toBe(false);
+
+    const data = { world: e.world, scenario: e.scenario, content: e.content };
+    const old = toSave(e.state);
+    delete old.state.factions[me].workPriorities;
+    expect(new Engine(data, fromSave(old, data).state!).workforce(region, me)).toEqual(workforce);
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    expect(loaded.workforce(region, me).priority).toBe("smith");
+    expect(loaded.apply({ type: "workPriority", faction: me, region, occupation: null }).ok).toBe(true);
+    expect(loaded.workforce(region, me)).toEqual(workforce);
+  });
+
+  it("upgrades the same district through five levels, without reserving another slot", () => {
+    const e = solo();
+    const city = "s_stormwind";
+    const district = "district_housing";
+    const state = e.state.cities[city];
+    state.buildings.push(district);
+    state.level = 1;
+    const baseHousing = e.housing(city);
+    expect(e.canUpgradeBuilding(me, city, district).reason).toContain("poziomie 2");
+    state.level = 5;
+    const builder = e.unitsOf(me).find((unit) => unit.kind === "builder")!;
+    const command = { type: "upgradeBuilding", faction: me, city, building: district, unit: builder.id } as const;
+    for (let level = 2; level <= 5; level++) {
+      Object.assign(e.state.factions[me].resources, { gold: 1000, wood: 500, stone: 500, food: 1000 });
+      expect(e.apply(command).ok).toBe(true);
+      expect(e.districtSlots(city)).toMatchObject({ built: 1, queued: 0 });
+      expect(e.buildingProfile(city, district).level).toBe(level - 1);
+      expect(e.apply(command).ok).toBe(false);
+      until(e, () => e.buildingProfile(city, district).level === level);
+    }
+    expect(e.housing(city)).toBeGreaterThan(baseHousing);
+    expect(e.canUpgradeBuilding(me, city, district).reason).toContain("najwyższy");
+    const data = { world: e.world, scenario: e.scenario, content: e.content };
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    expect(loaded.housing(city)).toBe(e.housing(city));
+    expect(loaded.buildingProfile(city, district).level).toBe(5);
+  });
+});
