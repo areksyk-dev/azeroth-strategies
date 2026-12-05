@@ -2,6 +2,9 @@ import { createRoot } from "react-dom/client";
 import { loadGameData } from "../shared/loadData";
 import { App } from "./App";
 import "@fontsource/marcellus";
+import "./theme.css";
+import "./ui/city-panel.css";
+import "./ui/research-panel.css";
 import "./game.css";
 
 const root = createRoot(document.getElementById("root")!);
