@@ -1,0 +1,172 @@
+import { useState } from "react";
+import type { BuildingDef, GameData, Id } from "../../core/data/types";
+import type { Command, Engine } from "../../core/sim/engine";
+import { Cost, Occupations, ProjectRow } from "./hud";
+import { Icon } from "./Icon";
+import { BuildingArtwork } from "./BuildingArtwork";
+
+const tabs = [
+  { id: "construction", name: "Zabudowa", icon: "castle" },
+  { id: "population", name: "Ludność", icon: "people" },
+  { id: "places", name: "Miejsca", icon: "compass" },
+] as const;
+
+function buildingArt(building: BuildingDef) {
+  if (building.housing) return "houses";
+  const resource = building.resource ?? Object.keys(building.district?.output ?? {})[0];
+  if (resource === "food") return "fields";
+  if (resource === "wood") return "timber";
+  if (resource === "ore" || resource === "stone") return "quarry";
+  if (building.trains || resource === "mana" || resource === "research" || resource === "unity") return "houses";
+  return "workshop";
+}
+
+function CityArt({ scene }: { scene: string }) {
+  return <div className={`city-art city-art-${scene}`} aria-hidden="true"><div /></div>;
+}
+
+export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: {
+  data: GameData;
+  engine: Engine;
+  city: Id;
+  onCommand: (command: Command) => void;
+  onClose: () => void;
+  onRegion: () => void;
+}) {
+  const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("construction");
+  const place = engine.cityById.get(city)!;
+  const { player, factions, cities } = engine.state;
+  const state = cities[city];
+  const faction = factions[player];
+  const region = data.world.regions.find((region) => region.id === place.region);
+  const kind = data.content.settlementKinds.find((kind) => kind.id === place.kind);
+  const level = data.content.rules.outpostLevels.find((level) => level.level === state.level);
+  const nextLevel = data.content.rules.outpostLevels.find((level) => level.level === state.level + 1);
+  const slots = engine.districtSlots(city);
+  const projects = faction.projects.filter((project) => project.city === city && project.kind !== "scout" && project.kind !== "builder");
+  const points = engine.pointsOfInterest(player, city);
+  const buildings = engine.availableBuildings(player, city).filter((building) => !building.district);
+  const workforce = engine.workforce(place.region, player);
+  const workplaces = workforce.places.filter((job) => job.city === city);
+  const recipes = engine.monthlyBalance(player).recipes.filter((recipe) => recipe.city === city);
+  const upgrade = nextLevel && engine.canUpgrade(player, city);
+  const banner = place.kind === "capital" ? "capital" : place.kind === "farm" ? "fields" :
+    place.kind === "lumber" ? "timber" : place.kind === "mine" || place.kind === "quarry" ? "quarry" : "houses";
+
+  function renderBuilding(building: BuildingDef) {
+    const built = state.buildings.includes(building.id);
+    const project = projects.find((project) => project.building === building.id);
+    const role = workplaces.find((job) => job.building === building.id);
+    const recipe = recipes.find((job) => job.building === building.id);
+    const profile = engine.buildingProfile(city, building.id);
+    const next = engine.buildingUpgrade(city, building);
+    const check = project ? null : next ? engine.canUpgradeBuilding(player, city, building.id) : !built ? engine.canBuild(player, city, building.id) : null;
+    const deposit = building.resource && engine.deposits(city).find((item) => item.resource === building.resource);
+    const output = building.district?.output ?? (deposit ? { [deposit.resource]: deposit.amount } : null);
+    const staffing = role ? role.filled / role.capacity : 1;
+    const produced = output && Object.fromEntries(Object.entries(output).map(([id, amount]) => [id, (amount ?? 0) * staffing * profile.output]));
+    return (
+      <article className="city-card" key={building.id}>
+        <div className="city-card-art">
+          <BuildingArtwork id={building.id} level={profile.level} fallback={buildingArt(building)} />
+          <span className="city-card-status">{project ? `W budowie · poz. ${project.level ?? 1}` : `Poziom ${profile.level}`}</span>
+        </div>
+        <div className="city-card-body">
+          <h4>{building.name}</h4>
+          {building.housing != null && <span>+{Math.round(building.housing * profile.housing)} miejsc dla mieszkańców</span>}
+          {produced && <span>{role ? "Produkcja / mies." : "Przy pełnej obsadzie"} {role?.filled === 0 ? "—" : <Cost bag={produced} data={data} precision={2} />}</span>}
+          {building.recipe && <span><Cost bag={recipe && !recipe.blocked ? recipe.inputs : building.recipe.inputs} data={data} precision={2} /> → <Cost bag={recipe && !recipe.blocked ? recipe.outputs : building.recipe.outputs} data={data} precision={2} /></span>}
+          {building.trains && <span>{building.trains === "scout" ? "Werbunek zwiadowców" : "Werbunek budowniczych"} · {engine.trainingDays(city, building.trains)} dni</span>}
+          {building.jobs > 0 && <span>{role ? `Obsada ${role.filled} / ${role.capacity}` : `Miejsca pracy: ${building.jobs}`}</span>}
+          {recipe?.blocked && <span className="city-blocker">{recipe.blocked === "inputs" ? "Przestój: brakuje surowców." : "Przestój: brak obsady."}</span>}
+          {check && (
+            <div className="city-card-action">
+              {next && <div className="city-preview"><BuildingArtwork id={building.id} level={next.level} fallback={buildingArt(building)} /><span>Poziom {next.level}</span></div>}
+              <span><Cost bag={next?.cost ?? building.cost} data={data} have={faction.resources} /> · {next?.days ?? building.days} dni</span>
+              <button type="button" className="city-button" disabled={!check.ok}
+                aria-label={next ? `Rozbuduj: ${building.name} do poziomu ${next.level}` : `Zbuduj: ${building.name}`}
+                onClick={() => onCommand({ type: next ? "upgradeBuilding" : "build", faction: player, city, building: building.id })}>
+                {next ? `Rozbuduj do poz. ${next.level}` : "Zbuduj"}
+              </button>
+              {!check.ok && <span className="city-blocker">{check.reason}</span>}
+            </div>
+          )}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <aside className="city-panel" aria-label={`Zarządzanie osadą ${place.name}`}>
+      <header className="city-banner">
+        <CityArt scene={banner} />
+        <div className="city-banner-shade" />
+        <button type="button" className="city-icon-button city-close" onClick={onClose} aria-label="Zamknij zarządzanie miastem"><Icon name="close" /></button>
+        <div className="city-banner-content">
+          <button type="button" className="city-back" onClick={onRegion}>← {region?.name ?? "Podregion"}</button>
+          <h2>{place.name}</h2>
+          <p>{kind?.name} · {level?.name} {state.level}</p>
+        </div>
+      </header>
+      <div className="city-summary">
+        <span><Icon name="people" /> <b>{state.pop} / {engine.housing(city)}</b> ludność</span>
+        <span><Icon name="castle" /> <b>{slots.built + slots.queued} / {slots.limit}</b> miejsca na dzielnice</span>
+        <span><Icon name="gear" /> <b>{workplaces.reduce((sum, role) => sum + role.filled, 0)}</b> obsadzone stanowiska</span>
+      </div>
+      <nav className="city-tabs" aria-label="Zarządzanie miastem">
+        {tabs.map((item) => (
+          <button type="button" key={item.id} aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>
+            <Icon name={item.icon} size={16} /> {item.name}
+          </button>
+        ))}
+      </nav>
+      <div className="city-content">
+        <div className="city-main">
+          {tab === "construction" && (
+            <>
+              <section>
+                <h3>Dzielnice</h3>
+                <div className="city-cards">{data.content.buildings.filter((building) => building.district).map(renderBuilding)}</div>
+              </section>
+              <section>
+                <h3>Budynki</h3>
+                {buildings.length ? <div className="city-cards">{buildings.map(renderBuilding)}</div> : <p className="muted">Brak dostępnych budynków.</p>}
+              </section>
+            </>
+          )}
+          {tab === "population" && <Occupations data={data} workforce={workforce} onPriority={(occupation) => onCommand({ type: "workPriority", faction: player, region: place.region, occupation })} />}
+          {tab === "places" && (
+            <section>
+              <h3>Punkty zainteresowania</h3>
+              {points.length ? (
+                <ul className="city-places">
+                  {points.map((point) => (
+                    <li key={point.id}><b>{point.name}</b><p>{point.description}</p>
+                      {point.reward && <Cost bag={point.reward} data={data} />}
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="muted">Brak odkrytych punktów w tym miejscu.</p>}
+            </section>
+          )}
+        </div>
+        <section className="city-queue">
+          <h3>Kolejka budowy</h3>
+          {projects.length ? projects.map((project) => (
+            <ProjectRow key={project.id} p={project} data={data} onCancel={() => onCommand({ type: "cancel", faction: player, project: project.id })} />
+          )) : <p className="muted">Brak zleceń.</p>}
+          {nextLevel && upgrade && !projects.some((project) => project.kind === "upgrade") && (
+            <div className="city-upgrade">
+              <h4>Rozbudowa posterunku</h4>
+              <p>{nextLevel.name} · poz. {nextLevel.level}</p>
+              <Cost bag={nextLevel.upgradeCost} data={data} have={faction.resources} />
+              <button type="button" className="city-button" disabled={!upgrade.ok}
+                onClick={() => onCommand({ type: "upgrade", faction: player, city })}>Rozbuduj</button>
+              {!upgrade.ok && <span className="city-blocker">{upgrade.reason}</span>}
+            </div>
+          )}
+        </section>
+      </div>
+    </aside>
+  );
+}

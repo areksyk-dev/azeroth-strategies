@@ -454,9 +454,17 @@
       },
       "days": 60
     },
+    "buildingLevels": [
+      { "level": 1, "cost": 1, "days": 1, "output": 1, "jobs": 1, "housing": 1, "upkeep": 1, "training": 1 },
+      { "level": 2, "cost": 1.4, "days": 1.25, "output": 1.35, "jobs": 1.25, "housing": 1.35, "upkeep": 1.25, "training": 0.9 },
+      { "level": 3, "cost": 2, "days": 1.5, "output": 1.75, "jobs": 1.5, "housing": 1.75, "upkeep": 1.5, "training": 0.8 },
+      { "level": 4, "cost": 2.7, "days": 1.75, "output": 2.2, "jobs": 1.75, "housing": 2.2, "upkeep": 1.75, "training": 0.7 },
+      { "level": 5, "cost": 3.5, "days": 2, "output": 2.75, "jobs": 2, "housing": 2.75, "upkeep": 2, "training": 0.6 }
+    ],
     "outpostLevels": [
       {
         "level": 1,
+        "districtSlots": 1,
         "name": "Posterunek",
         "upgradeCost": {},
         "upgradeDays": 0,
@@ -466,6 +474,7 @@
       },
       {
         "level": 2,
+        "districtSlots": 2,
         "name": "Garnizon",
         "upgradeCost": {
           "gold": 60,
@@ -478,6 +487,7 @@
       },
       {
         "level": 3,
+        "districtSlots": 3,
         "name": "Fort",
         "upgradeCost": {
           "gold": 120,
@@ -491,6 +501,7 @@
       },
       {
         "level": 4,
+        "districtSlots": 4,
         "name": "Twierdza",
         "upgradeCost": {
           "gold": 250,
@@ -504,6 +515,7 @@
       },
       {
         "level": 5,
+        "districtSlots": 4,
         "name": "Cytadela",
         "upgradeCost": {
           "gold": 500,
@@ -517,6 +529,7 @@
       },
       {
         "level": 6,
+        "districtSlots": 4,
         "name": "Wielka cytadela",
         "upgradeCost": {
           "gold": 1000,
@@ -570,9 +583,23 @@
       }
     }
   },
+  "occupations": [
+    { "id": "farmer", "name": "Rolnicy" },
+    { "id": "forester", "name": "Drwale" },
+    { "id": "miner", "name": "Górnicy i kamieniarze" },
+    { "id": "smith", "name": "Kowale i odlewnicy" },
+    { "id": "merchant", "name": "Kupcy" },
+    { "id": "artisan", "name": "Rzemieślnicy" },
+    { "id": "scholar", "name": "Uczeni" },
+    { "id": "priest", "name": "Kapłani" },
+    { "id": "soldier", "name": "Żołnierze" },
+    { "id": "mage", "name": "Magowie" },
+    { "id": "administrator", "name": "Administratorzy" }
+  ],
   "buildings": [
     {
       "id": "farmstead",
+      "occupation": "farmer",
       "resource": "food",
       "name": "Gospodarstwo",
       "cost": {
@@ -587,6 +614,7 @@
     },
     {
       "id": "sawmill",
+      "occupation": "forester",
       "resource": "wood",
       "name": "Tartak",
       "cost": {
@@ -601,6 +629,7 @@
     },
     {
       "id": "quarry_works",
+      "occupation": "miner",
       "resource": "stone",
       "name": "Kamieniołom",
       "cost": {
@@ -615,6 +644,7 @@
     },
     {
       "id": "mine_works",
+      "occupation": "miner",
       "resource": "ore",
       "name": "Kopalnia",
       "cost": {
@@ -629,6 +659,7 @@
     },
     {
       "id": "forge",
+      "occupation": "smith",
       "resource": "alloys",
       "name": "Kuźnia",
       "cost": {
@@ -643,6 +674,7 @@
     },
     {
       "id": "market",
+      "occupation": "merchant",
       "resource": "gold",
       "name": "Targowisko",
       "cost": {
@@ -657,6 +689,7 @@
     },
     {
       "id": "workshop",
+      "occupation": "artisan",
       "resource": "goods",
       "name": "Warsztat",
       "cost": {
@@ -671,6 +704,7 @@
     },
     {
       "id": "library",
+      "occupation": "scholar",
       "resource": "research",
       "name": "Biblioteka",
       "cost": {
@@ -685,6 +719,7 @@
     },
     {
       "id": "chapel",
+      "occupation": "priest",
       "resource": "unity",
       "name": "Kaplica",
       "cost": {
@@ -699,6 +734,7 @@
     },
     {
       "id": "barracks",
+      "occupation": "soldier",
       "resource": "manpower",
       "name": "Koszary",
       "cost": {
@@ -713,6 +749,7 @@
     },
     {
       "id": "mage_tower",
+      "occupation": "mage",
       "resource": "mana",
       "name": "Wieża magów",
       "cost": {
@@ -727,6 +764,7 @@
     },
     {
       "id": "embassy",
+      "occupation": "administrator",
       "resource": "influence",
       "name": "Poselstwo",
       "cost": {
@@ -764,6 +802,7 @@
     },
     {
       "id": "stormwind_foundry",
+      "occupation": "smith",
       "name": "Odlewnia miejska",
       "cost": { "gold": 45, "stone": 12 },
       "days": 35,
@@ -773,6 +812,7 @@
     },
     {
       "id": "eastvale_joinery",
+      "occupation": "artisan",
       "name": "Stolarnia",
       "cost": { "gold": 35, "wood": 10 },
       "days": 28,
@@ -782,6 +822,7 @@
     },
     {
       "id": "jangolode_assay_office",
+      "occupation": "artisan",
       "name": "Zakład przeróbki rudy",
       "cost": { "gold": 40, "stone": 8 },
       "days": 30,
@@ -791,6 +832,7 @@
     },
     {
       "id": "saldean_storehouse",
+      "occupation": "artisan",
       "name": "Wytwórnia prowiantu",
       "cost": { "gold": 35, "wood": 12 },
       "days": 25,
@@ -806,6 +848,46 @@
       "jobs": 0,
       "upkeep": { "gold": 0.5 },
       "housing": 24
+    },
+    {
+      "id": "district_housing",
+      "name": "Dzielnica mieszkalna",
+      "cost": { "gold": 40, "wood": 25, "stone": 12 },
+      "days": 28,
+      "jobs": 0,
+      "upkeep": { "gold": 1 },
+      "housing": 36,
+      "district": {}
+    },
+    {
+      "id": "district_farm",
+      "name": "Dzielnica rolnicza",
+      "cost": { "gold": 35, "wood": 20 },
+      "days": 24,
+      "jobs": 6,
+      "occupation": "farmer",
+      "upkeep": { "gold": 1 },
+      "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 } }
+    },
+    {
+      "id": "district_lumber",
+      "name": "Dzielnica leśna",
+      "cost": { "gold": 35, "wood": 12 },
+      "days": 24,
+      "jobs": 6,
+      "occupation": "forester",
+      "upkeep": { "gold": 1 },
+      "district": { "terrains": ["forest", "hills"], "output": { "wood": 10 } }
+    },
+    {
+      "id": "district_mining",
+      "name": "Dzielnica wydobywcza",
+      "cost": { "gold": 45, "wood": 18, "stone": 8 },
+      "days": 32,
+      "jobs": 6,
+      "occupation": "miner",
+      "upkeep": { "gold": 1 },
+      "district": { "terrains": ["hills", "mountains"], "output": { "ore": 5, "stone": 6 } }
     }
   ],
   "pointsOfInterest": [

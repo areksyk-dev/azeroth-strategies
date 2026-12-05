@@ -35,6 +35,16 @@ Panel miasta pokazuje odkryte punkty, postęp budowy, recepturę oraz powód prz
 
 Domy zwiększają pojemność dopiero po ukończeniu budowy. Gdy frakcja ma dość żywności, przy miesięcznym rozliczeniu liczba mieszkańców rośnie w granicach pojemności. Dotyczy to także pustej placówki, która zyskała pierwsze mieszkania. Własne osady i podlokacje z tego samego podregionu korzystają ze wspólnej puli pracowników frakcji.
 
+## Zarządzanie miastem
+
+Kliknięcie posiadanego miejsca na mapie lub w przeglądzie terytorium otwiera panel miasta. Zakładki **Zabudowa**, **Ludność** i **Miejsca** pokazują dostępne działania. W kolejce można śledzić i anulować projekty miasta. Ilustracje przedstawiają ludzką architekturę w stylu Stormwind.
+
+Dzielnica mieszkalna zwiększa pojemność miasta. Dzielnica rolnicza zapewnia żywność, leśna drewno, a wydobywcza rudę i kamień, jeśli teren pozwala na budowę. Poziom posterunku określa liczbę miejsc na dzielnice. Zlecenie rezerwuje miejsce, ukończenie zajmuje je na stałe, a anulowanie zwalnia rezerwację.
+
+Każda dzielnica, budynek i placówka ma pięć poziomów z osobnymi ilustracjami. Budowniczowie podnoszą poziom istniejącego obiektu po opłaceniu kosztu, jeśli pozwala na to poziom posterunku. Takie zlecenie zajmuje budowniczych, ale nie zużywa dodatkowego miejsca na dzielnicę. Efekt poziomu zależy od funkcji obiektu. Może zwiększyć produkcję, liczbę stanowisk, mieszkania lub skrócić werbunek. Starsze budynki bez zapisanego poziomu zaczynają na pierwszym.
+
+Zawody wynikają z katalogu budynków i dzielnic. Pracownicy tej samej frakcji w podregionie są przydzielani proporcjonalnie do liczby stanowisk z zaokrągleniem do całych osób. Wybrany zawód może otrzymać pierwszeństwo. Produkcja budynku zależy od jego faktycznej obsady. Zapis przechowuje wybór priorytetu, a przydział można odtworzyć z bieżącej ludności i zabudowy.
+
 ## Proponowane kryteria odbioru M2
 
 - Można założyć osadę, podnieść jej poziom i rozbudować ją w granicach limitów wynikających z danych.

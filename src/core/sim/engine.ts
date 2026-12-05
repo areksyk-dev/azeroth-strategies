@@ -1,8 +1,8 @@
-import type { BuildingDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
+import type { BuildingDef, BuildingLevelDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
 import { CityGraph } from "../geo/cityGraph";
 import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
 import { regionCenter } from "../geo/geometry";
-import { housingOf, startingPop } from "./pop";
+import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
@@ -13,6 +13,8 @@ export type Command =
   | { type: "claim"; faction: Id; city: Id; unit?: number }
   | { type: "upgrade"; faction: Id; city: Id; unit?: number }
   | { type: "build"; faction: Id; city: Id; building: Id; unit?: number }
+  | { type: "upgradeBuilding"; faction: Id; city: Id; building: Id; unit?: number }
+  | { type: "workPriority"; faction: Id; region: Id; occupation: Id | null }
   | { type: "move"; faction: Id; unit: number; city: Id }
   | { type: "scout"; faction: Id }
   | { type: "builder"; faction: Id }
@@ -98,6 +100,8 @@ export interface RecipeStatus {
   outputs: ResourceBag;
   blocked?: "workers" | "inputs";
 }
+
+const BASE_BUILDING_LEVEL: BuildingLevelDef = { level: 1, cost: 1, days: 1, output: 1, jobs: 1, housing: 1, upkeep: 1, training: 1 };
 
 /**
  * The simulation core. Pure TypeScript, no DOM: runs in a Web Worker, in tests
@@ -198,6 +202,12 @@ export class Engine {
     return this.owned(faction).find(has);
   }
 
+  trainingDays(city: Id, kind: "scout" | "builder"): number {
+    const building = this.content.buildings.find((candidate) => candidate.trains === kind);
+    const factor = building ? this.buildingProfile(city, building.id).training : 1;
+    return Math.max(1, Math.ceil(this.content.rules[kind].days * factor));
+  }
+
   /** A hired leader no party or project uses yet. */
   freeLeader(faction: Id) {
     const f = this.state.factions[faction];
@@ -237,8 +247,35 @@ export class Engine {
     if (!this.cityById.has(city)) return [];
     const points = this.pointsOfInterest(faction, city);
     const deposits = this.deposits(city);
-    return this.content.buildings.filter((b) =>
-      b.trains || (b.recipe || b.housing != null ? points.some((p) => p.building === b.id) : deposits.some((d) => d.resource === b.resource)));
+    const terrain = this.world.regions.find((region) => region.id === this.regionOf(city))?.terrain;
+    return this.content.buildings.filter((b) => {
+      if (b.district) return !b.district.terrains || b.district.terrains.some((id) => id === terrain);
+      if (b.recipe || b.housing != null) return points.some((p) => p.building === b.id);
+      return b.trains || deposits.some((d) => d.resource === b.resource);
+    });
+  }
+
+  districtSlots(city: Id) {
+    const state = this.state.cities[city];
+    const districtIds = new Set(this.content.buildings.filter((b) => b.district).map((b) => b.id));
+    const built = state?.buildings.filter((id) => districtIds.has(id)).length ?? 0;
+    const queued = this.state.factions[state?.owner ?? ""]?.projects.filter((p) =>
+      p.city === city && p.kind === "building" && !p.level && p.building != null && districtIds.has(p.building)).length ?? 0;
+    const limit = this.content.rules.outpostLevels.find((level) => level.level === state?.level)?.districtSlots ?? 0;
+    return { built, queued, limit };
+  }
+
+  buildingProfile(city: Id, building: Id): BuildingLevelDef {
+    const level = this.state.cities[city]?.buildingLevels?.[building] ?? 1;
+    return this.content.rules.buildingLevels?.find((profile) => profile.level === level) ?? BASE_BUILDING_LEVEL;
+  }
+
+  buildingUpgrade(city: Id, building: BuildingDef) {
+    if (!this.state.cities[city]?.buildings.includes(building.id)) return undefined;
+    const next = this.content.rules.buildingLevels?.find((profile) => profile.level === this.buildingProfile(city, building.id).level + 1);
+    if (!next) return undefined;
+    const cost = Object.fromEntries(Object.entries(building.cost).map(([id, amount]) => [id, Math.ceil((amount ?? 0) * next.cost)]));
+    return { level: next.level, cost, days: Math.ceil(building.days * next.days) };
   }
 
   hasProject(faction: Id, city: Id, kind?: Project["kind"]): boolean {
@@ -255,32 +292,40 @@ export class Engine {
     const state = this.state.cities[city];
     let total = housingOf(this, c, state?.level ?? 0);
     for (const id of state?.buildings ?? []) {
-      total += this.content.buildings.find((b) => b.id === id)?.housing ?? 0;
+      total += Math.round((this.content.buildings.find((b) => b.id === id)?.housing ?? 0) * this.buildingProfile(city, id).housing);
     }
     return total;
   }
 
-  /** Work places of the faction's buildings in a subregion. */
-  jobs(region: Id, faction: Id): number {
-    let jobs = 0;
-    for (const c of this.world.settlements) {
-      if (c.region !== region || this.ownerOf(c.id) !== faction) continue;
-      for (const b of this.state.cities[c.id].buildings) jobs += this.content.buildings.find((x) => x.id === b)?.jobs ?? 0;
-    }
-    return jobs;
-  }
-
-  /** Working hands in a subregion: the faction's people there. */
-  workers(region: Id, faction: Id): number {
+  /** Only a faction's own inhabitants and workplaces participate in its local workforce. */
+  workforce(region: Id, faction: Id) {
     let pop = 0;
-    for (const c of this.world.settlements) if (c.region === region && this.ownerOf(c.id) === faction) pop += this.popOf(c.id);
-    return Math.floor(pop * this.content.rules.pop.workerShare);
+    const places: Workplace[] = [];
+    for (const city of this.owned(faction)) {
+      if (this.regionOf(city) !== region) continue;
+      const state = this.state.cities[city];
+      pop += state.pop;
+      for (const id of [...state.buildings].sort()) {
+        const building = this.content.buildings.find((b) => b.id === id);
+        if (building && building.jobs > 0) {
+          const capacity = Math.round(building.jobs * this.buildingProfile(city, id).jobs);
+          if (capacity > 0) places.push({ city, building: id, occupation: building.occupation, capacity, filled: 0 });
+        }
+      }
+    }
+    const workers = Math.floor(pop * this.content.rules.pop.workerShare);
+    const priority = this.state.factions[faction]?.workPriorities?.[region];
+    const isPreferred = (place: Workplace) => priority != null && place.occupation === priority;
+    const preferredCount = assignWorkers(places.filter(isPreferred), workers);
+    const employed = preferredCount + assignWorkers(places.filter((place) => !isPreferred(place)), workers - preferredCount);
+    const capacity = places.reduce((sum, place) => sum + place.capacity, 0);
+    return { pop, workers, employed, capacity, places, priority };
   }
 
-  /** Share of the work places staffed, 0..1 (the subregion's people work wherever the faction has buildings). */
+  /** Share of all work places staffed, 0..1. Production uses each building's own share. */
   staffing(region: Id, faction: Id): number {
-    const jobs = this.jobs(region, faction);
-    return jobs ? Math.min(1, this.workers(region, faction) / jobs) : 1;
+    const { capacity, employed } = this.workforce(region, faction);
+    return capacity ? employed / capacity : 1;
   }
 
   /** Cost of founding an outpost at a city: base cost plus more for every road stretch away from your land. */
@@ -355,13 +400,34 @@ export class Engine {
     if (!f || !cs || !b) return { ok: false, reason: "Nieznany budynek." };
     if (cs.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w tym mieście." };
     if (!this.availableBuildings(faction, city).includes(b)) {
-      return { ok: false, reason: b.recipe || b.housing != null ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
+      return { ok: false, reason: b.district ? "Teren nie pozwala na tę dzielnicę." : b.recipe || b.housing != null ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
     }
     if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
+    if (b.district) {
+      const { built, queued, limit } = this.districtSlots(city);
+      if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
+    }
     const nb = this.needBuilder(faction, city, unit);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, b.cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  canUpgradeBuilding(faction: Id, city: Id, buildingId: Id, unit?: number): CommandResult {
+    const f = this.state.factions[faction];
+    const state = this.state.cities[city];
+    const building = this.content.buildings.find((candidate) => candidate.id === buildingId);
+    if (!f || state?.owner !== faction || !building || !state.buildings.includes(buildingId))
+      return { ok: false, reason: "Rozbudować można tylko własny ukończony budynek." };
+    const next = this.buildingUpgrade(city, building);
+    if (!next) return { ok: false, reason: "Osiągnięto najwyższy poziom budynku." };
+    if (state.level < next.level) return { ok: false, reason: `Wymaga posterunku na poziomie ${next.level}.` };
+    if (f.projects.some((project) => project.kind === "building" && project.city === city && project.building === buildingId))
+      return { ok: false, reason: "Rozbudowa tego budynku już trwa." };
+    const builder = this.needBuilder(faction, city, unit);
+    if (!builder.ok) return builder;
+    if (!canAfford(f.resources, next.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
@@ -479,31 +545,43 @@ export class Engine {
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: this.content.rules.baseIncome }];
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
+    const districtProduction: Record<Id, number> = {};
     const recipes: RecipeStatus[] = [];
+    const staffingByRegion = new Map<Id, Workplace[]>();
     for (const cid of this.owned(faction)) {
       const cs = this.state.cities[cid];
       const city = this.cityById.get(cid)!;
       addBag(upkeep, levels.find((l) => l.level === cs.level)?.upkeep ?? {}, -1);
       eaten.food = (eaten.food ?? 0) - cs.pop * this.content.rules.pop.foodPerPop;
-      const staffing = this.staffing(city.region, faction);
+      let places = staffingByRegion.get(city.region);
+      if (!places) {
+        places = this.workforce(city.region, faction).places;
+        staffingByRegion.set(city.region, places);
+      }
       for (const bid of cs.buildings) {
         const b = this.content.buildings.find((x) => x.id === bid);
         if (!b) continue;
-        addBag(upkeep, b.upkeep, -1);
+        const profile = this.buildingProfile(cid, bid);
+        const place = places.find((p) => p.city === cid && p.building === bid);
+        const staffing = b.jobs ? (place ? place.filled / place.capacity : 0) : 1;
+        const productivity = staffing * profile.output;
+        addBag(upkeep, b.upkeep, -profile.upkeep);
+        if (b.district?.output && staffing > 0) addBag(districtProduction, b.district.output, productivity);
         if (b.recipe) {
           const inputs: Record<Id, number> = {}, outputs: Record<Id, number> = {};
           if (staffing > 0) {
-            addBag(inputs, b.recipe.inputs, staffing);
-            addBag(outputs, b.recipe.outputs, staffing);
+            addBag(inputs, b.recipe.inputs, productivity);
+            addBag(outputs, b.recipe.outputs, productivity);
           }
           recipes.push({ city: cid, building: bid, inputs, outputs, blocked: staffing > 0 ? undefined : "workers" });
         }
         if (!b.resource) continue;
         const dep = this.deposits(cid).find((d) => d.resource === b.resource);
-        if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * staffing;
+        if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * productivity;
       }
     }
     lines.push({ label: "Produkcja budynków (według obsady)", bag: production }, { label: "Utrzymanie posterunków i budynków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
+    if (Object.keys(districtProduction).length) lines.push({ label: "Produkcja dzielnic (według obsady)", bag: districtProduction });
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     if (recipes.length) {
@@ -581,12 +659,33 @@ export class Engine {
         this.addBuildProject(f, "building", cmd.city, b.days, { building: b.id }, cmd.unit);
         return r;
       }
+      case "upgradeBuilding": {
+        const result = this.canUpgradeBuilding(cmd.faction, cmd.city, cmd.building, cmd.unit);
+        if (!result.ok) return result;
+        const building = this.content.buildings.find((candidate) => candidate.id === cmd.building)!;
+        const next = this.buildingUpgrade(cmd.city, building)!;
+        addBag(f.resources, next.cost, -1);
+        this.addBuildProject(f, "building", cmd.city, next.days, { building: building.id, level: next.level }, cmd.unit);
+        return result;
+      }
+      case "workPriority": {
+        if (!this.owned(cmd.faction).some((city) => this.regionOf(city) === cmd.region))
+          return { ok: false, reason: "Nie masz żadnej osady w tym podregionie." };
+        if (cmd.occupation === null) {
+          if (f.workPriorities) delete f.workPriorities[cmd.region];
+        } else {
+          if (!this.workforce(cmd.region, cmd.faction).places.some((place) => place.occupation === cmd.occupation))
+            return { ok: false, reason: "Brak miejsc pracy w tym zawodzie." };
+          (f.workPriorities ??= {})[cmd.region] = cmd.occupation;
+        }
+        return { ok: true };
+      }
       case "builder": {
         const r = this.canRecruit(cmd.faction, "builder");
         if (!r.ok) return r;
         const home = this.trainingCity(cmd.faction, "builder")!;
         addBag(f.resources, rules.builder.cost, -1);
-        this.addProject(f, "builder", home, rules.builder.days);
+        this.addProject(f, "builder", home, this.trainingDays(home, "builder"));
         return { ok: true };
       }
       case "scout": {
@@ -594,7 +693,7 @@ export class Engine {
         if (!r.ok) return r;
         const home = this.trainingCity(cmd.faction, "scout")!;
         addBag(f.resources, rules.scout.cost, -1);
-        this.addProject(f, "scout", home, rules.scout.days, { leader: this.freeLeader(cmd.faction)!.id });
+        this.addProject(f, "scout", home, this.trainingDays(home, "scout"), { leader: this.freeLeader(cmd.faction)!.id });
         return { ok: true };
       }
       case "hire": {
@@ -690,9 +789,17 @@ export class Engine {
       cs.pop = Math.min(this.content.rules.pop.colonists, this.housing(p.city));
       this.log(f.id, `Założono posterunek w mieście ${city.name}.`, city.region);
     } else if (p.kind === "building") {
-      if (cs.owner !== f.id || !p.building || cs.buildings.includes(p.building)) return;
-      cs.buildings.push(p.building);
-      this.log(f.id, `Zbudowano: ${this.content.buildings.find((b) => b.id === p.building)?.name ?? p.building} (${city.name}).`, city.region);
+      if (cs.owner !== f.id || !p.building) return;
+      const name = this.content.buildings.find((b) => b.id === p.building)?.name ?? p.building;
+      const built = cs.buildings.includes(p.building);
+      if (p.level) {
+        if (!built || this.buildingProfile(p.city, p.building).level + 1 !== p.level) return;
+        (cs.buildingLevels ??= {})[p.building] = p.level;
+        this.log(f.id, `Rozbudowano: ${name} (poz. ${p.level}, ${city.name}).`, city.region);
+      } else if (!built) {
+        cs.buildings.push(p.building);
+        this.log(f.id, `Zbudowano: ${name} (${city.name}).`, city.region);
+      }
     } else if (p.kind === "upgrade") {
       if (cs.owner !== f.id) return;
       cs.level = Math.max(cs.level, p.level ?? cs.level + 1);

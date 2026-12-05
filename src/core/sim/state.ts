@@ -17,7 +17,7 @@ export interface Project {
   city: Id;
   daysLeft: number;
   daysTotal: number;
-  /** Target outpost level for "upgrade". */
+  /** Target level for an outpost or building upgrade. */
   level?: number;
   /** Building id for "building". */
   building?: Id;
@@ -55,6 +55,8 @@ export interface FactionState {
   projects: Project[];
   /** Hired people: scout parties need one each. */
   leaders: Leader[];
+  /** Preferred occupation in each subregion. Missing means balanced staffing. */
+  workPriorities?: Record<Id, Id>;
 }
 
 export interface Leader {
@@ -70,6 +72,8 @@ export interface CityState {
   pop: number;
   /** Ids of the buildings standing here. */
   buildings: Id[];
+  /** Existing buildings without an entry are level 1. */
+  buildingLevels?: Record<Id, number>;
 }
 
 export interface LogEntry {
