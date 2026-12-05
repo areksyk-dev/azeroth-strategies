@@ -28,7 +28,7 @@ describe("shipped data", () => {
     expect(g.hops(["r_stormwind"]).size).toBe(7);
     // Arek's map: lakes in Goldshire and Stone Cairn Lake, rivers, mountains around.
     const kinds = new Set((world.features ?? []).map((f) => f.kind));
-    expect(kinds).toEqual(new Set(["lake", "river", "mountains"]));
+    expect(kinds).toEqual(new Set(["lake", "river", "mountains", "ridge"]));
     // Stone Cairn Lake is a ring of water around an island with the town on it.
     const stone = world.features!.find((f) => f.id === "lake_stone_cairn")!;
     expect(stone.holes).toHaveLength(1);
