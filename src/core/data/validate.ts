@@ -124,7 +124,12 @@ export function validateWorld(world: WorldDef, content?: ContentDef): Issue[] {
     if (roadKeys.has(key)) warn({ kind: "road", record: rec, message: `Droga „${rec}” dubluje inną drogę (ten sam rodzaj, podregiony i końce).` });
     roadKeys.add(key);
     const ra = regionById.get(r.a), rb = regionById.get(r.b);
-    if (ra && rb && r.points.length >= 2 && (!pointInRegion(world, ra, r.points[0]) || !pointInRegion(world, rb, r.points[r.points.length - 1])))
+    const first = r.points[0], last = r.points[r.points.length - 1];
+    // A local road (a === b) may lead out of the map, towards a region not drawn yet: one end inside is enough.
+    const endsOk = r.a === r.b
+      ? !!ra && (pointInRegion(world, ra, first) || pointInRegion(world, ra, last))
+      : !!ra && !!rb && pointInRegion(world, ra, first) && pointInRegion(world, rb, last);
+    if (ra && rb && r.points.length >= 2 && !endsOk)
       warn({ kind: "road", record: rec, message: `Droga „${rec}” nie zaczyna się w „${r.a}” albo nie kończy w „${r.b}”.` });
   }
 

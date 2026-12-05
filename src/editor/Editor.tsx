@@ -24,7 +24,7 @@ const TOOLS: { id: Tool; name: string; key: string; help: string }[] = [
   { id: "region", name: "Podregion", key: "R", help: "Klikaj punkty obwiedni. Punkty przyciągają się do wierzchołków i granic. Dwa kolejne punkty na granicy sąsiada: obwiednia pójdzie po jego granicy. Enter lub klik w pierwszy punkt: zamknij. Backspace: cofnij punkt. Esc: anuluj." },
   { id: "road", name: "Droga", key: "D", help: "Klikaj punkty drogi, Enter lub dwuklik kończy. Droga jest cięta na granicach: każdy odcinek łączy dwa sąsiednie podregiony. Szlak morski i portal łączą tylko pierwszy i ostatni podregion. Rodzaj drogi wybierz pod narzędziami. Esc: anuluj." },
   { id: "settlement", name: "Osada", key: "S", help: "Klik w podregionie stawia osadę. Nazwę i typ ustawisz w panelu po prawej." },
-  { id: "feature", name: "Woda / góry", key: "T", help: "Klikaj punkty obrysu jeziora, rzeki albo gór (rodzaj wybierz pod narzędziami). Enter lub dwuklik zamyka obrys. To tylko wygląd mapy: ruch wyznaczają drogi." },
+  { id: "feature", name: "Woda / góry", key: "T", help: "Jezioro i góry: klikaj punkty obrysu. Rzeka: klikaj punkty jej biegu (szerokość zmienisz w panelu). Rodzaj wybierz pod narzędziami. Enter lub dwuklik kończy. To tylko wygląd mapy: ruch wyznaczają drogi." },
 ];
 
 export function Editor({ content, shipped }: { content: ContentDef; shipped: WorldDef }) {
@@ -175,11 +175,14 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
   };
 
   const finishFeature = () => {
-    if (roadDraft.length >= 3) {
+    // A river is drawn along its course (a line with a width), a lake or mountains as an outline.
+    const line = featureKind === "river";
+    if (roadDraft.length >= (line ? 2 : 3)) {
       const w = structuredClone(world);
       w.features ??= [];
       const id = uniqueId(`${featureKind}_`, w.features.map((f) => f.id));
-      w.features.push({ id, kind: featureKind, points: roadDraft.map(([x, y]) => [Math.round(x), Math.round(y)] as Vec2) });
+      const points = roadDraft.map(([x, y]) => [Math.round(x), Math.round(y)] as Vec2);
+      w.features.push(line ? { id, kind: featureKind, points, width: 8 } : { id, kind: featureKind, points });
       commit(w);
       setSel({ kind: "feature", id });
     }
@@ -548,15 +551,14 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
                 fillOpacity={refImg && refVisible ? 0.35 : 0.8}
               />
             ))}
-            {(world.features ?? []).map((f) => (
-              <polygon
-                key={f.id}
-                data-kind="feature"
-                data-id={f.id}
-                points={f.points.map((p) => p.join(",")).join(" ")}
-                className={`ed-feature ${f.kind} ${sel?.kind === "feature" && sel.id === f.id ? "sel" : ""}`}
-              />
-            ))}
+            {(world.features ?? []).map((f) => {
+              const cls = `ed-feature ${f.kind} ${sel?.kind === "feature" && sel.id === f.id ? "sel" : ""}`;
+              const pts = (r: Vec2[]) => r.map((p) => p.join(",")).join(" ");
+              if (f.width)
+                return <polyline key={f.id} data-kind="feature" data-id={f.id} points={pts(f.points)} className={`${cls} line`} style={{ strokeWidth: f.width }} />;
+              const d = [f.points, ...(f.holes ?? [])].map((r) => `M${pts(r)}Z`).join(" ");
+              return <path key={f.id} data-kind="feature" data-id={f.id} d={d} fillRule="evenodd" className={cls} />;
+            })}
             {world.roads.map((r) => (
               <polyline key={r.id} data-kind="road" data-id={r.id} points={r.points.map((p) => p.join(",")).join(" ")} className={`ed-road ${sel?.kind === "road" && sel.id === r.id ? "sel" : ""}`} style={roadStyle.get(r.kind)} />
             ))}

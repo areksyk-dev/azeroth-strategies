@@ -1,11 +1,11 @@
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GameData, Id, Vec2 } from "../../core/data/types";
 import { edgeOwners, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
-import { dashes, geometryFrom, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
+import { dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
 
@@ -30,8 +30,6 @@ export function MapView(props: Props) {
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#1b140d"]} />
-      <ambientLight intensity={1.6} />
-      <directionalLight position={[-400, 600, -200]} intensity={1.8} />
       <CameraRig size={[w, h]} focus={props.focus} />
       <Ground size={[w, h]} />
       <Regions {...props} />
@@ -184,68 +182,84 @@ function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
   );
 }
 
-/** Lakes and rivers (water over the land) and mountains (relief with little peaks). */
+/**
+ * Lakes and rivers (water over the land; a river is a line with a width) and
+ * mountains: a painted base with hand-drawn peaks lying on the map, like on a paper map.
+ */
 function Features({ data }: { data: GameData }) {
   const built = useMemo(() => {
     const feats = data.world.features ?? [];
-    const water = feats.filter((f) => f.kind !== "mountains");
-    const mountains = feats.filter((f) => f.kind === "mountains");
+    const areas = feats.filter((f) => f.kind !== "mountains" && !f.width);
+    const lines = feats.filter((f) => f.kind !== "mountains" && f.width);
+    const mountains = feats.filter((f) => f.kind === "mountains" && !f.width);
     const shore: number[] = [];
-    for (const f of water) ribbon([...f.points, f.points[0], f.points[1]], 1.4, H.water + 0.02, shore);
-    // Peaks: a loose grid inside each mountain outline, jittered deterministically.
-    const peaks: { x: number; z: number; s: number }[] = [];
+    const lineWater: number[] = [];
+    // Shore lines sit under the water (drawn first, pushed back), so where a river runs into a lake
+    // the water covers them and only the outer rim shows.
+    for (const f of areas) for (const r of [f.points, ...(f.holes ?? [])]) ribbon([...r, r[0], r[1]], 2.6, H.water - 0.02, shore);
+    for (const f of lines) {
+      ribbon(f.points, f.width!, H.water, lineWater);
+      ribbon(f.points, f.width! + 2.4, H.water - 0.02, shore);
+    }
+    // Peaks: a loose grid inside each mountain outline, jittered deterministically,
+    // drawn from the back (north) to the front so nearer peaks overlap farther ones.
+    const peaks: { x: number; z: number; s: number; g: number }[] = [];
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (const f of mountains) {
       const [x0, y0, x1, y1] = bbox(f.points);
-      const step = 16;
-      for (let y = y0 + step / 2; y < y1; y += step)
+      const step = 19;
+      for (let y = y0 + step / 2; y < y1; y += step * 0.8)
         for (let x = x0 + step / 2; x < x1; x += step) {
-          const p: Vec2 = [x + (rnd() - 0.5) * step * 0.7, y + (rnd() - 0.5) * step * 0.7];
-          if (pointInRing(p, f.points)) peaks.push({ x: p[0], z: p[1], s: 0.7 + rnd() * 0.6 });
+          const p: Vec2 = [x + (rnd() - 0.5) * step * 0.8, y + (rnd() - 0.5) * step * 0.5];
+          if (pointInRing(p, f.points)) peaks.push({ x: p[0], z: p[1], s: 0.75 + rnd() * 0.55, g: Math.floor(rnd() * MOUNTAIN_GLYPHS) });
         }
     }
+    peaks.sort((a, b) => a.z - b.z);
+    const pos: number[] = [], uv: number[] = [];
+    peaks.forEach((p, i) => {
+      const w = 30 * p.s, h = 30 * p.s;
+      const y = H.mountainBase + 0.05 + i * 1e-4;
+      const l = p.x - w / 2, r = p.x + w / 2, top = p.z - h * 0.88, bot = p.z + h * 0.12;
+      const u0 = p.g / MOUNTAIN_GLYPHS, u1 = (p.g + 1) / MOUNTAIN_GLYPHS;
+      pos.push(l, y, bot, r, y, bot, r, y, top, l, y, bot, r, y, top, l, y, top);
+      uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
+    });
+    const peakGeo = geometryFrom(pos);
+    peakGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     return {
-      water: water.length ? polygonGeometry(water.map((f) => f.points), H.water) : null,
+      water: areas.length ? polygonGeometry(areas.map((f) => f.points), H.water, areas.map((f) => f.holes)) : null,
+      lineWater: geometryFrom(lineWater),
       shore: geometryFrom(shore),
       mountains: mountains.length ? polygonGeometry(mountains.map((f) => f.points), H.mountainBase) : null,
-      peaks,
+      peakGeo,
+      hasPeaks: peaks.length > 0,
     };
   }, [data.world]);
-  const peakRef = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const m = peakRef.current;
-    if (!m) return;
-    const o = new THREE.Object3D();
-    built.peaks.forEach((p, i) => {
-      o.position.set(p.x, 4 * p.s, p.z);
-      o.scale.set(p.s, p.s, p.s);
-      o.rotation.y = (i * 1.7) % Math.PI;
-      o.updateMatrix();
-      m.setMatrixAt(i, o.matrix);
-    });
-    m.instanceMatrix.needsUpdate = true;
-  }, [built]);
+  const peakTex = useMemo(() => mountainTexture(), []);
+  const waterMat = { color: "#4f86a8", side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 } as const;
   return (
     <group>
       {built.mountains && (
         <mesh geometry={built.mountains}>
-          <meshBasicMaterial color="#6e5b44" side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#b08b55" side={THREE.DoubleSide} />
         </mesh>
       )}
-      {built.peaks.length > 0 && (
-        <instancedMesh ref={peakRef} args={[undefined, undefined, built.peaks.length]}>
-          <coneGeometry args={[7, 8, 4]} />
-          <meshLambertMaterial color="#9a8a72" flatShading />
-        </instancedMesh>
-      )}
-      {built.water && (
-        <mesh geometry={built.water}>
-          <meshBasicMaterial color="#4f86a8" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} />
+      {built.hasPeaks && (
+        <mesh geometry={built.peakGeo} renderOrder={1}>
+          <meshBasicMaterial map={peakTex} transparent alphaTest={0.05} depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
       )}
       <mesh geometry={built.shore}>
-        <meshBasicMaterial color="#cfe3ea" transparent opacity={0.55} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-5} polygonOffsetUnits={-5} />
+        <meshBasicMaterial color="#a9c8d2" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+      </mesh>
+      {built.water && (
+        <mesh geometry={built.water}>
+          <meshBasicMaterial {...waterMat} />
+        </mesh>
+      )}
+      <mesh geometry={built.lineWater}>
+        <meshBasicMaterial {...waterMat} />
       </mesh>
     </group>
   );
@@ -257,8 +271,8 @@ function SettlementLabels({ data }: { data: GameData }) {
     () =>
       data.world.settlements.map((s) => {
         const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
-        const h = s.kind === "capital" ? 11 : 8;
-        return { id: s.id, p: s.pos, tex, aspect, h };
+        const h = s.kind === "capital" ? 16 : 8;
+        return { id: s.id, p: s.pos, tex, aspect, h, dy: s.kind === "capital" ? 30 : h + 6 };
       }),
     [data.world],
   );
@@ -270,7 +284,7 @@ function SettlementLabels({ data }: { data: GameData }) {
   return (
     <group>
       {items.map((it, i) => (
-        <mesh key={it.id} position={[it.p[0], H.label + 0.1, it.p[1] + it.h + 6]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={12}>
+        <mesh key={it.id} position={[it.p[0], H.label + 0.1, it.p[1] + it.dy]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={12}>
           <planeGeometry args={[it.h * it.aspect, it.h]} />
           <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent depthWrite={false} />
         </mesh>
@@ -396,21 +410,72 @@ function Settlements({ data, state }: { data: GameData; state: GameState }) {
         const kind = data.content.settlementKinds.find((k) => k.id === s.kind);
         const owner = state.regions[s.region]?.owner;
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
+        if (s.kind === "capital") return <City key={s.id} pos={s.pos} color={color} />;
         const big = kind?.major;
-        const isCapital = s.kind === "capital";
         return (
           <group key={s.id} position={[s.pos[0], 0, s.pos[1]]}>
-            <mesh position={[0, isCapital ? 5 : 3, 0]}>
-              <cylinderGeometry args={[isCapital ? 7 : big ? 5.5 : 4, isCapital ? 8 : big ? 6.5 : 4.6, isCapital ? 10 : 6, isCapital ? 8 : 6]} />
+            <mesh position={[0, 3, 0]}>
+              <cylinderGeometry args={[big ? 5.5 : 4, big ? 6.5 : 4.6, 6, 6]} />
               <meshBasicMaterial color={color} />
             </mesh>
-            <mesh position={[0, isCapital ? 13 : 7.5, 0]}>
-              <coneGeometry args={[isCapital ? 8 : 5, isCapital ? 8 : 5, isCapital ? 8 : 6]} />
+            <mesh position={[0, 7.5, 0]}>
+              <coneGeometry args={[5, 5, 6]} />
               <meshBasicMaterial color="#3a2a1a" />
             </mesh>
           </group>
         );
       })}
+    </group>
+  );
+}
+
+/** A big walled city (capital): a ring of walls with towers around a keep and roofs. */
+function City({ pos, color }: { pos: Vec2; color: string }) {
+  const R = 20;
+  const towers = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * R, Math.sin((i / 8) * Math.PI * 2) * R] as const);
+  const houses = [[-8, -6], [7, -8], [-10, 6], [9, 7], [0, 11], [-2, -12]] as const;
+  return (
+    <group position={[pos[0], 0, pos[1]]}>
+      <mesh position={[0, 0.6, 0]}>
+        <cylinderGeometry args={[R + 1, R + 1, 1.2, 32]} />
+        <meshBasicMaterial color="#cbbd9f" />
+      </mesh>
+      <mesh position={[0, 3, 0]}>
+        <cylinderGeometry args={[R, R, 6, 8, 1, true]} />
+        <meshBasicMaterial color="#8d8270" side={THREE.DoubleSide} />
+      </mesh>
+      {towers.map(([x, z], i) => (
+        <group key={i} position={[x, 0, z]}>
+          <mesh position={[0, 4.5, 0]}>
+            <cylinderGeometry args={[2.6, 3, 9, 8]} />
+            <meshBasicMaterial color="#9c917e" />
+          </mesh>
+          <mesh position={[0, 11, 0]}>
+            <coneGeometry args={[3.4, 5, 8]} />
+            <meshBasicMaterial color={color} />
+          </mesh>
+        </group>
+      ))}
+      {houses.map(([x, z], i) => (
+        <group key={i} position={[x, 0, z]}>
+          <mesh position={[0, 2.5, 0]}>
+            <boxGeometry args={[6, 5, 5]} />
+            <meshBasicMaterial color="#e2d6bb" />
+          </mesh>
+          <mesh position={[0, 6.5, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[4.6, 3.4, 4]} />
+            <meshBasicMaterial color="#3d5b8c" />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, 8, 0]}>
+        <cylinderGeometry args={[5, 6, 16, 8]} />
+        <meshBasicMaterial color="#b3a68c" />
+      </mesh>
+      <mesh position={[0, 19, 0]}>
+        <coneGeometry args={[6.5, 8, 8]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
     </group>
   );
 }

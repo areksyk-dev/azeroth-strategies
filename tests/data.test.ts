@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { validateAll } from "../src/core/data/validate";
 import { migrateWorld } from "../src/core/data/migrate";
 import { MoveGraph } from "../src/core/geo/graph";
+import { pointInRing } from "../src/core/geo/geometry";
 import type { ContentDef, ScenarioDef } from "../src/core/data/types";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -28,7 +29,14 @@ describe("shipped data", () => {
     // Arek's map: lakes in Goldshire and Stone Cairn Lake, rivers, mountains around.
     const kinds = new Set((world.features ?? []).map((f) => f.kind));
     expect(kinds).toEqual(new Set(["lake", "river", "mountains"]));
-    expect(world.features!.some((f) => f.id === "lake_stone_cairn")).toBe(true);
+    // Stone Cairn Lake is a ring of water around an island with the town on it.
+    const stone = world.features!.find((f) => f.id === "lake_stone_cairn")!;
+    expect(stone.holes).toHaveLength(1);
+    const town = world.settlements.find((s) => s.id === "s_stone_cairn_lake")!;
+    expect(pointInRing(town.pos, stone.holes![0])).toBe(true);
+    // Rivers are lines; the band at the bottom is a river, not mountains.
+    expect(world.features!.filter((f) => f.kind === "river").every((f) => f.width! > 0)).toBe(true);
+    expect(world.features!.some((f) => f.id === "river_south")).toBe(true);
     // Both solid highways and dashed roads are present, and every settlement has a road.
     const roadKinds = new Set(world.roads.map((r) => r.kind));
     expect(roadKinds.has("highway") && roadKinds.has("road")).toBe(true);
