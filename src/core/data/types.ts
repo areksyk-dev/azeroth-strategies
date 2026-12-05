@@ -231,6 +231,8 @@ export interface RulesDef {
   baseIncome: ResourceBag;
   /** Sending scouts to a region costs supplies; `days` is no longer used (the trip takes as long as the road). */
   survey: { cost: ResourceBag; days: number };
+  /** Units walk this many times slower than the road's nominal travel time (so their march is visible). */
+  unitDaysFactor: number;
   /** Raising a new scout party at the capital. */
   scout: { cost: ResourceBag; days: number };
   /** Raising a new builder party at the capital (outposts, stations and upgrades are built by builders on the spot). */
