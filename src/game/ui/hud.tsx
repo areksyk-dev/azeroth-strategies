@@ -85,7 +85,7 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
             <Icon name={speed === 0 ? "play" : "pause"} size={14} />
           </button>
           {[1, 2, 3, 4, 5].map((s) => (
-            <button key={s} className={`speed-pip ${speed >= s ? "on" : ""}`} onClick={() => onSpeed(s)} title={`Prędkość ${s} (klawisz ${s})`} />
+            <button key={s} className={`speed-pip ${speed >= s ? "on" : ""}`} onClick={() => onSpeed(s)} title={`Prędkość ${s} (klawisz ${s}): 1 dzień = ${(data.content.rules.speedsMs[s - 1] ?? 0) / 1000} s`} />
           ))}
         </div>
       </div>
