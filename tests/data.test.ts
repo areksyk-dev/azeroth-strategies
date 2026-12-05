@@ -9,7 +9,7 @@ import type { ContentDef, ScenarioDef } from "../src/core/data/types";
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 
 describe("shipped data", () => {
-  for (const id of ["test-start", "kraina-18"]) {
+  for (const id of ["test-start", "kraina-18", "kraina-27"]) {
     it(`${id}: world, content and scenario validate without errors`, () => {
       const scenario = load<ScenarioDef>(`scenarios/${id}.json`);
       const issues = validateAll(migrateWorld(load(`worlds/${scenario.world}.json`)), load<ContentDef>("content/base.json"), scenario);
@@ -17,6 +17,18 @@ describe("shipped data", () => {
       expect(errors.map((e) => e.message)).toEqual([]);
     });
   }
+
+  it("kraina-27: three subregions, one main town each, north is the hub", () => {
+    const world = migrateWorld(load("worlds/kraina-27.json"));
+    expect(world.areas.map((a) => a.name)).toEqual(["Kraina 27"]);
+    expect(world.regions.map((r) => r.id).sort()).toEqual(["r_polnoc", "r_wschod", "r_zachod"]);
+    for (const r of world.regions) expect(world.settlements.filter((s) => s.region === r.id && s.role === "center")).toHaveLength(1);
+    const g = new MoveGraph(world, load<ContentDef>("content/base.json"));
+    // From the west you can only get east by way of the north.
+    expect(g.neighbours("r_zachod").map((e) => e.to)).toEqual(["r_polnoc"]);
+    expect(g.neighbours("r_polnoc").map((e) => e.to).sort()).toEqual(["r_wschod", "r_zachod"]);
+    expect(g.hops(["r_zachod"]).size).toBe(3);
+  });
 
   it("kraina-18: one region of the first continent, every subregion reachable by road", () => {
     const world = migrateWorld(load("worlds/kraina-18.json"));

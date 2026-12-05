@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "kraina-27-1",
+  "name": "Kraina 27: druga mapa",
+  "world": "kraina-27",
+  "startDate": {
+    "year": 1,
+    "month": 1,
+    "day": 1
+  },
+  "seed": 2701,
+  "playerFaction": "f_crown",
+  "factions": [
+    {
+      "id": "f_crown",
+      "name": "Korona",
+      "adjective": "koronny",
+      "color": "#2f5fa8",
+      "playable": true,
+      "ai": "none",
+      "capital": "r_polnoc",
+      "regions": [
+        "r_polnoc"
+      ],
+      "resources": {
+        "gold": 150,
+        "food": 100,
+        "wood": 80,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 100,
+        "manpower": 50
+      }
+    },
+    {
+      "id": "f_coast",
+      "name": "Wybrzeżowcy",
+      "adjective": "wybrzeżowy",
+      "color": "#8a2f2f",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_zachod",
+      "regions": [
+        "r_zachod"
+      ],
+      "resources": {
+        "gold": 80,
+        "food": 40,
+        "wood": 40,
+        "stone": 0,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 60,
+        "manpower": 30
+      }
+    }
+  ]
+}
