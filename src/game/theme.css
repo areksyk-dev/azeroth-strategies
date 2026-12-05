@@ -1,0 +1,42 @@
+/* Shared medieval theme: dark stained wood, leather, brass trim. All original, CSS only. */
+:root {
+  --wood-0: #140e09;
+  --wood-1: #21170f;
+  --wood-2: #2e2116;
+  --wood-3: #3d2c1d;
+  --brass: #c9a45c;
+  --brass-hi: #ecd08f;
+  --brass-lo: #7d6332;
+  --parch: #e9dcbc;
+  --ink: #f0e4c8;
+  --ink-dim: #b5a383;
+  --good: #9bd27a;
+  --bad: #e5796a;
+  --font: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: var(--wood-0); color: var(--ink); font-family: var(--font); font-size: 14px; overflow: hidden; }
+button { font-family: inherit; color: inherit; }
+.muted { color: var(--ink-dim); }
+.tiny { font-size: 11.5px; }
+.pos { color: var(--good); }
+.neg { color: var(--bad); }
+.chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(0,0,0,.6); vertical-align: middle; }
+.frame {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.18)),
+    repeating-linear-gradient(92deg, rgba(255,255,255,.012) 0 3px, rgba(0,0,0,.03) 3px 7px),
+    var(--wood-2);
+  border: 1px solid var(--brass-lo);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 1px 0 rgba(236,208,143,.18), var(--shadow);
+}
+.btn, .modal button, .action {
+  display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
+  padding: 8px 12px; margin: 6px 0; border-radius: 3px; font-size: 14px; color: var(--ink);
+  background: linear-gradient(180deg, #57402a, #3a2a1b); border: 1px solid var(--brass-lo);
+  box-shadow: inset 0 1px 0 rgba(236,208,143,.25), 0 2px 4px rgba(0,0,0,.4);
+}
+.btn:hover, .modal button:hover, .action:not(:disabled):hover { border-color: var(--brass); background: linear-gradient(180deg, #6a4e33, #45321f); }
+.modal button.ghost { background: transparent; box-shadow: none; }
+.fatal { padding: 40px; color: var(--bad); }

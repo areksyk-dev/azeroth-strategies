@@ -1,0 +1,44 @@
+/** Small original glyph set for resources and UI (simple SVG shapes). */
+const paths: Record<string, string> = {
+  coin: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zm0 3.2a5.8 5.8 0 1 1 0 11.6a5.8 5.8 0 1 1 0-11.6z",
+  wheat: "M11 21V9h2v12zM12 2c2 2 2 4 0 6c-2-2-2-4 0-6zM8 6c2.5.5 3.5 2 3.5 4.5C9 10 8 8.5 8 6zm8 0c0 2.5-1 4-3.5 4.5C12.5 8 13.5 6.5 16 6zM8 11c2.5.5 3.5 2 3.5 4.5C9 15 8 13.5 8 11zm8 0c0 2.5-1 4-3.5 4.5c0-2.5 1-4 3.5-4.5z",
+  log: "M4 8h13a4 4 0 0 1 0 8H4a4 4 0 0 1 0-8zm13 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4z",
+  stone: "M5 17l2-8l6-4l6 5l1 7l-6 3z",
+  ore: "M4 18l4-9l4 3l3-7l5 13zM9 14l1 2l2-1z",
+  anvil: "M3 7h14c0 3-2 4-5 4v3h3v2H6v-2h3v-3H6C4 11 3 9 3 7zm15 0h3v2h-3z",
+  crate: "M4 6h16v13H4zm2 2v9h12V8zm1 1l10 7M17 9L7 16",
+  crystal: "M12 2l5 7l-5 13l-5-13zm0 3.5L9.3 9.3L12 16.5l2.7-7.2z",
+  book: "M4 4h7c1 0 1 1 1 1v15s0-1-1-1H4zm16 0h-7c-1 0-1 1-1 1v15s0-1 1-1h7z",
+  banner: "M6 2h2v20H6zM8 3h11l-3 4l3 4H8z",
+  crown: "M3 8l4 4l5-7l5 7l4-4l-2 11H5zm2 12h14v2H5z",
+  helm: "M12 3c5 0 8 4 8 9v6h-5v-5h-6v5H4v-6c0-5 3-9 8-9zm-1 3v5h2V6z",
+  castle: "M3 21V9h3V6h2v3h2V4h4v5h2V6h2v3h3v12h-7v-5h-4v5z",
+  scroll: "M6 3h11a3 3 0 0 1 0 6h-1v10a3 3 0 0 1-3 3H6a3 3 0 0 1 0-6h1V6a3 3 0 0 1-1-3zm3 4v9h5V7z",
+  map: "M3 5l6-2l6 2l6-2v16l-6 2l-6-2l-6 2zm6 0v14m6-12v14",
+  shield: "M12 2l8 3v6c0 5-3.5 9-8 11c-4.5-2-8-6-8-11V5z",
+  flask: "M9 2h6v2h-1v5l5 9a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l5-9V4H9z",
+  sword: "M14 3h7v7L10 21l-3-3zM4 17l3 3l-2 2l-3-3z",
+  ship: "M3 15h18l-3 5H6zM11 3h2v11h-2zm2 1l6 8h-6z",
+  people: "M8 4a3 3 0 1 1 0 6a3 3 0 0 1 0-6zm8 0a3 3 0 1 1 0 6a3 3 0 0 1 0-6zM2 20c0-4 3-7 6-7s6 3 6 7zm10 0c0-2 0-4-1-5c1-1 3-2 5-2c3 0 6 3 6 7z",
+  coins: "M8 6a6 3 0 1 0 0 .1zm-6 2v4c0 1.7 2.7 3 6 3s6-1.3 6-3V8c0 1.7-2.7 3-6 3S2 9.7 2 8zm0 6v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0 1.7-2.7 3-6 3s-6-1.3-6-3z",
+  eye: "M12 5c5 0 9 5 10 7c-1 2-5 7-10 7S3 14 2 12c1-2 5-7 10-7zm0 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z",
+  dove: "M3 14c4 0 6-2 8-6l2-3l3 2l5-1l-3 3c0 6-5 10-11 10H3l3-3z",
+  gear: "M11 2h2l1 3l3 1l3-2l1 2l-2 3l1 3l3 1v2l-3 1l-1 3l2 3l-2 1l-3-2l-3 1l-1 3h-2l-1-3l-3-1l-3 2l-1-2l2-3l-1-3l-3-1v-2l3-1l1-3l-2-3l2-1l3 2l3-1zm1 6a4 4 0 1 0 0 8a4 4 0 1 0 0-8z",
+  play: "M7 4l13 8l-13 8z",
+  pause: "M6 4h4v16H6zm8 0h4v16h-4z",
+  menu: "M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z",
+  flag: "M5 2h2v20H5zm2 1h12l-2 4l2 4H7z",
+  compass: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm4 4l-2.5 7.5L6 18l2.5-7.5z",
+  close: "M5 5l14 14M19 5L5 19",
+};
+
+export function Icon({ name, size = 16, color = "currentColor", title }: { name: string; size?: number; color?: string; title?: string }) {
+  const d = paths[name] ?? paths.coin;
+  const stroke = name === "close" || name === "crate" || name === "map";
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden={!title} role={title ? "img" : undefined} style={{ flex: "none" }}>
+      {title && <title>{title}</title>}
+      <path d={d} fill={stroke && name === "close" ? "none" : color} stroke={stroke ? color : "none"} strokeWidth={stroke ? 1.8 : 0} fillRule="evenodd" />
+    </svg>
+  );
+}
