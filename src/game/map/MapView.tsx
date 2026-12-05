@@ -78,6 +78,15 @@ function areaColor(data: GameData, areaId: Id | undefined): THREE.Color {
   return new THREE.Color(a?.color ?? (i >= 0 ? AREA_PALETTE[i % AREA_PALETTE.length] : "#9a8f78"));
 }
 
+/** Political map: land nobody owns yet is a translucent grey; it takes its owner's colour once claimed. */
+const UNOWNED_GREY = "#9b9b97";
+const UNOWNED_OPACITY = 0.55;
+
+function isUnowned(data: GameData, state: GameState, id: Id, mode: MapMode): boolean {
+  const terrain = data.content.terrains.find((t) => t.id === data.world.regions.find((r) => r.id === id)?.terrain);
+  return mode === "political" && !state.regions[id]?.owner && !terrain?.impassable;
+}
+
 function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, hovered: boolean): THREE.Color {
   const region = data.world.regions.find((r) => r.id === id)!;
   const terrain = data.content.terrains.find((t) => t.id === region.terrain);
@@ -90,7 +99,7 @@ function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, ho
       const fc = data.scenario.factions.find((f) => f.id === rs.owner)?.color ?? "#fff";
       c.lerp(tmpA.set(fc), 0.62);
     } else if (!terrain?.impassable) {
-      c.lerp(tmpB.set("#d8c8a0"), 0.25);
+      c.set(UNOWNED_GREY); // unclaimed land stays grey until someone takes it
     }
   } else if (mode === "regions") {
     if (!terrain?.impassable) c.copy(areaColor(data, region.area)).lerp(tmpB.set(terrain?.color ?? "#888"), 0.2);
@@ -99,7 +108,7 @@ function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, ho
     c.getHSL(hsl);
     c.setHSL(hsl.h, hsl.s * 0.35, Math.min(0.75, hsl.l + 0.15));
   }
-  if (!known && !terrain?.impassable) c.multiplyScalar(0.55); // fog of the unknown
+  if (!known && !terrain?.impassable && !(mode === "political" && !rs?.owner)) c.multiplyScalar(0.55); // fog of the unknown
   if (hovered) c.lerp(tmpA.set("#fff3d0"), 0.22);
   return c;
 }
@@ -128,7 +137,7 @@ function Regions({ data, state, mode, onSelect }: Props) {
           }}
           onPointerOut={() => setHover((h) => (h === id ? null : h))}
         >
-          <meshBasicMaterial color={regionColor(data, state, id, mode, hover === id)} side={THREE.DoubleSide} transparent opacity={0.9} />
+          <meshBasicMaterial color={regionColor(data, state, id, mode, hover === id)} side={THREE.DoubleSide} transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.9} />
         </mesh>
       ))}
     </group>
