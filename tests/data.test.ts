@@ -1,14 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { validateAll } from "../src/core/data/validate";
-import type { ContentDef, ScenarioDef, WorldDef } from "../src/core/data/types";
+import { migrateWorld } from "../src/core/data/migrate";
+import { MoveGraph } from "../src/core/geo/graph";
+import type { ContentDef, ScenarioDef } from "../src/core/data/types";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 
 describe("shipped data", () => {
-  it("test world, content and scenario validate without errors", () => {
-    const issues = validateAll(load<WorldDef>("worlds/test-start.json"), load<ContentDef>("content/base.json"), load<ScenarioDef>("scenarios/test-start.json"));
-    const errors = issues.filter((i) => i.severity === "error");
-    expect(errors.map((e) => e.message)).toEqual([]);
+  for (const id of ["test-start", "kraina-18"]) {
+    it(`${id}: world, content and scenario validate without errors`, () => {
+      const scenario = load<ScenarioDef>(`scenarios/${id}.json`);
+      const issues = validateAll(migrateWorld(load(`worlds/${scenario.world}.json`)), load<ContentDef>("content/base.json"), scenario);
+      const errors = issues.filter((i) => i.severity === "error");
+      expect(errors.map((e) => e.message)).toEqual([]);
+    });
+  }
+
+  it("kraina-18: one region of the first continent, every subregion reachable by road", () => {
+    const world = migrateWorld(load("worlds/kraina-18.json"));
+    const content = load<ContentDef>("content/base.json");
+    expect(world.continents.map((c) => c.name)).toEqual(["Kontynent 1"]);
+    expect(world.areas.map((a) => a.name)).toEqual(["Kraina 18"]);
+    expect(world.regions.length).toBe(7);
+    const g = new MoveGraph(world, content);
+    expect(g.hops(["r_stormwind"]).size).toBe(7);
   });
 });

@@ -2,9 +2,10 @@
  * Editing operations on a WorldDef. Pure functions: each returns a new world,
  * so undo/redo is a stack of snapshots. Shared vertices keep borders shared.
  */
-import type { ContentDef, Id, LinkDef, LinkKind, RegionDef, Vec2, WorldDef } from "../core/data/types";
+import type { ContentDef, Id, RegionDef, Vec2, WorldDef } from "../core/data/types";
 import { WORLD_SCHEMA_VERSION } from "../core/data/types";
-import { edgeKey, edgeOwners, pointInRegion, polylineCrossesRing, regionRings } from "../core/geo/geometry";
+import { edgeKey, pointInRegion } from "../core/geo/geometry";
+import { addRoads, addWildRoads, RegionLocator, splitIntoRoads } from "../core/geo/roads";
 
 export function emptyWorld(size: Vec2 = [1600, 1000]): WorldDef {
   return {
@@ -14,11 +15,11 @@ export function emptyWorld(size: Vec2 = [1600, 1000]): WorldDef {
     dataVersion: 1,
     size,
     vertices: {},
-    areas: [{ id: "a_main", name: "Obszar 1" }],
+    continents: [{ id: "c_1", name: "Kontynent 1" }],
+    areas: [{ id: "a_main", name: "Region 1", continent: "c_1" }],
     regions: [],
     roads: [],
     settlements: [],
-    links: [],
   };
 }
 
@@ -150,7 +151,7 @@ export function updateRegion(world: WorldDef, id: Id, patch: Partial<RegionDef>)
   Object.assign(r, patch);
   if (newId) {
     for (const s of w.settlements) if (s.region === id) s.region = newId;
-    for (const l of w.links) {
+    for (const l of w.roads) {
       if (l.a === id) l.a = newId;
       if (l.b === id) l.b = newId;
     }
@@ -161,7 +162,7 @@ export function updateRegion(world: WorldDef, id: Id, patch: Partial<RegionDef>)
 export function deleteRegion(world: WorldDef, id: Id): WorldDef {
   const w = clone(world);
   w.regions = w.regions.filter((r) => r.id !== id);
-  w.links = w.links.filter((l) => l.a !== id && l.b !== id);
+  w.roads = w.roads.filter((l) => l.a !== id && l.b !== id);
   w.settlements = w.settlements.filter((s) => s.region !== id);
   return pruneVertices(w);
 }
@@ -178,47 +179,31 @@ export function regionAt(world: WorldDef, p: Vec2): RegionDef | undefined {
   return undefined;
 }
 
-export function toggleLink(world: WorldDef, a: Id, b: Id, kind: LinkKind = "land"): WorldDef {
-  if (a === b) return world;
-  const w = clone(world);
-  const i = w.links.findIndex((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-  if (i >= 0) w.links.splice(i, 1);
-  else w.links.push({ a, b, kind });
-  return w;
-}
+/** Kinds that jump straight from the first to the last region of the line (they cross sea or nothing at all). */
+export const DIRECT_ROAD_KINDS = new Set(["sea", "portal"]);
 
 /**
- * Rebuilds movement links from shared borders. Keeps the kind of links that
- * already exist, keeps manual links between non-touching regions (sea lanes,
- * portals), skips impassable terrain, and upgrades to "road" where a road crosses the border.
+ * Adds a drawn road. A land road is cut at region borders into region-to-region
+ * roads; a sea route or portal joins only the regions at its two ends.
+ * Returns the new road ids.
  */
-export function autoLinks(world: WorldDef, content?: ContentDef): WorldDef {
+export function addRoadLine(world: WorldDef, line: Vec2[], kind: Id): { world: WorldDef; ids: Id[] } {
+  const w = clone(world);
+  const locator = new RegionLocator(w);
+  if (DIRECT_ROAD_KINDS.has(kind)) {
+    const a = locator.at(line[0]), b = locator.at(line[line.length - 1]);
+    if (!a || !b || a.id === b.id) return { world: w, ids: [] };
+    return { world: w, ids: addRoads(w, [{ a: a.id, b: b.id, kind, points: line }]) };
+  }
+  const ids = addRoads(w, splitIntoRoads(w, line, kind, locator));
+  return { world: w, ids };
+}
+
+/** Adds cross-country ("wild") roads between neighbours that have no road yet. */
+export function addMissingWildRoads(world: WorldDef, content?: ContentDef): { world: WorldDef; ids: Id[] } {
   const w = clone(world);
   const impassable = new Set(content?.terrains.filter((t) => t.impassable).map((t) => t.id) ?? ["sea", "lake", "peaks"]);
-  const byId = new Map(w.regions.map((r) => [r.id, r]));
-  const old = new Map(w.links.map((l) => [edgeKey(l.a, l.b), l]));
-  const pairs = new Set<string>();
-  for (const owners of edgeOwners(w).values())
-    for (let i = 0; i < owners.length; i++) for (let j = i + 1; j < owners.length; j++) pairs.add(edgeKey(owners[i], owners[j]));
-  const links: LinkDef[] = [];
-  for (const key of [...pairs].sort()) {
-    const [a, b] = key.split("|");
-    const ra = byId.get(a)!, rb = byId.get(b)!;
-    if (impassable.has(ra.terrain) || impassable.has(rb.terrain)) continue;
-    const prev = old.get(key);
-    let kind: LinkKind = prev?.kind ?? "land";
-    if (!prev) {
-      const crossing = w.roads.find((road) => {
-        const ia = road.points.some((p) => pointInRegion(w, ra, p)), ib = road.points.some((p) => pointInRegion(w, rb, p));
-        return ia && ib && regionRings(w, ra).some((ring) => polylineCrossesRing(road.points, ring));
-      });
-      if (crossing) kind = crossing.kind === "pass" ? "pass" : crossing.kind === "bridge" ? "bridge" : crossing.kind === "tunnel" ? "tunnel" : "road";
-    }
-    links.push({ a, b, kind });
-  }
-  for (const l of w.links) if (!pairs.has(edgeKey(l.a, l.b)) && byId.has(l.a) && byId.has(l.b)) links.push(l);
-  w.links = links;
-  return w;
+  return { world: w, ids: addWildRoads(w, impassable) };
 }
 
 /** Re-assigns each settlement to the region that contains it. */
@@ -267,4 +252,55 @@ export function nearestEdge(world: WorldDef, p: Vec2, maxDist: number): { a: Id;
         }
       }
   return best;
+}
+
+/**
+ * Adds an imported piece of map (one region with its subregions, e.g. from a
+ * picture) to an existing world, shifted by `offset`, on the given continent.
+ * Every id is renamed where it would clash, so nothing in `base` changes.
+ * The world grows to fit. The new piece shares no border vertices with the
+ * old map: connect them with roads.
+ */
+export function mergeWorld(base: WorldDef, piece: WorldDef, offset: Vec2, continentId: Id): WorldDef {
+  const w = clone(base);
+  const taken = {
+    v: new Set(Object.keys(w.vertices)),
+    r: new Set(w.regions.map((r) => r.id)),
+    a: new Set(w.areas.map((a) => a.id)),
+    s: new Set(w.settlements.map((s) => s.id)),
+    road: new Set(w.roads.map((r) => r.id)),
+  };
+  const fresh = (set: Set<string>, id: string) => {
+    let out = id, n = 2;
+    while (set.has(out)) out = `${id}_${n++}`;
+    set.add(out);
+    return out;
+  };
+  const shift = (p: Vec2): Vec2 => [Math.round((p[0] + offset[0]) * 10) / 10, Math.round((p[1] + offset[1]) * 10) / 10];
+  const vMap = new Map<Id, Id>(), rMap = new Map<Id, Id>(), aMap = new Map<Id, Id>();
+  let vn = Object.keys(w.vertices).length;
+  for (const [id, p] of Object.entries(piece.vertices)) {
+    let nid = id;
+    if (taken.v.has(nid)) {
+      do nid = `v${++vn}`;
+      while (taken.v.has(nid));
+    }
+    taken.v.add(nid);
+    vMap.set(id, nid);
+    w.vertices[nid] = shift(p);
+  }
+  for (const a of piece.areas) {
+    const nid = fresh(taken.a, a.id);
+    aMap.set(a.id, nid);
+    w.areas.push({ ...a, id: nid, continent: continentId });
+  }
+  for (const r of piece.regions) {
+    const nid = fresh(taken.r, r.id);
+    rMap.set(r.id, nid);
+    w.regions.push({ ...r, id: nid, area: r.area ? aMap.get(r.area) : undefined, parts: r.parts.map((ring) => ring.map((v) => vMap.get(v)!)), label: r.label && shift(r.label) });
+  }
+  for (const s of piece.settlements) w.settlements.push({ ...s, id: fresh(taken.s, s.id), region: rMap.get(s.region)!, pos: shift(s.pos) });
+  for (const r of piece.roads) w.roads.push({ ...r, id: fresh(taken.road, r.id), a: rMap.get(r.a)!, b: rMap.get(r.b)!, points: r.points.map(shift) });
+  w.size = [Math.max(w.size[0], offset[0] + piece.size[0]), Math.max(w.size[1], offset[1] + piece.size[1])];
+  return w;
 }

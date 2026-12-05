@@ -1,13 +1,18 @@
 /**
  * Generates the placeholder starting-area world (original geometry, neutral names).
- * Run: node scripts/generate-test-world.ts
+ * Run: npx tsx scripts/generate-test-world.ts
  *
  * Arek replaces this with his own traced map from the editor; the engine only
  * reads public/data/worlds/<id>.json, so nothing else depends on this script.
  */
 import { Delaunay } from "d3-delaunay";
 import { writeFileSync } from "node:fs";
-import type { WorldDef, RegionDef, LinkDef, RoadDef, SettlementDef, Vec2 } from "../src/core/data/types";
+import type { RegionDef, SettlementDef, Vec2 } from "../src/core/data/types";
+import { migrateWorld } from "../src/core/data/migrate";
+
+/** Written in the old (schema 1) shape and migrated, which cuts the drawn roads at borders. */
+type LinkDef = { a: string; b: string; kind: string };
+type RoadDef = { id: string; kind: string; name?: string; points: Vec2[] };
 
 let seed = 20261204;
 const rnd = () => {
@@ -189,7 +194,7 @@ for (const road of roads) {
   }
 }
 
-const world: WorldDef = {
+const world = migrateWorld({
   schemaVersion: 1,
   id: "test-start",
   name: "Kraina testowa (placeholder)",
@@ -204,7 +209,7 @@ const world: WorldDef = {
   roads,
   settlements,
   links,
-};
+});
 
 writeFileSync(new URL("../public/data/worlds/test-start.json", import.meta.url), JSON.stringify(world, null, 1));
-console.log(`regions=${regions.length} vertices=${vCount} links=${links.length} settlements=${settlements.length}`);
+console.log(`regions=${regions.length} vertices=${vCount} roads=${world.roads.length} settlements=${settlements.length}`);

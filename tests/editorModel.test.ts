@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addRegion, addVertex, autoLinks, emptyWorld, mergeVertices, splitEdge, traceAlongBorder } from "../src/editor/model";
+import { addMissingWildRoads, addRegion, addRoadLine, addVertex, emptyWorld, mergeVertices, mergeWorld, splitEdge, traceAlongBorder } from "../src/editor/model";
 import { edgeOwners } from "../src/core/geo/geometry";
 import { validateWorld } from "../src/core/data/validate";
 import type { Vec2, WorldDef } from "../src/core/data/types";
@@ -15,7 +15,7 @@ function square(w: WorldDef, pts: Vec2[]) {
 }
 
 describe("editor model", () => {
-  it("a region drawn along a neighbour's border shares its vertices and gets a link", () => {
+  it("a region drawn along a neighbour's border shares its vertices and gets a wild road", () => {
     let { w, ids } = square(emptyWorld(), [[0, 0], [100, 0], [100, 50], [100, 100], [0, 100]]);
     w = addRegion(w, ids, { name: "Zachód" }).world;
     // Draw the east neighbour: click top-right corner, then bottom-right corner (border is traced), then two new points.
@@ -26,9 +26,19 @@ describe("editor model", () => {
     w = addRegion(w, [ids[1], ...traced, ids[3], ...extra.ids], { name: "Wschód" }).world;
     const shared = [...edgeOwners(w).values()].filter((o) => o.length === 2);
     expect(shared.length).toBe(2);
-    w = autoLinks(w);
-    expect(w.links).toEqual([{ a: "r_wschod", b: "r_zachod", kind: "land" }]);
+    w = addMissingWildRoads(w).world;
+    expect(w.roads.map((r) => [r.a, r.b, r.kind])).toEqual([["r_wschod", "r_zachod", "wild"]]);
     expect(validateWorld(w).filter((i) => i.severity === "error")).toEqual([]);
+    // A drawn road across both is cut at the border into one region-to-region road.
+    const r = addRoadLine(w, [[20, 50], [180, 50]], "highway");
+    expect(r.ids.length).toBe(1);
+    expect(r.world.roads.find((x) => x.id === r.ids[0])).toMatchObject({ a: "r_zachod", b: "r_wschod", kind: "highway" });
+    // A piece added to the map gets fresh ids and stays on its continent.
+    const merged = mergeWorld(w, w, [300, 0], "c_1");
+    expect(merged.regions.length).toBe(4);
+    expect(new Set(merged.regions.map((x) => x.id)).size).toBe(4);
+    expect(merged.size[0]).toBeGreaterThanOrEqual(500);
+    expect(validateWorld(merged).filter((i) => i.severity === "error")).toEqual([]);
   });
 
   it("splitting a shared edge inserts the vertex in both regions", () => {

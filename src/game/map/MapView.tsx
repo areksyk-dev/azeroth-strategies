@@ -7,7 +7,7 @@ import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
 import { dashes, geometryFrom, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
 
-export type MapMode = "political" | "terrain" | "logistics";
+export type MapMode = "political" | "terrain" | "regions" | "logistics";
 
 interface Props {
   data: GameData;
@@ -18,7 +18,7 @@ interface Props {
   focus?: CameraFocus;
 }
 
-const H = { ground: -0.5, fill: 0, edge: 0.15, road: 0.3, border: 0.45, select: 0.6, link: 0.7, label: 0.9 };
+const H = { ground: -0.5, fill: 0, edge: 0.15, areaEdge: 0.2, road: 0.3, border: 0.45, select: 0.6, label: 0.9 };
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
@@ -34,13 +34,14 @@ export function MapView(props: Props) {
       <Ground size={[w, h]} />
       <Regions {...props} />
       <RegionEdges data={props.data} />
-      <Roads data={props.data} />
+      <HierarchyBorders data={props.data} />
+      <Roads data={props.data} mode={props.mode} />
       <FactionBorders data={props.data} state={props.state} />
       {props.selected && <Selection data={props.data} id={props.selected} />}
-      {props.mode === "logistics" && <Links data={props.data} />}
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
       <Labels data={props.data} state={props.state} />
+      <AreaLabels data={props.data} />
     </Canvas>
   );
 }
@@ -62,6 +63,15 @@ function Ground({ size }: { size: [number, number] }) {
 
 const tmpA = new THREE.Color(), tmpB = new THREE.Color();
 
+const AREA_PALETTE = ["#c9a24a", "#7fa35a", "#b4664a", "#6c8fb3", "#a77bb0", "#5fa39a", "#c7865a", "#8f9c4f", "#b5577a", "#7a83c4"];
+
+/** Colour of a region (middle level) in the "regions" map mode: its own colour, else one from the palette. */
+function areaColor(data: GameData, areaId: Id | undefined): THREE.Color {
+  const i = data.world.areas.findIndex((a) => a.id === areaId);
+  const a = data.world.areas[i];
+  return new THREE.Color(a?.color ?? (i >= 0 ? AREA_PALETTE[i % AREA_PALETTE.length] : "#9a8f78"));
+}
+
 function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, hovered: boolean): THREE.Color {
   const region = data.world.regions.find((r) => r.id === id)!;
   const terrain = data.content.terrains.find((t) => t.id === region.terrain);
@@ -76,6 +86,8 @@ function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, ho
     } else if (!terrain?.impassable) {
       c.lerp(tmpB.set("#d8c8a0"), 0.25);
     }
+  } else if (mode === "regions") {
+    if (!terrain?.impassable) c.copy(areaColor(data, region.area)).lerp(tmpB.set(terrain?.color ?? "#888"), 0.2);
   } else if (mode === "logistics") {
     const hsl = { h: 0, s: 0, l: 0 };
     c.getHSL(hsl);
@@ -141,25 +153,57 @@ function RegionEdges({ data }: { data: GameData }) {
   );
 }
 
-function Roads({ data }: { data: GameData }) {
-  const { main, minor } = useMemo(() => {
-    const main: number[] = [], minor: number[] = [];
+/** Roads drawn in the style of their kind (content.roadKinds). Cross-country "wild" ways show only in the roads map mode. */
+function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
+  const groups = useMemo(() => {
+    const by = new Map<Id, number[]>();
     for (const r of data.world.roads) {
-      if (r.kind === "main") {
-        ribbon(r.points, 5, H.road - 0.05, main);
-      } else {
-        for (const d of dashes(r.points, 9, 6)) ribbon(d, r.kind === "path" ? 2 : 3, H.road, minor);
-      }
+      const k = data.content.roadKinds.find((x) => x.id === r.kind);
+      if (!k) continue;
+      if (k.id === "wild" && mode !== "logistics") continue;
+      const list = by.get(k.id) ?? [];
+      const w = mode === "logistics" ? k.width * 1.3 : k.width;
+      if (k.dash) for (const d of dashes(r.points, k.dash[0], k.dash[1])) ribbon(d, w, H.road, list);
+      else ribbon(r.points, w, H.road - 0.05, list);
+      by.set(k.id, list);
     }
-    return { main: geometryFrom(main), minor: geometryFrom(minor) };
+    return [...by].map(([id, pos]) => ({ id, geo: geometryFrom(pos), color: data.content.roadKinds.find((x) => x.id === id)!.color }));
+  }, [data.world, data.content, mode]);
+  return (
+    <group>
+      {groups.map((g) => (
+        <mesh key={g.id} geometry={g.geo}>
+          <meshBasicMaterial color={g.color} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Heavier lines where the region (middle level) changes, heaviest where the continent changes. */
+function HierarchyBorders({ data }: { data: GameData }) {
+  const { areaGeo, contGeo } = useMemo(() => {
+    const areaOf = new Map(data.world.regions.map((r) => [r.id, r.area]));
+    const contOf = new Map(data.world.areas.map((a) => [a.id, a.continent]));
+    const areaPos: number[] = [], contPos: number[] = [];
+    for (const [key, owners] of edgeOwners(data.world)) {
+      if (owners.length !== 2) continue;
+      const [ra, rb] = owners.map((o) => areaOf.get(o));
+      if (ra === rb) continue;
+      const [a, b] = key.split("|");
+      const seg = [data.world.vertices[a], data.world.vertices[b]];
+      if (contOf.get(ra ?? "") !== contOf.get(rb ?? "")) ribbon(seg, 4, H.areaEdge, contPos);
+      else ribbon(seg, 2.4, H.areaEdge, areaPos);
+    }
+    return { areaGeo: geometryFrom(areaPos), contGeo: geometryFrom(contPos) };
   }, [data.world]);
   return (
     <group>
-      <mesh geometry={main}>
-        <meshBasicMaterial color="#e9d6a6" side={THREE.DoubleSide} />
+      <mesh geometry={areaGeo}>
+        <meshBasicMaterial color="#2b1f12" transparent opacity={0.8} side={THREE.DoubleSide} />
       </mesh>
-      <mesh geometry={minor}>
-        <meshBasicMaterial color="#dcc490" side={THREE.DoubleSide} />
+      <mesh geometry={contGeo}>
+        <meshBasicMaterial color="#1a120a" side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
@@ -246,32 +290,6 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
   );
 }
 
-const LINK_COLORS: Record<string, string> = { land: "#f4ead2", road: "#ffd36b", pass: "#d98b4a", ford: "#7fc3e0", bridge: "#c8c8c8", sea: "#5fa8ff", tunnel: "#a07ad0", portal: "#d070ff" };
-
-function Links({ data }: { data: GameData }) {
-  const groups = useMemo(() => {
-    const centre = new Map(data.world.regions.map((r) => [r.id, regionLabelPoint(data.world, r)]));
-    const by = new Map<string, number[]>();
-    for (const l of data.world.links) {
-      const a = centre.get(l.a), b = centre.get(l.b);
-      if (!a || !b) continue;
-      const list = by.get(l.kind) ?? [];
-      ribbon([a, b], l.kind === "road" ? 3 : 2, H.link, list);
-      by.set(l.kind, list);
-    }
-    return [...by].map(([k, pos]) => ({ k, geo: geometryFrom(pos) }));
-  }, [data.world]);
-  return (
-    <group>
-      {groups.map((g) => (
-        <mesh key={g.k} geometry={g.geo}>
-          <meshBasicMaterial color={LINK_COLORS[g.k] ?? "#fff"} side={THREE.DoubleSide} transparent opacity={0.9} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 function Settlements({ data, state }: { data: GameData; state: GameState }) {
   return (
     <group>
@@ -354,6 +372,47 @@ function Labels({ data, state }: { data: GameData; state: GameState }) {
         <mesh key={it.id} position={[it.p[0], H.label, it.p[1] - 14]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={10}>
           <planeGeometry args={[it.width, it.width / it.aspect]} />
           <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Names of regions (middle level), shown when zoomed out, where subregion names fade. */
+function AreaLabels({ data }: { data: GameData }) {
+  const items = useMemo(() => {
+    const out: { id: Id; p: Vec2; tex: THREE.Texture; aspect: number; width: number }[] = [];
+    for (const a of data.world.areas) {
+      const subs = data.world.regions.filter((r) => r.area === a.id && !data.content.terrains.find((t) => t.id === r.terrain)?.impassable);
+      if (!subs.length) continue;
+      let sx = 0, sy = 0, sw = 0;
+      const pts: Vec2[] = [];
+      for (const r of subs) {
+        const rings = regionRings(data.world, r);
+        const w = rings.reduce((s, ring) => s + Math.abs(area(ring)), 0);
+        const p = regionLabelPoint(data.world, r);
+        sx += p[0] * w;
+        sy += p[1] * w;
+        sw += w;
+        pts.push(...rings.flat());
+      }
+      const [x0, , x1] = bbox(pts);
+      const { tex, aspect } = textTexture(a.name.toUpperCase(), { color: "#2a1a0a" });
+      out.push({ id: a.id, p: [sx / sw, sy / sw], tex, aspect, width: Math.min((x1 - x0) * 0.6, a.name.length * 40) });
+    }
+    return out;
+  }, [data.world, data.content]);
+  const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  useFrame(({ camera }) => {
+    const o = THREE.MathUtils.clamp((camera.position.y - 1150) / 300, 0, 0.85);
+    for (const m of mats.current) if (m) m.opacity = o;
+  });
+  return (
+    <group>
+      {items.map((it, i) => (
+        <mesh key={it.id} position={[it.p[0], H.label + 0.05, it.p[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={11}>
+          <planeGeometry args={[it.width, it.width / it.aspect]} />
+          <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent opacity={0} depthWrite={false} />
         </mesh>
       ))}
     </group>

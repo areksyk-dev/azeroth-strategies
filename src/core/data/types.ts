@@ -2,10 +2,16 @@
  * Data model for everything the engine loads from files.
  *
  * Three layers, kept strictly apart:
- *  - WorldDef     static geography (vertices, regions, roads, settlements, links)
+ *  - WorldDef     static geography (vertices, regions, roads, settlements)
  *  - ContentDef   rules and catalogues (resources, terrains, settlement kinds, rules)
  *  - ScenarioDef  starting situation (factions, who owns what, start stockpiles)
  * Campaign state (what changes during play) lives in core/sim/state.ts.
+ *
+ * Map hierarchy (three levels, as shown to the player):
+ *   continent (ContinentDef)  →  region (AreaDef)  →  subregion (RegionDef).
+ * The smallest unit, RegionDef, is what is owned, claimed and moved through;
+ * in the UI it is called a "podregion". AreaDef groups subregions into a
+ * "region"; ContinentDef groups regions.
  *
  * Coordinates: map units, x to the right, y downwards (like an image), so
  * a reference picture can be traced 1:1. The 3D renderer maps (x, y) to (X, Z).
@@ -14,7 +20,7 @@
 export type Vec2 = [number, number];
 export type Id = string;
 
-export const WORLD_SCHEMA_VERSION = 1;
+export const WORLD_SCHEMA_VERSION = 2;
 
 export interface WorldDef {
   schemaVersion: number;
@@ -26,22 +32,34 @@ export interface WorldDef {
   size: Vec2;
   /** Shared vertices. Regions reference them, so a moved vertex moves every border that uses it. */
   vertices: Record<Id, Vec2>;
+  continents: ContinentDef[];
+  /** Regions of a continent (middle level). */
   areas: AreaDef[];
+  /** Subregions: the smallest map unit. */
   regions: RegionDef[];
+  /** Roads are the movement graph: every road joins two regions (Stellaris hyperlanes). */
   roads: RoadDef[];
   settlements: SettlementDef[];
-  links: LinkDef[];
   /** Optional editor-only info about the tracing image (never the image itself). */
   reference?: { x: number; y: number; scale: number; opacity: number };
 }
 
-/** Group of regions, e.g. a zone/province of a continent (GDD 3.2). */
+/** Top level of the map: a continent made of regions. */
+export interface ContinentDef {
+  id: Id;
+  name: string;
+}
+
+/** Middle level ("region" in the UI): a group of subregions on one continent. */
 export interface AreaDef {
   id: Id;
   name: string;
-  continent?: string;
+  continent?: Id;
+  /** Colour in the "regions" map mode. */
+  color?: string;
 }
 
+/** Smallest map unit ("subregion" in the UI). */
 export interface RegionDef {
   id: Id;
   name: string;
@@ -53,13 +71,21 @@ export interface RegionDef {
   label?: Vec2;
 }
 
-export type RoadKind = "main" | "local" | "path" | "pass" | "bridge" | "tunnel";
-
+/**
+ * A road between two regions. Roads ARE the connections: two regions are linked
+ * for movement exactly when a road joins them. The kind (from content.roadKinds)
+ * sets speed; the drawn line sets length, so travel time = length / speed.
+ * Kinds such as "wild" (no road, cross-country), "sea" or "portal" cover
+ * links that are not built roads.
+ */
 export interface RoadDef {
   id: Id;
-  kind: RoadKind;
-  name?: string;
+  a: Id;
+  b: Id;
+  kind: Id;
+  /** Drawn line from a point in region a to a point in region b. */
   points: Vec2[];
+  name?: string;
 }
 
 export interface SettlementDef {
@@ -68,19 +94,6 @@ export interface SettlementDef {
   region: Id;
   kind: Id;
   pos: Vec2;
-}
-
-/**
- * A movement link between two regions (the "hyperlane"). Geometric adjacency and
- * movement are separate: two regions can touch with no link (impassable peaks),
- * or be linked without touching (sea lane, portal).
- */
-export type LinkKind = "land" | "road" | "pass" | "ford" | "bridge" | "sea" | "tunnel" | "portal";
-
-export interface LinkDef {
-  a: Id;
-  b: Id;
-  kind: LinkKind;
 }
 
 export interface ResourceDef {
@@ -100,7 +113,7 @@ export interface TerrainDef {
   color: string;
   /** Monthly yield of a region with this terrain once an outpost holds it. */
   yields: ResourceBag;
-  /** Movement cost multiplier, for the path-finder. */
+  /** Cross-country movement multiplier (applies to road kinds with terrainAffected). */
   moveCost: number;
   /** Not claimable, not passable (deep sea, impassable peaks). */
   impassable?: boolean;
@@ -116,10 +129,19 @@ export interface SettlementKindDef {
   major?: boolean;
 }
 
-export interface LinkKindDef {
-  id: LinkKind;
+export interface RoadKindDef {
+  id: Id;
   name: string;
-  moveCost: number;
+  /** Map units travelled per day. */
+  speed: number;
+  /** Off-road kinds are slowed by the terrain of the regions they cross. */
+  terrainAffected?: boolean;
+  /** Look on the map. */
+  color: string;
+  width: number;
+  dash?: [number, number];
+  /** Colour that marks this kind in an imported map picture (#rrggbb). */
+  imageColor?: string;
 }
 
 export interface OutpostLevelDef {
@@ -146,7 +168,7 @@ export interface ContentDef {
   resources: ResourceDef[];
   terrains: TerrainDef[];
   settlementKinds: SettlementKindDef[];
-  linkKinds: LinkKindDef[];
+  roadKinds: RoadKindDef[];
   rules: RulesDef;
 }
 

@@ -1,17 +1,18 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import type { ContentDef, Id, LinkKind, RoadKind, Vec2, WorldDef } from "../core/data/types";
+import type { ContentDef, Id, Vec2, WorldDef } from "../core/data/types";
+import { migrateWorld } from "../core/data/migrate";
 import { regionLabelPoint, regionRings } from "../core/geo/geometry";
 import { validateWorld, type Issue } from "../core/data/validate";
 import { LOCAL_WORLD_KEY } from "../shared/loadData";
 import { idbGet, idbSet } from "./idb";
 import {
-  addRegion, addVertex, autoLinks, deleteRegion, deleteVertex, emptyWorld, mergeVertices, moveVertex, nearestEdge, nearestVertex,
-  reassignSettlements, regionAt, splitEdge, toggleLink, traceAlongBorder, uniqueId,
+  addMissingWildRoads, addRegion, addRoadLine, addVertex, deleteRegion, deleteVertex, emptyWorld, mergeVertices, moveVertex, nearestEdge, nearestVertex,
+  reassignSettlements, regionAt, splitEdge, traceAlongBorder, uniqueId,
 } from "./model";
 import { PropertiesPanel, ValidationPanel, ImportDialog, ReferenceControls } from "./panels";
 
-export type Tool = "select" | "region" | "road" | "settlement" | "link";
-export type Selection = { kind: "region" | "vertex" | "road" | "settlement" | "link" | "world"; id: Id } | null;
+export type Tool = "select" | "region" | "road" | "settlement";
+export type Selection = { kind: "region" | "vertex" | "road" | "settlement" | "area" | "continent" | "world"; id: Id } | null;
 
 type DraftPoint = { kind: "vertex"; id: Id } | { kind: "edge"; a: Id; b: Id; p: Vec2 } | { kind: "free"; p: Vec2 };
 
@@ -20,16 +21,15 @@ const REF_KEY = "reference-image";
 
 const TOOLS: { id: Tool; name: string; key: string; help: string }[] = [
   { id: "select", name: "Zaznacz", key: "V", help: "Klik: zaznacz. Przeciągnij wierzchołek, by go przesunąć (upuść na inny, by scalić). Dwuklik na granicy: nowy wierzchołek. Delete: usuń." },
-  { id: "region", name: "Region", key: "R", help: "Klikaj punkty obwiedni. Punkty przyciągają się do wierzchołków i granic. Dwa kolejne punkty na granicy sąsiada: obwiednia pójdzie po jego granicy. Enter lub klik w pierwszy punkt: zamknij. Backspace: cofnij punkt. Esc: anuluj." },
-  { id: "road", name: "Droga", key: "D", help: "Klikaj punkty drogi, Enter lub dwuklik kończy. Rodzaj drogi wybierz w panelu. Esc: anuluj." },
-  { id: "settlement", name: "Osada", key: "S", help: "Klik w regionie stawia osadę. Nazwę i typ ustawisz w panelu po prawej." },
-  { id: "link", name: "Połączenie", key: "L", help: "Kliknij dwa regiony, by dodać lub usunąć połączenie (przejście dla armii). Rodzaj ustawisz w panelu." },
+  { id: "region", name: "Podregion", key: "R", help: "Klikaj punkty obwiedni. Punkty przyciągają się do wierzchołków i granic. Dwa kolejne punkty na granicy sąsiada: obwiednia pójdzie po jego granicy. Enter lub klik w pierwszy punkt: zamknij. Backspace: cofnij punkt. Esc: anuluj." },
+  { id: "road", name: "Droga", key: "D", help: "Klikaj punkty drogi, Enter lub dwuklik kończy. Droga jest cięta na granicach: każdy odcinek łączy dwa sąsiednie podregiony. Szlak morski i portal łączą tylko pierwszy i ostatni podregion. Rodzaj drogi wybierz pod narzędziami. Esc: anuluj." },
+  { id: "settlement", name: "Osada", key: "S", help: "Klik w podregionie stawia osadę. Nazwę i typ ustawisz w panelu po prawej." },
 ];
 
 export function Editor({ content, shipped }: { content: ContentDef; shipped: WorldDef }) {
   const [world, setWorld] = useState<WorldDef>(() => {
     const saved = localStorage.getItem(AUTOSAVE_KEY);
-    return saved ? JSON.parse(saved) : shipped;
+    return saved ? migrateWorld(JSON.parse(saved)) : shipped;
   });
   const [past, setPast] = useState<WorldDef[]>([]);
   const [future, setFuture] = useState<WorldDef[]>([]);
@@ -38,9 +38,8 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
   const [view, setView] = useState({ x: -40, y: -40, k: 0.8 });
   const [draft, setDraft] = useState<DraftPoint[]>([]);
   const [roadDraft, setRoadDraft] = useState<Vec2[]>([]);
-  const [roadKind, setRoadKind] = useState<RoadKind>("main");
-  const [linkKind, setLinkKind] = useState<LinkKind>("land");
-  const [linkFirst, setLinkFirst] = useState<Id | null>(null);
+  const [roadKind, setRoadKind] = useState<Id>("road");
+  const [activeArea, setActiveArea] = useState<Id | undefined>(undefined);
   const [cursor, setCursor] = useState<Vec2>([0, 0]);
   const [refImg, setRefImg] = useState<{ url: string; w: number; h: number } | null>(null);
   const [refVisible, setRefVisible] = useState(true);
@@ -152,7 +151,8 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
         ids.push(r.id);
       }
     }
-    const r = addRegion(w, ids, { terrain: "plains" });
+    const area = world.areas.some((a) => a.id === activeArea) ? activeArea : world.areas[0]?.id;
+    const r = addRegion(w, ids, { terrain: "plains", area });
     commit(r.world);
     setDraft([]);
     setSel({ kind: "region", id: r.id });
@@ -161,11 +161,13 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
 
   const finishRoad = () => {
     if (roadDraft.length >= 2) {
-      const w = structuredClone(world);
-      const id = uniqueId("road_", w.roads.map((r) => r.id));
-      w.roads.push({ id, kind: roadKind, points: roadDraft.map(([x, y]) => [Math.round(x), Math.round(y)]) });
-      commit(w);
-      setSel({ kind: "road", id });
+      const line = roadDraft.map(([x, y]) => [Math.round(x), Math.round(y)] as Vec2);
+      const r = addRoadLine(world, line, roadKind);
+      if (r.ids.length) {
+        commit(r.world);
+        setSel({ kind: "road", id: r.ids[r.ids.length - 1] });
+        flash(r.ids.length > 1 ? `Dodano ${r.ids.length} odcinki drogi (cięte na granicach podregionów).` : "Dodano drogę.");
+      } else flash("Droga musi zaczynać się i kończyć w różnych podregionach (albo taka droga już jest).");
     }
     setRoadDraft([]);
   };
@@ -196,12 +198,10 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
         setTool(t.id);
         setDraft([]);
         setRoadDraft([]);
-        setLinkFirst(null);
       }
       if (e.key === "Escape") {
         setDraft([]);
         setRoadDraft([]);
-        setLinkFirst(null);
       }
       if (e.key === "Enter") {
         if (tool === "region") closeDraft();
@@ -230,7 +230,6 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
     else if (sel.kind === "vertex") w = deleteVertex(world, sel.id);
     else if (sel.kind === "road") w = { ...world, roads: world.roads.filter((r) => r.id !== sel.id) };
     else if (sel.kind === "settlement") w = { ...world, settlements: world.settlements.filter((r) => r.id !== sel.id) };
-    else if (sel.kind === "link") w = { ...world, links: world.links.filter((l) => `${l.a}|${l.b}` !== sel.id) };
     else return;
     commit(w);
     setSel(null);
@@ -258,7 +257,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
         setSel({ kind: "settlement", id });
         return;
       }
-      if ((kind === "road" || kind === "link") && id) {
+      if (kind === "road" && id) {
         setSel({ kind, id });
         return;
       }
@@ -271,21 +270,13 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
       setRoadDraft((d) => [...d, s ? s.pos : p]);
     } else if (tool === "settlement") {
       const r = regionAt(world, p);
-      if (!r) return flash("Osadę można postawić tylko wewnątrz regionu.");
+      if (!r) return flash("Osadę można postawić tylko wewnątrz podregionu.");
       const w = structuredClone(world);
       const id = uniqueId("s_", w.settlements.map((s) => s.id));
       w.settlements.push({ id, name: `Osada ${w.settlements.length + 1}`, kind: "village", region: r.id, pos: [Math.round(p[0]), Math.round(p[1])] });
       commit(w);
       setSel({ kind: "settlement", id });
       setTab("props");
-    } else if (tool === "link") {
-      const r = regionAt(world, p);
-      if (!r) return;
-      if (!linkFirst) setLinkFirst(r.id);
-      else {
-        commit(toggleLink(world, linkFirst, r.id, linkKind));
-        setLinkFirst(null);
-      }
     }
   };
 
@@ -341,6 +332,13 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
 
   // ------------------------------------------------------------ derived
   const terrainColor = useMemo(() => new Map(content.terrains.map((t) => [t.id, t.color])), [content]);
+  const roadStyle = useMemo(
+    () =>
+      new Map(
+        content.roadKinds.map((k) => [k.id, { stroke: k.color, strokeWidth: Math.max(1.5, k.width * 0.6), strokeDasharray: k.dash?.join(" ") } as React.CSSProperties]),
+      ),
+    [content],
+  );
   const deferredWorld = useDeferredValue(world);
   const issues: Issue[] = useMemo(() => validateWorld(deferredWorld, content), [deferredWorld, content]);
   const errorCount = issues.filter((i) => i.severity === "error").length;
@@ -398,7 +396,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
   };
   const openWorld = async (f: File) => {
     try {
-      const w = JSON.parse(await f.text()) as WorldDef;
+      const w = migrateWorld(JSON.parse(await f.text()));
       if (!w.regions || !w.vertices) throw new Error("brak regionów lub wierzchołków");
       commit(w);
       setSel(null);
@@ -437,7 +435,16 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
         <button onClick={undo} disabled={!past.length} title="Cofnij (Ctrl+Z)">↶</button>
         <button onClick={redo} disabled={!future.length} title="Ponów (Ctrl+Y)">↷</button>
         <span className="sep" />
-        <button onClick={() => commit(autoLinks(world, content))} title="Przelicz połączenia z wspólnych granic (zachowuje ręczne)">Auto-połączenia</button>
+        <button
+          onClick={() => {
+            const r = addMissingWildRoads(world, content);
+            commit(r.world);
+            flash(r.ids.length ? `Dodano ${r.ids.length} przejść „Bezdroża” między sąsiadami bez drogi.` : "Każda para sąsiadów ma już drogę.");
+          }}
+          title="Między sąsiednimi podregionami, które nie mają żadnej drogi, dodaj przejście „Bezdroża” (wolne)"
+        >
+          Bezdroża dla sąsiadów
+        </button>
         <button onClick={() => commit(reassignSettlements(world))}>Przypisz osady</button>
         <span className="sep" />
         <button className="primary" onClick={testInGame}>Testuj w grze ▶</button>
@@ -453,8 +460,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
               setTool(t.id);
               setDraft([]);
               setRoadDraft([]);
-              setLinkFirst(null);
-            }}
+                  }}
             title={`${t.name} (${t.key})`}
           >
             <b>{t.key}</b>
@@ -462,20 +468,19 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
           </button>
         ))}
         {tool === "road" && (
-          <select value={roadKind} onChange={(e) => setRoadKind(e.target.value as RoadKind)} title="Rodzaj drogi">
-            <option value="main">Trakt główny</option>
-            <option value="local">Droga lokalna</option>
-            <option value="path">Ścieżka</option>
-            <option value="pass">Przełęcz</option>
-            <option value="bridge">Most</option>
-            <option value="tunnel">Tunel</option>
+          <select value={roadKind} onChange={(e) => setRoadKind(e.target.value)} title="Rodzaj drogi">
+            {content.roadKinds.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.name} ({k.speed}/dzień)
+              </option>
+            ))}
           </select>
         )}
-        {tool === "link" && (
-          <select value={linkKind} onChange={(e) => setLinkKind(e.target.value as LinkKind)} title="Rodzaj połączenia">
-            {content.linkKinds.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.name}
+        {tool === "region" && world.areas.length > 0 && (
+          <select value={activeArea ?? world.areas[0].id} onChange={(e) => setActiveArea(e.target.value)} title="Region, do którego trafi nowy podregion">
+            {world.areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
               </option>
             ))}
           </select>
@@ -511,21 +516,14 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
               <path
                 key={r.id}
                 d={r.parts.map((ring) => "M" + ring.map((v) => world.vertices[v]?.join(" ")).join("L") + "Z").join("")}
-                className={`ed-region ${sel?.kind === "region" && sel.id === r.id ? "sel" : ""} ${badRegions.has(r.id) ? "bad" : ""} ${linkFirst === r.id ? "linkfirst" : ""}`}
+                className={`ed-region ${sel?.kind === "region" && sel.id === r.id ? "sel" : ""} ${badRegions.has(r.id) ? "bad" : ""}`}
                 fill={terrainColor.get(r.terrain) ?? "#999"}
                 fillOpacity={refImg && refVisible ? 0.35 : 0.8}
               />
             ))}
             {world.roads.map((r) => (
-              <polyline key={r.id} data-kind="road" data-id={r.id} points={r.points.map((p) => p.join(",")).join(" ")} className={`ed-road ${r.kind} ${sel?.kind === "road" && sel.id === r.id ? "sel" : ""}`} />
+              <polyline key={r.id} data-kind="road" data-id={r.id} points={r.points.map((p) => p.join(",")).join(" ")} className={`ed-road ${sel?.kind === "road" && sel.id === r.id ? "sel" : ""}`} style={roadStyle.get(r.kind)} />
             ))}
-            {(tool === "link" || sel?.kind === "link") &&
-              world.links.map((l) => {
-                const a = labels.get(l.a), b = labels.get(l.b);
-                if (!a || !b) return null;
-                const id = `${l.a}|${l.b}`;
-                return <line key={id} data-kind="link" data-id={id} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} className={`ed-link-line ${l.kind} ${sel?.id === id ? "sel" : ""}`} />;
-              })}
             {world.settlements.map((s) => (
               <circle key={s.id} data-kind="settlement" data-id={s.id} cx={s.pos[0]} cy={s.pos[1]} r={6 / Math.sqrt(view.k)} className={`ed-settlement ${sel?.kind === "settlement" && sel.id === s.id ? "sel" : ""}`} />
             ))}
@@ -551,7 +549,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
                 })}
               </>
             )}
-            {roadDraft.length > 0 && <polyline points={[...roadDraft, cursor].map((p) => p.join(",")).join(" ")} className={`ed-road draft ${roadKind}`} />}
+            {roadDraft.length > 0 && <polyline points={[...roadDraft, cursor].map((p) => p.join(",")).join(" ")} className="ed-road draft" />}
           </g>
         </svg>
         <div className="ed-status">
@@ -559,7 +557,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
             x {cursor[0].toFixed(0)} · y {cursor[1].toFixed(0)} · zoom {(view.k * 100).toFixed(0)}%
           </span>
           <span>
-            {world.regions.length} regionów · {Object.keys(world.vertices).length} wierzchołków · {world.roads.length} dróg · {world.settlements.length} osad · {world.links.length} połączeń
+            {world.continents.length} kont. · {world.areas.length} regionów · {world.regions.length} podregionów · {Object.keys(world.vertices).length} wierzchołków · {world.roads.length} dróg · {world.settlements.length} osad
           </span>
           <button className={errorCount ? "err" : "ok"} onClick={() => setTab("issues")}>
             {errorCount ? `${errorCount} błędów` : "Brak błędów"}
@@ -587,11 +585,12 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
 
       {importOpen && (
         <ImportDialog
+          world={world}
           onClose={() => setImportOpen(false)}
-          onImported={(w, png) => {
+          onImported={(w, png, replaced) => {
             commit(w);
             setSel(null);
-            loadRefBlob(png).then(() => setWorld((x) => ({ ...x, reference: { x: 0, y: 0, scale: 1, opacity: 0.5 } })));
+            if (replaced) loadRefBlob(png).then(() => setWorld((x) => ({ ...x, reference: { x: 0, y: 0, scale: 1, opacity: 0.5 } })));
             setTimeout(fitView, 0);
           }}
         />

@@ -13,10 +13,15 @@ describe("world validation reports broken records by id", () => {
     world.settlements[0].pos = [-50, -50];
     expect(validateWorld(world, content).some((i) => i.record === world.settlements[0].id && i.field === "pos")).toBe(true);
   });
-  it("link to a removed region", () => {
+  it("road to a removed region", () => {
     const { world, content } = testData();
-    world.links.push({ a: "r_grodzisko", b: "r_nie_ma", kind: "land" });
-    expect(validateWorld(world, content).some((i) => i.kind === "link" && /nieistniejący/.test(i.message))).toBe(true);
+    world.roads.push({ id: "road_x", a: "r_grodzisko", b: "r_nie_ma", kind: "road", points: [[0, 0], [1, 1]] });
+    expect(validateWorld(world, content).some((i) => i.kind === "road" && /nieistniejący/.test(i.message))).toBe(true);
+  });
+  it("road of an unknown kind", () => {
+    const { world, content } = testData();
+    world.roads[0].kind = "teleport";
+    expect(validateWorld(world, content).some((i) => i.kind === "road" && i.record === world.roads[0].id)).toBe(true);
   });
   it("missing vertex reference", () => {
     const { world, content } = testData();

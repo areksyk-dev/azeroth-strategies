@@ -38,18 +38,9 @@
 .ed-region:hover { stroke: #fff2c8; }
 .ed-region.sel { stroke: #ffe18a; stroke-width: 2.5; fill-opacity: .95; }
 .ed-region.bad { stroke: #ff5a4a; stroke-width: 2; }
-.ed-region.linkfirst { stroke: #7fd0ff; stroke-width: 3; }
 .ed-road { fill: none; stroke: #f0dca8; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; }
-.ed-road.local, .ed-road.path { stroke-dasharray: 7 5; stroke-width: 2; }
-.ed-road.pass { stroke: #e09a5a; stroke-dasharray: 3 4; }
-.ed-road.sel { stroke: #fff; stroke-width: 4; }
+.ed-road.sel { stroke: #fff !important; stroke-width: 4 !important; }
 .ed-road.draft { stroke: #9fe0ff; }
-.ed-link-line { stroke: #f4ead2; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
-.ed-link-line.road { stroke: #ffd36b; }
-.ed-link-line.pass { stroke: #d98b4a; }
-.ed-link-line.sea { stroke: #5fa8ff; stroke-dasharray: 6 4; }
-.ed-link-line.portal { stroke: #d070ff; stroke-dasharray: 2 3; }
-.ed-link-line.sel { stroke: #fff; stroke-width: 4; }
 .ed-settlement { fill: #fff8e4; stroke: #1a1008; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: move; }
 .ed-settlement.sel { fill: #ffd36b; }
 .ed-label { fill: #fff6dc; stroke: #120c06; stroke-width: 3; paint-order: stroke; vector-effect: non-scaling-stroke; text-anchor: middle; pointer-events: none; font-family: var(--font); }

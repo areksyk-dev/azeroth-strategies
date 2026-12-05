@@ -1,5 +1,5 @@
 {
- "schemaVersion": 1,
+ "schemaVersion": 2,
  "id": "test-start",
  "name": "Kraina testowa (placeholder)",
  "dataVersion": 1,
@@ -2561,12 +2561,12 @@
   {
    "id": "a_start",
    "name": "Strefa startowa",
-   "continent": "Kontynent testowy"
+   "continent": "c_1"
   },
   {
    "id": "a_border",
    "name": "Ziemie graniczne",
-   "continent": "Kontynent testowy"
+   "continent": "c_1"
   }
  ],
  "regions": [
@@ -4262,182 +4262,6 @@
    ]
   }
  ],
- "roads": [
-  {
-   "id": "road_main_we",
-   "kind": "main",
-   "name": "Trakt Królewski",
-   "points": [
-    [
-     268,
-     320
-    ],
-    [
-     301,
-     389
-    ],
-    [
-     348,
-     430
-    ],
-    [
-     458,
-     409
-    ],
-    [
-     578,
-     400
-    ],
-    [
-     613,
-     453
-    ],
-    [
-     668,
-     490
-    ],
-    [
-     753,
-     438
-    ],
-    [
-     818,
-     400
-    ],
-    [
-     878,
-     443
-    ],
-    [
-     938,
-     490
-    ]
-   ]
-  },
-  {
-   "id": "road_main_ns",
-   "kind": "main",
-   "name": "Gościniec Południowy",
-   "points": [
-    [
-     578,
-     240
-    ],
-    [
-     580,
-     334
-    ],
-    [
-     578,
-     400
-    ],
-    [
-     543,
-     441
-    ],
-    [
-     488,
-     480
-    ],
-    [
-     433,
-     539
-    ],
-    [
-     378,
-     580
-    ]
-   ]
-  },
-  {
-   "id": "road_local_1",
-   "kind": "local",
-   "points": [
-    [
-     578,
-     400
-    ],
-    [
-     498,
-     357
-    ],
-    [
-     448,
-     320
-    ],
-    [
-     438,
-     239
-    ],
-    [
-     448,
-     180
-    ]
-   ]
-  },
-  {
-   "id": "road_local_2",
-   "kind": "local",
-   "points": [
-    [
-     668,
-     490
-    ],
-    [
-     616,
-     554
-    ],
-    [
-     578,
-     610
-    ],
-    [
-     648,
-     630
-    ],
-    [
-     718,
-     660
-    ]
-   ]
-  },
-  {
-   "id": "road_pass_1",
-   "kind": "pass",
-   "points": [
-    [
-     708,
-     310
-    ],
-    [
-     814,
-     290
-    ],
-    [
-     918,
-     280
-    ]
-   ]
-  },
-  {
-   "id": "road_local_3",
-   "kind": "local",
-   "points": [
-    [
-     578,
-     400
-    ],
-    [
-     640,
-     366
-    ],
-    [
-     708,
-     310
-    ]
-   ]
-  }
- ],
  "settlements": [
   {
    "id": "s_grodzisko",
@@ -4590,216 +4414,877 @@
    ]
   }
  ],
- "links": [
+ "continents": [
   {
-   "a": "r_grodzisko",
-   "b": "r_polana_kmieca",
-   "kind": "road"
+   "id": "c_1",
+   "name": "Kontynent testowy"
+  }
+ ],
+ "roads": [
+  {
+   "id": "road_1",
+   "a": "r_zachodni_brod",
+   "b": "r_olszyna",
+   "kind": "highway",
+   "points": [
+    [
+     268,
+     320
+    ],
+    [
+     301,
+     389
+    ],
+    [
+     348,
+     430
+    ]
+   ],
+   "name": "Trakt Królewski"
   },
   {
+   "id": "road_2",
+   "a": "r_olszyna",
+   "b": "r_polana_kmieca",
+   "kind": "highway",
+   "points": [
+    [
+     348,
+     430
+    ],
+    [
+     458,
+     409
+    ]
+   ],
+   "name": "Trakt Królewski"
+  },
+  {
+   "id": "road_3",
+   "a": "r_polana_kmieca",
+   "b": "r_grodzisko",
+   "kind": "highway",
+   "points": [
+    [
+     458,
+     409
+    ],
+    [
+     578,
+     400
+    ]
+   ],
+   "name": "Trakt Królewski"
+  },
+  {
+   "id": "road_4",
+   "a": "r_grodzisko",
+   "b": "r_mlynowka",
+   "kind": "highway",
+   "points": [
+    [
+     578,
+     400
+    ],
+    [
+     613,
+     453
+    ],
+    [
+     668,
+     490
+    ]
+   ],
+   "name": "Trakt Królewski"
+  },
+  {
+   "id": "road_5",
+   "a": "r_mlynowka",
+   "b": "r_jezioro_glebokie",
+   "kind": "highway",
+   "points": [
+    [
+     668,
+     490
+    ],
+    [
+     746.2,
+     442.2
+    ]
+   ],
+   "name": "Trakt Królewski"
+  },
+  {
+   "id": "road_6",
+   "a": "r_jezioro_glebokie",
+   "b": "r_kamionka",
+   "kind": "highway",
+   "points": [
+    [
+     746.2,
+     442.2
+    ],
+    [
+     818,
+     400
+    ]
+   ],
+   "name": "Trakt Królewski"
+  },
+  {
+   "id": "road_7",
+   "a": "r_kamionka",
+   "b": "r_lesny_kat",
+   "kind": "highway",
+   "points": [
+    [
+     818,
+     400
+    ],
+    [
+     878,
+     443
+    ],
+    [
+     938,
+     490
+    ]
+   ],
+   "name": "Trakt Królewski"
+  },
+  {
+   "id": "road_8",
+   "a": "r_klasztorne_wzgorze",
+   "b": "r_grodzisko",
+   "kind": "highway",
+   "points": [
+    [
+     578,
+     240
+    ],
+    [
+     580,
+     334
+    ],
+    [
+     578,
+     400
+    ]
+   ],
+   "name": "Gościniec Południowy"
+  },
+  {
+   "id": "road_9",
+   "a": "r_polana_kmieca",
+   "b": "r_wrzosowisko",
+   "kind": "highway",
+   "points": [
+    [
+     488,
+     480
+    ],
+    [
+     433,
+     539
+    ],
+    [
+     378,
+     580
+    ]
+   ],
+   "name": "Gościniec Południowy"
+  },
+  {
+   "id": "road_10",
    "a": "r_grodzisko",
    "b": "r_dabrowa",
-   "kind": "road"
+   "kind": "road",
+   "points": [
+    [
+     578,
+     400
+    ],
+    [
+     498,
+     357
+    ],
+    [
+     448,
+     320
+    ]
+   ]
   },
   {
-   "a": "r_grodzisko",
-   "b": "r_klasztorne_wzgorze",
-   "kind": "road"
+   "id": "road_11",
+   "a": "r_dabrowa",
+   "b": "r_sosnowe_zbocza",
+   "kind": "road",
+   "points": [
+    [
+     448,
+     320
+    ],
+    [
+     438,
+     239
+    ],
+    [
+     448,
+     180
+    ]
+   ]
   },
   {
+   "id": "road_12",
+   "a": "r_mlynowka",
+   "b": "r_gluchy_bor",
+   "kind": "road",
+   "points": [
+    [
+     668,
+     490
+    ],
+    [
+     616,
+     554
+    ],
+    [
+     578,
+     610
+    ]
+   ]
+  },
+  {
+   "id": "road_13",
+   "a": "r_gluchy_bor",
+   "b": "r_mokradla",
+   "kind": "road",
+   "points": [
+    [
+     578,
+     610
+    ],
+    [
+     648,
+     630
+    ],
+    [
+     718,
+     660
+    ]
+   ]
+  },
+  {
+   "id": "road_14",
+   "a": "r_brzezina",
+   "b": "r_kamionka",
+   "kind": "pass",
+   "points": [
+    [
+     708,
+     310
+    ],
+    [
+     806.1,
+     291.5
+    ]
+   ]
+  },
+  {
+   "id": "road_15",
+   "a": "r_kamionka",
+   "b": "r_przesmyk",
+   "kind": "pass",
+   "points": [
+    [
+     806.1,
+     291.5
+    ],
+    [
+     918,
+     280
+    ]
+   ]
+  },
+  {
+   "id": "road_16",
    "a": "r_grodzisko",
    "b": "r_brzezina",
-   "kind": "road"
+   "kind": "road",
+   "points": [
+    [
+     578,
+     400
+    ],
+    [
+     640,
+     366
+    ],
+    [
+     708,
+     310
+    ]
+   ]
   },
   {
-   "a": "r_grodzisko",
-   "b": "r_mlynowka",
-   "kind": "road"
-  },
-  {
+   "id": "road_17",
    "a": "r_dabrowa",
    "b": "r_polana_kmieca",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     448,
+     320
+    ],
+    [
+     440.45000000000005,
+     377.54999999999995
+    ],
+    [
+     488,
+     480
+    ]
+   ]
   },
   {
+   "id": "road_18",
    "a": "r_dabrowa",
    "b": "r_olszyna",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     448,
+     320
+    ],
+    [
+     379.70000000000005,
+     342
+    ],
+    [
+     348,
+     430
+    ]
+   ]
   },
   {
+   "id": "road_19",
    "a": "r_dabrowa",
    "b": "r_zachodni_brod",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     448,
+     320
+    ],
+    [
+     334.4,
+     268.85
+    ],
+    [
+     268,
+     320
+    ]
+   ]
   },
   {
-   "a": "r_dabrowa",
-   "b": "r_sosnowe_zbocza",
-   "kind": "road"
-  },
-  {
+   "id": "road_20",
    "a": "r_dabrowa",
    "b": "r_klasztorne_wzgorze",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     448,
+     320
+    ],
+    [
+     491.6,
+     275.3
+    ],
+    [
+     578,
+     240
+    ]
+   ]
   },
   {
+   "id": "road_21",
    "a": "r_brzezina",
    "b": "r_klasztorne_wzgorze",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     708,
+     310
+    ],
+    [
+     633.6500000000001,
+     217.4
+    ],
+    [
+     578,
+     240
+    ]
+   ]
   },
   {
+   "id": "road_22",
    "a": "r_brzezina",
    "b": "r_przesmyk",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     708,
+     310
+    ],
+    [
+     776.5,
+     237.15
+    ],
+    [
+     918,
+     280
+    ]
+   ]
   },
   {
-   "a": "r_brzezina",
-   "b": "r_kamionka",
-   "kind": "pass"
-  },
-  {
+   "id": "road_23",
    "a": "r_brzezina",
    "b": "r_mlynowka",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     708,
+     310
+    ],
+    [
+     672.55,
+     377.6
+    ],
+    [
+     668,
+     490
+    ]
+   ]
   },
   {
+   "id": "road_24",
    "a": "r_polana_kmieca",
    "b": "r_mlynowka",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     488,
+     480
+    ],
+    [
+     556.55,
+     488.7
+    ],
+    [
+     668,
+     490
+    ]
+   ]
   },
   {
+   "id": "road_25",
    "a": "r_polana_kmieca",
    "b": "r_gluchy_bor",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     488,
+     480
+    ],
+    [
+     503.15,
+     532.1
+    ],
+    [
+     578,
+     610
+    ]
+   ]
   },
   {
-   "a": "r_polana_kmieca",
-   "b": "r_wrzosowisko",
-   "kind": "road"
-  },
-  {
-   "a": "r_polana_kmieca",
-   "b": "r_olszyna",
-   "kind": "road"
-  },
-  {
+   "id": "road_26",
    "a": "r_mlynowka",
    "b": "r_kamionka",
-   "kind": "road"
+   "kind": "road",
+   "points": [
+    [
+     668,
+     490
+    ],
+    [
+     715.25,
+     424.55
+    ],
+    [
+     818,
+     400
+    ]
+   ]
   },
   {
+   "id": "road_27",
    "a": "r_mlynowka",
    "b": "r_mokradla",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     668,
+     490
+    ],
+    [
+     670.9000000000001,
+     553.6
+    ],
+    [
+     718,
+     660
+    ]
+   ]
   },
   {
-   "a": "r_mlynowka",
-   "b": "r_gluchy_bor",
-   "kind": "road"
-  },
-  {
+   "id": "road_28",
    "a": "r_klasztorne_wzgorze",
    "b": "r_sosnowe_zbocza",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     578,
+     240
+    ],
+    [
+     500.4,
+     176.2
+    ],
+    [
+     448,
+     180
+    ]
+   ]
   },
   {
-   "a": "r_kamionka",
-   "b": "r_przesmyk",
-   "kind": "pass"
-  },
-  {
-   "a": "r_kamionka",
-   "b": "r_lesny_kat",
-   "kind": "road"
-  },
-  {
+   "id": "road_29",
    "a": "r_olszyna",
    "b": "r_wrzosowisko",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     348,
+     430
+    ],
+    [
+     295.2,
+     515.75
+    ],
+    [
+     378,
+     580
+    ]
+   ]
   },
   {
-   "a": "r_olszyna",
-   "b": "r_zachodni_brod",
-   "kind": "road"
-  },
-  {
+   "id": "road_30",
    "a": "r_wrzosowisko",
    "b": "r_gluchy_bor",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     378,
+     580
+    ],
+    [
+     459.85,
+     602.75
+    ],
+    [
+     578,
+     610
+    ]
+   ]
   },
   {
+   "id": "road_31",
    "a": "r_wrzosowisko",
    "b": "r_poludniowe_pogorze_2",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     378,
+     580
+    ],
+    [
+     400.65,
+     666.8499999999999
+    ],
+    [
+     460.468359375,
+     724.115234375
+    ]
+   ]
   },
   {
+   "id": "road_32",
    "a": "r_wrzosowisko",
    "b": "r_poludniowe_pogorze_1",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     378,
+     580
+    ],
+    [
+     284.65,
+     644.7
+    ],
+    [
+     255.89296875000008,
+     720.2382812499997
+    ]
+   ]
   },
   {
-   "a": "r_gluchy_bor",
-   "b": "r_mokradla",
-   "kind": "road"
-  },
-  {
+   "id": "road_33",
    "a": "r_gluchy_bor",
    "b": "r_poludniowe_pogorze_3",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     578,
+     610
+    ],
+    [
+     580.4000000000001,
+     695.05
+    ],
+    [
+     610.5874999999997,
+     748.3749999999997
+    ]
+   ]
   },
   {
+   "id": "road_34",
    "a": "r_gluchy_bor",
    "b": "r_poludniowe_pogorze_2",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     578,
+     610
+    ],
+    [
+     502.75,
+     661.0999999999999
+    ],
+    [
+     460.468359375,
+     724.115234375
+    ]
+   ]
   },
   {
+   "id": "road_35",
    "a": "r_przesmyk",
    "b": "r_lesny_kat",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     918,
+     280
+    ],
+    [
+     948.3,
+     349.5
+    ],
+    [
+     938,
+     490
+    ]
+   ]
   },
   {
+   "id": "road_36",
    "a": "r_lesny_kat",
    "b": "r_poludniowe_pogorze_4",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     938,
+     490
+    ],
+    [
+     928.8,
+     628.1
+    ],
+    [
+     888.1691406250002,
+     716.6093750000002
+    ]
+   ]
   },
   {
+   "id": "road_37",
    "a": "r_lesny_kat",
    "b": "r_poludniowe_pogorze_5",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     938,
+     490
+    ],
+    [
+     968.4,
+     627.8499999999999
+    ],
+    [
+     1024.97109375,
+     745.5175781249998
+    ]
+   ]
   },
   {
+   "id": "road_38",
    "a": "r_mokradla",
    "b": "r_poludniowe_pogorze_4",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     718,
+     660
+    ],
+    [
+     797.3499999999999,
+     697.1
+    ],
+    [
+     888.1691406250002,
+     716.6093750000002
+    ]
+   ]
   },
   {
+   "id": "road_39",
    "a": "r_mokradla",
    "b": "r_poludniowe_pogorze_3",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     718,
+     660
+    ],
+    [
+     671.4,
+     706.2
+    ],
+    [
+     610.5874999999997,
+     748.3749999999997
+    ]
+   ]
   },
   {
+   "id": "road_40",
    "a": "r_zachodni_brod",
    "b": "r_sosnowe_zbocza",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     268,
+     320
+    ],
+    [
+     326.25,
+     203.55
+    ],
+    [
+     448,
+     180
+    ]
+   ]
   },
   {
+   "id": "road_41",
    "a": "r_poludniowe_pogorze_1",
    "b": "r_poludniowe_pogorze_2",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     255.89296875000008,
+     720.2382812499997
+    ],
+    [
+     365.65,
+     748.65
+    ],
+    [
+     460.468359375,
+     724.115234375
+    ]
+   ]
   },
   {
+   "id": "road_42",
    "a": "r_poludniowe_pogorze_2",
    "b": "r_poludniowe_pogorze_3",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     460.468359375,
+     724.115234375
+    ],
+    [
+     549.1,
+     757.3
+    ],
+    [
+     610.5874999999997,
+     748.3749999999997
+    ]
+   ]
   },
   {
+   "id": "road_43",
    "a": "r_poludniowe_pogorze_3",
    "b": "r_poludniowe_pogorze_4",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     610.5874999999997,
+     748.3749999999997
+    ],
+    [
+     758.9,
+     768.7
+    ],
+    [
+     888.1691406250002,
+     716.6093750000002
+    ]
+   ]
   },
   {
+   "id": "road_44",
    "a": "r_poludniowe_pogorze_4",
    "b": "r_poludniowe_pogorze_5",
-   "kind": "land"
+   "kind": "wild",
+   "points": [
+    [
+     888.1691406250002,
+     716.6093750000002
+    ],
+    [
+     971.75,
+     726.8
+    ],
+    [
+     1024.97109375,
+     745.5175781249998
+    ]
+   ]
   }
  ]
 }

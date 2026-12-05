@@ -1,69 +1,507 @@
 {
   "resources": [
-    { "id": "gold", "name": "Złoto", "icon": "coin", "color": "#e8c15a", "topBar": true },
-    { "id": "food", "name": "Żywność", "icon": "wheat", "color": "#9fc25a", "topBar": true },
-    { "id": "wood", "name": "Drewno", "icon": "log", "color": "#b07a45", "topBar": true },
-    { "id": "stone", "name": "Kamień", "icon": "stone", "color": "#a7a39a", "topBar": true },
-    { "id": "ore", "name": "Ruda", "icon": "ore", "color": "#c9805e", "topBar": true },
-    { "id": "alloys", "name": "Materiały wojskowe", "icon": "anvil", "color": "#9fb3c8", "topBar": true },
-    { "id": "goods", "name": "Dobra konsumpcyjne", "icon": "crate", "color": "#d39b6a", "topBar": true },
-    { "id": "mana", "name": "Mana", "icon": "crystal", "color": "#7fa8ff", "topBar": true },
-    { "id": "research", "name": "Badania", "icon": "book", "color": "#8fd0d8", "topBar": true },
-    { "id": "unity", "name": "Jedność", "icon": "banner", "color": "#d68fd0", "topBar": true },
-    { "id": "influence", "name": "Wpływy", "icon": "crown", "color": "#e0a050", "topBar": true },
-    { "id": "manpower", "name": "Rezerwy wojskowe", "icon": "helm", "color": "#c86a5a", "topBar": true }
+    {
+      "id": "gold",
+      "name": "Złoto",
+      "icon": "coin",
+      "color": "#e8c15a",
+      "topBar": true
+    },
+    {
+      "id": "food",
+      "name": "Żywność",
+      "icon": "wheat",
+      "color": "#9fc25a",
+      "topBar": true
+    },
+    {
+      "id": "wood",
+      "name": "Drewno",
+      "icon": "log",
+      "color": "#b07a45",
+      "topBar": true
+    },
+    {
+      "id": "stone",
+      "name": "Kamień",
+      "icon": "stone",
+      "color": "#a7a39a",
+      "topBar": true
+    },
+    {
+      "id": "ore",
+      "name": "Ruda",
+      "icon": "ore",
+      "color": "#c9805e",
+      "topBar": true
+    },
+    {
+      "id": "alloys",
+      "name": "Materiały wojskowe",
+      "icon": "anvil",
+      "color": "#9fb3c8",
+      "topBar": true
+    },
+    {
+      "id": "goods",
+      "name": "Dobra konsumpcyjne",
+      "icon": "crate",
+      "color": "#d39b6a",
+      "topBar": true
+    },
+    {
+      "id": "mana",
+      "name": "Mana",
+      "icon": "crystal",
+      "color": "#7fa8ff",
+      "topBar": true
+    },
+    {
+      "id": "research",
+      "name": "Badania",
+      "icon": "book",
+      "color": "#8fd0d8",
+      "topBar": true
+    },
+    {
+      "id": "unity",
+      "name": "Jedność",
+      "icon": "banner",
+      "color": "#d68fd0",
+      "topBar": true
+    },
+    {
+      "id": "influence",
+      "name": "Wpływy",
+      "icon": "crown",
+      "color": "#e0a050",
+      "topBar": true
+    },
+    {
+      "id": "manpower",
+      "name": "Rezerwy wojskowe",
+      "icon": "helm",
+      "color": "#c86a5a",
+      "topBar": true
+    }
   ],
   "terrains": [
-    { "id": "plains", "name": "Równiny", "color": "#a9b56a", "yields": { "food": 2, "gold": 1 }, "moveCost": 1 },
-    { "id": "farmland", "name": "Pola uprawne", "color": "#c7bb6a", "yields": { "food": 4 }, "moveCost": 1 },
-    { "id": "forest", "name": "Las", "color": "#5f8a4a", "yields": { "wood": 3, "food": 1 }, "moveCost": 1.4 },
-    { "id": "hills", "name": "Wzgórza", "color": "#9c8f66", "yields": { "stone": 2, "ore": 1 }, "moveCost": 1.6 },
-    { "id": "marsh", "name": "Mokradła", "color": "#6f7d5a", "yields": { "food": 1, "mana": 1 }, "moveCost": 2 },
-    { "id": "mountains", "name": "Góry", "color": "#8a8174", "yields": { "ore": 3, "stone": 2 }, "moveCost": 2.5 },
-    { "id": "peaks", "name": "Nieprzebyte szczyty", "color": "#7b746b", "yields": {}, "moveCost": 99, "impassable": true },
-    { "id": "lake", "name": "Jezioro", "color": "#4f7c95", "yields": {}, "moveCost": 99, "impassable": true },
-    { "id": "sea", "name": "Morze", "color": "#3b6683", "yields": {}, "moveCost": 99, "impassable": true }
+    {
+      "id": "plains",
+      "name": "Równiny",
+      "color": "#a9b56a",
+      "yields": {
+        "food": 2,
+        "gold": 1
+      },
+      "moveCost": 1
+    },
+    {
+      "id": "farmland",
+      "name": "Pola uprawne",
+      "color": "#c7bb6a",
+      "yields": {
+        "food": 4
+      },
+      "moveCost": 1
+    },
+    {
+      "id": "forest",
+      "name": "Las",
+      "color": "#5f8a4a",
+      "yields": {
+        "wood": 3,
+        "food": 1
+      },
+      "moveCost": 1.4
+    },
+    {
+      "id": "hills",
+      "name": "Wzgórza",
+      "color": "#9c8f66",
+      "yields": {
+        "stone": 2,
+        "ore": 1
+      },
+      "moveCost": 1.6
+    },
+    {
+      "id": "marsh",
+      "name": "Mokradła",
+      "color": "#6f7d5a",
+      "yields": {
+        "food": 1,
+        "mana": 1
+      },
+      "moveCost": 2
+    },
+    {
+      "id": "mountains",
+      "name": "Góry",
+      "color": "#8a8174",
+      "yields": {
+        "ore": 3,
+        "stone": 2
+      },
+      "moveCost": 2.5
+    },
+    {
+      "id": "peaks",
+      "name": "Nieprzebyte szczyty",
+      "color": "#7b746b",
+      "yields": {},
+      "moveCost": 99,
+      "impassable": true
+    },
+    {
+      "id": "lake",
+      "name": "Jezioro",
+      "color": "#4f7c95",
+      "yields": {},
+      "moveCost": 99,
+      "impassable": true
+    },
+    {
+      "id": "sea",
+      "name": "Morze",
+      "color": "#3b6683",
+      "yields": {},
+      "moveCost": 99,
+      "impassable": true
+    }
   ],
   "settlementKinds": [
-    { "id": "capital", "name": "Stolica", "icon": "castle", "yields": { "gold": 5, "goods": 2, "research": 3, "unity": 2, "manpower": 2 }, "major": true },
-    { "id": "major_site", "name": "Miejsce dużej osady", "icon": "site", "yields": { "gold": 1 }, "major": true },
-    { "id": "village", "name": "Wioska", "icon": "village", "yields": { "food": 1, "gold": 1 } },
-    { "id": "farm", "name": "Farma", "icon": "farm", "yields": { "food": 3 } },
-    { "id": "lumber", "name": "Tartak", "icon": "lumber", "yields": { "wood": 3 } },
-    { "id": "quarry", "name": "Kamieniołom", "icon": "quarry", "yields": { "stone": 3 } },
-    { "id": "mine", "name": "Kopalnia", "icon": "mine", "yields": { "ore": 3, "alloys": 1 } },
-    { "id": "temple", "name": "Świątynia", "icon": "temple", "yields": { "unity": 2, "research": 1 } },
-    { "id": "watchtower", "name": "Wieża strażnicza", "icon": "tower", "yields": { "manpower": 1 } },
-    { "id": "ruins", "name": "Ruiny", "icon": "ruins", "yields": { "research": 1 } },
-    { "id": "port", "name": "Port", "icon": "port", "yields": { "gold": 2, "food": 1 } }
+    {
+      "id": "capital",
+      "name": "Stolica",
+      "icon": "castle",
+      "yields": {
+        "gold": 5,
+        "goods": 2,
+        "research": 3,
+        "unity": 2,
+        "manpower": 2
+      },
+      "major": true
+    },
+    {
+      "id": "major_site",
+      "name": "Miejsce dużej osady",
+      "icon": "site",
+      "yields": {
+        "gold": 1
+      },
+      "major": true
+    },
+    {
+      "id": "village",
+      "name": "Wioska",
+      "icon": "village",
+      "yields": {
+        "food": 1,
+        "gold": 1
+      }
+    },
+    {
+      "id": "farm",
+      "name": "Farma",
+      "icon": "farm",
+      "yields": {
+        "food": 3
+      }
+    },
+    {
+      "id": "lumber",
+      "name": "Tartak",
+      "icon": "lumber",
+      "yields": {
+        "wood": 3
+      }
+    },
+    {
+      "id": "quarry",
+      "name": "Kamieniołom",
+      "icon": "quarry",
+      "yields": {
+        "stone": 3
+      }
+    },
+    {
+      "id": "mine",
+      "name": "Kopalnia",
+      "icon": "mine",
+      "yields": {
+        "ore": 3,
+        "alloys": 1
+      }
+    },
+    {
+      "id": "temple",
+      "name": "Świątynia",
+      "icon": "temple",
+      "yields": {
+        "unity": 2,
+        "research": 1
+      }
+    },
+    {
+      "id": "watchtower",
+      "name": "Wieża strażnicza",
+      "icon": "tower",
+      "yields": {
+        "manpower": 1
+      }
+    },
+    {
+      "id": "ruins",
+      "name": "Ruiny",
+      "icon": "ruins",
+      "yields": {
+        "research": 1
+      }
+    },
+    {
+      "id": "port",
+      "name": "Port",
+      "icon": "port",
+      "yields": {
+        "gold": 2,
+        "food": 1
+      }
+    }
   ],
-  "linkKinds": [
-    { "id": "land", "name": "Teren otwarty", "moveCost": 1 },
-    { "id": "road", "name": "Droga", "moveCost": 0.6 },
-    { "id": "pass", "name": "Przełęcz", "moveCost": 1.8 },
-    { "id": "ford", "name": "Bród", "moveCost": 1.5 },
-    { "id": "bridge", "name": "Most", "moveCost": 0.8 },
-    { "id": "sea", "name": "Szlak morski", "moveCost": 2 },
-    { "id": "tunnel", "name": "Tunel", "moveCost": 1.2 },
-    { "id": "portal", "name": "Portal", "moveCost": 0.2 }
+  "roadKinds": [
+    {
+      "id": "highway",
+      "name": "Trakt królewski",
+      "speed": 14,
+      "color": "#f1dfae",
+      "width": 5.5,
+      "imageColor": "#000000"
+    },
+    {
+      "id": "road",
+      "name": "Droga",
+      "speed": 9,
+      "color": "#e2cc96",
+      "width": 3.5,
+      "imageColor": "#808080"
+    },
+    {
+      "id": "track",
+      "name": "Ścieżka",
+      "speed": 6,
+      "terrainAffected": true,
+      "color": "#d2b47c",
+      "width": 2.5,
+      "dash": [
+        8,
+        5
+      ],
+      "imageColor": "#ff00ff"
+    },
+    {
+      "id": "wild",
+      "name": "Bezdroża",
+      "speed": 3.5,
+      "terrainAffected": true,
+      "color": "#cbb894",
+      "width": 1.6,
+      "dash": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "pass",
+      "name": "Przełęcz górska",
+      "speed": 3,
+      "color": "#d98b4a",
+      "width": 2.5,
+      "dash": [
+        5,
+        4
+      ],
+      "imageColor": "#ff0000"
+    },
+    {
+      "id": "ford",
+      "name": "Bród",
+      "speed": 5,
+      "color": "#8fc7de",
+      "width": 2.5,
+      "dash": [
+        6,
+        4
+      ],
+      "imageColor": "#ff8000"
+    },
+    {
+      "id": "bridge",
+      "name": "Most",
+      "speed": 9,
+      "color": "#d8d8d8",
+      "width": 3.5,
+      "imageColor": "#ffff00"
+    },
+    {
+      "id": "sea",
+      "name": "Szlak morski",
+      "speed": 12,
+      "color": "#7fb8ff",
+      "width": 2.5,
+      "dash": [
+        10,
+        6
+      ],
+      "imageColor": "#00ffff"
+    },
+    {
+      "id": "tunnel",
+      "name": "Tunel",
+      "speed": 6,
+      "color": "#a58ad0",
+      "width": 2.5,
+      "dash": [
+        2,
+        4
+      ],
+      "imageColor": "#00ff00"
+    },
+    {
+      "id": "portal",
+      "name": "Portal",
+      "speed": 1000,
+      "color": "#d070ff",
+      "width": 2,
+      "dash": [
+        2,
+        3
+      ]
+    }
   ],
   "rules": {
     "calendar": {
       "daysPerMonth": 30,
       "monthsPerYear": 12,
-      "monthNames": ["Mroźnik", "Lutnik", "Marznik", "Kwietnik", "Majnik", "Czernik", "Lipnik", "Sierpnik", "Wrzesień", "Paździerz", "Listnik", "Grudnik"]
+      "monthNames": [
+        "Mroźnik",
+        "Lutnik",
+        "Marznik",
+        "Kwietnik",
+        "Majnik",
+        "Czernik",
+        "Lipnik",
+        "Sierpnik",
+        "Wrzesień",
+        "Paździerz",
+        "Listnik",
+        "Grudnik"
+      ]
     },
-    "speedsMs": [800, 400, 200, 100, 40],
-    "baseIncome": { "influence": 3, "unity": 1, "research": 2, "gold": 2 },
-    "survey": { "cost": { "gold": 10 }, "days": 20 },
-    "outpost": { "cost": { "gold": 40, "influence": 30 }, "costPerDistance": { "influence": 10 }, "days": 60 },
+    "speedsMs": [
+      800,
+      400,
+      200,
+      100,
+      40
+    ],
+    "baseIncome": {
+      "influence": 3,
+      "unity": 1,
+      "research": 2,
+      "gold": 2
+    },
+    "survey": {
+      "cost": {
+        "gold": 10
+      },
+      "days": 20
+    },
+    "outpost": {
+      "cost": {
+        "gold": 40,
+        "influence": 30
+      },
+      "costPerDistance": {
+        "influence": 10
+      },
+      "days": 60
+    },
     "outpostLevels": [
-      { "level": 1, "name": "Posterunek", "upgradeCost": {}, "upgradeDays": 0, "upkeep": { "gold": 1 } },
-      { "level": 2, "name": "Garnizon", "upgradeCost": { "gold": 60, "stone": 30 }, "upgradeDays": 90, "upkeep": { "gold": 2 } },
-      { "level": 3, "name": "Fort", "upgradeCost": { "gold": 120, "stone": 80, "wood": 40 }, "upgradeDays": 180, "upkeep": { "gold": 3 } },
-      { "level": 4, "name": "Twierdza", "upgradeCost": { "gold": 250, "stone": 160, "alloys": 30 }, "upgradeDays": 270, "upkeep": { "gold": 5 } },
-      { "level": 5, "name": "Cytadela", "upgradeCost": { "gold": 500, "stone": 300, "alloys": 80 }, "upgradeDays": 360, "upkeep": { "gold": 8 } },
-      { "level": 6, "name": "Wielka cytadela", "upgradeCost": { "gold": 1000, "stone": 600, "alloys": 200 }, "upgradeDays": 540, "upkeep": { "gold": 12 } }
+      {
+        "level": 1,
+        "name": "Posterunek",
+        "upgradeCost": {},
+        "upgradeDays": 0,
+        "upkeep": {
+          "gold": 1
+        }
+      },
+      {
+        "level": 2,
+        "name": "Garnizon",
+        "upgradeCost": {
+          "gold": 60,
+          "stone": 30
+        },
+        "upgradeDays": 90,
+        "upkeep": {
+          "gold": 2
+        }
+      },
+      {
+        "level": 3,
+        "name": "Fort",
+        "upgradeCost": {
+          "gold": 120,
+          "stone": 80,
+          "wood": 40
+        },
+        "upgradeDays": 180,
+        "upkeep": {
+          "gold": 3
+        }
+      },
+      {
+        "level": 4,
+        "name": "Twierdza",
+        "upgradeCost": {
+          "gold": 250,
+          "stone": 160,
+          "alloys": 30
+        },
+        "upgradeDays": 270,
+        "upkeep": {
+          "gold": 5
+        }
+      },
+      {
+        "level": 5,
+        "name": "Cytadela",
+        "upgradeCost": {
+          "gold": 500,
+          "stone": 300,
+          "alloys": 80
+        },
+        "upgradeDays": 360,
+        "upkeep": {
+          "gold": 8
+        }
+      },
+      {
+        "level": 6,
+        "name": "Wielka cytadela",
+        "upgradeCost": {
+          "gold": 1000,
+          "stone": 600,
+          "alloys": 200
+        },
+        "upgradeDays": 540,
+        "upkeep": {
+          "gold": 12
+        }
+      }
     ],
     "maxParallelProjects": 2
   }

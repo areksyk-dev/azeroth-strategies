@@ -30,15 +30,17 @@ const paths: Record<string, string> = {
   flag: "M5 2h2v20H5zm2 1h12l-2 4l2 4H7z",
   compass: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm4 4l-2.5 7.5L6 18l2.5-7.5z",
   close: "M5 5l14 14M19 5L5 19",
+  layers: "M12 3l10 5l-10 5L2 8zm-10 9l10 5l10-5m-20 4l10 5l10-5",
+  road: "M8 2L4 22m12-20l4 20M12 3v3m0 4v4m0 4v3",
 };
 
 export function Icon({ name, size = 16, color = "currentColor", title }: { name: string; size?: number; color?: string; title?: string }) {
   const d = paths[name] ?? paths.coin;
-  const stroke = name === "close" || name === "crate" || name === "map";
+  const stroke = name === "close" || name === "crate" || name === "map" || name === "layers" || name === "road";
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden={!title} role={title ? "img" : undefined} style={{ flex: "none" }}>
       {title && <title>{title}</title>}
-      <path d={d} fill={stroke && name === "close" ? "none" : color} stroke={stroke ? color : "none"} strokeWidth={stroke ? 1.8 : 0} fillRule="evenodd" />
+      <path d={d} fill={stroke && (name === "close" || name === "layers" || name === "road") ? "none" : color} stroke={stroke ? color : "none"} strokeWidth={stroke ? 1.8 : 0} fillRule="evenodd" />
     </svg>
   );
 }

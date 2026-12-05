@@ -28,14 +28,14 @@ describe("image importer", () => {
     expect(shared).toBeGreaterThan(50);
   });
 
-  it("extracts settlements, roads and links", () => {
+  it("extracts settlements and roads cut into region-to-region pieces", () => {
     expect(report.settlements).toBe(15);
-    expect(world.roads.filter((r) => r.kind === "main").length).toBeGreaterThan(0);
-    expect(world.roads.filter((r) => r.kind === "local").length).toBeGreaterThan(0);
+    expect(world.roads.filter((r) => r.kind === "highway").length).toBeGreaterThan(0);
+    expect(world.roads.filter((r) => r.kind === "road").length).toBeGreaterThan(0);
     const grod = world.regions.find((r) => r.name === "Grodzisko")!.id;
-    const neighbours = world.links.filter((l) => l.a === grod || l.b === grod);
-    expect(neighbours.length).toBeGreaterThanOrEqual(4);
-    expect(neighbours.some((l) => l.kind === "road")).toBe(true);
+    const roads = world.roads.filter((l) => l.a === grod || l.b === grod);
+    expect(roads.length).toBeGreaterThanOrEqual(2);
+    expect(world.roads.every((r) => r.a !== r.b)).toBe(true);
   });
 
   it("merges stray pixels and keeps unique colours separate", () => {
@@ -51,6 +51,7 @@ describe("image importer", () => {
     const r = importImage({ width: W, height: H, data }, { minRegionPx: 4 });
     expect(r.report.regions).toBe(2);
     expect(r.report.mergedSpecks).toBe(1);
-    expect(r.world.links.length).toBe(1);
+    expect(r.world.roads.length).toBe(0); // no roads drawn, so no connection
+    expect(r.world.continents.length).toBe(1);
   });
 });

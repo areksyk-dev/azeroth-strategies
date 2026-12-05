@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "kraina-18-1",
+  "name": "Kraina 18: pierwsza mapa testowa",
+  "world": "kraina-18",
+  "startDate": {
+    "year": 1,
+    "month": 1,
+    "day": 1
+  },
+  "seed": 1337,
+  "playerFaction": "f_crown",
+  "factions": [
+    {
+      "id": "f_crown",
+      "name": "Korona",
+      "adjective": "koronny",
+      "color": "#2f5fa8",
+      "playable": true,
+      "ai": "none",
+      "capital": "r_stormwind",
+      "regions": [
+        "r_stormwind"
+      ],
+      "resources": {
+        "gold": 150,
+        "food": 100,
+        "wood": 80,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 100,
+        "manpower": 50
+      }
+    },
+    {
+      "id": "f_bandits",
+      "name": "Rozbójnicy",
+      "adjective": "rozbójniczy",
+      "color": "#8a2f2f",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_westbrook",
+      "regions": [
+        "r_westbrook"
+      ],
+      "resources": {
+        "gold": 80,
+        "food": 40,
+        "wood": 40,
+        "stone": 0,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 60,
+        "manpower": 30
+      }
+    },
+    {
+      "id": "f_hills",
+      "name": "Klan ze wzgórz",
+      "adjective": "klanowy",
+      "color": "#7a5a2a",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_stone_cairn_lake",
+      "regions": [
+        "r_stone_cairn_lake"
+      ],
+      "resources": {
+        "gold": 80,
+        "food": 40,
+        "wood": 20,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 60,
+        "manpower": 30
+      }
+    }
+  ]
+}
