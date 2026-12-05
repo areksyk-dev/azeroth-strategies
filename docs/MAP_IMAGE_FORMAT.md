@@ -25,7 +25,9 @@ Armie przechodzą z podregionu do podregionu tylko drogą. Każda droga łączy 
 | Bezdroża | `wild` | 3,5 × teren | (przycisk „Bezdroża dla sąsiadów” w edytorze) |
 | Portal | `portal` | natychmiast | (rysowany w edytorze) |
 
-Narysowana linia, która przechodzi przez kilka podregionów, jest cięta na granicach: powstaje osobna droga dla każdej pary sąsiadów.
+Narysowana linia, która przechodzi przez kilka podregionów, jest cięta na granicach: powstaje osobna droga dla każdej pary sąsiadów. Odcinek, który zaczyna się i kończy w tym samym podregionie, zostaje jako **droga lokalna**: jest rysowany na mapie, ale nie jest połączeniem w grafie ruchu.
+
+W pliku świata `kind: "road"` ma w `base.json` pole `dash`, więc w grze rysuje się linią przerywaną, tak jak na obrazku.
 
 ## Dwa rodzaje obrazków
 
@@ -35,7 +37,13 @@ Tak wygląda pierwsza mapa testowa (Kraina 18). Podregiony to obszary w kolorach
 
 - Każdy podregion pokryty jednym wyraźnym kolorem; tekstura i cieniowanie mogą być.
 - **Ciągła czarna linia = trakt królewski, przerywana czarna linia = droga.**
-- Osada = biała kropka (najlepiej z ciemną obwódką), ok. 10–20 px.
+- Osada = biała kropka (najlepiej z ciemną obwódką), ok. 10–20 px. Pozycja osady to dokładnie środek kropki.
+- Drogi są szukane **od kropki do kropki** po czarnych pikselach (najkrótsza ścieżka po linii). Droga, która nie kończy się przy żadnej kropce (np. wyjście za krawędź mapy), jest pomijana: dorysuj ją w edytorze albo postaw na jej końcu kropkę.
+- **Rzeki, jeziora i góry** są czytane z obszarów bez koloru z legendy:
+  - jezioro = zamknięta dziura w podregionie (np. w Goldshire),
+  - rzeka = wąski pas między podregionami; podregion jest pod nią wypełniany do końca, a rzeka rysowana na wierzchu,
+  - góry = teksturowane tło przy krawędzi podregionów.
+  Jezioro namalowane w kolorze podregionu (jak w Stone Cairn Lake) dodaje skrypt danej krainy (patrz niżej).
 - Napisy mogą być, ale jeśli zasłaniają drogę, importer próbuje połączyć przerwę; warto to sprawdzić po imporcie.
 - Wymagany CSV legendy:
 
@@ -63,6 +71,20 @@ Kodowanie UTF-8, kolumny oddzielone przecinkiem (lub średnikiem albo tabulatore
 - `teren` (opcjonalny): `plains`, `farmland`, `forest`, `hills`, `marsh`, `mountains`, `peaks`, `lake`, `sea`.
 
 Kolory bez wpisu dostaną nazwy „Podregion N”, a raport importu wypisze ich kolory. Osady dostają nazwy „Osada N”: zmienisz je w panelu po kliknięciu kropki.
+
+## Woda i góry (obiekty)
+
+Obiekty (`world.features`) to zamknięte kontury `lake`, `river` albo `mountains`. Są tylko wyglądem: nie zmieniają ruchu ani własności. W edytorze rysujesz je narzędziem **Woda / góry (T)**: rodzaj wybierasz pod narzędziami, klikasz kolejne punkty, Enter kończy. Kliknięty obiekt można zmienić lub usunąć w panelu.
+
+## Przepis na krainę (Kraina 18)
+
+`scripts/build-kraina-18.ts` to cały proces dla jednej krainy: import obrazka z legendą, nazwy i typy osad (po pozycji kropki), jezioro Stone Cairn, walidacja i zapis `worlds/kraina-18.json` oraz `scenarios/kraina-18.json`:
+
+```
+npx tsx scripts/build-kraina-18.ts mapa.jpg legenda.csv
+```
+
+Kolejną krainę robi się kopiując ten skrypt i zmieniając nazwę, tabelę osad i frakcje.
 
 ## Po imporcie
 

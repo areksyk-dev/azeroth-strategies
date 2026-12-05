@@ -14,10 +14,10 @@
  * and reused by both sides, which keeps vertices shared.
  * Roads are cut at region borders (roads are the connections between regions).
  */
-import type { RegionDef, RoadDef, SettlementDef, Vec2, WorldDef } from "../core/data/types";
+import type { FeatureKind, RegionDef, RoadDef, SettlementDef, Vec2, WorldDef } from "../core/data/types";
 import { WORLD_SCHEMA_VERSION } from "../core/data/types";
 import { addRoads, RegionLocator, splitIntoRoads } from "../core/geo/roads";
-import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
+import { pointInRegion } from "../core/geo/geometry";
 import { slugId } from "./model";
 
 export interface RasterImage {
@@ -145,8 +145,27 @@ export function importImage(img: RasterImage, opts: ImportOptions = {}): { world
     modeFilter(color, W, H, 3);
     modeFilter(color, W, H, 3);
   }
+  const wasBg = mode === "legend" ? Uint8Array.from(color, (c) => (c === BG ? 1 : 0)) : null;
   let mergedSpecks = removeSpecks(color, W, H, minPx, mode === "legend" ? Math.round(N * 0.015) : 0);
-  if (mode === "legend") mergedSpecks += dropStrayParts(color, W, H, 0.08);
+  // Legend mode: unpainted places become map features. Pockets enclosed by one
+  // region are lakes, narrow bands between painted areas are rivers (the region
+  // is filled under them), the rest near the regions is mountains if textured.
+  const featureMasks: { kind: FeatureKind; mask: Uint8Array }[] = [];
+  if (wasBg) {
+    const lake = new Uint8Array(N);
+    for (let i = 0; i < N; i++) if (wasBg[i] && color[i] !== BG) lake[i] = 1;
+    // Map labels have a light halo that reads as an unpainted pocket: not a lake.
+    for (const blob of blobs(lake, W, H)) {
+      let light = 0;
+      for (const i of blob) if (Math.min(img.data[i * 4], img.data[i * 4 + 1], img.data[i * 4 + 2]) > 170) light++;
+      if (light > blob.length * 0.25) for (const i of blob) lake[i] = 0;
+    }
+    const river = closeGaps(color, W, H, Math.max(6, Math.round(Math.min(W, H) * 0.018)));
+    mergedSpecks += removeSpecks(color, W, H, minPx, Math.round(N * 0.015));
+    mergedSpecks += dropStrayParts(color, W, H, 0.08);
+    const mountains = reliefNearRegions(img, color, W, H, Math.round(Math.min(W, H) * 0.08));
+    featureMasks.push({ kind: "lake", mask: lake }, { kind: "river", mask: river }, { kind: "mountains", mask: mountains });
+  }
   const comp = components(color, W, H);
 
   // Region per colour (several blobs = several parts); each sea blob its own region; background no region.
@@ -243,6 +262,9 @@ export function importImage(img: RasterImage, opts: ImportOptions = {}): { world
     dataVersion: 1,
     size: [W, H],
     vertices,
+    features: featureMasks.flatMap(({ kind, mask }) =>
+      traceMask(mask, W, H, kind === "mountains" ? minPx * 3 : minPx, kind === "mountains" ? 3 : 1.5).map((points, k) => ({ id: `${kind}_${k + 1}`, kind, points })),
+    ),
     continents: [continent],
     areas: areaDefs,
     regions,
@@ -272,12 +294,6 @@ export function importImage(img: RasterImage, opts: ImportOptions = {}): { world
     opts.debug?.(`thin_${kind}`, mask);
     let lines = traceSkeleton(mask, W, H).map((line) => line.map((i) => [(i % W) + 0.5, ((i / W) | 0) + 0.5] as Vec2));
     opts.debugLines?.(`raw_${kind}`, lines);
-    if (mode === "legend") {
-      lines = chainLines(bridgeLineEnds(lines, Math.min(W, H) * 0.2)).filter((l) => polyLength(l) >= 6);
-      opts.debugLines?.(`chained_${kind}`, lines);
-      addRoads(world, roadsFromNetwork(world, lines, kind, locator, Math.max(5, Math.min(W, H) * 0.012)));
-      return;
-    }
     for (const line of lines) {
       const pts = douglasPeucker(line, (p) => p, 1.5);
       if (polyLength(pts) < 12) continue;
@@ -296,8 +312,8 @@ export function importImage(img: RasterImage, opts: ImportOptions = {}): { world
     opts.debug?.("dark", dark);
     opts.debug?.("solid", solid);
     opts.debug?.("dashed", dashed);
-    addLines(solid, opts.solidKind ?? "highway");
-    addLines(dashed, opts.dashedKind ?? "road");
+    const roads = roadsBetweenSettlements(world, { solid, dashed, dark, white, W, H }, opts.solidKind ?? "highway", opts.dashedKind ?? "road", locator);
+    addRoads(world, roads);
   }
 
   const usedColors = new Set(regionColor);
@@ -417,8 +433,18 @@ function splitSolidDashed(dark: Uint8Array, W: number, H: number): { solid: Uint
   const solid = new Uint8Array(N), dashed = new Uint8Array(N);
   const solidMin = Math.max(250, Math.round(Math.min(W, H) * 0.35));
   const dashMin = Math.max(12, Math.round(Math.min(W, H) * 0.03));
+  const dashLong = Math.min(W, H) * 0.04;
   for (const blob of blobs(opened, W, H)) {
-    if (blob.length >= solidMin) for (const i of blob) solid[i] = 1;
+    let x0 = W, x1 = 0, y0 = H, y1 = 0;
+    for (const i of blob) {
+      const x = i % W, y = (i / W) | 0;
+      x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y);
+    }
+    const long = Math.hypot(x1 - x0, y1 - y0) > dashLong; // a dash is short; a broken piece of a solid line is not
+    let blackPx = 0;
+    for (const i of blob) blackPx += dark[i] === 2 ? 1 : 0;
+    if (blackPx < blob.length * 0.3) continue; // brown outlines and shading, not a printed road
+    if (blob.length >= solidMin || (long && blob.length >= dashMin * 2)) for (const i of blob) solid[i] = 1;
     else if (blob.length >= dashMin) {
       // Dashes are printed black; dark shading (shores, shadows) is only "dark".
       let black = 0;
@@ -445,6 +471,151 @@ function splitSolidDashed(dark: Uint8Array, W: number, H: number): { solid: Uint
   for (const blob of blobs(grown, W, H)) if (blob.length < gap * gap * 12) for (const i of blob) grown[i] = 0;
   for (let i = 0; i < N; i++) if (solid[i]) grown[i] = 0;
   return { solid, dashed: grown };
+}
+
+/**
+ * Legend mode roads: for every two settlements, the cheapest pixel path between
+ * their dots, where drawn road pixels are cheap, white (dots, label halos that
+ * hide a road) a little dearer and anything else dear. A path that runs almost
+ * all the way on drawn road, and not through a third settlement, is a road.
+ * Its kind follows the line it mostly runs on (solid or dashed). The path is
+ * cut at region borders; inside one region it is a local road.
+ */
+function roadsBetweenSettlements(
+  world: WorldDef,
+  m: { solid: Uint8Array; dashed: Uint8Array; dark: Uint8Array; white: Uint8Array; W: number; H: number },
+  solidKind: string,
+  dashedKind: string,
+  locator: RegionLocator,
+): Omit<RoadDef, "id">[] {
+  const { W, H } = m, N = W * H;
+  const OFF = 12;
+  const cost = new Float32Array(N);
+  const dotR = Math.max(6, Math.round(Math.min(W, H) * 0.011));
+  const owner = new Int32Array(N).fill(-1); // settlement index of a dot pixel
+  world.settlements.forEach((st, k) => {
+    const [cx, cy] = st.pos;
+    // The catch area is twice the dot, so a path cannot slip past a settlement on its way.
+    const R = dotR * 2;
+    for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(H - 1, Math.ceil(cy + R)); y++)
+      for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(W - 1, Math.ceil(cx + R)); x++)
+        if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= R) owner[y * W + x] = k;
+  });
+  const maxOff = Math.min(W, H) * 0.12;
+  const bound = Math.min(W, H) * 1.2 + maxOff * OFF;
+  const dist = new Float64Array(N), prev = new Int32Array(N);
+  const heapK: number[] = [], heapV: number[] = [];
+  const push = (k: number, v: number) => {
+    let i = heapK.length;
+    heapK.push(k);
+    heapV.push(v);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heapK[p] <= k) break;
+      heapK[i] = heapK[p];
+      heapV[i] = heapV[p];
+      i = p;
+    }
+    heapK[i] = k;
+    heapV[i] = v;
+  };
+  const pop = (): number => {
+    const top = heapV[0];
+    const k = heapK.pop()!, v = heapV.pop()!;
+    if (heapK.length) {
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let c = i, ck = k;
+        if (l < heapK.length && heapK[l] < ck) (c = l), (ck = heapK[l]);
+        if (r < heapK.length && heapK[r] < ck) (c = r), (ck = heapK[r]);
+        if (c === i) break;
+        heapK[i] = heapK[c];
+        heapV[i] = heapV[c];
+        i = c;
+      }
+      heapK[i] = k;
+      heapV[i] = v;
+    }
+    return top;
+  };
+  type Cand = { s0: number; t: number; px: number[]; kind: string };
+  const cands: Cand[] = [];
+  // Two passes: along solid lines, then along dashed ones (an alternative road
+  // between the same places is kept when it is drawn differently).
+  for (const pass of ["solid", "dashed"] as const) {
+  for (let i = 0; i < N; i++) {
+    const own = pass === "solid" ? m.solid[i] : m.dashed[i], other = pass === "solid" ? m.dashed[i] : m.solid[i];
+    cost[i] = own ? 1 : other ? 6 : m.white[i] ? 2 : m.dark[i] ? 5 : OFF;
+  }
+  const done = new Set<string>();
+  world.settlements.forEach((st, s0) => {
+    dist.fill(Infinity);
+    prev.fill(-1);
+    heapK.length = heapV.length = 0;
+    for (let i = 0; i < N; i++) if (owner[i] === s0) (dist[i] = 0), push(0, i);
+    const reached = new Map<number, number>(); // settlement → first pixel of its dot reached
+    while (heapK.length) {
+      const d0 = heapK[0];
+      const u = pop();
+      if (d0 > dist[u]) continue;
+      if (d0 > bound) break;
+      const o = owner[u];
+      if (o >= 0 && o !== s0) {
+        if (!reached.has(o)) reached.set(o, u);
+        continue; // another settlement: paths stop at it
+      }
+      const x = u % W, y = (u / W) | 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const v = ny * W + nx;
+          const nd = d0 + cost[v] * (dx && dy ? 1.414 : 1);
+          if (nd < dist[v]) (dist[v] = nd), (prev[v] = u), push(nd, v);
+        }
+    }
+    for (const [t, end] of reached) {
+      const key = s0 < t ? `${s0}|${t}` : `${t}|${s0}`;
+      if (done.has(key)) continue;
+      done.add(key);
+      const px: number[] = [];
+      for (let v = end; v >= 0 && owner[v] !== s0; v = prev[v]) px.push(v);
+      let off = 0, solid = 0, dashed = 0;
+      for (const i of px) {
+        if (!m.solid[i] && !m.dashed[i] && !m.white[i]) off++; // shading and blank map are not road
+        if (m.solid[i]) solid++;
+        else if (m.dashed[i]) dashed++;
+      }
+      if (off > maxOff || off > px.length * (pass === "solid" ? 0.25 : 0.32)) continue;
+      if (pass === "solid" ? solid < dashed : dashed < px.length * 0.3) continue;
+      cands.push({ s0, t, px, kind: pass === "solid" ? solidKind : dashedKind });
+    }
+  });
+  }
+  // Shortest first; a path that mostly runs over already kept ones is a duplicate.
+  cands.sort((p, q) => p.px.length - q.px.length);
+  // (A path that skirts a settlement's dot runs over the two roads that meet there.)
+  const u = new Uint8Array(N);
+  const out: Omit<RoadDef, "id">[] = [];
+  for (const c of cands) {
+    if (c.px.length < 3) continue;
+    let overlap = 0;
+    for (const i of c.px) overlap += u[i];
+    if (overlap > c.px.length * 0.4) continue;
+    for (const i of c.px) {
+      const x = i % W, y = (i / W) | 0;
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < H) u[(y + dy) * W + x + dx] = 1;
+    }
+    const from = world.settlements[c.s0], to = world.settlements[c.t];
+    const line: Vec2[] = [to.pos, ...c.px.map((i) => [(i % W) + 0.5, ((i / W) | 0) + 0.5] as Vec2), from.pos].reverse();
+    const pts = douglasPeucker(line, (p) => p, 1.2).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10] as Vec2);
+    const parts = splitIntoRoads(world, pts, c.kind, locator);
+    if (parts.length) out.push(...parts);
+    else if (from.region === to.region) out.push({ a: from.region, b: to.region, kind: c.kind, points: pts });
+  }
+  return out;
 }
 
 // ==================================================================== shared steps
@@ -536,6 +707,165 @@ function removeSpecks(color: Int32Array, W: number, H: number, minPx: number, ma
     if (!changed) break;
   }
   return merged;
+}
+
+/**
+ * Fills narrow unpainted bands (rivers, thin gaps) that have painted areas on two
+ * opposite sides within `r` pixels; each pixel takes the nearer side's label.
+ * Returns the filled pixels.
+ */
+function closeGaps(color: Int32Array, W: number, H: number, r: number): Uint8Array {
+  const N = W * H;
+  const filled = new Uint8Array(N);
+  const best = new Int32Array(N).fill(-1), bestD = new Int32Array(N).fill(1 << 30);
+  // Scan lines in 4 directions: rows, columns and both diagonals.
+  const dirs: [number, number][] = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  for (const [dx, dy] of dirs) {
+    const starts: [number, number][] = [];
+    if (dx === 1 && dy === 0) for (let y = 0; y < H; y++) starts.push([0, y]);
+    else if (dx === 0) for (let x = 0; x < W; x++) starts.push([x, 0]);
+    else if (dy === 1) {
+      for (let x = 0; x < W; x++) starts.push([x, 0]);
+      for (let y = 1; y < H; y++) starts.push([0, y]);
+    } else {
+      for (let x = 0; x < W; x++) starts.push([x, H - 1]);
+      for (let y = 0; y < H - 1; y++) starts.push([0, y]);
+    }
+    for (const [sx, sy] of starts) {
+      const line: number[] = [];
+      for (let x = sx, y = sy; x >= 0 && y >= 0 && x < W && y < H; x += dx, y += dy) line.push(y * W + x);
+      let k = 0;
+      while (k < line.length) {
+        if (color[line[k]] !== BG) {
+          k++;
+          continue;
+        }
+        let e = k;
+        while (e < line.length && color[line[e]] === BG) e++;
+        const len = e - k;
+        if (k > 0 && e < line.length && len <= 2 * r) {
+          const left = color[line[k - 1]], right = color[line[e]];
+          for (let t = k; t < e; t++) {
+            const dl = t - k + 1, dr = e - t;
+            const d = Math.min(dl, dr) * (dx && dy ? 1.41 : 1);
+            const i = line[t];
+            if (d < bestD[i]) (bestD[i] = d), (best[i] = dl <= dr ? left : right);
+          }
+        }
+        k = e;
+      }
+    }
+  }
+  for (let i = 0; i < N; i++) if (best[i] !== -1 && color[i] === BG) (color[i] = best[i]), (filled[i] = 1);
+  return filled;
+}
+
+/** Unpainted, textured (hatched relief) pixels within `reach` of a region. */
+function reliefNearRegions(img: RasterImage, color: Int32Array, W: number, H: number, reach: number): Uint8Array {
+  const N = W * H;
+  const dist = new Int32Array(N).fill(-1);
+  const q = new Int32Array(N);
+  let h = 0, t = 0;
+  for (let i = 0; i < N; i++) if (color[i] !== BG) (dist[i] = 0), (q[t++] = i);
+  while (h < t) {
+    const i = q[h++];
+    if (dist[i] >= reach) continue;
+    const x = i % W, y = (i / W) | 0;
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1])
+      if (j >= 0 && dist[j] < 0) (dist[j] = dist[i] + 1), (q[t++] = j);
+  }
+  // Local contrast of brightness in a 9×9 window (integral images).
+  const S = new Float64Array((W + 1) * (H + 1)), S2 = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) {
+    let a = 0, b = 0;
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const l = (img.data[i * 4] + img.data[i * 4 + 1] + img.data[i * 4 + 2]) / 3;
+      a += l;
+      b += l * l;
+      S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + a;
+      S2[(y + 1) * (W + 1) + x + 1] = S2[y * (W + 1) + x + 1] + b;
+    }
+  }
+  const m = new Uint8Array(N);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (color[i] !== BG || dist[i] < 0) continue;
+      const x0 = Math.max(0, x - 4), x1 = Math.min(W, x + 5), y0 = Math.max(0, y - 4), y1 = Math.min(H, y + 5);
+      const n = (x1 - x0) * (y1 - y0);
+      const at = (A: Float64Array) => A[y1 * (W + 1) + x1] - A[y0 * (W + 1) + x1] - A[y1 * (W + 1) + x0] + A[y0 * (W + 1) + x0];
+      const mean = at(S) / n;
+      if (at(S2) / n - mean * mean > 18 * 18) m[i] = 1;
+    }
+  // Close the hatching into areas: grow by 6, then keep only unpainted pixels near the reach.
+  const grown = new Uint8Array(N);
+  const d2 = new Int32Array(N).fill(-1);
+  h = t = 0;
+  for (let i = 0; i < N; i++) if (m[i]) (d2[i] = 0), (q[t++] = i);
+  while (h < t) {
+    const i = q[h++];
+    grown[i] = 1;
+    if (d2[i] >= 6) continue;
+    const x = i % W, y = (i / W) | 0;
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1])
+      if (j >= 0 && d2[j] < 0) (d2[j] = d2[i] + 1), (q[t++] = j);
+  }
+  for (let i = 0; i < N; i++) if (color[i] !== BG || dist[i] < 0) grown[i] = 0;
+  return grown;
+}
+
+/**
+ * Outer outlines of the connected areas of a mask (pixel-corner lattice),
+ * simplified. Areas under `minPx` pixels are skipped.
+ */
+export function traceMask(mask: Uint8Array, W: number, H: number, minPx: number, eps: number): Vec2[][] {
+  const lab = new Int32Array(W * H).fill(-1);
+  const sizes: number[] = [];
+  const stack: number[] = [];
+  for (let i = 0; i < W * H; i++) {
+    if (!mask[i] || lab[i] >= 0) continue;
+    const id = sizes.length;
+    let n = 0;
+    lab[i] = id;
+    stack.push(i);
+    while (stack.length) {
+      const c = stack.pop()!;
+      n++;
+      const x = c % W, y = (c / W) | 0;
+      for (const j of [x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1, y > 0 ? c - W : -1, y < H - 1 ? c + W : -1])
+        if (j >= 0 && mask[j] && lab[j] < 0) (lab[j] = id), stack.push(j);
+    }
+    sizes.push(n);
+  }
+  const inside = (x: number, y: number, id: number) => x >= 0 && y >= 0 && x < W && y < H && lab[y * W + x] === id;
+  const out: Vec2[][] = [];
+  const done = new Set<number>();
+  for (let i = 0; i < W * H; i++) {
+    const id = lab[i];
+    if (id < 0 || done.has(id) || sizes[id] < minPx) continue;
+    done.add(id);
+    // i is the first pixel of the area in scan order, so its top edge is on the outer outline.
+    // Walk the outline with the area on the right (clockwise on screen).
+    const sx = i % W, sy = (i / W) | 0;
+    let x = sx, y = sy, d = 0; // corner (x, y), direction: 0 right, 1 down, 2 left, 3 up
+    const pts: Vec2[] = [];
+    const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+    for (let guard = 0; guard < 4 * W * H; guard++) {
+      pts.push([x, y]);
+      x += DX[d];
+      y += DY[d];
+      if (x === sx && y === sy) break;
+      // The two pixels ahead of the corner, to the right and to the left of the walking direction.
+      const AR = [[0, 0], [-1, 0], [-1, -1], [0, -1]], AL = [[0, -1], [0, 0], [-1, 0], [-1, -1]];
+      const r = inside(x + AR[d][0], y + AR[d][1], id), l = inside(x + AL[d][0], y + AL[d][1], id);
+      if (l) d = (d + 3) % 4; // turn left
+      else if (!r) d = (d + 1) % 4; // turn right
+    }
+    const simple = douglasPeucker(pts, (p) => p, eps);
+    if (simple.length >= 3) out.push(simple.map(([a, b]) => [a, b] as Vec2));
+  }
+  return out;
 }
 
 /**
@@ -916,251 +1246,8 @@ function traceSkeleton(m: Uint8Array, W: number, H: number): number[][] {
   return lines;
 }
 
-/**
- * Joins line ends that point at each other across a short gap (a road hidden
- * under a map label). Ends must face each other within ~30°.
- */
-function bridgeLineEnds(lines: Vec2[][], maxGap: number): Vec2[][] {
-  type End = { li: number; atStart: boolean; p: Vec2; dir: Vec2 };
-  const endsOf = (li: number): End[] => {
-    const l = lines[li];
-    if (l.length < 2 || polyLength(l) < 15) return [];
-    const back = (pts: Vec2[]): Vec2 => {
-      const p = pts[0];
-      let q = pts[pts.length - 1];
-      let acc = 0;
-      for (let i = 1; i < pts.length; i++) {
-        acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-        if (acc >= 12) {
-          q = pts[i];
-          break;
-        }
-      }
-      const d = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1;
-      return [(p[0] - q[0]) / d, (p[1] - q[1]) / d];
-    };
-    return [
-      { li, atStart: true, p: l[0], dir: back(l) },
-      { li, atStart: false, p: l[l.length - 1], dir: back([...l].reverse()) },
-    ];
-  };
-  const all = lines.flatMap((_, i) => endsOf(i));
-  const pairs: { e: End; f: End; d: number }[] = [];
-  for (let i = 0; i < all.length; i++)
-    for (let j = i + 1; j < all.length; j++) {
-      const e = all[i], f = all[j];
-      if (e.li === f.li) continue;
-      const dx = f.p[0] - e.p[0], dy = f.p[1] - e.p[1], d = Math.hypot(dx, dy);
-      if (d < 3 || d > maxGap) continue;
-      const ux = dx / d, uy = dy / d;
-      if (e.dir[0] * ux + e.dir[1] * uy < 0.87 || -(f.dir[0] * ux + f.dir[1] * uy) < 0.87) continue;
-      pairs.push({ e, f, d });
-    }
-  pairs.sort((x, y) => x.d - y.d);
-  const taken = new Set<string>();
-  const bridges: Vec2[][] = [];
-  for (const { e, f } of pairs) {
-    const ke = `${e.li}${e.atStart}`, kf = `${f.li}${f.atStart}`;
-    if (taken.has(ke) || taken.has(kf)) continue;
-    taken.add(ke);
-    taken.add(kf);
-    bridges.push([e.p, f.p]);
-  }
-  // A bridge is its own short line; the road builder chains lines that share ends.
-  return [...lines, ...bridges];
-}
 
-/**
- * Region-to-region roads from a drawn road network (legend mode). Lines are
- * joined where their ends meet, every network point gets the region it lies in
- * (none in the gaps between regions), and two regions get a road when the
- * network passes from one to the other, directly or across a gap. The road
- * follows the network from the point nearest one region's hub (capital or
- * first settlement) to the point nearest the other's.
- */
-function roadsFromNetwork(world: WorldDef, lines: Vec2[][], kind: string, locator: RegionLocator, snap: number) {
-  // Nodes: line points about every 3 units.
-  const pts: Vec2[] = [];
-  const adj: number[][] = [];
-  const addNode = (p: Vec2) => (pts.push(p), adj.push([]), pts.length - 1);
-  const link = (a: number, b: number) => {
-    if (a === b || adj[a].includes(b)) return;
-    adj[a].push(b);
-    adj[b].push(a);
-  };
-  const lineEnds: number[] = [];
-  for (const l of lines) {
-    let prev = addNode(l[0]);
-    lineEnds.push(prev);
-    let acc = 0;
-    for (let i = 1; i < l.length; i++) {
-      acc += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]);
-      if (acc < 3 && i < l.length - 1) continue;
-      acc = 0;
-      const n = addNode(l[i]);
-      link(prev, n);
-      prev = n;
-    }
-    lineEnds.push(prev);
-  }
-  // Line ends join any node nearby (other line ends, or the middle of another line: a fork).
-  const cell = snap;
-  const grid = new Map<string, number[]>();
-  pts.forEach((p, i) => {
-    const k = `${Math.floor(p[0] / cell)}|${Math.floor(p[1] / cell)}`;
-    grid.set(k, [...(grid.get(k) ?? []), i]);
-  });
-  for (const e of lineEnds) {
-    const [x, y] = pts[e];
-    const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++)
-        for (const j of grid.get(`${cx + dx}|${cy + dy}`) ?? []) if (Math.hypot(pts[j][0] - x, pts[j][1] - y) <= snap) link(e, j);
-  }
-  // Settlements are network nodes too: a dot breaks the drawn line, and labels
-  // often hide the line next to a dot. A dot joins nodes close to it, and line
-  // ends that point at it from further away.
-  const endDir = (e: number): Vec2 | null => {
-    if (adj[e].length !== 1) return null;
-    let prev = e, cur = adj[e][0];
-    for (let k = 0; k < 4 && adj[cur].length === 2; k++) {
-      const nx = adj[cur][0] === prev ? adj[cur][1] : adj[cur][0];
-      prev = cur;
-      cur = nx;
-    }
-    const dx = pts[e][0] - pts[cur][0], dy = pts[e][1] - pts[cur][1], d = Math.hypot(dx, dy);
-    return d > 0 ? [dx / d, dy / d] : null;
-  };
-  const dirs = lineEnds.map((e) => [e, endDir(e)] as const);
-  const settlementNode = new Map<number, string>();
-  for (const st of world.settlements) {
-    const n = addNode(st.pos);
-    settlementNode.set(n, st.region);
-    for (let i = 0; i < n; i++) if (Math.hypot(pts[i][0] - st.pos[0], pts[i][1] - st.pos[1]) <= snap * 2.5) link(n, i);
-    for (const [e, dir] of dirs) {
-      if (!dir) continue;
-      const dx = st.pos[0] - pts[e][0], dy = st.pos[1] - pts[e][1], d = Math.hypot(dx, dy);
-      if (d > snap * 2.5 && d < snap * 9 && (dir[0] * dx + dir[1] * dy) / d > 0.9) link(n, e);
-    }
-  }
-  const label = pts.map((p, i) => settlementNode.get(i) ?? locator.at(p)?.id ?? null);
 
-  // Region pairs the network passes between (directly, or through nodes in no region).
-  const pairs = new Set<string>();
-  for (let i = 0; i < pts.length; i++) {
-    const A = label[i];
-    if (!A) continue;
-    const seen = new Set([i]);
-    const queue = [i];
-    while (queue.length) {
-      const c = queue.shift()!;
-      for (const j of adj[c]) {
-        if (seen.has(j)) continue;
-        seen.add(j);
-        const B = label[j];
-        if (B === A) continue;
-        if (B) pairs.add(A < B ? `${A}|${B}` : `${B}|${A}`);
-        else queue.push(j);
-      }
-    }
-  }
-
-  // Hub of a region: its capital, else the settlement nearest its visual centre, else that centre.
-  const hubOf = (id: string): Vec2 => {
-    const r = world.regions.find((x) => x.id === id)!;
-    const settl = world.settlements.filter((x) => x.region === id);
-    const cap = settl.find((x) => x.kind === "capital");
-    if (cap) return cap.pos;
-    const c = regionLabelPoint(world, r);
-    let best: Vec2 | null = null, bd = Infinity;
-    for (const x of settl) {
-      const d = Math.hypot(x.pos[0] - c[0], x.pos[1] - c[1]);
-      if (d < bd) (bd = d), (best = x.pos);
-    }
-    return best ?? c;
-  };
-  // Road for each pair: the network path that best joins the two hubs (capital or
-  // first settlement). It may start anywhere in A, at the cost of the straight
-  // distance from A's hub, and ends where the remaining distance to B's hub is least.
-  const out: Omit<RoadDef, "id">[] = [];
-  for (const key of [...pairs].sort()) {
-    const [A, B] = key.split("|");
-    const ha = hubOf(A), hb = hubOf(B);
-    const dist = new Float64Array(pts.length).fill(Infinity), prev = new Int32Array(pts.length).fill(-1);
-    const done = new Uint8Array(pts.length);
-    pts.forEach((p, i) => {
-      if (label[i] === A) dist[i] = 2 * Math.hypot(p[0] - ha[0], p[1] - ha[1]);
-    });
-    let t = -1, tBest = Infinity;
-    // Small graphs: a plain O(n²) Dijkstra is fine.
-    for (;;) {
-      let u = -1, ud = Infinity;
-      for (let i = 0; i < pts.length; i++) if (!done[i] && dist[i] < ud) (ud = dist[i]), (u = i);
-      if (u < 0 || ud >= tBest) break;
-      done[u] = 1;
-      if (label[u] === B) {
-        const total = ud + 2 * Math.hypot(pts[u][0] - hb[0], pts[u][1] - hb[1]);
-        if (total < tBest) (tBest = total), (t = u);
-      }
-      for (const v of adj[u]) {
-        if (label[v] && label[v] !== A && label[v] !== B) continue;
-        if (label[u] === B && label[v] !== B) continue; // once in B, stay in B
-        const nd = ud + Math.hypot(pts[v][0] - pts[u][0], pts[v][1] - pts[u][1]);
-        if (nd < dist[v]) (dist[v] = nd), (prev[v] = u);
-      }
-    }
-    if (t < 0) continue;
-    const path: Vec2[] = [];
-    for (let v = t; v >= 0; v = prev[v]) path.push(pts[v]);
-    path.reverse();
-    // Start and end at the hubs themselves when they are close to the network.
-    const near = Math.max(snap * 6, 30);
-    if (Math.hypot(path[0][0] - ha[0], path[0][1] - ha[1]) < near) path.unshift(ha);
-    if (Math.hypot(path[path.length - 1][0] - hb[0], path[path.length - 1][1] - hb[1]) < near) path.push(hb);
-    const simple = douglasPeucker(path, (p) => p, 1.5).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10] as Vec2);
-    out.push({ a: A, b: B, kind, points: simple });
-  }
-  return out;
-}
-
-/** Chains polylines whose ends touch (within 1.5 px) and no third line meets there. */
-function chainLines(lines: Vec2[][]): Vec2[][] {
-  const key = (p: Vec2) => `${Math.round(p[0] / 3)}|${Math.round(p[1] / 3)}`;
-  const near = (p: Vec2, q: Vec2) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= 1.5;
-  const live = lines.map((l) => l.slice());
-  let changed = true;
-  while (changed) {
-    changed = false;
-    const at = new Map<string, number[]>();
-    live.forEach((l, i) => {
-      if (!l.length) return;
-      for (const p of [l[0], l[l.length - 1]]) at.set(key(p), [...(at.get(key(p)) ?? []), i]);
-    });
-    for (let i = 0; i < live.length && !changed; i++) {
-      const l = live[i];
-      if (!l.length) continue;
-      for (const endAtStart of [false, true]) {
-        const p = endAtStart ? l[0] : l[l.length - 1];
-        const cand = (at.get(key(p)) ?? []).filter((j) => j !== i && live[j].length && (near(live[j][0], p) || near(live[j][live[j].length - 1], p)));
-        const touching = live.filter((o, j) => j !== i && o.length && (near(o[0], p) || near(o[o.length - 1], p))).length;
-        if (cand.length !== 1 || touching !== 1) continue;
-        const j = cand[0];
-        let o = live[j];
-        if (endAtStart) {
-          if (!near(o[o.length - 1], p)) o = [...o].reverse();
-          live[i] = [...o, ...l.slice(1)];
-        } else {
-          if (!near(o[0], p)) o = [...o].reverse();
-          live[i] = [...l, ...o.slice(1)];
-        }
-        live[j] = [];
-        changed = true;
-        break;
-      }
-    }
-  }
-  return live.filter((l) => l.length >= 2);
-}
 
 function polyLength(p: Vec2[]) {
   let s = 0;

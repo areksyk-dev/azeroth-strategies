@@ -284,7 +284,7 @@
       "name": "Droga",
       "speed": 9,
       "color": "#e2cc96",
-      "width": 3.5,
+      "width": 3.5, "dash": [8, 5],
       "imageColor": "#808080"
     },
     {

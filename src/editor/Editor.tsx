@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import type { ContentDef, Id, Vec2, WorldDef } from "../core/data/types";
+import type { ContentDef, FeatureKind, Id, Vec2, WorldDef } from "../core/data/types";
 import { migrateWorld } from "../core/data/migrate";
 import { regionLabelPoint, regionRings } from "../core/geo/geometry";
 import { validateWorld, type Issue } from "../core/data/validate";
@@ -11,8 +11,8 @@ import {
 } from "./model";
 import { PropertiesPanel, ValidationPanel, ImportDialog, ReferenceControls } from "./panels";
 
-export type Tool = "select" | "region" | "road" | "settlement";
-export type Selection = { kind: "region" | "vertex" | "road" | "settlement" | "area" | "continent" | "world"; id: Id } | null;
+export type Tool = "select" | "region" | "road" | "settlement" | "feature";
+export type Selection = { kind: "region" | "vertex" | "road" | "settlement" | "feature" | "area" | "continent" | "world"; id: Id } | null;
 
 type DraftPoint = { kind: "vertex"; id: Id } | { kind: "edge"; a: Id; b: Id; p: Vec2 } | { kind: "free"; p: Vec2 };
 
@@ -24,6 +24,7 @@ const TOOLS: { id: Tool; name: string; key: string; help: string }[] = [
   { id: "region", name: "Podregion", key: "R", help: "Klikaj punkty obwiedni. Punkty przyciągają się do wierzchołków i granic. Dwa kolejne punkty na granicy sąsiada: obwiednia pójdzie po jego granicy. Enter lub klik w pierwszy punkt: zamknij. Backspace: cofnij punkt. Esc: anuluj." },
   { id: "road", name: "Droga", key: "D", help: "Klikaj punkty drogi, Enter lub dwuklik kończy. Droga jest cięta na granicach: każdy odcinek łączy dwa sąsiednie podregiony. Szlak morski i portal łączą tylko pierwszy i ostatni podregion. Rodzaj drogi wybierz pod narzędziami. Esc: anuluj." },
   { id: "settlement", name: "Osada", key: "S", help: "Klik w podregionie stawia osadę. Nazwę i typ ustawisz w panelu po prawej." },
+  { id: "feature", name: "Woda / góry", key: "T", help: "Klikaj punkty obrysu jeziora, rzeki albo gór (rodzaj wybierz pod narzędziami). Enter lub dwuklik zamyka obrys. To tylko wygląd mapy: ruch wyznaczają drogi." },
 ];
 
 export function Editor({ content, shipped }: { content: ContentDef; shipped: WorldDef }) {
@@ -39,6 +40,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
   const [draft, setDraft] = useState<DraftPoint[]>([]);
   const [roadDraft, setRoadDraft] = useState<Vec2[]>([]);
   const [roadKind, setRoadKind] = useState<Id>("road");
+  const [featureKind, setFeatureKind] = useState<FeatureKind>("lake");
   const [activeArea, setActiveArea] = useState<Id | undefined>(undefined);
   const [cursor, setCursor] = useState<Vec2>([0, 0]);
   const [refImg, setRefImg] = useState<{ url: string; w: number; h: number } | null>(null);
@@ -172,6 +174,18 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
     setRoadDraft([]);
   };
 
+  const finishFeature = () => {
+    if (roadDraft.length >= 3) {
+      const w = structuredClone(world);
+      w.features ??= [];
+      const id = uniqueId(`${featureKind}_`, w.features.map((f) => f.id));
+      w.features.push({ id, kind: featureKind, points: roadDraft.map(([x, y]) => [Math.round(x), Math.round(y)] as Vec2) });
+      commit(w);
+      setSel({ kind: "feature", id });
+    }
+    setRoadDraft([]);
+  };
+
   // ------------------------------------------------------------ keyboard
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
@@ -206,9 +220,10 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
       if (e.key === "Enter") {
         if (tool === "region") closeDraft();
         if (tool === "road") finishRoad();
+        if (tool === "feature") finishFeature();
       }
       if (e.key === "Backspace" && tool === "region") setDraft((d) => d.slice(0, -1));
-      if (e.key === "Backspace" && tool === "road") setRoadDraft((d) => d.slice(0, -1));
+      if (e.key === "Backspace" && (tool === "road" || tool === "feature")) setRoadDraft((d) => d.slice(0, -1));
       if ((e.key === "Delete" || (e.key === "Backspace" && tool === "select")) && sel) deleteSelection();
       if (e.key === "f" || e.key === "F") fitView();
     };
@@ -230,6 +245,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
     else if (sel.kind === "vertex") w = deleteVertex(world, sel.id);
     else if (sel.kind === "road") w = { ...world, roads: world.roads.filter((r) => r.id !== sel.id) };
     else if (sel.kind === "settlement") w = { ...world, settlements: world.settlements.filter((r) => r.id !== sel.id) };
+    else if (sel.kind === "feature") w = { ...world, features: (world.features ?? []).filter((f) => f.id !== sel.id) };
     else return;
     commit(w);
     setSel(null);
@@ -257,8 +273,9 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
         setSel({ kind: "settlement", id });
         return;
       }
-      if (kind === "road" && id) {
+      if ((kind === "road" || kind === "feature") && id) {
         setSel({ kind, id });
+        setTab("props");
         return;
       }
       const r = regionAt(world, p);
@@ -268,6 +285,8 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
     else if (tool === "road") {
       const s = world.settlements.find((x) => Math.hypot(x.pos[0] - p[0], x.pos[1] - p[1]) < snapPx);
       setRoadDraft((d) => [...d, s ? s.pos : p]);
+    } else if (tool === "feature") {
+      setRoadDraft((d) => [...d, p]);
     } else if (tool === "settlement") {
       const r = regionAt(world, p);
       if (!r) return flash("Osadę można postawić tylko wewnątrz podregionu.");
@@ -315,6 +334,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
   const onDoubleClick = (e: React.MouseEvent) => {
     const p = toWorld(e.clientX, e.clientY);
     if (tool === "road") return finishRoad();
+    if (tool === "feature") return finishFeature();
     if (tool !== "select") return;
     const edge = nearestEdge(world, p, snapPx);
     if (edge) {
@@ -476,6 +496,13 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
             ))}
           </select>
         )}
+        {tool === "feature" && (
+          <select value={featureKind} onChange={(e) => setFeatureKind(e.target.value as FeatureKind)} title="Rodzaj obiektu">
+            <option value="lake">Jezioro</option>
+            <option value="river">Rzeka</option>
+            <option value="mountains">Góry</option>
+          </select>
+        )}
         {tool === "region" && world.areas.length > 0 && (
           <select value={activeArea ?? world.areas[0].id} onChange={(e) => setActiveArea(e.target.value)} title="Region, do którego trafi nowy podregion">
             {world.areas.map((a) => (
@@ -521,6 +548,15 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
                 fillOpacity={refImg && refVisible ? 0.35 : 0.8}
               />
             ))}
+            {(world.features ?? []).map((f) => (
+              <polygon
+                key={f.id}
+                data-kind="feature"
+                data-id={f.id}
+                points={f.points.map((p) => p.join(",")).join(" ")}
+                className={`ed-feature ${f.kind} ${sel?.kind === "feature" && sel.id === f.id ? "sel" : ""}`}
+              />
+            ))}
             {world.roads.map((r) => (
               <polyline key={r.id} data-kind="road" data-id={r.id} points={r.points.map((p) => p.join(",")).join(" ")} className={`ed-road ${sel?.kind === "road" && sel.id === r.id ? "sel" : ""}`} style={roadStyle.get(r.kind)} />
             ))}
@@ -549,7 +585,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
                 })}
               </>
             )}
-            {roadDraft.length > 0 && <polyline points={[...roadDraft, cursor].map((p) => p.join(",")).join(" ")} className="ed-road draft" />}
+            {roadDraft.length > 0 && <polyline points={[...roadDraft, cursor].map((p) => p.join(",")).join(" ")} className={tool === "feature" ? "ed-feature draft" : "ed-road draft"} />}
           </g>
         </svg>
         <div className="ed-status">
