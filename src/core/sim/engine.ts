@@ -51,6 +51,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
   const factions: Record<Id, FactionState> = {};
   const state: GameState = {
     saveVersion: SAVE_SCHEMA_VERSION,
+    unitDaysFactor: content.rules.unitDaysFactor ?? 1,
     worldId: world.id,
     worldDataVersion: world.dataVersion,
     scenarioId: scenario.id,

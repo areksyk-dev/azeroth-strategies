@@ -102,6 +102,8 @@ export interface LogEntry {
 /** Everything that changes during a campaign. Plain JSON: saved as-is. */
 export interface GameState {
   saveVersion: number;
+  /** Travel scale used when saved in-progress road legs were timed. */
+  unitDaysFactor?: number;
   worldId: Id;
   worldDataVersion: number;
   scenarioId: Id;

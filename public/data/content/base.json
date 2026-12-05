@@ -601,7 +601,7 @@
       },
       "days": 20
     },
-    "unitDaysFactor": 10,
+    "unitDaysFactor": 1,
     "anomalyChance": 0.4,
     "centerShare": 0.4,
     "leader": {

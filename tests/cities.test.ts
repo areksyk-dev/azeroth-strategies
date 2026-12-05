@@ -123,12 +123,12 @@ describe("cities as systems (M2)", () => {
 });
 
 describe("scout and builder parties (M2)", () => {
-  it("scouts walk the roads slowly and survey the cities they reach", () => {
+  it("scouts take ten days from Stormwind to Gate and survey on arrival", () => {
     const e = solo();
     const scout = e.unitsOf(me).find((u) => u.kind === "scout")!;
     expect(e.apply({ type: "move", faction: me, unit: scout.id, city: "s_gate" }).ok).toBe(true);
     expect(scout.leg?.to).toBe("s_gate");
-    expect(scout.leg!.daysTotal).toBeGreaterThanOrEqual(10 * Math.round(e.graph.neighbours("s_stormwind")[0].cost)); // ten times slower
+    expect(scout.leg!.daysTotal).toBe(10);
     const start = unitPos(e.graph, e.world, scout);
     e.run(scout.leg!.daysTotal - 1);
     expect(unitPos(e.graph, e.world, scout)).not.toEqual(start);
@@ -137,6 +137,23 @@ describe("scout and builder parties (M2)", () => {
     expect(e.state.factions[me].surveyed).toContain("s_gate");
     expect(e.canMove("f_bandits", scout.id, "s_gate").ok).toBe(false);
     expect(e.canMove(me, scout.id, "nope").ok).toBe(false);
+  });
+
+  it("retimes an in-progress trip from a save made at the old travel scale only once", () => {
+    const data = kraina();
+    const oldData = { ...data, content: { ...data.content, rules: { ...data.content.rules, unitDaysFactor: 10 } } };
+    const old = Engine.newGame(oldData);
+    const scout = old.unitsOf(me).find((unit) => unit.kind === "scout")!;
+    expect(old.apply({ type: "move", faction: me, unit: scout.id, city: "s_gate" }).ok).toBe(true);
+    const leg = scout.leg!;
+    expect(leg.daysTotal).toBeGreaterThanOrEqual(100);
+    leg.daysLeft = Math.floor(leg.daysTotal / 2);
+    const save = toSave(old.state);
+    delete save.state.unitDaysFactor;
+    const loaded = fromSave(save, data).state!;
+    const retimed = loaded.units.find((unit) => unit.id === scout.id)!.leg!;
+    expect(retimed).toMatchObject({ to: "s_gate", daysLeft: 5, daysTotal: 10 });
+    expect(fromSave(toSave(loaded), data).state).toEqual(loaded);
   });
 
   it("a claim needs a builder who walks there first; work starts on arrival", () => {

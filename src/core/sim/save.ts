@@ -59,7 +59,19 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
     f.leaders ??= [];
     research.initialize(f, true);
   }
-  state.units = (state.units ?? []).filter((u: any) => state.cities[u.at] && state.factions[u.faction]);
+  const units: GameState["units"] = (state.units ?? []).filter((u: GameState["units"][number]) => state.cities[u.at] && state.factions[u.faction]);
+  const travelFactor = data.content.rules.unitDaysFactor ?? 1;
+  const savedFactor = state.unitDaysFactor ?? 10;
+  if (Number.isFinite(savedFactor) && savedFactor > 0 && savedFactor !== travelFactor) {
+    for (const { leg } of units) {
+      if (!leg) continue;
+      const progressLeft = leg.daysLeft / leg.daysTotal;
+      leg.daysTotal = Math.max(1, Math.round(leg.daysTotal * travelFactor / savedFactor));
+      leg.daysLeft = Math.min(leg.daysTotal, Math.max(1, Math.ceil(leg.daysTotal * progressLeft)));
+    }
+  }
+  state.units = units;
+  state.unitDaysFactor = travelFactor;
   state.worldDataVersion = data.world.dataVersion;
   return { state, warnings };
 }
