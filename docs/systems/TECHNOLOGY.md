@@ -22,6 +22,8 @@ Podział funkcji w katalogu jest równie ważny jak liczba kart. Fizyka rozwija 
 
 ## Badania w kampanii
 
+Panel badań pokazuje ilustrowane drzewo wybranej dziedziny z podziałem na pięć poziomów. Połączenia ciągłe przedstawiają wymagane technologie, a przerywane warianty, z których wystarczy ukończyć jeden. Szczegóły kosztu, efektu i warunków pojawiają się przy wybranym węźle.
+
 - Każda frakcja ma do jednej aktywnej technologii w każdej dziedzinie. Panel pokazuje trzy propozycje z kwalifikującej się puli, wymagania, koszt, źródła dochodu i efekt. Po zakończeniu projektu losuje następne karty. Niewybrane wcześniej karty mają mniejszą wagę w następnym doborze. Wybór, propozycje i zachowany postęp są częścią zapisu kampanii.
 - Dostęp do kolejnego poziomu otwiera sześć ukończonych technologii z poprzedniego poziomu w tej samej dziedzinie. Poszczególne karty mają też wymagania konkretnych technologii, a część korzysta z odkryć na mapie. Dane rozróżniają wymagania „wszystkie” i „co najmniej jedno”.
 - Zwykłe karty korzystają z ważonego doboru bez duplikatów. Rzadkie karty mają własne wagi, a odkrycia specjalne mogą dodać stałą propozycję. Dobór przechodzi przez deterministyczne losowanie symulacji. Ponowne otwarcie panelu lub wczytanie kampanii pokazuje ten sam zestaw.

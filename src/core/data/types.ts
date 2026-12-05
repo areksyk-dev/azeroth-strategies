@@ -205,6 +205,7 @@ export interface OutpostLevelDef {
   upgradeDays: number;
   upkeep: ResourceBag;
   districtSlots?: number;
+  centerBuildingSlots?: number;
 }
 
 export interface PopRulesDef {
@@ -283,7 +284,7 @@ export interface BuildingDef {
   /** Additional residents this building can house. */
   housing?: number;
   /** Districts reserve a slot and may provide local, staffed production. */
-  district?: { terrains?: Id[]; output?: ResourceBag };
+  district?: { terrains?: Id[]; output?: ResourceBag; buildingSlots?: number; accepts?: Id[]; maxSectors?: number };
   /** Monthly inputs and outputs at full staffing, unlocked by a point of interest. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }

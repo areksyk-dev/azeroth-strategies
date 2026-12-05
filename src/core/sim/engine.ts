@@ -14,7 +14,8 @@ export type Command =
   | { type: "survey"; faction: Id; city: Id; unit?: number }
   | { type: "claim"; faction: Id; city: Id; unit?: number }
   | { type: "upgrade"; faction: Id; city: Id; unit?: number }
-  | { type: "build"; faction: Id; city: Id; building: Id; unit?: number }
+  | { type: "build"; faction: Id; city: Id; building: Id; unit?: number; district?: Id | null }
+  | { type: "expandDistrict"; faction: Id; city: Id; building: Id; unit?: number }
   | { type: "upgradeBuilding"; faction: Id; city: Id; building: Id; unit?: number }
   | { type: "workPriority"; faction: Id; region: Id; occupation: Id | null }
   | { type: "research"; faction: Id; field: ResearchField; technology: Id | null }
@@ -103,6 +104,15 @@ export interface RecipeStatus {
   inputs: ResourceBag;
   outputs: ResourceBag;
   blocked?: "workers" | "inputs";
+}
+
+export interface BuildingZone {
+  id: Id | null;
+  name: string;
+  capacity: number;
+  buildings: Id[];
+  pending: Project[];
+  accepts?: Id[];
 }
 
 const BASE_BUILDING_LEVEL: BuildingLevelDef = { level: 1, cost: 1, days: 1, output: 1, jobs: 1, housing: 1, upkeep: 1, training: 1 };
@@ -266,11 +276,46 @@ export class Engine {
   districtSlots(city: Id) {
     const state = this.state.cities[city];
     const districtIds = new Set(this.content.buildings.filter((b) => b.district).map((b) => b.id));
-    const built = state?.buildings.filter((id) => districtIds.has(id)).length ?? 0;
+    const built = state?.buildings.reduce((count, id) => count + (districtIds.has(id) ? this.districtSectors(city, id) : 0), 0) ?? 0;
     const queued = this.state.factions[state?.owner ?? ""]?.projects.filter((p) =>
       p.city === city && p.kind === "building" && !p.level && p.building != null && districtIds.has(p.building)).length ?? 0;
     const limit = this.content.rules.outpostLevels.find((level) => level.level === state?.level)?.districtSlots ?? 0;
     return { built, queued, limit };
+  }
+
+  districtSectors(city: Id, district: Id): number {
+    const state = this.state.cities[city];
+    return state?.buildings.includes(district) ? state.districtSectors?.[district] ?? 1 : 0;
+  }
+
+  buildingZones(city: Id): BuildingZone[] {
+    const state = this.state.cities[city];
+    if (!state?.owner) return [];
+    const projects = this.state.factions[state.owner].projects
+      .filter((p) => p.city === city && p.kind === "building" && !p.level && !p.districtExpansion);
+    const level = this.content.rules.outpostLevels.find((profile) => profile.level === state.level);
+    const districts = this.content.buildings.filter((b) => b.district);
+    const districtIds = new Set(districts.map((b) => b.id));
+    const buildings = state.buildings.filter((id) => !districtIds.has(id));
+    const createZone = (id: Id | null, name: string, capacity: number, accepts?: Id[]): BuildingZone => ({
+      id, name, capacity, accepts,
+      buildings: buildings.filter((building) => (state.buildingDistricts?.[building] ?? null) === id),
+      pending: projects.filter((p) => p.building != null && !districtIds.has(p.building) && (p.district ?? null) === id),
+    });
+    const center = createZone(null, "Centrum osady", level?.centerBuildingSlots ?? 6);
+    const legacy = center.buildings.filter((id) => state.buildingDistricts?.[id] === undefined).length
+      + center.pending.filter((p) => p.district === undefined).length;
+    center.capacity = Math.max(center.capacity, legacy);
+    return [center, ...districts.filter((b) => state.buildings.includes(b.id)).map((b) =>
+      createZone(b.id, b.name, (b.district?.buildingSlots ?? 2) + this.districtSectors(city, b.id) - 1
+        + Math.floor((this.buildingProfile(city, b.id).level - 1) / 2), b.district?.accepts))];
+  }
+
+  private availableZone(city: Id, building: Id, requested?: Id | null) {
+    const zones = this.buildingZones(city).filter((zone) =>
+      (!zone.accepts || zone.accepts.includes(building)) && zone.buildings.length + zone.pending.length < zone.capacity);
+    if (requested !== undefined) return zones.find((zone) => zone.id === requested);
+    return zones.find((zone) => zone.accepts) ?? zones[0];
   }
 
   buildingProfile(city: Id, building: Id): BuildingLevelDef {
@@ -305,7 +350,9 @@ export class Engine {
     const state = this.state.cities[city];
     let total = housingOf(this, c, state?.level ?? 0);
     for (const id of state?.buildings ?? []) {
-      total += Math.round((this.content.buildings.find((b) => b.id === id)?.housing ?? 0) * this.buildingProfile(city, id).housing);
+      const building = this.content.buildings.find((b) => b.id === id);
+      const sectors = building?.district ? this.districtSectors(city, id) : 1;
+      total += Math.round((building?.housing ?? 0) * this.buildingProfile(city, id).housing * sectors);
     }
     return Math.round(total * (1 + this.research.bonus(this.state.factions[state?.owner ?? ""], "housing")));
   }
@@ -321,7 +368,8 @@ export class Engine {
       for (const id of [...state.buildings].sort()) {
         const building = this.content.buildings.find((b) => b.id === id);
         if (building && building.jobs > 0) {
-          const capacity = Math.round(building.jobs * this.buildingProfile(city, id).jobs);
+          const sectors = building.district ? this.districtSectors(city, id) : 1;
+          const capacity = Math.round(building.jobs * this.buildingProfile(city, id).jobs * sectors);
           if (capacity > 0) places.push({ city, building: id, occupation: building.occupation, capacity, filled: 0 });
         }
       }
@@ -408,7 +456,7 @@ export class Engine {
   }
 
   /** A building on one of the city's deposits (like a Stellaris station on a planet's resource). */
-  canBuild(faction: Id, city: Id, buildingId: Id, unit?: number): CommandResult {
+  canBuild(faction: Id, city: Id, buildingId: Id, unit?: number, district?: Id | null): CommandResult {
     const f = this.state.factions[faction];
     const cs = this.state.cities[city];
     const b = this.content.buildings.find((x) => x.id === buildingId);
@@ -424,10 +472,29 @@ export class Engine {
     if (b.district) {
       const { built, queued, limit } = this.districtSlots(city);
       if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
+    } else if (!this.availableZone(city, buildingId, district)) {
+      return { ok: false, reason: district === undefined ? "Brak wolnej parceli. Rozwiń dzielnicę." : "Ta dzielnica nie ma wolnej parceli dla tego budynku." };
     }
     const nb = this.needBuilder(faction, city, unit);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, b.cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  canExpandDistrict(faction: Id, city: Id, buildingId: Id, unit?: number): CommandResult {
+    const builderFaction = this.state.factions[faction];
+    const building = this.content.buildings.find((item) => item.id === buildingId);
+    const sectors = this.districtSectors(city, buildingId);
+    if (this.ownerOf(city) !== faction || !builderFaction || !building?.district || !sectors)
+      return { ok: false, reason: "Najpierw załóż własną dzielnicę." };
+    if (sectors >= (building.district.maxSectors ?? 1)) return { ok: false, reason: "Osiągnięto limit sektorów tej dzielnicy." };
+    const { built, queued, limit } = this.districtSlots(city);
+    if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
+    if (builderFaction.projects.some((p) => p.city === city && p.kind === "building" && p.building === buildingId))
+      return { ok: false, reason: "Prace w tej dzielnicy już trwają." };
+    const builder = this.needBuilder(faction, city, unit);
+    if (!builder.ok) return builder;
+    if (!canAfford(builderFaction.resources, building.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
@@ -602,8 +669,9 @@ export class Engine {
         const buildingResearch = research?.buildings[bid];
         if (buildingResearch && staffing > 0) addBag(science, researchBag(buildingResearch), productivity);
         for (const site of sites) if (site.building === bid && staffing > 0) addBag(science, researchBag(site.income!), productivity);
-        addBag(upkeep, b.upkeep, -profile.upkeep);
-        if (b.district?.output && staffing > 0) addBag(districtProduction, b.district.output, productivity);
+        const sectors = b.district ? this.districtSectors(cid, bid) : 1;
+        addBag(upkeep, b.upkeep, -profile.upkeep * sectors);
+        if (b.district?.output && staffing > 0) addBag(districtProduction, b.district.output, productivity * sectors);
         if (b.recipe) {
           const inputs: Record<Id, number> = {}, outputs: Record<Id, number> = {};
           if (staffing > 0) {
@@ -706,11 +774,20 @@ export class Engine {
         return r;
       }
       case "build": {
-        const r = this.canBuild(cmd.faction, cmd.city, cmd.building, cmd.unit);
+        const r = this.canBuild(cmd.faction, cmd.city, cmd.building, cmd.unit, cmd.district);
         if (!r.ok) return r;
         const b = this.content.buildings.find((x) => x.id === cmd.building)!;
+        const placement = b.district ? undefined : this.availableZone(cmd.city, b.id, cmd.district);
         addBag(f.resources, b.cost, -1);
-        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id }, cmd.unit);
+        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id, district: placement?.id }, cmd.unit);
+        return r;
+      }
+      case "expandDistrict": {
+        const r = this.canExpandDistrict(cmd.faction, cmd.city, cmd.building, cmd.unit);
+        if (!r.ok) return r;
+        const b = this.content.buildings.find((item) => item.id === cmd.building)!;
+        addBag(f.resources, b.cost, -1);
+        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id, districtExpansion: true }, cmd.unit);
         return r;
       }
       case "upgradeBuilding": {
@@ -849,12 +926,17 @@ export class Engine {
       if (cs.owner !== f.id || !p.building) return;
       const name = this.content.buildings.find((b) => b.id === p.building)?.name ?? p.building;
       const built = cs.buildings.includes(p.building);
-      if (p.level) {
+      if (p.districtExpansion) {
+        if (!built) return;
+        (cs.districtSectors ??= {})[p.building] = this.districtSectors(p.city, p.building) + 1;
+        this.log(f.id, `Dobudowano sektor: ${name} (${city.name}).`, city.region);
+      } else if (p.level) {
         if (!built || this.buildingProfile(p.city, p.building).level + 1 !== p.level) return;
         (cs.buildingLevels ??= {})[p.building] = p.level;
         this.log(f.id, `Rozbudowano: ${name} (poz. ${p.level}, ${city.name}).`, city.region);
       } else if (!built) {
         cs.buildings.push(p.building);
+        if (p.district !== undefined) (cs.buildingDistricts ??= {})[p.building] = p.district;
         this.log(f.id, `Zbudowano: ${name} (${city.name}).`, city.region);
       }
     } else if (p.kind === "upgrade") {

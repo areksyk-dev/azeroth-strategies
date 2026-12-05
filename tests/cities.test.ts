@@ -318,6 +318,50 @@ describe("points of interest in Regions 18 and 27", () => {
 });
 
 describe("city development", () => {
+  it("adds a district sector with housing and parcels while keeping the district level", () => {
+    const e = solo();
+    const city = "s_stormwind";
+    const district = "district_housing";
+    const state = e.state.cities[city];
+    state.buildings.push(district);
+    const housing = e.housing(city);
+    const initial = e.buildingZones(city).find((zone) => zone.id === district)!;
+    expect(initial.capacity).toBe(3);
+
+    expect(e.apply({ type: "expandDistrict", city, building: district, faction: me }).ok).toBe(true);
+    expect(e.districtSlots(city)).toEqual({ built: 1, queued: 1, limit: 3 });
+    expect(e.buildingZones(city).find((zone) => zone.id === district)?.capacity).toBe(initial.capacity);
+    until(e, () => e.districtSectors(city, district) === 2);
+    expect(e.districtSlots(city)).toEqual({ built: 2, queued: 0, limit: 3 });
+    expect(e.buildingProfile(city, district).level).toBe(1);
+    expect(e.housing(city)).toBe(housing + 36);
+    expect(e.buildingZones(city).find((zone) => zone.id === district)?.capacity).toBe(4);
+  });
+
+  it("enforces district profiles and reserves and persists a building parcel", () => {
+    const e = solo();
+    const city = "s_stormwind";
+    const district = "district_farm";
+    const state = e.state.cities[city];
+    const center = e.buildingZones(city)[0];
+    expect(center.buildings).toContain("builders_yard"); // A legacy building stays in the city center.
+    state.buildings = state.buildings.filter((id) => !["farmstead", "workshop"].includes(id));
+    state.buildings.push(district);
+    const definition = e.content.buildings.find((b) => b.id === district)!.district!;
+    definition.buildingSlots = 1;
+    expect(e.canBuild(me, city, "workshop", undefined, district).reason).toContain("parceli");
+
+    expect(e.apply({ type: "build", city, building: "farmstead", faction: me, district }).ok).toBe(true);
+    expect(e.buildingZones(city).find((zone) => zone.id === district)?.pending.map((p) => p.building)).toEqual(["farmstead"]);
+    definition.accepts?.push("workshop");
+    expect(e.canBuild(me, city, "workshop", undefined, district).reason).toContain("parceli");
+    until(e, () => state.buildingDistricts?.farmstead === district);
+    const data = { world: e.world, scenario: e.scenario, content: e.content };
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    expect(loaded.buildingZones(city).find((zone) => zone.id === district)?.buildings).toEqual(["farmstead"]);
+    expect(loaded.buildingZones(city)[0].buildings).toContain("builders_yard");
+  });
+
   it("reserves a district slot during construction and preserves the district in a save", () => {
     const e = solo();
     const city = "s_stormwind";
