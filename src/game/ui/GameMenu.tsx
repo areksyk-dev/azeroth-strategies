@@ -9,8 +9,9 @@ export function GameMenu(p: { onClose: () => void; onQuickSave: () => void; onQu
   };
   return (
     <div className="modal-bg" onClick={p.onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Menu</h2>
+      <div className="modal wframe" onClick={(e) => e.stopPropagation()}>
+        <div className="titlebar">Menu gry</div>
+        <div className="modal-body">
         <button onClick={run(p.onQuickSave)}>Szybki zapis</button>
         <button onClick={run(p.onQuickLoad)}>Szybki odczyt</button>
         <button onClick={run(p.onExport)}>Zapisz do pliku…</button>
@@ -31,6 +32,7 @@ export function GameMenu(p: { onClose: () => void; onQuickSave: () => void; onQu
         <button onClick={() => location.reload()}>Nowa gra</button>
         <button className="ghost" onClick={p.onClose}>Wróć do gry</button>
         <p className="muted tiny">Skróty: Spacja – pauza, 1–5 – prędkość, WASD/strzałki – kamera, kółko – zoom, Home – wycentruj.</p>
+        </div>
       </div>
     </div>
   );

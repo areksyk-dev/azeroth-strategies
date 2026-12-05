@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /** Small original glyph set for resources and UI (simple SVG shapes). */
 const paths: Record<string, string> = {
   coin: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zm0 3.2a5.8 5.8 0 1 1 0 11.6a5.8 5.8 0 1 1 0-11.6z",
@@ -34,13 +36,34 @@ const paths: Record<string, string> = {
   road: "M8 2L4 22m12-20l4 20M12 3v3m0 4v4m0 4v3",
 };
 
-export function Icon({ name, size = 16, color = "currentColor", title }: { name: string; size?: number; color?: string; title?: string }) {
+const STROKED = new Set(["close", "crate", "map", "layers", "road"]);
+const LINE_ONLY = new Set(["close", "layers", "road"]);
+
+/**
+ * Glyph with an engraved look: dark outline underneath, the colour, then a light-to-shadow sheen on top.
+ * `flat` draws the bare shape (for tiny sizes).
+ */
+export function Icon({ name, size = 16, color = "currentColor", title, flat }: { name: string; size?: number; color?: string; title?: string; flat?: boolean }) {
+  const uid = useId().replace(/:/g, "");
   const d = paths[name] ?? paths.coin;
-  const stroke = name === "close" || name === "crate" || name === "map" || name === "layers" || name === "road";
+  const stroke = STROKED.has(name);
+  const fill = stroke && LINE_ONLY.has(name) ? "none" : color;
+  const fx = !flat && size >= 14;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden={!title} role={title ? "img" : undefined} style={{ flex: "none" }}>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden={!title} role={title ? "img" : undefined} style={{ flex: "none", overflow: "visible" }}>
       {title && <title>{title}</title>}
-      <path d={d} fill={stroke && (name === "close" || name === "layers" || name === "road") ? "none" : color} stroke={stroke ? color : "none"} strokeWidth={stroke ? 1.8 : 0} fillRule="evenodd" />
+      {fx && (
+        <defs>
+          <linearGradient id={`s${uid}`} x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity=".55" />
+            <stop offset=".45" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity=".45" />
+          </linearGradient>
+        </defs>
+      )}
+      {fx && <path d={d} fill={fill === "none" ? "none" : "#000"} stroke="#000" strokeOpacity=".85" strokeWidth={stroke ? 3.6 : 2} strokeLinejoin="round" strokeLinecap="round" fillRule="evenodd" />}
+      <path d={d} fill={fill} stroke={stroke ? color : "none"} strokeWidth={stroke ? 1.8 : 0} strokeLinecap="round" strokeLinejoin="round" fillRule="evenodd" />
+      {fx && <path d={d} fill={fill === "none" ? "none" : `url(#s${uid})`} stroke={stroke ? `url(#s${uid})` : "none"} strokeWidth={stroke ? 1.8 : 0} strokeLinecap="round" fillRule="evenodd" />}
     </svg>
   );
 }

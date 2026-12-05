@@ -1,0 +1,33 @@
+/* Editor chrome in the same style as the game UI (iron bars, gold trim, red lacquer buttons).
+   Kept separate from editor.css so layout/tool styles and the skin can change independently. */
+.editor button, .editor .filebtn {
+  color: var(--brass-hi); text-shadow: var(--tshadow); border-radius: 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 45%), linear-gradient(180deg, var(--red-hi), var(--red) 50%, var(--red-lo));
+  border: 1px solid #000; box-shadow: inset 0 0 0 1px #c9973a, inset 0 -4px 8px rgba(0, 0, 0, .4), 0 1px 2px rgba(0, 0, 0, .7);
+}
+.editor button:hover:not(:disabled), .editor .filebtn:hover { filter: brightness(1.2); border-color: #000; }
+.editor button:disabled { filter: grayscale(1); }
+.editor button.primary { background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 45%), linear-gradient(180deg, #e0b440, #9a6a14 55%, #4e3208); color: #fff; box-shadow: inset 0 0 0 1px #fff0b0, 0 1px 2px rgba(0, 0, 0, .7); }
+.editor button.danger { background: linear-gradient(180deg, #5a0a06, #2a0302); }
+.editor input, .editor select { background: #0c0b09; border: 1px solid #6b5320; box-shadow: inset 0 1px 3px #000; color: #fff; }
+.editor .ed-tools > button { background: linear-gradient(180deg, #3d3830, #1a1714); color: var(--ink); box-shadow: inset 0 0 0 1px #6b6357, 0 1px 2px rgba(0, 0, 0, .7); }
+.editor .ed-tools > button b { border-color: #c9973a; color: var(--brass-hi); background: #0c0b09; }
+.editor .ed-tools > button.on, .editor .ed-tabs button.on {
+  color: var(--brass-hi); background: radial-gradient(circle at 50% 30%, #8a5a16, #2c1a05 80%);
+  box-shadow: inset 0 0 0 1px #ffd76a, 0 0 8px rgba(255, 200, 60, .5);
+}
+.editor .ed-tabs button { background: linear-gradient(180deg, #3d3830, #1a1714); color: var(--ink); box-shadow: inset 0 0 0 1px #6b6357; }
+
+.ed-top { background: var(--grain), linear-gradient(180deg, #4b453d 0%, #2a2621 30%, #171411 70%, #0c0a08 100%) !important;
+  border-bottom: 1px solid #000 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 2px 0 #b88a2c, 0 3px 0 #000; position: relative; z-index: 2; }
+.ed-title { color: var(--brass-hi) !important; text-shadow: var(--tshadow); font-weight: 400 !important; }
+.ed-link { color: var(--brass-hi) !important; text-shadow: var(--tshadow); }
+.ed-tools, .ed-side { background: var(--grain), linear-gradient(180deg, #1d1a17, #0f0d0b) !important; }
+.ed-tools { border-right: 1px solid #000 !important; box-shadow: inset -1px 0 0 rgba(212, 167, 60, .45); }
+.ed-side { border-left: 1px solid #000 !important; box-shadow: inset 1px 0 0 rgba(212, 167, 60, .45); }
+.ed-props h3, .ed-ref-title { color: var(--brass-hi) !important; text-transform: none !important; letter-spacing: .02em !important; font-size: 14px !important; font-weight: 400; text-shadow: var(--tshadow); }
+.ed-help, .ed-msg, .ed-status { background: linear-gradient(180deg, rgba(10, 14, 38, .94), rgba(4, 6, 18, .94)) !important; border-color: #8f96a3 !important; color: #fff; }
+.ed-modal { position: relative; background: var(--grain), linear-gradient(180deg, #1d1a17, #0f0d0b) !important; border: 4px solid transparent !important;
+  border-image: linear-gradient(180deg, #8a8174, #4a443c 30%, #1a1714 55%, #2e2a25 75%, #6b6357) 4 !important;
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 2px rgba(212, 167, 60, .55), var(--shadow) !important; }
+.ed-modal h2 { color: var(--brass-hi) !important; font-weight: 400; text-shadow: var(--tshadow); }
