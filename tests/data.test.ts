@@ -18,14 +18,14 @@ describe("shipped data", () => {
     });
   }
 
-  it("kraina-27: three subregions, one main town each, north is the hub", () => {
+  it("kraina-27: three subregions, one main town each, all joined by road", () => {
     const world = migrateWorld(load("worlds/kraina-27.json"));
     expect(world.areas.map((a) => a.name)).toEqual(["Kraina 27"]);
     expect(world.regions.map((r) => r.id).sort()).toEqual(["r_polnoc", "r_wschod", "r_zachod"]);
     for (const r of world.regions) expect(world.settlements.filter((s) => s.region === r.id && s.role === "center")).toHaveLength(1);
     const g = new MoveGraph(world, load<ContentDef>("content/base.json"));
-    // From the west you can only get east by way of the north.
-    expect(g.neighbours("r_zachod").map((e) => e.to)).toEqual(["r_polnoc"]);
+    // The north joins both; west and east also meet at Moonbrook and the ford.
+    expect(g.neighbours("r_zachod").map((e) => e.to).sort()).toEqual(["r_polnoc", "r_wschod"]);
     expect(g.neighbours("r_polnoc").map((e) => e.to).sort()).toEqual(["r_wschod", "r_zachod"]);
     expect(g.hops(["r_zachod"]).size).toBe(3);
   });
@@ -44,7 +44,7 @@ describe("shipped data", () => {
         const ok = world.settlements.some((s) => dist(s.pos, e) < 6) || world.roads.some((o) => o !== r && o.points.some((_, k) => k > 0 && onSegment(e, o.points[k - 1], o.points[k]) < 6));
         if (!ok) loose.push(r.id);
       }
-    expect(loose.sort()).toEqual(["road_ne_edge", "road_sentinel_east"]);
+    expect(loose.sort()).toEqual(["road_ford_east", "road_ne_edge"]);
     // The roads form one network: joined at shared ends or where one road ends on another.
     const comp = world.roads.map((_, i) => i);
     const find = (i: number): number => (comp[i] === i ? i : (comp[i] = find(comp[i])));
