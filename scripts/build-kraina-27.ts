@@ -113,8 +113,10 @@ road("road_saldean", "road", [[617, 243], [625, 255], [633, 268], pos("s_saldean
 // Wschód: Sentinel Hill to the farms, and the farms down to the main road.
 road("road_eastside_1", "road", [sentinel, [700, 431], [722, 435], [750, 442], pos("s_eastside_farms")]);
 road("road_eastside_2", "road", [pos("s_eastside_farms"), [770, 475], [755, 500], [745, 515], pos("s_eastside_farms_ii")]);
-road("road_eastside_3", "road", [pos("s_eastside_farms_ii"), [710, 540], [700, 560], [697, 585]]);
-// Zachód: the lighthouse, Moonbrook and the buildings east of it.
+road("road_eastside_3", "road", [pos("s_eastside_farms_ii"), [710, 540], [700, 560], [694, 575], [685, 590]]);
+// Zachód: a dashed road from the quarry down the middle to Moonbrook, so the west is one network, then
+// the lighthouse and the buildings east of Moonbrook.
+road("road_quarry_moonbrook", "road", [pos("s_gold_coast_quarry"), [388, 440], [398, 490], [410, 540], [420, 590], [428, 620], pos("s_moonbrook")]);
 road("road_lighthouse", "road", [pos("s_westfall_lighthouse"), [375, 760], [385, 710], [382, 680], [390, 667], [415, 657], pos("s_moonbrook")]);
 road("road_moonbrook_east", "road", [pos("s_moonbrook"), [447, 620], [449, 602], [462, 585], [485, 575], [510, 577], [517, 590], pos("s_moonbrook_east")]);
 world.roads.sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true }));
