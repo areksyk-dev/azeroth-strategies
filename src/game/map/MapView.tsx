@@ -585,7 +585,7 @@ function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { d
       {shown.map((u) => {
         // Idle parties standing in the same town are lined up side by side.
         const mates = u.leg ? [u] : shown.filter((o) => !o.leg && o.at === u.at);
-        const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 40;
+        const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 34;
         return <UnitMarker key={u.id} data={data} unit={u} slot={slot} selected={u.id === selectedUnit} onSelect={onSelectUnit} onContext={onContext} />;
       })}
     </group>
@@ -596,7 +596,7 @@ function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data:
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const pos = unitPos(graph, data.world, unit);
-  const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 26)];
+  const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 18)];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
   const tex = useMemo(() => unitIconTexture(unit.kind, color), [unit.kind, color]);
   const first = useRef(true);
@@ -612,7 +612,7 @@ function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data:
       g.position.z += (target[1] - g.position.z) * k;
     }
   });
-  const size = selected ? 46 : 38;
+  const size = selected ? 29 : 24;
   return (
     <group
       ref={ref}
