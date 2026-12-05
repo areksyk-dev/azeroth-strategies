@@ -18,16 +18,46 @@ describe("shipped data", () => {
     });
   }
 
-  it("kraina-27: three subregions, one main town each, north is the hub", () => {
+  it("kraina-27: three subregions, one main town each, all joined by road", () => {
     const world = migrateWorld(load("worlds/kraina-27.json"));
     expect(world.areas.map((a) => a.name)).toEqual(["Kraina 27"]);
     expect(world.regions.map((r) => r.id).sort()).toEqual(["r_polnoc", "r_wschod", "r_zachod"]);
     for (const r of world.regions) expect(world.settlements.filter((s) => s.region === r.id && s.role === "center")).toHaveLength(1);
     const g = new MoveGraph(world, load<ContentDef>("content/base.json"));
-    // From the west you can only get east by way of the north.
-    expect(g.neighbours("r_zachod").map((e) => e.to)).toEqual(["r_polnoc"]);
+    // The north joins both; west and east also meet at Moonbrook and the ford.
+    expect(g.neighbours("r_zachod").map((e) => e.to).sort()).toEqual(["r_polnoc", "r_wschod"]);
     expect(g.neighbours("r_polnoc").map((e) => e.to).sort()).toEqual(["r_wschod", "r_zachod"]);
     expect(g.hops(["r_zachod"]).size).toBe(3);
+  });
+
+  it("kraina-27: every road starts and ends in a town or on another road (except the two exits)", () => {
+    const world = migrateWorld(load("worlds/kraina-27.json"));
+    const dist = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    const onSegment = (p: number[], a: number[], b: number[]) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return dist(p, [a[0] + t * dx, a[1] + t * dy]);
+    };
+    const loose: string[] = [];
+    for (const r of world.roads)
+      for (const e of [r.points[0], r.points[r.points.length - 1]]) {
+        const ok = world.settlements.some((s) => dist(s.pos, e) < 6) || world.roads.some((o) => o !== r && o.points.some((_, k) => k > 0 && onSegment(e, o.points[k - 1], o.points[k]) < 6));
+        if (!ok) loose.push(r.id);
+      }
+    expect(loose.sort()).toEqual(["road_ford_east", "road_ne_edge"]);
+    // The roads form one network: joined at shared ends or where one road ends on another.
+    const comp = world.roads.map((_, i) => i);
+    const find = (i: number): number => (comp[i] === i ? i : (comp[i] = find(comp[i])));
+    world.roads.forEach((r, i) =>
+      world.roads.forEach((o, j) => {
+        if (i === j) return;
+        for (const e of [r.points[0], r.points[r.points.length - 1]])
+          if (o.points.some((_, k) => k > 0 && onSegment(e, o.points[k - 1], o.points[k]) < 6)) comp[find(i)] = find(j);
+      }),
+    );
+    expect(new Set(world.roads.map((_, i) => find(i))).size).toBe(1);
+    // Every town has a road.
+    for (const s of world.settlements) expect(world.roads.some((r) => dist(r.points[0], s.pos) < 6 || dist(r.points[r.points.length - 1], s.pos) < 6), s.name).toBe(true);
   });
 
   it("kraina-18: one region of the first continent, every subregion reachable by road", () => {

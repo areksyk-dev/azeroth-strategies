@@ -161,7 +161,7 @@ road("road_ford_east", "highway", [ford, [600, 435], [620, 432], [650, 431], [67
 // Dashed side roads: down the west coast to the lighthouse, Moonbrook to the lighthouse, and round the eastern farms.
 road("road_quarry_lighthouse", "road", [quarry, [347, 322], [339, 352], [330, 382], [322, 407], [317, 432], [312, 450], [307, 472], [305, 500], [307, 520], [312, 537], light]);
 road("road_moonbrook_lighthouse", "road", [moon, [415, 472], [390, 480], [370, 490], [355, 502], [340, 518], [325, 538], light]);
-road("road_eastside_1", "road", [[590, 321], [612, 335], [622, 347], [627, 365], farms]);
+road("road_eastside_1", "road", [[585, 315], [612, 335], [622, 347], [627, 365], farms]);
 road("road_eastside_2", "road", [farms, [637, 388], [642, 407], [665, 412], [695, 417]]);
 world.roads.sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true }));
 
