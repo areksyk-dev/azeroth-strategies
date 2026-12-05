@@ -548,6 +548,12 @@
       "foodPerPop": 0.03,
       "colonists": 10,
       "housingPerLevel": 0.25
+    },
+    "scout": {
+      "cost": {
+        "gold": 30
+      },
+      "days": 20
     }
   }
 }

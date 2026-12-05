@@ -1,6 +1,6 @@
 import type { Id, ResourceBag } from "../data/types";
 
-export const SAVE_SCHEMA_VERSION = 3;
+export const SAVE_SCHEMA_VERSION = 4;
 
 export interface GameDate {
   year: number;
@@ -8,7 +8,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "survey" | "outpost" | "upgrade" | "station";
+export type ProjectKind = "survey" | "outpost" | "upgrade" | "station" | "scout";
 
 export interface Project {
   id: number;
@@ -20,6 +20,20 @@ export interface Project {
   level?: number;
   /** The site (settlement id) for "station". */
   site?: Id;
+}
+
+/** A small party sent out by a faction (M2: scouts; armies later). Moves along roads, region to region. */
+export interface Unit {
+  id: number;
+  faction: Id;
+  kind: "scout";
+  name: string;
+  /** The region it stands in (or has just left, while on a leg). */
+  at: Id;
+  /** Regions still to visit after `at` (or after the end of the current leg). */
+  route: Id[];
+  /** The road it is walking now. */
+  leg?: { road: Id; from: Id; to: Id; daysLeft: number; daysTotal: number };
 }
 
 export interface FactionState {
@@ -58,6 +72,7 @@ export interface GameState {
   /** Fixed iteration order (scenario order) for determinism. */
   factionOrder: Id[];
   regions: Record<Id, RegionState>;
+  units: Unit[];
   /** Population of the main town of each owned subregion (M2). */
   pop: Record<Id, number>;
   /** Stations (sub-outposts) at sites: settlement id -> owning faction. */

@@ -229,7 +229,10 @@ export interface RulesDef {
   /** Real milliseconds per game day for speeds 1..5. */
   speedsMs: number[];
   baseIncome: ResourceBag;
+  /** Sending scouts to a region costs supplies; `days` is no longer used (the trip takes as long as the road). */
   survey: { cost: ResourceBag; days: number };
+  /** Raising a new scout party at the capital. */
+  scout: { cost: ResourceBag; days: number };
   outpost: { cost: ResourceBag; costPerDistance: ResourceBag; days: number };
   outpostLevels: OutpostLevelDef[];
   /** A sub-outpost (station) at a site in your own subregion. */

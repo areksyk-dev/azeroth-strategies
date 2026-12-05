@@ -183,6 +183,7 @@ export function validateContent(c: ContentDef): Issue[] {
   check("rules.baseIncome", c.rules.baseIncome);
   check("rules.outpost.cost", c.rules.outpost.cost);
   check("rules.survey.cost", c.rules.survey.cost);
+  check("rules.scout.cost", c.rules.scout.cost);
   for (const l of c.rules.outpostLevels) {
     check(`rules.outpostLevels[${l.level}].upgradeCost`, l.upgradeCost);
     check(`rules.outpostLevels[${l.level}].upkeep`, l.upkeep);

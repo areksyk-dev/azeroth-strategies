@@ -28,6 +28,12 @@ const migrations: Record<number, (s: any) => any> = {
   1: (s) => ({ ...s, stations: {} }),
   // 2 -> 3: population of main towns (filled in from the rules when loading).
   2: (s) => ({ ...s, pop: {} }),
+  // 3 -> 4: scout units replace "survey" projects (the units themselves are created when loading).
+  3: (s) => ({
+    ...s,
+    units: [],
+    factions: Object.fromEntries(Object.entries<any>(s.factions).map(([k, f]) => [k, { ...f, projects: f.projects.filter((p: any) => p.kind !== "survey") }])),
+  }),
 };
 
 export interface LoadResult {
@@ -56,6 +62,14 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   for (const id of Object.keys(state.regions)) if (!data.world.regions.some((r) => r.id === id)) delete state.regions[id];
   for (const r of data.world.regions) if (!state.regions[r.id]) state.regions[r.id] = { owner: null, outpost: 0 };
   for (const id of Object.keys(state.stations ?? {})) if (!data.world.settlements.some((s) => s.id === id)) delete state.stations[id];
+  state.units ??= [];
+  if (!state.units.length) {
+    for (const f of data.scenario.factions) {
+      const cap = state.regions[f.capital]?.owner === f.id ? f.capital : Object.keys(state.regions).find((r) => state.regions[r].owner === f.id);
+      if (cap) state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: cap, route: [] });
+    }
+  }
+  state.units = state.units.filter((u: any) => state.regions[u.at] && state.factions[u.faction]);
   state.pop ??= {};
   for (const id of Object.keys(state.pop)) if (state.regions[id]?.owner == null) delete state.pop[id];
   for (const [id, r] of Object.entries<any>(state.regions)) if (r.owner && state.pop[id] == null) state.pop[id] = startingPop(data, id, r.outpost);
