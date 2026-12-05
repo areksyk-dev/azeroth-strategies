@@ -177,6 +177,12 @@ export function validateContent(c: ContentDef): Issue[] {
   const check = (where: string, bag: Record<string, number | undefined>) => {
     for (const k of Object.keys(bag)) if (!resIds.has(k)) out.push({ severity: "error", file: "content", field: where, message: `${where}: nieznany zasób „${k}”.` });
   };
+  const checkAmounts = (field: string, bag: Record<string, number | undefined>) => {
+    check(field, bag);
+    const amounts = Object.values(bag);
+    if (!amounts.length || amounts.some((n) => typeof n !== "number" || !Number.isFinite(n) || n <= 0))
+      out.push({ severity: "error", file: "content", field, message: "Wymagany jest co najmniej jeden zasób w dodatniej, skończonej ilości." });
+  };
   for (const d of dupes(c.resources.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany zasób „${d}”.` });
   for (const t of c.terrains) check(`terrains.${t.id}.yields`, t.yields);
   for (const k of c.settlementKinds) check(`settlementKinds.${k.id}.yields`, k.yields);
@@ -190,6 +196,28 @@ export function validateContent(c: ContentDef): Issue[] {
     check(`rules.outpostLevels[${l.level}].upgradeCost`, l.upgradeCost);
     check(`rules.outpostLevels[${l.level}].upkeep`, l.upkeep);
   }
+  const recipeIds = new Set(c.buildings.filter((b) => b.recipe).map((b) => b.id));
+  for (const b of c.buildings) {
+    if (!b.recipe) continue;
+    const field = `buildings.${b.id}.recipe`;
+    checkAmounts(`${field}.inputs`, b.recipe.inputs);
+    checkAmounts(`${field}.outputs`, b.recipe.outputs);
+    if (b.resource || b.trains)
+      out.push({ severity: "error", file: "content", field, message: "Budynek z recepturą jest osobną placówką." });
+  }
+  const points = c.pointsOfInterest ?? [];
+  for (const id of dupes(points.map((p) => p.id)))
+    out.push({ severity: "error", file: "content", field: "pointsOfInterest", message: `Zdublowany punkt zainteresowania „${id}”.` });
+  for (const p of points) {
+    const field = `pointsOfInterest.${p.id}`;
+    if (!p.city || !p.name?.trim() || !p.description?.trim() || !!p.building === !!p.reward)
+      out.push({ severity: "error", file: "content", field, message: "Punkt wymaga miejsca, nazwy, opisu i jednego efektu." });
+    if (p.building && !recipeIds.has(p.building))
+      out.push({ severity: "error", file: "content", field, message: `Nieznana placówka „${p.building}”.` });
+    if (p.reward) checkAmounts(`${field}.reward`, p.reward);
+  }
+  for (const key of dupes(points.filter((p) => p.building).map((p) => `${p.city}/${p.building}`)))
+    out.push({ severity: "error", file: "content", field: "pointsOfInterest", message: `Placówka przypisana dwukrotnie do tego samego miejsca „${key}”.` });
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });

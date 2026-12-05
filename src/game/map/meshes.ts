@@ -551,13 +551,13 @@ export function unitIconTexture(kind: "scout" | "builder", color: string): THREE
 }
 
 const yieldTex = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
-/** A row of resource icons (the same glyphs as the top bar, engraved in the resource colour) with an amount each. */
-export function yieldsTexture(items: { icon: string; color: string; value: number; built?: boolean }[]): { tex: THREE.CanvasTexture; aspect: number } {
+/** Resource yields and discovered points beneath a settlement label. */
+export function yieldsTexture(items: { icon: string; color: string; value?: number; built?: boolean }[]): { tex: THREE.CanvasTexture; aspect: number } {
   const key = items.map((i) => `${i.icon}${i.color}${i.value}${i.built ? 1 : 0}`).join("|");
   const hit = yieldTex.get(key);
   if (hit) return hit;
   const H = 72, ico = 60, gap = 16, textW = 44;
-  const W = Math.max(1, items.length) * (ico + textW + gap);
+  const W = items.reduce((width, item) => width + ico + gap + (item.value == null ? 0 : textW), 0);
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -565,8 +565,8 @@ export function yieldsTexture(items: { icon: string; color: string; value: numbe
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  items.forEach((it, i) => {
-    const x0 = i * (ico + textW + gap) + 4;
+  let x0 = 4;
+  for (const it of items) {
     const d = ICON_PATHS[it.icon] ?? ICON_PATHS.coin;
     const path = new Path2D(d);
     const stroked = STROKED.has(it.icon), lineOnly = LINE_ONLY.has(it.icon);
@@ -579,10 +579,14 @@ export function yieldsTexture(items: { icon: string; color: string; value: numbe
     if (!lineOnly) { ctx.fillStyle = it.color; ctx.fill(path, "evenodd"); }
     if (stroked) { ctx.strokeStyle = it.color; ctx.lineWidth = 1.8; ctx.stroke(path); }
     ctx.restore();
-    ctx.globalAlpha = it.built === false ? 0.6 : 1;
-    ctx.font = "bold 46px Marcellus, serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff6dc"; ctx.strokeStyle = "rgba(20,12,4,.9)"; ctx.lineWidth = 6;
-    ctx.strokeText(String(it.value), x0 + ico + 6, H / 2 + 2); ctx.fillText(String(it.value), x0 + ico + 6, H / 2 + 2);
-  });
+    if (it.value != null) {
+      ctx.globalAlpha = it.built === false ? 0.6 : 1;
+      ctx.font = "bold 46px Marcellus, serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff6dc"; ctx.strokeStyle = "rgba(20,12,4,.9)"; ctx.lineWidth = 6;
+      ctx.strokeText(String(it.value), x0 + ico + 6, H / 2 + 2); ctx.fillText(String(it.value), x0 + ico + 6, H / 2 + 2);
+      x0 += textW;
+    }
+    x0 += ico + gap;
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   const r = { tex: t, aspect: W / H };

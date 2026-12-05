@@ -129,11 +129,8 @@ export interface FeatureDef {
 }
 
 /**
- * A place in a subregion. Like a planet and its moons in Stellaris: every
- * subregion has one main town ("center"); the outpost there makes the whole
- * subregion yours, and an army must take the main town to take the subregion.
- * Other places ("site": farms, mines, camps) can get a sub-outpost (a station)
- * of their own; taking a site only destroys its station.
+ * A place that can hold its own part of a subregion. The main town
+ * ("center") is its geographic hub; other places have role "site".
  */
 export type SettlementRole = "center" | "site";
 
@@ -253,10 +250,10 @@ export interface RulesDef {
   maxParallelProjects: number;
 }
 
-/** A building that turns a city's deposit of one resource into production (like a Stellaris station). */
+/** A building that works a deposit, trains parties, or runs a local recipe. */
 export interface BuildingDef {
   id: Id;
-  /** The resource of the deposit it works (none for buildings that raise parties). */
+  /** The resource of the deposit it works. */
   resource?: Id;
   /** A building that raises this kind of party, like a shipyard in Stellaris. */
   trains?: "scout" | "builder";
@@ -266,7 +263,16 @@ export interface BuildingDef {
   /** Work places it needs staffed from the subregion's population. */
   jobs: number;
   upkeep: ResourceBag;
+  /** Monthly inputs and outputs at full staffing, unlocked by a point of interest. */
+  recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
+
+export type PointOfInterestDef = {
+  id: Id;
+  city: Id;
+  name: string;
+  description: string;
+} & ({ building: Id; reward?: never } | { reward: ResourceBag; building?: never });
 
 /** Something a scout may find when a city is surveyed: a one-time reward or a permanent extra deposit. */
 export interface AnomalyDef {
@@ -284,6 +290,7 @@ export interface ContentDef {
   roadKinds: RoadKindDef[];
   buildings: BuildingDef[];
   anomalies: AnomalyDef[];
+  pointsOfInterest?: PointOfInterestDef[];
   rules: RulesDef;
 }
 

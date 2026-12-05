@@ -761,6 +761,86 @@
       "days": 30,
       "jobs": 0,
       "upkeep": {}
+    },
+    {
+      "id": "stormwind_foundry",
+      "name": "Odlewnia miejska",
+      "cost": { "gold": 45, "stone": 12 },
+      "days": 35,
+      "jobs": 4,
+      "upkeep": { "gold": 1 },
+      "recipe": { "inputs": { "ore": 3, "wood": 2 }, "outputs": { "alloys": 2 } }
+    },
+    {
+      "id": "eastvale_joinery",
+      "name": "Stolarnia",
+      "cost": { "gold": 35, "wood": 10 },
+      "days": 28,
+      "jobs": 3,
+      "upkeep": { "gold": 0.5 },
+      "recipe": { "inputs": { "wood": 4 }, "outputs": { "goods": 3 } }
+    },
+    {
+      "id": "jangolode_assay_office",
+      "name": "Zakład przeróbki rudy",
+      "cost": { "gold": 40, "stone": 8 },
+      "days": 30,
+      "jobs": 3,
+      "upkeep": { "gold": 0.5 },
+      "recipe": { "inputs": { "ore": 3 }, "outputs": { "gold": 5 } }
+    },
+    {
+      "id": "saldean_storehouse",
+      "name": "Wytwórnia prowiantu",
+      "cost": { "gold": 35, "wood": 12 },
+      "days": 25,
+      "jobs": 3,
+      "upkeep": { "gold": 0.5 },
+      "recipe": { "inputs": { "food": 4, "wood": 1 }, "outputs": { "goods": 2 } }
+    }
+  ],
+  "pointsOfInterest": [
+    {
+      "id": "stormwind_foundry_site",
+      "city": "s_stormwind",
+      "name": "Plac odlewni przy kuźniach",
+      "description": "Rezerwa terenu i dostęp do kuźni pozwalają postawić odlewnię. Drewno służy jej za paliwo.",
+      "building": "stormwind_foundry"
+    },
+    {
+      "id": "eastvale_joinery_site",
+      "city": "s_eastvale_logging_camp",
+      "name": "Skład drewna w Eastvale",
+      "description": "Przy obozie drwali można postawić stolarnię i przerabiać drewno na dobra konsumpcyjne.",
+      "building": "eastvale_joinery"
+    },
+    {
+      "id": "azora_archive",
+      "city": "s_tower_of_azora",
+      "name": "Archiwum Wieży Azory",
+      "description": "Notatki o miejscowej magii dają jednorazową premię do badań po rozpoznaniu miejsca.",
+      "reward": { "research": 24 }
+    },
+    {
+      "id": "jangolode_ore_yard",
+      "city": "s_jangolode_mine",
+      "name": "Plac sortowni Jangolode",
+      "description": "Rudę z pobliskiej kopalni można przerabiać i sprzedawać.",
+      "building": "jangolode_assay_office"
+    },
+    {
+      "id": "saldean_granary",
+      "city": "s_saldean_s_farm",
+      "name": "Spichlerz Saldeanów",
+      "description": "Plony i drewniane opakowania pozwalają przygotować prowiant na sprzedaż.",
+      "building": "saldean_storehouse"
+    },
+    {
+      "id": "westfall_lighthouse_log",
+      "city": "s_westfall_lighthouse",
+      "name": "Dziennik latarnika",
+      "description": "Dziennik opisuje szlaki przybrzeżne. Zwiadowcy zdobywają dzięki niemu badania i wpływy.",
+      "reward": { "research": 12, "influence": 6 }
     }
   ],
   "anomalies": [

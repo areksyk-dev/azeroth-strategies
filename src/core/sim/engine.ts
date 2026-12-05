@@ -1,4 +1,4 @@
-import type { BuildingDef, ContentDef, GameData, Id, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
+import type { BuildingDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
 import { CityGraph } from "../geo/cityGraph";
 import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
 import { regionCenter } from "../geo/geometry";
@@ -88,6 +88,15 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
 export interface IncomeBreakdown {
   total: Record<Id, number>;
   lines: { label: string; bag: ResourceBag }[];
+  recipes: RecipeStatus[];
+}
+
+export interface RecipeStatus {
+  city: Id;
+  building: Id;
+  inputs: ResourceBag;
+  outputs: ResourceBag;
+  blocked?: "workers" | "inputs";
 }
 
 /**
@@ -101,6 +110,7 @@ export class Engine {
   readonly graph: CityGraph;
   readonly cityById: Map<Id, SettlementDef>;
   private depositCache = new Map<Id, Deposit[]>();
+  private pointsByCity = new Map<Id, PointOfInterestDef[]>();
   state: GameState;
 
   constructor(data: GameData, state: GameState) {
@@ -110,6 +120,12 @@ export class Engine {
     this.state = state;
     this.graph = new CityGraph(data.world, data.content);
     this.cityById = new Map(data.world.settlements.map((s) => [s.id, s]));
+    for (const point of data.content.pointsOfInterest ?? []) {
+      if (!this.cityById.has(point.city)) continue;
+      const points = this.pointsByCity.get(point.city) ?? [];
+      points.push(point);
+      this.pointsByCity.set(point.city, points);
+    }
   }
 
   static newGame(data: GameData): Engine {
@@ -211,6 +227,18 @@ export class Engine {
 
   buildingFor(resource: Id): BuildingDef | undefined {
     return this.content.buildings.find((b) => b.resource === resource);
+  }
+
+  pointsOfInterest(faction: Id, city: Id): readonly PointOfInterestDef[] {
+    return this.isSurveyed(faction, city) ? this.pointsByCity.get(city) ?? [] : [];
+  }
+
+  availableBuildings(faction: Id, city: Id): BuildingDef[] {
+    if (!this.cityById.has(city)) return [];
+    const points = this.pointsOfInterest(faction, city);
+    const deposits = this.deposits(city);
+    return this.content.buildings.filter((b) =>
+      b.trains || (b.recipe ? points.some((p) => p.building === b.id) : deposits.some((d) => d.resource === b.resource)));
   }
 
   hasProject(faction: Id, city: Id, kind?: Project["kind"]): boolean {
@@ -320,7 +348,9 @@ export class Engine {
     const b = this.content.buildings.find((x) => x.id === buildingId);
     if (!f || !cs || !b) return { ok: false, reason: "Nieznany budynek." };
     if (cs.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w tym mieście." };
-    if (!b.trains && !this.deposits(city).some((d) => d.resource === b.resource)) return { ok: false, reason: "Tu nie ma takiego złoża." };
+    if (!this.availableBuildings(faction, city).includes(b)) {
+      return { ok: false, reason: b.recipe ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
+    }
     if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
     const nb = this.needBuilder(faction, city, unit);
@@ -430,6 +460,10 @@ export class Engine {
       text += ` Znaleźli: ${an.name}.`;
       if (an.reward) addBag(f.resources, an.reward);
     }
+    for (const point of this.pointsOfInterest(u.faction, u.at)) {
+      text += ` Odkryto: ${point.name}.`;
+      if (point.reward) addBag(f.resources, point.reward);
+    }
     this.log(u.faction, text, c.region);
   }
 
@@ -439,6 +473,7 @@ export class Engine {
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: this.content.rules.baseIncome }];
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
+    const recipes: RecipeStatus[] = [];
     for (const cid of this.owned(faction)) {
       const cs = this.state.cities[cid];
       const city = this.cityById.get(cid)!;
@@ -449,6 +484,14 @@ export class Engine {
         const b = this.content.buildings.find((x) => x.id === bid);
         if (!b) continue;
         addBag(upkeep, b.upkeep, -1);
+        if (b.recipe) {
+          const inputs: Record<Id, number> = {}, outputs: Record<Id, number> = {};
+          if (staffing > 0) {
+            addBag(inputs, b.recipe.inputs, staffing);
+            addBag(outputs, b.recipe.outputs, staffing);
+          }
+          recipes.push({ city: cid, building: bid, inputs, outputs, blocked: staffing > 0 ? undefined : "workers" });
+        }
         if (!b.resource) continue;
         const dep = this.deposits(cid).find((d) => d.resource === b.resource);
         if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * staffing;
@@ -457,7 +500,30 @@ export class Engine {
     lines.push({ label: "Produkcja budynków (według obsady)", bag: production }, { label: "Utrzymanie posterunków i budynków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
-    return { total, lines };
+    if (recipes.length) {
+      this.processRecipes(faction, recipes, total, lines);
+    }
+    return { total, lines, recipes };
+  }
+
+  private processRecipes(faction: Id, recipes: RecipeStatus[], total: Record<Id, number>, lines: IncomeBreakdown["lines"]) {
+    const available = { ...this.state.factions[faction].resources };
+    addBag(available, total);
+    const consumed: Record<Id, number> = {}, produced: Record<Id, number> = {};
+    // Reserve inputs in city order. Recipe outputs become available next month.
+    for (const recipe of recipes) {
+      if (recipe.blocked) continue;
+      if (!canAfford(available, recipe.inputs)) {
+        recipe.blocked = "inputs";
+        continue;
+      }
+      addBag(available, recipe.inputs, -1);
+      addBag(consumed, recipe.inputs, -1);
+      addBag(produced, recipe.outputs);
+    }
+    lines.push({ label: "Surowce zużyte w placówkach", bag: consumed }, { label: "Produkcja placówek", bag: produced });
+    addBag(total, consumed);
+    addBag(total, produced);
   }
 
   // ---------------------------------------------------------------- commands

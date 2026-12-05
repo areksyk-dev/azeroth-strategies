@@ -470,11 +470,15 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
     .filter((s) => surveyed.has(s.id))
     .map((s) => {
       const built = new Set(state.cities[s.id]?.buildings ?? []);
-      const rows = depositsOf(data.world, data.content, data.scenario.seed, s).map((d) => {
+      const rows: Parameters<typeof yieldsTexture>[0] = depositsOf(data.world, data.content, data.scenario.seed, s).map((d) => {
         const r = data.content.resources.find((x) => x.id === d.resource);
         const b = data.content.buildings.find((x) => x.resource === d.resource);
         return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: d.amount, built: !!b && built.has(b.id) };
       });
+      for (const point of data.content.pointsOfInterest ?? []) {
+        if (point.city !== s.id) continue;
+        rows.push({ icon: point.reward ? "scroll" : "gear", color: "#e7bb72", built: !point.building || built.has(point.building) });
+      }
       if (!rows.length) return null;
       const { tex, aspect } = yieldsTexture(rows);
       const h = isSite(data.world, s) ? 11 : 13;
