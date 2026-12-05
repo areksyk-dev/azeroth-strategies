@@ -3,7 +3,7 @@ import { migrateWorld } from "../core/data/migrate";
 
 export const LOCAL_WORLD_KEY = "azs.editor.world";
 /** Scenario started when the URL names none. */
-export const DEFAULT_SCENARIO = "kraina-18";
+export const DEFAULT_SCENARIO = "continent-1";
 
 async function json<T>(path: string): Promise<T> {
   const r = await fetch(`${import.meta.env.BASE_URL}data/${path}`);

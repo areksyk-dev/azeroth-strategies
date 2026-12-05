@@ -294,7 +294,7 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
         onClick={() => {
           const w = clone();
           const n = w.continents.length + 1;
-          w.continents.push({ id: slugId("c_", `kontynent ${n}`, w.continents.map((x) => x.id)), name: `Kontynent ${n}` });
+          w.continents.push({ id: slugId("c_", `continent ${n}`, w.continents.map((x) => x.id)), name: `Continent ${n}` });
           onChange(w);
         }}
       >
@@ -425,7 +425,7 @@ export function ImportDialog({ world, onClose, onImported }: { world: WorldDef; 
   const [areaName, setAreaName] = useState("Region 1");
   const [target, setTarget] = useState<"replace" | "add">("replace");
   const [continent, setContinent] = useState<string>(world.continents[0]?.id ?? "");
-  const [newContinent, setNewContinent] = useState("Kontynent 1");
+  const [newContinent, setNewContinent] = useState("Continent 1");
   const [offset, setOffset] = useState<Vec2>([world.size[0] + 40, 0]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ world: WorldDef; report: ImportReport } | null>(null);

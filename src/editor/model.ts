@@ -15,7 +15,7 @@ export function emptyWorld(size: Vec2 = [1600, 1000]): WorldDef {
     dataVersion: 1,
     size,
     vertices: {},
-    continents: [{ id: "c_1", name: "Kontynent 1" }],
+    continents: [{ id: "c_1", name: "Continent 1" }],
     areas: [{ id: "a_main", name: "Region 1", continent: "c_1" }],
     regions: [],
     roads: [],

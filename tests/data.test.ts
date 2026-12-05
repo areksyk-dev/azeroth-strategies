@@ -9,7 +9,7 @@ import type { ContentDef, ScenarioDef } from "../src/core/data/types";
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 
 describe("shipped data", () => {
-  for (const id of ["test-start", "kraina-18", "kraina-27"]) {
+  for (const id of ["test-start", "kraina-18", "kraina-27", "continent-1"]) {
     it(`${id}: world, content and scenario validate without errors`, () => {
       const scenario = load<ScenarioDef>(`scenarios/${id}.json`);
       const issues = validateAll(migrateWorld(load(`worlds/${scenario.world}.json`)), load<ContentDef>("content/base.json"), scenario);
@@ -20,14 +20,14 @@ describe("shipped data", () => {
 
   it("kraina-27: three subregions, one main town each, all joined by road", () => {
     const world = migrateWorld(load("worlds/kraina-27.json"));
-    expect(world.areas.map((a) => a.name)).toEqual(["Kraina 27"]);
-    expect(world.regions.map((r) => r.id).sort()).toEqual(["r_polnoc", "r_wschod", "r_zachod"]);
+    expect(world.areas.map((a) => a.name)).toEqual(["Region 27"]);
+    expect(world.regions.map((r) => r.id).sort()).toEqual(["r_east", "r_north", "r_west"]);
     for (const r of world.regions) expect(world.settlements.filter((s) => s.region === r.id && s.role === "center")).toHaveLength(1);
     const g = new MoveGraph(world, load<ContentDef>("content/base.json"));
     // The north joins both; west and east also meet at Moonbrook and the ford.
-    expect(g.neighbours("r_zachod").map((e) => e.to).sort()).toEqual(["r_polnoc", "r_wschod"]);
-    expect(g.neighbours("r_polnoc").map((e) => e.to).sort()).toEqual(["r_wschod", "r_zachod"]);
-    expect(g.hops(["r_zachod"]).size).toBe(3);
+    expect(g.neighbours("r_west").map((e) => e.to).sort()).toEqual(["r_east", "r_north"]);
+    expect(g.neighbours("r_north").map((e) => e.to).sort()).toEqual(["r_east", "r_west"]);
+    expect(g.hops(["r_west"]).size).toBe(3);
   });
 
   it("kraina-27: every road starts and ends in a town or on another road (except the two exits)", () => {
@@ -63,8 +63,8 @@ describe("shipped data", () => {
   it("kraina-18: one region of the first continent, every subregion reachable by road", () => {
     const world = migrateWorld(load("worlds/kraina-18.json"));
     const content = load<ContentDef>("content/base.json");
-    expect(world.continents.map((c) => c.name)).toEqual(["Kontynent 1"]);
-    expect(world.areas.map((a) => a.name)).toEqual(["Kraina 18"]);
+    expect(world.continents.map((c) => c.name)).toEqual(["Continent 1"]);
+    expect(world.areas.map((a) => a.name)).toEqual(["Region 18"]);
     expect(world.regions.length).toBe(6);
     const g = new MoveGraph(world, content);
     // The only way on from Stormwind leads through Goldshire; Tower of Azora is a site of Goldshire.
@@ -93,5 +93,16 @@ describe("shipped data", () => {
     const sketchKinds = new Set((world.sketches ?? []).map((k) => k.kind));
     for (const k of ["field", "vineyard", "tower", "camp"]) expect(sketchKinds.has(k as never)).toBe(true);
     expect(world.features!.filter((f) => f.kind === "ridge").length).toBeGreaterThan(5);
+  });
+});
+
+describe("continent-1", () => {
+  it("joins Region 18 and Region 27 by road, other regions exist", () => {
+    const w = JSON.parse(readFileSync(new URL("../public/data/worlds/continent-1.json", import.meta.url), "utf8"));
+    const names = w.areas.map((a: { name: string }) => a.name);
+    expect(names).toContain("Region 18");
+    expect(names).toContain("Region 27");
+    expect(names.length).toBeGreaterThanOrEqual(30);
+    expect(w.roads.some((r: { id: string }) => r.id === "road_region_18_27")).toBe(true);
   });
 });

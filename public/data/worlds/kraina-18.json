@@ -1,7 +1,7 @@
 {
  "schemaVersion": 2,
  "id": "kraina-18",
- "name": "Kontynent 1 – Kraina 18",
+ "name": "Continent 1 – Region 18",
  "dataVersion": 1,
  "size": [
   1376,
@@ -3205,12 +3205,12 @@
      439
     ]
    ],
-   "name": "Jezioro Goldshire"
+   "name": "Goldshire Lake"
   },
   {
    "id": "river_northshire",
    "kind": "river",
-   "name": "Rzeka Northshire",
+   "name": "Northshire River",
    "width": 9,
    "points": [
     [
@@ -4274,7 +4274,7 @@
   {
    "id": "lake_westbrook",
    "kind": "lake",
-   "name": "Stawek Westbrook",
+   "name": "Westbrook Pond",
    "points": [
     [
      364,
@@ -4353,7 +4353,7 @@
   {
    "id": "river_westbrook",
    "kind": "river",
-   "name": "Rzeka Westbrook",
+   "name": "Westbrook River",
    "width": 8,
    "points": [
     [
@@ -5257,7 +5257,7 @@
   {
    "id": "river_west",
    "kind": "river",
-   "name": "Rzeka Zachodnia",
+   "name": "West River",
    "width": 9,
    "points": [
     [
@@ -5521,7 +5521,7 @@
   {
    "id": "river_south",
    "kind": "river",
-   "name": "Rzeka Graniczna",
+   "name": "Border River",
    "width": 11,
    "points": [
     [
@@ -7195,7 +7195,7 @@
      337.2
     ]
    ],
-   "name": "Jezioro Stone Cairn",
+   "name": "Stone Cairn Lake",
    "holes": [
     [
      [
@@ -7396,7 +7396,7 @@
   {
    "id": "river_stone_cairn",
    "kind": "river",
-   "name": "Strumień Stone Cairn",
+   "name": "Stone Cairn Stream",
    "width": 6,
    "points": [
     [
@@ -8060,15 +8060,15 @@
  ],
  "continents": [
   {
-   "id": "c_kontynent_1",
-   "name": "Kontynent 1"
+   "id": "c_continent_1",
+   "name": "Continent 1"
   }
  ],
  "areas": [
   {
    "id": "a_main",
-   "name": "Kraina 18",
-   "continent": "c_kontynent_1"
+   "name": "Region 18",
+   "continent": "c_continent_1"
   }
  ],
  "regions": [
@@ -9505,8 +9505,8 @@
  ],
  "settlements": [
   {
-   "id": "s_opactwo",
-   "name": "Opactwo",
+   "id": "s_abbey",
+   "name": "Abbey",
    "kind": "temple",
    "region": "r_northshire",
    "pos": [
@@ -9538,8 +9538,8 @@
    "role": "center"
   },
   {
-   "id": "s_brama",
-   "name": "Brama",
+   "id": "s_gate",
+   "name": "Gate",
    "kind": "watchtower",
    "region": "r_goldshire",
    "pos": [

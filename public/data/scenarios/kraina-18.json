@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "kraina-18-1",
-  "name": "Kraina 18: pierwsza mapa testowa",
+  "name": "Region 18: first test map",
   "world": "kraina-18",
   "startDate": {
     "year": 1,
@@ -13,8 +13,8 @@
   "factions": [
     {
       "id": "f_crown",
-      "name": "Korona",
-      "adjective": "koronny",
+      "name": "Crown",
+      "adjective": "crown",
       "color": "#2f5fa8",
       "playable": true,
       "ai": "none",
@@ -39,8 +39,8 @@
     },
     {
       "id": "f_bandits",
-      "name": "Rozbójnicy",
-      "adjective": "rozbójniczy",
+      "name": "Bandits",
+      "adjective": "bandit",
       "color": "#8a2f2f",
       "playable": true,
       "ai": "expander",
@@ -65,8 +65,8 @@
     },
     {
       "id": "f_hills",
-      "name": "Klan ze wzgórz",
-      "adjective": "klanowy",
+      "name": "Hill Clan",
+      "adjective": "clan",
       "color": "#7a5a2a",
       "playable": true,
       "ai": "expander",

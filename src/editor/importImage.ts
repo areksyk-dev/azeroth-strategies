@@ -251,7 +251,7 @@ export function importImage(img: RasterImage, opts: ImportOptions = {}): { world
     settlements.push({ id: `s_${n}`, name: `Osada ${n}`, kind: blob.length > 120 && mode === "exact" ? "major_site" : "village", region, pos });
   }
 
-  const continent = { id: slugId("c_", opts.continentName ?? "Kontynent 1", []), name: opts.continentName ?? "Kontynent 1" };
+  const continent = { id: slugId("c_", opts.continentName ?? "Continent 1", []), name: opts.continentName ?? "Continent 1" };
   const areaDefs = [
     { id: "a_main", name: opts.areaName ?? "Region 1", continent: continent.id },
     { id: "a_sea", name: "Morza i nieprzebyte", continent: continent.id },

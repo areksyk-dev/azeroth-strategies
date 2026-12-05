@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "kraina-27-1",
-  "name": "Kraina 27: druga mapa",
+  "name": "Region 27: second map",
   "world": "kraina-27",
   "startDate": {
     "year": 1,
@@ -13,14 +13,14 @@
   "factions": [
     {
       "id": "f_crown",
-      "name": "Korona",
-      "adjective": "koronny",
+      "name": "Crown",
+      "adjective": "crown",
       "color": "#2f5fa8",
       "playable": true,
       "ai": "none",
-      "capital": "r_polnoc",
+      "capital": "r_north",
       "regions": [
-        "r_polnoc"
+        "r_north"
       ],
       "resources": {
         "gold": 150,
@@ -39,14 +39,14 @@
     },
     {
       "id": "f_coast",
-      "name": "Wybrzeżowcy",
-      "adjective": "wybrzeżowy",
+      "name": "Coastmen",
+      "adjective": "coastal",
       "color": "#8a2f2f",
       "playable": true,
       "ai": "expander",
-      "capital": "r_zachod",
+      "capital": "r_west",
       "regions": [
-        "r_zachod"
+        "r_west"
       ],
       "resources": {
         "gold": 80,
