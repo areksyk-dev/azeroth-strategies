@@ -210,19 +210,26 @@ const fill = (rings: Vec2[][], value: number) => {
 for (const [w, o, ai] of [[w18, o18, A18], [w27, o27, A27]] as [WorldDef, Vec2, number][]) {
   const list = detailRegions(w, o, AREAS[ai].name);
   for (const d of list) fill(d.rings, d.ri);
-  // What is left of the sketch's own area goes to the nearest detailed subregion.
+  // What is left of the sketch's own area: a thin margin goes to the nearest detailed subregion (so the outline is
+  // smooth); the rest goes to the neighbouring sketch areas, so the detailed map keeps its own shape and its
+  // mountains and rivers stay on its borders.
   const pend = pendingOf.get(ai)!, mine = new Set(list.map((d) => d.ri));
-  let frontier: number[] = [];
-  for (let i = 0; i < WW * HH; i++) if (mine.has(wl[i])) frontier.push(i);
-  while (frontier.length) {
-    const next: number[] = [];
-    for (const i of frontier) {
-      const x = i % WW, y = (i - x) / WW;
-      for (const j of [x > 0 ? i - 1 : -1, x < WW - 1 ? i + 1 : -1, y > 0 ? i - WW : -1, y < HH - 1 ? i + WW : -1])
-        if (j >= 0 && wl[j] === pend) (wl[j] = wl[i]), next.push(j);
+  const detailed = new Set([...mine, ...regs.map((r, k) => (r.area === "Region 18" || r.area === "Region 27" ? k : -1)).filter((k) => k >= 0)]);
+  const spread = (sources: (v: number) => boolean, maxSteps: number) => {
+    let frontier: number[] = [];
+    for (let i = 0; i < WW * HH; i++) if (sources(wl[i])) frontier.push(i);
+    for (let step = 0; step < maxSteps && frontier.length; step++) {
+      const next: number[] = [];
+      for (const i of frontier) {
+        const x = i % WW, y = (i - x) / WW;
+        for (const j of [x > 0 ? i - 1 : -1, x < WW - 1 ? i + 1 : -1, y > 0 ? i - WW : -1, y < HH - 1 ? i + WW : -1])
+          if (j >= 0 && wl[j] === pend) (wl[j] = wl[i]), next.push(j);
+      }
+      frontier = next;
     }
-    frontier = next;
-  }
+  };
+  spread((v) => mine.has(v), 5);
+  spread((v) => v >= 0 && v !== pend && !detailed.has(v), 1e9);
   for (let i = 0; i < WW * HH; i++) if (wl[i] === pend) wl[i] = -1;
 }
 
