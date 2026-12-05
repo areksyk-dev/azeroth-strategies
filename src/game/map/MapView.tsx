@@ -5,7 +5,7 @@ import type { GameData, Id, Vec2 } from "../../core/data/types";
 import { edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
-import { CITY_ASPECT, cityTexture, dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
+import { CITY_ASPECT, cityTexture, dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
 
@@ -37,6 +37,7 @@ export function MapView(props: Props) {
       <Ground size={[w, h]} />
       <Regions {...props} />
       <Features data={props.data} />
+      <Sketches data={props.data} />
       <RegionEdges data={props.data} />
       <HierarchyBorders data={props.data} />
       <Roads data={props.data} mode={props.mode} />
@@ -192,9 +193,29 @@ function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
 function Features({ data }: { data: GameData }) {
   const built = useMemo(() => {
     const feats = data.world.features ?? [];
-    const areas = feats.filter((f) => f.kind !== "mountains" && !f.width);
-    const lines = feats.filter((f) => f.kind !== "mountains" && f.width);
+    const water = feats.filter((f) => f.kind === "lake" || f.kind === "river");
+    const areas = water.filter((f) => !f.width);
+    const lines = water.filter((f) => f.width);
     const mountains = feats.filter((f) => f.kind === "mountains" && !f.width);
+    // Ridges (escarpments): a thin line with short hatching on the downhill side.
+    const ridge: number[] = [], ticks: number[] = [];
+    for (const f of feats.filter((x) => x.kind === "ridge")) {
+      ribbon(f.points, 1.3, H.water + 0.5, ridge);
+      let carry = 0;
+      for (let i = 1; i < f.points.length; i++) {
+        const [ax, ay] = f.points[i - 1], [bx, by] = f.points[i];
+        const len = Math.hypot(bx - ax, by - ay);
+        if (len < 1e-6) continue;
+        const dx = (bx - ax) / len, dy = (by - ay) / len;
+        let nx = -dy, ny = dx;
+        if (ny < 0) (nx = -nx), (ny = -ny); // hatching points south, down the page
+        for (let d = carry; d < len; d += 7) {
+          const x = ax + dx * d, y = ay + dy * d;
+          ribbon([[x, y], [x + nx * 5 + dx * 1.5, y + ny * 5 + dy * 1.5]], 0.9, H.water + 0.5, ticks);
+        }
+        carry = ((carry - len) % 7 + 7) % 7;
+      }
+    }
     const shore: number[] = [];
     const lineWater: number[] = [];
     // Shore lines sit under the water (drawn first, pushed back), so where a river runs into a lake
@@ -211,7 +232,7 @@ function Features({ data }: { data: GameData }) {
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (const f of mountains) {
       const [x0, y0, x1, y1] = bbox(f.points);
-      const step = 19;
+      const step = 24;
       for (let y = y0 + step / 2; y < y1; y += step * 0.8)
         for (let x = x0 + step / 2; x < x1; x += step) {
           const p: Vec2 = [x + (rnd() - 0.5) * step * 0.8, y + (rnd() - 0.5) * step * 0.5];
@@ -221,7 +242,7 @@ function Features({ data }: { data: GameData }) {
     peaks.sort((a, b) => a.z - b.z);
     const pos: number[] = [], uv: number[] = [];
     peaks.forEach((p, i) => {
-      const w = 30 * p.s, h = 30 * p.s;
+      const w = 25 * p.s, h = 25 * p.s;
       const y = H.border + 0.5; // above borders: peaks may overlap the edge of a subregion
       const l = p.x - w / 2, r = p.x + w / 2, top = p.z - h * 0.88, bot = p.z + h * 0.12;
       const u0 = p.g / MOUNTAIN_GLYPHS, u1 = (p.g + 1) / MOUNTAIN_GLYPHS;
@@ -231,6 +252,8 @@ function Features({ data }: { data: GameData }) {
     const peakGeo = geometryFrom(pos);
     peakGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     return {
+      ridge: geometryFrom(ridge),
+      ticks: geometryFrom(ticks),
       water: areas.length ? polygonGeometry(areas.map((f) => f.points), H.water, areas.map((f) => f.holes)) : null,
       lineWater: geometryFrom(lineWater),
       shore: geometryFrom(shore),
@@ -245,12 +268,12 @@ function Features({ data }: { data: GameData }) {
     <group>
       {built.mountains && (
         <mesh geometry={built.mountains}>
-          <meshBasicMaterial color="#b08b55" side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#a08660" side={THREE.DoubleSide} />
         </mesh>
       )}
       {built.hasPeaks && (
         <mesh geometry={built.peakGeo} renderOrder={1}>
-          <meshBasicMaterial map={peakTex} transparent alphaTest={0.05} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial map={peakTex} transparent opacity={0.78} alphaTest={0.05} depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
       )}
       <mesh geometry={built.shore}>
@@ -264,7 +287,45 @@ function Features({ data }: { data: GameData }) {
       <mesh geometry={built.lineWater}>
         <meshBasicMaterial {...waterMat} />
       </mesh>
+      <mesh geometry={built.ridge} renderOrder={1}>
+        <meshBasicMaterial color="#33220f" transparent opacity={0.42} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={built.ticks} renderOrder={1}>
+        <meshBasicMaterial color="#33220f" transparent opacity={0.3} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
     </group>
+  );
+}
+
+/** Light pencil sketches of fields, vineyards and buildings lying on the land. */
+function Sketches({ data }: { data: GameData }) {
+  const tex = useMemo(() => sketchTexture(), []);
+  const geo = useMemo(() => {
+    const pos: number[] = [], uv: number[] = [];
+    const n = SKETCH_KINDS.length;
+    const sketches = [...(data.world.sketches ?? [])].sort((a, b) => a.pos[1] - b.pos[1]);
+    sketches.forEach((s, i) => {
+      const w = s.size ?? 24, h = w;
+      const a = ((s.angle ?? 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+      const g = Math.max(0, SKETCH_KINDS.indexOf(s.kind));
+      const y = H.water + 0.7 + i * 0.002;
+      // Corners (local, y down) rotated about the centre; a building's base sits on its position.
+      const base = s.kind === "field" || s.kind === "vineyard" ? 0.5 : 0.88;
+      const c = (lx: number, ly: number): [number, number] => [s.pos[0] + lx * ca - ly * sa, s.pos[1] + lx * sa + ly * ca];
+      const bl = c(-w / 2, h * (1 - base)), br = c(w / 2, h * (1 - base)), tr = c(w / 2, -h * base), tl = c(-w / 2, -h * base);
+      const u0 = g / n, u1 = (g + 1) / n;
+      pos.push(bl[0], y, bl[1], br[0], y, br[1], tr[0], y, tr[1], bl[0], y, bl[1], tr[0], y, tr[1], tl[0], y, tl[1]);
+      uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
+    });
+    const g = geometryFrom(pos);
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    return g;
+  }, [data.world]);
+  if (!(data.world.sketches ?? []).length) return null;
+  return (
+    <mesh geometry={geo} renderOrder={1}>
+      <meshBasicMaterial map={tex} transparent opacity={0.9} alphaTest={0.04} depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
   );
 }
 

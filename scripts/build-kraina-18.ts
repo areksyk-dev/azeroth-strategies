@@ -18,7 +18,7 @@ import { validateScenario, validateWorld } from "../src/core/data/validate";
 import { bbox, pointInRegion, pointInRing, regionRings } from "../src/core/geo/geometry";
 import { ellipse, offsetLine, outlineRun, pushBorder, roundPts, scaleAbout, smoothLine } from "../src/core/geo/shapes";
 import { addRoads, RegionLocator, splitIntoRoads } from "../src/core/geo/roads";
-import type { ContentDef, FeatureDef, RoadDef, ScenarioDef, SettlementRole, Vec2 } from "../src/core/data/types";
+import type { ContentDef, FeatureDef, RoadDef, ScenarioDef, SettlementRole, SketchDef, Vec2 } from "../src/core/data/types";
 
 const [imgPath, csvPath] = process.argv.slice(2);
 if (!imgPath || !csvPath) throw new Error("użycie: build-kraina-18 <mapa.jpg> <legenda.csv>");
@@ -350,6 +350,55 @@ if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[
     merged.forEach((m, i) => world.roads.push({ ...m, id: chain[i === 0 ? 0 : chain.length - 1].id }));
   }
   world.roads.sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true }));
+}
+
+// 7. What the picture only sketches faintly: fields, vineyards, little buildings and escarpments.
+//    Read off the picture by eye (positions in picture pixels); the game draws them very lightly.
+{
+  const sk = (kind: SketchDef["kind"], x: number, y: number, size?: number, angle?: number): Omit<SketchDef, "id"> => ({ kind, pos: [x, y], size, angle });
+  const list: Omit<SketchDef, "id">[] = [
+    // Farmland by the farms.
+    sk("field", 421, 665, 46, -8),
+    sk("vineyard", 541, 662, 50, 8),
+    sk("field", 925, 605, 50, -14),
+    // Towers, camp and chapel drawn on the picture.
+    sk("tower", 861, 540, 30),
+    sk("tower", 1178, 622, 28),
+    sk("camp", 1173, 507, 30),
+    sk("hut", 1065, 524, 16),
+    sk("temple", 634, 306, 28),
+    sk("fort", 318, 566, 30),
+    sk("tower", 299, 628, 20),
+    sk("tower", 384, 392, 22),
+    sk("tower", 463, 376, 22),
+    sk("fort", 560, 128, 42),
+    // Groves.
+    sk("grove", 532, 503, 24),
+    sk("grove", 573, 503, 22),
+    sk("grove", 506, 640, 22),
+    sk("grove", 631, 682, 20),
+  ];
+  world.sketches = list.map((s, i) => ({ id: `sk_${i + 1}`, ...s }));
+  // Escarpments: faint hatched lines on the land.
+  const ridges: [number, number][][] = [
+    [[498, 547], [517, 552], [527, 557], [543, 563], [547, 577], [560, 588], [573, 590]],
+    [[572, 567], [590, 560], [607, 563], [620, 568], [640, 565]],
+    [[427, 553], [447, 555], [470, 550]],
+    [[663, 572], [677, 577], [692, 588]],
+    [[500, 625], [487, 650], [495, 672]],
+    [[663, 418], [683, 413], [700, 417]],
+    [[672, 433], [697, 430], [710, 433]],
+    [[727, 423], [743, 422], [753, 427], [767, 425]],
+    [[752, 605], [773, 613], [787, 608], [813, 590]],
+    [[715, 637], [730, 633], [743, 627], [752, 620]],
+    [[1268, 580], [1287, 585], [1300, 593]],
+    [[190, 495], [215, 485], [240, 495], [262, 483]],
+    [[200, 520], [228, 508], [255, 520], [278, 508]],
+    [[230, 470], [255, 460], [280, 470]],
+    [[520, 205], [545, 195], [570, 205], [595, 195]],
+    [[560, 232], [590, 224], [620, 232]],
+  ];
+  world.features = [...(world.features ?? []), ...ridges.map((points, i): FeatureDef => ({ id: `ridge_${i + 1}`, kind: "ridge", points: points as Vec2[] }))];
 }
 
 // 4. Validate and write.

@@ -176,13 +176,13 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
 
   const finishFeature = () => {
     // A river is drawn along its course (a line with a width), a lake or mountains as an outline.
-    const line = featureKind === "river";
+    const line = featureKind === "river" || featureKind === "ridge";
     if (roadDraft.length >= (line ? 2 : 3)) {
       const w = structuredClone(world);
       w.features ??= [];
       const id = uniqueId(`${featureKind}_`, w.features.map((f) => f.id));
       const points = roadDraft.map(([x, y]) => [Math.round(x), Math.round(y)] as Vec2);
-      w.features.push(line ? { id, kind: featureKind, points, width: 8 } : { id, kind: featureKind, points });
+      w.features.push(featureKind === "river" ? { id, kind: featureKind, points, width: 8 } : { id, kind: featureKind, points });
       commit(w);
       setSel({ kind: "feature", id });
     }
@@ -504,6 +504,7 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
             <option value="lake">Jezioro</option>
             <option value="river">Rzeka</option>
             <option value="mountains">Góry</option>
+            <option value="ridge">Skarpa (linia)</option>
           </select>
         )}
         {tool === "region" && world.areas.length > 0 && (
@@ -554,8 +555,8 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
             {(world.features ?? []).map((f) => {
               const cls = `ed-feature ${f.kind} ${sel?.kind === "feature" && sel.id === f.id ? "sel" : ""}`;
               const pts = (r: Vec2[]) => r.map((p) => p.join(",")).join(" ");
-              if (f.width)
-                return <polyline key={f.id} data-kind="feature" data-id={f.id} points={pts(f.points)} className={`${cls} line`} style={{ strokeWidth: f.width }} />;
+              if (f.width || f.kind === "ridge")
+                return <polyline key={f.id} data-kind="feature" data-id={f.id} points={pts(f.points)} className={`${cls} line`} style={f.width ? { strokeWidth: f.width } : undefined} />;
               const d = [f.points, ...(f.holes ?? [])].map((r) => `M${pts(r)}Z`).join(" ");
               return <path key={f.id} data-kind="feature" data-id={f.id} d={d} fillRule="evenodd" className={cls} />;
             })}

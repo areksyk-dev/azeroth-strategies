@@ -172,7 +172,7 @@ export function mountainTexture(): THREE.CanvasTexture {
     const foot: [number, number] = [ox + cx + half * (0.15 + rnd() * 0.2), base];
     const mid: [number, number] = [(P[0] + foot[0]) / 2 + (rnd() - 0.5) * 6, (P[1] + base) / 2];
     // Lit face (left) and shaded face (right), split by a crooked ridge.
-    ctx.fillStyle = "#d4b072";
+    ctx.fillStyle = "#e0c58e";
     ctx.beginPath();
     ctx.moveTo(...L);
     ctx.lineTo(L[0] + (P[0] - L[0]) * 0.5, L[1] + (P[1] - L[1]) * 0.5 - 3);
@@ -181,7 +181,7 @@ export function mountainTexture(): THREE.CanvasTexture {
     ctx.lineTo(...foot);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#8c6030";
+    ctx.fillStyle = "#b08a5a";
     ctx.beginPath();
     ctx.moveTo(...P);
     ctx.lineTo(R[0] - (R[0] - P[0]) * 0.45, R[1] - (R[1] - P[1]) * 0.45 + 2);
@@ -191,8 +191,8 @@ export function mountainTexture(): THREE.CanvasTexture {
     ctx.closePath();
     ctx.fill();
     // Hatching on the shaded face.
-    ctx.strokeStyle = "rgba(70,44,18,0.75)";
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(90,60,30,0.42)";
+    ctx.lineWidth = 1.6;
     for (let i = 1; i <= 3; i++) {
       const t = 0.25 + i * 0.17;
       const sx = P[0] + (R[0] - P[0]) * t, sy = P[1] + (R[1] - P[1]) * t;
@@ -202,15 +202,15 @@ export function mountainTexture(): THREE.CanvasTexture {
       ctx.stroke();
     }
     // Ridge and ink outline.
-    ctx.strokeStyle = "#5b3b19";
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "rgba(100,70,38,0.7)";
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(...P);
     ctx.lineTo(...mid);
     ctx.lineTo(foot[0], foot[1] - 4);
     ctx.stroke();
-    ctx.strokeStyle = "#3a2510";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(78,52,28,0.8)";
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(L[0] - 4, L[1]);
     ctx.lineTo(...L);
@@ -224,7 +224,7 @@ export function mountainTexture(): THREE.CanvasTexture {
   for (let g = 0; g < MOUNTAIN_GLYPHS; g++) {
     const ox = g * cell;
     // Soft shadow at the foot.
-    ctx.fillStyle = "rgba(60,38,14,0.22)";
+    ctx.fillStyle = "rgba(60,38,14,0.1)";
     ctx.beginPath();
     ctx.ellipse(ox + 66, 112, 54, 9, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -341,4 +341,153 @@ export function cityTexture(): THREE.CanvasTexture {
   cityTex.colorSpace = THREE.SRGBColorSpace;
   cityTex.anisotropy = 4;
   return cityTex;
+}
+
+/**
+ * Light pencil sketches (original art, painted at runtime): one cell per kind.
+ * Thin brown ink and a barely-there wash, so they read on every region colour
+ * without competing with roads, rivers and towns.
+ */
+export const SKETCH_KINDS = ["field", "vineyard", "tower", "fort", "camp", "temple", "hut", "grove"] as const;
+let sketchTex: THREE.CanvasTexture | null = null;
+export function sketchTexture(): THREE.CanvasTexture {
+  if (sketchTex) return sketchTex;
+  const cell = 128;
+  const c = document.createElement("canvas");
+  c.width = cell * SKETCH_KINDS.length;
+  c.height = cell;
+  const ctx = c.getContext("2d")!;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  const ink = "rgba(38,26,14,0.78)", thin = "rgba(38,26,14,0.46)", wash = "rgba(255,246,222,0.26)";
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  type P = [number, number];
+  const path = (pts: P[], close: boolean, fill?: string, stroke = ink, w = 2) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    if (close) ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = w;
+    ctx.stroke();
+  };
+  const lerp = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const tree = (x: number, y: number, r: number) => {
+    path([[x, y], [x, y - r * 0.9]], false, undefined, ink, 1.6);
+    ctx.beginPath();
+    ctx.arc(x, y - r * 1.5, r, 0, Math.PI * 2);
+    ctx.fillStyle = wash;
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    path([[x - r * 0.5, y - r * 1.5], [x, y - r * 1.2], [x + r * 0.5, y - r * 1.6]], false, undefined, thin, 1.2);
+  };
+  const crenels = (x0: number, x1: number, y: number, n: number) => {
+    const w = (x1 - x0) / (n * 2 - 1);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * w * 2;
+      path([[x, y], [x, y - 7], [x + w, y - 7], [x + w, y]], false, wash, ink, 1.8);
+    }
+  };
+  const bricks = (x0: number, x1: number, y0: number, y1: number) => {
+    for (let y = y0 + 8, k = 0; y < y1; y += 8, k++) {
+      path([[x0 + 2, y], [x1 - 2, y]], false, undefined, thin, 1.2);
+      for (let x = x0 + 6 + (k % 2) * 6; x < x1 - 3; x += 12) path([[x, y], [x, y + 8]], false, undefined, thin, 1.2);
+    }
+  };
+  SKETCH_KINDS.forEach((kind, g) => {
+    const ox = g * cell;
+    ctx.save();
+    ctx.translate(ox, 0);
+    if (kind === "field" || kind === "vineyard") {
+      const q: P[] = [[14, 44], [104, 28], [118, 92], [24, 108]];
+      path(q, true, wash, ink, 2.2);
+      const rows = kind === "field" ? 9 : 7;
+      for (let i = 1; i < rows; i++) {
+        const t = i / rows;
+        const a = lerp(q[0], q[3], t), b = lerp(q[1], q[2], t);
+        path([a, b], false, undefined, thin, 1.4);
+        if (kind === "vineyard") for (let s = 0.08; s < 1; s += 0.1) {
+          const p = lerp(a, b, s);
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = ink;
+          ctx.fill();
+        }
+      }
+      if (kind === "vineyard") {
+        path([[10, 40], [10, 52]], false, undefined, ink, 2);
+        path([[120, 88], [120, 100]], false, undefined, ink, 2);
+      }
+    } else if (kind === "tower") {
+      path([[44, 112], [44, 52], [84, 52], [84, 112]], true, wash, ink, 2.4);
+      path([[70, 112], [70, 52]], false, undefined, thin, 1.6);
+      bricks(44, 84, 56, 112);
+      crenels(42, 86, 52, 4);
+      path([[58, 78], [58, 90], [66, 90], [66, 78]], false, "rgba(38,26,14,0.45)", ink, 1.6);
+      path([[40, 112], [90, 112]], false, undefined, ink, 2.2);
+    } else if (kind === "fort") {
+      path([[8, 112], [8, 56], [44, 56], [44, 112]], true, wash, ink, 2.2);
+      path([[84, 112], [84, 56], [120, 56], [120, 112]], true, wash, ink, 2.2);
+      path([[44, 112], [44, 78], [84, 78], [84, 112]], true, wash, ink, 2);
+      path([[56, 112], [56, 94], [64, 88], [72, 94], [72, 112]], false, "rgba(38,26,14,0.45)", ink, 1.6);
+      crenels(6, 46, 56, 3);
+      crenels(82, 122, 56, 3);
+      crenels(44, 84, 78, 3);
+      bricks(8, 44, 60, 112);
+      bricks(84, 120, 60, 112);
+      path([[4, 112], [124, 112]], false, undefined, ink, 2.2);
+    } else if (kind === "camp") {
+      // Two small huts, a log pile and a stump.
+      const hut = (x: number, y: number, s: number) => {
+        path([[x - 16 * s, y], [x - 16 * s, y - 16 * s], [x + 16 * s, y - 16 * s], [x + 16 * s, y]], true, wash, ink, 2);
+        path([[x - 21 * s, y - 16 * s], [x, y - 36 * s], [x + 21 * s, y - 16 * s]], true, wash, ink, 2);
+        path([[x - 4 * s, y], [x - 4 * s, y - 9 * s], [x + 4 * s, y - 9 * s], [x + 4 * s, y]], false, "rgba(38,26,14,0.4)", ink, 1.4);
+      };
+      hut(40, 78, 1);
+      hut(92, 70, 0.8);
+      for (let i = 0; i < 3; i++) for (let j = 0; j <= i; j++) {
+        const x = 32 + j * 14 - i * 7, y = 114 - i * 9;
+        path([[x - 6, y], [x + 6, y]], false, undefined, ink, 2);
+        ctx.beginPath();
+        ctx.ellipse(x + 6, y, 2.4, 3.6, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      path([[88, 112], [88, 102], [100, 102], [100, 112]], true, wash, ink, 1.8);
+      path([[90, 102], [98, 102]], false, undefined, thin, 1.2);
+    } else if (kind === "temple") {
+      path([[28, 112], [28, 70], [86, 70], [86, 112]], true, wash, ink, 2.2);
+      path([[22, 70], [57, 40], [92, 70]], true, wash, ink, 2.2);
+      path([[86, 112], [86, 84], [112, 84], [112, 112]], true, wash, ink, 2);
+      path([[82, 84], [99, 70], [116, 84]], true, wash, ink, 2);
+      path([[57, 40], [57, 14]], false, undefined, ink, 2);
+      path([[50, 22], [64, 22]], false, undefined, ink, 2);
+      path([[50, 112], [50, 92], [57, 85], [64, 92], [64, 112]], false, "rgba(38,26,14,0.45)", ink, 1.6);
+      path([[34, 78], [34, 88]], false, undefined, ink, 2.2);
+      path([[78, 78], [78, 88]], false, undefined, ink, 2.2);
+      path([[22, 112], [118, 112]], false, undefined, ink, 2.2);
+    } else if (kind === "hut") {
+      path([[34, 112], [34, 74], [94, 74], [94, 112]], true, wash, ink, 2.2);
+      path([[26, 74], [64, 40], [102, 74]], true, wash, ink, 2.2);
+      path([[82, 52], [82, 36], [92, 36], [92, 62]], false, wash, ink, 2);
+      path([[56, 112], [56, 92], [72, 92], [72, 112]], false, "rgba(38,26,14,0.4)", ink, 1.6);
+      path([[40, 84], [40, 94], [50, 94], [50, 84]], true, undefined, ink, 1.4);
+      path([[22, 112], [106, 112]], false, undefined, ink, 2);
+    } else {
+      for (const [x, y, r] of [[34, 98, 13], [70, 84, 15], [100, 100, 12], [54, 114, 11], [88, 118, 10]] as const) tree(x, y, r);
+    }
+    ctx.restore();
+  });
+  void rnd;
+  sketchTex = new THREE.CanvasTexture(c);
+  sketchTex.colorSpace = THREE.SRGBColorSpace;
+  sketchTex.anisotropy = 4;
+  return sketchTex;
 }

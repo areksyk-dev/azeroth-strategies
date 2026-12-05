@@ -76,6 +76,14 @@ Kolory bez wpisu dostaną nazwy „Podregion N”, a raport importu wypisze ich 
 
 Każdy podregion ma jedno miasto główne (`role: "center"`); pozostałe kropki w nim to podlokacje (`role: "site"`), np. farmy. Posterunek w mieście głównym daje cały podregion, a na podlokacjach buduje się podposterunki. Rolę ustawisz w panelu osady w edytorze. Kropka narysowana na samej granicy należy do podregionu z napisu na mapie: skrypt krainy przesuwa wtedy granicę (`pushBorder`), a nie kropkę. Drogi biegną od miasta do miasta; dwie drogi tego samego rodzaju spotykające się w podlokacji są łączone w jedną drogę przez nią.
 
+## Szkice i skarpy (delikatne rysunki)
+
+Na malowanej mapie są też bladziutkie rysunki: pola, winnice, wieże, obóz drwali, kapliczka, zagajniki i skarpy. Nie wpływają na grę, tylko wypełniają mapę, więc w grze są rysowane bardzo lekko, cienką kreską jak ołówkiem.
+
+- **Szkice** (`world.sketches`): `kind` (`field`, `vineyard`, `tower`, `fort`, `camp`, `temple`, `hut`, `grove`), `pos`, `size` (szerokość na mapie) i `angle` (obrót w stopniach, dla pól i winnic). Importer ich nie widzi: wpisuje się je w skrypcie krainy po współrzędnych z obrazka (sekcja 7 w `scripts/build-kraina-18.ts`).
+- **Skarpy**: obiekt `ridge` w `world.features`, cienka linia z krótkimi kreseczkami po stronie w dół strony. W edytorze: narzędzie Woda / góry (T), rodzaj „Skarpa”.
+- Góry są rysowane jaśniej i rzadziej niż wcześniej, żeby nie przytłaczały mapy.
+
 ## Woda i góry (obiekty)
 
 Obiekty (`world.features`) to `lake`, `river` albo `mountains`. Są tylko wyglądem: nie zmieniają ruchu ani własności.

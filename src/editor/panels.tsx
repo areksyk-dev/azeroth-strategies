@@ -221,6 +221,7 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
             <option value="lake">Jezioro</option>
             <option value="river">Rzeka</option>
             <option value="mountains">Góry</option>
+            <option value="ridge">Skarpa</option>
           </select>
         </Field>
         <Field label="Nazwa">
