@@ -250,7 +250,7 @@ export interface RulesDef {
   maxParallelProjects: number;
 }
 
-/** A building that works a deposit, trains parties, or runs a local recipe. */
+/** A building that works a deposit, trains parties, houses people or runs a local recipe. */
 export interface BuildingDef {
   id: Id;
   /** The resource of the deposit it works. */
@@ -263,6 +263,8 @@ export interface BuildingDef {
   /** Work places it needs staffed from the subregion's population. */
   jobs: number;
   upkeep: ResourceBag;
+  /** Additional residents this building can house. */
+  housing?: number;
   /** Monthly inputs and outputs at full staffing, unlocked by a point of interest. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }

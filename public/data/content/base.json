@@ -797,6 +797,15 @@
       "jobs": 3,
       "upkeep": { "gold": 0.5 },
       "recipe": { "inputs": { "food": 4, "wood": 1 }, "outputs": { "goods": 2 } }
+    },
+    {
+      "id": "workers_housing",
+      "name": "Domy pracowników",
+      "cost": { "gold": 25, "wood": 10 },
+      "days": 20,
+      "jobs": 0,
+      "upkeep": { "gold": 0.5 },
+      "housing": 24
     }
   ],
   "pointsOfInterest": [
@@ -813,6 +822,13 @@
       "name": "Skład drewna w Eastvale",
       "description": "Przy obozie drwali można postawić stolarnię i przerabiać drewno na dobra konsumpcyjne.",
       "building": "eastvale_joinery"
+    },
+    {
+      "id": "eastvale_workers_plot",
+      "city": "s_eastvale_logging_camp",
+      "name": "Parcele przy obozie drwali",
+      "description": "Budowniczowie mogą tu postawić domy dla pracowników tartaku i stolarni.",
+      "building": "workers_housing"
     },
     {
       "id": "azora_archive",
@@ -834,6 +850,13 @@
       "name": "Spichlerz Saldeanów",
       "description": "Plony i drewniane opakowania pozwalają przygotować prowiant na sprzedaż.",
       "building": "saldean_storehouse"
+    },
+    {
+      "id": "saldean_workers_plot",
+      "city": "s_saldean_s_farm",
+      "name": "Parcele przy farmie Saldeanów",
+      "description": "Domy przy farmie pozwalają osiedlić rodziny i zapewnić miejscowych pracowników dla wytwórni prowiantu.",
+      "building": "workers_housing"
     },
     {
       "id": "westfall_lighthouse_log",

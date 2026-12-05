@@ -238,7 +238,7 @@ export class Engine {
     const points = this.pointsOfInterest(faction, city);
     const deposits = this.deposits(city);
     return this.content.buildings.filter((b) =>
-      b.trains || (b.recipe ? points.some((p) => p.building === b.id) : deposits.some((d) => d.resource === b.resource)));
+      b.trains || (b.recipe || b.housing != null ? points.some((p) => p.building === b.id) : deposits.some((d) => d.resource === b.resource)));
   }
 
   hasProject(faction: Id, city: Id, kind?: Project["kind"]): boolean {
@@ -251,7 +251,13 @@ export class Engine {
 
   housing(city: Id): number {
     const c = this.cityById.get(city);
-    return c ? housingOf(this, c, this.state.cities[city]?.level ?? 0) : 0;
+    if (!c) return 0;
+    const state = this.state.cities[city];
+    let total = housingOf(this, c, state?.level ?? 0);
+    for (const id of state?.buildings ?? []) {
+      total += this.content.buildings.find((b) => b.id === id)?.housing ?? 0;
+    }
+    return total;
   }
 
   /** Work places of the faction's buildings in a subregion. */
@@ -349,7 +355,7 @@ export class Engine {
     if (!f || !cs || !b) return { ok: false, reason: "Nieznany budynek." };
     if (cs.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w tym mieście." };
     if (!this.availableBuildings(faction, city).includes(b)) {
-      return { ok: false, reason: b.recipe ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
+      return { ok: false, reason: b.recipe || b.housing != null ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
     }
     if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };

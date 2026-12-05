@@ -195,12 +195,12 @@ describe("scout and builder parties (M2)", () => {
 });
 
 describe("points of interest in Regions 18 and 27", () => {
-  it("uses the same six authored points in the separate maps and the combined campaign", () => {
+  it("uses the same eight authored points in the separate maps and the combined campaign", () => {
     const data = kraina();
     const points = data.content.pointsOfInterest!;
-    expect(points).toHaveLength(6);
+    expect(points).toHaveLength(8);
     expect(Engine.newGame(data).housing("s_eastvale_logging_camp")).toBeGreaterThan(0);
-    for (const [id, count] of [["kraina-18", 3], ["kraina-27", 3], ["continent-1", 6], ["test-start", 0]] as const) {
+    for (const [id, count] of [["kraina-18", 4], ["kraina-27", 4], ["continent-1", 8], ["test-start", 0]] as const) {
       const world = ensureCities(migrateWorld(load<unknown>(`worlds/${id}.json`)));
       const scenario = load<ScenarioDef>(`scenarios/${id}.json`);
       const engine = Engine.newGame({ ...data, world, scenario });
@@ -285,5 +285,34 @@ describe("points of interest in Regions 18 and 27", () => {
     expect(balance.recipes[0].blocked).toBeUndefined();
     expect(balance.recipes[0].outputs.gold).toBeGreaterThan(0);
     expect(balance.lines.find((line) => line.label === "Surowce zużyte w placówkach")?.bag.ore).toBeLessThan(0);
+  });
+
+  it("builds local housing, settles workers at Saldean's Farm, and keeps the extra capacity in a save", () => {
+    const world = ensureCities(migrateWorld(load<unknown>("worlds/kraina-27.json")));
+    const scenario = load<ScenarioDef>("scenarios/kraina-27.json");
+    const data = { ...kraina(), world, scenario };
+    const engine = Engine.newGame(data);
+    const city = "s_saldean_s_farm";
+    const building = "workers_housing";
+    const capital = engine.capitalCity(me)!;
+    expect(engine.canBuild(me, capital, building).ok).toBe(false);
+    expect(engine.canBuild(me, city, building).ok).toBe(false);
+    for (const faction of scenario.factions) if (faction.id !== me) faction.ai = "none";
+    takeCity(engine, city);
+    expect(engine.housing(city)).toBe(0);
+    expect(engine.popOf(city)).toBe(0);
+    Object.assign(engine.state.factions[me].resources, { food: 1000, wood: 200 });
+
+    expect(engine.apply({ type: "build", faction: me, city, building }).ok).toBe(true);
+    expect(engine.housing(city)).toBe(0);
+    until(engine, () => engine.state.cities[city].buildings.includes(building));
+    expect(engine.housing(city)).toBe(24);
+    engine.run(4 * engine.content.rules.calendar.daysPerMonth);
+    expect(engine.popOf(city)).toBeGreaterThan(0);
+    expect(engine.canBuild(me, city, building).ok).toBe(false);
+
+    const loaded = new Engine(data, fromSave(toSave(engine.state), data).state!);
+    expect(loaded.housing(city)).toBe(24);
+    expect(loaded.popOf(city)).toBe(engine.popOf(city));
   });
 });
