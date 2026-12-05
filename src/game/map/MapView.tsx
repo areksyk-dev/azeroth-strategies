@@ -18,14 +18,16 @@ interface Props {
   focus?: CameraFocus;
 }
 
-const H = { ground: -0.5, mountainBase: -0.2, fill: 0, water: 0.08, edge: 0.15, areaEdge: 0.2, road: 0.3, border: 0.45, select: 0.6, label: 0.9 };
+// Layer heights. Flat layers are a few units apart (not fractions): with the camera hundreds of
+// units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
+const H = { ground: -6, mountainBase: -3, fill: 0, water: 1, edge: 2, areaEdge: 2.5, road: 3.5, border: 5, select: 6.5, label: 9 };
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
   return (
     <Canvas
-      camera={{ fov: 38, near: 1, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
-      gl={{ antialias: true }}
+      camera={{ fov: 38, near: 20, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
+      gl={{ antialias: true, logarithmicDepthBuffer: true }}
       onPointerMissed={() => props.onSelect(null)}
       style={{ position: "absolute", inset: 0 }}
     >
@@ -166,7 +168,7 @@ function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
       const list = by.get(k.id) ?? [];
       const w = mode === "logistics" ? k.width * 1.3 : k.width;
       if (k.dash) for (const d of dashes(r.points, k.dash[0], k.dash[1])) ribbon(d, w, H.road, list);
-      else ribbon(r.points, w, H.road - 0.05, list);
+      else ribbon(r.points, w, H.road - 0.4, list);
       by.set(k.id, list);
     }
     return [...by].map(([id, pos]) => ({ id, geo: geometryFrom(pos), color: data.content.roadKinds.find((x) => x.id === id)!.color }));
@@ -196,10 +198,10 @@ function Features({ data }: { data: GameData }) {
     const lineWater: number[] = [];
     // Shore lines sit under the water (drawn first, pushed back), so where a river runs into a lake
     // the water covers them and only the outer rim shows.
-    for (const f of areas) for (const r of [f.points, ...(f.holes ?? [])]) ribbon([...r, r[0], r[1]], 2.6, H.water - 0.02, shore);
+    for (const f of areas) for (const r of [f.points, ...(f.holes ?? [])]) ribbon([...r, r[0], r[1]], 2.6, H.water - 0.4, shore);
     for (const f of lines) {
       ribbon(f.points, f.width!, H.water, lineWater);
-      ribbon(f.points, f.width! + 2.4, H.water - 0.02, shore);
+      ribbon(f.points, f.width! + 2.4, H.water - 0.4, shore);
     }
     // Peaks: a loose grid inside each mountain outline, jittered deterministically,
     // drawn from the back (north) to the front so nearer peaks overlap farther ones.
@@ -219,7 +221,7 @@ function Features({ data }: { data: GameData }) {
     const pos: number[] = [], uv: number[] = [];
     peaks.forEach((p, i) => {
       const w = 30 * p.s, h = 30 * p.s;
-      const y = H.mountainBase + 0.05 + i * 1e-4;
+      const y = H.mountainBase + 1;
       const l = p.x - w / 2, r = p.x + w / 2, top = p.z - h * 0.88, bot = p.z + h * 0.12;
       const u0 = p.g / MOUNTAIN_GLYPHS, u1 = (p.g + 1) / MOUNTAIN_GLYPHS;
       pos.push(l, y, bot, r, y, bot, r, y, top, l, y, bot, r, y, top, l, y, top);
@@ -237,7 +239,7 @@ function Features({ data }: { data: GameData }) {
     };
   }, [data.world]);
   const peakTex = useMemo(() => mountainTexture(), []);
-  const waterMat = { color: "#4f86a8", side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 } as const;
+  const waterMat = { color: "#4f86a8", side: THREE.DoubleSide } as const;
   return (
     <group>
       {built.mountains && (
@@ -251,7 +253,7 @@ function Features({ data }: { data: GameData }) {
         </mesh>
       )}
       <mesh geometry={built.shore}>
-        <meshBasicMaterial color="#a9c8d2" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+        <meshBasicMaterial color="#a9c8d2" side={THREE.DoubleSide} />
       </mesh>
       {built.water && (
         <mesh geometry={built.water}>
@@ -284,7 +286,7 @@ function SettlementLabels({ data }: { data: GameData }) {
   return (
     <group>
       {items.map((it, i) => (
-        <mesh key={it.id} position={[it.p[0], H.label + 0.1, it.p[1] + it.dy]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={12}>
+        <mesh key={it.id} position={[it.p[0], H.label + 0.6, it.p[1] + it.dy]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={12}>
           <planeGeometry args={[it.h * it.aspect, it.h]} />
           <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent depthWrite={false} />
         </mesh>
@@ -435,7 +437,7 @@ function City({ pos, color }: { pos: Vec2; color: string }) {
   const towers = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * R, Math.sin((i / 8) * Math.PI * 2) * R] as const);
   const houses = [[-8, -6], [7, -8], [-10, 6], [9, 7], [0, 11], [-2, -12]] as const;
   return (
-    <group position={[pos[0], 0, pos[1]]}>
+    <group position={[pos[0], H.road, pos[1]]}>
       <mesh position={[0, 0.6, 0]}>
         <cylinderGeometry args={[R + 1, R + 1, 1.2, 32]} />
         <meshBasicMaterial color="#cbbd9f" />
@@ -574,7 +576,7 @@ function AreaLabels({ data }: { data: GameData }) {
   return (
     <group>
       {items.map((it, i) => (
-        <mesh key={it.id} position={[it.p[0], H.label + 0.05, it.p[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={11}>
+        <mesh key={it.id} position={[it.p[0], H.label + 0.3, it.p[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={11}>
           <planeGeometry args={[it.width, it.width / it.aspect]} />
           <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent opacity={0} depthWrite={false} />
         </mesh>
