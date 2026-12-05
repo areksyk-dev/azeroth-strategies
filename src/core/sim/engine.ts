@@ -1,5 +1,6 @@
 import type { ContentDef, GameData, Id, RegionDef, ResourceBag, ScenarioDef, TerrainDef, WorldDef } from "../data/types";
 import { MoveGraph } from "../geo/graph";
+import { isSite } from "../geo/geometry";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -7,6 +8,7 @@ export type Command =
   | { type: "survey"; faction: Id; region: Id }
   | { type: "claim"; faction: Id; region: Id }
   | { type: "upgrade"; faction: Id; region: Id }
+  | { type: "station"; faction: Id; site: Id }
   | { type: "cancel"; faction: Id; project: number };
 
 export interface CommandResult {
@@ -47,6 +49,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     factions,
     factionOrder: scenario.factions.map((f) => f.id),
     regions,
+    stations: {},
     log: [],
   };
   // Neighbours of owned land start surveyed, as known surroundings.
@@ -160,6 +163,20 @@ export class Engine {
     return { ok: true };
   }
 
+  /** A station (sub-outpost) at a site of your own subregion. */
+  canStation(faction: Id, site: Id): CommandResult {
+    const f = this.state.factions[faction];
+    if (!f) return { ok: false, reason: "Nieznana frakcja." };
+    const s = this.world.settlements.find((x) => x.id === site);
+    if (!s) return { ok: false, reason: "Nieznana lokalizacja." };
+    if (!isSite(this.world, s)) return { ok: false, reason: "To miasto główne: posterunek obejmuje cały podregion." };
+    if (this.state.regions[s.region]?.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w mieście głównym podregionu." };
+    if (this.state.stations[site]) return { ok: false, reason: "Podposterunek już tu stoi." };
+    if (f.projects.some((p) => p.kind === "station" && p.site === site)) return { ok: false, reason: "Podposterunek jest już w budowie." };
+    if (!canAfford(f.resources, this.content.rules.station.cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
   monthlyBalance(faction: Id): IncomeBreakdown {
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: this.content.rules.baseIncome }];
     const levels = this.content.rules.outpostLevels;
@@ -170,11 +187,16 @@ export class Engine {
       addBag(terrain, this.terrainById.get(region.terrain)?.yields ?? {});
       addBag(upkeep, levels.find((l) => l.level === rs.outpost)?.upkeep ?? {}, -1);
     }
+    // The main town yields with its subregion; a site only once it has your station.
     for (const s of this.world.settlements) {
       if (this.state.regions[s.region]?.owner !== faction) continue;
+      if (isSite(this.world, s)) {
+        if (this.state.stations[s.id] !== faction) continue;
+        addBag(upkeep, this.content.rules.station.upkeep, -1);
+      }
       addBag(settlements, this.content.settlementKinds.find((k) => k.id === s.kind)?.yields ?? {});
     }
-    lines.push({ label: "Tereny regionów", bag: terrain }, { label: "Osady i lokalizacje", bag: settlements }, { label: "Utrzymanie posterunków", bag: upkeep });
+    lines.push({ label: "Tereny regionów", bag: terrain }, { label: "Miasta i podposterunki", bag: settlements }, { label: "Utrzymanie posterunków", bag: upkeep });
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     return { total, lines };
@@ -209,6 +231,14 @@ export class Engine {
         this.addProject(f, "upgrade", cmd.region, next.upgradeDays, next.level);
         return r;
       }
+      case "station": {
+        const r = this.canStation(cmd.faction, cmd.site);
+        if (!r.ok) return r;
+        const s = this.world.settlements.find((x) => x.id === cmd.site)!;
+        addBag(f.resources, rules.station.cost, -1);
+        this.addProject(f, "station", s.region, rules.station.days, undefined, s.id);
+        return r;
+      }
       case "cancel": {
         const i = f.projects.findIndex((p) => p.id === cmd.project);
         if (i < 0) return { ok: false, reason: "Nie ma takiego projektu." };
@@ -218,8 +248,11 @@ export class Engine {
     }
   }
 
-  private addProject(f: FactionState, kind: Project["kind"], region: Id, days: number, level?: number) {
-    f.projects.push({ id: this.state.nextId++, kind, region, daysLeft: days, daysTotal: days, level });
+  private addProject(f: FactionState, kind: Project["kind"], region: Id, days: number, level?: number, site?: Id) {
+    const p: Project = { id: this.state.nextId++, kind, region, daysLeft: days, daysTotal: days };
+    if (level !== undefined) p.level = level;
+    if (site !== undefined) p.site = site;
+    f.projects.push(p);
   }
 
   // ---------------------------------------------------------------- time
@@ -275,6 +308,11 @@ export class Engine {
       for (const e of this.graph.neighbours(p.region)) if (!f.surveyed.includes(e.to)) f.surveyed.push(e.to);
       f.surveyed.sort();
       this.log(f.id, `Założono posterunek w regionie ${name}.`, p.region);
+    } else if (p.kind === "station") {
+      const site = this.world.settlements.find((s) => s.id === p.site);
+      if (!site || rs.owner !== f.id || this.state.stations[site.id]) return;
+      this.state.stations[site.id] = f.id;
+      this.log(f.id, `Zbudowano podposterunek: ${site.name} (${name}).`, p.region);
     } else if (p.kind === "upgrade") {
       if (rs.owner !== f.id) return;
       rs.outpost = Math.max(rs.outpost, p.level ?? rs.outpost + 1);
@@ -318,6 +356,12 @@ export class Engine {
     if (claimable.length) {
       const best = claimable.map((r) => [r, value(r)] as const).sort((a, b) => b[1] - a[1])[0][0];
       this.apply({ type: "claim", faction: fid, region: best });
+      return;
+    }
+    // Nothing to claim: put stations on the sites of your own land.
+    const site = this.world.settlements.find((s) => this.canStation(fid, s.id).ok);
+    if (site && nextRandom(this.state) < 0.5) {
+      this.apply({ type: "station", faction: fid, site: site.id });
       return;
     }
     const surveyable = Object.keys(this.state.regions).filter((r) => this.canSurvey(fid, r).ok).sort();

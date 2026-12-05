@@ -72,6 +72,10 @@ Kodowanie UTF-8, kolumny oddzielone przecinkiem (lub średnikiem albo tabulatore
 
 Kolory bez wpisu dostaną nazwy „Podregion N”, a raport importu wypisze ich kolory. Osady dostają nazwy „Osada N”: zmienisz je w panelu po kliknięciu kropki.
 
+## Miasta główne i podlokacje
+
+Każdy podregion ma jedno miasto główne (`role: "center"`); pozostałe kropki w nim to podlokacje (`role: "site"`), np. farmy. Posterunek w mieście głównym daje cały podregion, a na podlokacjach buduje się podposterunki. Rolę ustawisz w panelu osady w edytorze. Kropka narysowana na samej granicy należy do podregionu z napisu na mapie: skrypt krainy przesuwa wtedy granicę (`pushBorder`), a nie kropkę. Drogi biegną od miasta do miasta; dwie drogi tego samego rodzaju spotykające się w podlokacji są łączone w jedną drogę przez nią.
+
 ## Woda i góry (obiekty)
 
 Obiekty (`world.features`) to `lake`, `river` albo `mountains`. Są tylko wyglądem: nie zmieniają ruchu ani własności.

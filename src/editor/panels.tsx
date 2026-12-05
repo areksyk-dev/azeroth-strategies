@@ -147,6 +147,24 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
         <Field label="Podregion">
           <span className="mono">{world.regions.find((r) => r.id === s.region)?.name ?? s.region}</span>
         </Field>
+        <Field label="Rola">
+          <select
+            value={s.role ?? ""}
+            onChange={(e) => {
+              const role = (e.target.value || undefined) as typeof s.role;
+              const w = clone();
+              // Only one main town per subregion: the old one becomes a site.
+              if (role === "center") for (const o of w.settlements) if (o.region === s.region && o.id !== s.id && o.role === "center") o.role = "site";
+              Object.assign(w.settlements.find((x) => x.id === s.id)!, { role });
+              onChange(w);
+            }}
+          >
+            <option value="">(domyślnie)</option>
+            <option value="center">Miasto główne podregionu</option>
+            <option value="site">Podlokacja (miejsce na podposterunek)</option>
+          </select>
+        </Field>
+        <p className="muted tiny">Posterunek w mieście głównym zajmuje cały podregion. Podlokacje (farmy, kopalnie, obozy) dostają własne podposterunki.</p>
         <p className="muted tiny">Przeciągnij kropkę, by przesunąć osadę. Podregion przypisuje się sam (przycisk „Przypisz osady”).</p>
         <button className="danger" onClick={onDelete}>Usuń osadę</button>
       </div>

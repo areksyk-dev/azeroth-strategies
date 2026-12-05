@@ -2,10 +2,10 @@ import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GameData, Id, Vec2 } from "../../core/data/types";
-import { edgeOwners, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
+import { edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
-import { dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
+import { CITY_ASPECT, cityTexture, dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
 
@@ -222,7 +222,7 @@ function Features({ data }: { data: GameData }) {
     const pos: number[] = [], uv: number[] = [];
     peaks.forEach((p, i) => {
       const w = 30 * p.s, h = 30 * p.s;
-      const y = H.mountainBase + 1;
+      const y = H.border + 0.5; // above borders: peaks may overlap the edge of a subregion
       const l = p.x - w / 2, r = p.x + w / 2, top = p.z - h * 0.88, bot = p.z + h * 0.12;
       const u0 = p.g / MOUNTAIN_GLYPHS, u1 = (p.g + 1) / MOUNTAIN_GLYPHS;
       pos.push(l, y, bot, r, y, bot, r, y, top, l, y, bot, r, y, top, l, y, top);
@@ -272,10 +272,11 @@ function Features({ data }: { data: GameData }) {
 function SettlementLabels({ data }: { data: GameData }) {
   const items = useMemo(
     () =>
-      data.world.settlements.map((s) => {
+      // The capital is drawn big enough to read; it has its subregion's name already.
+      data.world.settlements.filter((s) => s.kind !== "capital").map((s) => {
         const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
-        const h = s.kind === "capital" ? 16 : 8;
-        return { id: s.id, p: s.pos, tex, aspect, h, dy: s.kind === "capital" ? 30 : h + 6 };
+        const h = s.kind === "capital" ? 16 : isSite(data.world, s) ? 6 : 8;
+        return { id: s.id, p: s.pos, tex, aspect, h, dy: s.kind === "capital" ? 52 : h + 6 };
       }),
     [data.world],
   );
@@ -413,8 +414,16 @@ function Settlements({ data, state }: { data: GameData; state: GameState }) {
         const kind = data.content.settlementKinds.find((k) => k.id === s.kind);
         const owner = state.regions[s.region]?.owner;
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
-        if (s.kind === "capital") return <City key={s.id} pos={s.pos} color={color} />;
+        if (s.kind === "capital") return <City key={s.id} pos={s.pos} />;
+        // Sites (farms, camps…) are small; the main town of a subregion is a full marker.
         const big = kind?.major;
+        if (isSite(data.world, s))
+          return (
+            <mesh key={s.id} position={[s.pos[0], H.road + 1.5, s.pos[1]]}>
+              <cylinderGeometry args={[3, 3.4, 4, 8]} />
+              <meshBasicMaterial color={state.stations[s.id] ? data.scenario.factions.find((f) => f.id === state.stations[s.id])?.color ?? "#ccc" : "#5a4126"} />
+            </mesh>
+          );
         return (
           <group key={s.id} position={[s.pos[0], 0, s.pos[1]]}>
             <mesh position={[0, 3, 0]}>
@@ -432,54 +441,15 @@ function Settlements({ data, state }: { data: GameData; state: GameState }) {
   );
 }
 
-/** A big walled city (capital): a ring of walls with towers around a keep and roofs. */
-function City({ pos, color }: { pos: Vec2; color: string }) {
-  const R = 20;
-  const towers = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * R, Math.sin((i / 8) * Math.PI * 2) * R] as const);
-  const houses = [[-8, -6], [7, -8], [-10, 6], [9, 7], [0, 11], [-2, -12]] as const;
+/** The capital, drawn like the mountains: a big painted city lying on the map. */
+function City({ pos }: { pos: Vec2 }) {
+  const tex = useMemo(() => cityTexture(), []);
+  const w = 190, h = w / CITY_ASPECT;
   return (
-    <group position={[pos[0], H.road, pos[1]]}>
-      <mesh position={[0, 0.6, 0]}>
-        <cylinderGeometry args={[R + 1, R + 1, 1.2, 32]} />
-        <meshBasicMaterial color="#cbbd9f" />
-      </mesh>
-      <mesh position={[0, 3, 0]}>
-        <cylinderGeometry args={[R, R, 6, 8, 1, true]} />
-        <meshBasicMaterial color="#8d8270" side={THREE.DoubleSide} />
-      </mesh>
-      {towers.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position={[0, 4.5, 0]}>
-            <cylinderGeometry args={[2.6, 3, 9, 8]} />
-            <meshBasicMaterial color="#9c917e" />
-          </mesh>
-          <mesh position={[0, 11, 0]}>
-            <coneGeometry args={[3.4, 5, 8]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-        </group>
-      ))}
-      {houses.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position={[0, 2.5, 0]}>
-            <boxGeometry args={[6, 5, 5]} />
-            <meshBasicMaterial color="#e2d6bb" />
-          </mesh>
-          <mesh position={[0, 6.5, 0]} rotation={[0, Math.PI / 4, 0]}>
-            <coneGeometry args={[4.6, 3.4, 4]} />
-            <meshBasicMaterial color="#3d5b8c" />
-          </mesh>
-        </group>
-      ))}
-      <mesh position={[0, 8, 0]}>
-        <cylinderGeometry args={[5, 6, 16, 8]} />
-        <meshBasicMaterial color="#b3a68c" />
-      </mesh>
-      <mesh position={[0, 19, 0]}>
-        <coneGeometry args={[6.5, 8, 8]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
-    </group>
+    <mesh position={[pos[0], H.road + 0.6, pos[1] - h * 0.08]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
+      <planeGeometry args={[w, h]} />
+      <meshBasicMaterial map={tex} transparent alphaTest={0.05} depthWrite={false} />
+    </mesh>
   );
 }
 

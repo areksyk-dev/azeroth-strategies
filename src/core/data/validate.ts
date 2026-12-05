@@ -110,6 +110,14 @@ export function validateWorld(world: WorldDef, content?: ContentDef): Issue[] {
     const region = world.regions.find((r) => r.id === s.region)!;
     if (!pointInRegion(world, region, s.pos)) err({ kind: "settlement", record: s.id, field: "pos", message: `Osada „${s.id}” leży poza swoim podregionem „${s.region}”.` });
   }
+  // One main town per subregion (the outpost there takes the whole subregion).
+  for (const r of world.regions) {
+    const centres = world.settlements.filter((s) => s.region === r.id && s.role === "center");
+    if (centres.length > 1) err({ kind: "region", record: r.id, message: `Podregion „${r.name}” ma kilka miast głównych: ${centres.map((s) => s.name).join(", ")}.` });
+    const here = world.settlements.filter((s) => s.region === r.id);
+    if (here.length && !here.some((s) => s.role !== "site"))
+      warn({ kind: "region", record: r.id, message: `Podregion „${r.name}” ma tylko podlokacje, bez miasta głównego.` });
+  }
 
   const roadKindIds = content ? new Set(content.roadKinds.map((k) => k.id)) : null;
   const roadKeys = new Set<string>();

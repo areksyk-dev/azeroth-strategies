@@ -16,8 +16,9 @@ import { PNG } from "pngjs";
 import { importImage, traceMask } from "../src/editor/importImage";
 import { validateScenario, validateWorld } from "../src/core/data/validate";
 import { bbox, pointInRegion, pointInRing, regionRings } from "../src/core/geo/geometry";
-import { ellipse, offsetLine, outlineRun, roundPts, scaleAbout, smoothLine } from "../src/core/geo/shapes";
-import type { ContentDef, FeatureDef, RoadDef, ScenarioDef, Vec2 } from "../src/core/data/types";
+import { ellipse, offsetLine, outlineRun, pushBorder, roundPts, scaleAbout, smoothLine } from "../src/core/geo/shapes";
+import { addRoads, RegionLocator, splitIntoRoads } from "../src/core/geo/roads";
+import type { ContentDef, FeatureDef, RoadDef, ScenarioDef, SettlementRole, Vec2 } from "../src/core/data/types";
 
 const [imgPath, csvPath] = process.argv.slice(2);
 if (!imgPath || !csvPath) throw new Error("użycie: build-kraina-18 <mapa.jpg> <legenda.csv>");
@@ -33,25 +34,34 @@ const { world, report } = importImage(img, {
 console.log(report);
 
 // 2. Settlement names from the labels on the picture; kinds are a first guess.
-const names: [number, number, string, string][] = [
-  [621, 241, "Opactwo", "temple"],
-  [325, 278, "Stormwind", "capital"],
-  [620, 352, "Northshire", "village"],
-  [420, 381, "Brama", "watchtower"],
-  [937, 414, "Stone Cairn Lake", "village"],
-  [546, 509, "Goldshire", "village"],
-  [1093, 527, "Eastvale Logging Camp", "lumber"],
-  [771, 550, "Tower of Azora", "watchtower"],
-  [312, 600, "Westbrook Garrison", "watchtower"],
-  [368, 606, "Stonefield Farm", "farm"],
-  [959, 622, "Brackwell Pumpkin Patch", "farm"],
-  [537, 668, "Maclure Vineyards", "farm"],
+//    Each subregion has one main town ("center"); the other places are sites for sub-outposts.
+const names: [number, number, string, string, SettlementRole, string][] = [
+  [621, 241, "Opactwo", "temple", "site", "r_northshire"],
+  [325, 278, "Stormwind", "capital", "center", "r_stormwind"],
+  [620, 352, "Northshire", "village", "center", "r_northshire"],
+  [420, 381, "Brama", "watchtower", "site", "r_goldshire"],
+  [937, 414, "Stone Cairn Lake", "village", "center", "r_stone_cairn_lake"],
+  [546, 509, "Goldshire", "village", "center", "r_goldshire"],
+  [1093, 527, "Eastvale Logging Camp", "lumber", "center", "r_eastvale"],
+  [771, 550, "Tower of Azora", "watchtower", "center", "r_tower_of_azora"],
+  [312, 600, "Westbrook Garrison", "watchtower", "center", "r_westbrook"],
+  [368, 606, "Stonefield Farm", "farm", "site", "r_goldshire"],
+  [959, 622, "Brackwell Pumpkin Patch", "farm", "site", "r_tower_of_azora"],
+  [537, 668, "Maclure Vineyards", "farm", "site", "r_goldshire"],
 ];
 for (const s of world.settlements) {
   const n = names.find(([x, y]) => Math.hypot(x - s.pos[0], y - s.pos[1]) < 12);
   if (!n) throw new Error(`Osada bez nazwy w ${s.pos}`);
-  [, , s.name, s.kind] = n;
+  [, , s.name, s.kind, s.role] = n;
   s.id = "s_" + n[2].toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  // A town drawn right on a border belongs to the subregion named on the map:
+  // move the border a little rather than the town.
+  const want = n[5];
+  if (s.region !== want) {
+    const moved = pushBorder(world, want, s.region, s.pos, 9);
+    console.log(`Granica ${want} / ${s.region} przesunięta przy ${s.name} (${moved} wierzchołków)`);
+    s.region = want;
+  }
 }
 const missing = names.filter((n) => !world.settlements.some((s) => s.name === n[2]));
 if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[2]));
@@ -230,6 +240,116 @@ if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[
     points: [[1046, 557.5], [1100, 566], [1150, 567], [1200, 563], [1250, 557], [1300, 553], [1330, 552]],
   });
   world.features = kept;
+}
+
+// 6. Roads: the importer follows the ink, this fixes what it read wrong, then joins roads
+//    through sites, so a road runs from main town to main town and a site lies on the way.
+{
+  const near = (p: Vec2, q: Vec2, d = 4) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d;
+  const town = (id: string) => world.settlements.find((s) => s.id === id)!.pos;
+  const ends = (r: RoadDef) => [r.points[0], r.points[r.points.length - 1]];
+  const locator = new RegionLocator(world);
+  const regionAt = (p: Vec2, fallback: string) => locator.at(p)?.id ?? fallback;
+  // Borders moved in step 2: recompute which subregions each road joins.
+  for (const r of world.roads) {
+    r.a = regionAt(r.points[0], r.a);
+    r.b = regionAt(r.points[r.points.length - 1], r.b);
+  }
+  const brackwell = town("s_brackwell_pumpkin_patch"), camp = town("s_eastvale_logging_camp");
+  // The solid road from Stone Cairn Lake runs south past Brackwell to the river, not into the farm,
+  // and the camp has only the dashed road; drop the solid pieces read into those two places.
+  world.roads = world.roads.filter((r) => !(r.kind === "highway" && ends(r).some((e) => near(e, brackwell) || near(e, camp))));
+  // The dashed road from the camp ends at Brackwell (the importer ran it on to Tower of Azora).
+  for (const r of world.roads) {
+    if (r.kind !== "road" || !ends(r).some((e) => near(e, camp)) || !r.points.some((p) => near(p, brackwell, 20))) continue;
+    if (!near(r.points[0], camp)) r.points.reverse();
+    const i = r.points.findIndex((p) => near(p, brackwell, 20));
+    r.points = [...r.points.slice(0, i), brackwell];
+    r.a = regionAt(r.points[0], r.a);
+    r.b = regionAt(brackwell, r.b);
+  }
+  const add = (kind: string, pts: Vec2[]) => addRoads(world, splitIntoRoads(world, pts, kind, locator));
+  // The east-west highway between the Stone Cairn road and the eastern edge, and the camp road.
+  add("highway", [[967, 551], [982, 555], [1000, 557], [1018, 556], [1046, 558]]);
+  // South from the crossroads to the border river (towards the third region), with a bridge.
+  const south: Vec2[] = [[1018, 556], [1000, 572], [996, 590], [1004, 610], [1016, 630], [1022, 645]];
+  world.roads.push({ id: "road_south_edge", a: "r_tower_of_azora", b: "r_tower_of_azora", kind: "highway", points: south });
+  world.roads.push({ id: "road_south_bridge", a: "r_tower_of_azora", b: "r_tower_of_azora", kind: "bridge", points: [[1022, 645], [1027, 672]] });
+
+  // Join two roads of one kind that meet at a site into one road through it.
+  for (const s of world.settlements.filter((x) => x.role === "site")) {
+    for (const kind of ["highway", "road"]) {
+      const at = world.roads.filter((r) => r.kind === kind && ends(r).some((e) => near(e, s.pos)));
+      if (at.length !== 2) continue;
+      const [r1, r2] = at;
+      const p1 = near(r1.points[r1.points.length - 1], s.pos) ? r1.points : [...r1.points].reverse();
+      const p2 = near(r2.points[0], s.pos) ? r2.points : [...r2.points].reverse();
+      const points = [...p1, ...p2.slice(1)];
+      const joined: RoadDef = { id: r1.id, a: regionAt(points[0], r1.a), b: regionAt(points[points.length - 1], r2.b), kind, points };
+      world.roads = world.roads.filter((r) => r !== r1 && r !== r2);
+      world.roads.push(joined);
+      console.log(`Droga przez ${s.name}: ${joined.a} – ${joined.b}`);
+    }
+  }
+  // Join the pieces the importer cut at every border wiggle (two roads of one kind meeting where
+  // there is no town), so a road's length, and so its travel time, runs from town to town.
+  // A join that would hide a crossing between two subregions (both ends in one) is skipped.
+  const passThrough = (e: Vec2, kind: string) => {
+    if (world.settlements.some((s) => near(s.pos, e))) return null;
+    const at = world.roads.filter((r) => ends(r).some((q) => near(q, e, 1)));
+    return at.length === 2 && at.every((r) => r.kind === kind) ? at : null;
+  };
+  const done = new Set<RoadDef>();
+  for (const start of [...world.roads]) {
+    if (done.has(start)) continue;
+    // Walk both ways from this piece through junctions where only it and one more piece meet.
+    let chain: RoadDef[] = [start];
+    let points = [...start.points];
+    for (const forward of [true, false]) {
+      for (;;) {
+        const e = forward ? points[points.length - 1] : points[0];
+        const at = passThrough(e, start.kind);
+        const next = at?.find((r) => !chain.includes(r));
+        if (!next) break;
+        const np = near(next.points[0], e, 1) ? next.points : [...next.points].reverse();
+        if (forward) {
+          points = [...points, ...np.slice(1)];
+          chain = [...chain, next];
+        } else {
+          points = [...[...np].reverse().slice(0, -1), ...points];
+          chain = [next, ...chain];
+        }
+      }
+    }
+    chain.forEach((r) => done.add(r));
+    if (chain.length < 2) continue;
+    // Pieces in travel order, each oriented along the chain.
+    const oriented: Vec2[][] = [];
+    let cur = points[0];
+    for (const r of chain) {
+      const p = near(r.points[0], cur, 1) ? r.points : [...r.points].reverse();
+      oriented.push(p);
+      cur = p[p.length - 1];
+    }
+    const join = (parts: Vec2[][]): RoadDef | null => {
+      const pts = parts.reduce<Vec2[]>((acc, p) => (acc.length ? [...acc, ...p.slice(1)] : [...p]), []);
+      const a = regionAt(pts[0], ""), b = regionAt(pts[pts.length - 1], "");
+      return a && b && a !== b ? { id: "", a, b, kind: start.kind, points: pts } : null;
+    };
+    // One road for the whole chain, or two if one would hide a crossing (both ends in one subregion).
+    let merged: RoadDef[] | null = null;
+    const whole = join(oriented);
+    if (whole || chain.every((r) => r.a === r.b)) merged = [whole ?? { id: "", a: chain[0].a, b: chain[0].a, kind: start.kind, points }];
+    else
+      for (let k = oriented.length - 1; k >= 1 && !merged; k--) {
+        const x = join(oriented.slice(0, k)), y = join(oriented.slice(k));
+        if (x && y) merged = [x, y];
+      }
+    if (!merged) continue;
+    world.roads = world.roads.filter((r) => !chain.includes(r));
+    merged.forEach((m, i) => world.roads.push({ ...m, id: chain[i === 0 ? 0 : chain.length - 1].id }));
+  }
+  world.roads.sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true }));
 }
 
 // 4. Validate and write.
