@@ -25,13 +25,14 @@ function describeEffect(effect: ResearchEffect, data: GameData): string {
 
 const amount = (n: number) => n.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
 
-export function ResearchPanel({ data, engine, onCommand, onClose }: {
+export function ResearchPanel({ data, engine, initialArea = "magic", onCommand, onClose }: {
   data: GameData;
   engine: Engine;
+  initialArea?: ResearchField;
   onCommand: (command: Command) => void;
   onClose: () => void;
 }) {
-  const [area, setArea] = useState<ResearchField>("magic");
+  const [area, setArea] = useState<ResearchField>(initialArea);
   const [view, setView] = useState<"choices" | "tree">("choices");
   const [selectedId, setSelectedId] = useState<Id>();
   const [query, setQuery] = useState("");

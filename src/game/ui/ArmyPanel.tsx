@@ -13,17 +13,18 @@ const roles: Record<CompanyDef["role"], { name: string; icon: string }> = {
   siege: { name: "Oblężnicze", icon: "gear" },
 };
 
-export function ArmyPanel({ data, engine, preferredCity, onCommand, onFocus, onClose }: {
+export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit", onCommand, onFocus, onClose }: {
   data: GameData;
   engine: Engine;
   preferredCity: Id | null;
+  initialView?: "recruit" | "field";
   onCommand: (command: Command) => void;
   onFocus: (unit: number) => void;
   onClose: () => void;
 }) {
   const faction = engine.state.factions[engine.state.player];
   const cities = engine.owned(faction.id);
-  const [view, setView] = useState<"recruit" | "field">("recruit");
+  const [view, setView] = useState(initialView);
   const [cityId, setCityId] = useState(preferredCity);
   const [target, setTarget] = useState<number>();
   const city = cityId && cities.includes(cityId) ? cityId : cities.find((id) => engine.state.cities[id].buildings.includes("barracks")) ?? cities[0];

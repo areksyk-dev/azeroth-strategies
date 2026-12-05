@@ -14,6 +14,7 @@ import { CityPanel } from "./ui/CityPanel";
 import { ResearchPanel } from "./ui/ResearchPanel";
 import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
+import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { sandboxScenario } from "../shared/sandbox";
 
 const SAVE_KEY = "azs.save.quick";
@@ -36,6 +37,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
   const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
+  const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
   const [mode, setMode] = useState<MapMode>("political");
   const [focus, setFocus] = useState<CameraFocus>();
   const [menu, setMenu] = useState(false);
@@ -83,6 +85,7 @@ export function App({ data: rawData }: { data: GameData }) {
         setSpeed(client.speed === 0 ? lastSpeed.current : 0);
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
       else if (e.key === "Escape") {
+        if (document.querySelector(".campaign-alert-list:popover-open")) return;
         if (selectedUnit != null) setSelectedUnit(null);
         else if (tab) setTab(null);
         else setMenu((m) => !m);
@@ -111,6 +114,10 @@ export function App({ data: rawData }: { data: GameData }) {
   };
 
   const engine = client.view;
+  const openAlert = (target: CampaignAlertTarget) => {
+    setAlertPanel((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
+    setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : "realm");
+  };
   const focusUnit = (id: number | null) => {
     setSelectedUnit(id);
     const unit = state.units.find((item) => item.id === id);
@@ -150,14 +157,21 @@ export function App({ data: rawData }: { data: GameData }) {
       />
       <div className="vignette" />
       <TopBar data={data} state={state} engine={engine} speed={client.speed} onSpeed={setSpeed} onMenu={() => setMenu(true)} />
-      <LeftNav tab={tab} onTab={(t) => (t === "region" && !selected ? setTab("realm") : setTab(t))} />
+      <CampaignAlerts engine={engine} onOpen={openAlert} />
+      <LeftNav tab={tab} onTab={(t) => {
+        setAlertPanel(undefined);
+        setTab(t === "region" && !selected ? "realm" : t);
+      }} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => setTab("armies")} />}
-      {tab === "tech" && <ResearchPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
+        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }} />}
+      {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}
+        initialArea={alertPanel?.target.type === "research" ? alertPanel.target.field : undefined}
+        onCommand={onCommand} onClose={() => setTab(null)} />}
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
-      {tab === "armies" && <ArmyPanel data={data} engine={engine} preferredCity={selectedCity}
+      {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
+        initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
       <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnit={selectedUnit} onSelectUnit={focusUnit} />

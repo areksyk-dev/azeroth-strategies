@@ -16,6 +16,8 @@ Podział funkcji w katalogu jest równie ważny jak liczba kart. Fizyka rozwija 
 
 Panel badań otwiera się na ilustrowanych propozycjach wybranej dziedziny. Wybór karty uruchamia badanie. Gdy badanie trwa, panel pokazuje jego postęp i pozwala je wstrzymać. Odkrycia terenowe i zapisany postęp spoza losowanego zestawu pojawiają się w osobnej sekcji.
 
+Ikona w prawym górnym rogu liczy dziedziny, które mają dostępne propozycje, ale nie prowadzą aktywnego badania. Wybranie dziedziny z listy otwiera jej karty. Po uruchomieniu projektu dziedzina znika z alertu.
+
 Zakładka drzewa służy do przeglądania technologii na pięciu poziomach. Można ograniczyć widok do jednej ścieżki, wyszukać kartę i przejść do jej warunków. Połączenia ciągłe przedstawiają wymagane technologie, a przerywane warianty, z których wystarczy ukończyć jeden.
 
 - Każda frakcja ma do jednej aktywnej technologii w każdej dziedzinie. Panel pokazuje trzy propozycje z kwalifikującej się puli, wymagania, koszt, źródła dochodu i efekt. Po zakończeniu projektu losuje następne karty. Niewybrane wcześniej karty mają mniejszą wagę w następnym doborze. Wybór, propozycje i zachowany postęp są częścią zapisu kampanii.
