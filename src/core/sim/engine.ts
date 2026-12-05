@@ -6,6 +6,7 @@ import { regionCenter } from "../geo/geometry";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
+import { candidatesFor, leaderBonus, councilSeats, leaderCareer, type CouncilSeat } from "./leaders";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -20,9 +21,10 @@ export type Command =
   | { type: "workPriority"; faction: Id; region: Id; occupation: Id | null }
   | { type: "research"; faction: Id; field: ResearchField; technology: Id | null }
   | { type: "move"; faction: Id; unit: number; city: Id }
-  | { type: "scout"; faction: Id }
+  | { type: "scout"; faction: Id; leader?: number }
   | { type: "builder"; faction: Id }
-  | { type: "hire"; faction: Id }
+  | { type: "hire"; faction: Id; candidate?: string }
+  | { type: "appoint"; faction: Id; seat: CouncilSeat; leader: number | null }
   | { type: "stop"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number };
 
@@ -221,32 +223,50 @@ export class Engine {
   trainingDays(city: Id, kind: "scout" | "builder"): number {
     const building = this.content.buildings.find((candidate) => candidate.trains === kind);
     const factor = building ? this.buildingProfile(city, building.id).training : 1;
-    const bonus = this.research.bonus(this.state.factions[this.ownerOf(city) ?? ""], "training");
+    const owner = this.ownerOf(city) ?? "";
+    const bonus = this.research.bonus(this.state.factions[owner], "training") + leaderBonus(this.councillor(owner, "marshal"), "training");
     const days = Math.ceil(this.content.rules[kind].days * factor);
     return Math.max(1, Math.round(days / (1 + bonus)));
   }
 
   /** A hired leader no party or project uses yet. */
-  freeLeader(faction: Id) {
+  freeLeader(faction: Id, leader?: number) {
     const f = this.state.factions[faction];
     const used = new Set([...this.unitsOf(faction).map((u) => u.leader), ...f.projects.map((p) => p.leader)]);
-    return f.leaders.find((l) => !used.has(l.id));
+    return f.leaders.find((l) => leaderCareer(l) === "scout" && (leader === undefined || l.id === leader) && !used.has(l.id));
   }
 
   /** Raising a party needs the building for it (and, for scouts, a hired leader). */
-  canRecruit(faction: Id, kind: "scout" | "builder"): CommandResult {
+  canRecruit(faction: Id, kind: "scout" | "builder", leader?: number): CommandResult {
     const f = this.state.factions[faction];
     const rules = this.content.rules;
     const b = this.content.buildings.find((x) => x.trains === kind);
     if (!this.trainingCity(faction, kind)) return { ok: false, reason: `Potrzebny budynek: ${b?.name ?? "?"}.` };
     if (f.projects.some((p) => p.kind === kind)) return { ok: false, reason: kind === "scout" ? "Zwiadowcy są już werbowani." : "Budowniczowie są już werbowani." };
-    if (kind === "scout" && !this.freeLeader(faction)) return { ok: false, reason: "Zatrudnij najpierw przywódcę zwiadowców." };
+    if (kind === "scout" && !this.freeLeader(faction, leader))
+      return { ok: false, reason: leader === undefined ? "Zatrudnij najpierw przywódcę zwiadowców." : "Ten przywódca zwiadowców jest niedostępny." };
     if (!canAfford(f.resources, rules[kind].cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
-  canHire(faction: Id): CommandResult {
+  leaderCandidates(faction: Id) {
+    return candidatesFor(this.state.date, this.state.factions[faction].leaders);
+  }
+
+  councillor(faction: Id, seat: CouncilSeat) {
+    const state = this.state.factions[faction];
+    return state?.leaders.find((leader) => leader.id === state.council?.[seat] && leaderCareer(leader) === seat);
+  }
+
+  canHire(faction: Id, key?: string): CommandResult {
     const f = this.state.factions[faction];
+    if (key !== undefined) {
+      const candidate = this.leaderCandidates(faction).find((item) => item.key === key);
+      if (!candidate) return { ok: false, reason: "Ten kandydat jest niedostępny." };
+      if (!this.owned(faction).length) return { ok: false, reason: "Potrzebujesz własnej osady." };
+      if (!canAfford(f.resources, candidate.cost)) return { ok: false, reason: "Brak zasobów." };
+      return { ok: true };
+    }
     if (!this.trainingCity(faction, "scout")) return { ok: false, reason: `Potrzebny budynek: ${this.content.buildings.find((x) => x.trains === "scout")?.name ?? "?"}.` };
     if (this.freeLeader(faction)) return { ok: false, reason: "Masz już wolnego przywódcę." };
     if (!canAfford(f.resources, this.content.rules.leader.cost)) return { ok: false, reason: "Brak zasobów." };
@@ -332,7 +352,8 @@ export class Engine {
   }
 
   buildDays(city: Id, days: number) {
-    const bonus = this.research.bonus(this.state.factions[this.ownerOf(city) ?? ""], "construction");
+    const owner = this.ownerOf(city) ?? "";
+    const bonus = this.research.bonus(this.state.factions[owner], "construction") + leaderBonus(this.councillor(owner, "steward"), "construction");
     return Math.max(1, Math.round(Math.ceil(days) / (1 + bonus)));
   }
 
@@ -525,13 +546,19 @@ export class Engine {
     return this.unitsOf(faction).filter((u) => u.kind === "scout" && (u.leg || u.route.length));
   }
 
+  unitLeader(unit: Unit) {
+    return this.state.factions[unit.faction].leaders.find((leader) => leader.id === unit.leader);
+  }
+
   /** The idle scout party that reaches the city soonest. */
   private pickScout(faction: Id, city: Id, only?: number): Unit | undefined {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
       if (u.kind !== "scout" || u.leg || u.route.length || (only !== undefined && u.id !== only)) continue;
       const p = this.graph.path(u.at, city);
-      if (p && p.days < bd) (bd = p.days), (best = u);
+      if (!p) continue;
+      const days = p.days / (1 + leaderBonus(this.unitLeader(u), "travel"));
+      if (days < bd) (bd = days), (best = u);
     }
     return best;
   }
@@ -586,7 +613,8 @@ export class Engine {
         return;
       }
       u.route.shift();
-      const days = Math.max(1, Math.round(e.cost * (this.content.rules.unitDaysFactor ?? 1)));
+      const speed = 1 + leaderBonus(this.unitLeader(u), "travel");
+      const days = Math.max(1, Math.round(e.cost * (this.content.rules.unitDaysFactor ?? 1) / speed));
       u.leg = { from: u.at, to: next, daysLeft: days, daysTotal: days };
     }
   }
@@ -609,20 +637,23 @@ export class Engine {
     if (f.surveyed.includes(u.at)) return;
     f.surveyed.push(u.at);
     f.surveyed.sort();
+    const leader = this.unitLeader(u);
+    const reward = 1 + leaderBonus(leader, "discoveries");
+    if (leader) leader.xp = (leader.xp ?? 0) + 6;
     const c = this.cityById.get(u.at)!;
     const an = this.anomaly(u.at);
     let text = `${u.name} rozpoznali miejsce ${c.name}.`;
     if (an) {
       text += ` Znaleźli: ${an.name}.`;
-      if (an.reward) addBag(f.resources, an.reward);
+      if (an.reward) addBag(f.resources, an.reward, reward);
     }
     for (const point of this.pointsOfInterest(u.faction, u.at)) {
       text += ` Odkryto: ${point.name}.`;
-      if (point.reward) addBag(f.resources, point.reward);
+      if (point.reward) addBag(f.resources, point.reward, reward);
     }
     for (const site of this.content.research?.sites ?? []) {
       if (site.city !== u.at) continue;
-      if (site.discovery) addBag(f.resources, researchBag(site.discovery));
+      if (site.discovery) addBag(f.resources, researchBag(site.discovery), reward);
       if (site.unlock) {
         this.research.discover(f, site.unlock);
         const technology = this.research.byId.get(site.unlock);
@@ -639,6 +670,7 @@ export class Engine {
     const research = this.content.research;
     const state = this.state.factions[faction];
     const base = { ...this.content.rules.baseIncome };
+    if (base.manpower) base.manpower *= 1 + leaderBonus(this.councillor(faction, "marshal"), "manpower");
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: base }];
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
@@ -685,8 +717,12 @@ export class Engine {
         if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * productivity;
       }
     }
+    const goldBonus = leaderBonus(this.councillor(faction, "steward"), "gold");
+    const manpowerBonus = leaderBonus(this.councillor(faction, "marshal"), "manpower");
     const boost = (bag: ResourceBag) => {
       for (const id of Object.keys(bag)) bag[id] = (bag[id] ?? 0) * (1 + this.research.bonus(state, `yield:${id}`));
+      if (bag.gold) bag.gold *= 1 + goldBonus;
+      if (bag.manpower) bag.manpower *= 1 + manpowerBonus;
     };
     boost(production);
     boost(districtProduction);
@@ -698,7 +734,7 @@ export class Engine {
       delete production.research;
       for (const field of RESEARCH_AREAS) {
         const id = RESEARCH_FIELDS[field].resource;
-        science[id] = (science[id] ?? 0) * (1 + this.research.bonus(state, `research:${field}`));
+        science[id] = (science[id] ?? 0) * (1 + this.research.bonus(state, `research:${field}`) + leaderBonus(this.councillor(faction, "scholar"), field));
       }
       lines.push({ label: "Zasoby badań z osad i budynków", bag: science });
     }
@@ -823,22 +859,40 @@ export class Engine {
         return { ok: true };
       }
       case "scout": {
-        const r = this.canRecruit(cmd.faction, "scout");
+        const r = this.canRecruit(cmd.faction, "scout", cmd.leader);
         if (!r.ok) return r;
         const home = this.trainingCity(cmd.faction, "scout")!;
         addBag(f.resources, rules.scout.cost, -1);
-        this.addProject(f, "scout", home, this.trainingDays(home, "scout"), { leader: this.freeLeader(cmd.faction)!.id });
+        this.addProject(f, "scout", home, this.trainingDays(home, "scout"), { leader: this.freeLeader(cmd.faction, cmd.leader)!.id });
         return { ok: true };
       }
       case "hire": {
-        const r = this.canHire(cmd.faction);
+        const r = this.canHire(cmd.faction, cmd.candidate);
         if (!r.ok) return r;
+        if (cmd.candidate !== undefined) {
+          const { key, name, career, trait, xp, cost } = this.leaderCandidates(cmd.faction).find((item) => item.key === cmd.candidate)!;
+          addBag(f.resources, cost, -1);
+          f.leaders.push({ id: this.state.nextId++, name, career, trait, xp, candidate: key });
+          this.log(cmd.faction, `Zatrudniono bohatera: ${name}.`);
+          return r;
+        }
         addBag(f.resources, rules.leader.cost, -1);
         const id = this.state.nextId++;
         const taken = new Set(f.leaders.map((l) => l.name));
         const name = LEADER_NAMES.find((n, i) => !taken.has(n) && i >= id % LEADER_NAMES.length) ?? LEADER_NAMES.find((n) => !taken.has(n)) ?? `Zwiadowca ${id}`;
         f.leaders.push({ id, name });
         this.log(cmd.faction, `Zatrudniono przywódcę zwiadowców: ${name}.`);
+        return { ok: true };
+      }
+      case "appoint": {
+        if (!councilSeats.includes(cmd.seat)) return { ok: false, reason: "Nieznane stanowisko rady." };
+        const leader = f.leaders.find((item) => item.id === cmd.leader);
+        if (cmd.leader !== null && (!leader || leaderCareer(leader) !== cmd.seat))
+          return { ok: false, reason: "Bohater nie może objąć tego stanowiska." };
+        const council = f.council ??= {};
+        if (leader) council[cmd.seat] = leader.id;
+        else delete council[cmd.seat];
+        f.income = this.monthlyBalance(cmd.faction).total;
         return { ok: true };
       }
       case "cancel": {
@@ -958,6 +1012,10 @@ export class Engine {
       const ai = this.scenario.factions.find((faction) => faction.id === fid)?.ai;
       for (const technology of this.research.advance(f, fid !== this.state.player && ai != null && ai !== "none"))
         this.log(fid, `Ukończono badanie: ${technology.name}.`);
+      for (const seat of councilSeats) {
+        const leader = this.councillor(fid, seat);
+        if (leader) leader.xp = (leader.xp ?? 0) + 2;
+      }
     }
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }

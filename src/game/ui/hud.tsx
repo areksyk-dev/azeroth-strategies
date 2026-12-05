@@ -106,9 +106,9 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "traditions", name: "Tradycje", icon: "banner", ready: false },
   { id: "armies", name: "Armie", icon: "sword", ready: false },
   { id: "fleets", name: "Floty", icon: "ship", ready: false },
-  { id: "heroes", name: "Bohaterowie", icon: "helm", ready: false },
+  { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
   { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: false },
-  { id: "politics", name: "Polityka", icon: "people", ready: false },
+  { id: "politics", name: "Polityka", icon: "people", ready: true },
   { id: "trade", name: "Handel", icon: "crate", ready: false },
   { id: "espionage", name: "Szpiegostwo", icon: "eye", ready: false },
   { id: "chronicle", name: "Kronika", icon: "scroll", ready: true },
@@ -443,7 +443,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
   );
 }
 
-export function Outliner({ data, state, engine, onFocus, onCommand, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; engine: Engine; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit: number | null; onSelectUnit: (id: number | null) => void }) {
+export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; engine: Engine; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onOpenHeroes: () => void; selectedUnit: number | null; onSelectUnit: (id: number | null) => void }) {
   const me = state.factions[state.player];
   const owned = Object.keys(state.cities).filter((c) => state.cities[c].owner === state.player);
   const slots = data.content.rules.maxParallelProjects;
@@ -479,7 +479,6 @@ export function Outliner({ data, state, engine, onFocus, onCommand, selectedUnit
           const cost = (bag: ResourceBag) => Object.entries(bag).map(([k, v]) => `${v} ${data.content.resources.find((r) => r.id === k)?.name ?? k}`).join(", ");
           const rows = [
             { label: "+ Zwerbuj budowniczych", cost: cost(rules.builder.cost), res: engine.canRecruit(state.player, "builder"), cmd: { type: "builder", faction: state.player } as const },
-            { label: "+ Zatrudnij przywódcę zwiadowców", cost: cost(rules.leader.cost), res: engine.canHire(state.player), cmd: { type: "hire", faction: state.player } as const },
             { label: "+ Zwerbuj zwiadowców", cost: cost(rules.scout.cost), res: engine.canRecruit(state.player, "scout"), cmd: { type: "scout", faction: state.player } as const },
           ];
           return rows.map((r) => (
@@ -490,6 +489,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, selectedUnit
           ));
         })()}
       </Section>
+      <button type="button" className="ol-row" onClick={onOpenHeroes}>Zatrudnij bohaterów <Icon name="helm" size={15} /></button>
       <Section id="territory" title="Terytorium" count={owned.length}>
         {owned.map((c) => {
           const def = data.world.settlements.find((x) => x.id === c)!;

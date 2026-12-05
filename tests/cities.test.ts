@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { Engine } from "../src/core/sim/engine";
+import { leaderRank } from "../src/core/sim/leaders";
 import { fromSave, toSave } from "../src/core/sim/save";
 import { migrateWorld } from "../src/core/data/migrate";
 import { cityCells, depositsOf, ensureCities } from "../src/core/geo/cities";
@@ -181,6 +182,45 @@ describe("scout and builder parties (M2)", () => {
     expect(e.apply({ type: "builder", faction: me }).reason).toMatch(/Warsztat/);
     e.state.cities[cap].buildings = e.state.cities[cap].buildings.filter((b) => b !== "scout_lodge");
     expect(e.apply({ type: "hire", faction: me }).ok).toBe(false);
+  });
+
+  it("hires priced specialists, assigns a compatible councillor and keeps the office in a save", () => {
+    const e = solo();
+    const f = e.state.factions[me];
+    const capital = e.capitalCity(me)!;
+    const before = e.buildDays(capital, 100);
+    f.resources.gold = 10;
+    expect(e.apply({ type: "hire", faction: me, candidate: "cassian" }).ok).toBe(false);
+    f.resources.gold = 150;
+    const offer = e.leaderCandidates(me).find((candidate) => candidate.key === "cassian")!;
+    expect(e.apply({ type: "hire", faction: me, candidate: offer.key }).ok).toBe(true);
+    expect(f.resources.gold).toBe(150 - offer.cost.gold!);
+    expect(e.apply({ type: "hire", faction: me, candidate: offer.key }).ok).toBe(false);
+    const leader = f.leaders.find((item) => item.candidate === offer.key)!;
+    expect(leaderRank(leader).level).toBe(2);
+    expect(e.apply({ type: "appoint", faction: me, seat: "marshal", leader: leader.id }).ok).toBe(false);
+    expect(e.apply({ type: "appoint", faction: me, seat: "steward", leader: leader.id }).ok).toBe(true);
+    expect(e.buildDays(capital, 100)).toBeLessThan(before);
+    e.run(e.content.rules.calendar.daysPerMonth);
+    expect(leader.xp).toBe(offer.xp + 2);
+    const loaded = new Engine(kraina(), fromSave(toSave(e.state), kraina()).state!);
+    expect(loaded.councillor(me, "steward")).toEqual(leader);
+    expect(loaded.apply({ type: "appoint", faction: me, seat: "steward", leader: null }).ok).toBe(true);
+    expect(loaded.buildDays(capital, 100)).toBe(before);
+  });
+
+  it("reserves the chosen scout leader and awards experience on a new discovery", () => {
+    const e = solo();
+    const faction = e.state.factions[me];
+    expect(e.apply({ type: "hire", faction: me, candidate: "tamsin" }).ok).toBe(true);
+    const leader = faction.leaders.find((item) => item.candidate === "tamsin")!;
+    expect(e.apply({ type: "scout", faction: me, leader: leader.id }).ok).toBe(true);
+    expect(e.freeLeader(me, leader.id)).toBeUndefined();
+    until(e, () => e.unitsOf(me).some((unit) => unit.leader === leader.id));
+    const scout = e.unitsOf(me).find((unit) => unit.leader === leader.id)!;
+    expect(e.apply({ type: "survey", faction: me, city: "s_gate", unit: scout.id }).ok).toBe(true);
+    until(e, () => e.isSurveyed(me, "s_gate"));
+    expect(leader.xp).toBe(6);
   });
 
   it("saves from before ownership by city are refused", () => {

@@ -1,20 +1,12 @@
 # Technologie i badania
 
-Zakres M4 dla ludzi według [GDD §14](../GDD.md#14-badania-technologiczne). Gra wczytuje [300 kart z danych](../../public/data/content/technologies.json), po 100 dla Magii, Inżynierii i Rozwoju Społecznego. Każda dziedzina ma pięć poziomów i dziesięć ścieżek z dwiema technologiami na poziom. Osobny [katalog technologii](TECHNOLOGY_CATALOG.md) opisuje zakres ścieżek.
+Zakres M4 dla ludzi według [GDD §14](../GDD.md#14-badania-technologiczne). Gra wczytuje [679 kart z danych](../../public/data/content/technologies.json), w tym 168 kart Magii, 199 Inżynierii i 312 Rozwoju Społecznego. Każda dziedzina ma pięć poziomów. Osobny [katalog technologii](TECHNOLOGY_CATALOG.md) opisuje 69 ścieżek.
 
-Nazwy dziedzin, ścieżek i technologii są po angielsku. Każda z 30 ścieżek ma małą ilustrację wykorzystywaną na jej kartach, także w katalogu.
+Nazwy dziedzin, ścieżek i technologii są po angielsku. Karty specjalistycznych ścieżek korzystają z ilustracji odpowiadających ich tematyce. Wcześniejsze karty zachowują identyfikatory, dzięki czemu rozpoczęte badania i wylosowane zestawy pozostają dostępne przy wczytaniu zapisu.
 
 ## Wnioski z analizy Stellaris
 
-Katalog referencyjny zawiera wszystkie trzy dziedziny oraz technologie związane z dodatkami i szczególnymi warunkami odblokowania. Jeden zestaw danych pokazuje 662 wpisy, 582 relacje i 13 grup, w których wystarcza jedno z kilku wymagań. Rozkład jest nierówny: 162 wpisy Fizyki, 189 Inżynierii i 311 Społeczeństwa. Liczby odnoszą się do tego zestawu i jego zakresu. [Katalog StellarisTechTree](https://github.com/AgentMystia/StellarisTechTree/blob/main/README.en.md)
-
-Każdy z 662 wpisów został uwzględniony w zestawieniu poziomów. Poziom 0 obejmuje m.in. technologie startowe; najwięcej pozycji w każdym poziomie poza zerowym ma Społeczeństwo. [Dane katalogu](https://github.com/AgentMystia/StellarisTechTree/blob/main/public/data/techs.json)
-
-| Dziedzina Stellaris | T0 | T1 | T2 | T3 | T4 | T5 | Razem |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fizyka | 9 | 19 | 45 | 28 | 25 | 36 | 162 |
-| Inżynieria | 15 | 24 | 46 | 28 | 32 | 44 | 189 |
-| Społeczeństwo | 12 | 39 | 67 | 79 | 47 | 67 | 311 |
+Punktem odniesienia dla skali jest katalog Stellaris 4.5.2 z 679 wpisami. Fizyka ma 168 wpisów, Inżynieria 199, a Społeczeństwo 312. To liczby całego katalogu tej wersji, obejmujące też technologie startowe, szczególne i powtarzalne. Autorskie technologie dla ludzi odwzorowują ten rozkład w pięciu poziomach naszego systemu. [StellarisDB 4.5.2](https://stellarisdb.com/technologies)
 
 W grze widoczny jest zestaw kart, za którym istnieje graf wymagań. Trzy dziedziny pracują równolegle. Na wybór karty wpływają spełnione wymagania, dostępny poziom, waga, stan kampanii i warunki specjalne. Wpisy katalogowe obejmują technologie startowe, zwykłe, rzadkie, ryzykowne, pozyskiwane z wydarzeń i powtarzalne. Część odkryć pozostaje stale dostępna, a przerwanie badań zachowuje zdobyty postęp. [Zasady technologii](https://agentmystia.github.io/StellarisWiki/Technologies.html)
 
@@ -24,7 +16,7 @@ Podział funkcji w katalogu jest równie ważny jak liczba kart. Fizyka rozwija 
 
 Panel badań otwiera się na ilustrowanych propozycjach wybranej dziedziny. Wybór karty uruchamia badanie. Gdy badanie trwa, panel pokazuje jego postęp i pozwala je wstrzymać. Odkrycia terenowe i zapisany postęp spoza losowanego zestawu pojawiają się w osobnej sekcji.
 
-Zakładka drzewa służy do przeglądania technologii na pięciu poziomach. Połączenia ciągłe przedstawiają wymagane technologie, a przerywane warianty, z których wystarczy ukończyć jeden. Szczegóły kosztu, efektu i warunków pojawiają się przy wybranym węźle.
+Zakładka drzewa służy do przeglądania technologii na pięciu poziomach. Można ograniczyć widok do jednej ścieżki, wyszukać kartę i przejść do jej warunków. Połączenia ciągłe przedstawiają wymagane technologie, a przerywane warianty, z których wystarczy ukończyć jeden.
 
 - Każda frakcja ma do jednej aktywnej technologii w każdej dziedzinie. Panel pokazuje trzy propozycje z kwalifikującej się puli, wymagania, koszt, źródła dochodu i efekt. Po zakończeniu projektu losuje następne karty. Niewybrane wcześniej karty mają mniejszą wagę w następnym doborze. Wybór, propozycje i zachowany postęp są częścią zapisu kampanii.
 - Dostęp do kolejnego poziomu otwiera sześć ukończonych technologii z poprzedniego poziomu w tej samej dziedzinie. Poszczególne karty mają też wymagania konkretnych technologii, a część korzysta z odkryć na mapie. Dane rozróżniają wymagania „wszystkie” i „co najmniej jedno”.

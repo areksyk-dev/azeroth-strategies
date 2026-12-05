@@ -36,9 +36,12 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
   const [selectedId, setSelectedId] = useState<Id>();
   const [query, setQuery] = useState("");
   const [onlyChoices, setOnlyChoices] = useState(false);
+  const [branch, setBranch] = useState("");
   const faction = engine.state.factions[engine.state.player];
   const rules = engine.research.data;
   const technologies = useMemo(() => rules?.technologies.filter((tech) => tech.field === area) ?? [], [area, rules]);
+  const branches = useMemo(() => [...new Set(technologies.map((tech) => tech.branch))].sort(), [technologies]);
+  const visibleTechnologies = useMemo(() => branch ? technologies.filter((tech) => tech.branch === branch) : technologies, [branch, technologies]);
   if (!faction.research || !rules) return null;
   const state = faction.research;
   const field = RESEARCH_FIELDS[area];
@@ -52,10 +55,11 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
   const completed = new Set(state.completed);
   const previousTier = rules.previousTier;
   const chosen = selectedId ? engine.research.byId.get(selectedId) : undefined;
-  const selected = chosen?.field === area ? chosen : active ?? choices[0] ?? technologies[0];
+  const selected = chosen?.field === area && (!branch || chosen.branch === branch) ? chosen
+    : branch ? visibleTechnologies[0] : active ?? choices[0] ?? technologies[0];
   const known = technologies.filter((tech) => completed.has(tech.id)).length;
   const term = query.trim().toLocaleLowerCase("en");
-  const matches = term || onlyChoices ? new Set(technologies.filter((tech) => (!onlyChoices || offered.has(tech.id))
+  const matches = term || onlyChoices ? new Set(visibleTechnologies.filter((tech) => (!onlyChoices || offered.has(tech.id))
     && (tech.name + " " + tech.branch).toLocaleLowerCase("en").includes(term)).map((tech) => tech.id)) : undefined;
 
   function status(id: Id): NodeStatus {
@@ -68,6 +72,10 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
     const tech = engine.research.byId.get(id);
     if (!tech) return;
     setArea(tech.field);
+    if (branch && branch !== tech.branch) {
+      setBranch(tech.branch);
+      setQuery("");
+    }
     setSelectedId(id);
   }
 
@@ -153,7 +161,7 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
         {RESEARCH_AREAS.map((id) => {
           const item = RESEARCH_FIELDS[id];
           return (
-            <button type="button" aria-pressed={id === area} key={id} onClick={() => { setArea(id); setSelectedId(undefined); }}>
+            <button type="button" aria-pressed={id === area} key={id} onClick={() => { setArea(id); setBranch(""); setSelectedId(undefined); }}>
               <span className="research-field-emblem"><Icon name={item.icon} size={19} color={item.color} /></span>
               <span><b>{item.name}</b><small>{amount(faction.resources[item.resource] ?? 0)} pkt · +{amount(faction.income[item.resource] ?? 0)}/mies.</small></span>
             </button>
@@ -166,8 +174,19 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
           <button type="button" aria-pressed={view === "tree"} onClick={() => setView("tree")}>Drzewo technologii</button>
         </nav>
         {view === "tree" && <div className="research-filters">
+          <select aria-label="Ścieżka badawcza" value={branch} onChange={(event) => {
+            setBranch(event.currentTarget.value);
+            setSelectedId(undefined);
+          }}>
+            <option value="">Wszystkie ścieżki</option>
+            {branches.map((name) => <option value={name} key={name}>{name}</option>)}
+          </select>
           <button type="button" aria-pressed={onlyChoices} onClick={() => setOnlyChoices(!onlyChoices)}>Dostępne</button>
-          <input aria-label="Szukaj technologii" placeholder="Szukaj technologii" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
+          <input aria-label="Szukaj technologii" placeholder="Szukaj technologii" value={query} onChange={(event) => setQuery(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              const first = matches?.values().next().value;
+              if (event.key === "Enter" && first) focus(first);
+            }} />
         </div>}
       </div>
       {view === "choices" ? <div className={`research-board research-board-${area} research-selection`}>
@@ -188,7 +207,7 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
       </div> : <div className="research-workspace">
         <div className={"research-board research-board-" + area}>
           {matches && <p className="research-result" role="status">{matches.size ? "Pasujące węzły · " + matches.size : "Brak pasujących technologii"}</p>}
-          <ResearchGraph technologies={technologies} selected={selected?.id} matches={matches} status={status} onSelect={focus} />
+          <ResearchGraph technologies={visibleTechnologies} selected={selected?.id} matches={matches} status={status} onSelect={focus} />
         </div>
         <section className="research-detail parchment" aria-label="Szczegóły technologii">
           {selected ? detail(selected) : <p>Brak danych technologii.</p>}

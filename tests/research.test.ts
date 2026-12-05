@@ -19,22 +19,39 @@ function dataFor(worldId = "kraina-18"): GameData {
 }
 
 describe("research", () => {
-  it("loads the 300 reachable cards and draws deterministic hands for all three fields", () => {
+  it("loads all 679 reachable cards and draws deterministic hands for all three fields", () => {
     const data = dataFor("continent-1");
     const catalogue = data.content.research!.technologies;
     expect(validateAll(data.world, data.content, data.scenario).filter((issue) => issue.severity === "error")).toEqual([]);
-    expect(new Set(catalogue.map((tech) => tech.id)).size).toBe(300);
+    expect(catalogue).toHaveLength(679);
+    expect(new Set(catalogue.map((tech) => tech.name)).size).toBe(catalogue.length);
     const game = Engine.newGame(data);
     expect(stateHash(game.state)).toBe(stateHash(Engine.newGame(data).state));
     const faction = game.state.factions[game.state.player];
+    const sizes = { magic: 168, engineering: 199, society: 312 };
     for (const field of RESEARCH_AREAS) {
-      expect(catalogue.filter((tech) => tech.field === field)).toHaveLength(100);
+      expect(catalogue.filter((tech) => tech.field === field)).toHaveLength(sizes[field]);
       expect(game.research.options(faction, field)).toHaveLength(3);
       expect(game.research.options(faction, field).every((tech) => tech.tier === 1 && !tech.discoveryOnly)).toBe(true);
       expect(game.monthlyBalance(faction.id).total[RESEARCH_FIELDS[field].resource]).toBeGreaterThan(0);
     }
     catalogue[0].requires = [catalogue[0].id];
     expect(validateContent(data.content).some((issue) => issue.field?.includes(catalogue[0].id))).toBe(true);
+  });
+
+  it("preserves active projects and offers saved with the original catalogue", () => {
+    const data = dataFor();
+    const original = { ...data, content: {
+      ...data.content, research: { ...data.content.research!, technologies: data.content.research!.technologies.filter((tech) => !tech.artwork) },
+    } };
+    const game = Engine.newGame(original);
+    const faction = game.state.factions[game.state.player];
+    const [option] = game.research.options(faction, "magic");
+    expect(game.apply({ type: "research", faction: faction.id, field: "magic", technology: option.id }).ok).toBe(true);
+    game.run(game.content.rules.calendar.daysPerMonth);
+    const restored = new Engine(data, fromSave(toSave(game.state), data).state!);
+    expect(restored.state.factions[faction.id].research).toEqual(faction.research);
+    expect(restored.research.byId.size).toBe(679);
   });
 
   it("runs three projects together, pauses one, and resumes the same progress after load", () => {
