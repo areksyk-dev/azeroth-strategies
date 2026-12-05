@@ -16,7 +16,7 @@ import { importImage } from "../src/editor/importImage";
 import { validateScenario, validateWorld } from "../src/core/data/validate";
 import { pushBorder, roundPts, smoothLine } from "../src/core/geo/shapes";
 import { addRoads, RegionLocator, splitIntoRoads } from "../src/core/geo/roads";
-import type { ContentDef, FeatureDef, RoadDef, ScenarioDef, SettlementRole, Vec2 } from "../src/core/data/types";
+import type { ContentDef, FeatureDef, RoadDef, ScenarioDef, SettlementRole, SketchDef, Vec2 } from "../src/core/data/types";
 
 const [imgPath] = process.argv.slice(2);
 if (!imgPath) throw new Error("użycie: build-kraina-27 <namalowana-mapa.png>");
@@ -164,6 +164,62 @@ road("road_moonbrook_lighthouse", "road", [moon, [415, 472], [390, 480], [370, 4
 road("road_eastside_1", "road", [[585, 315], [612, 335], [622, 347], [627, 365], farms]);
 road("road_eastside_2", "road", [farms, [637, 388], [642, 407], [665, 412], [695, 417]]);
 world.roads.sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true }));
+
+// 4b. Faint pencil sketches (fields, huts, towers) and escarpments. Placed near the towns they belong to,
+//     inside the subregion, off the roads and the towns: a candidate that does not fit is dropped.
+{
+  const segDist = (p: Vec2, a: Vec2, b: Vec2) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  };
+  const clearance = (p: Vec2) => {
+    let d = Math.min(...world.settlements.map((s) => Math.hypot(s.pos[0] - p[0], s.pos[1] - p[1]) - 6));
+    for (const r of world.roads) for (let i = 1; i < r.points.length; i++) d = Math.min(d, segDist(p, r.points[i - 1], r.points[i]));
+    return d;
+  };
+  const sk = (kind: SketchDef["kind"], x: number, y: number, size: number, angle?: number) => ({ kind, x, y, size, angle });
+  const candidates = [
+    // Północ: fields round Saldean's Farm and the mine, huts, a watchtower by the mine.
+    sk("field", 500, 232, 52, -28), sk("field", 540, 262, 48, -28), sk("field", 625, 190, 44, -28),
+    sk("hut", 604, 172, 14), sk("hut", 470, 172, 14), sk("hut", 520, 150, 14), sk("tower", 428, 222, 22),
+    // Zachód: fields and huts round the quarry, a fort at Moonbrook, huts on the coast road.
+    sk("field", 392, 372, 58, -30), sk("field", 390, 430, 62, -30), sk("hut", 380, 336, 14), sk("hut", 405, 520, 14),
+    sk("hut", 335, 470, 14), sk("fort", 418, 612, 26), sk("hut", 462, 492, 14), sk("grove", 352, 522, 22),
+    // Wschód: the watchtower of Sentinel Hill, huts, fields by the farms and the ford.
+    sk("tower", 534, 326, 24), sk("hut", 532, 372, 14), sk("hut", 552, 384, 14), sk("field", 620, 402, 50, -28),
+    sk("field", 612, 478, 58, -28), sk("hut", 672, 388, 14), sk("hut", 562, 458, 14), sk("hut", 604, 458, 14), sk("grove", 640, 340, 22),
+  ];
+  const sketches: Omit<SketchDef, "id">[] = [];
+  for (const c of candidates) {
+    const where = locator.at([c.x, c.y]);
+    if (!where || clearance([c.x, c.y]) < Math.max(10, c.size * 0.45)) {
+      console.log(`Szkic ${c.kind} (${c.x}, ${c.y}) pominięty`);
+      continue;
+    }
+    sketches.push({ kind: c.kind, pos: [c.x, c.y], size: c.size, angle: c.angle });
+  }
+  world.sketches = sketches.map((s, i) => ({ id: `sk_${i + 1}`, ...s }));
+  // Escarpments: along the west coast of Zachód and the north-west rim of Północ (read off the painted outline),
+  // and three short ones inland.
+  const ridges: Vec2[][] = [];
+  const coast: Vec2[] = [];
+  for (let y = 300; y <= 540; y += 15) {
+    let x = 0;
+    while (x < W && label[y * W + x] !== 2) x++;
+    if (x < W) coast.push([x + 9, y]);
+  }
+  if (coast.length > 3) ridges.push(coast);
+  const rim: Vec2[] = [];
+  for (let x = 330; x <= 560; x += 15) {
+    let y = 0;
+    while (y < H && label[y * W + x] !== 1) y++;
+    if (y < H) rim.push([x, y + 9]);
+  }
+  if (rim.length > 3) ridges.push(rim);
+  ridges.push([[470, 245], [500, 237], [530, 243]], [[335, 425], [350, 417], [366, 423]], [[680, 352], [662, 346], [650, 352]]);
+  ridges.forEach((points, i) => world.features!.push({ id: `ridge_${i + 1}`, kind: "ridge", points: roundPts(points) }));
+}
 
 // 5. Validate and write.
 const content: ContentDef = JSON.parse(readFileSync("public/data/content/base.json", "utf8"));
