@@ -158,3 +158,10 @@
 
 .city-block { border-top: 1px solid rgba(255, 209, 0, .18); padding-top: 4px; }
 .city-block.sel { box-shadow: inset 3px 0 0 var(--brass-hi); padding-left: 6px; }
+
+/* Selected party's panel (bottom left, like a ship in Stellaris). */
+.unitpanel { position: absolute; left: 96px; bottom: 14px; width: 270px; z-index: 5; padding-bottom: 6px; }
+.up-head { display: flex; gap: 10px; align-items: center; padding: 8px 12px 2px; color: var(--brass-hi); text-shadow: var(--tshadow); }
+.up-portrait { width: 56px; height: 56px; flex: none; }
+.up-hint { margin: 2px 12px 4px; }
+.up-acts { max-height: 240px; overflow-y: auto; }

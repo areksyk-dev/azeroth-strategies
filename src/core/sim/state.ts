@@ -21,6 +21,8 @@ export interface Project {
   level?: number;
   /** Building id for "building". */
   building?: Id;
+  /** The leader a scout party is raised with. */
+  leader?: number;
   /** The builder party doing the work: construction only advances while it stands at the city. */
   builder?: number;
 }
@@ -33,6 +35,8 @@ export interface Unit {
   faction: Id;
   kind: UnitKind;
   name: string;
+  /** The hired leader (scouts need one). */
+  leader?: number;
   /** The city it stands in (or has just left, while on a leg). */
   at: Id;
   /** Cities still to visit after `at` (or after the end of the current leg). */
@@ -49,6 +53,13 @@ export interface FactionState {
   /** Cities a scout party has visited (fully surveyed: deposits and anomalies are known). */
   surveyed: Id[];
   projects: Project[];
+  /** Hired people: scout parties need one each. */
+  leaders: Leader[];
+}
+
+export interface Leader {
+  id: number;
+  name: string;
 }
 
 /** A city (settlement) in play: who holds it, its outpost level, its people and buildings. */

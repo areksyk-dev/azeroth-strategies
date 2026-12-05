@@ -5,6 +5,7 @@ import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
 import type { MapMode } from "../map/MapView";
 import { Icon } from "./Icon";
+import { unitIconTexture } from "../map/meshes";
 
 const fmt = (n: number) => (Math.abs(n) >= 10000 ? `${(n / 1000).toFixed(0)}k` : Math.abs(n) >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.floor(n)}`);
 const sign = (n: number) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "±0");
@@ -261,6 +262,28 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
           </ul>
         </>
       )}
+      {mine && (
+        <>
+          <div className="muted tiny">Budynki miejskie (zbudują je budowniczowie):</div>
+          <ul className="list compact">
+            {data.content.buildings.filter((b) => b.trains).map((b) => {
+              const built = cs.buildings.includes(b.id);
+              const inProgress = projects.find((p) => p.kind === "building" && p.building === b.id);
+              return (
+                <li key={b.id} className="settlement-row">
+                  <span><b>{b.name}</b> <span className="muted tiny">· {b.trains === "scout" ? "werbuje zwiadowców" : "werbuje budowniczych"}{built ? " · stoi" : ""}</span></span>
+                  {inProgress && <ProjectRow p={inProgress} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: inProgress.id })} />}
+                  {!built && !inProgress && (
+                    <ActionButton label={`Zbuduj: ${b.name}`} result={engine.canBuild(me, city, b.id)} onClick={() => onCommand({ type: "build", faction: me, city, building: b.id })}>
+                      <Cost bag={b.cost} data={data} have={have} /> · {b.days} dni
+                    </ActionButton>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby poznać złoża i anomalie tego miejsca.</p>}
       <div className="actions">
         {selectedUnit != null && known && (
@@ -324,7 +347,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
   );
 }
 
-export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit: number | null; onSelectUnit: (id: number | null) => void }) {
+export function Outliner({ data, state, engine, onFocus, onCommand, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; engine: Engine; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit: number | null; onSelectUnit: (id: number | null) => void }) {
   const me = state.factions[state.player];
   const owned = Object.keys(state.cities).filter((c) => state.cities[c].owner === state.player);
   const slots = data.content.rules.maxParallelProjects;
@@ -355,14 +378,21 @@ export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSele
           );
         })}
         {selectedUnit != null && <p className="muted tiny">Prawy przycisk myszy na mapie wyśle oddział w drogę. Esc odznacza.</p>}
-        <button className="ol-row" onClick={() => onCommand({ type: "builder", faction: state.player })}>
-          <span>+ Zwerbuj budowniczych</span>
-          <span className="muted tiny">{Object.entries(data.content.rules.builder.cost).map(([k, v]) => `${v} ${k}`).join(", ")}</span>
-        </button>
-        <button className="ol-row" onClick={() => onCommand({ type: "scout", faction: state.player })}>
-          <span>+ Zwerbuj zwiadowców</span>
-          <span className="muted tiny">{Object.entries(data.content.rules.scout.cost).map(([k, v]) => `${v} ${k}`).join(", ")}</span>
-        </button>
+        {(() => {
+          const rules = data.content.rules;
+          const cost = (bag: ResourceBag) => Object.entries(bag).map(([k, v]) => `${v} ${data.content.resources.find((r) => r.id === k)?.name ?? k}`).join(", ");
+          const rows = [
+            { label: "+ Zwerbuj budowniczych", cost: cost(rules.builder.cost), res: engine.canRecruit(state.player, "builder"), cmd: { type: "builder", faction: state.player } as const },
+            { label: "+ Zatrudnij przywódcę zwiadowców", cost: cost(rules.leader.cost), res: engine.canHire(state.player), cmd: { type: "hire", faction: state.player } as const },
+            { label: "+ Zwerbuj zwiadowców", cost: cost(rules.scout.cost), res: engine.canRecruit(state.player, "scout"), cmd: { type: "scout", faction: state.player } as const },
+          ];
+          return rows.map((r) => (
+            <button key={r.label} className="ol-row" disabled={!r.res.ok} title={r.res.reason} style={r.res.ok ? undefined : { opacity: 0.5, cursor: "default" }} onClick={() => onCommand(r.cmd)}>
+              <span>{r.label}</span>
+              <span className="muted tiny">{r.res.ok ? r.cost : r.res.reason}</span>
+            </button>
+          ));
+        })()}
       </Section>
       <Section id="territory" title="Terytorium" count={owned.length}>
         {owned.map((c) => {
@@ -513,6 +543,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
     if (known && engine.isSurveyed(me, id) && !cs.owner) items.push({ label: "Załóż posterunek", sub: "budowniczowie ruszą na miejsce", result: engine.canClaim(me, id), run: () => onCommand({ type: "claim", faction: me, city: id }) });
     if (cs.owner === me) {
       items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, city: id }) });
+      for (const b of data.content.buildings.filter((x) => x.trains && !cs.buildings.includes(x.id))) items.push({ label: `Zbuduj: ${b.name}`, sub: b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych", result: engine.canBuild(me, id, b.id), run: () => onCommand({ type: "build", faction: me, city: id, building: b.id }) });
       for (const d of engine.deposits(id)) {
         const b = engine.buildingFor(d.resource);
         if (!b || cs.buildings.includes(b.id)) continue;
@@ -535,5 +566,63 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
         ))}
       </div>
     </>
+  );
+}
+
+/** The selected party's panel in the corner, like a ship's in Stellaris: who leads it, where it is, what it can do. */
+export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { data: GameData; state: GameState; engine: Engine; unit: number; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onClose: () => void }) {
+  const u = state.units.find((x) => x.id === unit);
+  if (!u) return null;
+  const me = state.player;
+  const mine = u.faction === me;
+  const color = data.scenario.factions.find((f) => f.id === u.faction)?.color ?? "#888";
+  const portrait = unitIconTexture(u.kind, color).image as HTMLCanvasElement;
+  const here = data.world.settlements.find((c) => c.id === u.at);
+  const dest = data.world.settlements.find((c) => c.id === (u.leg?.to ?? u.route[u.route.length - 1]));
+  const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
+  const status = u.leg ? `w drodze do: ${data.world.settlements.find((c) => c.id === u.leg!.to)?.name} (${u.leg.daysLeft} dn.)` : u.route.length ? `w drodze do: ${dest?.name}` : `postój: ${here?.name}`;
+  const cs = state.cities[u.at];
+  const standing = !u.leg && !u.route.length;
+  type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };
+  const acts: Act[] = [];
+  if (mine) {
+    if (u.kind === "builder" && standing && cs && here) {
+      if (!cs.owner) acts.push({ label: `Załóż posterunek: ${here.name}`, sub: "wymaga rozpoznania i drogi", res: engine.canClaim(me, u.at), run: () => onCommand({ type: "claim", faction: me, city: u.at }) });
+      if (cs.owner === me) {
+        acts.push({ label: "Rozbuduj posterunek", res: engine.canUpgrade(me, u.at), run: () => onCommand({ type: "upgrade", faction: me, city: u.at }) });
+        for (const b of data.content.buildings) {
+          if (cs.buildings.includes(b.id)) continue;
+          const res = engine.canBuild(me, u.at, b.id);
+          if (!b.trains && res.reason === "Tu nie ma takiego złoża.") continue;
+          acts.push({ label: `Zbuduj: ${b.name}`, sub: b.trains ? (b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych") : "na złożu", res, run: () => onCommand({ type: "build", faction: me, city: u.at, building: b.id }) });
+        }
+      }
+    }
+    acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+    const home = engine.homeCity(me);
+    if (home) acts.push({ label: "Wróć do stolicy", res: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
+  }
+  return (
+    <div className="unitpanel wframe">
+      <div className="titlebar">{u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
+      <div className="up-head">
+        <img className="up-portrait" src={portrait.toDataURL()} alt="" />
+        <div>
+          <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
+          <div className="muted tiny">{u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
+          <div className="tiny">{status}</div>
+        </div>
+      </div>
+      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik na miasto: rozpoznanie." : "Prawy klik na miasto: marsz. Rozkazy budowy dla miasta, w którym stoją:"}</p>
+      <div className="up-acts">
+        {acts.map((a) => (
+          <button key={a.label} className="ctx-item" disabled={!a.res.ok} title={a.res.reason} onClick={a.run}>
+            <span>{a.label}</span>
+            {(a.sub || (!a.res.ok && a.res.reason)) && <span className="tiny muted">{!a.res.ok ? a.res.reason : a.sub}</span>}
+          </button>
+        ))}
+        <button className="ctx-item" onClick={onClose}><span>Odznacz (Esc)</span></button>
+      </div>
+    </div>
   );
 }

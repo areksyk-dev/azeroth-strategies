@@ -15,6 +15,7 @@ export type Command =
   | { type: "move"; faction: Id; unit: number; city: Id }
   | { type: "scout"; faction: Id }
   | { type: "builder"; faction: Id }
+  | { type: "hire"; faction: Id }
   | { type: "stop"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number };
 
@@ -24,6 +25,8 @@ export interface CommandResult {
 }
 
 const MAX_LOG = 200;
+
+const LEADER_NAMES = ["Aldric Voss", "Brenna Hale", "Corwin Ash", "Dara Finch", "Edric Thorn", "Fenna Marsh", "Garrick Lowe", "Hilda Crane", "Ivor Stone", "Jessa Reed", "Kellan Rook", "Lysa Dunn"];
 
 /** Deterministic PRNG (mulberry32). State lives in GameState.rng so saves resume identically. */
 export function nextRandom(state: GameState): number {
@@ -57,7 +60,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
   for (const f of scenario.factions) {
     const resources: Record<Id, number> = {};
     for (const res of content.resources) resources[res.id] = f.resources[res.id] ?? 0;
-    factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [] };
+    factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [], leaders: [] };
     // A faction starts holding the main town of each of its starting subregions, fully built.
     for (const rid of f.regions) {
       const c = regionCenter(world, rid);
@@ -65,10 +68,15 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       const level = rid === f.capital ? 2 : 1;
       cities[c.id] = { owner: f.id, level, pop: startingPop({ world, content }, c, level), buildings: engine.deposits(c.id).map((d) => engine.buildingFor(d.resource)?.id).filter((x): x is Id => !!x) };
       factions[f.id].surveyed.push(c.id);
+      // The capital starts with a builders' yard and a scouts' lodge.
+      if (rid === f.capital) for (const b of content.buildings) if (b.trains) cities[c.id].buildings.push(b.id);
     }
     const cap = engine.capitalCity(f.id);
     if (cap) {
-      state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: cap, route: [] });
+      const lid = state.nextId++;
+      const lname = LEADER_NAMES[(lid + state.factionOrder.indexOf(f.id)) % LEADER_NAMES.length];
+      factions[f.id].leaders.push({ id: lid, name: lname });
+      state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: `Zwiadowcy ${lname}`, leader: lid, at: cap, route: [] });
       state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: cap, route: [] });
     }
   }
@@ -161,6 +169,43 @@ export class Engine {
 
   anomaly(city: Id) {
     return anomalyOf(this.content, this.scenario.seed, city);
+  }
+
+  /** The held city that raises this kind of party: the capital first. */
+  trainingCity(faction: Id, kind: "scout" | "builder"): Id | undefined {
+    const b = this.content.buildings.find((x) => x.trains === kind);
+    if (!b) return undefined;
+    const cap = this.capitalCity(faction);
+    const has = (c: Id) => this.state.cities[c].buildings.includes(b.id);
+    if (cap && has(cap)) return cap;
+    return this.owned(faction).find(has);
+  }
+
+  /** A hired leader no party or project uses yet. */
+  freeLeader(faction: Id) {
+    const f = this.state.factions[faction];
+    const used = new Set([...this.unitsOf(faction).map((u) => u.leader), ...f.projects.map((p) => p.leader)]);
+    return f.leaders.find((l) => !used.has(l.id));
+  }
+
+  /** Raising a party needs the building for it (and, for scouts, a hired leader). */
+  canRecruit(faction: Id, kind: "scout" | "builder"): CommandResult {
+    const f = this.state.factions[faction];
+    const rules = this.content.rules;
+    const b = this.content.buildings.find((x) => x.trains === kind);
+    if (!this.trainingCity(faction, kind)) return { ok: false, reason: `Potrzebny budynek: ${b?.name ?? "?"}.` };
+    if (f.projects.some((p) => p.kind === kind)) return { ok: false, reason: kind === "scout" ? "Zwiadowcy są już werbowani." : "Budowniczowie są już werbowani." };
+    if (kind === "scout" && !this.freeLeader(faction)) return { ok: false, reason: "Zatrudnij najpierw przywódcę zwiadowców." };
+    if (!canAfford(f.resources, rules[kind].cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  canHire(faction: Id): CommandResult {
+    const f = this.state.factions[faction];
+    if (!this.trainingCity(faction, "scout")) return { ok: false, reason: `Potrzebny budynek: ${this.content.buildings.find((x) => x.trains === "scout")?.name ?? "?"}.` };
+    if (this.freeLeader(faction)) return { ok: false, reason: "Masz już wolnego przywódcę." };
+    if (!canAfford(f.resources, this.content.rules.leader.cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
   }
 
   buildingFor(resource: Id): BuildingDef | undefined {
@@ -274,7 +319,7 @@ export class Engine {
     const b = this.content.buildings.find((x) => x.id === buildingId);
     if (!f || !cs || !b) return { ok: false, reason: "Nieznany budynek." };
     if (cs.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w tym mieście." };
-    if (!this.deposits(city).some((d) => d.resource === b.resource)) return { ok: false, reason: "Tu nie ma takiego złoża." };
+    if (!b.trains && !this.deposits(city).some((d) => d.resource === b.resource)) return { ok: false, reason: "Tu nie ma takiego złoża." };
     if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
     const nb = this.needBuilder(faction, city);
@@ -403,6 +448,7 @@ export class Engine {
         const b = this.content.buildings.find((x) => x.id === bid);
         if (!b) continue;
         addBag(upkeep, b.upkeep, -1);
+        if (!b.resource) continue;
         const dep = this.deposits(cid).find((d) => d.resource === b.resource);
         if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * staffing;
       }
@@ -463,21 +509,30 @@ export class Engine {
         return r;
       }
       case "builder": {
-        const home = this.homeCity(cmd.faction);
-        if (!home) return { ok: false, reason: "Brak miasta, w którym można zwerbować budowniczych." };
-        if (f.projects.some((p) => p.kind === "builder")) return { ok: false, reason: "Budowniczowie są już werbowani." };
-        if (!canAfford(f.resources, rules.builder.cost)) return { ok: false, reason: "Brak zasobów." };
+        const r = this.canRecruit(cmd.faction, "builder");
+        if (!r.ok) return r;
+        const home = this.trainingCity(cmd.faction, "builder")!;
         addBag(f.resources, rules.builder.cost, -1);
         this.addProject(f, "builder", home, rules.builder.days);
         return { ok: true };
       }
       case "scout": {
-        const home = this.homeCity(cmd.faction);
-        if (!home) return { ok: false, reason: "Brak miasta, w którym można zwerbować zwiadowców." };
-        if (f.projects.some((p) => p.kind === "scout")) return { ok: false, reason: "Zwiadowcy są już werbowani." };
-        if (!canAfford(f.resources, rules.scout.cost)) return { ok: false, reason: "Brak zasobów." };
+        const r = this.canRecruit(cmd.faction, "scout");
+        if (!r.ok) return r;
+        const home = this.trainingCity(cmd.faction, "scout")!;
         addBag(f.resources, rules.scout.cost, -1);
-        this.addProject(f, "scout", home, rules.scout.days);
+        this.addProject(f, "scout", home, rules.scout.days, { leader: this.freeLeader(cmd.faction)!.id });
+        return { ok: true };
+      }
+      case "hire": {
+        const r = this.canHire(cmd.faction);
+        if (!r.ok) return r;
+        addBag(f.resources, rules.leader.cost, -1);
+        const id = this.state.nextId++;
+        const taken = new Set(f.leaders.map((l) => l.name));
+        const name = LEADER_NAMES.find((n, i) => !taken.has(n) && i >= id % LEADER_NAMES.length) ?? LEADER_NAMES.find((n) => !taken.has(n)) ?? `Zwiadowca ${id}`;
+        f.leaders.push({ id, name });
+        this.log(cmd.faction, `Zatrudniono przywódcę zwiadowców: ${name}.`);
         return { ok: true };
       }
       case "cancel": {
@@ -549,7 +604,8 @@ export class Engine {
       this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: p.city, route: [] });
       this.log(f.id, `Nowi budowniczowie gotowi w mieście ${city.name}.`, city.region);
     } else if (p.kind === "scout") {
-      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: p.city, route: [] });
+      const leader = f.leaders.find((l) => l.id === p.leader);
+      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: leader ? `Zwiadowcy ${leader.name}` : "Zwiadowcy", leader: p.leader, at: p.city, route: [] });
       this.log(f.id, `Nowi zwiadowcy gotowi w mieście ${city.name}.`, city.region);
     } else if (p.kind === "outpost") {
       if (cs.owner) {
