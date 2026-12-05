@@ -32,6 +32,7 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
   onClose: () => void;
 }) {
   const [area, setArea] = useState<ResearchField>("magic");
+  const [view, setView] = useState<"choices" | "tree">("choices");
   const [selectedId, setSelectedId] = useState<Id>();
   const [query, setQuery] = useState("");
   const [onlyChoices, setOnlyChoices] = useState(false);
@@ -44,8 +45,12 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
   const slot = state.slots[area];
   const active = slot.active ? engine.research.byId.get(slot.active) : undefined;
   const choices = engine.research.options(faction, area);
+  const drawn = new Set(slot.cards);
+  const drawnChoices = choices.filter((tech) => drawn.has(tech.id));
+  const extraChoices = choices.filter((tech) => !drawn.has(tech.id));
   const offered = new Set(choices.map((tech) => tech.id));
   const completed = new Set(state.completed);
+  const previousTier = rules.previousTier;
   const chosen = selectedId ? engine.research.byId.get(selectedId) : undefined;
   const selected = chosen?.field === area ? chosen : active ?? choices[0] ?? technologies[0];
   const known = technologies.filter((tech) => completed.has(tech.id)).length;
@@ -81,7 +86,6 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
 
   function detail(tech: TechnologyDef) {
     const phase = status(tech.id);
-    const progress = slot.progress[tech.id] ?? 0;
     const earlier = technologies.filter((candidate) => candidate.tier === tech.tier - 1 && completed.has(candidate.id)).length;
     return (
       <>
@@ -100,7 +104,7 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
         {(tech.tier > 1 || !!tech.requires?.length || !!tech.requiresAny?.length || tech.discoveryOnly) && (
           <section>
             <h4>Wymagania</h4>
-            {tech.tier > 1 && <p>Poziom {researchTiers[tech.tier - 2]} · {earlier} / {rules!.previousTier} ukończonych badań</p>}
+            {tech.tier > 1 && <p>Poziom {researchTiers[tech.tier - 2]} · {earlier} / {previousTier} ukończonych badań</p>}
             {tech.requires?.length ? prerequisites(tech.requires) : null}
             {tech.requiresAny?.length ? <><p>Jedno z poniższych badań</p>{prerequisites(tech.requiresAny)}</> : null}
             {tech.discoveryOnly && <p>Karta z odkrycia terenowego.</p>}
@@ -108,11 +112,33 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
         )}
         <div className="research-detail-cost">
           <Icon name={field.icon} size={16} color={field.color} />
-          <span>{progress > 0 ? amount(progress) + " / " : ""}{tech.cost} pkt</span>
+          <span>{tech.cost} pkt</span>
         </div>
-        {phase === "ready" && <button className="research-action" type="button" onClick={() => research(tech.id)}>{progress ? "Wznów badanie" : "Rozpocznij badanie"}</button>}
-        {phase === "locked" && <p className="research-detail-note">Karta nie jest w bieżącym zestawie propozycji.</p>}
       </>
+    );
+  }
+
+  function choiceCard(tech: TechnologyDef) {
+    const progress = slot.progress[tech.id] ?? 0;
+    const researching = active?.id === tech.id;
+    return (
+      <article className="research-choice" key={tech.id}>
+        <ResearchArtwork technology={tech} />
+        <div className="research-choice-body parchment">
+          <p>{tech.branch} · Poziom {researchTiers[tech.tier - 1]}</p>
+          <h4>{tech.name}</h4>
+          <ul>{tech.effects.map((effect, index) => <li key={index}>{describeEffect(effect, data)}</li>)}</ul>
+          <div className="research-detail-cost">
+            <Icon name={field.icon} size={17} color={field.color} />
+            <span>{researching || progress > 0 ? amount(progress) + " / " : ""}{tech.cost} pkt</span>
+          </div>
+          {researching && <progress aria-label="Postęp badania" value={progress} max={tech.cost} />}
+          <button type="button" className="research-action" aria-label={(researching ? "Wstrzymaj" : "Badaj") + " · " + tech.name}
+            onClick={() => research(researching ? null : tech.id)}>
+            {researching ? "Wstrzymaj" : progress > 0 ? "Wznów badanie" : "Rozpocznij badanie"}
+          </button>
+        </div>
+      </article>
     );
   }
 
@@ -135,40 +161,46 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
         })}
       </nav>
       <div className="research-tools">
-        <div className="research-offers" aria-label="Propozycje">
-          <span>Propozycje</span>
-          {choices.length ? choices.map((tech) => (
-            <button type="button" key={tech.id} aria-pressed={tech.id === selected?.id} onClick={() => focus(tech.id)}>{tech.name}</button>
-          )) : <span className="muted">Brak kart</span>}
-        </div>
-        <div className="research-filters">
+        <nav className="research-view" aria-label="Widok badań">
+          <button type="button" aria-pressed={view === "choices"} onClick={() => setView("choices")}>Wybór badań</button>
+          <button type="button" aria-pressed={view === "tree"} onClick={() => setView("tree")}>Drzewo technologii</button>
+        </nav>
+        {view === "tree" && <div className="research-filters">
           <button type="button" aria-pressed={onlyChoices} onClick={() => setOnlyChoices(!onlyChoices)}>Dostępne</button>
           <input aria-label="Szukaj technologii" placeholder="Szukaj technologii" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
-        </div>
+        </div>}
       </div>
-      <div className="research-workspace">
+      {view === "choices" ? <div className={`research-board research-board-${area} research-selection`}>
+        {active ? <section className="research-selection-section" aria-label="Aktywne badanie">
+          <h3>Aktywne badanie</h3>
+          <div className="research-choice-grid">{choiceCard(active)}</div>
+        </section> : <>
+          <section className="research-selection-section" aria-label="Wylosowane propozycje">
+            <h3>Wybierz technologię</h3>
+            {drawnChoices.length ? <div className="research-choice-grid">{drawnChoices.map(choiceCard)}</div>
+              : <p>Brak nowych propozycji w tej dziedzinie.</p>}
+          </section>
+          {extraChoices.length > 0 && <section className="research-selection-section" aria-label="Badania dodatkowe">
+            <h3>Badania dodatkowe</h3>
+            <div className="research-choice-grid">{extraChoices.map(choiceCard)}</div>
+          </section>}
+        </>}
+      </div> : <div className="research-workspace">
         <div className={"research-board research-board-" + area}>
           {matches && <p className="research-result" role="status">{matches.size ? "Pasujące węzły · " + matches.size : "Brak pasujących technologii"}</p>}
           <ResearchGraph technologies={technologies} selected={selected?.id} matches={matches} status={status} onSelect={focus} />
         </div>
         <section className="research-detail parchment" aria-label="Szczegóły technologii">
           {selected ? detail(selected) : <p>Brak danych technologii.</p>}
-          <div className="research-current">
-            <h4>Aktywne badanie</h4>
-            {active ? <>
-              <button type="button" className="research-current-link" onClick={() => focus(active.id)}>{active.name}</button>
-              <progress aria-label="Postęp badania" value={slot.progress[active.id] ?? 0} max={active.cost} />
-              <span>{amount(slot.progress[active.id] ?? 0)} / {active.cost} pkt</span>
-              <button type="button" className="research-action" onClick={() => research(null)}>Wstrzymaj</button>
-            </> : <p>Brak aktywnego badania.</p>}
-          </div>
         </section>
-      </div>
+      </div>}
       <footer className="research-foot">
-        <span><i className="research-legend-ready" /> Dostępna</span>
-        <span><i className="research-legend-active" /> W toku</span>
-        <span><i className="research-legend-complete" /> Ukończona</span>
-        <span><i className="research-legend-locked" /> Zamknięta</span>
+        {view === "tree" && <>
+          <span><i className="research-legend-ready" /> Dostępna</span>
+          <span><i className="research-legend-active" /> W toku</span>
+          <span><i className="research-legend-complete" /> Ukończona</span>
+          <span><i className="research-legend-locked" /> Zamknięta</span>
+        </>}
         <span className="research-count">{known} / {technologies.length} ukończonych</span>
       </footer>
     </aside>

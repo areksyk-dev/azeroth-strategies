@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { BuildingDef, GameData, Id } from "../../core/data/types";
 import { researchBag } from "../../core/data/research";
 import type { BuildingZone, Command, Engine } from "../../core/sim/engine";
@@ -36,6 +36,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("construction");
   const [selection, setSelection] = useState<{ district: Id | null; building?: Id }>({ district: null });
+  const artworkDialog = useRef<HTMLDialogElement>(null);
   const place = engine.cityById.get(city)!;
   const { player, factions, cities } = engine.state;
   const state = cities[city];
@@ -90,6 +91,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
         </div>
         <div className="city-card-body">
           <h4>{building.name}</h4>
+          <button type="button" className="city-artwork-link" onClick={() => artworkDialog.current?.showModal()}>Zobacz ilustracje poziomów</button>
           {building.district && <span>Sektory {built ? sectors : 0} / {building.district.maxSectors ?? 1}</span>}
           {building.housing != null && <span>+{Math.round(building.housing * profile.housing * sectors)} miejsc dla mieszkańców</span>}
           {produced && <span>{role ? "Produkcja / mies." : "Przy pełnej obsadzie"} {role?.filled === 0 ? "—" : <Cost bag={produced} data={data} precision={2} />}</span>}
@@ -100,7 +102,6 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
           {recipe?.blocked && <span className="city-blocker">{recipe.blocked === "inputs" ? "Przestój: brakuje surowców." : "Przestój: brak obsady."}</span>}
           {check && (
             <div className="city-card-action">
-              {next && <div className="city-preview"><BuildingArtwork id={building.id} level={next.level} fallback={buildingArt(building)} /><span>Poziom {next.level}</span></div>}
               <span><Cost bag={next?.cost ?? building.cost} data={data} have={faction.resources} /> · {next?.days ?? engine.buildDays(city, building.days)} dni</span>
               <button type="button" className="city-button" disabled={!check.ok}
                 aria-label={next ? `Rozbuduj: ${building.name} do poziomu ${next.level}` : `Zbuduj: ${building.name}`}
@@ -236,7 +237,10 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
             {zone.buildings.length + zone.pending.length >= zone.capacity ? <p>Brak wolnych parcel.</p> : catalogue.length ? (
               <ul className="city-building-catalogue">
                 {catalogue.map((b) => (
-                  <li key={b.id}><button type="button" onClick={() => setSelection({ district: zone.id, building: b.id })}>{b.name}<span>›</span></button></li>
+                  <li key={b.id}><button type="button" onClick={() => setSelection({ district: zone.id, building: b.id })}>
+                    <span className="city-catalogue-art"><BuildingArtwork id={b.id} level={1} fallback={buildingArt(b)} /></span>
+                    <span>{b.name}</span><span aria-hidden="true">›</span>
+                  </button></li>
                 ))}
               </ul>
             ) : <p>Brak pasujących budynków do postawienia w tej dzielnicy.</p>}
@@ -260,6 +264,21 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
         </section>
         </div>
       </div>
+      {tab === "construction" && inspected && <dialog className="city-artwork-dialog wframe" ref={artworkDialog} aria-labelledby="city-artwork-title"
+        onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}>
+        <header className="titlebar">
+          <h3 id="city-artwork-title">{inspected.name}</h3>
+          <button type="button" className="x" aria-label="Zamknij galerię" onClick={() => artworkDialog.current?.close()}><Icon name="close" size={14} /></button>
+        </header>
+        <div className="city-artwork-grid">
+          {(data.content.rules.buildingLevels ?? []).map(({ level: rank }) => (
+            <figure key={rank}>
+              <div><BuildingArtwork id={inspected.id} level={rank} fallback={buildingArt(inspected)} /></div>
+              <figcaption>Poziom {rank}{state.buildings.includes(inspected.id) && rank === engine.buildingProfile(city, inspected.id).level ? " · obecny" : ""}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </dialog>}
     </aside>
   );
 }

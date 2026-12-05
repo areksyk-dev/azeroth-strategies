@@ -76,6 +76,7 @@ export function App({ data: rawData }: { data: GameData }) {
     const kd = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.matches("input, select, textarea")) return;
       if (e.code === "Space") {
+        if (e.target instanceof HTMLElement && e.target.closest("button, a[href]")) return;
         e.preventDefault();
         setSpeed(client.speed === 0 ? lastSpeed.current : 0);
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
@@ -159,10 +160,10 @@ export function App({ data: rawData }: { data: GameData }) {
         <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
       )}
       {state.log.length > 0 && (
-        <div className="lastevent" onClick={() => setTab("chronicle")}>
+        <button type="button" className="lastevent" onClick={() => setTab("chronicle")}>
           <span className="chip" style={{ background: data.scenario.factions.find((f) => f.id === state.log[state.log.length - 1].faction)?.color }} />{" "}
           {state.log[state.log.length - 1].text}
-        </div>
+        </button>
       )}
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}

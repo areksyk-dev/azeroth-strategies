@@ -14,19 +14,19 @@
   --iron-lo: #16130f;
   /* gold */
   --brass: #d4a73c;
-  --brass-hi: #ffd100;
+  --brass-hi: #f1d290;
   --brass-lo: #6b5320;
   --gold-grad: linear-gradient(180deg, #fff1b8 0%, #e6bd4f 30%, #a9781f 65%, #5a3a0b 100%);
   --gold-ring: linear-gradient(160deg, #fff3c4 0%, #e8bd4a 28%, #8d5f14 60%, #f0cf6a 82%, #5e3d0a 100%);
   --grey-ring: linear-gradient(160deg, #e2e2e2 0%, #9a9a9a 30%, #4a4a4a 62%, #b5b5b5 84%, #2c2c2c 100%);
   /* red lacquer */
-  --red-hi: #c8261b;
-  --red: #8e120b;
-  --red-lo: #3c0604;
+  --red-hi: #9c4128;
+  --red: #69251b;
+  --red-lo: #321412;
   /* text */
   --parch: #e9d6ad;
   --ink: #f4efe4;
-  --ink-dim: #a39a8a;
+  --ink-dim: #c4b5a2;
   --ink-brown: #2c1a0b;
   --good: #3fe05a;
   --bad: #ff4c3b;
@@ -60,23 +60,23 @@ button { font-family: inherit; color: inherit; }
   position: relative;
   background:
     var(--grain),
-    radial-gradient(120% 80% at 50% 0%, rgba(80, 70, 55, .25), transparent 60%),
-    linear-gradient(180deg, #1d1a17, #0f0d0b);
+    radial-gradient(120% 80% at 50% 0%, #63432a38, transparent 70%),
+    linear-gradient(160deg, #24201d, #110d0d 78%);
   border: 4px solid transparent;
   border-image: linear-gradient(180deg, #8a8174, #4a443c 30%, #1a1714 55%, #2e2a25 75%, #6b6357) 4;
   box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, inset 0 0 0 2px rgba(212, 167, 60, .55), inset 0 0 26px rgba(0, 0, 0, .8), var(--shadow);
 }
 .wframe::after {
   content: ""; position: absolute; inset: -9px; pointer-events: none; z-index: 3;
-  background: var(--corner-tl) top left / 38px no-repeat, var(--corner-tr) top right / 38px no-repeat,
-    var(--corner-bl) bottom left / 38px no-repeat, var(--corner-br) bottom right / 38px no-repeat;
+  background: var(--corner-tl) top left / 30px no-repeat, var(--corner-tr) top right / 30px no-repeat,
+    var(--corner-bl) bottom left / 30px no-repeat, var(--corner-br) bottom right / 30px no-repeat;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .8));
 }
 
 /* title strip: dark metal with centred gold caption */
 .titlebar {
-  position: relative; display: flex; align-items: center; justify-content: center; min-height: 26px; padding: 3px 34px;
-  background: var(--grain), linear-gradient(180deg, #4a443c 0%, #24201b 45%, #14110e 100%);
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 30px; padding: 4px 34px;
+  background: var(--grain), linear-gradient(180deg, #48403b 0%, #282321 35%, #161213 100%);
   border-bottom: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 0 rgba(212, 167, 60, .45);
   color: var(--brass-hi); font-size: 14px; letter-spacing: .03em; text-shadow: var(--tshadow);
 }
@@ -135,6 +135,10 @@ button { font-family: inherit; color: inherit; }
   color: var(--ink-brown);
   background: url("./ui/skin/parchment.svg"), radial-gradient(130% 100% at 50% 40%, #f1dfb4 0%, #dcc18a 70%, #b8935a 100%);
   box-shadow: inset 0 0 24px rgba(90, 55, 15, .55), inset 0 0 0 1px rgba(80, 50, 10, .4);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #e5b66d;
+  outline-offset: 2px;
 }
 
 .fatal { padding: 40px; color: var(--bad); }
