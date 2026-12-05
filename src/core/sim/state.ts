@@ -1,6 +1,6 @@
 import type { Id, ResourceBag } from "../data/types";
 
-export const SAVE_SCHEMA_VERSION = 4;
+export const SAVE_SCHEMA_VERSION = 5;
 
 export interface GameDate {
   year: number;
@@ -8,7 +8,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "survey" | "outpost" | "upgrade" | "station" | "scout";
+export type ProjectKind = "survey" | "outpost" | "upgrade" | "station" | "scout" | "builder";
 
 export interface Project {
   id: number;
@@ -20,13 +20,17 @@ export interface Project {
   level?: number;
   /** The site (settlement id) for "station". */
   site?: Id;
+  /** The builder party doing the work: construction only advances while it stands at the site. */
+  builder?: number;
 }
+
+export type UnitKind = "scout" | "builder";
 
 /** A small party sent out by a faction (M2: scouts; armies later). Moves along roads, region to region. */
 export interface Unit {
   id: number;
   faction: Id;
-  kind: "scout";
+  kind: UnitKind;
   name: string;
   /** The region it stands in (or has just left, while on a leg). */
   at: Id;

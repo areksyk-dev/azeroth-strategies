@@ -278,7 +278,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { scout: "Werbunek zwiadowców", survey: "Ekspedycja", outpost: "Budowa posterunku", upgrade: "Rozbudowa", station: "Podposterunek" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", survey: "Ekspedycja", outpost: "Budowa posterunku", upgrade: "Rozbudowa", station: "Podposterunek" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean }) {
   const name = (p.site && data.world.settlements.find((s) => s.id === p.site)?.name) || (data.world.regions.find((r) => r.id === p.region)?.name ?? p.region);
@@ -334,6 +334,10 @@ export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSele
           );
         })}
         {selectedUnit != null && <p className="muted tiny">Prawy przycisk myszy na regionie wyśle oddział w drogę. Esc odznacza.</p>}
+        <button className="ol-row" onClick={() => onCommand({ type: "builder", faction: state.player })}>
+          <span>+ Zwerbuj budowniczych</span>
+          <span className="muted tiny">{Object.entries(data.content.rules.builder.cost).map(([k, v]) => `${v} ${k}`).join(", ")}</span>
+        </button>
         <button className="ol-row" onClick={() => onCommand({ type: "scout", faction: state.player })}>
           <span>+ Zwerbuj zwiadowców</span>
           <span className="muted tiny">{Object.entries(data.content.rules.scout.cost).map(([k, v]) => `${v} ${k}`).join(", ")}</span>
@@ -441,4 +445,71 @@ export function ChroniclePanel({ data, state, onClose, onFocus }: { data: GameDa
       </ul>
     </Panel>
   );
+}
+
+/** Right-click menu (as in Stellaris): the orders available for a region or a unit, with the reason when one is blocked. */
+export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand, onOpenRegion, onSelectUnit, onClose }: {
+  data: GameData;
+  state: GameState;
+  engine: Engine;
+  menu: { x: number; y: number; region?: Id; unit?: number };
+  selectedUnit: number | null;
+  onCommand: (c: Parameters<Engine["apply"]>[0]) => void;
+  onOpenRegion: (id: Id) => void;
+  onSelectUnit: (id: number | null) => void;
+  onClose: () => void;
+}) {
+  const me = state.player;
+  type Item = { label: string; sub?: string; result: { ok: boolean; reason?: string }; run: () => void };
+  const items: Item[] = [];
+  let title = "";
+  if (menu.unit != null) {
+    const u = state.units.find((x) => x.id === menu.unit);
+    if (!u) return null;
+    title = u.name;
+    const mine = u.faction === me;
+    items.push({ label: selectedUnit === u.id ? "Odznacz" : "Zaznacz", result: { ok: true }, run: () => onSelectUnit(selectedUnit === u.id ? null : u.id) });
+    if (mine) {
+      items.push({ label: "Zatrzymaj", sub: "po dojściu do końca drogi", result: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+      const cap = engine.capital(me);
+      if (cap) items.push({ label: "Wróć do stolicy", result: engine.canMove(me, u.id, cap), run: () => onCommand({ type: "move", faction: me, unit: u.id, region: cap }) });
+    }
+  } else if (menu.region) {
+    const id = menu.region;
+    const region = data.world.regions.find((r) => r.id === id);
+    if (!region) return null;
+    title = region.name;
+    const known = state.factions[me].surveyed.includes(id) || state.regions[id]?.owner === me;
+    if (selectedUnit != null) items.push({ label: "Wyślij tu zaznaczony oddział", result: engine.canMove(me, selectedUnit, id), run: () => onCommand({ type: "move", faction: me, unit: selectedUnit, region: id }) });
+    if (!known) items.push({ label: "Wyślij zwiadowców", sub: "budowa ruchu po drogach", result: engine.canSurvey(me, id), run: () => onCommand({ type: "survey", faction: me, region: id }) });
+    if (known && !state.regions[id]?.owner) items.push({ label: "Załóż posterunek", sub: "budowniczowie ruszą na miejsce", result: engine.canClaim(me, id), run: () => onCommand({ type: "claim", faction: me, region: id }) });
+    if (state.regions[id]?.owner === me) {
+      items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, region: id }) });
+      for (const s of data.world.settlements) {
+        if (s.region !== id || !isSiteOf(data, s.id) || state.stations[s.id]) continue;
+        items.push({ label: `Podposterunek: ${s.name}`, result: engine.canStation(me, s.id), run: () => onCommand({ type: "station", faction: me, site: s.id }) });
+      }
+    }
+    items.push({ label: "Otwórz panel regionu", result: { ok: true }, run: () => onOpenRegion(id) });
+  }
+  const left = Math.min(menu.x, window.innerWidth - 270), top = Math.min(menu.y, window.innerHeight - 40 - items.length * 44);
+  return (
+    <>
+      <div className="ctx-backdrop" onClick={onClose} onContextMenu={(e) => (e.preventDefault(), onClose())} />
+      <div className="ctx wframe" style={{ left, top }}>
+        <div className="titlebar">{title}</div>
+        {items.map((it, i) => (
+          <button key={i} className="ctx-item" disabled={!it.result.ok} title={it.result.reason} onClick={() => (it.run(), onClose())}>
+            <span>{it.label}</span>
+            {(it.sub || (!it.result.ok && it.result.reason)) && <span className="tiny muted">{!it.result.ok ? it.result.reason : it.sub}</span>}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function isSiteOf(data: GameData, id: Id): boolean {
+  const s = data.world.settlements.find((x) => x.id === id);
+  return !!s && s.role === "site";
 }

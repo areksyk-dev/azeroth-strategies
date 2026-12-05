@@ -233,6 +233,8 @@ export interface RulesDef {
   survey: { cost: ResourceBag; days: number };
   /** Raising a new scout party at the capital. */
   scout: { cost: ResourceBag; days: number };
+  /** Raising a new builder party at the capital (outposts, stations and upgrades are built by builders on the spot). */
+  builder: { cost: ResourceBag; days: number };
   outpost: { cost: ResourceBag; costPerDistance: ResourceBag; days: number };
   outpostLevels: OutpostLevelDef[];
   /** A sub-outpost (station) at a site in your own subregion. */

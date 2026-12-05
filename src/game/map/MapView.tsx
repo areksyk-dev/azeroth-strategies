@@ -6,7 +6,7 @@ import type { GameData, Id, Vec2 } from "../../core/data/types";
 import { edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
-import { CITY_ASPECT, cityTexture, dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture } from "./meshes";
+import { CITY_ASPECT, cityTexture, dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
 
@@ -19,8 +19,18 @@ interface Props {
   focus?: CameraFocus;
   selectedUnit?: number | null;
   onSelectUnit?: (id: number | null) => void;
-  /** Right click on a region with a unit selected. */
-  onOrder?: (region: Id) => void;
+  /** Right click on a region. */
+  onOrder?: (region: Id, at: { x: number; y: number }) => void;
+  /** Right click on a unit. */
+  onContext?: (m: MapMenu) => void;
+}
+
+/** Where a context menu opens and what it is about. */
+export interface MapMenu {
+  x: number;
+  y: number;
+  region?: Id;
+  unit?: number;
 }
 
 // Layer heights. Flat layers are a few units apart (not fractions): with the camera hundreds of
@@ -50,9 +60,10 @@ export function MapView(props: Props) {
       {props.selected && <Selection data={props.data} id={props.selected} />}
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
-      <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} />
+      <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
       <Labels data={props.data} state={props.state} />
       <SettlementLabels data={props.data} />
+      <SettlementYields data={props.data} state={props.state} />
       <AreaLabels data={props.data} />
     </Canvas>
   );
@@ -140,7 +151,7 @@ function Regions({ data, state, mode, onSelect, onOrder }: Props) {
           onContextMenu={(e) => {
             e.nativeEvent.preventDefault();
             e.stopPropagation();
-            onOrder?.(id);
+            onOrder?.(id, { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY });
           }}
           onPointerOver={(e) => {
             e.stopPropagation();
@@ -401,6 +412,46 @@ function SettlementLabels({ data }: { data: GameData }) {
   );
 }
 
+/** What a place yields, under its name, once the subregion is known to the player. */
+function SettlementYields({ data, state }: { data: GameData; state: GameState }) {
+  const known = new Set(state.factions[state.player]?.surveyed ?? []);
+  const items = data.world.settlements
+    .filter((s) => known.has(s.region) || state.regions[s.region]?.owner === state.player)
+    .map((s) => {
+      const kind = data.content.settlementKinds.find((k) => k.id === s.kind);
+      const rows = Object.entries(kind?.yields ?? {})
+        .filter(([, v]) => v)
+        .map(([id, v]) => {
+          const r = data.content.resources.find((x) => x.id === id);
+          return { letter: (r?.name ?? id).charAt(0).toUpperCase(), color: r?.color ?? "#888", value: v as number };
+        });
+      if (!rows.length) return null;
+      const { tex, aspect } = yieldsTexture(rows);
+      const h = isSite(data.world, s) ? 11 : 13;
+      return { id: s.id, p: s.pos, tex, aspect, h, dy: (s.kind === "capital" ? 34 + 9 + 7 : 9 + 7) + (isSite(data.world, s) ? 12 : 14) };
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x);
+  const meshes = useRef<(THREE.Mesh | null)[]>([]);
+  const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  useFrame(({ camera }) => {
+    const y = camera.position.y;
+    const o = THREE.MathUtils.clamp((1000 - y) / 350, 0, 1);
+    const k = THREE.MathUtils.clamp(y / 650, 1, 1.9);
+    mats.current.forEach((m) => m && (m.opacity = o));
+    meshes.current.forEach((m) => m && m.scale.set(k, k, 1));
+  });
+  return (
+    <group>
+      {items.map((it, i) => (
+        <mesh key={it.id} ref={(m) => void (meshes.current[i] = m)} position={[it.p[0], H.label + 0.7, it.p[1] + it.dy]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={12}>
+          <planeGeometry args={[it.h * it.aspect, it.h]} />
+          <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent opacity={0} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 /** Heavier lines where the region (middle level) changes, heaviest where the continent changes. */
 function HierarchyBorders({ data }: { data: GameData }) {
   const { areaGeo, contGeo } = useMemo(() => {
@@ -512,22 +563,27 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
 }
 
 /** Scout parties walking the roads. They glide towards their position, which only changes once a day. */
-function UnitMarkers({ data, state, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; selectedUnit: number | null; onSelectUnit?: (id: number | null) => void }) {
+function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { data: GameData; state: GameState; selectedUnit: number | null; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const known = new Set(state.factions[state.player]?.surveyed ?? []);
-  const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at));
+  const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at) || (u.leg && (known.has(u.leg.from) || known.has(u.leg.to))));
   return (
     <group>
-      {shown.map((u) => (
-        <UnitMarker key={u.id} data={data} unit={u} selected={u.id === selectedUnit} onSelect={onSelectUnit} />
-      ))}
+      {shown.map((u) => {
+        // Idle parties standing in the same town are lined up side by side.
+        const mates = u.leg ? [u] : shown.filter((o) => !o.leg && o.at === u.at);
+        const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 40;
+        return <UnitMarker key={u.id} data={data} unit={u} slot={slot} selected={u.id === selectedUnit} onSelect={onSelectUnit} onContext={onContext} />;
+      })}
     </group>
   );
 }
 
-function UnitMarker({ data, unit, selected, onSelect }: { data: GameData; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void }) {
+function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data: GameData; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const ref = useRef<THREE.Group>(null);
-  const target = unitPos(data.world, unit);
+  const pos = unitPos(data.world, unit);
+  const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 26)];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
+  const tex = useMemo(() => unitIconTexture(unit.kind, color), [unit.kind, color]);
   const first = useRef(true);
   useFrame((_s, dt) => {
     const g = ref.current;
@@ -541,6 +597,7 @@ function UnitMarker({ data, unit, selected, onSelect }: { data: GameData; unit: 
       g.position.z += (target[1] - g.position.z) * k;
     }
   });
+  const size = selected ? 46 : 38;
   return (
     <group
       ref={ref}
@@ -549,23 +606,22 @@ function UnitMarker({ data, unit, selected, onSelect }: { data: GameData; unit: 
         e.stopPropagation();
         onSelect?.(selected ? null : unit.id);
       }}
+      onContextMenu={(e) => {
+        e.nativeEvent.preventDefault();
+        e.stopPropagation();
+        onContext?.({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, unit: unit.id });
+      }}
     >
-      <group scale={1.5}>
-        <mesh position={[0, 4, 0]} renderOrder={20}>
-          <coneGeometry args={[7, 14, 4]} />
-          <meshBasicMaterial color={color} depthTest={false} transparent />
+      {selected && (
+        <mesh position={[0, -1, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={19}>
+          <ringGeometry args={[size * 0.56, size * 0.7, 32]} />
+          <meshBasicMaterial color="#ffe9a8" side={THREE.DoubleSide} depthTest={false} transparent />
         </mesh>
-        <mesh position={[0, 11.5, 0]} renderOrder={21}>
-          <sphereGeometry args={[3.2, 8, 6]} />
-          <meshBasicMaterial color="#f4e4bc" depthTest={false} transparent />
-        </mesh>
-        {selected && (
-          <mesh position={[0, -1, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={19}>
-            <ringGeometry args={[11, 14, 24]} />
-            <meshBasicMaterial color="#ffe9a8" side={THREE.DoubleSide} depthTest={false} transparent />
-          </mesh>
-        )}
-      </group>
+      )}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={20}>
+        <planeGeometry args={[size, size]} />
+        <meshBasicMaterial map={tex} transparent depthTest={false} depthWrite={false} />
+      </mesh>
     </group>
   );
 }

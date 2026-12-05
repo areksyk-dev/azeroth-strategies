@@ -6,9 +6,9 @@ import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
 import { regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
-import { MapView, type MapMode } from "./map/MapView";
+import { MapView, type MapMenu, type MapMode } from "./map/MapView";
 import type { CameraFocus } from "./map/CameraRig";
-import { ChroniclePanel, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar } from "./ui/hud";
+import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar } from "./ui/hud";
 import { GameMenu } from "./ui/GameMenu";
 import { sandboxScenario } from "../shared/sandbox";
 
@@ -29,6 +29,7 @@ export function App({ data: rawData }: { data: GameData }) {
 
   const [selected, setSelected] = useState<Id | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
+  const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
   const [mode, setMode] = useState<MapMode>("political");
   const [focus, setFocus] = useState<CameraFocus>();
@@ -113,9 +114,12 @@ export function App({ data: rawData }: { data: GameData }) {
         focus={focus}
         selectedUnit={selectedUnit}
         onSelectUnit={setSelectedUnit}
-        onOrder={(id) => {
+        onOrder={(id, at) => {
+          // As in Stellaris: with a unit selected a right click orders it there, otherwise it opens the menu.
           if (selectedUnit != null) onCommand({ type: "move", faction: state.player, unit: selectedUnit, region: id });
+          else setCtx({ ...at, region: id });
         }}
+        onContext={setCtx}
         onSelect={(id) => {
           setSelected(id);
           if (id) setTab("region");
@@ -135,6 +139,9 @@ export function App({ data: rawData }: { data: GameData }) {
         }
       }} />
       <MapModes mode={mode} onMode={setMode} />
+      {ctx && (
+        <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} onCommand={onCommand} onOpenRegion={focusRegion} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
+      )}
       {state.log.length > 0 && (
         <div className="lastevent" onClick={() => setTab("chronicle")}>
           <span className="chip" style={{ background: data.scenario.factions.find((f) => f.id === state.log[state.log.length - 1].faction)?.color }} />{" "}

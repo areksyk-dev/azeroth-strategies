@@ -12,6 +12,8 @@ export type Command =
   | { type: "station"; faction: Id; site: Id }
   | { type: "move"; faction: Id; unit: number; region: Id }
   | { type: "scout"; faction: Id }
+  | { type: "builder"; faction: Id }
+  | { type: "stop"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number };
 
 export interface CommandResult {
@@ -57,7 +59,10 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     stations: {},
     log: [],
   };
-  for (const f of scenario.factions) state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: f.capital, route: [] });
+  for (const f of scenario.factions) {
+    state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: f.capital, route: [] });
+    state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: f.capital, route: [] });
+  }
   for (const r of world.regions) if (regions[r.id].owner) state.pop[r.id] = startingPop({ world, content }, r.id, regions[r.id].outpost);
   // Neighbours of owned land start surveyed, as known surroundings.
   const engine = new Engine({ world, content, scenario }, state);
@@ -151,18 +156,34 @@ export class Engine {
   }
 
   private scoutsEnRoute(faction: Id): Unit[] {
-    return this.unitsOf(faction).filter((u) => u.leg || u.route.length);
+    return this.unitsOf(faction).filter((u) => u.kind === "scout" && (u.leg || u.route.length));
   }
 
   /** The idle scout party that reaches the region soonest. */
   private pickScout(faction: Id, region: Id): Unit | undefined {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
-      if (u.leg || u.route.length) continue;
+      if (u.kind !== "scout" || u.leg || u.route.length) continue;
       const p = this.graph.path(u.at, region);
       if (p && p.days < bd) (bd = p.days), (best = u);
     }
     return best;
+  }
+
+  /** The idle builder party that reaches the region soonest (one already there wins). */
+  pickBuilder(faction: Id, region: Id): Unit | undefined {
+    const busy = new Set(this.state.factions[faction].projects.map((p) => p.builder));
+    let best: Unit | undefined, bd = Infinity;
+    for (const u of this.unitsOf(faction)) {
+      if (u.kind !== "builder" || u.leg || u.route.length || busy.has(u.id)) continue;
+      const days = u.at === region ? 0 : this.graph.path(u.at, region)?.days;
+      if (days !== undefined && days < bd) (bd = days), (best = u);
+    }
+    return best;
+  }
+
+  private needBuilder(faction: Id, region: Id): CommandResult {
+    return this.pickBuilder(faction, region) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
   }
 
   canMove(faction: Id, unitId: number, region: Id): CommandResult {
@@ -212,7 +233,7 @@ export class Engine {
       if (u.leg.daysLeft > 0) continue;
       u.at = u.leg.to;
       u.leg = undefined;
-      this.reveal(u);
+      if (u.kind === "scout") this.reveal(u);
       this.startLeg(u);
     }
   }
@@ -236,6 +257,8 @@ export class Engine {
     if (!f.surveyed.includes(region)) return { ok: false, reason: "Najpierw zbadaj region ekspedycją." };
     if (this.hasProject(faction, region, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
     if (!this.graph.neighbours(region).some((e) => this.state.regions[e.to]?.owner === faction)) return { ok: false, reason: "Region musi graniczyć (mieć połączenie) z Twoim terytorium." };
+    const nb = this.needBuilder(faction, region);
+    if (!nb.ok) return nb;
     if (!canAfford(f.resources, this.outpostCost(faction, region))) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
@@ -248,6 +271,8 @@ export class Engine {
     const next = this.content.rules.outpostLevels.find((l) => l.level === rs.outpost + 1);
     if (!next) return { ok: false, reason: "Osiągnięto najwyższy poziom." };
     if (this.hasProject(faction, region, "upgrade")) return { ok: false, reason: "Rozbudowa już trwa." };
+    const nb = this.needBuilder(faction, region);
+    if (!nb.ok) return nb;
     if (!canAfford(f.resources, next.upgradeCost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
@@ -262,6 +287,8 @@ export class Engine {
     if (this.state.regions[s.region]?.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w mieście głównym podregionu." };
     if (this.state.stations[site]) return { ok: false, reason: "Podposterunek już tu stoi." };
     if (f.projects.some((p) => p.kind === "station" && p.site === site)) return { ok: false, reason: "Podposterunek jest już w budowie." };
+    const nb = this.needBuilder(faction, s.region);
+    if (!nb.ok) return nb;
     if (!canAfford(f.resources, this.content.rules.station.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
@@ -329,6 +356,21 @@ export class Engine {
         this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.region);
         return r;
       }
+      case "stop": {
+        const u = this.state.units.find((x) => x.id === cmd.unit);
+        if (!u || u.faction !== cmd.faction) return { ok: false, reason: "To nie jest Twój oddział." };
+        u.route = []; // finishes the stretch of road it is on, then stands
+        return { ok: true };
+      }
+      case "builder": {
+        const cap = this.capital(cmd.faction);
+        if (!cap || this.state.regions[cap]?.owner !== cmd.faction) return { ok: false, reason: "Brak stolicy, w której można zwerbować budowniczych." };
+        if (f.projects.some((p) => p.kind === "builder")) return { ok: false, reason: "Budowniczowie są już werbowani." };
+        if (!canAfford(f.resources, rules.builder.cost)) return { ok: false, reason: "Brak zasobów." };
+        addBag(f.resources, rules.builder.cost, -1);
+        this.addProject(f, "builder", cap, rules.builder.days);
+        return { ok: true };
+      }
       case "scout": {
         const cap = this.capital(cmd.faction);
         if (!cap || this.state.regions[cap]?.owner !== cmd.faction) return { ok: false, reason: "Brak stolicy, w której można zwerbować zwiadowców." };
@@ -342,7 +384,7 @@ export class Engine {
         const r = this.canClaim(cmd.faction, cmd.region);
         if (!r.ok) return r;
         addBag(f.resources, this.outpostCost(cmd.faction, cmd.region), -1);
-        this.addProject(f, "outpost", cmd.region, rules.outpost.days);
+        this.addBuildProject(f, "outpost", cmd.region, rules.outpost.days);
         return r;
       }
       case "upgrade": {
@@ -350,7 +392,7 @@ export class Engine {
         if (!r.ok) return r;
         const next = rules.outpostLevels.find((l) => l.level === this.state.regions[cmd.region].outpost + 1)!;
         addBag(f.resources, next.upgradeCost, -1);
-        this.addProject(f, "upgrade", cmd.region, next.upgradeDays, next.level);
+        this.addBuildProject(f, "upgrade", cmd.region, next.upgradeDays, next.level);
         return r;
       }
       case "station": {
@@ -358,7 +400,7 @@ export class Engine {
         if (!r.ok) return r;
         const s = this.world.settlements.find((x) => x.id === cmd.site)!;
         addBag(f.resources, rules.station.cost, -1);
-        this.addProject(f, "station", s.region, rules.station.days, undefined, s.id);
+        this.addBuildProject(f, "station", s.region, rules.station.days, undefined, s.id);
         return r;
       }
       case "cancel": {
@@ -368,6 +410,14 @@ export class Engine {
         return { ok: true };
       }
     }
+  }
+
+  /** A building project run by the nearest idle builder party: it walks there first, the work starts on arrival. */
+  private addBuildProject(f: FactionState, kind: Project["kind"], region: Id, days: number, level?: number, site?: Id) {
+    const u = this.pickBuilder(f.id, region)!;
+    this.addProject(f, kind, region, days, level, site);
+    f.projects[f.projects.length - 1].builder = u.id;
+    if (u.at !== region) this.orderMove(u, region);
   }
 
   private addProject(f: FactionState, kind: Project["kind"], region: Id, days: number, level?: number, site?: Id) {
@@ -404,7 +454,12 @@ export class Engine {
 
   private progressProjects(f: FactionState) {
     const slots = this.content.rules.maxParallelProjects;
-    const active = f.projects.slice(0, slots);
+    const onSite = (p: Project) => {
+      const u = this.state.units.find((x) => x.id === p.builder);
+      return !!u && !u.leg && u.at === p.region;
+    };
+    // Recruiting goes by slots; building goes on only while its builder party stands at the site.
+    const active = [...f.projects.filter((p) => p.builder === undefined).slice(0, slots), ...f.projects.filter((p) => p.builder !== undefined && onSite(p))];
     for (const p of active) p.daysLeft--;
     for (const p of active.filter((p) => p.daysLeft <= 0)) {
       f.projects.splice(f.projects.indexOf(p), 1);
@@ -415,7 +470,10 @@ export class Engine {
   private complete(f: FactionState, p: Project) {
     const name = this.regionById.get(p.region)?.name ?? p.region;
     const rs = this.state.regions[p.region];
-    if (p.kind === "scout") {
+    if (p.kind === "builder") {
+      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: p.region, route: [] });
+      this.log(f.id, `Nowi budowniczowie gotowi w regionie ${name}.`, p.region);
+    } else if (p.kind === "scout") {
       this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: p.region, route: [] });
       this.log(f.id, `Nowi zwiadowcy gotowi w regionie ${name}.`, p.region);
     } else if (p.kind === "survey") {
@@ -493,6 +551,10 @@ export class Engine {
       const cap = def.capital;
       if (this.canUpgrade(fid, cap).ok) this.apply({ type: "upgrade", faction: fid, region: cap });
       if ((f.resources.influence ?? 0) < 150) return;
+    }
+    // Builders do the building: raise another party when none is free (at most two).
+    if (!this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id)) && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2) {
+      if (this.apply({ type: "builder", faction: fid }).ok) return;
     }
     const claimable = frontier.filter((r) => this.canClaim(fid, r).ok);
     if (claimable.length) {
