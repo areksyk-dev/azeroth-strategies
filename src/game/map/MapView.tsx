@@ -333,25 +333,51 @@ function Sketches({ data }: { data: GameData }) {
 function SettlementLabels({ data }: { data: GameData }) {
   const items = useMemo(
     () =>
-      // The capital is drawn big enough to read; it has its subregion's name already.
-      data.world.settlements.filter((s) => s.kind !== "capital").map((s) => {
-        const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
-        const h = s.kind === "capital" ? 16 : isSite(data.world, s) ? 6 : 8;
-        return { id: s.id, p: s.pos, tex, aspect, h, dy: s.kind === "capital" ? 52 : h + 6 };
-      }),
+      data.world.settlements
+        // The capital is drawn big enough to read, and a main town that carries its subregion's name
+        // is already named by the subregion label right next to it.
+        .filter((s) => s.kind !== "capital" && !(!isSite(data.world, s) && data.world.regions.find((r) => r.id === s.region)?.name === s.name))
+        .map((s) => {
+          const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
+          const h = isSite(data.world, s) ? 7 : 9;
+          return { id: s.id, p: s.pos, tex, aspect, h, dy: h + 7 };
+        })
+        // Names that would overlap (at a typical zoom) are moved down one line.
+        .sort((a, b) => a.p[0] - b.p[0])
+        .map((it, i, all) => {
+          const k = 1.5;
+          for (let guard = 0; guard < 4; guard++) {
+            const hit = all.slice(0, i).some((o) => Math.abs(o.p[0] - it.p[0]) < ((o.h * o.aspect + it.h * it.aspect) * k) / 2 && Math.abs(o.p[1] + o.dy - (it.p[1] + it.dy)) < it.h * k);
+            if (!hit) break;
+            it.dy += it.h * k * 1.05;
+          }
+          return it;
+        }),
     [data.world],
   );
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const meshes = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(({ camera }) => {
-    const o = THREE.MathUtils.clamp((900 - camera.position.y) / 300, 0, 1);
-    for (const m of mats.current) if (m) m.opacity = o;
+    const y = camera.position.y;
+    // Same fade as the subregion names (see Labels): towns are named whenever subregions are.
+    const o = THREE.MathUtils.clamp((1300 - y) / 500, 0, 1);
+    // A little larger when the camera is high, so the names stay readable.
+    const k = THREE.MathUtils.clamp(y / 650, 1, 1.9);
+    mats.current.forEach((m) => m && (m.opacity = o));
+    meshes.current.forEach((m) => m && m.scale.set(k, k, 1));
   });
   return (
     <group>
       {items.map((it, i) => (
-        <mesh key={it.id} position={[it.p[0], H.label + 0.6, it.p[1] + it.dy]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={12}>
+        <mesh
+          key={it.id}
+          ref={(m) => void (meshes.current[i] = m)}
+          position={[it.p[0], H.label + 0.6, it.p[1] + it.dy]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={12}
+        >
           <planeGeometry args={[it.h * it.aspect, it.h]} />
-          <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent depthWrite={false} />
+          <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent opacity={0} depthWrite={false} />
         </mesh>
       ))}
     </group>
