@@ -26,19 +26,20 @@ describe("main towns and sites (Stellaris-like)", () => {
 
   it("the outpost in the main town takes the subregion; a site needs its own station", () => {
     const e = Engine.newGame(kraina());
+    for (const f of e.scenario.factions) if (f.id !== "f_crown") f.ai = "none"; // nobody else races for Goldshire
     const me = "f_crown";
     expect(e.canStation(me, "s_stonefield_farm").ok).toBe(false); // Goldshire is not ours yet
     expect(e.canStation(me, "s_goldshire").ok).toBe(false); // a main town is not a site
     e.state.factions[me].surveyed.push("r_goldshire");
     expect(e.apply({ type: "claim", faction: me, region: "r_goldshire" }).ok).toBe(true);
-    e.run(e.content.rules.outpost.days + 40);
+    e.run(e.content.rules.outpost.days + 600);
     expect(e.state.regions.r_goldshire.owner).toBe(me);
     e.state.pop.r_goldshire = 40; // a full town: enough hands for the town and the farm
     const without = e.monthlyBalance(me).total.food ?? 0;
     e.state.factions[me].resources.gold = 999;
     e.state.factions[me].resources.influence = 999;
     expect(e.apply({ type: "station", faction: me, site: "s_stonefield_farm" }).ok).toBe(true);
-    e.run(e.content.rules.station.days + 40);
+    e.run(e.content.rules.station.days + 600);
     expect(e.state.stations.s_stonefield_farm).toBe(me);
     const farm = e.content.settlementKinds.find((k) => k.id === "farm")!;
     expect(e.monthlyBalance(me).total.food ?? 0).toBeCloseTo(without + (farm.yields.food ?? 0), 0); // (the capital also grew a little and eats more)
@@ -127,6 +128,7 @@ describe("builder parties (M2)", () => {
   it("an outpost needs a builder who walks there first; work starts on arrival", () => {
     const e = Engine.newGame(kraina());
     const me = "f_crown";
+    for (const f of e.scenario.factions) if (f.id !== me) f.ai = "none";
     const builder = e.unitsOf(me).find((u) => u.kind === "builder")!;
     e.state.factions[me].surveyed.push("r_goldshire");
     expect(e.apply({ type: "claim", faction: me, region: "r_goldshire" }).ok).toBe(true);

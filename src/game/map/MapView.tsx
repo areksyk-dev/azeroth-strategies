@@ -423,7 +423,7 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
         .filter(([, v]) => v)
         .map(([id, v]) => {
           const r = data.content.resources.find((x) => x.id === id);
-          return { letter: (r?.name ?? id).charAt(0).toUpperCase(), color: r?.color ?? "#888", value: v as number };
+          return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: v as number };
         });
       if (!rows.length) return null;
       const { tex, aspect } = yieldsTexture(rows);
@@ -592,7 +592,7 @@ function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data:
       g.position.set(target[0], H.label, target[1]);
       first.current = false;
     } else {
-      const k = 1 - Math.exp(-dt * 6);
+      const k = 1 - Math.exp(-dt * 2.5);
       g.position.x += (target[0] - g.position.x) * k;
       g.position.z += (target[1] - g.position.z) * k;
     }

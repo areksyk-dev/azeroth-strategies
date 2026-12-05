@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 /** Small original glyph set for resources and UI (simple SVG shapes). */
-const paths: Record<string, string> = {
+export const ICON_PATHS: Record<string, string> = {
   coin: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zm0 3.2a5.8 5.8 0 1 1 0 11.6a5.8 5.8 0 1 1 0-11.6z",
   wheat: "M11 21V9h2v12zM12 2c2 2 2 4 0 6c-2-2-2-4 0-6zM8 6c2.5.5 3.5 2 3.5 4.5C9 10 8 8.5 8 6zm8 0c0 2.5-1 4-3.5 4.5C12.5 8 13.5 6.5 16 6zM8 11c2.5.5 3.5 2 3.5 4.5C9 15 8 13.5 8 11zm8 0c0 2.5-1 4-3.5 4.5c0-2.5 1-4 3.5-4.5z",
   log: "M4 8h13a4 4 0 0 1 0 8H4a4 4 0 0 1 0-8zm13 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4z",
@@ -36,8 +36,8 @@ const paths: Record<string, string> = {
   road: "M8 2L4 22m12-20l4 20M12 3v3m0 4v4m0 4v3",
 };
 
-const STROKED = new Set(["close", "crate", "map", "layers", "road"]);
-const LINE_ONLY = new Set(["close", "layers", "road"]);
+export const STROKED = new Set(["close", "crate", "map", "layers", "road"]);
+export const LINE_ONLY = new Set(["close", "layers", "road"]);
 
 /**
  * Glyph with an engraved look: dark outline underneath, the colour, then a light-to-shadow sheen on top.
@@ -45,7 +45,7 @@ const LINE_ONLY = new Set(["close", "layers", "road"]);
  */
 export function Icon({ name, size = 16, color = "currentColor", title, flat }: { name: string; size?: number; color?: string; title?: string; flat?: boolean }) {
   const uid = useId().replace(/:/g, "");
-  const d = paths[name] ?? paths.coin;
+  const d = ICON_PATHS[name] ?? ICON_PATHS.coin;
   const stroke = STROKED.has(name);
   const fill = stroke && LINE_ONLY.has(name) ? "none" : color;
   const fx = !flat && size >= 14;

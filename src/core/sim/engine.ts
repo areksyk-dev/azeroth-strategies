@@ -221,7 +221,7 @@ export class Engine {
         return;
       }
       u.route.shift();
-      const days = Math.max(1, Math.round(e.cost));
+      const days = Math.max(1, Math.round(e.cost * (this.content.rules.unitDaysFactor ?? 1)));
       u.leg = { road: e.road, from: u.at, to: next, daysLeft: days, daysTotal: days };
     }
   }

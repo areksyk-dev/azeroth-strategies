@@ -560,6 +560,7 @@
         "gold": 40
       },
       "days": 20
-    }
+    },
+    "unitDaysFactor": 10
   }
 }
