@@ -46,92 +46,77 @@ const A18 = AREAS.findIndex((a) => a.name === "Region 18"), A27 = AREAS.findInde
 // holding a name point (a piece with several name points is split between them).
 const px = (i: number) => [sketch.data[i * 4], sketch.data[i * 4 + 1], sketch.data[i * 4 + 2]];
 const white = new Uint8Array(W * H), dark = new Uint8Array(W * H);
-const hist = new Map<number, number>();
 for (let i = 0; i < W * H; i++) {
   const [r, g, b] = px(i);
   if (Math.min(r, g, b) > 225) white[i] = 1;
   else if (Math.max(r, g, b) < 95) dark[i] = 1;
-  else {
-    const k = (r >> 3) * 1024 + (g >> 3) * 32 + (b >> 3);
-    hist.set(k, (hist.get(k) ?? 0) + 1);
-  }
 }
-const dom: number[][] = [];
-for (const [k] of [...hist].filter(([, c]) => c > 250).sort((a, b) => b[1] - a[1]).slice(0, 80)) {
-  const c = [(k >> 10) * 8 + 4, ((k >> 5) & 31) * 8 + 4, (k & 31) * 8 + 4];
-  if (dom.every((d) => Math.abs(d[0] - c[0]) + Math.abs(d[1] - c[1]) + Math.abs(d[2] - c[2]) > 36)) dom.push(c);
-}
-const idx = new Int16Array(W * H).fill(-1);
-for (let i = 0; i < W * H; i++) {
-  if (white[i] || dark[i]) continue;
-  const [r, g, b] = px(i);
-  let best = 1e9, bi = -1;
-  dom.forEach((d, k) => {
-    const dist = Math.abs(d[0] - r) + Math.abs(d[1] - g) + Math.abs(d[2] - b);
-    if (dist < best) (best = dist), (bi = k);
-  });
-  if (best < 40) idx[i] = bi;
-}
-const comp = new Int32Array(W * H).fill(-1);
-const compIdx: number[] = [], compSize: number[] = [];
-{
-  const stack = new Int32Array(W * H);
-  for (let s0 = 0; s0 < W * H; s0++) {
-    if (idx[s0] < 0 || comp[s0] >= 0) continue;
-    const id = compIdx.length;
-    let sp = 0, n = 0;
-    stack[sp++] = s0;
-    comp[s0] = id;
-    while (sp) {
-      const i = stack[--sp];
-      n++;
-      const x = i % W, y = (i - x) / W;
-      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1])
-        if (j >= 0 && comp[j] < 0 && idx[j] === idx[s0]) (comp[j] = id), (stack[sp++] = j);
-    }
-    compIdx.push(idx[s0]);
-    compSize.push(n);
-  }
-}
-// The piece an area's name point belongs to (the nearest coloured pixel if the point is on text or a border).
-const owners = new Map<number, number[]>();
-AREAS.forEach((a, ai) => {
-  let found = -1;
-  for (let r = 0; r <= 24 && found < 0; r++)
-    for (let dy = -r; dy <= r && found < 0; dy++)
-      for (let dx = -r; dx <= r && found < 0; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const x = a.x + dx, y = a.y + dy;
-        if (x >= 0 && y >= 0 && x < W && y < H && comp[y * W + x] >= 0) found = comp[y * W + x];
-      }
-  if (found < 0) throw new Error(`no area under the point of ${a.name}`);
-  owners.set(found, [...(owners.get(found) ?? []), ai]);
-});
+// Seeded watershed from the name points: an area grows over pixels of its own colour; a jump in colour between
+// neighbouring pixels (an area border) is very expensive, white lines are walls and text is crossed cheaply.
 const areaOf = new Int16Array(W * H).fill(-1);
-for (let i = 0; i < W * H; i++) {
-  const o = owners.get(comp[i]);
-  if (!o) continue;
-  const x = i % W, y = (i - x) / W;
-  areaOf[i] = o.length === 1 ? o[0] : o.reduce((best, ai) => (Math.hypot(AREAS[ai].x - x, AREAS[ai].y - y) < Math.hypot(AREAS[best].x - x, AREAS[best].y - y) ? ai : best));
-}
-// Other big pieces of a named colour (the other side of a label, say) join the nearest area of that colour.
 {
-  const sums = new Map<number, { x: number; y: number; n: number }>();
-  for (let i = 0; i < W * H; i++) if (comp[i] >= 0 && !owners.has(comp[i])) {
-    const s = sums.get(comp[i]) ?? { x: 0, y: 0, n: 0 };
-    (s.x += i % W), (s.y += Math.floor(i / W)), s.n++;
-    sums.set(comp[i], s);
-  }
-  for (const [c, s] of sums) {
-    if (s.n < 300) continue;
-    const cx = s.x / s.n, cy = s.y / s.n;
-    let best = -1, bd = 1e9;
-    AREAS.forEach((a, ai) => {
-      const same = [...owners].some(([oc, list]) => list.includes(ai) && compIdx[oc] === compIdx[c]);
-      const d = Math.hypot(a.x - cx, a.y - cy);
-      if (same && d < bd) (bd = d), (best = ai);
-    });
-    if (best >= 0 && bd < 140) for (let i = 0; i < W * H; i++) if (comp[i] === c) areaOf[i] = best;
+  const cost = new Float64Array(W * H).fill(Infinity);
+  const heap: [number, number][] = [];
+  const push = (c: number, i: number) => {
+    heap.push([c, i]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const par = (k - 1) >> 1;
+      if (heap[par][0] <= heap[k][0]) break;
+      [heap[par], heap[k]] = [heap[k], heap[par]];
+      k = par;
+    }
+  };
+  const pop = (): [number, number] => {
+    const top = heap[0], last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1, r = l + 1;
+        let m = k;
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        k = m;
+      }
+    }
+    return top;
+  };
+  AREAS.forEach((a, ai) => {
+    let found = -1;
+    for (let r = 0; r <= 24 && found < 0; r++)
+      for (let dy = -r; dy <= r && found < 0; dy++)
+        for (let dx = -r; dx <= r && found < 0; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const x = a.x + dx, y = a.y + dy;
+          if (x >= 0 && y >= 0 && x < W && y < H && !white[y * W + x]) found = y * W + x;
+        }
+    if (found < 0) throw new Error(`no area under the point of ${a.name}`);
+    cost[found] = 0;
+    areaOf[found] = ai;
+    push(0, found);
+  });
+  while (heap.length) {
+    const [c, i] = pop();
+    if (c > cost[i]) continue;
+    const x = i % W, y = (i - x) / W;
+    const [r0, g0, b0] = px(i);
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) {
+      if (j < 0 || white[j]) continue;
+      let step = 1;
+      if (!dark[i] && !dark[j]) {
+        const [r1, g1, b1] = px(j);
+        const d = Math.abs(r0 - r1) + Math.abs(g0 - g1) + Math.abs(b0 - b1);
+        step = d > 24 ? 400 : 1 + d * 0.3;
+      }
+      if (c + step < cost[j]) {
+        cost[j] = c + step;
+        areaOf[j] = areaOf[i];
+        push(cost[j], j);
+      }
+    }
   }
 }
 // Text, label halos and the white lines between areas: claimed by the nearest area (white lines and coasts only 3 px deep).
@@ -158,6 +143,11 @@ for (let i = 0; i < W * H; i++) {
   grow(2, true);
 }
 
+if (process.env.DUMP_SEG) {
+  const o = new PNG({ width: W, height: H });
+  for (let i = 0; i < W * H; i++) { const a = areaOf[i]; const c = a < 0 ? [255,255,255] : [(a * 67) % 200 + 40, (a * 131) % 200 + 40, (a * 29) % 200 + 40]; o.data[i*4]=c[0]; o.data[i*4+1]=c[1]; o.data[i*4+2]=c[2]; o.data[i*4+3]=255; }
+  writeFileSync(process.env.DUMP_SEG, PNG.sync.write(o));
+}
 // 2. The detailed maps: where they go (centre of their area in the sketch), and their polygons.
 const detail = (file: string) => migrateWorld(JSON.parse(readFileSync(`public/data/worlds/${file}.json`, "utf8"))) as WorldDef;
 const w18 = detail("kraina-18"), w27 = detail("kraina-27");
