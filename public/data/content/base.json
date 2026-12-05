@@ -313,6 +313,17 @@
       "jobs": 8
     }
   ],
+  "companies": [
+    { "id": "footmen", "name": "Footmen", "role": "infantry", "soldiers": 20, "barracksLevel": 1, "days": 18, "cost": { "gold": 25, "manpower": 20 } },
+    { "id": "militia", "name": "Militia", "role": "infantry", "soldiers": 25, "barracksLevel": 1, "days": 12, "cost": { "gold": 15, "manpower": 25 } },
+    { "id": "longbow_company", "name": "Longbow Company", "role": "ranged", "soldiers": 20, "barracksLevel": 1, "days": 22, "cost": { "gold": 28, "wood": 12, "manpower": 20 } },
+    { "id": "mounted_patrol", "name": "Mounted Rangers", "role": "cavalry", "soldiers": 16, "barracksLevel": 2, "days": 26, "cost": { "gold": 42, "food": 12, "manpower": 16 } },
+    { "id": "field_mages", "name": "Field Mages", "role": "support", "soldiers": 12, "barracksLevel": 1, "days": 28, "cost": { "gold": 36, "mana": 10, "manpower": 12 } },
+    { "id": "chaplain_company", "name": "Chaplain Company", "role": "support", "soldiers": 12, "barracksLevel": 2, "days": 28, "cost": { "gold": 35, "unity": 8, "manpower": 12 } },
+    { "id": "bolt_thrower_crew", "name": "Ballista Crew", "role": "siege", "soldiers": 10, "barracksLevel": 2, "days": 32, "cost": { "gold": 40, "wood": 20, "manpower": 10 } },
+    { "id": "trebuchet_company", "name": "Trebuchet Company", "role": "siege", "soldiers": 16, "barracksLevel": 3, "days": 38, "cost": { "gold": 55, "wood": 25, "alloys": 4, "manpower": 16 } },
+    { "id": "royal_guard", "name": "Royal Guard", "role": "infantry", "soldiers": 30, "barracksLevel": 4, "days": 35, "cost": { "gold": 65, "alloys": 12, "manpower": 30 } }
+  ],
   "roadKinds": [
     {
       "id": "highway",

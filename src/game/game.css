@@ -196,6 +196,10 @@
 .leadership-card progress { width: 100%; accent-color: #825734; }
 .leadership-card .cost { margin-top: auto; }
 .leadership-card select { width: 100%; padding: 5px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
+.army-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.army-filters label, .army-panel .leadership-card label { display: grid; gap: 4px; }
+.army-filters select { min-width: 155px; padding: 5px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
+.army-roster { margin: 0 0 4px; padding-left: 18px; }
 
 @media (max-width: 1250px) {
   .game { --panel-left: 75px; }

@@ -2,6 +2,13 @@
 
 Zakres M3 według [planu](../PLAN.md), rozwijany na podstawie [GDD §10–13](../GDD.md#10-system-wojskowy). Punktem wyjścia jest obecna własność poszczególnych miejsc.
 
+## Grywalny zakres dla ludzi
+
+- Panel **Armie** pozwala werbować oddziały z koszar we własnej osadzie. Footmen są dostępni od razu. Osiem pozostałych oddziałów wiąże się z istniejącymi badaniami, a część wymaga wyższego poziomu koszar. Koszary można zbudować od drugiego poziomu osady, także w osadach bez złoża rezerw.
+- Ukończony werbunek tworzy armię albo uzupełnia wskazaną armię stacjonującą w osadzie. Armia mieści do sześciu oddziałów. Jeśli armia odejdzie przed ukończeniem projektu, nowy oddział zostaje w osadzie jako osobna armia.
+- We własnej osadzie można przydzielić generała. Jeden generał dowodzi jedną armią i może równocześnie pełnić urząd w radzie. Każdy jego poziom daje 4% bazowej premii do tempa marszu. Panel oddziału podaje cel i pozostały czas całej trasy. Werbunek, skład, dowódca i marsz są częścią zapisu kampanii.
+- Szablony, zaopatrzenie polowe, rozstrzyganie bitew i oblężenia należą do kolejnych prac M3.
+
 ## Przepływ rozgrywki
 
 1. Gracz rekrutuje oddziały z dostępnych definicji, składa armię i może zapisać jej skład jako szablon. Dane określają klasy oddziałów, parametry, koszty, wymagania i limity. Dziesięć poziomów rozwoju to docelowy system. Odblokowanie kolejnych poziomów wiąże się z M4.

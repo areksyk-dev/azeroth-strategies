@@ -8,6 +8,7 @@ import { cityCells, depositsOf, ensureCities } from "../src/core/geo/cities";
 import { unitPos } from "../src/core/geo/unitPos";
 import { validateContent } from "../src/core/data/validate";
 import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
+import type { ResearchDef } from "../src/core/data/research";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const kraina = (): GameData => ({
@@ -119,6 +120,65 @@ describe("cities as systems (M2)", () => {
     const before = e.popOf(cap);
     e.run(e.content.rules.calendar.daysPerMonth);
     expect(e.popOf(cap)).toBeLessThan(before);
+  });
+});
+
+describe("human armies (M3)", () => {
+  it("recruits a company, unlocks a reinforcement and saves the composition and general", () => {
+    const data = kraina();
+    data.content.research = load<ResearchDef>("content/technologies.json");
+    const e = Engine.newGame(data);
+    for (const f of e.scenario.factions) f.ai = "none";
+    const city = e.capitalCity(me)!;
+    const faction = e.state.factions[me];
+    expect(e.canRecruitCompany(me, city, "militia").reason).toContain("Militia Rolls");
+    expect(e.canRecruitCompany("f_bandits", city, "footmen").ok).toBe(false);
+    expect(e.apply({ type: "recruitCompany", faction: me, city, company: "footmen" }).ok).toBe(true);
+    expect(faction.resources.manpower).toBe(30);
+    expect(e.canRecruitCompany(me, city, "footmen").ok).toBe(false);
+    until(e, () => e.armiesAt(me, city).length === 1);
+    const [army] = e.armiesAt(me, city);
+    expect(e.armyStrength(army)).toBe(20);
+    expect(e.apply({ type: "hire", faction: me, candidate: "isolde" }).ok).toBe(true);
+    const general = faction.leaders.find((leader) => leader.candidate === "isolde")!;
+    expect(e.apply({ type: "assignGeneral", faction: me, army: army.id, leader: general.id }).ok).toBe(true);
+    expect(e.armyMarchBonus(army)).toBe(.08);
+    faction.research!.completed.push("society.military.01");
+    expect(e.apply({ type: "recruitCompany", faction: me, city, army: army.id, company: "militia" }).ok).toBe(true);
+    until(e, () => e.armyStrength(army) === 45);
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    const [restored] = loaded.armiesAt(me, city);
+    expect(restored).toMatchObject({ companies: ["footmen", "militia"], leader: general.id });
+    expect(loaded.apply({ type: "move", faction: me, unit: army.id, city: "s_goldshire" }).ok).toBe(true);
+    const days = loaded.travelDaysRemaining(restored);
+    const firstLeg = restored.leg?.daysTotal ?? 0;
+    expect(days).toBeGreaterThan(firstLeg);
+    expect(loaded.canAssignGeneral(me, army.id, null).ok).toBe(false);
+    loaded.run(days - 1);
+    expect(loaded.travelDaysRemaining(restored)).toBe(1);
+    loaded.run(1);
+    expect(restored.at).toBe("s_goldshire");
+  });
+
+  it("trains at an owned level-two settlement in Region 27 and posts reinforcements locally if their army leaves", () => {
+    const data = { ...kraina(), world: ensureCities(migrateWorld(load("worlds/kraina-27.json"))), scenario: load<ScenarioDef>("scenarios/kraina-27.json") };
+    const e = Engine.newGame(data);
+    for (const f of e.scenario.factions) f.ai = "none";
+    const city = e.capitalCity(me)!;
+    const state = e.state.cities[city];
+    if (!state.buildings.includes("barracks")) {
+      expect(e.apply({ type: "build", faction: me, city, building: "barracks" }).ok).toBe(true);
+      until(e, () => state.buildings.includes("barracks"));
+    }
+    expect(e.apply({ type: "recruitCompany", faction: me, city, company: "footmen" }).ok).toBe(true);
+    until(e, () => e.armiesAt(me, city).length > 0);
+    const [army] = e.armiesAt(me, city);
+    expect(e.apply({ type: "recruitCompany", faction: me, city, company: "footmen", army: army.id }).ok).toBe(true);
+    const next = e.graph.neighbours(city)[0].to;
+    expect(e.apply({ type: "move", faction: me, unit: army.id, city: next }).ok).toBe(true);
+    until(e, () => e.armiesAt(me, city).length > 0);
+    expect(e.armiesAt(me, city)[0].id).not.toBe(army.id);
+    expect(e.armyStrength(army)).toBe(20);
   });
 });
 

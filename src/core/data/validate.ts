@@ -207,6 +207,17 @@ export function validateContent(c: ContentDef): Issue[] {
       out.push({ severity: "error", file: "content", field: `rules.buildingLevels[${index}]`, message: "Poziomy budynków muszą być kolejne od 1 i mieć dodatnie mnożniki." });
   }
   const localBuildingIds = new Set(c.buildings.filter((b) => !b.district && (b.recipe || b.housing != null)).map((b) => b.id));
+  const companies = c.companies ?? [];
+  for (const id of dupes(companies.map((company) => company.id)))
+    out.push({ severity: "error", file: "content", field: "companies", message: `Zdublowany oddział „${id}”.` });
+  for (const company of companies) {
+    const field = `companies.${company.id}`;
+    checkAmounts(`${field}.cost`, company.cost);
+    if (!company.name.trim() || !["infantry", "ranged", "cavalry", "support", "siege"].includes(company.role)
+      || [company.soldiers, company.days, company.barracksLevel].some((value) => !Number.isInteger(value) || value <= 0)
+      || company.barracksLevel > (c.rules.buildingLevels?.length ?? 1))
+      out.push({ severity: "error", file: "content", field, message: "Nieprawidłowa rola, liczebność, czas lub poziom koszar." });
+  }
   const terrainIds = new Set(c.terrains.map((terrain) => terrain.id));
   const occupations = c.occupations ?? [];
   const occupationIds = new Set(occupations.map((occupation) => occupation.id));
@@ -300,7 +311,8 @@ function validateResearch(content: ContentDef): Issue[] {
       if (effect.kind === "bonus" && (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0))
         err(field, "Nieprawidłowy cel lub wartość premii.");
       if (effect.kind === "building" && !buildings.has(effect.id)) err(field, `Nieznany budynek „${effect.id}”.`);
-      if (effect.kind === "unit" && (!effect.id || !effect.name.trim())) err(field, "Brak identyfikatora lub nazwy oddziału.");
+      if (effect.kind === "unit" && (!effect.id || !effect.name.trim() || (content.companies && !content.companies.some((company) => company.id === effect.id))))
+        err(field, "Nieznany oddział lub brak jego nazwy.");
     }
   }
   const reachable = new Set<Id>();

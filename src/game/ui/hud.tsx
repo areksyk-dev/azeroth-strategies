@@ -104,7 +104,7 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "economy", name: "Gospodarka", icon: "coins", ready: false },
   { id: "tech", name: "Technologie", icon: "book", ready: true },
   { id: "traditions", name: "Tradycje", icon: "banner", ready: false },
-  { id: "armies", name: "Armie", icon: "sword", ready: false },
+  { id: "armies", name: "Armie", icon: "sword", ready: true },
   { id: "fleets", name: "Floty", icon: "ship", ready: false },
   { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
   { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: false },
@@ -418,16 +418,17 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean }) {
   const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
+  const company = data.content.companies?.find((item) => item.id === p.company);
   const pct = 100 * (1 - p.daysLeft / p.daysTotal);
   return (
     <div className="project">
       <div className="project-top">
         <button className="link" onClick={onFocus}>
-          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : ""}: {name}
+          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : company ? ` (${company.name})` : ""}: {name}
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">
@@ -465,11 +466,12 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
       <div className="ol-scroll">
       <Section id="units" title="Oddziały" count={myUnits.length}>
         {myUnits.map((u) => {
-          const where = data.world.settlements.find((c) => c.id === (u.leg ? u.leg.to : u.at))?.name ?? "";
+          const destination = u.route.at(-1) ?? u.leg?.to;
+          const where = data.world.settlements.find((c) => c.id === (destination ?? u.at))?.name ?? "";
           return (
             <button key={u.id} className={"ol-row" + (u.id === selectedUnit ? " sel" : "")} onClick={() => onSelectUnit(u.id === selectedUnit ? null : u.id)}>
               <span>{u.name}</span>
-              <span className="muted tiny">{u.leg ? `w drodze: ${where} (${u.leg.daysLeft} dn.)` : u.route.length ? "w drodze" : `postój: ${where}`}</span>
+              <span className="muted tiny">{destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`}</span>
             </button>
           );
         })}
@@ -647,7 +649,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
       items.push({ label: "Idź tutaj", result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
       if (sel.kind === "scout") {
         items.unshift({ label: "Zbadaj", sub: "rozpoznanie złóż i anomalii", result: known ? engine.canSurvey(me, id, sel.id) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: sel.id }) });
-      } else {
+      } else if (sel.kind === "builder") {
         if (!cs.owner) items.unshift({ label: "Zbuduj posterunek", sub: "wymaga rozpoznania i drogi z Twojego miasta", result: engine.canClaim(me, id, sel.id), run: () => onCommand({ type: "claim", faction: me, city: id, unit: sel.id }) });
         else if (cs.owner !== me) items.unshift({ label: "Zbuduj posterunek", result: { ok: false, reason: "Miejsce należy do innej frakcji." }, run: () => {} });
         else {
@@ -702,9 +704,9 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   const color = data.scenario.factions.find((f) => f.id === u.faction)?.color ?? "#888";
   const portrait = unitIconTexture(u.kind, color).image as HTMLCanvasElement;
   const here = data.world.settlements.find((c) => c.id === u.at);
-  const dest = data.world.settlements.find((c) => c.id === (u.leg?.to ?? u.route[u.route.length - 1]));
+  const dest = data.world.settlements.find((c) => c.id === (u.route.at(-1) ?? u.leg?.to));
   const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
-  const status = u.leg ? `w drodze do: ${data.world.settlements.find((c) => c.id === u.leg!.to)?.name} (${u.leg.daysLeft} dn.)` : u.route.length ? `w drodze do: ${dest?.name}` : `postój: ${here?.name}`;
+  const status = dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${here?.name}`;
   const cs = state.cities[u.at];
   const standing = !u.leg && !u.route.length;
   type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };
@@ -728,16 +730,16 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   }
   return (
     <div className="unitpanel wframe">
-      <div className="titlebar">{u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
+      <div className="titlebar">{u.kind === "army" ? u.name : u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
       <div className="up-head">
         <img className="up-portrait" src={portrait.toDataURL()} alt="" />
         <div>
           <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
-          <div className="muted tiny">{u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
+          <div className="muted tiny">{u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
           <div className="tiny">{status}</div>
         </div>
       </div>
-      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik na miasto: rozpoznanie." : "Prawy klik na miasto: marsz. Rozkazy budowy dla miasta, w którym stoją:"}</p>
+      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik na miasto: rozpoznanie." : u.kind === "army" ? "Prawy klik na miasto: marsz." : "Prawy klik na miasto: marsz. Rozkazy budowy dla miasta, w którym stoją:"}</p>
       <div className="up-acts">
         {acts.map((a) => (
           <button key={a.label} className="ctx-item" disabled={!a.res.ok} title={a.res.reason} onClick={a.run}>

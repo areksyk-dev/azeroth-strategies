@@ -23,16 +23,18 @@ function emptySlot(): ResearchSlot {
 export class ResearchSystem {
   readonly byId: ReadonlyMap<Id, TechnologyDef>;
   private readonly gates = new Map<Id, TechnologyDef[]>();
+  private readonly companyGates = new Map<Id, TechnologyDef[]>();
   private readonly bonusCache = new WeakMap<FactionState, { completed: number; modifiers: Map<BonusTarget, number> }>();
 
   constructor(readonly data: ResearchDef | undefined, private readonly seed: number) {
     this.byId = new Map(data?.technologies.map((tech) => [tech.id, tech]));
     for (const tech of this.byId.values()) {
       for (const effect of tech.effects) {
-        if (effect.kind !== "building") continue;
-        const gates = this.gates.get(effect.id) ?? [];
+        if (effect.kind === "bonus") continue;
+        const index = effect.kind === "building" ? this.gates : this.companyGates;
+        const gates = index.get(effect.id) ?? [];
         gates.push(tech);
-        this.gates.set(effect.id, gates);
+        index.set(effect.id, gates);
       }
     }
   }
@@ -148,6 +150,11 @@ export class ResearchSystem {
 
   buildingGate(faction: FactionState, building: Id): TechnologyDef[] {
     const gates = this.gates.get(building) ?? [];
+    return gates.some((tech) => faction.research?.completed.includes(tech.id)) ? [] : gates;
+  }
+
+  companyGate(faction: FactionState, company: Id): TechnologyDef[] {
+    const gates = this.companyGates.get(company) ?? [];
     return gates.some((tech) => faction.research?.completed.includes(tech.id)) ? [] : gates;
   }
 

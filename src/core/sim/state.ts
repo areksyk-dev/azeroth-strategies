@@ -10,7 +10,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company";
 
 export interface Project {
   id: number;
@@ -31,9 +31,11 @@ export interface Project {
   leader?: number;
   /** The builder party doing the work: construction only advances while it stands at the city. */
   builder?: number;
+  company?: Id;
+  army?: number;
 }
 
-export type UnitKind = "scout" | "builder";
+export type UnitKind = "scout" | "builder" | "army";
 
 /** A small party sent out by a faction (M2: scouts; armies later). Moves along roads, region to region. */
 export interface Unit {
@@ -41,8 +43,9 @@ export interface Unit {
   faction: Id;
   kind: UnitKind;
   name: string;
-  /** The hired leader (scouts need one). */
+  /** Scout captain or assigned general. */
   leader?: number;
+  companies?: Id[];
   /** The city it stands in (or has just left, while on a leg). */
   at: Id;
   /** Cities still to visit after `at` (or after the end of the current leg). */

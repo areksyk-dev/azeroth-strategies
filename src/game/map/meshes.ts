@@ -495,7 +495,7 @@ export function sketchTexture(): THREE.CanvasTexture {
 
 const unitIcons = new Map<string, THREE.CanvasTexture>();
 /** Round medallion in the faction colour with a drawn glyph: spyglass (scouts) or hammer and trowel (builders). */
-export function unitIconTexture(kind: "scout" | "builder", color: string): THREE.CanvasTexture {
+export function unitIconTexture(kind: "scout" | "builder" | "army", color: string): THREE.CanvasTexture {
   const key = `${kind}:${color}`;
   const hit = unitIcons.get(key);
   if (hit) return hit;
@@ -533,6 +533,10 @@ export function unitIconTexture(kind: "scout" | "builder", color: string): THREE
     line([[54, -30], [54, 30]], 8, ink);
     line([[-8, -17], [-8, 17]], 5); line([[28, -25], [28, 25]], 5);
     ctx.fillStyle = "#9fd0e8"; ctx.beginPath(); ctx.ellipse(55, 0, 6, 24, 0, 0, 7); ctx.fill();
+  } else if (kind === "army") {
+    poly([[-44, -47], [44, -47], [39, 18], [0, 54], [-39, 18]], color);
+    line([[0, -30], [0, 30]], 10, cream);
+    line([[-22, -9], [22, -9]], 8, cream);
   } else {
     // A hammer crossed with a trowel.
     ctx.rotate(Math.PI / 4);
