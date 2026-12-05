@@ -1,5 +1,7 @@
 # Format obrazka mapy (import w edytorze)
 
+Zasady mapy, grafu ruchu i zajmowania terytorium opisuje [specyfikacja mapy i ekspansji](systems/WORLD_AND_EXPANSION.md).
+
 ## Podział mapy
 
 Mapa ma trzy poziomy: **kontynent → region → podregion**. Podregion to najmniejszy kawałek mapy: to on ma właściciela, teren, osady i drogi. Region (np. „Kraina 18”) grupuje podregiony, a kontynent grupuje regiony.
@@ -10,7 +12,7 @@ Edytor zamienia obrazek na dane świata: podregiony ze wspólnymi granicami, dro
 
 ## Drogi to połączenia
 
-Armie przechodzą z podregionu do podregionu tylko drogą. Każda droga łączy dwa sąsiednie podregiony, a jej rodzaj decyduje o prędkości. Czas przejścia = długość drogi / prędkość rodzaju (dla ścieżek i bezdroży także razy trudność terenu). Rodzaje i prędkości są w `public/data/content/base.json` (`roadKinds`):
+W planowanym systemie ruchu armia przechodzi między podregionami po połączeniach zapisanych jako drogi. Dwa końce drogi określają połączone podregiony, a jej rodzaj wyznacza prędkość. Czas przejścia wynika z długości i prędkości, z dodatkowym modyfikatorem terenu dla ścieżek i bezdroży. Rodzaje i prędkości znajdują się w `public/data/content/base.json` (`roadKinds`).
 
 | Rodzaj | id | Prędkość (jedn./dzień) | Kolor na obrazku (płaskie kolory) |
 | --- | --- | --- | --- |
@@ -33,7 +35,7 @@ W pliku świata `kind: "road"` ma w `base.json` pole `dash`, więc w grze rysuje
 
 ### 1. Malowana mapa + legenda (JPG lub PNG z teksturą)
 
-Tak wygląda pierwsza mapa testowa (Kraina 18). Podregiony to obszary w kolorach z legendy, wszystko inne (góry, rzeki, tło, napisy) jest pomijane.
+Tak wygląda mapa Krainy 18. Kolory z legendy wyznaczają podregiony. Drogi, osady, woda i góry mają osobne reguły wykrywania.
 
 - Każdy podregion pokryty jednym wyraźnym kolorem; tekstura i cieniowanie mogą być.
 - **Ciągła czarna linia = trakt królewski, przerywana czarna linia = droga.**
@@ -74,7 +76,7 @@ Kolory bez wpisu dostaną nazwy „Podregion N”, a raport importu wypisze ich 
 
 ## Miasta główne i podlokacje
 
-Każdy podregion ma jedno miasto główne (`role: "center"`); pozostałe kropki w nim to podlokacje (`role: "site"`), np. farmy. Posterunek w mieście głównym daje cały podregion, a na podlokacjach buduje się podposterunki. Rolę ustawisz w panelu osady w edytorze. Kropka narysowana na samej granicy należy do podregionu z napisu na mapie: skrypt krainy przesuwa wtedy granicę (`pushBorder`), a nie kropkę. Drogi biegną od miasta do miasta; dwie drogi tego samego rodzaju spotykające się w podlokacji są łączone w jedną drogę przez nią.
+Każdy podregion ma jedno miasto główne (`role: "center"`). Pozostałe kropki to podlokacje (`role: "site"`), np. farmy. Rolę ustawisz w panelu osady w edytorze. Kropka na granicy należy do podregionu wskazanego na ilustracji. Skrypt krainy może przesunąć granicę narzędziem `pushBorder`, zachowując położenie kropki. W grze posterunek przejmuje część podregionu przypisaną do swojego miejsca, a drogi łączą miejsca leżące na ich trasie.
 
 ## Szkice i skarpy (delikatne rysunki)
 

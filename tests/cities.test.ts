@@ -5,6 +5,7 @@ import { fromSave, toSave } from "../src/core/sim/save";
 import { migrateWorld } from "../src/core/data/migrate";
 import { cityCells, depositsOf, ensureCities } from "../src/core/geo/cities";
 import { unitPos } from "../src/core/geo/unitPos";
+import { validateContent } from "../src/core/data/validate";
 import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -190,5 +191,99 @@ describe("scout and builder parties (M2)", () => {
     const ok = fromSave(raw, data);
     expect(ok.error).toBeUndefined();
     expect(ok.state?.units.length).toBe(data.scenario.factions.length * 2);
+  });
+});
+
+describe("points of interest in Regions 18 and 27", () => {
+  it("uses the same six authored points in the separate maps and the combined campaign", () => {
+    const data = kraina();
+    const points = data.content.pointsOfInterest!;
+    expect(points).toHaveLength(6);
+    expect(Engine.newGame(data).housing("s_eastvale_logging_camp")).toBeGreaterThan(0);
+    for (const [id, count] of [["kraina-18", 3], ["kraina-27", 3], ["continent-1", 6], ["test-start", 0]] as const) {
+      const world = ensureCities(migrateWorld(load<unknown>(`worlds/${id}.json`)));
+      const scenario = load<ScenarioDef>(`scenarios/${id}.json`);
+      const engine = Engine.newGame({ ...data, world, scenario });
+      const faction = scenario.playerFaction;
+      engine.state.factions[faction].surveyed.push(...world.settlements.map((city) => city.id));
+      expect(world.settlements.flatMap((city) => engine.pointsOfInterest(faction, city.id)), id).toHaveLength(count);
+    }
+    expect(validateContent(data.content)).toEqual([]);
+    points[0].building = "missing";
+    expect(validateContent(data.content).some((issue) => issue.field === `pointsOfInterest.${points[0].id}`)).toBe(true);
+  });
+
+  it("discovers the Azora archive only once per faction, including after loading a save", () => {
+    const e = solo();
+    const city = "s_tower_of_azora";
+    const scout = e.unitsOf(me).find((u) => u.kind === "scout")!;
+    const neighbour = e.graph.neighbours(city)[0].to;
+    scout.at = neighbour;
+    e.state.factions[me].surveyed.push(neighbour);
+    e.content.rules.anomalyChance = 0;
+    e.content.rules.calendar.daysPerMonth = 100000;
+    expect(e.pointsOfInterest(me, city)).toEqual([]);
+    expect(e.apply({ type: "survey", faction: me, city, unit: scout.id }).ok).toBe(true);
+    until(e, () => e.isSurveyed(me, city));
+    expect(e.pointsOfInterest(me, city).map((point) => point.id)).toEqual(["azora_archive"]);
+    expect(e.state.factions[me].resources.research).toBe(24);
+    expect(e.state.log.some((entry) => entry.text.includes("Archiwum Wieży Azory"))).toBe(true);
+
+    const data = { world: e.world, scenario: e.scenario, content: e.content };
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    expect(loaded.apply({ type: "move", faction: me, city: neighbour, unit: scout.id }).ok).toBe(true);
+    until(loaded, () => loaded.unitsOf(me).find((u) => u.id === scout.id)?.at === neighbour);
+    expect(loaded.apply({ type: "move", faction: me, city, unit: scout.id }).ok).toBe(true);
+    until(loaded, () => loaded.unitsOf(me).find((u) => u.id === scout.id)?.at === city);
+    expect(loaded.state.factions[me].resources.research).toBe(24);
+  });
+
+  it("builds a local foundry, consumes inputs, pauses on a shortage and resumes after restocking", () => {
+    const e = solo();
+    const city = "s_stormwind";
+    const building = "stormwind_foundry";
+    const resources = e.state.factions[me].resources;
+    const cs = e.state.cities[city];
+    expect(e.canBuild(me, city, "eastvale_joinery").ok).toBe(false);
+    expect(e.apply({ type: "build", faction: me, city, building }).ok).toBe(true);
+    until(e, () => cs.buildings.includes(building));
+
+    cs.buildings = [building];
+    cs.pop = 100;
+    resources.ore = 0;
+    resources.wood = 20;
+    resources.alloys = 0;
+    resources.food = 1000;
+    expect(e.monthlyBalance(me).recipes[0].blocked).toBe("inputs");
+    const month = e.content.rules.calendar.daysPerMonth;
+    e.run(month);
+    expect(resources.alloys).toBe(0);
+    expect(resources.wood).toBe(20);
+
+    resources.ore = 10;
+    expect(e.monthlyBalance(me).recipes[0]).toMatchObject({ inputs: { ore: 3, wood: 2 }, outputs: { alloys: 2 } });
+    e.run(month);
+    expect(resources).toMatchObject({ ore: 7, wood: 18, alloys: 2 });
+  });
+
+  it("keeps the Jangolode processing plant and its monthly balance after reloading Region 27", () => {
+    const world = ensureCities(migrateWorld(load<unknown>("worlds/kraina-27.json")));
+    const scenario = load<ScenarioDef>("scenarios/kraina-27.json");
+    const data = { ...kraina(), world, scenario };
+    const engine = Engine.newGame(data);
+    const faction = scenario.playerFaction;
+    const city = "s_jangolode_mine";
+    const building = "jangolode_assay_office";
+    expect(engine.pointsOfInterest(faction, city).map((point) => point.id)).toEqual(["jangolode_ore_yard"]);
+    expect(engine.apply({ type: "build", faction, city, building }).ok).toBe(true);
+    until(engine, () => engine.state.cities[city].buildings.includes(building));
+    engine.state.factions[faction].resources.ore += 20;
+
+    const loaded = new Engine(data, fromSave(toSave(engine.state), data).state!);
+    expect(loaded.monthlyBalance(faction)).toEqual(engine.monthlyBalance(faction));
+    const balance = loaded.monthlyBalance(faction);
+    expect(balance.recipes[0].blocked).toBeUndefined();
+    expect(balance.recipes[0].outputs.gold).toBeGreaterThan(0);
+    expect(balance.lines.find((line) => line.label === "Surowce zużyte w placówkach")?.bag.ore).toBeLessThan(0);
   });
 });

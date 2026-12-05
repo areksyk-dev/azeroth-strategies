@@ -1,7 +1,7 @@
 import type { ContentDef, Id, SettlementDef, WorldDef } from "../data/types";
 import { regionCenter } from "../geo/geometry";
 
-/** A main town houses 20 people unless its kind says otherwise; other places house nobody. */
+/** A main town can house workers even when its kind normally has no housing. */
 const DEFAULT_CENTER_HOUSING = 20;
 
 type Data = { world: Pick<WorldDef, "settlements">; content: Pick<ContentDef, "settlementKinds" | "rules"> };
@@ -10,7 +10,7 @@ type Data = { world: Pick<WorldDef, "settlements">; content: Pick<ContentDef, "s
 export function housingOf(d: Data, city: SettlementDef, level: number): number {
   const kind = d.content.settlementKinds.find((k) => k.id === city.kind);
   const isCenter = regionCenter(d.world, city.region)?.id === city.id;
-  const base = kind?.housing ?? (isCenter ? DEFAULT_CENTER_HOUSING : 0);
+  const base = kind?.housing || (isCenter ? DEFAULT_CENTER_HOUSING : 0);
   return Math.round(base * (1 + d.content.rules.pop.housingPerLevel * Math.max(0, level - 1)));
 }
 

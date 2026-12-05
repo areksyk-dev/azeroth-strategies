@@ -1,0 +1,22 @@
+# Armie, zaopatrzenie i oblężenia
+
+Zakres M3 według [planu](../PLAN.md), rozwijany na podstawie [GDD §10–13](../GDD.md#10-system-wojskowy). Punktem wyjścia jest obecna własność poszczególnych miejsc.
+
+## Przepływ rozgrywki
+
+1. Gracz rekrutuje oddziały z dostępnych definicji, składa armię i może zapisać jej skład jako szablon. Dane określają klasy oddziałów, parametry, koszty, wymagania i limity. Dziesięć poziomów rozwoju to docelowy system. Odblokowanie kolejnych poziomów wiąże się z M4.
+2. Armia otrzymuje cel i przemieszcza się po [grafie dróg](WORLD_AND_EXPANSION.md). Trasa ma obliczony czas. Zaopatrzenie wpływa na sprawność armii. Pełne zasady przepustowości, linii dostaw i skutków odcięcia wymagają doprecyzowania.
+3. Bitwy rozstrzyga symulacja. Skład, teren i morale wpływają na wynik. Raport pokazuje przebieg i straty. GDD opisuje fazy walki, formację i doświadczenie jako elementy docelowego modelu.
+4. Ufortyfikowane miasto może wymagać oblężenia. M3 określi skutki zdobycia miasta głównego i podlokacji, w tym los działających placówek. Rozliczenie roszczeń, warunków pokoju i aneksji należy do M5.
+
+## Dane, stan i interfejs
+
+Definicje oddziałów zawierają parametry bojowe, ruch, koszty, wymagania oraz zdolności oblężnicze. Stan kampanii przechowuje skład armii, liczebność, postęp ruchu, stan zaopatrzenia i postęp starć. Panel armii ma pokazywać przyjęte rozkazy, trasę, czas dotarcia, straty i stan zaopatrzenia. Raport i panel podregionu pokazują skutek zdobycia miasta głównego lub podlokacji.
+
+## Proponowane kryteria odbioru M3
+
+- Zrekrutowana armia przyjmuje szablon i dociera do celu w czasie wynikającym z grafu. Brak połączenia daje informację o niedostępnej trasie.
+- Starcie odtwarza ten sam wynik dla identycznych danych, stanu i ziarna. Raport odzwierciedla straty, wynik i stan oddziałów.
+- Test zdobycia miejsca sprawdza zmianę kontroli oraz stan placówek i fortyfikacji według reguł ustalonych dla M3.
+
+Dostęp do połączenia morskiego wynika z danych mapy. Niezależne floty, transport, blokady oraz pełny system jednostek i formacji powietrznych mają osobny zakres w GDD §13, a jego etap pozostaje do ustalenia.
