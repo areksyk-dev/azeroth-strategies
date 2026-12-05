@@ -155,3 +155,6 @@
 .ctx-item:hover:not(:disabled) { background: linear-gradient(90deg, rgba(255, 209, 0, .28), rgba(255, 209, 0, .04)); }
 .ctx-item:disabled { opacity: .5; cursor: default; }
 .ctx-item .muted { text-shadow: none; white-space: normal; }
+
+.city-block { border-top: 1px solid rgba(255, 209, 0, .18); padding-top: 4px; }
+.city-block.sel { box-shadow: inset 3px 0 0 var(--brass-hi); padding-left: 6px; }

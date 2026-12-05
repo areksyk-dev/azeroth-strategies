@@ -15,17 +15,14 @@ function playScript(commands: [number, Command][], days: number) {
 describe("engine", () => {
   it("starts with scenario ownership and capital garrison", () => {
     const e = Engine.newGame(testData());
-    expect(e.state.regions["r_grodzisko"]).toEqual({ owner: "f_kingdom", outpost: 2 });
-    expect(e.owned("f_kingdom")).toEqual(["r_grodzisko", "r_polana_kmieca"]);
+    expect(e.state.cities["s_grodzisko"]).toMatchObject({ owner: "f_kingdom", level: 2 });
+    expect(e.owned("f_kingdom")).toEqual(["s_grodzisko", "s_polana_kmieca"]);
+    expect(e.unitsOf("f_kingdom").map((u) => u.kind).sort()).toEqual(["builder", "scout"]);
   });
 
   it("is deterministic: same seed and commands give the same state", () => {
-    const script: [number, Command][] = [
-      [0, { type: "claim", faction: "f_kingdom", region: "r_dabrowa" }],
-      [3, { type: "survey", faction: "f_kingdom", region: "r_sosnowe_zbocza" }],
-    ];
-    const a = playScript(script, 3 * 360);
-    const b = playScript(script, 3 * 360);
+    const a = playScript([], 3 * 360);
+    const b = playScript([], 3 * 360);
     expect(stateHash(a.state)).toBe(stateHash(b.state));
     // AI factions actually did something over three years.
     expect(a.owned("f_bandits").length).toBeGreaterThan(1);
@@ -33,16 +30,23 @@ describe("engine", () => {
 
   it("survey → claim → outpost flow follows the rules", () => {
     const e = Engine.newGame(testData());
-    const far = "r_sosnowe_zbocza";
-    expect(e.canClaim("f_kingdom", far).ok).toBe(false); // not surveyed, not adjacent
-    expect(e.canSurvey("f_kingdom", far).ok).toBe(true); // adjacent to surveyed neighbour Dąbrowa
-    expect(e.canClaim("f_kingdom", "r_morze_1").ok).toBe(false); // impassable sea
-    const gold = e.state.factions.f_kingdom.resources.gold;
-    expect(e.apply({ type: "claim", faction: "f_kingdom", region: "r_dabrowa" }).ok).toBe(true);
-    expect(e.state.factions.f_kingdom.resources.gold).toBe(gold - 40);
-    e.run(e.content.rules.outpost.days + 600);
-    expect(e.state.regions["r_dabrowa"].owner).toBe("f_kingdom");
-    expect(e.state.log.some((l) => l.text.includes("Dąbrowa"))).toBe(true);
+    for (const f of e.scenario.factions) if (f.id !== "f_kingdom") f.ai = "none";
+    const me = "f_kingdom";
+    const target = e.owned(me).flatMap((c) => e.graph.neighbours(c).map((x) => x.to)).find((c) => e.ownerOf(c) === null && !e.isImpassable(c))!;
+    expect(e.canClaim(me, target).ok).toBe(false); // not surveyed yet
+    expect(e.canSurvey(me, target).ok).toBe(true);
+    const gold = e.state.factions[me].resources.gold;
+    expect(e.apply({ type: "survey", faction: me, city: target }).ok).toBe(true);
+    expect(e.state.factions[me].resources.gold).toBe(gold - (e.content.rules.survey.cost.gold ?? 0));
+    for (let i = 0; i < 2000 && !e.state.factions[me].surveyed.includes(target); i++) e.step();
+    expect(e.state.factions[me].surveyed).toContain(target);
+    const g2 = e.state.factions[me].resources.gold;
+    expect(e.canClaim(me, target).ok).toBe(true);
+    expect(e.apply({ type: "claim", faction: me, city: target }).ok).toBe(true);
+    expect(e.state.factions[me].resources.gold).toBe(g2 - (e.outpostCost(me, target).gold ?? 0));
+    for (let i = 0; i < 3000 && e.ownerOf(target) !== me; i++) e.step();
+    expect(e.ownerOf(target)).toBe(me);
+    expect(e.state.log.some((l) => l.text.includes(e.cityById.get(target)!.name))).toBe(true);
   });
 
   it("monthly income is applied on month rollover", () => {

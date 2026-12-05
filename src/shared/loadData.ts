@@ -1,5 +1,6 @@
 import type { ContentDef, GameData, ScenarioDef, WorldDef } from "../core/data/types";
 import { migrateWorld } from "../core/data/migrate";
+import { ensureCities } from "../core/geo/cities";
 
 export const LOCAL_WORLD_KEY = "azs.editor.world";
 /** Scenario started when the URL names none. */
@@ -20,9 +21,9 @@ export async function loadGameData(params = new URLSearchParams(location.search)
   const [content, scenario] = await Promise.all([json<ContentDef>("content/base.json"), json<ScenarioDef>(`scenarios/${scenarioId}.json`)]);
   let world: WorldDef;
   if (params.get("world") === "editor" && localStorage.getItem(LOCAL_WORLD_KEY)) {
-    world = migrateWorld(JSON.parse(localStorage.getItem(LOCAL_WORLD_KEY)!));
+    world = ensureCities(migrateWorld(JSON.parse(localStorage.getItem(LOCAL_WORLD_KEY)!)));
   } else {
-    world = migrateWorld(await json<unknown>(`worlds/${scenario.world}.json`));
+    world = ensureCities(migrateWorld(await json<unknown>(`worlds/${scenario.world}.json`)));
   }
   return { world, content, scenario };
 }

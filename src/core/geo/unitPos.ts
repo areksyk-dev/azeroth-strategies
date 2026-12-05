@@ -1,7 +1,7 @@
 import type { Id, Vec2, WorldDef } from "../data/types";
 import type { Unit } from "../sim/state";
-import { regionCenter } from "./geometry";
-import { polylineLength, regionHub } from "./roads";
+import type { CityGraph } from "./cityGraph";
+import { polylineLength } from "./roads";
 
 /** Point at a fraction (0..1) of a polyline's length. */
 export function pointAlong(pts: Vec2[], t: number): Vec2 {
@@ -20,17 +20,11 @@ export function pointAlong(pts: Vec2[], t: number): Vec2 {
   return pts[pts.length - 1];
 }
 
-export function townPos(world: WorldDef, region: Id): Vec2 {
-  return regionCenter(world, region)?.pos ?? regionHub(world, region);
-}
-
-/** Where a unit is drawn: in its region's main town, or on the road it is walking. */
-export function unitPos(world: WorldDef, u: Pick<Unit, "at" | "leg">): Vec2 {
-  if (!u.leg) return townPos(world, u.at);
-  const road = world.roads.find((r) => r.id === u.leg!.road);
-  if (!road) return townPos(world, u.at);
-  const pts = road.a === u.leg.from ? road.points : [...road.points].reverse();
-  // The road's own ends may not touch the towns, so start at one town and finish at the other.
-  const line: Vec2[] = [townPos(world, u.leg.from), ...pts, townPos(world, u.leg.to)];
+/** Where a unit is drawn: in its city, or on the road stretch it is walking. */
+export function unitPos(graph: CityGraph, world: WorldDef, u: Pick<Unit, "at" | "leg">): Vec2 {
+  const city = (id: Id) => world.settlements.find((s) => s.id === id)?.pos ?? [0, 0];
+  if (!u.leg) return city(u.at);
+  const edge = graph.neighbours(u.leg.from).find((e) => e.to === u.leg!.to);
+  const line: Vec2[] = edge ? edge.points : [city(u.leg.from), city(u.leg.to)];
   return pointAlong(line, 1 - u.leg.daysLeft / u.leg.daysTotal);
 }

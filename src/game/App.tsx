@@ -28,6 +28,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const state = client.state;
 
   const [selected, setSelected] = useState<Id | null>(null);
+  const [selectedCity, setSelectedCity] = useState<Id | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
   const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
@@ -41,6 +42,15 @@ export function App({ data: rawData }: { data: GameData }) {
   const say = (t: string) => {
     setToast(t);
     window.setTimeout(() => setToast((x) => (x === t ? null : x)), 4000);
+  };
+  /** Select a city: its subregion's panel opens and the camera goes there. */
+  const focusCity = (id: Id) => {
+    const c = data.world.settlements.find((x) => x.id === id);
+    if (!c) return;
+    setSelected(c.region);
+    setSelectedCity(id);
+    setTab("region");
+    setFocus((f) => ({ x: c.pos[0], y: c.pos[1], n: (f?.n ?? 0) + 1 }));
   };
   const focusRegion = (id: Id) => {
     const r = data.world.regions.find((x) => x.id === id);
@@ -97,7 +107,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const engine = client.view;
   const panel =
     tab === "region" && selected ? (
-      <RegionPanel data={data} state={state} engine={engine} id={selected} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} />
+      <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} />
     ) : tab === "realm" ? (
       <RealmPanel data={data} state={state} engine={engine} onClose={() => setTab(null)} />
     ) : tab === "chronicle" ? (
@@ -114,10 +124,12 @@ export function App({ data: rawData }: { data: GameData }) {
         focus={focus}
         selectedUnit={selectedUnit}
         onSelectUnit={setSelectedUnit}
+        selectedCity={selectedCity}
+        onSelectCity={setSelectedCity}
         onOrder={(id, at) => {
           // As in Stellaris: with a unit selected a right click orders it there, otherwise it opens the menu.
-          if (selectedUnit != null) onCommand({ type: "move", faction: state.player, unit: selectedUnit, region: id });
-          else setCtx({ ...at, region: id });
+          if (selectedUnit != null) onCommand({ type: "move", faction: state.player, unit: selectedUnit, city: id });
+          else setCtx({ ...at, city: id });
         }}
         onContext={setCtx}
         onSelect={(id) => {
@@ -130,17 +142,17 @@ export function App({ data: rawData }: { data: GameData }) {
       <TopBar data={data} state={state} engine={engine} speed={client.speed} onSpeed={setSpeed} onMenu={() => setMenu(true)} />
       <LeftNav tab={tab} onTab={(t) => (t === "region" && !selected ? setTab("realm") : setTab(t))} />
       {panel && <div className="leftpanel">{panel}</div>}
-      <Outliner data={data} state={state} onFocus={focusRegion} onCommand={onCommand} selectedUnit={selectedUnit} onSelectUnit={(id) => {
+      <Outliner data={data} state={state} onFocus={focusCity} onCommand={onCommand} selectedUnit={selectedUnit} onSelectUnit={(id) => {
         setSelectedUnit(id);
         const u = state.units.find((x) => x.id === id);
         if (u) {
-          const p = unitPos(data.world, u);
+          const p = unitPos(engine.graph, data.world, u);
           setFocus((f) => ({ x: p[0], y: p[1], n: (f?.n ?? 0) + 1 }));
         }
       }} />
       <MapModes mode={mode} onMode={setMode} />
       {ctx && (
-        <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} onCommand={onCommand} onOpenRegion={focusRegion} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
+        <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
       )}
       {state.log.length > 0 && (
         <div className="lastevent" onClick={() => setTab("chronicle")}>

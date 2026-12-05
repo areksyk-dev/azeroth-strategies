@@ -231,6 +231,10 @@ export interface RulesDef {
   baseIncome: ResourceBag;
   /** Sending scouts to a region costs supplies; `days` is no longer used (the trip takes as long as the road). */
   survey: { cost: ResourceBag; days: number };
+  /** Chance (0..1) that surveying a city finds an anomaly. */
+  anomalyChance: number;
+  /** Share of a subregion's deposits that lie in its main town. */
+  centerShare: number;
   /** Units walk this many times slower than the road's nominal travel time (so their march is visible). */
   unitDaysFactor: number;
   /** Raising a new scout party at the capital. */
@@ -247,11 +251,35 @@ export interface RulesDef {
   maxParallelProjects: number;
 }
 
+/** A building that turns a city's deposit of one resource into production (like a Stellaris station). */
+export interface BuildingDef {
+  id: Id;
+  /** The resource of the deposit it works. */
+  resource: Id;
+  name: string;
+  cost: ResourceBag;
+  days: number;
+  /** Work places it needs staffed from the subregion's population. */
+  jobs: number;
+  upkeep: ResourceBag;
+}
+
+/** Something a scout may find when a city is surveyed: a one-time reward or a permanent extra deposit. */
+export interface AnomalyDef {
+  id: Id;
+  name: string;
+  weight: number;
+  reward?: ResourceBag;
+  deposit?: ResourceBag;
+}
+
 export interface ContentDef {
   resources: ResourceDef[];
   terrains: TerrainDef[];
   settlementKinds: SettlementKindDef[];
   roadKinds: RoadKindDef[];
+  buildings: BuildingDef[];
+  anomalies: AnomalyDef[];
   rules: RulesDef;
 }
 

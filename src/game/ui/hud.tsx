@@ -153,118 +153,139 @@ export function Panel({ title, onClose, children, sub, kind, crumbs, parchment }
   );
 }
 
-export function RegionPanel({ data, state, engine, id, onClose, onCommand, selectedUnit }: { data: GameData; state: GameState; engine: Engine; id: Id; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null }) {
+export function RegionPanel({ data, state, engine, id, selectedCity, onClose, onCommand, selectedUnit }: { data: GameData; state: GameState; engine: Engine; id: Id; selectedCity?: Id | null; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null }) {
   const region = data.world.regions.find((r) => r.id === id);
   if (!region) return null;
-  const rs = state.regions[id];
   const terrain = data.content.terrains.find((t) => t.id === region.terrain);
   const area = data.world.areas.find((a) => a.id === region.area);
   const continent = data.world.continents.find((c) => c.id === area?.continent);
-  const owner = rs.owner ? data.scenario.factions.find((f) => f.id === rs.owner) : null;
   const me = state.player;
-  const known = state.factions[me].surveyed.includes(id) || rs.owner === me;
   const center = regionCenter(data.world, id);
-  const settlements = data.world.settlements.filter((s) => s.region === id).sort((a, b) => (a.id === center?.id ? -1 : b.id === center?.id ? 1 : 0));
-  const level = data.content.rules.outpostLevels.find((l) => l.level === rs.outpost);
-  const nextLevel = data.content.rules.outpostLevels.find((l) => l.level === rs.outpost + 1);
-  const links = engine.graph.neighbours(id);
-  const survey = engine.canSurvey(me, id);
-  const claim = engine.canClaim(me, id);
-  const upgrade = engine.canUpgrade(me, id);
-  const have = state.factions[me].resources;
-  const project = state.factions[me].projects.find((p) => p.region === id && p.kind !== "station");
-  const stationProjects = state.factions[me].projects.filter((p) => p.region === id && p.kind === "station");
-
+  const cities = data.world.settlements.filter((s) => s.region === id).sort((a, b) => (a.id === center?.id ? -1 : b.id === center?.id ? 1 : 0));
+  const seen = engine.seen(me);
+  const held = new Map<Id, number>();
+  for (const c of cities) {
+    const o = engine.ownerOf(c.id);
+    if (o) held.set(o, (held.get(o) ?? 0) + 1);
+  }
   return (
     <Panel title={region.name} kind="Podregion" crumbs={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter((x): x is string => !!x)} onClose={onClose}>
       <div className="kv">
-        <span>Właściciel</span>
-        <b>{owner ? <><span className="chip" style={{ background: owner.color }} /> {owner.name}</> : terrain?.impassable ? "—" : "Ziemia niczyja"}</b>
-        <span>Umocnienie</span>
-        <b>{level ? `${level.name} (poz. ${level.level})` : "brak"}</b>
-        <span>Rozpoznanie</span>
-        <b>{known ? "zbadany" : "nieznany"}</b>
-        {rs.owner && (
+        <span>Miejsca w podregionie</span>
+        <b>{cities.length}</b>
+        <span>Zajęte</span>
+        <b>
+          {held.size === 0 && "żadne"}
+          {[...held].map(([fid, n]) => {
+            const f = data.scenario.factions.find((x) => x.id === fid);
+            return (
+              <span key={fid} style={{ marginRight: 8 }}>
+                <span className="chip" style={{ background: f?.color }} /> {f?.name} ({n})
+              </span>
+            );
+          })}
+        </b>
+        {engine.workers(id, me) + engine.jobs(id, me) > 0 && (
           <>
-            <span>Ludność</span>
-            <b>{engine.popOf(id)} / {engine.housing(id)}</b>
             <span>Obsada miejsc pracy</span>
-            <b title="Produkcja miasta i podposterunków jest proporcjonalna do obsady.">{Math.round(engine.staffing(id) * 100)}% ({Math.floor(engine.popOf(id) * data.content.rules.pop.workerShare)} / {engine.jobs(id)})</b>
+            <b title="Produkcja budynków jest proporcjonalna do obsady.">{Math.round(engine.staffing(id, me) * 100)}% ({engine.workers(id, me)} / {engine.jobs(id, me)})</b>
           </>
         )}
       </div>
-
-      <h3>Zasoby podregionu</h3>
-      {known ? <Cost bag={terrain?.yields ?? {}} data={data} /> : <p className="muted">Wyślij ekspedycję, aby poznać zasoby.</p>}
-
-      <h3>Lokalizacje</h3>
-      {settlements.length && known ? (
-        <ul className="list">
-          {settlements.map((s) => {
-            const k = data.content.settlementKinds.find((x) => x.id === s.kind);
-            const main = s.id === center?.id;
-            const st = state.stations[s.id];
-            const stOwner = st ? data.scenario.factions.find((f) => f.id === st) : null;
-            const building = stationProjects.find((p) => p.site === s.id);
-            const can = engine.canStation(me, s.id);
-            return (
-              <li key={s.id} className="settlement-row">
-                <span>
-                  <b>{s.name}</b> <span className="muted">{main ? `miasto główne · ${k?.name ?? ""}` : `${k?.name ?? ""} · podlokacja`}</span>
-                </span>
-                <Cost bag={k?.yields ?? {}} data={data} />
-                {!main && stOwner && <span className="muted tiny">Podposterunek: {stOwner.name}</span>}
-                {!main && building && <ProjectRow p={building} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: building.id })} />}
-                {!main && !st && !building && rs.owner === me && (
-                  <ActionButton label="Zbuduj podposterunek" result={can} onClick={() => onCommand({ type: "station", faction: me, site: s.id })}>
-                    <Cost bag={data.content.rules.station.cost} data={data} have={have} /> · {data.content.rules.station.days} dni
-                  </ActionButton>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="muted">{known ? "Brak znanych lokalizacji." : "Nieznane."}</p>
-      )}
-
-      <h3>Drogi</h3>
-      <ul className="list compact">
-        {links.map((e) => (
-          <li key={e.to}>
-            <span>{data.world.regions.find((r) => r.id === e.to)?.name}</span>
-            <span className="muted">
-              {data.content.roadKinds.find((k) => k.id === e.kind)?.name ?? e.kind} · {e.cost} {e.cost === 1 ? "dzień" : "dni"}
-            </span>
-          </li>
+      <p className="muted tiny">Każde zajęte miasto przejmuje własny kawałek podregionu. Nazwa podregionu jest tylko odnośnikiem.</p>
+      {terrain?.impassable && <p className="muted">Teren nie do przebycia.</p>}
+      {!terrain?.impassable &&
+        cities.map((c) => (
+          <CityBlock key={c.id} data={data} state={state} engine={engine} city={c.id} main={c.id === center?.id} known={seen.has(c.id)} selected={c.id === selectedCity} selectedUnit={selectedUnit} onCommand={onCommand} />
         ))}
-        {!links.length && <li className="muted">Żadna droga tu nie prowadzi.</li>}
-      </ul>
+    </Panel>
+  );
+}
 
+function CityBlock({ data, state, engine, city, main, known, selected, selectedUnit, onCommand }: { data: GameData; state: GameState; engine: Engine; city: Id; main: boolean; known: boolean; selected: boolean; selectedUnit?: number | null; onCommand: (c: Parameters<Engine["apply"]>[0]) => void }) {
+  const me = state.player;
+  const def = data.world.settlements.find((s) => s.id === city)!;
+  const cs = state.cities[city];
+  const kind = data.content.settlementKinds.find((k) => k.id === def.kind);
+  const have = state.factions[me].resources;
+  const owner = cs.owner ? data.scenario.factions.find((f) => f.id === cs.owner) : null;
+  const surveyed = engine.isSurveyed(me, city);
+  const mine = cs.owner === me;
+  const level = data.content.rules.outpostLevels.find((l) => l.level === cs.level);
+  const nextLevel = data.content.rules.outpostLevels.find((l) => l.level === cs.level + 1);
+  const anomaly = surveyed ? engine.anomaly(city) : undefined;
+  const projects = state.factions[me].projects.filter((p) => p.city === city && p.kind !== "scout" && p.kind !== "builder");
+  return (
+    <div className={"city-block" + (selected ? " sel" : "")}>
+      <h3>
+        {known ? def.name : "Nieznane miejsce"} <span className="muted tiny">{known ? `${main ? "miasto główne" : "miejsce"} · ${kind?.name ?? ""}` : "poza zasięgiem"}</span>
+      </h3>
+      {!known && <p className="muted tiny">Brak drogi z poznanych ziem.</p>}
+      {known && (
+        <div className="kv">
+          <span>Właściciel</span>
+          <b>{owner ? <><span className="chip" style={{ background: owner.color }} /> {owner.name}</> : "nikt"}</b>
+          {owner && <><span>Posterunek</span><b>{level ? `${level.name} (poz. ${level.level})` : "brak"}</b></>}
+          {mine && <><span>Ludność</span><b>{engine.popOf(city)} / {engine.housing(city)}</b></>}
+          <span>Rozpoznanie</span>
+          <b>{surveyed ? "pełne" : "tylko z daleka"}</b>
+          {anomaly && <><span>Anomalia</span><b>{anomaly.name}</b></>}
+        </div>
+      )}
+      {known && surveyed && (
+        <>
+          <div className="muted tiny">Złoża (każde wymaga budynku, który zbudują budowniczowie):</div>
+          <ul className="list compact">
+            {engine.deposits(city).map((d) => {
+              const b = engine.buildingFor(d.resource);
+              const r = data.content.resources.find((x) => x.id === d.resource);
+              const built = !!b && cs.buildings.includes(b.id);
+              const inProgress = projects.find((p) => p.kind === "building" && p.building === b?.id);
+              const can = b ? engine.canBuild(me, city, b.id) : { ok: false, reason: "Brak budynku dla tego złoża." };
+              return (
+                <li key={d.resource} className="settlement-row">
+                  <span>
+                    <Icon name={r?.icon ?? "coin"} color={r?.color} size={14} /> <b>{r?.name ?? d.resource}</b> +{d.amount}{" "}
+                    <span className="muted tiny">{built ? `· ${b!.name} działa` : b ? `· ${b.name}` : ""}</span>
+                  </span>
+                  {inProgress && <ProjectRow p={inProgress} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: inProgress.id })} />}
+                  {mine && b && !built && !inProgress && (
+                    <ActionButton label={`Zbuduj: ${b.name}`} result={can} onClick={() => onCommand({ type: "build", faction: me, city, building: b.id })}>
+                      <Cost bag={b.cost} data={data} have={have} /> · {b.days} dni
+                    </ActionButton>
+                  )}
+                </li>
+              );
+            })}
+            {!engine.deposits(city).length && <li className="muted">Brak złóż.</li>}
+          </ul>
+        </>
+      )}
+      {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby poznać złoża i anomalie tego miejsca.</p>}
       <div className="actions">
-        {selectedUnit != null && (
-          <ActionButton label="Wyślij tu zaznaczony oddział" result={engine.canMove(me, selectedUnit, id)} onClick={() => onCommand({ type: "move", faction: me, unit: selectedUnit, region: id })}>
-            zwiadowcy
+        {selectedUnit != null && known && (
+          <ActionButton label="Wyślij tu zaznaczony oddział" result={engine.canMove(me, selectedUnit, city)} onClick={() => onCommand({ type: "move", faction: me, unit: selectedUnit, city })}>
+            oddział
           </ActionButton>
         )}
-        {project && <ProjectRow p={project} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: project.id })} />}
-        {!terrain?.impassable && !known && (
-          <ActionButton label="Wyślij zwiadowców" result={survey} onClick={() => onCommand({ type: "survey", faction: me, region: id })}>
+        {known && !surveyed && (
+          <ActionButton label="Wyślij zwiadowców" result={engine.canSurvey(me, city)} onClick={() => onCommand({ type: "survey", faction: me, city })}>
             <Cost bag={data.content.rules.survey.cost} data={data} have={have} /> · po drodze
           </ActionButton>
         )}
-        {!terrain?.impassable && !rs.owner && known && (
-          <ActionButton label={center ? `Załóż posterunek: ${center.name}` : "Załóż posterunek"} result={claim} onClick={() => onCommand({ type: "claim", faction: me, region: id })}>
-            <Cost bag={engine.outpostCost(me, id)} data={data} have={have} /> · {data.content.rules.outpost.days} dni
+        {projects.filter((p) => p.kind !== "building").map((p) => <ProjectRow key={p.id} p={p} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: p.id })} />)}
+        {known && surveyed && !cs.owner && (
+          <ActionButton label={`Załóż posterunek: ${def.name}`} result={engine.canClaim(me, city)} onClick={() => onCommand({ type: "claim", faction: me, city })}>
+            <Cost bag={engine.outpostCost(me, city)} data={data} have={have} /> · {data.content.rules.outpost.days} dni
           </ActionButton>
         )}
-        {rs.owner === me && nextLevel && (
-          <ActionButton label={`Rozbuduj: ${nextLevel.name}`} result={upgrade} onClick={() => onCommand({ type: "upgrade", faction: me, region: id })}>
+        {mine && nextLevel && (
+          <ActionButton label={`Rozbuduj: ${nextLevel.name}`} result={engine.canUpgrade(me, city)} onClick={() => onCommand({ type: "upgrade", faction: me, city })}>
             <Cost bag={nextLevel.upgradeCost} data={data} have={have} /> · {nextLevel.upgradeDays} dni
           </ActionButton>
         )}
       </div>
-    </Panel>
+    </div>
   );
 }
 
@@ -278,16 +299,16 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", survey: "Ekspedycja", outpost: "Budowa posterunku", upgrade: "Rozbudowa", station: "Podposterunek" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean }) {
-  const name = (p.site && data.world.settlements.find((s) => s.id === p.site)?.name) || (data.world.regions.find((r) => r.id === p.region)?.name ?? p.region);
+  const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
   const pct = 100 * (1 - p.daysLeft / p.daysTotal);
   return (
     <div className="project">
       <div className="project-top">
         <button className="link" onClick={onFocus}>
-          {PROJECT_NAMES[p.kind]}: {name}
+          {PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""})` : ""}: {name}
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">
@@ -305,7 +326,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
 
 export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit: number | null; onSelectUnit: (id: number | null) => void }) {
   const me = state.factions[state.player];
-  const owned = Object.keys(state.regions).filter((r) => state.regions[r].owner === state.player);
+  const owned = Object.keys(state.cities).filter((c) => state.cities[c].owner === state.player);
   const slots = data.content.rules.maxParallelProjects;
   const myUnits = state.units.filter((u) => u.faction === state.player);
   const [open, setOpen] = useState<Record<string, boolean>>({ units: true, territory: true, projects: true, rivals: true });
@@ -325,7 +346,7 @@ export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSele
       <div className="ol-scroll">
       <Section id="units" title="Oddziały" count={myUnits.length}>
         {myUnits.map((u) => {
-          const where = data.world.regions.find((r) => r.id === (u.leg ? u.leg.to : u.at))?.name ?? "";
+          const where = data.world.settlements.find((c) => c.id === (u.leg ? u.leg.to : u.at))?.name ?? "";
           return (
             <button key={u.id} className={"ol-row" + (u.id === selectedUnit ? " sel" : "")} onClick={() => onSelectUnit(u.id === selectedUnit ? null : u.id)}>
               <span>{u.name}</span>
@@ -333,7 +354,7 @@ export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSele
             </button>
           );
         })}
-        {selectedUnit != null && <p className="muted tiny">Prawy przycisk myszy na regionie wyśle oddział w drogę. Esc odznacza.</p>}
+        {selectedUnit != null && <p className="muted tiny">Prawy przycisk myszy na mapie wyśle oddział w drogę. Esc odznacza.</p>}
         <button className="ol-row" onClick={() => onCommand({ type: "builder", faction: state.player })}>
           <span>+ Zwerbuj budowniczych</span>
           <span className="muted tiny">{Object.entries(data.content.rules.builder.cost).map(([k, v]) => `${v} ${k}`).join(", ")}</span>
@@ -344,21 +365,21 @@ export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSele
         </button>
       </Section>
       <Section id="territory" title="Terytorium" count={owned.length}>
-        {owned.map((r) => {
-          const reg = data.world.regions.find((x) => x.id === r)!;
-          const lvl = data.content.rules.outpostLevels.find((l) => l.level === state.regions[r].outpost);
+        {owned.map((c) => {
+          const def = data.world.settlements.find((x) => x.id === c)!;
+          const lvl = data.content.rules.outpostLevels.find((l) => l.level === state.cities[c].level);
           return (
-            <button key={r} className="ol-row" onClick={() => onFocus(r)}>
-              <span>{reg.name}</span>
+            <button key={c} className="ol-row" onClick={() => onFocus(c)}>
+              <span>{def.name}</span>
               <span className="muted tiny">{lvl?.name}</span>
             </button>
           );
         })}
       </Section>
-      <Section id="projects" title="Projekty i ekspedycje" count={me.projects.length}>
-        {me.projects.length === 0 && <div className="muted tiny pad">Brak aktywnych projektów. Wybierz podregion na mapie.</div>}
+      <Section id="projects" title="Projekty" count={me.projects.length}>
+        {me.projects.length === 0 && <div className="muted tiny pad">Brak aktywnych projektów. Wybierz miasto na mapie.</div>}
         {me.projects.map((p, i) => (
-          <ProjectRow key={p.id} p={p} data={data} queued={i >= slots} onFocus={() => onFocus(p.region)} onCancel={() => onCommand({ type: "cancel", faction: state.player, project: p.id })} />
+          <ProjectRow key={p.id} p={p} data={data} queued={i >= slots} onFocus={() => onFocus(p.city)} onCancel={() => onCommand({ type: "cancel", faction: state.player, project: p.id })} />
         ))}
       </Section>
       <Section id="rivals" title="Inne frakcje" count={state.factionOrder.length - 1}>
@@ -366,13 +387,13 @@ export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSele
           .filter((f) => f !== state.player)
           .map((fid) => {
             const f = data.scenario.factions.find((x) => x.id === fid)!;
-            const n = Object.values(state.regions).filter((r) => r.owner === fid).length;
+            const n = Object.values(state.cities).filter((c) => c.owner === fid).length;
             return (
-              <button key={fid} className="ol-row" onClick={() => onFocus(f.capital)}>
+              <button key={fid} className="ol-row" onClick={() => onFocus(engineCapital(data, f.capital))}>
                 <span>
                   <span className="chip" style={{ background: f.color }} /> {f.name}
                 </span>
-                <span className="muted tiny">{n} reg.</span>
+                <span className="muted tiny">{n} miast</span>
               </button>
             );
           })}
@@ -380,6 +401,11 @@ export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSele
       </div>
     </aside>
   );
+}
+
+/** The main town of a subregion (where a faction's capital is). */
+function engineCapital(data: GameData, region: Id): Id {
+  return regionCenter(data.world, region)?.id ?? region;
 }
 
 export function MapModes({ mode, onMode }: { mode: MapMode; onMode: (m: MapMode) => void }) {
@@ -408,11 +434,13 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
     <Panel title={fdef.name} kind="Państwo" onClose={onClose}>
       <div className="kv">
         <span>Stolica</span>
-        <b>{data.world.regions.find((r) => r.id === fdef.capital)?.name}</b>
-        <span>Podregiony</span>
+        <b>{data.world.settlements.find((c) => c.id === engine.capitalCity(state.player))?.name}</b>
+        <span>Miasta w posiadaniu</span>
         <b>{owned.length}</b>
-        <span>Zbadane podregiony</span>
+        <span>Rozpoznane miasta</span>
         <b>{state.factions[state.player].surveyed.length}</b>
+        <span>Ludność</span>
+        <b>{owned.reduce((a, c) => a + engine.popOf(c), 0)}</b>
       </div>
       <h3>Bilans miesięczny</h3>
       {bal.lines.map((l) => (
@@ -448,14 +476,14 @@ export function ChroniclePanel({ data, state, onClose, onFocus }: { data: GameDa
 }
 
 /** Right-click menu (as in Stellaris): the orders available for a region or a unit, with the reason when one is blocked. */
-export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand, onOpenRegion, onSelectUnit, onClose }: {
+export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand, onOpenCity, onSelectUnit, onClose }: {
   data: GameData;
   state: GameState;
   engine: Engine;
-  menu: { x: number; y: number; region?: Id; unit?: number };
+  menu: { x: number; y: number; city?: Id; unit?: number };
   selectedUnit: number | null;
   onCommand: (c: Parameters<Engine["apply"]>[0]) => void;
-  onOpenRegion: (id: Id) => void;
+  onOpenCity: (id: Id) => void;
   onSelectUnit: (id: number | null) => void;
   onClose: () => void;
 }) {
@@ -467,30 +495,31 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
     const u = state.units.find((x) => x.id === menu.unit);
     if (!u) return null;
     title = u.name;
-    const mine = u.faction === me;
     items.push({ label: selectedUnit === u.id ? "Odznacz" : "Zaznacz", result: { ok: true }, run: () => onSelectUnit(selectedUnit === u.id ? null : u.id) });
-    if (mine) {
-      items.push({ label: "Zatrzymaj", sub: "po dojściu do końca drogi", result: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
-      const cap = engine.capital(me);
-      if (cap) items.push({ label: "Wróć do stolicy", result: engine.canMove(me, u.id, cap), run: () => onCommand({ type: "move", faction: me, unit: u.id, region: cap }) });
+    if (u.faction === me) {
+      items.push({ label: "Zatrzymaj", sub: "po dojściu do końca odcinka drogi", result: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+      const home = engine.homeCity(me);
+      if (home) items.push({ label: "Wróć do stolicy", result: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
     }
-  } else if (menu.region) {
-    const id = menu.region;
-    const region = data.world.regions.find((r) => r.id === id);
-    if (!region) return null;
-    title = region.name;
-    const known = state.factions[me].surveyed.includes(id) || state.regions[id]?.owner === me;
-    if (selectedUnit != null) items.push({ label: "Wyślij tu zaznaczony oddział", result: engine.canMove(me, selectedUnit, id), run: () => onCommand({ type: "move", faction: me, unit: selectedUnit, region: id }) });
-    if (!known) items.push({ label: "Wyślij zwiadowców", sub: "budowa ruchu po drogach", result: engine.canSurvey(me, id), run: () => onCommand({ type: "survey", faction: me, region: id }) });
-    if (known && !state.regions[id]?.owner) items.push({ label: "Załóż posterunek", sub: "budowniczowie ruszą na miejsce", result: engine.canClaim(me, id), run: () => onCommand({ type: "claim", faction: me, region: id }) });
-    if (state.regions[id]?.owner === me) {
-      items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, region: id }) });
-      for (const s of data.world.settlements) {
-        if (s.region !== id || !isSiteOf(data, s.id) || state.stations[s.id]) continue;
-        items.push({ label: `Podposterunek: ${s.name}`, result: engine.canStation(me, s.id), run: () => onCommand({ type: "station", faction: me, site: s.id }) });
+  } else if (menu.city) {
+    const id = menu.city;
+    const def = data.world.settlements.find((c) => c.id === id);
+    if (!def) return null;
+    const known = engine.seen(me).has(id);
+    title = known ? def.name : "Nieznane miejsce";
+    const cs = state.cities[id];
+    if (selectedUnit != null) items.push({ label: "Wyślij tu zaznaczony oddział", result: engine.canMove(me, selectedUnit, id), run: () => onCommand({ type: "move", faction: me, unit: selectedUnit, city: id }) });
+    if (known && !engine.isSurveyed(me, id)) items.push({ label: "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", result: engine.canSurvey(me, id), run: () => onCommand({ type: "survey", faction: me, city: id }) });
+    if (known && engine.isSurveyed(me, id) && !cs.owner) items.push({ label: "Załóż posterunek", sub: "budowniczowie ruszą na miejsce", result: engine.canClaim(me, id), run: () => onCommand({ type: "claim", faction: me, city: id }) });
+    if (cs.owner === me) {
+      items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, city: id }) });
+      for (const d of engine.deposits(id)) {
+        const b = engine.buildingFor(d.resource);
+        if (!b || cs.buildings.includes(b.id)) continue;
+        items.push({ label: `Zbuduj: ${b.name}`, sub: `złoże +${d.amount}`, result: engine.canBuild(me, id, b.id), run: () => onCommand({ type: "build", faction: me, city: id, building: b.id }) });
       }
     }
-    items.push({ label: "Otwórz panel regionu", result: { ok: true }, run: () => onOpenRegion(id) });
+    items.push({ label: "Otwórz panel", result: { ok: true }, run: () => onOpenCity(id) });
   }
   const left = Math.min(menu.x, window.innerWidth - 270), top = Math.min(menu.y, window.innerHeight - 40 - items.length * 44);
   return (
@@ -507,9 +536,4 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
       </div>
     </>
   );
-}
-
-function isSiteOf(data: GameData, id: Id): boolean {
-  const s = data.world.settlements.find((x) => x.id === id);
-  return !!s && s.role === "site";
 }

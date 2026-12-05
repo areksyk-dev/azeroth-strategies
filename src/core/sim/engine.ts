@@ -1,16 +1,18 @@
-import type { ContentDef, GameData, Id, RegionDef, ResourceBag, ScenarioDef, TerrainDef, WorldDef } from "../data/types";
-import { MoveGraph } from "../geo/graph";
-import { isSite } from "../geo/geometry";
-import { housingOf, jobsOf, staffingOf, startingPop } from "./pop";
+import type { BuildingDef, ContentDef, GameData, Id, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
+import { CityGraph } from "../geo/cityGraph";
+import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
+import { regionCenter } from "../geo/geometry";
+import { housingOf, startingPop } from "./pop";
+import { seenCities } from "./vision";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
 export type Command =
-  | { type: "survey"; faction: Id; region: Id }
-  | { type: "claim"; faction: Id; region: Id }
-  | { type: "upgrade"; faction: Id; region: Id }
-  | { type: "station"; faction: Id; site: Id }
-  | { type: "move"; faction: Id; unit: number; region: Id }
+  | { type: "survey"; faction: Id; city: Id }
+  | { type: "claim"; faction: Id; city: Id }
+  | { type: "upgrade"; faction: Id; city: Id }
+  | { type: "build"; faction: Id; city: Id; building: Id }
+  | { type: "move"; faction: Id; unit: number; city: Id }
   | { type: "scout"; faction: Id }
   | { type: "builder"; faction: Id }
   | { type: "stop"; faction: Id; unit: number }
@@ -32,15 +34,9 @@ export function nextRandom(state: GameState): number {
 }
 
 export function createInitialState(world: WorldDef, content: ContentDef, scenario: ScenarioDef): GameState {
-  const regions: GameState["regions"] = {};
-  for (const r of world.regions) regions[r.id] = { owner: null, outpost: 0 };
+  const cities: GameState["cities"] = {};
+  for (const s of world.settlements) cities[s.id] = { owner: null, level: 0, pop: 0, buildings: [] };
   const factions: Record<Id, FactionState> = {};
-  for (const f of scenario.factions) {
-    const resources: Record<Id, number> = {};
-    for (const res of content.resources) resources[res.id] = f.resources[res.id] ?? 0;
-    factions[f.id] = { id: f.id, resources, income: {}, surveyed: [...f.regions], projects: [] };
-    for (const r of f.regions) regions[r] = { owner: f.id, outpost: r === f.capital ? 2 : 1 };
-  }
   const state: GameState = {
     saveVersion: SAVE_SCHEMA_VERSION,
     worldId: world.id,
@@ -53,25 +49,30 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     player: scenario.playerFaction,
     factions,
     factionOrder: scenario.factions.map((f) => f.id),
-    regions,
-    pop: {},
+    cities,
     units: [],
-    stations: {},
     log: [],
   };
-  for (const f of scenario.factions) {
-    state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: f.capital, route: [] });
-    state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: f.capital, route: [] });
-  }
-  for (const r of world.regions) if (regions[r.id].owner) state.pop[r.id] = startingPop({ world, content }, r.id, regions[r.id].outpost);
-  // Neighbours of owned land start surveyed, as known surroundings.
   const engine = new Engine({ world, content, scenario }, state);
-  for (const fid of state.factionOrder) {
-    const f = state.factions[fid];
-    for (const r of [...f.surveyed]) for (const e of engine.graph.neighbours(r)) if (!f.surveyed.includes(e.to)) f.surveyed.push(e.to);
-    f.surveyed.sort();
-    f.income = engine.monthlyBalance(fid).total;
+  for (const f of scenario.factions) {
+    const resources: Record<Id, number> = {};
+    for (const res of content.resources) resources[res.id] = f.resources[res.id] ?? 0;
+    factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [] };
+    // A faction starts holding the main town of each of its starting subregions, fully built.
+    for (const rid of f.regions) {
+      const c = regionCenter(world, rid);
+      if (!c) continue;
+      const level = rid === f.capital ? 2 : 1;
+      cities[c.id] = { owner: f.id, level, pop: startingPop({ world, content }, c, level), buildings: engine.deposits(c.id).map((d) => engine.buildingFor(d.resource)?.id).filter((x): x is Id => !!x) };
+      factions[f.id].surveyed.push(c.id);
+    }
+    const cap = engine.capitalCity(f.id);
+    if (cap) {
+      state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: cap, route: [] });
+      state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: cap, route: [] });
+    }
   }
+  for (const fid of state.factionOrder) factions[fid].income = engine.monthlyBalance(fid).total;
   return state;
 }
 
@@ -88,9 +89,9 @@ export class Engine {
   readonly world: WorldDef;
   readonly content: ContentDef;
   readonly scenario: ScenarioDef;
-  readonly graph: MoveGraph;
-  readonly regionById: Map<Id, RegionDef>;
-  readonly terrainById: Map<Id, TerrainDef>;
+  readonly graph: CityGraph;
+  readonly cityById: Map<Id, SettlementDef>;
+  private depositCache = new Map<Id, Deposit[]>();
   state: GameState;
 
   constructor(data: GameData, state: GameState) {
@@ -98,9 +99,8 @@ export class Engine {
     this.content = data.content;
     this.scenario = data.scenario;
     this.state = state;
-    this.graph = new MoveGraph(data.world, data.content);
-    this.regionById = new Map(data.world.regions.map((r) => [r.id, r]));
-    this.terrainById = new Map(data.content.terrains.map((t) => [t.id, t]));
+    this.graph = new CityGraph(data.world, data.content);
+    this.cityById = new Map(data.world.settlements.map((s) => [s.id, s]));
   }
 
   static newGame(data: GameData): Engine {
@@ -109,47 +109,181 @@ export class Engine {
 
   // ---------------------------------------------------------------- queries
 
+  /** Cities held by a faction. */
   owned(faction: Id): Id[] {
-    return Object.keys(this.state.regions).filter((r) => this.state.regions[r].owner === faction).sort();
+    return Object.keys(this.state.cities).filter((c) => this.state.cities[c].owner === faction).sort();
   }
 
-  capital(faction: Id): Id | undefined {
-    return this.scenario.factions.find((f) => f.id === faction)?.capital;
+  ownerOf(city: Id): Id | null {
+    return this.state.cities[city]?.owner ?? null;
   }
 
-  isImpassable(region: Id): boolean {
-    const r = this.regionById.get(region);
-    return !r || !!this.terrainById.get(r.terrain)?.impassable;
+  /** The faction's capital: the main town of its capital subregion. */
+  capitalCity(faction: Id): Id | undefined {
+    const rid = this.scenario.factions.find((f) => f.id === faction)?.capital;
+    return rid ? regionCenter(this.world, rid)?.id : undefined;
   }
 
-  hasProject(faction: Id, region: Id, kind?: Project["kind"]): boolean {
-    return this.state.factions[faction].projects.some((p) => p.region === region && (!kind || p.kind === kind));
+  /** Where new parties are raised: the capital if it is still held, else any city of the faction. */
+  homeCity(faction: Id): Id | undefined {
+    const cap = this.capitalCity(faction);
+    return cap && this.ownerOf(cap) === faction ? cap : this.owned(faction)[0];
   }
 
-  outpostCost(faction: Id, region: Id): ResourceBag {
+  regionOf(city: Id): Id {
+    return this.cityById.get(city)?.region ?? "";
+  }
+
+  isImpassable(city: Id): boolean {
+    const rid = this.regionOf(city);
+    const r = this.world.regions.find((x) => x.id === rid);
+    return !r || !!this.content.terrains.find((t) => t.id === r.terrain)?.impassable;
+  }
+
+  /** Cities the faction has heard of: surveyed or held ones and their road neighbours. */
+  seen(faction: Id): Set<Id> {
+    return seenCities(this.graph, this.state, faction);
+  }
+
+  isSurveyed(faction: Id, city: Id): boolean {
+    return this.state.factions[faction]?.surveyed.includes(city) || this.ownerOf(city) === faction;
+  }
+
+  /** What the city can yield (deposits are known to a faction once it has surveyed the city). */
+  deposits(city: Id): Deposit[] {
+    let d = this.depositCache.get(city);
+    if (!d) {
+      d = depositsOf(this.world, this.content, this.scenario.seed, this.cityById.get(city)!);
+      this.depositCache.set(city, d);
+    }
+    return d;
+  }
+
+  anomaly(city: Id) {
+    return anomalyOf(this.content, this.scenario.seed, city);
+  }
+
+  buildingFor(resource: Id): BuildingDef | undefined {
+    return this.content.buildings.find((b) => b.resource === resource);
+  }
+
+  hasProject(faction: Id, city: Id, kind?: Project["kind"]): boolean {
+    return this.state.factions[faction].projects.some((p) => p.city === city && (!kind || p.kind === kind));
+  }
+
+  popOf(city: Id): number {
+    return this.state.cities[city]?.pop ?? 0;
+  }
+
+  housing(city: Id): number {
+    const c = this.cityById.get(city);
+    return c ? housingOf(this, c, this.state.cities[city]?.level ?? 0) : 0;
+  }
+
+  /** Work places of the faction's buildings in a subregion. */
+  jobs(region: Id, faction: Id): number {
+    let jobs = 0;
+    for (const c of this.world.settlements) {
+      if (c.region !== region || this.ownerOf(c.id) !== faction) continue;
+      for (const b of this.state.cities[c.id].buildings) jobs += this.content.buildings.find((x) => x.id === b)?.jobs ?? 0;
+    }
+    return jobs;
+  }
+
+  /** Working hands in a subregion: the faction's people there. */
+  workers(region: Id, faction: Id): number {
+    let pop = 0;
+    for (const c of this.world.settlements) if (c.region === region && this.ownerOf(c.id) === faction) pop += this.popOf(c.id);
+    return Math.floor(pop * this.content.rules.pop.workerShare);
+  }
+
+  /** Share of the work places staffed, 0..1 (the subregion's people work wherever the faction has buildings). */
+  staffing(region: Id, faction: Id): number {
+    const jobs = this.jobs(region, faction);
+    return jobs ? Math.min(1, this.workers(region, faction) / jobs) : 1;
+  }
+
+  /** Cost of founding an outpost at a city: base cost plus more for every road stretch away from your land. */
+  outpostCost(faction: Id, city: Id): ResourceBag {
     const rules = this.content.rules.outpost;
-    const own = this.owned(faction);
-    const hops = this.graph.hops(own).get(region) ?? 1;
+    const hops = this.hopsFromOwned(faction).get(city) ?? 1;
     const bag: Record<Id, number> = {};
     addBag(bag, rules.cost);
     addBag(bag, rules.costPerDistance, Math.max(0, hops - 1));
     return bag;
   }
 
-  canSurvey(faction: Id, region: Id): CommandResult {
+  private hopsFromOwned(faction: Id): Map<Id, number> {
+    const dist = new Map<Id, number>();
+    const queue = this.owned(faction);
+    for (const c of queue) dist.set(c, 0);
+    for (let i = 0; i < queue.length; i++)
+      for (const e of this.graph.neighbours(queue[i])) if (!dist.has(e.to)) (dist.set(e.to, dist.get(queue[i])! + 1), queue.push(e.to));
+    return dist;
+  }
+
+  // ---------------------------------------------------------------- orders: checks
+
+  canSurvey(faction: Id, city: Id): CommandResult {
     const f = this.state.factions[faction];
     if (!f) return { ok: false, reason: "Nieznana frakcja." };
-    if (!this.regionById.has(region)) return { ok: false, reason: "Nieznany region." };
-    if (this.isImpassable(region)) return { ok: false, reason: "Teren nie do przebycia." };
-    if (f.surveyed.includes(region)) return { ok: false, reason: "Region jest już zbadany." };
-    if (this.hasProject(faction, region, "survey")) return { ok: false, reason: "Ekspedycja już tam wyruszyła." };
-    const known = new Set([...f.surveyed, ...this.owned(faction)]);
-    if (!this.graph.neighbours(region).some((e) => known.has(e.to))) return { ok: false, reason: "Region jest poza zasięgiem ekspedycji (brak połączenia z poznanymi ziemiami)." };
-    if (this.scoutsEnRoute(faction).some((u) => u.route[u.route.length - 1] === region || u.leg?.to === region)) return { ok: false, reason: "Zwiadowcy już tam idą." };
-    if (!this.pickScout(faction, region)) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą do tego regionu." };
+    if (!this.cityById.has(city)) return { ok: false, reason: "Nieznane miejsce." };
+    if (this.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
+    if (this.isSurveyed(faction, city)) return { ok: false, reason: "Miejsce jest już w pełni rozpoznane." };
+    if (!this.seen(faction).has(city)) return { ok: false, reason: "Miejsce jest poza zasięgiem (brak drogi z poznanych ziem)." };
+    if (this.scoutsEnRoute(faction).some((u) => u.route[u.route.length - 1] === city || u.leg?.to === city)) return { ok: false, reason: "Zwiadowcy już tam idą." };
+    if (!this.pickScout(faction, city)) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą na miejsce." };
     if (!canAfford(f.resources, this.content.rules.survey.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
+
+  canClaim(faction: Id, city: Id): CommandResult {
+    const f = this.state.factions[faction];
+    if (!f) return { ok: false, reason: "Nieznana frakcja." };
+    const cs = this.state.cities[city];
+    if (!cs) return { ok: false, reason: "Nieznane miejsce." };
+    if (this.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
+    if (cs.owner) return { ok: false, reason: cs.owner === faction ? "Miejsce już należy do Ciebie." : "Miejsce należy do innej frakcji." };
+    if (!f.surveyed.includes(city)) return { ok: false, reason: "Najpierw rozpoznaj miejsce zwiadowcami." };
+    if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
+    if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta." };
+    const nb = this.needBuilder(faction, city);
+    if (!nb.ok) return nb;
+    if (!canAfford(f.resources, this.outpostCost(faction, city))) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  canUpgrade(faction: Id, city: Id): CommandResult {
+    const f = this.state.factions[faction];
+    const cs = this.state.cities[city];
+    if (!f || !cs) return { ok: false, reason: "Nieznane miejsce." };
+    if (cs.owner !== faction) return { ok: false, reason: "To nie jest Twoje miasto." };
+    const next = this.content.rules.outpostLevels.find((l) => l.level === cs.level + 1);
+    if (!next) return { ok: false, reason: "Osiągnięto najwyższy poziom." };
+    if (this.hasProject(faction, city, "upgrade")) return { ok: false, reason: "Rozbudowa już trwa." };
+    const nb = this.needBuilder(faction, city);
+    if (!nb.ok) return nb;
+    if (!canAfford(f.resources, next.upgradeCost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  /** A building on one of the city's deposits (like a Stellaris station on a planet's resource). */
+  canBuild(faction: Id, city: Id, buildingId: Id): CommandResult {
+    const f = this.state.factions[faction];
+    const cs = this.state.cities[city];
+    const b = this.content.buildings.find((x) => x.id === buildingId);
+    if (!f || !cs || !b) return { ok: false, reason: "Nieznany budynek." };
+    if (cs.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w tym mieście." };
+    if (!this.deposits(city).some((d) => d.resource === b.resource)) return { ok: false, reason: "Tu nie ma takiego złoża." };
+    if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
+    if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
+    const nb = this.needBuilder(faction, city);
+    if (!nb.ok) return nb;
+    if (!canAfford(f.resources, b.cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  // ---------------------------------------------------------------- units
 
   unitsOf(faction: Id): Unit[] {
     return this.state.units.filter((u) => u.faction === faction);
@@ -159,56 +293,55 @@ export class Engine {
     return this.unitsOf(faction).filter((u) => u.kind === "scout" && (u.leg || u.route.length));
   }
 
-  /** The idle scout party that reaches the region soonest. */
-  private pickScout(faction: Id, region: Id): Unit | undefined {
+  /** The idle scout party that reaches the city soonest. */
+  private pickScout(faction: Id, city: Id): Unit | undefined {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
       if (u.kind !== "scout" || u.leg || u.route.length) continue;
-      const p = this.graph.path(u.at, region);
+      const p = this.graph.path(u.at, city);
       if (p && p.days < bd) (bd = p.days), (best = u);
     }
     return best;
   }
 
-  /** The idle builder party that reaches the region soonest (one already there wins). */
-  pickBuilder(faction: Id, region: Id): Unit | undefined {
+  /** The idle builder party that reaches the city soonest (one already there wins). */
+  pickBuilder(faction: Id, city: Id): Unit | undefined {
     const busy = new Set(this.state.factions[faction].projects.map((p) => p.builder));
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
       if (u.kind !== "builder" || u.leg || u.route.length || busy.has(u.id)) continue;
-      const days = u.at === region ? 0 : this.graph.path(u.at, region)?.days;
+      const days = u.at === city ? 0 : this.graph.path(u.at, city)?.days;
       if (days !== undefined && days < bd) (bd = days), (best = u);
     }
     return best;
   }
 
-  private needBuilder(faction: Id, region: Id): CommandResult {
-    return this.pickBuilder(faction, region) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
+  private needBuilder(faction: Id, city: Id): CommandResult {
+    return this.pickBuilder(faction, city) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
   }
 
-  canMove(faction: Id, unitId: number, region: Id): CommandResult {
+  canMove(faction: Id, unitId: number, city: Id): CommandResult {
     const u = this.state.units.find((x) => x.id === unitId);
     if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twój oddział." };
-    if (!this.regionById.has(region)) return { ok: false, reason: "Nieznany region." };
-    if (this.isImpassable(region)) return { ok: false, reason: "Teren nie do przebycia." };
+    if (!this.cityById.has(city)) return { ok: false, reason: "Nieznane miejsce." };
+    if (this.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
     const from = u.leg ? u.leg.to : u.at;
-    if (!u.leg && u.at === region) return { ok: false, reason: "Oddział już tam jest." };
-    if (u.leg && (region === u.leg.to || region === u.leg.from)) return { ok: true };
-    if (from !== region && !this.graph.path(from, region)) return { ok: false, reason: "Żadna droga tam nie prowadzi." };
+    if (!u.leg && u.at === city) return { ok: false, reason: "Oddział już tam jest." };
+    if (u.leg && (city === u.leg.to || city === u.leg.from)) return { ok: true };
+    if (from !== city && !this.graph.path(from, city)) return { ok: false, reason: "Żadna droga tam nie prowadzi." };
     return { ok: true };
   }
 
-  private orderMove(u: Unit, region: Id) {
-    if (u.leg && region === u.leg.from && region !== u.leg.to) {
+  private orderMove(u: Unit, city: Id) {
+    if (u.leg && city === u.leg.from && city !== u.leg.to) {
       // Turn back on the road.
-      u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: u.leg.daysTotal - u.leg.daysLeft };
-      if (u.leg.daysLeft <= 0) u.leg.daysLeft = 1;
+      u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: Math.max(1, u.leg.daysTotal - u.leg.daysLeft) };
       u.route = [];
       return;
     }
     const from = u.leg ? u.leg.to : u.at;
-    const path = from === region ? { regions: [from] } : this.graph.path(from, region)!;
-    u.route = path.regions.slice(1);
+    const path = from === city ? { cities: [from] } : this.graph.path(from, city)!;
+    u.route = path.cities.slice(1);
     if (!u.leg) this.startLeg(u);
   }
 
@@ -222,7 +355,7 @@ export class Engine {
       }
       u.route.shift();
       const days = Math.max(1, Math.round(e.cost * (this.content.rules.unitDaysFactor ?? 1)));
-      u.leg = { road: e.road, from: u.at, to: next, daysLeft: days, daysTotal: days };
+      u.leg = { from: u.at, to: next, daysLeft: days, daysTotal: days };
     }
   }
 
@@ -233,104 +366,48 @@ export class Engine {
       if (u.leg.daysLeft > 0) continue;
       u.at = u.leg.to;
       u.leg = undefined;
-      if (u.kind === "scout") this.reveal(u);
+      if (u.kind === "scout") this.survey(u);
       this.startLeg(u);
     }
   }
 
-  /** A party that enters a region learns it and its surroundings. */
-  private reveal(u: Unit) {
+  /** A scout party that reaches a city surveys it: deposits become known and an anomaly may turn up. */
+  private survey(u: Unit) {
     const f = this.state.factions[u.faction];
-    const fresh = !f.surveyed.includes(u.at);
-    for (const id of [u.at, ...this.graph.neighbours(u.at).map((e) => e.to)]) if (!f.surveyed.includes(id)) f.surveyed.push(id);
+    if (f.surveyed.includes(u.at)) return;
+    f.surveyed.push(u.at);
     f.surveyed.sort();
-    if (fresh) this.log(u.faction, `${u.name} dotarli do regionu ${this.regionById.get(u.at)?.name ?? u.at}.`, u.at);
+    const c = this.cityById.get(u.at)!;
+    const an = this.anomaly(u.at);
+    let text = `${u.name} rozpoznali miejsce ${c.name}.`;
+    if (an) {
+      text += ` Znaleźli: ${an.name}.`;
+      if (an.reward) addBag(f.resources, an.reward);
+    }
+    this.log(u.faction, text, c.region);
   }
 
-  canClaim(faction: Id, region: Id): CommandResult {
-    const f = this.state.factions[faction];
-    if (!f) return { ok: false, reason: "Nieznana frakcja." };
-    const rs = this.state.regions[region];
-    if (!rs) return { ok: false, reason: "Nieznany region." };
-    if (this.isImpassable(region)) return { ok: false, reason: "Teren nie do przebycia." };
-    if (rs.owner) return { ok: false, reason: rs.owner === faction ? "Region już należy do Ciebie." : "Region należy do innej frakcji." };
-    if (!f.surveyed.includes(region)) return { ok: false, reason: "Najpierw zbadaj region ekspedycją." };
-    if (this.hasProject(faction, region, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
-    if (!this.graph.neighbours(region).some((e) => this.state.regions[e.to]?.owner === faction)) return { ok: false, reason: "Region musi graniczyć (mieć połączenie) z Twoim terytorium." };
-    const nb = this.needBuilder(faction, region);
-    if (!nb.ok) return nb;
-    if (!canAfford(f.resources, this.outpostCost(faction, region))) return { ok: false, reason: "Brak zasobów." };
-    return { ok: true };
-  }
-
-  canUpgrade(faction: Id, region: Id): CommandResult {
-    const f = this.state.factions[faction];
-    const rs = this.state.regions[region];
-    if (!f || !rs) return { ok: false, reason: "Nieznany region." };
-    if (rs.owner !== faction) return { ok: false, reason: "To nie jest Twój region." };
-    const next = this.content.rules.outpostLevels.find((l) => l.level === rs.outpost + 1);
-    if (!next) return { ok: false, reason: "Osiągnięto najwyższy poziom." };
-    if (this.hasProject(faction, region, "upgrade")) return { ok: false, reason: "Rozbudowa już trwa." };
-    const nb = this.needBuilder(faction, region);
-    if (!nb.ok) return nb;
-    if (!canAfford(f.resources, next.upgradeCost)) return { ok: false, reason: "Brak zasobów." };
-    return { ok: true };
-  }
-
-  /** A station (sub-outpost) at a site of your own subregion. */
-  canStation(faction: Id, site: Id): CommandResult {
-    const f = this.state.factions[faction];
-    if (!f) return { ok: false, reason: "Nieznana frakcja." };
-    const s = this.world.settlements.find((x) => x.id === site);
-    if (!s) return { ok: false, reason: "Nieznana lokalizacja." };
-    if (!isSite(this.world, s)) return { ok: false, reason: "To miasto główne: posterunek obejmuje cały podregion." };
-    if (this.state.regions[s.region]?.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w mieście głównym podregionu." };
-    if (this.state.stations[site]) return { ok: false, reason: "Podposterunek już tu stoi." };
-    if (f.projects.some((p) => p.kind === "station" && p.site === site)) return { ok: false, reason: "Podposterunek jest już w budowie." };
-    const nb = this.needBuilder(faction, s.region);
-    if (!nb.ok) return nb;
-    if (!canAfford(f.resources, this.content.rules.station.cost)) return { ok: false, reason: "Brak zasobów." };
-    return { ok: true };
-  }
-
-  popOf(region: Id): number {
-    return this.state.pop[region] ?? 0;
-  }
-
-  housing(region: Id): number {
-    return housingOf(this, region, this.state.regions[region]?.outpost ?? 0);
-  }
-
-  jobs(region: Id): number {
-    return jobsOf(this, region, this.state.stations);
-  }
-
-  /** Share of the work places staffed from the subregion's population. */
-  staffing(region: Id): number {
-    return staffingOf(this, region, this.popOf(region), this.state.stations);
-  }
+  // ---------------------------------------------------------------- economy
 
   monthlyBalance(faction: Id): IncomeBreakdown {
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: this.content.rules.baseIncome }];
     const levels = this.content.rules.outpostLevels;
-    const terrain: Record<Id, number> = {}, settlements: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
-    for (const rid of this.owned(faction)) {
-      eaten.food = (eaten.food ?? 0) - this.popOf(rid) * this.content.rules.pop.foodPerPop;
-      const rs = this.state.regions[rid];
-      const region = this.regionById.get(rid)!;
-      addBag(terrain, this.terrainById.get(region.terrain)?.yields ?? {});
-      addBag(upkeep, levels.find((l) => l.level === rs.outpost)?.upkeep ?? {}, -1);
-    }
-    // The main town yields with its subregion; a site only once it has your station.
-    for (const s of this.world.settlements) {
-      if (this.state.regions[s.region]?.owner !== faction) continue;
-      if (isSite(this.world, s)) {
-        if (this.state.stations[s.id] !== faction) continue;
-        addBag(upkeep, this.content.rules.station.upkeep, -1);
+    const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
+    for (const cid of this.owned(faction)) {
+      const cs = this.state.cities[cid];
+      const city = this.cityById.get(cid)!;
+      addBag(upkeep, levels.find((l) => l.level === cs.level)?.upkeep ?? {}, -1);
+      eaten.food = (eaten.food ?? 0) - cs.pop * this.content.rules.pop.foodPerPop;
+      const staffing = this.staffing(city.region, faction);
+      for (const bid of cs.buildings) {
+        const b = this.content.buildings.find((x) => x.id === bid);
+        if (!b) continue;
+        addBag(upkeep, b.upkeep, -1);
+        const dep = this.deposits(cid).find((d) => d.resource === b.resource);
+        if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * staffing;
       }
-      addBag(settlements, this.content.settlementKinds.find((k) => k.id === s.kind)?.yields ?? {}, this.staffing(s.region));
     }
-    lines.push({ label: "Tereny regionów", bag: terrain }, { label: "Miasta i podposterunki (według obsady)", bag: settlements }, { label: "Utrzymanie posterunków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
+    lines.push({ label: "Produkcja budynków (według obsady)", bag: production }, { label: "Utrzymanie posterunków i budynków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     return { total, lines };
@@ -344,16 +421,16 @@ export class Engine {
     const rules = this.content.rules;
     switch (cmd.type) {
       case "survey": {
-        const r = this.canSurvey(cmd.faction, cmd.region);
+        const r = this.canSurvey(cmd.faction, cmd.city);
         if (!r.ok) return r;
         addBag(f.resources, rules.survey.cost, -1);
-        this.orderMove(this.pickScout(cmd.faction, cmd.region)!, cmd.region);
+        this.orderMove(this.pickScout(cmd.faction, cmd.city)!, cmd.city);
         return r;
       }
       case "move": {
-        const r = this.canMove(cmd.faction, cmd.unit, cmd.region);
+        const r = this.canMove(cmd.faction, cmd.unit, cmd.city);
         if (!r.ok) return r;
-        this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.region);
+        this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.city);
         return r;
       }
       case "stop": {
@@ -362,46 +439,46 @@ export class Engine {
         u.route = []; // finishes the stretch of road it is on, then stands
         return { ok: true };
       }
-      case "builder": {
-        const cap = this.capital(cmd.faction);
-        if (!cap || this.state.regions[cap]?.owner !== cmd.faction) return { ok: false, reason: "Brak stolicy, w której można zwerbować budowniczych." };
-        if (f.projects.some((p) => p.kind === "builder")) return { ok: false, reason: "Budowniczowie są już werbowani." };
-        if (!canAfford(f.resources, rules.builder.cost)) return { ok: false, reason: "Brak zasobów." };
-        addBag(f.resources, rules.builder.cost, -1);
-        this.addProject(f, "builder", cap, rules.builder.days);
-        return { ok: true };
-      }
-      case "scout": {
-        const cap = this.capital(cmd.faction);
-        if (!cap || this.state.regions[cap]?.owner !== cmd.faction) return { ok: false, reason: "Brak stolicy, w której można zwerbować zwiadowców." };
-        if (f.projects.some((p) => p.kind === "scout")) return { ok: false, reason: "Zwiadowcy są już werbowani." };
-        if (!canAfford(f.resources, rules.scout.cost)) return { ok: false, reason: "Brak zasobów." };
-        addBag(f.resources, rules.scout.cost, -1);
-        this.addProject(f, "scout", cap, rules.scout.days);
-        return { ok: true };
-      }
       case "claim": {
-        const r = this.canClaim(cmd.faction, cmd.region);
+        const r = this.canClaim(cmd.faction, cmd.city);
         if (!r.ok) return r;
-        addBag(f.resources, this.outpostCost(cmd.faction, cmd.region), -1);
-        this.addBuildProject(f, "outpost", cmd.region, rules.outpost.days);
+        addBag(f.resources, this.outpostCost(cmd.faction, cmd.city), -1);
+        this.addBuildProject(f, "outpost", cmd.city, rules.outpost.days);
         return r;
       }
       case "upgrade": {
-        const r = this.canUpgrade(cmd.faction, cmd.region);
+        const r = this.canUpgrade(cmd.faction, cmd.city);
         if (!r.ok) return r;
-        const next = rules.outpostLevels.find((l) => l.level === this.state.regions[cmd.region].outpost + 1)!;
+        const next = rules.outpostLevels.find((l) => l.level === this.state.cities[cmd.city].level + 1)!;
         addBag(f.resources, next.upgradeCost, -1);
-        this.addBuildProject(f, "upgrade", cmd.region, next.upgradeDays, next.level);
+        this.addBuildProject(f, "upgrade", cmd.city, next.upgradeDays, { level: next.level });
         return r;
       }
-      case "station": {
-        const r = this.canStation(cmd.faction, cmd.site);
+      case "build": {
+        const r = this.canBuild(cmd.faction, cmd.city, cmd.building);
         if (!r.ok) return r;
-        const s = this.world.settlements.find((x) => x.id === cmd.site)!;
-        addBag(f.resources, rules.station.cost, -1);
-        this.addBuildProject(f, "station", s.region, rules.station.days, undefined, s.id);
+        const b = this.content.buildings.find((x) => x.id === cmd.building)!;
+        addBag(f.resources, b.cost, -1);
+        this.addBuildProject(f, "building", cmd.city, b.days, { building: b.id });
         return r;
+      }
+      case "builder": {
+        const home = this.homeCity(cmd.faction);
+        if (!home) return { ok: false, reason: "Brak miasta, w którym można zwerbować budowniczych." };
+        if (f.projects.some((p) => p.kind === "builder")) return { ok: false, reason: "Budowniczowie są już werbowani." };
+        if (!canAfford(f.resources, rules.builder.cost)) return { ok: false, reason: "Brak zasobów." };
+        addBag(f.resources, rules.builder.cost, -1);
+        this.addProject(f, "builder", home, rules.builder.days);
+        return { ok: true };
+      }
+      case "scout": {
+        const home = this.homeCity(cmd.faction);
+        if (!home) return { ok: false, reason: "Brak miasta, w którym można zwerbować zwiadowców." };
+        if (f.projects.some((p) => p.kind === "scout")) return { ok: false, reason: "Zwiadowcy są już werbowani." };
+        if (!canAfford(f.resources, rules.scout.cost)) return { ok: false, reason: "Brak zasobów." };
+        addBag(f.resources, rules.scout.cost, -1);
+        this.addProject(f, "scout", home, rules.scout.days);
+        return { ok: true };
       }
       case "cancel": {
         const i = f.projects.findIndex((p) => p.id === cmd.project);
@@ -413,23 +490,20 @@ export class Engine {
   }
 
   /** A building project run by the nearest idle builder party: it walks there first, the work starts on arrival. */
-  private addBuildProject(f: FactionState, kind: Project["kind"], region: Id, days: number, level?: number, site?: Id) {
-    const u = this.pickBuilder(f.id, region)!;
-    this.addProject(f, kind, region, days, level, site);
+  private addBuildProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}) {
+    const u = this.pickBuilder(f.id, city)!;
+    this.addProject(f, kind, city, days, extra);
     f.projects[f.projects.length - 1].builder = u.id;
-    if (u.at !== region) this.orderMove(u, region);
+    if (u.at !== city) this.orderMove(u, city);
   }
 
-  private addProject(f: FactionState, kind: Project["kind"], region: Id, days: number, level?: number, site?: Id) {
-    const p: Project = { id: this.state.nextId++, kind, region, daysLeft: days, daysTotal: days };
-    if (level !== undefined) p.level = level;
-    if (site !== undefined) p.site = site;
-    f.projects.push(p);
+  private addProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}) {
+    f.projects.push({ id: this.state.nextId++, kind, city, daysLeft: days, daysTotal: days, ...extra });
   }
 
   // ---------------------------------------------------------------- time
 
-  /** Advance one game day. Order: projects → month rollover (economy, AI). */
+  /** Advance one game day. Order: units → projects → month rollover (economy, AI). */
   step(): void {
     const s = this.state;
     s.tick++;
@@ -456,9 +530,9 @@ export class Engine {
     const slots = this.content.rules.maxParallelProjects;
     const onSite = (p: Project) => {
       const u = this.state.units.find((x) => x.id === p.builder);
-      return !!u && !u.leg && u.at === p.region;
+      return !!u && !u.leg && u.at === p.city;
     };
-    // Recruiting goes by slots; building goes on only while its builder party stands at the site.
+    // Recruiting goes by slots; building goes on only while its builder party stands in the city.
     const active = [...f.projects.filter((p) => p.builder === undefined).slice(0, slots), ...f.projects.filter((p) => p.builder !== undefined && onSite(p))];
     for (const p of active) p.daysLeft--;
     for (const p of active.filter((p) => p.daysLeft <= 0)) {
@@ -468,41 +542,33 @@ export class Engine {
   }
 
   private complete(f: FactionState, p: Project) {
-    const name = this.regionById.get(p.region)?.name ?? p.region;
-    const rs = this.state.regions[p.region];
+    const city = this.cityById.get(p.city);
+    if (!city) return;
+    const cs = this.state.cities[p.city];
     if (p.kind === "builder") {
-      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: p.region, route: [] });
-      this.log(f.id, `Nowi budowniczowie gotowi w regionie ${name}.`, p.region);
+      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: p.city, route: [] });
+      this.log(f.id, `Nowi budowniczowie gotowi w mieście ${city.name}.`, city.region);
     } else if (p.kind === "scout") {
-      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: p.region, route: [] });
-      this.log(f.id, `Nowi zwiadowcy gotowi w regionie ${name}.`, p.region);
-    } else if (p.kind === "survey") {
-      if (!f.surveyed.includes(p.region)) {
-        f.surveyed.push(p.region);
-        f.surveyed.sort();
-      }
-      this.log(f.id, `Ekspedycja zbadała region ${name}.`, p.region);
+      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: p.city, route: [] });
+      this.log(f.id, `Nowi zwiadowcy gotowi w mieście ${city.name}.`, city.region);
     } else if (p.kind === "outpost") {
-      if (rs.owner) {
-        this.log(f.id, `Budowa posterunku w regionie ${name} przerwana – region zajęła inna frakcja.`, p.region);
+      if (cs.owner) {
+        this.log(f.id, `Budowa posterunku w mieście ${city.name} przerwana – zajęła je inna frakcja.`, city.region);
         return;
       }
-      rs.owner = f.id;
-      rs.outpost = 1;
-      this.state.pop[p.region] = this.content.rules.pop.colonists;
-      for (const e of this.graph.neighbours(p.region)) if (!f.surveyed.includes(e.to)) f.surveyed.push(e.to);
-      f.surveyed.sort();
-      this.log(f.id, `Założono posterunek w regionie ${name}.`, p.region);
-    } else if (p.kind === "station") {
-      const site = this.world.settlements.find((s) => s.id === p.site);
-      if (!site || rs.owner !== f.id || this.state.stations[site.id]) return;
-      this.state.stations[site.id] = f.id;
-      this.log(f.id, `Zbudowano podposterunek: ${site.name} (${name}).`, p.region);
+      cs.owner = f.id;
+      cs.level = 1;
+      cs.pop = Math.min(this.content.rules.pop.colonists, this.housing(p.city));
+      this.log(f.id, `Założono posterunek w mieście ${city.name}.`, city.region);
+    } else if (p.kind === "building") {
+      if (cs.owner !== f.id || !p.building || cs.buildings.includes(p.building)) return;
+      cs.buildings.push(p.building);
+      this.log(f.id, `Zbudowano: ${this.content.buildings.find((b) => b.id === p.building)?.name ?? p.building} (${city.name}).`, city.region);
     } else if (p.kind === "upgrade") {
-      if (rs.owner !== f.id) return;
-      rs.outpost = Math.max(rs.outpost, p.level ?? rs.outpost + 1);
-      const lvl = this.content.rules.outpostLevels.find((l) => l.level === rs.outpost);
-      this.log(f.id, `Posterunek w regionie ${name} rozbudowano do poziomu: ${lvl?.name ?? rs.outpost}.`, p.region);
+      if (cs.owner !== f.id) return;
+      cs.level = Math.max(cs.level, p.level ?? cs.level + 1);
+      const lvl = this.content.rules.outpostLevels.find((l) => l.level === cs.level);
+      this.log(f.id, `Posterunek w mieście ${city.name} rozbudowano do poziomu: ${lvl?.name ?? cs.level}.`, city.region);
     }
   }
 
@@ -521,13 +587,14 @@ export class Engine {
   /** Fed towns grow towards their housing; when the faction's food runs out they lose people. */
   private growPopulation(fid: Id, starving: boolean) {
     const rules = this.content.rules.pop;
-    for (const rid of this.owned(fid)) {
-      const pop = this.popOf(rid), room = this.housing(rid);
-      let next = pop;
-      if (starving) next = Math.max(0, pop - Math.max(1, Math.floor(pop * rules.starvation)));
-      else if (pop < room) next = Math.min(room, pop + Math.max(1, Math.round(pop * rules.growth)));
-      else if (pop > room) next = pop - 1;
-      this.state.pop[rid] = next;
+    for (const cid of this.owned(fid)) {
+      const cs = this.state.cities[cid];
+      const room = this.housing(cid);
+      let next = cs.pop;
+      if (starving) next = Math.max(0, cs.pop - Math.max(1, Math.floor(cs.pop * rules.starvation)));
+      else if (cs.pop < room) next = Math.min(room, cs.pop + Math.max(1, Math.round(cs.pop * rules.growth)));
+      else if (cs.pop > room) next = cs.pop - 1;
+      cs.pop = next;
     }
     if (starving && fid === this.state.player) this.log(fid, "Głód: zapasy żywności się skończyły, ludność maleje.");
   }
@@ -536,40 +603,35 @@ export class Engine {
     const def = this.scenario.factions.find((f) => f.id === fid);
     if (!def || def.ai === "none") return;
     const f = this.state.factions[fid];
-    const slots = this.content.rules.maxParallelProjects;
-    if (f.projects.length >= slots) return;
-    const value = (rid: Id) => {
-      const t = this.terrainById.get(this.regionById.get(rid)!.terrain);
-      let v = Object.values(t?.yields ?? {}).reduce<number>((a, b) => a + (b ?? 0), 0);
-      for (const s of this.world.settlements) if (s.region === rid) v += 2;
-      return v + nextRandom(this.state); // random tie-break, deterministic
-    };
-    const own = new Set(this.owned(fid));
-    const frontier = [...new Set([...own].flatMap((r) => this.graph.neighbours(r).map((e) => e.to)))].filter((r) => !own.has(r)).sort();
+    const rules = this.content.rules;
+    const own = this.owned(fid);
+    if (!own.length) return;
+    const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
+    // Builders do the building: raise another party when none is free (at most two).
+    if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;
+    const value = (cid: Id) => this.deposits(cid).reduce((a, d) => a + d.amount, 0) + nextRandom(this.state); // random tie-break, deterministic
 
+    // Put buildings on the deposits of held cities first, then claim, then survey.
     if (def.ai === "turtle") {
-      const cap = def.capital;
-      if (this.canUpgrade(fid, cap).ok) this.apply({ type: "upgrade", faction: fid, region: cap });
+      const cap = this.capitalCity(fid);
+      if (cap && this.canUpgrade(fid, cap).ok) return void this.apply({ type: "upgrade", faction: fid, city: cap });
       if ((f.resources.influence ?? 0) < 150) return;
     }
-    // Builders do the building: raise another party when none is free (at most two).
-    if (!this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id)) && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2) {
-      if (this.apply({ type: "builder", faction: fid }).ok) return;
+    for (const cid of own) {
+      for (const d of this.deposits(cid)) {
+        const b = this.buildingFor(d.resource);
+        if (b && this.canBuild(fid, cid, b.id).ok) return void this.apply({ type: "build", faction: fid, city: cid, building: b.id });
+      }
     }
-    const claimable = frontier.filter((r) => this.canClaim(fid, r).ok);
+    const frontier = [...new Set(own.flatMap((c) => this.graph.neighbours(c).map((e) => e.to)))].filter((c) => this.ownerOf(c) === null).sort();
+    const claimable = frontier.filter((c) => this.canClaim(fid, c).ok);
     if (claimable.length) {
-      const best = claimable.map((r) => [r, value(r)] as const).sort((a, b) => b[1] - a[1])[0][0];
-      this.apply({ type: "claim", faction: fid, region: best });
-      return;
+      const best = claimable.map((c) => [c, value(c)] as const).sort((a, b) => b[1] - a[1])[0][0];
+      return void this.apply({ type: "claim", faction: fid, city: best });
     }
-    // Nothing to claim: put stations on the sites of your own land.
-    const site = this.world.settlements.find((s) => this.canStation(fid, s.id).ok);
-    if (site && nextRandom(this.state) < 0.5) {
-      this.apply({ type: "station", faction: fid, site: site.id });
-      return;
-    }
-    const surveyable = Object.keys(this.state.regions).filter((r) => this.canSurvey(fid, r).ok).sort();
-    if (surveyable.length) this.apply({ type: "survey", faction: fid, region: surveyable[Math.floor(nextRandom(this.state) * surveyable.length)] });
+    const surveyable = frontier.filter((c) => this.canSurvey(fid, c).ok);
+    if (surveyable.length) this.apply({ type: "survey", faction: fid, city: surveyable[Math.floor(nextRandom(this.state) * surveyable.length)] });
+    void rules;
   }
 
   private log(faction: Id | null, text: string, region?: Id) {

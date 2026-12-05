@@ -1,6 +1,9 @@
 import { unitPos } from "../../core/geo/unitPos";
+import { CityGraph } from "../../core/geo/cityGraph";
+import { cityCells, depositsOf } from "../../core/geo/cities";
+import { seenCities } from "../../core/sim/vision";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useMemo, useRef, useState } from "react";
+import { createContext, useContext, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GameData, Id, Vec2 } from "../../core/data/types";
 import { edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
@@ -19,8 +22,10 @@ interface Props {
   focus?: CameraFocus;
   selectedUnit?: number | null;
   onSelectUnit?: (id: number | null) => void;
-  /** Right click on a region. */
-  onOrder?: (region: Id, at: { x: number; y: number }) => void;
+  selectedCity?: Id | null;
+  onSelectCity?: (id: Id | null) => void;
+  /** Right click on a city's territory. */
+  onOrder?: (city: Id, at: { x: number; y: number }) => void;
   /** Right click on a unit. */
   onContext?: (m: MapMenu) => void;
 }
@@ -29,9 +34,13 @@ interface Props {
 export interface MapMenu {
   x: number;
   y: number;
-  region?: Id;
+  city?: Id;
   unit?: number;
 }
+
+/** Things every layer needs: the road network between cities, the cities the player has heard of, the territory of each city. */
+const MapCtx = createContext<{ graph: CityGraph; seen: Set<Id>; cells: Map<Id, Vec2[][]>; cityRegion: Map<Id, Id> } | null>(null);
+const useMap = () => useContext(MapCtx)!;
 
 // Layer heights. Flat layers are a few units apart (not fractions): with the camera hundreds of
 // units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
@@ -40,7 +49,13 @@ const H = { ground: -6, mountainBase: -3, fill: 0, water: 1, edge: 2, areaEdge: 
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
+  const graph = useMemo(() => new CityGraph(props.data.world, props.data.content), [props.data.world, props.data.content]);
+  const cells = useMemo(() => cityCells(props.data.world), [props.data.world]);
+  const cityRegion = useMemo(() => new Map(props.data.world.settlements.map((c) => [c.id, c.region])), [props.data.world]);
+  const seen = useMemo(() => seenCities(graph, props.state, props.state.player), [graph, props.state]);
+  const ctx = useMemo(() => ({ graph, seen, cells, cityRegion }), [graph, seen, cells, cityRegion]);
   return (
+    <MapCtx.Provider value={ctx}>
     <Canvas
       camera={{ fov: 38, near: 20, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
       gl={{ antialias: true, logarithmicDepthBuffer: true }}
@@ -57,7 +72,7 @@ export function MapView(props: Props) {
       <HierarchyBorders data={props.data} />
       <Roads data={props.data} mode={props.mode} />
       <FactionBorders data={props.data} state={props.state} />
-      {props.selected && <Selection data={props.data} id={props.selected} />}
+      {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
       <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
@@ -66,6 +81,7 @@ export function MapView(props: Props) {
       <SettlementYields data={props.data} state={props.state} />
       <AreaLabels data={props.data} />
     </Canvas>
+    </MapCtx.Provider>
   );
 }
 
@@ -99,21 +115,24 @@ function areaColor(data: GameData, areaId: Id | undefined): THREE.Color {
 const UNOWNED_GREY = "#9b9b97";
 const UNOWNED_OPACITY = 0.55;
 
-function isUnowned(data: GameData, state: GameState, id: Id, mode: MapMode): boolean {
-  const terrain = data.content.terrains.find((t) => t.id === data.world.regions.find((r) => r.id === id)?.terrain);
-  return mode === "political" && !state.regions[id]?.owner && !terrain?.impassable;
+function cityOwner(state: GameState, city: Id): Id | null {
+  return state.cities[city]?.owner ?? null;
 }
 
-function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, hovered: boolean): THREE.Color {
-  const region = data.world.regions.find((r) => r.id === id)!;
+function isUnowned(data: GameData, state: GameState, city: Id, mode: MapMode): boolean {
+  const region = data.world.regions.find((r) => r.id === data.world.settlements.find((s) => s.id === city)?.region);
+  const terrain = data.content.terrains.find((t) => t.id === region?.terrain);
+  return mode === "political" && !cityOwner(state, city) && !terrain?.impassable;
+}
+
+function cellColor(data: GameData, state: GameState, city: Id, regionKnown: boolean, mode: MapMode, hovered: boolean): THREE.Color {
+  const region = data.world.regions.find((r) => r.id === data.world.settlements.find((s) => s.id === city)?.region)!;
   const terrain = data.content.terrains.find((t) => t.id === region.terrain);
   const c = new THREE.Color(terrain?.color ?? "#888");
-  const rs = state.regions[id];
-  const player = state.factions[state.player];
-  const known = player?.surveyed.includes(id) || rs?.owner === state.player;
+  const owner = cityOwner(state, city);
   if (mode === "political") {
-    if (rs?.owner) {
-      const fc = data.scenario.factions.find((f) => f.id === rs.owner)?.color ?? "#fff";
+    if (owner) {
+      const fc = data.scenario.factions.find((f) => f.id === owner)?.color ?? "#fff";
       c.lerp(tmpA.set(fc), 0.62);
     } else if (!terrain?.impassable) {
       c.set(UNOWNED_GREY); // unclaimed land stays grey until someone takes it
@@ -125,29 +144,37 @@ function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, ho
     c.getHSL(hsl);
     c.setHSL(hsl.h, hsl.s * 0.35, Math.min(0.75, hsl.l + 0.15));
   }
-  if (!known && !terrain?.impassable && !(mode === "political" && !rs?.owner)) c.multiplyScalar(0.55); // fog of the unknown
+  if (!regionKnown && !terrain?.impassable && !(mode === "political" && !owner)) c.multiplyScalar(0.55); // fog of the unknown
   if (hovered) c.lerp(tmpA.set("#fff3d0"), 0.22);
   return c;
 }
 
-function Regions({ data, state, mode, onSelect, onOrder }: Props) {
+/** The land, drawn in cells: each city's part of its subregion (the whole subregion where it has one city). */
+function Regions({ data, state, mode, onSelect, onSelectCity, onOrder }: Props) {
+  const { cells, seen, cityRegion } = useMap();
   const geos = useMemo(
-    () => data.world.regions.map((r) => ({ id: r.id, geo: polygonGeometry(regionRings(data.world, r), H.fill) })),
-    [data.world],
+    () => [...cells].filter(([, rings]) => rings.length).map(([id, rings]) => ({ id, region: cityRegion.get(id)!, geo: polygonGeometry(rings, H.fill) })),
+    [cells, cityRegion],
   );
+  const knownRegions = useMemo(() => {
+    const k = new Set<Id>();
+    for (const c of seen) k.add(cityRegion.get(c)!);
+    return k;
+  }, [seen, cityRegion]);
   const [hover, setHover] = useState<Id | null>(null);
-  const click = (id: Id) => (e: ThreeEvent<MouseEvent>) => {
+  const click = (id: Id, region: Id) => (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6) return; // was a drag
     e.stopPropagation();
-    onSelect(id);
+    onSelect(region);
+    onSelectCity?.(id);
   };
   return (
     <group>
-      {geos.map(({ id, geo }) => (
+      {geos.map(({ id, region, geo }) => (
         <mesh
           key={id}
           geometry={geo}
-          onClick={click(id)}
+          onClick={click(id, region)}
           onContextMenu={(e) => {
             e.nativeEvent.preventDefault();
             e.stopPropagation();
@@ -159,7 +186,7 @@ function Regions({ data, state, mode, onSelect, onOrder }: Props) {
           }}
           onPointerOut={() => setHover((h) => (h === id ? null : h))}
         >
-          <meshBasicMaterial color={regionColor(data, state, id, mode, hover === id)} side={THREE.DoubleSide} transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.9} />
+          <meshBasicMaterial color={cellColor(data, state, id, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide} transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.9} />
         </mesh>
       ))}
     </group>
@@ -365,6 +392,7 @@ function SettlementLabels({ data }: { data: GameData }) {
   const items = useMemo(
     () =>
       data.world.settlements
+        .filter((s) => !s.id.startsWith("s_auto_"))
         .map((s) => {
           const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
           const h = isSite(data.world, s) ? 7 : 9;
@@ -414,17 +442,17 @@ function SettlementLabels({ data }: { data: GameData }) {
 
 /** What a place yields, under its name, once the subregion is known to the player. */
 function SettlementYields({ data, state }: { data: GameData; state: GameState }) {
-  const known = new Set(state.factions[state.player]?.surveyed ?? []);
+  const me = state.factions[state.player];
+  const surveyed = new Set([...(me?.surveyed ?? []), ...Object.keys(state.cities).filter((c) => state.cities[c].owner === state.player)]);
   const items = data.world.settlements
-    .filter((s) => known.has(s.region) || state.regions[s.region]?.owner === state.player)
+    .filter((s) => surveyed.has(s.id))
     .map((s) => {
-      const kind = data.content.settlementKinds.find((k) => k.id === s.kind);
-      const rows = Object.entries(kind?.yields ?? {})
-        .filter(([, v]) => v)
-        .map(([id, v]) => {
-          const r = data.content.resources.find((x) => x.id === id);
-          return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: v as number };
-        });
+      const built = new Set(state.cities[s.id]?.buildings ?? []);
+      const rows = depositsOf(data.world, data.content, data.scenario.seed, s).map((d) => {
+        const r = data.content.resources.find((x) => x.id === d.resource);
+        const b = data.content.buildings.find((x) => x.resource === d.resource);
+        return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: d.amount, built: !!b && built.has(b.id) };
+      });
       if (!rows.length) return null;
       const { tex, aspect } = yieldsTexture(rows);
       const h = isSite(data.world, s) ? 11 : 13;
@@ -483,38 +511,19 @@ function HierarchyBorders({ data }: { data: GameData }) {
 
 /** Thick faction-coloured border on each side of an edge where ownership changes. */
 function FactionBorders({ data, state }: { data: GameData; state: GameState }) {
-  const ownerKey = data.world.regions.map((r) => state.regions[r.id]?.owner ?? "-").join(",");
-  const edges = useMemo(() => edgeOwners(data.world), [data.world]);
+  const { cells } = useMap();
+  const ownerKey = Object.keys(state.cities).map((c) => state.cities[c].owner ?? "-").join(",");
   const meshes = useMemo(() => {
     const byFaction = new Map<Id, number[]>();
-    const ringOf = new Map<Id, Id[][]>(data.world.regions.map((r) => [r.id, r.parts]));
-    for (const [key, owners] of edges) {
-      const [a, b] = key.split("|");
-      const sides = owners.length === 1 ? [owners[0], null] : owners;
-      for (const rid of sides) {
-        if (!rid) continue;
-        const own = state.regions[rid]?.owner;
-        if (!own) continue;
-        const other = sides.find((x) => x !== rid);
-        if (other && state.regions[other]?.owner === own) continue;
-        // Direction of the edge as it runs in this region's ring decides which side is "inside".
-        let pa = data.world.vertices[a], pb = data.world.vertices[b];
-        for (const ring of ringOf.get(rid) ?? []) {
-          const i = ring.indexOf(a);
-          if (i >= 0 && ring[(i + 1) % ring.length] === b) break;
-          if (i >= 0 && ring[(i - 1 + ring.length) % ring.length] === b) {
-            [pa, pb] = [pb, pa];
-            break;
-          }
-        }
-        const ccw = isCcw(data, rid);
-        const list = byFaction.get(own) ?? [];
-        ribbon([pa, pb], 3.2, H.border, list, ccw ? 1.8 : -1.8);
-        byFaction.set(own, list);
-      }
+    for (const [city, rings] of cells) {
+      const own = state.cities[city]?.owner;
+      if (!own) continue;
+      const list = byFaction.get(own) ?? [];
+      for (const ring of rings) ribbon([...ring, ring[0], ring[1]], 3.2, H.border, list);
+      byFaction.set(own, list);
     }
     return [...byFaction].map(([f, pos]) => ({ f, geo: geometryFrom(pos), color: data.scenario.factions.find((x) => x.id === f)?.color ?? "#fff" }));
-  }, [ownerKey, edges]);
+  }, [ownerKey, cells]);
   return (
     <group>
       {meshes.map((m) => (
@@ -526,32 +535,15 @@ function FactionBorders({ data, state }: { data: GameData; state: GameState }) {
   );
 }
 
-const ccwCache = new WeakMap<object, Map<Id, boolean>>();
-function isCcw(data: GameData, rid: Id): boolean {
-  let m = ccwCache.get(data.world);
-  if (!m) ccwCache.set(data.world, (m = new Map()));
-  if (!m.has(rid)) {
-    const r = data.world.regions.find((x) => x.id === rid)!;
-    const pts = regionRings(data.world, r)[0];
-    let s = 0;
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i], q = pts[(i + 1) % pts.length];
-      s += p[0] * q[1] - q[0] * p[1];
-    }
-    // y points down in map space, so positive shoelace sum = clockwise on screen.
-    m.set(rid, s > 0);
-  }
-  return m.get(rid)!;
-}
 
 function Selection({ data, id }: { data: GameData; id: Id }) {
+  const { cells } = useMap();
   const ref = useRef<THREE.MeshBasicMaterial>(null);
   const geo = useMemo(() => {
-    const r = data.world.regions.find((x) => x.id === id);
     const pos: number[] = [];
-    if (r) for (const ring of regionRings(data.world, r)) ribbon([...ring, ring[0], ring[1]], 3, H.select, pos);
+    for (const ring of cells.get(id) ?? []) ribbon([...ring, ring[0], ring[1]], 3, H.select, pos);
     return geometryFrom(pos);
-  }, [id, data.world]);
+  }, [id, cells, data.world]);
   useFrame(({ clock }) => {
     if (ref.current) ref.current.opacity = 0.65 + Math.sin(clock.elapsedTime * 4) * 0.3;
   });
@@ -564,7 +556,7 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
 
 /** Scout parties walking the roads. They glide towards their position, which only changes once a day. */
 function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { data: GameData; state: GameState; selectedUnit: number | null; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
-  const known = new Set(state.factions[state.player]?.surveyed ?? []);
+  const { seen: known } = useMap();
   const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at) || (u.leg && (known.has(u.leg.from) || known.has(u.leg.to))));
   return (
     <group>
@@ -580,7 +572,8 @@ function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { d
 
 function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data: GameData; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const ref = useRef<THREE.Group>(null);
-  const pos = unitPos(data.world, unit);
+  const { graph } = useMap();
+  const pos = unitPos(graph, data.world, unit);
   const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 26)];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
   const tex = useMemo(() => unitIconTexture(unit.kind, color), [unit.kind, color]);
@@ -629,9 +622,9 @@ function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data:
 function Settlements({ data, state }: { data: GameData; state: GameState }) {
   return (
     <group>
-      {data.world.settlements.map((s) => {
+      {data.world.settlements.filter((s) => !s.id.startsWith("s_auto_")).map((s) => {
         const kind = data.content.settlementKinds.find((k) => k.id === s.kind);
-        const owner = state.regions[s.region]?.owner;
+        const owner = state.cities[s.id]?.owner;
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
         if (s.kind === "capital") return <City key={s.id} pos={s.pos} />;
         // Sites (farms, camps…) are small; the main town of a subregion is a full marker.
@@ -640,7 +633,7 @@ function Settlements({ data, state }: { data: GameData; state: GameState }) {
           return (
             <mesh key={s.id} position={[s.pos[0], H.road + 1.5, s.pos[1]]}>
               <cylinderGeometry args={[3, 3.4, 4, 8]} />
-              <meshBasicMaterial color={state.stations[s.id] ? data.scenario.factions.find((f) => f.id === state.stations[s.id])?.color ?? "#ccc" : "#5a4126"} />
+              <meshBasicMaterial color={owner ? color : "#5a4126"} />
             </mesh>
           );
         return (
@@ -673,17 +666,15 @@ function City({ pos }: { pos: Vec2 }) {
 }
 
 function Outposts({ data, state }: { data: GameData; state: GameState }) {
-  const spots = useMemo(() => new Map(data.world.regions.map((r) => [r.id, regionLabelPoint(data.world, r)])), [data.world]);
   return (
     <group>
-      {data.world.regions.map((r) => {
-        const rs = state.regions[r.id];
-        if (!rs?.owner || !rs.outpost) return null;
-        const p = spots.get(r.id)!;
-        const color = data.scenario.factions.find((f) => f.id === rs.owner)?.color ?? "#fff";
-        const hgt = 10 + rs.outpost * 3;
+      {data.world.settlements.map((c) => {
+        const cs = state.cities[c.id];
+        if (!cs?.owner || !cs.level) return null;
+        const color = data.scenario.factions.find((f) => f.id === cs.owner)?.color ?? "#fff";
+        const hgt = 10 + cs.level * 3;
         return (
-          <group key={r.id} position={[p[0] - 26, 0, p[1] + 12]}>
+          <group key={c.id} position={[c.pos[0] - 14, 0, c.pos[1] + 6]}>
             <mesh position={[0, hgt / 2, 0]}>
               <cylinderGeometry args={[0.7, 0.7, hgt, 5]} />
               <meshBasicMaterial color="#2a1c10" />
