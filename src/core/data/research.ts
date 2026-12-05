@@ -20,6 +20,7 @@ export interface TechnologyDef {
   name: string;
   field: ResearchField;
   branch: string;
+  artwork?: string;
   tier: number;
   cost: number;
   weight: number;

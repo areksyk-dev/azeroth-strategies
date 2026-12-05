@@ -54,13 +54,21 @@ Zasady:
 | **M1. Fundament** | Czas i pauza, [mapa i ekspansja](systems/WORLD_AND_EXPANSION.md), kamera, zaznaczanie, frakcje, własność, dochód miesięczny, prosta AI, zapis, edytor z importem i świat testowy | Zakres bazowy |
 | M2. Gospodarka i osadnictwo | [Osady, ich poziomy, dzielnice i budynki, grupy ludności, zawody, produkcja i łańcuchy oraz zakładanie osad](systems/ECONOMY_AND_SETTLEMENTS.md) | W toku. Pierwsze receptury oraz odkrycia w Regionach 18 i 27 |
 | M3. Wojsko | [Armie, ruch po grafie, szablony, bitwy automatyczne, zaopatrzenie i oblężenia](systems/MILITARY.md) | Planowany |
-| M4. Technologie i tradycje | [Trzy dziedziny badań, 300 technologii, karty i odblokowania](systems/TECHNOLOGY.md), tradycje i dziedzictwa cywilizacyjne, dziesięć poziomów wojskowych | Działają badania gospodarcze i budowlane. Tradycje i wojskowe zastosowania w dalszym zakresie |
+| M4. Technologie i tradycje | [Trzy dziedziny badań, 679 technologii, karty i odblokowania](systems/TECHNOLOGY.md), tradycje i dziedzictwa cywilizacyjne, dziesięć poziomów wojskowych | Działają badania gospodarcze i budowlane. Tradycje i wojskowe zastosowania w dalszym zakresie |
 | M5. Dyplomacja | Opinie, pakty, wojny, roszczenia, okupacja, traktaty pokojowe, handel między frakcjami i wasalizacja | Planowany |
 | M6. AI | Cele i osobowości, zarządzanie gospodarką i osadami, ekspansja, rekrutacja, wojny, dyplomacja, kampanie testowe bez grafiki | Planowany |
 | M7. Zawartość | Pełna mapa Arka, frakcje, bohaterowie, wydarzenia, eksploracja i anomalie, dungeony i raidy, artefakty, monumentalne budowle, przekształcanie świata, mechaniki frakcji i kryzysy | Planowany |
 | M8. Oprawa | Rzeźba terenu, woda, modele, LOD, animacje, dźwięk, muzyka, pogoda, optymalizacja, balans, edytory zawartości, samouczek i Electron | Planowany |
 
 Mapa pokrycia wyróżnia mechaniki bez zatwierdzonego etapu, w tym politykę wewnętrzną, szpiegostwo, pełne floty i lotnictwo, Radę Azeroth oraz warunki zwycięstwa. Pozostają częścią wizji gry.
+
+## Przywódcy ludzkiej kampanii
+
+Pierwszy zakres z [GDD §16–17](GDD.md#16-bohaterowie-i-przywódcy) obejmuje ludzkich kandydatów do rekrutacji oraz radę królestwa. W zakładce **Bohaterowie** można porównać koszt, doświadczenie i cechę kandydata. Nowe postacie wchodzą na poziomach 1–3, a służba pozwala osiągnąć poziom 5. Skład ofert zmienia się kwartalnie.
+
+Przywódcy zwiadowców prowadzą oddziały rozpoznawcze. Otrzymują doświadczenie za odwiedzenie wcześniej nierozpoznanego miejsca, a ich cecha wpływa na podróż lub nagrody. W **Polityce** można powołać generała na marszałka, zarządcę na kanclerza i uczonego na mistrza badań. Powołanie włącza premię cechy i zapewnia doświadczenie miesięczne. Przydział do armii nastąpi wraz z M3. Pozostałe królestwa i rasy należą do dalszego zakresu.
+
+Punktem odniesienia dla klas, poziomów, cech i stanowisk rady jest oficjalny opis rozszerzenia. [Stellaris Galactic Paragons](https://www.paradoxinteractive.com/games/stellaris/add-ons/stellaris-galactic-paragons)
 
 ## Skala mapy i kampanii
 

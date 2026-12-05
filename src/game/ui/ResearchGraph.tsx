@@ -12,7 +12,7 @@ const artworkOrder: Record<ResearchField, string[]> = {
 };
 
 export function ResearchArtwork({ technology }: { technology: TechnologyDef }) {
-  const index = artworkOrder[technology.field].indexOf(technology.id.split(".")[1]);
+  const index = artworkOrder[technology.field].indexOf(technology.artwork ?? technology.id.split(".")[1]);
   if (index < 0) return <div className="research-art research-art-fallback" aria-hidden="true"><Icon name={RESEARCH_FIELDS[technology.field].icon} /></div>;
   return <div className="research-art" aria-hidden="true">
     <span style={{
@@ -71,6 +71,8 @@ export function ResearchGraph({ technologies, selected, status, matches, onSelec
   const layout = useMemo(() => layoutResearch(technologies), [technologies]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const selectedNode = useRef<HTMLButtonElement>(null);
+  const earnedIds = layout.nodes.filter(({ tech }) => status(tech.id) === "complete").map(({ tech }) => tech.id).join("\n");
+  const matchedIds = matches && [...matches].join("\n");
 
   useEffect(() => {
     selectedNode.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -85,6 +87,8 @@ export function ResearchGraph({ technologies, selected, status, matches, onSelec
     layer.height = layout.height * ratio;
     ctx.scale(ratio, ratio);
     const byId = new Map(layout.nodes.map((node) => [node.tech.id, node]));
+    const earnedNodes = new Set(earnedIds.split("\n"));
+    const matchedNodes = matchedIds !== undefined ? new Set(matchedIds.split("\n")) : undefined;
     for (const destination of layout.nodes) {
       const { tech, x, y } = destination;
       const links = [...(tech.requires ?? []).map((id) => ({ id, optional: false })),
@@ -93,8 +97,8 @@ export function ResearchGraph({ technologies, selected, status, matches, onSelec
         const origin = byId.get(id);
         if (!origin) continue;
         const focused = selected === id || selected === tech.id;
-        const visible = !matches || matches.has(id) || matches.has(tech.id);
-        const earned = status(id) === "complete";
+        const visible = !matchedNodes || matchedNodes.has(id) || matchedNodes.has(tech.id);
+        const earned = earnedNodes.has(id);
         const head = y - nodeSize / 2 - 3;
         const tail = origin.y + nodeSize / 2;
         const middle = (head + tail) / 2;
@@ -115,7 +119,7 @@ export function ResearchGraph({ technologies, selected, status, matches, onSelec
         ctx.fill();
       }
     }
-  }, [layout, matches, selected, status]);
+  }, [layout, matchedIds, selected, earnedIds]);
 
   return (
     <div className="research-graph-viewport" aria-label="Drzewo technologii">

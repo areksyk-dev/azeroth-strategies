@@ -1,5 +1,6 @@
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
+import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
 
 export const SAVE_SCHEMA_VERSION = 6;
 
@@ -60,6 +61,7 @@ export interface FactionState {
   projects: Project[];
   /** Hired people: scout parties need one each. */
   leaders: Leader[];
+  council?: Partial<Record<CouncilSeat, number>>;
   /** Preferred occupation in each subregion. Missing means balanced staffing. */
   workPriorities?: Record<Id, Id>;
   research?: ResearchState;
@@ -68,6 +70,10 @@ export interface FactionState {
 export interface Leader {
   id: number;
   name: string;
+  career?: LeaderCareer;
+  trait?: LeaderTrait;
+  xp?: number;
+  candidate?: string;
 }
 
 /** A city (settlement) in play: who holds it, its outpost level, its people and buildings. */

@@ -20,7 +20,8 @@
 .research-field-emblem { width: 31px; height: 31px; flex: none; display: grid; place-items: center; border: 1px solid #8a693b; border-radius: 50%; background: #171316; }
 .research-tools { padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #191617; border-bottom: 1px solid #5b492f; }
 .research-view, .research-filters { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 13px; }
-.research-tools button, .research-tools input { min-width: 0; padding: 4px 8px; color: #eddbb9; border: 1px solid #615342; background: #211b1a; }
+.research-tools button, .research-tools input, .research-tools select { min-width: 0; padding: 4px 8px; color: #eddbb9; border: 1px solid #615342; background: #211b1a; }
+.research-tools select { max-width: min(100%, 220px); }
 .research-tools button { cursor: pointer; }
 .research-tools button:hover, .research-tools button[aria-pressed="true"] { border-color: #c69e54; background: #433123; }
 .research-tools input { width: 165px; }
