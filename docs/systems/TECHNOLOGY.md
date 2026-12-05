@@ -1,6 +1,8 @@
 # Technologie i badania
 
-Zakres M4 dla ludzi według [GDD §14](../GDD.md#14-badania-technologiczne). Docelowy katalog liczy **300 technologii**, po 100 dla Magii, Inżynierii i Rozwoju Społecznego. Każda dziedzina ma pięć poziomów i dziesięć ścieżek z dwiema technologiami na poziom. Osobny [katalog technologii](TECHNOLOGY_CATALOG.md) zawiera propozycje nazw i zakres każdej ścieżki.
+Zakres M4 dla ludzi według [GDD §14](../GDD.md#14-badania-technologiczne). Gra wczytuje [300 kart z danych](../../public/data/content/technologies.json), po 100 dla Magii, Inżynierii i Rozwoju Społecznego. Każda dziedzina ma pięć poziomów i dziesięć ścieżek z dwiema technologiami na poziom. Osobny [katalog technologii](TECHNOLOGY_CATALOG.md) opisuje zakres ścieżek.
+
+Nazwy dziedzin, ścieżek i technologii są po angielsku. Każda z 30 ścieżek ma małą ilustrację wykorzystywaną na jej kartach, także w katalogu.
 
 ## Wnioski z analizy Stellaris
 
@@ -21,9 +23,9 @@ Podział funkcji w katalogu jest równie ważny jak liczba kart. Fizyka rozwija 
 ## Badania w kampanii
 
 - Każda frakcja ma do jednej aktywnej technologii w każdej dziedzinie. Panel pokazuje trzy propozycje z kwalifikującej się puli, wymagania, koszt, źródła dochodu i efekt. Po zakończeniu projektu losuje następne karty. Niewybrane wcześniej karty mają mniejszą wagę w następnym doborze. Wybór, propozycje i zachowany postęp są częścią zapisu kampanii.
-- Dostęp do kolejnego poziomu proponuję otwierać po sześciu ukończonych technologiach z poprzedniego poziomu w tej samej dziedzinie. Poszczególne karty mają też wymagania konkretnych technologii, a część korzysta z odkryć na mapie. Dane rozróżniają wymagania „wszystkie” i „co najmniej jedno”, żeby skrzyżowanie dwóch ścieżek miało znaczenie.
+- Dostęp do kolejnego poziomu otwiera sześć ukończonych technologii z poprzedniego poziomu w tej samej dziedzinie. Poszczególne karty mają też wymagania konkretnych technologii, a część korzysta z odkryć na mapie. Dane rozróżniają wymagania „wszystkie” i „co najmniej jedno”.
 - Zwykłe karty korzystają z ważonego doboru bez duplikatów. Rzadkie karty mają własne wagi, a odkrycia specjalne mogą dodać stałą propozycję. Dobór przechodzi przez deterministyczne losowanie symulacji. Ponowne otwarcie panelu lub wczytanie kampanii pokazuje ten sam zestaw.
-- Trzy zasoby badań są rozliczane co miesiąc. Bez aktywnej technologii mogą pozostać w zapasie do przyszłego projektu. Odkrycie może przyznać punkty dziedziny albo częściowo przyspieszyć konkretną kartę. W istniejących zapisach ogólny zasób badań można przeliczyć na punkty trzech dziedzin podczas migracji.
+- Trzy zasoby badań są rozliczane co miesiąc. Bez aktywnej technologii pozostają w zapasie. Niezużyte punkty po ukończeniu karty przechodzą na kolejne miesiące. Rozpoznanie Wieży Azory i latarni Westfall przyznaje punkty oraz stałą propozycję odpowiedniej karty. Przy wczytywaniu starszego zapisu ogólny zapas badań dzieli się równo między dziedziny. Ogólny miesięczny dochód z bibliotek i administracji zasila Rozwój Społeczny.
 
 ## Źródła i odblokowania
 
@@ -33,11 +35,9 @@ Podział funkcji w katalogu jest równie ważny jak liczba kart. Fizyka rozwija 
 | Inżynieria | Kopalnia Jangolode, kuźnie Stormwind, obóz drwali w Eastvale | Zaawansowane warsztaty, ulepszenia dzielnic, machiny oblężnicze, rodzaje uzbrojenia |
 | Rozwój społeczny | Biblioteka Stormwind, świątynie, zapisy i punkty orientacyjne jak latarnia Westfall | Urzędy, szkolnictwo, efekty rolnicze, typy rekrutacji oraz rozwój osad |
 
-Odkrycia ujawniają potencjał lokalizacji. Regularną produkcję badań dają obsadzone budynki, a ich poziom i technologie wpływają na wydajność. Efekty kart należy zapisać jako odwołania do budynków, dzielnic, jednostek lub konkretnych modyfikatorów. Pierwsze działające karty powinny wpływać na systemy dostępne w M2. Karty wojskowe wejdą do puli razem z odpowiednimi jednostkami i regułami M3.
+Odkrycia ujawniają potencjał lokalizacji. Regularna produkcja przypisana do budynku zależy od obsady, poziomu i premii badań. Odkrycia mogą także przyznać trwały lokalny przychód po objęciu miejsca. Powiązania zapisano po identyfikatorach istniejących budynków i miejsc. Działają m.in. blokady odlewni, stolarni, wieży magów i zakładu Jangolode oraz premie do wydajności, wzrostu, kosztu zakładania posterunku i tempa budowy. Karty z planowanymi oddziałami mają dziś aktywną premię gospodarczą lub organizacyjną. Rekrutacja nowych oddziałów pozostaje częścią M3.
 
-## Kolejność wdrożenia i odbioru
+## Weryfikacja i dalszy zakres
 
-1. Dodać trzy zasoby, produkcję z istniejących osad i budynków oraz kompatybilny zapis badań.
-2. Wdrożyć dobór kart, panel, progres miesięczny, wymagania i pierwszy zestaw działających odblokowań dla trzech dziedzin.
-3. Przenosić zweryfikowane ścieżki z katalogu do danych gry, uzupełniając koszty, wagi i efekty. Walidator sprawdza duplikaty, cykle, nieosiągalne wymagania i każde odwołanie do zasobu, budynku lub jednostki.
-4. W teście kampanii gracz równocześnie prowadzi trzy badania, uzyskuje punkty z obsadzonych budynków, odblokowuje budynek oraz bonus gospodarczy i po odczycie kontynuuje dokładnie te same projekty. Po włączeniu M3 sprawdzamy także odblokowanie jednostki.
+1. Walidator sprawdza duplikaty, nieosiągalne wymagania, zasoby oraz odwołania do budynków i źródeł. Testy obejmują równoległe projekty, odtworzenie kart i postępu po wczytaniu, blokadę i odblokowanie odlewni oraz migrację starszego zapisu.
+2. Koszty i premie wymagają dalszego balansu podczas kampanii. Wraz z M3 jednostki wymagają własnego katalogu i testu rekrutacji zależnej od badań. Tradycje pozostają osobnym zakresem M4.

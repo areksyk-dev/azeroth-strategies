@@ -1,9 +1,11 @@
 import type { BuildingDef, BuildingLevelDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
+import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type ResearchField } from "../data/research";
 import { CityGraph } from "../geo/cityGraph";
 import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
 import { regionCenter } from "../geo/geometry";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
+import { ResearchSystem } from "./research";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -15,6 +17,7 @@ export type Command =
   | { type: "build"; faction: Id; city: Id; building: Id; unit?: number }
   | { type: "upgradeBuilding"; faction: Id; city: Id; building: Id; unit?: number }
   | { type: "workPriority"; faction: Id; region: Id; occupation: Id | null }
+  | { type: "research"; faction: Id; field: ResearchField; technology: Id | null }
   | { type: "move"; faction: Id; unit: number; city: Id }
   | { type: "scout"; faction: Id }
   | { type: "builder"; faction: Id }
@@ -74,6 +77,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       // The capital starts with a builders' yard and a scouts' lodge.
       if (rid === f.capital) for (const b of content.buildings) if (b.trains) cities[c.id].buildings.push(b.id);
     }
+    engine.research.initialize(factions[f.id], true);
     const cap = engine.capitalCity(f.id);
     if (cap) {
       const lid = state.nextId++;
@@ -113,6 +117,7 @@ export class Engine {
   readonly scenario: ScenarioDef;
   readonly graph: CityGraph;
   readonly cityById: Map<Id, SettlementDef>;
+  readonly research: ResearchSystem;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
   state: GameState;
@@ -121,6 +126,7 @@ export class Engine {
     this.world = data.world;
     this.content = data.content;
     this.scenario = data.scenario;
+    this.research = new ResearchSystem(data.content.research, data.scenario.seed);
     this.state = state;
     this.graph = new CityGraph(data.world, data.content);
     this.cityById = new Map(data.world.settlements.map((s) => [s.id, s]));
@@ -205,7 +211,9 @@ export class Engine {
   trainingDays(city: Id, kind: "scout" | "builder"): number {
     const building = this.content.buildings.find((candidate) => candidate.trains === kind);
     const factor = building ? this.buildingProfile(city, building.id).training : 1;
-    return Math.max(1, Math.ceil(this.content.rules[kind].days * factor));
+    const bonus = this.research.bonus(this.state.factions[this.ownerOf(city) ?? ""], "training");
+    const days = Math.ceil(this.content.rules[kind].days * factor);
+    return Math.max(1, Math.round(days / (1 + bonus)));
   }
 
   /** A hired leader no party or project uses yet. */
@@ -275,7 +283,12 @@ export class Engine {
     const next = this.content.rules.buildingLevels?.find((profile) => profile.level === this.buildingProfile(city, building.id).level + 1);
     if (!next) return undefined;
     const cost = Object.fromEntries(Object.entries(building.cost).map(([id, amount]) => [id, Math.ceil((amount ?? 0) * next.cost)]));
-    return { level: next.level, cost, days: Math.ceil(building.days * next.days) };
+    return { level: next.level, cost, days: this.buildDays(city, building.days * next.days) };
+  }
+
+  buildDays(city: Id, days: number) {
+    const bonus = this.research.bonus(this.state.factions[this.ownerOf(city) ?? ""], "construction");
+    return Math.max(1, Math.round(Math.ceil(days) / (1 + bonus)));
   }
 
   hasProject(faction: Id, city: Id, kind?: Project["kind"]): boolean {
@@ -294,7 +307,7 @@ export class Engine {
     for (const id of state?.buildings ?? []) {
       total += Math.round((this.content.buildings.find((b) => b.id === id)?.housing ?? 0) * this.buildingProfile(city, id).housing);
     }
-    return total;
+    return Math.round(total * (1 + this.research.bonus(this.state.factions[state?.owner ?? ""], "housing")));
   }
 
   /** Only a faction's own inhabitants and workplaces participate in its local workforce. */
@@ -335,6 +348,8 @@ export class Engine {
     const bag: Record<Id, number> = {};
     addBag(bag, rules.cost);
     addBag(bag, rules.costPerDistance, Math.max(0, hops - 1));
+    const discount = this.research.bonus(this.state.factions[faction], "claim");
+    if (discount > 0) for (const id of Object.keys(bag)) bag[id] = Math.round(bag[id] / (1 + discount));
     return bag;
   }
 
@@ -402,6 +417,8 @@ export class Engine {
     if (!this.availableBuildings(faction, city).includes(b)) {
       return { ok: false, reason: b.district ? "Teren nie pozwala na tę dzielnicę." : b.recipe || b.housing != null ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
     }
+    const gates = this.research.buildingGate(f, buildingId);
+    if (gates.length) return { ok: false, reason: `Wymaga technologii: ${gates.map((tech) => tech.name).join(" lub ")}.` };
     if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
     if (b.district) {
@@ -536,21 +553,38 @@ export class Engine {
       text += ` Odkryto: ${point.name}.`;
       if (point.reward) addBag(f.resources, point.reward);
     }
+    for (const site of this.content.research?.sites ?? []) {
+      if (site.city !== u.at) continue;
+      if (site.discovery) addBag(f.resources, researchBag(site.discovery));
+      if (site.unlock) {
+        this.research.discover(f, site.unlock);
+        const technology = this.research.byId.get(site.unlock);
+        if (technology) text += ` Udostępniono badanie: ${technology.name}.`;
+      }
+    }
+    this.research.initialize(f, true);
     this.log(u.faction, text, c.region);
   }
 
   // ---------------------------------------------------------------- economy
 
   monthlyBalance(faction: Id): IncomeBreakdown {
-    const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: this.content.rules.baseIncome }];
+    const research = this.content.research;
+    const state = this.state.factions[faction];
+    const base = { ...this.content.rules.baseIncome };
+    const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: base }];
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
     const districtProduction: Record<Id, number> = {};
+    const science: Record<Id, number> = {};
+    if (research) addBag(science, researchBag(research.baseIncome));
     const recipes: RecipeStatus[] = [];
     const staffingByRegion = new Map<Id, Workplace[]>();
     for (const cid of this.owned(faction)) {
       const cs = this.state.cities[cid];
       const city = this.cityById.get(cid)!;
+      const sites = research?.sites.filter((site) => site.city === cid && site.income) ?? [];
+      for (const site of sites) if (!site.building) addBag(science, researchBag(site.income!));
       addBag(upkeep, levels.find((l) => l.level === cs.level)?.upkeep ?? {}, -1);
       eaten.food = (eaten.food ?? 0) - cs.pop * this.content.rules.pop.foodPerPop;
       let places = staffingByRegion.get(city.region);
@@ -565,6 +599,9 @@ export class Engine {
         const place = places.find((p) => p.city === cid && p.building === bid);
         const staffing = b.jobs ? (place ? place.filled / place.capacity : 0) : 1;
         const productivity = staffing * profile.output;
+        const buildingResearch = research?.buildings[bid];
+        if (buildingResearch && staffing > 0) addBag(science, researchBag(buildingResearch), productivity);
+        for (const site of sites) if (site.building === bid && staffing > 0) addBag(science, researchBag(site.income!), productivity);
         addBag(upkeep, b.upkeep, -profile.upkeep);
         if (b.district?.output && staffing > 0) addBag(districtProduction, b.district.output, productivity);
         if (b.recipe) {
@@ -579,6 +616,23 @@ export class Engine {
         const dep = this.deposits(cid).find((d) => d.resource === b.resource);
         if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * productivity;
       }
+    }
+    const boost = (bag: ResourceBag) => {
+      for (const id of Object.keys(bag)) bag[id] = (bag[id] ?? 0) * (1 + this.research.bonus(state, `yield:${id}`));
+    };
+    boost(production);
+    boost(districtProduction);
+    for (const recipe of recipes) boost(recipe.outputs);
+    if (research) {
+      const society = RESEARCH_FIELDS.society.resource;
+      science[society] = (science[society] ?? 0) + (base.research ?? 0) + (production.research ?? 0);
+      delete base.research;
+      delete production.research;
+      for (const field of RESEARCH_AREAS) {
+        const id = RESEARCH_FIELDS[field].resource;
+        science[id] = (science[id] ?? 0) * (1 + this.research.bonus(state, `research:${field}`));
+      }
+      lines.push({ label: "Zasoby badań z osad i budynków", bag: science });
     }
     lines.push({ label: "Produkcja budynków (według obsady)", bag: production }, { label: "Utrzymanie posterunków i budynków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
     if (Object.keys(districtProduction).length) lines.push({ label: "Produkcja dzielnic (według obsady)", bag: districtProduction });
@@ -648,7 +702,7 @@ export class Engine {
         if (!r.ok) return r;
         const next = rules.outpostLevels.find((l) => l.level === this.state.cities[cmd.city].level + 1)!;
         addBag(f.resources, next.upgradeCost, -1);
-        this.addBuildProject(f, "upgrade", cmd.city, next.upgradeDays, { level: next.level }, cmd.unit);
+        this.addBuildProject(f, "upgrade", cmd.city, this.buildDays(cmd.city, next.upgradeDays), { level: next.level }, cmd.unit);
         return r;
       }
       case "build": {
@@ -656,7 +710,7 @@ export class Engine {
         if (!r.ok) return r;
         const b = this.content.buildings.find((x) => x.id === cmd.building)!;
         addBag(f.resources, b.cost, -1);
-        this.addBuildProject(f, "building", cmd.city, b.days, { building: b.id }, cmd.unit);
+        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id }, cmd.unit);
         return r;
       }
       case "upgradeBuilding": {
@@ -680,6 +734,9 @@ export class Engine {
         }
         return { ok: true };
       }
+      case "research":
+        return this.research.select(f, cmd.field, cmd.technology)
+          ? { ok: true } : { ok: false, reason: "Ta technologia nie jest dostępna do zbadania." };
       case "builder": {
         const r = this.canRecruit(cmd.faction, "builder");
         if (!r.ok) return r;
@@ -816,6 +873,9 @@ export class Engine {
       addBag(f.resources, bal.total);
       for (const k of Object.keys(f.resources)) if (f.resources[k] < 0 && k !== "gold") f.resources[k] = 0;
       f.income = bal.total;
+      const ai = this.scenario.factions.find((faction) => faction.id === fid)?.ai;
+      for (const technology of this.research.advance(f, fid !== this.state.player && ai != null && ai !== "none"))
+        this.log(fid, `Ukończono badanie: ${technology.name}.`);
     }
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
@@ -823,12 +883,13 @@ export class Engine {
   /** Fed towns grow towards their housing; when the faction's food runs out they lose people. */
   private growPopulation(fid: Id, starving: boolean) {
     const rules = this.content.rules.pop;
+    const growth = rules.growth * (1 + this.research.bonus(this.state.factions[fid], "growth"));
     for (const cid of this.owned(fid)) {
       const cs = this.state.cities[cid];
       const room = this.housing(cid);
       let next = cs.pop;
       if (starving) next = Math.max(0, cs.pop - Math.max(1, Math.floor(cs.pop * rules.starvation)));
-      else if (cs.pop < room) next = Math.min(room, cs.pop + Math.max(1, Math.round(cs.pop * rules.growth)));
+      else if (cs.pop < room) next = Math.min(room, cs.pop + Math.max(1, Math.round(cs.pop * growth)));
       else if (cs.pop > room) next = cs.pop - 1;
       cs.pop = next;
     }
