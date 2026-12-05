@@ -20,7 +20,8 @@ interface Props {
 
 // Layer heights. Flat layers are a few units apart (not fractions): with the camera hundreds of
 // units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
-const H = { ground: -6, mountainBase: -3, fill: 0, water: 1, edge: 2, areaEdge: 2.5, road: 3.5, border: 5, select: 6.5, label: 9 };
+// Roads lie on top of every border and every river (bridges and fords cross them).
+const H = { ground: -6, mountainBase: -3, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, road: 5, select: 6.5, label: 9 };
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
