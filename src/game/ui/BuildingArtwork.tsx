@@ -16,11 +16,13 @@ export function BuildingArtwork({ id, level, fallback }: { id: string; level: nu
   if (!image) return <div className={`city-art city-art-${fallback}`} aria-hidden="true"><div /></div>;
   const left = Math.max(0, Math.min(4, level - 1)) * 25;
   const top = 100 * image.row / (image.rows - 1);
+  const ratio = image.rows === 3 ? 1 : 1.25;
   const style: CSSProperties = {
     backgroundImage: `url(${import.meta.env.BASE_URL}art/building-levels-${image.atlas}.jpg)`,
     backgroundSize: `500% ${100 * image.rows}%`,
     backgroundPosition: `${left}% ${top}%`,
-    aspectRatio: image.rows === 3 ? 1 : 1.25,
+    aspectRatio: ratio,
+    width: `min(100%, ${ratio * 100}cqh)`,
   };
   return <div className="building-art" aria-hidden="true"><div style={style} /></div>;
 }

@@ -47,6 +47,8 @@ Podział na zabudowę ogólną i wyspecjalizowaną oraz rozwój pojemności dzie
 
 Każda dzielnica, budynek i placówka ma pięć poziomów z osobnymi ilustracjami. Budowniczowie podnoszą poziom istniejącego obiektu po opłaceniu kosztu, jeśli pozwala na to poziom posterunku. Ulepszenie poziomu odbywa się w obrębie zajętej parceli lub istniejących sektorów. Efekt poziomu zależy od funkcji obiektu. Może zwiększyć produkcję, liczbę stanowisk, mieszkania lub skrócić werbunek. Starsze budynki bez zapisanego poziomu zaczynają na pierwszym.
 
+Księga budowy pokazuje ilustrację wybranego obiektu. Przycisk **Zobacz ilustracje poziomów** pozwala porównać wszystkie pięć poziomów, także te, których osada jeszcze nie odblokowała.
+
 Zawody wynikają z katalogu budynków i dzielnic. Pracownicy tej samej frakcji w podregionie są przydzielani proporcjonalnie do liczby stanowisk z zaokrągleniem do całych osób. Wybrany zawód może otrzymać pierwszeństwo. Produkcja budynku zależy od jego faktycznej obsady. Zapis przechowuje wybór priorytetu, a przydział można odtworzyć z bieżącej ludności i zabudowy.
 
 ## Proponowane kryteria odbioru M2

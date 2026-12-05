@@ -1,39 +1,55 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { SaveFile } from "../../core/sim/save";
+import { Icon } from "./Icon";
 
 export function GameMenu(p: { onClose: () => void; onQuickSave: () => void; onQuickLoad: () => void; onExport: () => void; onImport: (s: SaveFile) => void }) {
+  const menu = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    menu.current?.showModal();
+  }, []);
   const run = (f: () => void) => () => {
     f();
     p.onClose();
   };
   return (
-    <div className="modal-bg" onClick={p.onClose}>
-      <div className="modal wframe" onClick={(e) => e.stopPropagation()}>
-        <div className="titlebar">Menu gry</div>
-        <div className="modal-body">
-        <button onClick={run(p.onQuickSave)}>Szybki zapis</button>
-        <button onClick={run(p.onQuickLoad)}>Szybki odczyt</button>
-        <button onClick={run(p.onExport)}>Zapisz do pliku…</button>
-        <button onClick={() => file.current?.click()}>Wczytaj z pliku…</button>
-        <input
-          ref={file}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            p.onImport(JSON.parse(await f.text()));
-            p.onClose();
-          }}
-        />
-        <a className="btn" href={`${import.meta.env.BASE_URL}editor.html`}>Edytor mapy</a>
-        <button onClick={() => location.reload()}>Nowa gra</button>
-        <button className="ghost" onClick={p.onClose}>Wróć do gry</button>
-        <p className="muted tiny">Skróty: Spacja – pauza, 1–5 – prędkość, WASD/strzałki – kamera, kółko – zoom, Home – wycentruj.</p>
+      <dialog className="modal wframe" ref={menu} aria-labelledby="game-menu-title"
+        onCancel={(event) => { event.preventDefault(); p.onClose(); }}
+        onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}
+        onClick={(event) => { if (event.target === event.currentTarget) p.onClose(); }}>
+        <div className="titlebar" id="game-menu-title"><Icon name="book" size={17} /> Menu gry</div>
+        <div className="modal-body parchment">
+          <section aria-label="Zapisy kampanii">
+            <h2>Zapisy kampanii</h2>
+            <div className="modal-actions">
+              <button onClick={run(p.onQuickSave)}>Szybki zapis</button>
+              <button onClick={run(p.onQuickLoad)}>Szybki odczyt</button>
+              <button onClick={run(p.onExport)}>Zapisz do pliku…</button>
+              <button onClick={() => file.current?.click()}>Wczytaj z pliku…</button>
+            </div>
+          </section>
+          <input
+            ref={file}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              p.onImport(JSON.parse(await f.text()));
+              p.onClose();
+            }}
+          />
+          <section aria-label="Kampania">
+            <h2>Kampania</h2>
+            <div className="modal-actions">
+              <a className="btn" href={`${import.meta.env.BASE_URL}editor.html`}>Edytor mapy</a>
+              <button onClick={() => location.reload()}>Nowa gra</button>
+            </div>
+          </section>
+          <p className="muted tiny">Spacja wstrzymuje grę, a klawisze 1–5 ustawiają prędkość. WASD i strzałki przesuwają mapę, kółko ją przybliża, a Home centruje widok.</p>
         </div>
-      </div>
-    </div>
+        <footer className="modal-footer"><button className="ghost" onClick={p.onClose}>Wróć do gry</button></footer>
+      </dialog>
   );
 }

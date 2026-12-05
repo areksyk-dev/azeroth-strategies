@@ -49,7 +49,9 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
           .map((r) => {
             const inc = f.income[r.id] ?? 0;
             return (
-              <div key={r.id} className="res" onMouseEnter={() => setTip(r.id)} onMouseLeave={() => setTip(null)}>
+              <div key={r.id} className="res" tabIndex={0} aria-label={r.name}
+                onMouseEnter={() => setTip(r.id)} onMouseLeave={() => setTip(null)}
+                onFocus={() => setTip(r.id)} onBlur={() => setTip(null)}>
                 <span className="slot res-ico">
                   <Icon name={r.icon} color={r.color} size={15} />
                 </span>
@@ -114,15 +116,18 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
 
 export function LeftNav({ tab, onTab }: { tab: string | null; onTab: (t: string | null) => void }) {
   return (
-    <nav className="leftnav wframe">
+    <nav className="leftnav wframe" aria-label="Panele gry">
       {LEFT_TABS.map((t) => (
         <button
           key={t.id}
-          className={`slot square nav-btn ${tab === t.id ? "on" : ""} ${t.ready ? "" : "locked"}`}
+          className="nav-btn"
+          aria-pressed={tab === t.id}
+          disabled={!t.ready}
           title={t.ready ? t.name : `${t.name} – w kolejnych etapach`}
-          onClick={() => t.ready && onTab(tab === t.id ? null : t.id)}
+          onClick={() => onTab(tab === t.id ? null : t.id)}
         >
-          <Icon name={t.icon} size={21} />
+          <span className="nav-icon"><Icon name={t.icon} size={18} /></span>
+          <span className="nav-label">{t.name}</span>
         </button>
       ))}
     </nav>
@@ -211,7 +216,7 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
     if (o) held.set(o, (held.get(o) ?? 0) + 1);
   }
   return (
-    <Panel title={region.name} kind="Podregion" crumbs={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter((x): x is string => !!x)} onClose={onClose}>
+    <Panel title={region.name} kind="Podregion" crumbs={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter((x): x is string => !!x)} parchment onClose={onClose}>
       <div className="kv">
         <span>Miejsca w podregionie</span>
         <b>{cities.length}</b>
@@ -456,7 +461,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, selectedUnit
   );
   return (
     <aside className="outliner wframe">
-      <div className="titlebar">Przegląd</div>
+      <div className="titlebar"><Icon name="flag" size={16} /> Przegląd kampanii</div>
       <div className="ol-scroll">
       <Section id="units" title="Oddziały" count={myUnits.length}>
         {myUnits.map((u) => {
@@ -537,13 +542,16 @@ export function MapModes({ mode, onMode }: { mode: MapMode; onMode: (m: MapMode)
     { id: "logistics", name: "Drogi (typy i prędkość)", icon: "road" },
   ];
   return (
-    <div className="mapmodes wframe">
-      {modes.map((m) => (
-        <button key={m.id} className={`slot ${mode === m.id ? "on" : ""}`} onClick={() => onMode(m.id)} title={`Tryb mapy: ${m.name}`}>
-          <Icon name={m.icon} size={20} />
-        </button>
-      ))}
-    </div>
+    <nav className="mapmodes wframe" aria-label="Tryby mapy">
+      <div className="titlebar">{modes.find((item) => item.id === mode)?.name}</div>
+      <div className="mapmode-tools">
+        {modes.map((m) => (
+          <button key={m.id} className={`slot square ${mode === m.id ? "on" : ""}`} aria-pressed={mode === m.id} onClick={() => onMode(m.id)} title={`Tryb mapy: ${m.name}`}>
+            <Icon name={m.icon} size={20} />
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -552,7 +560,7 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
   const owned = engine.owned(state.player);
   const bal = engine.monthlyBalance(state.player);
   return (
-    <Panel title={fdef.name} kind="Państwo" onClose={onClose}>
+    <Panel title={fdef.name} kind="Państwo" parchment onClose={onClose}>
       <div className="kv">
         <span>Stolica</span>
         <b>{data.world.settlements.find((c) => c.id === engine.capitalCity(state.player))?.name}</b>
@@ -570,7 +578,6 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
           <Cost bag={l.bag} data={data} />
         </div>
       ))}
-      <p className="muted tiny">Populacja, osady, wojsko, technologie i dyplomacja dojdą w kolejnych etapach zgodnie z GDD.</p>
     </Panel>
   );
 }
