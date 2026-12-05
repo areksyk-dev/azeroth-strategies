@@ -454,7 +454,7 @@ const scenario: ScenarioDef = {
   playerFaction: "f_crown",
   factions: [
     { id: "f_crown", name: "Crown", adjective: "crown", color: "#2f5fa8", playable: true, ai: "none", capital: "r_stormwind", regions: ["r_stormwind"], resources: res(150, 100, 80, 60, 100, 50) },
-    { id: "f_bandits", name: "Bandits", adjective: "bandit", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_westbrook", regions: ["r_westbrook"], resources: res(80, 40, 40, 0, 60, 30) },
+    { id: "f_bandits", name: "Defias Brotherhood", adjective: "Defias", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_westbrook", regions: ["r_westbrook"], resources: res(80, 40, 40, 0, 60, 30) },
     { id: "f_hills", name: "Hill Clan", adjective: "clan", color: "#7a5a2a", playable: true, ai: "expander", capital: "r_stone_cairn_lake", regions: ["r_stone_cairn_lake"], resources: res(80, 40, 20, 60, 60, 30) },
   ],
 };
