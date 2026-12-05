@@ -42,6 +42,8 @@ export interface WorldDef {
   settlements: SettlementDef[];
   /** Lakes, rivers and mountains drawn on the map (look only; movement is by roads). */
   features?: FeatureDef[];
+  /** Light sketches of buildings and farmland (look only). */
+  sketches?: SketchDef[];
   /** Optional editor-only info about the tracing image (never the image itself). */
   reference?: { x: number; y: number; scale: number; opacity: number };
 }
@@ -91,7 +93,24 @@ export interface RoadDef {
   name?: string;
 }
 
-export type FeatureKind = "lake" | "river" | "mountains";
+/** "ridge": a faint escarpment drawn as a line with hatching (look only). */
+export type FeatureKind = "lake" | "river" | "mountains" | "ridge";
+
+/**
+ * A small sketch drawn lightly on the map, like pencil on a paper map: fields,
+ * vineyards, towers, camps. Look only: places that matter are settlements.
+ */
+export type SketchKind = "field" | "vineyard" | "tower" | "fort" | "camp" | "temple" | "hut" | "grove";
+
+export interface SketchDef {
+  id: Id;
+  kind: SketchKind;
+  pos: Vec2;
+  /** Width on the map in map units (default 24). */
+  size?: number;
+  /** Rotation in degrees (fields and vineyards follow the lie of the land). */
+  angle?: number;
+}
 
 /**
  * A map feature: water or mountains. Without `width` it is a closed outline;

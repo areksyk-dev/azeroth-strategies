@@ -41,5 +41,9 @@ describe("shipped data", () => {
     const roadKinds = new Set(world.roads.map((r) => r.kind));
     expect(roadKinds.has("highway") && roadKinds.has("road")).toBe(true);
     expect(world.settlements.length).toBe(12);
+    // Faint sketches from the picture: farmland, buildings and escarpments.
+    const sketchKinds = new Set((world.sketches ?? []).map((k) => k.kind));
+    for (const k of ["field", "vineyard", "tower", "camp"]) expect(sketchKinds.has(k as never)).toBe(true);
+    expect(world.features!.filter((f) => f.kind === "ridge").length).toBeGreaterThan(5);
   });
 });
