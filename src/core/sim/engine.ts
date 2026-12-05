@@ -1,6 +1,7 @@
 import type { ContentDef, GameData, Id, RegionDef, ResourceBag, ScenarioDef, TerrainDef, WorldDef } from "../data/types";
 import { MoveGraph } from "../geo/graph";
 import { isSite } from "../geo/geometry";
+import { housingOf, jobsOf, staffingOf, startingPop } from "./pop";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -49,9 +50,11 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     factions,
     factionOrder: scenario.factions.map((f) => f.id),
     regions,
+    pop: {},
     stations: {},
     log: [],
   };
+  for (const r of world.regions) if (regions[r.id].owner) state.pop[r.id] = startingPop({ world, content }, r.id, regions[r.id].outpost);
   // Neighbours of owned land start surveyed, as known surroundings.
   const engine = new Engine({ world, content, scenario }, state);
   for (const fid of state.factionOrder) {
@@ -177,11 +180,29 @@ export class Engine {
     return { ok: true };
   }
 
+  popOf(region: Id): number {
+    return this.state.pop[region] ?? 0;
+  }
+
+  housing(region: Id): number {
+    return housingOf(this, region, this.state.regions[region]?.outpost ?? 0);
+  }
+
+  jobs(region: Id): number {
+    return jobsOf(this, region, this.state.stations);
+  }
+
+  /** Share of the work places staffed from the subregion's population. */
+  staffing(region: Id): number {
+    return staffingOf(this, region, this.popOf(region), this.state.stations);
+  }
+
   monthlyBalance(faction: Id): IncomeBreakdown {
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: this.content.rules.baseIncome }];
     const levels = this.content.rules.outpostLevels;
-    const terrain: Record<Id, number> = {}, settlements: Record<Id, number> = {}, upkeep: Record<Id, number> = {};
+    const terrain: Record<Id, number> = {}, settlements: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
     for (const rid of this.owned(faction)) {
+      eaten.food = (eaten.food ?? 0) - this.popOf(rid) * this.content.rules.pop.foodPerPop;
       const rs = this.state.regions[rid];
       const region = this.regionById.get(rid)!;
       addBag(terrain, this.terrainById.get(region.terrain)?.yields ?? {});
@@ -194,9 +215,9 @@ export class Engine {
         if (this.state.stations[s.id] !== faction) continue;
         addBag(upkeep, this.content.rules.station.upkeep, -1);
       }
-      addBag(settlements, this.content.settlementKinds.find((k) => k.id === s.kind)?.yields ?? {});
+      addBag(settlements, this.content.settlementKinds.find((k) => k.id === s.kind)?.yields ?? {}, this.staffing(s.region));
     }
-    lines.push({ label: "Tereny regionów", bag: terrain }, { label: "Miasta i podposterunki", bag: settlements }, { label: "Utrzymanie posterunków", bag: upkeep });
+    lines.push({ label: "Tereny regionów", bag: terrain }, { label: "Miasta i podposterunki (według obsady)", bag: settlements }, { label: "Utrzymanie posterunków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     return { total, lines };
@@ -305,6 +326,7 @@ export class Engine {
       }
       rs.owner = f.id;
       rs.outpost = 1;
+      this.state.pop[p.region] = this.content.rules.pop.colonists;
       for (const e of this.graph.neighbours(p.region)) if (!f.surveyed.includes(e.to)) f.surveyed.push(e.to);
       f.surveyed.sort();
       this.log(f.id, `Założono posterunek w regionie ${name}.`, p.region);
@@ -325,11 +347,26 @@ export class Engine {
     for (const fid of this.state.factionOrder) {
       const f = this.state.factions[fid];
       const bal = this.monthlyBalance(fid);
+      this.growPopulation(fid, (f.resources.food ?? 0) + (bal.total.food ?? 0) < 0);
       addBag(f.resources, bal.total);
       for (const k of Object.keys(f.resources)) if (f.resources[k] < 0 && k !== "gold") f.resources[k] = 0;
       f.income = bal.total;
     }
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
+  }
+
+  /** Fed towns grow towards their housing; when the faction's food runs out they lose people. */
+  private growPopulation(fid: Id, starving: boolean) {
+    const rules = this.content.rules.pop;
+    for (const rid of this.owned(fid)) {
+      const pop = this.popOf(rid), room = this.housing(rid);
+      let next = pop;
+      if (starving) next = Math.max(0, pop - Math.max(1, Math.floor(pop * rules.starvation)));
+      else if (pop < room) next = Math.min(room, pop + Math.max(1, Math.round(pop * rules.growth)));
+      else if (pop > room) next = pop - 1;
+      this.state.pop[rid] = next;
+    }
+    if (starving && fid === this.state.player) this.log(fid, "Głód: zapasy żywności się skończyły, ludność maleje.");
   }
 
   private runAi(fid: Id) {

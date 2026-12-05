@@ -184,6 +184,14 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
         <b>{level ? `${level.name} (poz. ${level.level})` : "brak"}</b>
         <span>Rozpoznanie</span>
         <b>{known ? "zbadany" : "nieznany"}</b>
+        {rs.owner && (
+          <>
+            <span>Ludność</span>
+            <b>{engine.popOf(id)} / {engine.housing(id)}</b>
+            <span>Obsada miejsc pracy</span>
+            <b title="Produkcja miasta i podposterunków jest proporcjonalna do obsady.">{Math.round(engine.staffing(id) * 100)}% ({Math.floor(engine.popOf(id) * data.content.rules.pop.workerShare)} / {engine.jobs(id)})</b>
+          </>
+        )}
       </div>
 
       <h3>Zasoby podregionu</h3>

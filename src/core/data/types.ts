@@ -178,6 +178,10 @@ export interface SettlementKindDef {
   yields: ResourceBag;
   /** A large settlement site (GDD 3.4) – a future colony. */
   major?: boolean;
+  /** Population the place can house (main towns only; sites have none). */
+  housing?: number;
+  /** Work places: the yields above need them staffed from the subregion's population. */
+  jobs?: number;
 }
 
 export interface RoadKindDef {
@@ -203,6 +207,23 @@ export interface OutpostLevelDef {
   upkeep: ResourceBag;
 }
 
+export interface PopRulesDef {
+  /** Starting population of a main town as a share of its housing. */
+  startShare: number;
+  /** Share of the population that works. */
+  workerShare: number;
+  /** Monthly growth (share of population) while fed and below housing. */
+  growth: number;
+  /** Monthly loss (share of population) while the faction's food runs out. */
+  starvation: number;
+  /** Food eaten per inhabitant per month. */
+  foodPerPop: number;
+  /** Population of a newly founded outpost's main town. */
+  colonists: number;
+  /** Housing bonus per outpost level above 1 (0.25 = +25 %). */
+  housingPerLevel: number;
+}
+
 export interface RulesDef {
   calendar: { daysPerMonth: number; monthsPerYear: number; monthNames: string[] };
   /** Real milliseconds per game day for speeds 1..5. */
@@ -213,6 +234,8 @@ export interface RulesDef {
   outpostLevels: OutpostLevelDef[];
   /** A sub-outpost (station) at a site in your own subregion. */
   station: { cost: ResourceBag; days: number; upkeep: ResourceBag };
+  /** Population of main towns (M2): growth, food, workforce. */
+  pop: PopRulesDef;
   /** How many projects of each kind may run at the same time per faction. */
   maxParallelProjects: number;
 }
