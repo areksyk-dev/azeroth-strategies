@@ -11,6 +11,7 @@ import type { CameraFocus } from "./map/CameraRig";
 import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
 import { GameMenu } from "./ui/GameMenu";
 import { CityPanel } from "./ui/CityPanel";
+import { ResearchPanel } from "./ui/ResearchPanel";
 import { sandboxScenario } from "../shared/sandbox";
 
 const SAVE_KEY = "azs.save.quick";
@@ -143,6 +144,7 @@ export function App({ data: rawData }: { data: GameData }) {
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
         onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} />}
+      {tab === "tech" && <ResearchPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
       <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} selectedUnit={selectedUnit} onSelectUnit={(id) => {
         setSelectedUnit(id);

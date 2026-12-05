@@ -1,4 +1,5 @@
 import type { Id, ResourceBag } from "../data/types";
+import type { ResearchState } from "./research";
 
 export const SAVE_SCHEMA_VERSION = 6;
 
@@ -57,6 +58,7 @@ export interface FactionState {
   leaders: Leader[];
   /** Preferred occupation in each subregion. Missing means balanced staffing. */
   workPriorities?: Record<Id, Id>;
+  research?: ResearchState;
 }
 
 export interface Leader {
@@ -109,4 +111,3 @@ export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {
 export function canAfford(have: Record<Id, number>, cost: ResourceBag): boolean {
   return Object.entries(cost).every(([k, v]) => (have[k] ?? 0) >= (v ?? 0));
 }
-

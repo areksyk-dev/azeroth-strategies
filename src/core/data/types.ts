@@ -1,3 +1,5 @@
+import type { ResearchDef } from "./research";
+
 /**
  * Data model for everything the engine loads from files.
  *
@@ -311,6 +313,7 @@ export interface ContentDef {
   anomalies: AnomalyDef[];
   pointsOfInterest?: PointOfInterestDef[];
   occupations?: { id: Id; name: string }[];
+  research?: ResearchDef;
   rules: RulesDef;
 }
 

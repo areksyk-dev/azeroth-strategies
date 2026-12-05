@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
+import { researchBag } from "../../core/data/research";
 import { formatDate, type Engine, type RecipeStatus } from "../../core/sim/engine";
 import type { Workplace } from "../../core/sim/pop";
 import { regionCenter } from "../../core/geo/geometry";
@@ -99,7 +100,7 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "region", name: "Podregion", icon: "map", ready: true },
   { id: "settlements", name: "Osady", icon: "castle", ready: false },
   { id: "economy", name: "Gospodarka", icon: "coins", ready: false },
-  { id: "tech", name: "Technologie", icon: "book", ready: false },
+  { id: "tech", name: "Technologie", icon: "book", ready: true },
   { id: "traditions", name: "Tradycje", icon: "banner", ready: false },
   { id: "armies", name: "Armie", icon: "sword", ready: false },
   { id: "fleets", name: "Floty", icon: "ship", ready: false },
@@ -251,6 +252,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
   const nextLevel = data.content.rules.outpostLevels.find((l) => l.level === cs.level + 1);
   const anomaly = surveyed ? engine.anomaly(city) : undefined;
   const points = engine.pointsOfInterest(me, city);
+  const researchSites = surveyed ? data.content.research?.sites.filter((site) => site.city === city && site.income) ?? [] : [];
   const projects = state.factions[me].projects.filter((p) => p.city === city && p.kind !== "scout" && p.kind !== "builder");
   return (
     <div className={"city-block" + (selected ? " sel" : "")}>
@@ -271,6 +273,17 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
       )}
       {known && surveyed && (
         <>
+          {researchSites.length > 0 && (
+            <section>
+              <h4>Źródła badań</h4>
+              <ul className="list compact">
+                {researchSites.map((site, index) => <li key={index}>
+                  <span>{site.building ? data.content.buildings.find((building) => building.id === site.building)?.name : "Badania lokalne"}</span>
+                  <span><Cost bag={researchBag(site.income!)} data={data} /> / mies.</span>
+                </li>)}
+              </ul>
+            </section>
+          )}
           <div className="muted tiny">Złoża (każde wymaga budynku, który zbudują budowniczowie):</div>
           <ul className="list compact">
             {engine.deposits(city).map((d) => {

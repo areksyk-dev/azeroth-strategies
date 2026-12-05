@@ -6,6 +6,7 @@ import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { createContext, useContext, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GameData, Id, Vec2 } from "../../core/data/types";
+import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
 import { edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
@@ -471,10 +472,20 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
     .map((s) => {
       const built = new Set(state.cities[s.id]?.buildings ?? []);
       const rows: Parameters<typeof yieldsTexture>[0] = depositsOf(data.world, data.content, data.scenario.seed, s).map((d) => {
-        const r = data.content.resources.find((x) => x.id === d.resource);
+        const resource = data.content.research && d.resource === "research" ? RESEARCH_FIELDS.society.resource : d.resource;
+        const r = data.content.resources.find((x) => x.id === resource);
         const b = data.content.buildings.find((x) => x.resource === d.resource);
         return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: d.amount, built: !!b && built.has(b.id) };
       });
+      for (const site of data.content.research?.sites ?? []) {
+        if (site.city !== s.id || !site.income) continue;
+        for (const field of RESEARCH_AREAS) {
+          const value = site.income[field];
+          if (!value) continue;
+          const { icon, color } = RESEARCH_FIELDS[field];
+          rows.push({ icon, color, value, built: !!state.cities[s.id]?.owner && (!site.building || built.has(site.building)) });
+        }
+      }
       for (const point of data.content.pointsOfInterest ?? []) {
         if (point.city !== s.id) continue;
         const building = data.content.buildings.find((b) => b.id === point.building);

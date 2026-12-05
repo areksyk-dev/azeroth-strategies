@@ -1,8 +1,8 @@
 # Katalog technologii dla ludzi
 
-Propozycje opatrzone pięcioma poziomami **I–V**. Każda komórka zawiera dwie osobne technologie. Każda dziedzina ma 10 ścieżek, po 20 wpisów na poziom i 100 w sumie. Zasady odblokowywania, przychody i kryteria odbioru opisuje [specyfikacja badań](TECHNOLOGY.md).
+Karty z pięciu poziomów **I–V**. Każda komórka zawiera dwie osobne technologie. Każda dziedzina ma 10 ścieżek, po 20 wpisów na poziom i 100 w sumie. Zasady odblokowywania, przychody i kryteria odbioru opisuje [specyfikacja badań](TECHNOLOGY.md).
 
-W obrębie jednej ścieżki pierwsza pozycja w parze oznacza zasadniczy projekt rozwoju. Druga opisuje zastosowanie równoległe. Przy przenoszeniu do danych gry oba projekty dostają własne wymagania i efekty. Pokrewne ścieżki mogą się przecinać, np. do budowy prasy rolniczej mogą być potrzebne warsztaty i ulepszenia dzielnic.
+W obrębie jednej ścieżki pierwsza pozycja w parze oznacza zasadniczy projekt rozwoju. Druga opisuje zastosowanie równoległe. Oba projekty mają własne wymagania i efekty określone w [danych gry](../../public/data/content/technologies.json).
 
 ## Magia
 

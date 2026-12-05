@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { BuildingDef, GameData, Id } from "../../core/data/types";
+import { researchBag } from "../../core/data/research";
 import type { Command, Engine } from "../../core/sim/engine";
 import { Cost, Occupations, ProjectRow } from "./hud";
 import { Icon } from "./Icon";
@@ -45,6 +46,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
   const slots = engine.districtSlots(city);
   const projects = faction.projects.filter((project) => project.city === city && project.kind !== "scout" && project.kind !== "builder");
   const points = engine.pointsOfInterest(player, city);
+  const researchSites = data.content.research?.sites.filter((site) => site.city === city) ?? [];
   const buildings = engine.availableBuildings(player, city).filter((building) => !building.district);
   const workforce = engine.workforce(place.region, player);
   const workplaces = workforce.places.filter((job) => job.city === city);
@@ -65,6 +67,11 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
     const output = building.district?.output ?? (deposit ? { [deposit.resource]: deposit.amount } : null);
     const staffing = role ? role.filled / role.capacity : 1;
     const produced = output && Object.fromEntries(Object.entries(output).map(([id, amount]) => [id, (amount ?? 0) * staffing * profile.output]));
+    const studies = researchBag(data.content.research?.buildings[building.id] ?? {});
+    for (const site of researchSites) {
+      if (site.building !== building.id || !site.income) continue;
+      for (const [id, value] of Object.entries(researchBag(site.income))) studies[id] = (studies[id] ?? 0) + (value ?? 0);
+    }
     return (
       <article className="city-card" key={building.id}>
         <div className="city-card-art">
@@ -77,12 +84,13 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
           {produced && <span>{role ? "Produkcja / mies." : "Przy pełnej obsadzie"} {role?.filled === 0 ? "—" : <Cost bag={produced} data={data} precision={2} />}</span>}
           {building.recipe && <span><Cost bag={recipe && !recipe.blocked ? recipe.inputs : building.recipe.inputs} data={data} precision={2} /> → <Cost bag={recipe && !recipe.blocked ? recipe.outputs : building.recipe.outputs} data={data} precision={2} /></span>}
           {building.trains && <span>{building.trains === "scout" ? "Werbunek zwiadowców" : "Werbunek budowniczych"} · {engine.trainingDays(city, building.trains)} dni</span>}
+          {Object.keys(studies).length > 0 && <span>Bazowe badania / mies. <Cost bag={studies} data={data} /></span>}
           {building.jobs > 0 && <span>{role ? `Obsada ${role.filled} / ${role.capacity}` : `Miejsca pracy: ${building.jobs}`}</span>}
           {recipe?.blocked && <span className="city-blocker">{recipe.blocked === "inputs" ? "Przestój: brakuje surowców." : "Przestój: brak obsady."}</span>}
           {check && (
             <div className="city-card-action">
               {next && <div className="city-preview"><BuildingArtwork id={building.id} level={next.level} fallback={buildingArt(building)} /><span>Poziom {next.level}</span></div>}
-              <span><Cost bag={next?.cost ?? building.cost} data={data} have={faction.resources} /> · {next?.days ?? building.days} dni</span>
+              <span><Cost bag={next?.cost ?? building.cost} data={data} have={faction.resources} /> · {next?.days ?? engine.buildDays(city, building.days)} dni</span>
               <button type="button" className="city-button" disabled={!check.ok}
                 aria-label={next ? `Rozbuduj: ${building.name} do poziomu ${next.level}` : `Zbuduj: ${building.name}`}
                 onClick={() => onCommand({ type: next ? "upgradeBuilding" : "build", faction: player, city, building: building.id })}>
@@ -147,6 +155,12 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
                   ))}
                 </ul>
               ) : <p className="muted">Brak odkrytych punktów w tym miejscu.</p>}
+              {researchSites.length > 0 && <ul className="city-places">
+                {researchSites.map((site, index) => <li key={index}>
+                  {site.income && <p>Źródło badań{site.building ? ` · ${data.content.buildings.find((b) => b.id === site.building)?.name ?? site.building}` : ""} · <Cost bag={researchBag(site.income)} data={data} /> / mies.</p>}
+                  {site.unlock && <p>Badanie terenowe · {engine.research.byId.get(site.unlock)?.name}</p>}
+                </li>)}
+              </ul>}
             </section>
           )}
         </div>

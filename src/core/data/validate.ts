@@ -1,5 +1,6 @@
 import type { ContentDef, Id, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
+import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
 export interface Issue {
@@ -244,6 +245,78 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });
+  return [...out, ...validateResearch(c)];
+}
+
+function validateResearch(content: ContentDef): Issue[] {
+  const data = content.research;
+  if (!data) return [];
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  const byId = new Map(data.technologies.map((technology) => [technology.id, technology]));
+  const buildings = new Set(content.buildings.map((building) => building.id));
+  const resources = new Set(content.resources.map((resource) => resource.id));
+  const targets = new Set(["housing", "growth", "construction", "training", "claim",
+    ...RESEARCH_AREAS.map((field) => `research:${field}`), ...[...resources].map((id) => `yield:${id}`)]);
+  const checkBag = (field: string, points: ResearchPoints) => {
+    for (const [area, value] of Object.entries(points)) {
+      if (!RESEARCH_AREAS.some((id) => id === area) || typeof value !== "number" || !Number.isFinite(value) || value <= 0)
+        err(field, `Nieprawidłowe punkty badań: „${area}”.`);
+    }
+  };
+  if (!Number.isInteger(data.choices) || data.choices < 1 || !Number.isInteger(data.previousTier) || data.previousTier < 1)
+    err("research", "Nieprawidłowa liczba kart lub próg poziomu badań.");
+  for (const field of RESEARCH_AREAS) {
+    if (!resources.has(RESEARCH_FIELDS[field].resource)) err("research", `Brakuje zasobu dla dziedziny „${field}”.`);
+  }
+  checkBag("research.baseIncome", data.baseIncome);
+  for (const [id, points] of Object.entries(data.buildings)) {
+    if (!buildings.has(id)) err("research.buildings", `Nieznany budynek „${id}”.`);
+    checkBag(`research.buildings.${id}`, points);
+  }
+  for (const site of data.sites) {
+    const field = `research.sites.${site.city}`;
+    if (!site.city || (site.building && !buildings.has(site.building))) err(field, "Źródło wymaga miejsca i istniejącego budynku, jeśli go określono.");
+    if (site.unlock && !byId.get(site.unlock)?.discoveryOnly) err(field, "Odkrycie musi wskazywać technologię odkrywczą.");
+    if (site.income) checkBag(field, site.income);
+    if (site.discovery) checkBag(field, site.discovery);
+  }
+  for (const id of dupes(data.technologies.map((tech) => tech.id))) err("research.technologies", `Powtórzony identyfikator „${id}”.`);
+  for (const tech of data.technologies) {
+    const field = `research.technologies.${tech.id}`;
+    if (!RESEARCH_AREAS.includes(tech.field) || !Number.isInteger(tech.tier) || tech.tier < 1 || tech.tier > 5
+      || !Number.isFinite(tech.cost) || tech.cost <= 0 || !Number.isFinite(tech.weight) || tech.weight <= 0 || !tech.effects.length)
+      err(field, "Nieprawidłowa dziedzina, poziom, koszt, waga lub brak efektów.");
+    for (const id of [...(tech.requires ?? []), ...(tech.requiresAny ?? [])]) {
+      if (!byId.has(id) || id === tech.id) err(field, `Nieprawidłowe wymaganie „${id}”.`);
+    }
+    if (tech.discoveryOnly && !data.sites.some((site) => site.unlock === tech.id)) err(field, "Brak źródła odkrycia tej technologii.");
+    for (const effect of tech.effects) {
+      if (effect.kind === "bonus" && (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0))
+        err(field, "Nieprawidłowy cel lub wartość premii.");
+      if (effect.kind === "building" && !buildings.has(effect.id)) err(field, `Nieznany budynek „${effect.id}”.`);
+      if (effect.kind === "unit" && (!effect.id || !effect.name.trim())) err(field, "Brak identyfikatora lub nazwy oddziału.");
+    }
+  }
+  const reachable = new Set<Id>();
+  const tiers = new Map<string, number>();
+  let added = true;
+  while (added) {
+    added = false;
+    for (const tech of data.technologies) {
+      if (reachable.has(tech.id) || tech.discoveryOnly) continue;
+      if (tech.tier > 1 && (tiers.get(`${tech.field}:${tech.tier - 1}`) ?? 0) < data.previousTier) continue;
+      if (tech.requires?.some((id) => !reachable.has(id)) || (tech.requiresAny?.length && !tech.requiresAny.some((id) => reachable.has(id)))) continue;
+      reachable.add(tech.id);
+      const tier = `${tech.field}:${tech.tier}`;
+      tiers.set(tier, (tiers.get(tier) ?? 0) + 1);
+      added = true;
+    }
+  }
+  for (const tech of data.technologies) {
+    if (!tech.discoveryOnly && !reachable.has(tech.id))
+      err(`research.technologies.${tech.id}`, "Nieosiągalna karta bez odkryć specjalnych. Sprawdź cykle, wymagania i próg poziomu.");
+  }
   return out;
 }
 

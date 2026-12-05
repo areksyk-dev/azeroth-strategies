@@ -1,0 +1,120 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchDef } from "../src/core/data/research";
+import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
+import { migrateWorld } from "../src/core/data/migrate";
+import { validateAll, validateContent } from "../src/core/data/validate";
+import { ensureCities } from "../src/core/geo/cities";
+import { Engine } from "../src/core/sim/engine";
+import { fromSave, stateHash, toSave } from "../src/core/sim/save";
+
+const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(`../public/data/${path}`, import.meta.url), "utf8"));
+
+function dataFor(worldId = "kraina-18"): GameData {
+  const content = read<ContentDef>("content/base.json");
+  content.research = read<ResearchDef>("content/technologies.json");
+  const scenario = read<ScenarioDef>(`scenarios/${worldId}.json`);
+  for (const faction of scenario.factions) faction.ai = "none";
+  return { content, scenario, world: ensureCities(migrateWorld(read<unknown>(`worlds/${worldId}.json`))) };
+}
+
+describe("research", () => {
+  it("loads the 300 reachable cards and draws deterministic hands for all three fields", () => {
+    const data = dataFor("continent-1");
+    const catalogue = data.content.research!.technologies;
+    expect(validateAll(data.world, data.content, data.scenario).filter((issue) => issue.severity === "error")).toEqual([]);
+    expect(new Set(catalogue.map((tech) => tech.id)).size).toBe(300);
+    const game = Engine.newGame(data);
+    expect(stateHash(game.state)).toBe(stateHash(Engine.newGame(data).state));
+    const faction = game.state.factions[game.state.player];
+    for (const field of RESEARCH_AREAS) {
+      expect(catalogue.filter((tech) => tech.field === field)).toHaveLength(100);
+      expect(game.research.options(faction, field)).toHaveLength(3);
+      expect(game.research.options(faction, field).every((tech) => tech.tier === 1 && !tech.discoveryOnly)).toBe(true);
+      expect(game.monthlyBalance(faction.id).total[RESEARCH_FIELDS[field].resource]).toBeGreaterThan(0);
+    }
+    catalogue[0].requires = [catalogue[0].id];
+    expect(validateContent(data.content).some((issue) => issue.field?.includes(catalogue[0].id))).toBe(true);
+  });
+
+  it("runs three projects together, pauses one, and resumes the same progress after load", () => {
+    const data = dataFor();
+    const game = Engine.newGame(data);
+    const faction = game.state.factions[game.state.player];
+    const projects = RESEARCH_AREAS.map((field) => game.research.options(faction, field)[0]);
+    for (const tech of projects) {
+      expect(game.apply({ type: "research", faction: faction.id, field: tech.field, technology: tech.id }).ok).toBe(true);
+    }
+    const month = game.content.rules.calendar.daysPerMonth;
+    game.run(month);
+    const magic = projects[0];
+    const progress = faction.research!.slots.magic.progress[magic.id];
+    expect(progress).toBeGreaterThan(0);
+    expect(game.apply({ type: "research", faction: faction.id, field: "magic", technology: null }).ok).toBe(true);
+
+    const loaded = new Engine(data, fromSave(toSave(game.state), data).state!);
+    const saved = loaded.state.factions[faction.id];
+    expect(saved.research).toEqual(faction.research);
+    for (const { field } of projects) saved.resources[RESEARCH_FIELDS[field].resource] += 100;
+    loaded.run(month);
+    expect(saved.research!.completed).toEqual(projects.slice(1).map((tech) => tech.id));
+    expect(saved.research!.slots.magic.progress[magic.id]).toBe(progress);
+    expect(loaded.apply({ type: "research", faction: faction.id, field: "magic", technology: magic.id }).ok).toBe(true);
+    loaded.run(month);
+    expect(saved.research!.completed).toContain(magic.id);
+    expect(saved.research!.slots.magic.cards).not.toContain(magic.id);
+  });
+
+  it("enforces technology gates and unlocks the foundry and economic bonuses after completing research", () => {
+    const game = Engine.newGame(dataFor());
+    const id = game.state.player;
+    const faction = game.state.factions[id];
+    const city = "s_stormwind";
+    const card = "engineering.metallurgy.01";
+    expect(game.canBuild(id, city, "stormwind_foundry").reason).toContain("Wymaga technologii");
+    expect(game.apply({ type: "research", faction: id, field: "magic", technology: card }).ok).toBe(false);
+    for (let attempt = 0; attempt < 20 && !faction.research!.completed.includes(card); attempt++) {
+      const options = game.research.options(faction, "engineering");
+      const technology = options.find((option) => option.id === card) ?? options[0];
+      expect(game.apply({ type: "research", faction: id, field: "engineering", technology: technology.id }).ok).toBe(true);
+      faction.resources.research_engineering = 400;
+      game.run(game.content.rules.calendar.daysPerMonth);
+    }
+    expect(faction.research!.completed).toContain(card);
+    expect(game.research.bonus(faction, "yield:alloys")).toBeGreaterThan(0);
+    Object.assign(faction.resources, { gold: 100, stone: 100 });
+    expect(game.canBuild(id, city, "stormwind_foundry").ok).toBe(true);
+  });
+
+  it("only opens a higher tier after six completions from the preceding tier in that field", () => {
+    const data = dataFor();
+    data.content.research!.choices = 100;
+    const game = Engine.newGame(data);
+    const faction = game.state.factions[game.state.player];
+    for (let count = 0; count < 6; count++) {
+      const options = game.research.options(faction, "engineering");
+      expect(options.every((tech) => tech.tier === 1)).toBe(true);
+      const required = options.find((tech) => tech.id.endsWith(".01"))!;
+      game.apply({ type: "research", faction: faction.id, field: "engineering", technology: required.id });
+      faction.resources.research_engineering = 400;
+      game.run(game.content.rules.calendar.daysPerMonth);
+    }
+    expect(game.research.options(faction, "engineering").some((tech) => tech.tier === 2)).toBe(true);
+    expect(game.research.options(faction, "magic").every((tech) => tech.tier === 1)).toBe(true);
+  });
+
+  it("migrates general knowledge and recovers a known site card without granting the old reward again", () => {
+    const data = dataFor();
+    const legacy = { ...data, content: { ...data.content, research: undefined } };
+    const old = Engine.newGame(legacy);
+    const faction = old.state.factions[old.state.player];
+    faction.resources.research = 30;
+    faction.surveyed.push("s_tower_of_azora");
+
+    const restored = new Engine(data, fromSave(toSave(old.state), data).state!);
+    const migrated = restored.state.factions[faction.id];
+    expect(migrated.resources.research).toBe(0);
+    expect(RESEARCH_AREAS.map((field) => migrated.resources[RESEARCH_FIELDS[field].resource])).toEqual([10, 10, 10]);
+    expect(restored.research.options(migrated, "magic").some((tech) => tech.id === "magic.arcana.02")).toBe(true);
+  });
+});
