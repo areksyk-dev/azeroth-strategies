@@ -26,13 +26,14 @@ function CityArt({ scene }: { scene: string }) {
   return <div className={`city-art city-art-${scene}`} aria-hidden="true"><div /></div>;
 }
 
-export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: {
+export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, onOpenArmies }: {
   data: GameData;
   engine: Engine;
   city: Id;
   onCommand: (command: Command) => void;
   onClose: () => void;
   onRegion: () => void;
+  onOpenArmies: () => void;
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("construction");
   const [selection, setSelection] = useState<{ district: Id | null; building?: Id }>({ district: null });
@@ -91,6 +92,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion }: 
         </div>
         <div className="city-card-body">
           <h4>{building.name}</h4>
+          {building.id === "barracks" && built && <button type="button" className="city-button" onClick={onOpenArmies}>Werbunek oddziałów</button>}
           <button type="button" className="city-artwork-link" onClick={() => artworkDialog.current?.showModal()}>Zobacz ilustracje poziomów</button>
           {building.district && <span>Sektory {built ? sectors : 0} / {building.district.maxSectors ?? 1}</span>}
           {building.housing != null && <span>+{Math.round(building.housing * profile.housing * sectors)} miejsc dla mieszkańców</span>}

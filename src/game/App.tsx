@@ -13,6 +13,7 @@ import { GameMenu } from "./ui/GameMenu";
 import { CityPanel } from "./ui/CityPanel";
 import { ResearchPanel } from "./ui/ResearchPanel";
 import { LeadershipPanel } from "./ui/LeadershipPanel";
+import { ArmyPanel } from "./ui/ArmyPanel";
 import { sandboxScenario } from "../shared/sandbox";
 
 const SAVE_KEY = "azs.save.quick";
@@ -110,6 +111,13 @@ export function App({ data: rawData }: { data: GameData }) {
   };
 
   const engine = client.view;
+  const focusUnit = (id: number | null) => {
+    setSelectedUnit(id);
+    const unit = state.units.find((item) => item.id === id);
+    if (!unit) return;
+    const [x, y] = unitPos(engine.graph, data.world, unit);
+    setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
+  };
   const managedCity = tab === "region" && selectedCity && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
   const panel =
     tab === "region" && selected && !managedCity ? (
@@ -145,19 +153,14 @@ export function App({ data: rawData }: { data: GameData }) {
       <LeftNav tab={tab} onTab={(t) => (t === "region" && !selected ? setTab("realm") : setTab(t))} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} />}
+        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => setTab("armies")} />}
       {tab === "tech" && <ResearchPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
+      {tab === "armies" && <ArmyPanel data={data} engine={engine} preferredCity={selectedCity}
+        onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
-      <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnit={selectedUnit} onSelectUnit={(id) => {
-        setSelectedUnit(id);
-        const u = state.units.find((x) => x.id === id);
-        if (u) {
-          const p = unitPos(engine.graph, data.world, u);
-          setFocus((f) => ({ x: p[0], y: p[1], n: (f?.n ?? 0) + 1 }));
-        }
-      }} />
+      <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnit={selectedUnit} onSelectUnit={focusUnit} />
       <MapModes mode={mode} onMode={setMode} />
       {ctx && (
         <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />

@@ -31,9 +31,9 @@ Zakładka drzewa służy do przeglądania technologii na pięciu poziomach. Moż
 | Inżynieria | Kopalnia Jangolode, kuźnie Stormwind, obóz drwali w Eastvale | Zaawansowane warsztaty, ulepszenia dzielnic, machiny oblężnicze, rodzaje uzbrojenia |
 | Rozwój społeczny | Biblioteka Stormwind, świątynie, zapisy i punkty orientacyjne jak latarnia Westfall | Urzędy, szkolnictwo, efekty rolnicze, typy rekrutacji oraz rozwój osad |
 
-Odkrycia ujawniają potencjał lokalizacji. Regularna produkcja przypisana do budynku zależy od obsady, poziomu i premii badań. Odkrycia mogą także przyznać trwały lokalny przychód po objęciu miejsca. Powiązania zapisano po identyfikatorach istniejących budynków i miejsc. Działają m.in. blokady odlewni, stolarni, wieży magów i zakładu Jangolode oraz premie do wydajności, wzrostu, kosztu zakładania posterunku i tempa budowy. Karty z planowanymi oddziałami mają dziś aktywną premię gospodarczą lub organizacyjną. Rekrutacja nowych oddziałów pozostaje częścią M3.
+Odkrycia ujawniają potencjał lokalizacji. Regularna produkcja przypisana do budynku zależy od obsady, poziomu i premii badań. Odkrycia mogą także przyznać trwały lokalny przychód po objęciu miejsca. Powiązania zapisano po identyfikatorach budynków, miejsc i oddziałów. Działają m.in. blokady odlewni, stolarni, wieży magów i zakładu Jangolode oraz odblokowania ośmiu oddziałów w [koszarach ludzi](MILITARY.md).
 
 ## Weryfikacja i dalszy zakres
 
 1. Walidator sprawdza duplikaty, nieosiągalne wymagania, zasoby oraz odwołania do budynków i źródeł. Testy obejmują równoległe projekty, odtworzenie kart i postępu po wczytaniu, blokadę i odblokowanie odlewni oraz migrację starszego zapisu.
-2. Koszty i premie wymagają dalszego balansu podczas kampanii. Wraz z M3 jednostki wymagają własnego katalogu i testu rekrutacji zależnej od badań. Tradycje pozostają osobnym zakresem M4.
+2. Koszty i premie wymagają dalszego balansu podczas kampanii. Test wojskowy sprawdza blokadę Militia przed ukończeniem Militia Rolls oraz możliwość werbunku po odblokowaniu. Tradycje pozostają osobnym zakresem M4.

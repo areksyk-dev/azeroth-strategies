@@ -1,4 +1,4 @@
-import type { BuildingDef, BuildingLevelDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
+import type { BuildingDef, BuildingLevelDef, CompanyDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type ResearchField } from "../data/research";
 import { CityGraph } from "../geo/cityGraph";
 import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
@@ -6,7 +6,7 @@ import { regionCenter } from "../geo/geometry";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
-import { candidatesFor, leaderBonus, councilSeats, leaderCareer, type CouncilSeat } from "./leaders";
+import { candidatesFor, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -23,6 +23,8 @@ export type Command =
   | { type: "move"; faction: Id; unit: number; city: Id }
   | { type: "scout"; faction: Id; leader?: number }
   | { type: "builder"; faction: Id }
+  | { type: "recruitCompany"; faction: Id; city: Id; company: Id; army?: number }
+  | { type: "assignGeneral"; faction: Id; army: number; leader: number | null }
   | { type: "hire"; faction: Id; candidate?: string }
   | { type: "appoint"; faction: Id; seat: CouncilSeat; leader: number | null }
   | { type: "stop"; faction: Id; unit: number }
@@ -34,6 +36,7 @@ export interface CommandResult {
 }
 
 const MAX_LOG = 200;
+const MAX_COMPANIES = 6;
 
 const LEADER_NAMES = ["Aldric Voss", "Brenna Hale", "Corwin Ash", "Dara Finch", "Edric Thorn", "Fenna Marsh", "Garrick Lowe", "Hilda Crane", "Ivor Stone", "Jessa Reed", "Kellan Rook", "Lysa Dunn"];
 
@@ -131,6 +134,7 @@ export class Engine {
   readonly graph: CityGraph;
   readonly cityById: Map<Id, SettlementDef>;
   readonly research: ResearchSystem;
+  readonly companyById: ReadonlyMap<Id, CompanyDef>;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
   state: GameState;
@@ -140,6 +144,7 @@ export class Engine {
     this.content = data.content;
     this.scenario = data.scenario;
     this.research = new ResearchSystem(data.content.research, data.scenario.seed);
+    this.companyById = new Map(data.content.companies?.map((company) => [company.id, company]));
     this.state = state;
     this.graph = new CityGraph(data.world, data.content);
     this.cityById = new Map(data.world.settlements.map((s) => [s.id, s]));
@@ -224,10 +229,57 @@ export class Engine {
   trainingDays(city: Id, kind: "scout" | "builder"): number {
     const building = this.content.buildings.find((candidate) => candidate.trains === kind);
     const factor = building ? this.buildingProfile(city, building.id).training : 1;
-    const owner = this.ownerOf(city) ?? "";
-    const bonus = this.research.bonus(this.state.factions[owner], "training") + leaderBonus(this.councillor(owner, "marshal"), "training");
+    const bonus = this.trainingBonus(this.ownerOf(city) ?? "");
     const days = Math.ceil(this.content.rules[kind].days * factor);
     return Math.max(1, Math.round(days / (1 + bonus)));
+  }
+
+  private trainingBonus(faction: Id) {
+    return this.research.bonus(this.state.factions[faction], "training") + leaderBonus(this.councillor(faction, "marshal"), "training");
+  }
+
+  companyDays(faction: Id, city: Id, company: CompanyDef) {
+    return Math.max(1, Math.round(company.days * this.buildingProfile(city, "barracks").training / (1 + this.trainingBonus(faction))));
+  }
+
+  armiesAt(faction: Id, city: Id) {
+    return this.unitsOf(faction).filter((unit) => unit.kind === "army" && unit.at === city && !unit.leg && !unit.route.length);
+  }
+
+  armyStrength(unit: Unit) {
+    return (unit.companies ?? []).reduce((number, id) => number + (this.companyById.get(id)?.soldiers ?? 0), 0);
+  }
+
+  canRecruitCompany(faction: Id, city: Id, companyId: Id, target?: number): CommandResult {
+    const f = this.state.factions[faction];
+    const company = this.companyById.get(companyId);
+    const state = this.state.cities[city];
+    if (!company || !f || state?.owner !== faction) return { ok: false, reason: "Wybierz własną osadę i dostępny oddział." };
+    if (!state.buildings.includes("barracks")) return { ok: false, reason: "Potrzebne są koszary." };
+    if (this.buildingProfile(city, "barracks").level < company.barracksLevel)
+      return { ok: false, reason: `Koszary wymagają poziomu ${company.barracksLevel}.` };
+    const gates = this.research.companyGate(f, companyId);
+    if (gates.length) return { ok: false, reason: `Wymaga technologii: ${gates.map((tech) => tech.name).join(" lub ")}.` };
+    if (f.projects.some((project) => project.kind === "company" && project.city === city))
+      return { ok: false, reason: "Koszary prowadzą już werbunek." };
+    if (target !== undefined) {
+      const army = this.armiesAt(faction, city).find((unit) => unit.id === target);
+      if (!army) return { ok: false, reason: "Armia musi stacjonować w mieście werbunku." };
+      if ((army.companies?.length ?? 0) >= MAX_COMPANIES) return { ok: false, reason: "Armia ma już sześć oddziałów." };
+    }
+    return canAfford(f.resources, company.cost) ? { ok: true } : { ok: false, reason: "Brak zasobów lub rezerw." };
+  }
+
+  canAssignGeneral(faction: Id, army: number, leader: number | null): CommandResult {
+    const unit = this.unitsOf(faction).find((item) => item.id === army && item.kind === "army");
+    if (!unit || unit.leg || unit.route.length || this.ownerOf(unit.at) !== faction)
+      return { ok: false, reason: "Dowódcę można zmienić podczas postoju we własnej osadzie." };
+    if (leader === null) return { ok: true };
+    const person = this.state.factions[faction].leaders.find((item) => item.id === leader);
+    if (!person || leaderCareer(person) !== "marshal") return { ok: false, reason: "Potrzebny jest generał." };
+    if (this.unitsOf(faction).some((item) => item.id !== army && item.leader === leader))
+      return { ok: false, reason: "Ten generał dowodzi już inną armią." };
+    return { ok: true };
   }
 
   /** A hired leader no party or project uses yet. */
@@ -290,6 +342,7 @@ export class Engine {
     return this.content.buildings.filter((b) => {
       if (b.district) return !b.district.terrains || b.district.terrains.some((id) => id === terrain);
       if (b.recipe || b.housing != null) return points.some((p) => p.building === b.id);
+      if (b.id === "barracks" && this.companyById.size && (this.state.cities[city]?.level ?? 0) >= 2) return true;
       return b.trains || deposits.some((d) => d.resource === b.resource);
     });
   }
@@ -614,10 +667,31 @@ export class Engine {
         return;
       }
       u.route.shift();
-      const speed = 1 + leaderBonus(this.unitLeader(u), "travel");
-      const days = Math.max(1, Math.round(e.cost * (this.content.rules.unitDaysFactor ?? 1) / speed));
+      const days = this.legDays(u, e.cost);
       u.leg = { from: u.at, to: next, daysLeft: days, daysTotal: days };
     }
+  }
+
+  armyMarchBonus(unit: Unit) {
+    const general = this.unitLeader(unit);
+    return unit.kind === "army" && general ? leaderRank(general).level * .04 : 0;
+  }
+
+  private legDays(unit: Unit, cost: number) {
+    const speed = 1 + leaderBonus(this.unitLeader(unit), "travel") + this.armyMarchBonus(unit);
+    return Math.max(1, Math.round(cost * (this.content.rules.unitDaysFactor ?? 1) / speed));
+  }
+
+  travelDaysRemaining(unit: Unit) {
+    let from = unit.leg?.to ?? unit.at;
+    let days = unit.leg?.daysLeft ?? 0;
+    for (const to of unit.route) {
+      const leg = this.graph.neighbours(from).find((edge) => edge.to === to);
+      if (!leg) break;
+      days += this.legDays(unit, leg.cost);
+      from = to;
+    }
+    return days;
   }
 
   private moveUnits() {
@@ -867,6 +941,21 @@ export class Engine {
         this.addProject(f, "scout", home, this.trainingDays(home, "scout"), { leader: this.freeLeader(cmd.faction, cmd.leader)!.id });
         return { ok: true };
       }
+      case "recruitCompany": {
+        const check = this.canRecruitCompany(cmd.faction, cmd.city, cmd.company, cmd.army);
+        if (!check.ok) return check;
+        const company = this.companyById.get(cmd.company)!;
+        addBag(f.resources, company.cost, -1);
+        this.addProject(f, "company", cmd.city, this.companyDays(cmd.faction, cmd.city, company), { company: cmd.company, army: cmd.army });
+        return check;
+      }
+      case "assignGeneral": {
+        const check = this.canAssignGeneral(cmd.faction, cmd.army, cmd.leader);
+        if (!check.ok) return check;
+        const army = this.unitsOf(cmd.faction).find((unit) => unit.id === cmd.army)!;
+        army.leader = cmd.leader ?? undefined;
+        return check;
+      }
       case "hire": {
         const r = this.canHire(cmd.faction, cmd.candidate);
         if (!r.ok) return r;
@@ -968,6 +1057,17 @@ export class Engine {
       const leader = f.leaders.find((l) => l.id === p.leader);
       this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: leader ? `Zwiadowcy ${leader.name}` : "Zwiadowcy", leader: p.leader, at: p.city, route: [] });
       this.log(f.id, `Nowi zwiadowcy gotowi w mieście ${city.name}.`, city.region);
+    } else if (p.kind === "company") {
+      const company = this.companyById.get(p.company ?? "");
+      if (cs.owner !== f.id || !company) return;
+      const target = this.armiesAt(f.id, p.city).find((unit) => unit.id === p.army);
+      if (target && (target.companies?.length ?? 0) < MAX_COMPANIES) {
+        (target.companies ??= []).push(company.id);
+      } else {
+        const id = this.state.nextId++;
+        this.state.units.push({ id, faction: f.id, kind: "army", name: `Armia ${id}`, companies: [company.id], at: p.city, route: [] });
+      }
+      this.log(f.id, `Zwerbowano oddział ${company.name} w mieście ${city.name}.`, city.region);
     } else if (p.kind === "outpost") {
       if (cs.owner) {
         this.log(f.id, `Budowa posterunku w mieście ${city.name} przerwana – zajęła je inna frakcja.`, city.region);

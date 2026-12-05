@@ -15,7 +15,7 @@ const bonusLabels: Record<string, string> = {
 
 function describeEffect(effect: ResearchEffect, data: GameData): string {
   if (effect.kind === "building") return "Odblokowanie · " + (data.content.buildings.find((b) => b.id === effect.id)?.name ?? effect.id);
-  if (effect.kind === "unit") return "Odblokowanie wojskowe M3 · " + effect.name;
+  if (effect.kind === "unit") return "Odblokowanie werbunku · " + effect.name;
   const [type, id] = effect.target.split(":");
   const label = bonusLabels[type] ?? (type === "yield"
     ? "produkcja · " + (data.content.resources.find((r) => r.id === id)?.name ?? id)

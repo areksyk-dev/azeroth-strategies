@@ -315,7 +315,18 @@ export interface ContentDef {
   pointsOfInterest?: PointOfInterestDef[];
   occupations?: { id: Id; name: string }[];
   research?: ResearchDef;
+  companies?: CompanyDef[];
   rules: RulesDef;
+}
+
+export interface CompanyDef {
+  id: Id;
+  name: string;
+  role: "infantry" | "ranged" | "cavalry" | "support" | "siege";
+  soldiers: number;
+  barracksLevel: number;
+  days: number;
+  cost: ResourceBag;
 }
 
 export interface FactionDef {
