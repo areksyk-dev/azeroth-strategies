@@ -8,10 +8,11 @@ import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDat
 
 /** Player and AI orders. Both go through exactly the same checks. */
 export type Command =
-  | { type: "survey"; faction: Id; city: Id }
-  | { type: "claim"; faction: Id; city: Id }
-  | { type: "upgrade"; faction: Id; city: Id }
-  | { type: "build"; faction: Id; city: Id; building: Id }
+  /** `unit`: send this very party (else the nearest free one goes). */
+  | { type: "survey"; faction: Id; city: Id; unit?: number }
+  | { type: "claim"; faction: Id; city: Id; unit?: number }
+  | { type: "upgrade"; faction: Id; city: Id; unit?: number }
+  | { type: "build"; faction: Id; city: Id; building: Id; unit?: number }
   | { type: "move"; faction: Id; unit: number; city: Id }
   | { type: "scout"; faction: Id }
   | { type: "builder"; faction: Id }
@@ -269,7 +270,7 @@ export class Engine {
 
   // ---------------------------------------------------------------- orders: checks
 
-  canSurvey(faction: Id, city: Id): CommandResult {
+  canSurvey(faction: Id, city: Id, unit?: number): CommandResult {
     const f = this.state.factions[faction];
     if (!f) return { ok: false, reason: "Nieznana frakcja." };
     if (!this.cityById.has(city)) return { ok: false, reason: "Nieznane miejsce." };
@@ -277,12 +278,12 @@ export class Engine {
     if (this.isSurveyed(faction, city)) return { ok: false, reason: "Miejsce jest już w pełni rozpoznane." };
     if (!this.seen(faction).has(city)) return { ok: false, reason: "Miejsce jest poza zasięgiem (brak drogi z poznanych ziem)." };
     if (this.scoutsEnRoute(faction).some((u) => u.route[u.route.length - 1] === city || u.leg?.to === city)) return { ok: false, reason: "Zwiadowcy już tam idą." };
-    if (!this.pickScout(faction, city)) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą na miejsce." };
+    if (!this.pickScout(faction, city, unit)) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą na miejsce." };
     if (!canAfford(f.resources, this.content.rules.survey.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
-  canClaim(faction: Id, city: Id): CommandResult {
+  canClaim(faction: Id, city: Id, unit?: number): CommandResult {
     const f = this.state.factions[faction];
     if (!f) return { ok: false, reason: "Nieznana frakcja." };
     const cs = this.state.cities[city];
@@ -292,13 +293,13 @@ export class Engine {
     if (!f.surveyed.includes(city)) return { ok: false, reason: "Najpierw rozpoznaj miejsce zwiadowcami." };
     if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
     if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta." };
-    const nb = this.needBuilder(faction, city);
+    const nb = this.needBuilder(faction, city, unit);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, this.outpostCost(faction, city))) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
-  canUpgrade(faction: Id, city: Id): CommandResult {
+  canUpgrade(faction: Id, city: Id, unit?: number): CommandResult {
     const f = this.state.factions[faction];
     const cs = this.state.cities[city];
     if (!f || !cs) return { ok: false, reason: "Nieznane miejsce." };
@@ -306,14 +307,14 @@ export class Engine {
     const next = this.content.rules.outpostLevels.find((l) => l.level === cs.level + 1);
     if (!next) return { ok: false, reason: "Osiągnięto najwyższy poziom." };
     if (this.hasProject(faction, city, "upgrade")) return { ok: false, reason: "Rozbudowa już trwa." };
-    const nb = this.needBuilder(faction, city);
+    const nb = this.needBuilder(faction, city, unit);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, next.upgradeCost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
   /** A building on one of the city's deposits (like a Stellaris station on a planet's resource). */
-  canBuild(faction: Id, city: Id, buildingId: Id): CommandResult {
+  canBuild(faction: Id, city: Id, buildingId: Id, unit?: number): CommandResult {
     const f = this.state.factions[faction];
     const cs = this.state.cities[city];
     const b = this.content.buildings.find((x) => x.id === buildingId);
@@ -322,7 +323,7 @@ export class Engine {
     if (!b.trains && !this.deposits(city).some((d) => d.resource === b.resource)) return { ok: false, reason: "Tu nie ma takiego złoża." };
     if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
-    const nb = this.needBuilder(faction, city);
+    const nb = this.needBuilder(faction, city, unit);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, b.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
@@ -339,10 +340,10 @@ export class Engine {
   }
 
   /** The idle scout party that reaches the city soonest. */
-  private pickScout(faction: Id, city: Id): Unit | undefined {
+  private pickScout(faction: Id, city: Id, only?: number): Unit | undefined {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
-      if (u.kind !== "scout" || u.leg || u.route.length) continue;
+      if (u.kind !== "scout" || u.leg || u.route.length || (only !== undefined && u.id !== only)) continue;
       const p = this.graph.path(u.at, city);
       if (p && p.days < bd) (bd = p.days), (best = u);
     }
@@ -350,19 +351,19 @@ export class Engine {
   }
 
   /** The idle builder party that reaches the city soonest (one already there wins). */
-  pickBuilder(faction: Id, city: Id): Unit | undefined {
+  pickBuilder(faction: Id, city: Id, only?: number): Unit | undefined {
     const busy = new Set(this.state.factions[faction].projects.map((p) => p.builder));
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
-      if (u.kind !== "builder" || u.leg || u.route.length || busy.has(u.id)) continue;
+      if (u.kind !== "builder" || u.leg || u.route.length || busy.has(u.id) || (only !== undefined && u.id !== only)) continue;
       const days = u.at === city ? 0 : this.graph.path(u.at, city)?.days;
       if (days !== undefined && days < bd) (bd = days), (best = u);
     }
     return best;
   }
 
-  private needBuilder(faction: Id, city: Id): CommandResult {
-    return this.pickBuilder(faction, city) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
+  private needBuilder(faction: Id, city: Id, unit?: number): CommandResult {
+    return this.pickBuilder(faction, city, unit) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
   }
 
   canMove(faction: Id, unitId: number, city: Id): CommandResult {
@@ -467,10 +468,10 @@ export class Engine {
     const rules = this.content.rules;
     switch (cmd.type) {
       case "survey": {
-        const r = this.canSurvey(cmd.faction, cmd.city);
+        const r = this.canSurvey(cmd.faction, cmd.city, cmd.unit);
         if (!r.ok) return r;
         addBag(f.resources, rules.survey.cost, -1);
-        this.orderMove(this.pickScout(cmd.faction, cmd.city)!, cmd.city);
+        this.orderMove(this.pickScout(cmd.faction, cmd.city, cmd.unit)!, cmd.city);
         return r;
       }
       case "move": {
@@ -486,26 +487,26 @@ export class Engine {
         return { ok: true };
       }
       case "claim": {
-        const r = this.canClaim(cmd.faction, cmd.city);
+        const r = this.canClaim(cmd.faction, cmd.city, cmd.unit);
         if (!r.ok) return r;
         addBag(f.resources, this.outpostCost(cmd.faction, cmd.city), -1);
-        this.addBuildProject(f, "outpost", cmd.city, rules.outpost.days);
+        this.addBuildProject(f, "outpost", cmd.city, rules.outpost.days, {}, cmd.unit);
         return r;
       }
       case "upgrade": {
-        const r = this.canUpgrade(cmd.faction, cmd.city);
+        const r = this.canUpgrade(cmd.faction, cmd.city, cmd.unit);
         if (!r.ok) return r;
         const next = rules.outpostLevels.find((l) => l.level === this.state.cities[cmd.city].level + 1)!;
         addBag(f.resources, next.upgradeCost, -1);
-        this.addBuildProject(f, "upgrade", cmd.city, next.upgradeDays, { level: next.level });
+        this.addBuildProject(f, "upgrade", cmd.city, next.upgradeDays, { level: next.level }, cmd.unit);
         return r;
       }
       case "build": {
-        const r = this.canBuild(cmd.faction, cmd.city, cmd.building);
+        const r = this.canBuild(cmd.faction, cmd.city, cmd.building, cmd.unit);
         if (!r.ok) return r;
         const b = this.content.buildings.find((x) => x.id === cmd.building)!;
         addBag(f.resources, b.cost, -1);
-        this.addBuildProject(f, "building", cmd.city, b.days, { building: b.id });
+        this.addBuildProject(f, "building", cmd.city, b.days, { building: b.id }, cmd.unit);
         return r;
       }
       case "builder": {
@@ -545,8 +546,8 @@ export class Engine {
   }
 
   /** A building project run by the nearest idle builder party: it walks there first, the work starts on arrival. */
-  private addBuildProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}) {
-    const u = this.pickBuilder(f.id, city)!;
+  private addBuildProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}, only?: number) {
+    const u = this.pickBuilder(f.id, city, only)!;
     this.addProject(f, kind, city, days, extra);
     f.projects[f.projects.length - 1].builder = u.id;
     if (u.at !== city) this.orderMove(u, city);
