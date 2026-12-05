@@ -91,6 +91,8 @@ for (const s of world.settlements) {
 }
 const missing = names.filter((n) => !world.settlements.some((s) => s.name === n[2]));
 if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[2]));
+// The little tower south of the logging camp is not a dot on the picture; Arek named it Eastvale Garrison.
+world.settlements.push({ id: "s_eastvale_garrison", name: "Eastvale Garrison", kind: "watchtower", region: "r_eastvale", pos: [1178, 622], role: "site" });
 
 // 3. The lake in Stone Cairn Lake is painted in the region colour, a shade darker.
 {
@@ -291,7 +293,20 @@ if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[
   // The main road from Tower of Azora leads straight into the logging camp, and from there on east, to the next
   // region; a second highway comes down from Stone Cairn Lake and meets it at the crossroads.
   add("highway", [[771.2, 550], [788, 553], [812, 561], [848, 569], [872, 572], [896, 566], [920, 551], [944, 546], [968, 555], [1004, 557], [1018, 556], [1046, 559], [1070, 545], camp]);
-  add("highway", [camp, [1115, 548], [1140, 566], [1172, 573], [1208, 569], [1244, 569], [1268, 567], [1292, 554], [1330, 553]]);
+  // From the camp the highway runs on east to the border of the subregion (the edge of the map).
+  {
+    let xEnd = 1300;
+    for (let x = 1300; x <= 1370; x++) if (locator.at([x, 553])) xEnd = x;
+    world.roads.push({
+      id: "road_east_edge",
+      a: "r_eastvale",
+      b: "r_eastvale",
+      kind: "highway",
+      points: [camp, [1115, 548], [1140, 566], [1172, 573], [1208, 569], [1244, 569], [1268, 567], [1292, 554], [1330, 553], [xEnd - 2, 553]],
+    });
+    // A side road from the camp to the little tower in the south of Eastvale.
+    world.roads.push({ id: "road_eastvale_garrison", a: "r_eastvale", b: "r_eastvale", kind: "road", points: [camp, [1110, 550], [1138, 582], [1162, 606], [1178, 622]] });
+  }
   add("highway", [[937.1, 414.1], [975, 455], [1010, 490], [1030, 530], [1018, 556]]);
   // South from the crossroads to the border river (towards the third region), with a bridge.
   const south: Vec2[] = [[1018, 556], [1000, 572], [996, 590], [1004, 610], [1016, 630], [1022, 645]];
@@ -386,7 +401,6 @@ if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[
     sk("field", 925, 605, 50, -14),
     // Towers, camp and chapel drawn on the picture.
     sk("tower", 861, 540, 30),
-    sk("tower", 1178, 622, 28),
     sk("camp", 1173, 507, 30),
     sk("hut", 1065, 524, 16),
     sk("temple", 634, 306, 28),

@@ -9299,7 +9299,7 @@
    ]
   },
   {
-   "id": "road_19",
+   "id": "road_21",
    "a": "r_stone_cairn_lake",
    "b": "r_eastvale",
    "kind": "highway",
@@ -9343,6 +9343,82 @@
     [
      1022,
      645
+    ]
+   ]
+  },
+  {
+   "id": "road_east_edge",
+   "a": "r_eastvale",
+   "b": "r_eastvale",
+   "kind": "highway",
+   "points": [
+    [
+     1093,
+     527.1
+    ],
+    [
+     1115,
+     548
+    ],
+    [
+     1140,
+     566
+    ],
+    [
+     1172,
+     573
+    ],
+    [
+     1208,
+     569
+    ],
+    [
+     1244,
+     569
+    ],
+    [
+     1268,
+     567
+    ],
+    [
+     1292,
+     554
+    ],
+    [
+     1330,
+     553
+    ],
+    [
+     1304,
+     553
+    ]
+   ]
+  },
+  {
+   "id": "road_eastvale_garrison",
+   "a": "r_eastvale",
+   "b": "r_eastvale",
+   "kind": "road",
+   "points": [
+    [
+     1093,
+     527.1
+    ],
+    [
+     1110,
+     550
+    ],
+    [
+     1138,
+     582
+    ],
+    [
+     1162,
+     606
+    ],
+    [
+     1178,
+     622
     ]
    ]
   },
@@ -9559,6 +9635,17 @@
     667.7
    ],
    "role": "site"
+  },
+  {
+   "id": "s_eastvale_garrison",
+   "name": "Eastvale Garrison",
+   "kind": "watchtower",
+   "region": "r_eastvale",
+   "pos": [
+    1178,
+    622
+   ],
+   "role": "site"
   }
  ],
  "sketches": [
@@ -9603,15 +9690,6 @@
   },
   {
    "id": "sk_5",
-   "kind": "tower",
-   "pos": [
-    1178,
-    622
-   ],
-   "size": 28
-  },
-  {
-   "id": "sk_6",
    "kind": "camp",
    "pos": [
     1173,
@@ -9620,7 +9698,7 @@
    "size": 30
   },
   {
-   "id": "sk_7",
+   "id": "sk_6",
    "kind": "hut",
    "pos": [
     1065,
@@ -9629,7 +9707,7 @@
    "size": 16
   },
   {
-   "id": "sk_8",
+   "id": "sk_7",
    "kind": "temple",
    "pos": [
     634,
@@ -9638,7 +9716,7 @@
    "size": 28
   },
   {
-   "id": "sk_9",
+   "id": "sk_8",
    "kind": "fort",
    "pos": [
     318,
@@ -9647,7 +9725,7 @@
    "size": 30
   },
   {
-   "id": "sk_10",
+   "id": "sk_9",
    "kind": "tower",
    "pos": [
     299,
@@ -9656,7 +9734,7 @@
    "size": 20
   },
   {
-   "id": "sk_11",
+   "id": "sk_10",
    "kind": "tower",
    "pos": [
     384,
@@ -9665,7 +9743,7 @@
    "size": 22
   },
   {
-   "id": "sk_12",
+   "id": "sk_11",
    "kind": "tower",
    "pos": [
     463,
@@ -9674,7 +9752,7 @@
    "size": 22
   },
   {
-   "id": "sk_13",
+   "id": "sk_12",
    "kind": "fort",
    "pos": [
     560,
@@ -9683,7 +9761,7 @@
    "size": 42
   },
   {
-   "id": "sk_14",
+   "id": "sk_13",
    "kind": "grove",
    "pos": [
     532,
@@ -9692,7 +9770,7 @@
    "size": 24
   },
   {
-   "id": "sk_15",
+   "id": "sk_14",
    "kind": "grove",
    "pos": [
     573,
@@ -9701,7 +9779,7 @@
    "size": 22
   },
   {
-   "id": "sk_16",
+   "id": "sk_15",
    "kind": "grove",
    "pos": [
     506,
@@ -9710,7 +9788,7 @@
    "size": 22
   },
   {
-   "id": "sk_17",
+   "id": "sk_16",
    "kind": "grove",
    "pos": [
     631,
