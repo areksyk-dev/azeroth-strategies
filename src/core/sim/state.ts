@@ -1,0 +1,68 @@
+import type { Id, ResourceBag } from "../data/types";
+
+export const SAVE_SCHEMA_VERSION = 1;
+
+export interface GameDate {
+  year: number;
+  month: number; // 1-based
+  day: number; // 1-based
+}
+
+export type ProjectKind = "survey" | "outpost" | "upgrade";
+
+export interface Project {
+  id: number;
+  kind: ProjectKind;
+  region: Id;
+  daysLeft: number;
+  daysTotal: number;
+  /** Target outpost level for "upgrade". */
+  level?: number;
+}
+
+export interface FactionState {
+  id: Id;
+  resources: Record<Id, number>;
+  /** Last computed monthly balance per resource (for the top bar). */
+  income: Record<Id, number>;
+  surveyed: Id[];
+  projects: Project[];
+}
+
+export interface RegionState {
+  owner: Id | null;
+  outpost: number; // 0 = none, 1..6 = level
+}
+
+export interface LogEntry {
+  date: GameDate;
+  faction: Id | null;
+  text: string;
+  region?: Id;
+}
+
+/** Everything that changes during a campaign. Plain JSON: saved as-is. */
+export interface GameState {
+  saveVersion: number;
+  worldId: Id;
+  worldDataVersion: number;
+  scenarioId: Id;
+  tick: number;
+  date: GameDate;
+  rng: number;
+  nextId: number;
+  player: Id;
+  factions: Record<Id, FactionState>;
+  /** Fixed iteration order (scenario order) for determinism. */
+  factionOrder: Id[];
+  regions: Record<Id, RegionState>;
+  log: LogEntry[];
+}
+
+export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {
+  for (const [k, v] of Object.entries(bag)) target[k] = (target[k] ?? 0) + (v ?? 0) * mul;
+}
+
+export function canAfford(have: Record<Id, number>, cost: ResourceBag): boolean {
+  return Object.entries(cost).every(([k, v]) => (have[k] ?? 0) >= (v ?? 0));
+}

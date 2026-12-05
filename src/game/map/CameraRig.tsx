@@ -1,0 +1,130 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+export interface CameraFocus {
+  x: number;
+  y: number;
+  /** Changes whenever a new focus request is made. */
+  n: number;
+}
+
+/**
+ * Strategy-map camera: tilted top-down view, drag to pan, wheel zooms toward the
+ * cursor, WASD/arrows pan, Home recentres. Distance is clamped; the look-at
+ * point stays inside the map.
+ */
+export function CameraRig({ size, focus }: { size: [number, number]; focus?: CameraFocus }) {
+  const { camera, gl } = useThree();
+  const target = useRef(new THREE.Vector3(size[0] / 2, 0, size[1] / 2));
+  const dist = useRef(Math.max(size[0], size[1]) * 0.75);
+  const goal = useRef({ x: target.current.x, z: target.current.z, d: dist.current });
+  const keys = useRef(new Set<string>());
+  const minD = 120, maxD = Math.max(size[0], size[1]) * 1.4;
+
+  useEffect(() => {
+    if (!focus) return;
+    goal.current.x = focus.x;
+    goal.current.z = focus.y;
+    goal.current.d = Math.min(goal.current.d, 520);
+  }, [focus?.n]);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    let dragging = false, lastX = 0, lastY = 0;
+    const ray = new THREE.Raycaster();
+    const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const groundAt = (cx: number, cy: number) => {
+      const r = el.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
+      const p = new THREE.Vector3();
+      return ray.ray.intersectPlane(ground, p) ? p : null;
+    };
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    const move = (e: PointerEvent) => {
+      if (!dragging) return;
+      const a = groundAt(lastX, lastY), b = groundAt(e.clientX, e.clientY);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (a && b) {
+        goal.current.x += a.x - b.x;
+        goal.current.z += a.z - b.z;
+        target.current.x = goal.current.x;
+        target.current.z = goal.current.z;
+      }
+    };
+    const up = () => (dragging = false);
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const before = groundAt(e.clientX, e.clientY);
+      const f = Math.exp(e.deltaY * 0.0012);
+      const nd = THREE.MathUtils.clamp(goal.current.d * f, minD, maxD);
+      if (before) {
+        // Zoom toward the cursor: move the target a share of the way to the point under it.
+        const k = 1 - nd / goal.current.d;
+        goal.current.x += (before.x - goal.current.x) * k;
+        goal.current.z += (before.z - goal.current.z) * k;
+      }
+      goal.current.d = nd;
+    };
+    const kd = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      keys.current.add(e.key.toLowerCase());
+      if (e.key === "Home") {
+        goal.current = { x: size[0] / 2, z: size[1] / 2, d: Math.max(size[0], size[1]) * 0.75 };
+      }
+    };
+    const ku = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
+    const ctx = (e: Event) => e.preventDefault();
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("contextmenu", ctx);
+    window.addEventListener("keydown", kd);
+    window.addEventListener("keyup", ku);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("contextmenu", ctx);
+      window.removeEventListener("keydown", kd);
+      window.removeEventListener("keyup", ku);
+    };
+  }, [camera, gl, size[0], size[1]]);
+
+  useFrame((_, dt) => {
+    const k = keys.current;
+    const speed = goal.current.d * 1.2 * dt;
+    if (k.has("w") || k.has("arrowup")) goal.current.z -= speed;
+    if (k.has("s") || k.has("arrowdown")) goal.current.z += speed;
+    if (k.has("a") || k.has("arrowleft")) goal.current.x -= speed;
+    if (k.has("d") || k.has("arrowright")) goal.current.x += speed;
+    goal.current.x = THREE.MathUtils.clamp(goal.current.x, 0, size[0]);
+    goal.current.z = THREE.MathUtils.clamp(goal.current.z, 0, size[1]);
+    const s = 1 - Math.pow(0.0005, dt);
+    target.current.x += (goal.current.x - target.current.x) * s;
+    target.current.z += (goal.current.z - target.current.z) * s;
+    dist.current += (goal.current.d - dist.current) * s;
+    // Tilt grows slightly when zoomed in, CK3-like.
+    const t = (dist.current - minD) / (maxD - minD);
+    const tilt = THREE.MathUtils.lerp(0.62, 0.22, t);
+    camera.position.set(target.current.x, dist.current * Math.cos(tilt * 0.9), target.current.z + dist.current * Math.sin(tilt));
+    camera.lookAt(target.current);
+    (camera as THREE.PerspectiveCamera).far = dist.current * 6;
+    camera.updateProjectionMatrix();
+  });
+  return null;
+}
+
+/** Current camera distance, to fade labels by zoom. */
+export function useZoom() {
+  const { camera } = useThree();
+  return camera.position.y;
+}

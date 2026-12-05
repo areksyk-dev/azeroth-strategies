@@ -1,0 +1,143 @@
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { GameData, Id } from "../core/data/types";
+import { validateAll, validateScenario } from "../core/data/validate";
+import type { Command } from "../core/sim/engine";
+import type { SaveFile } from "../core/sim/save";
+import { regionLabelPoint } from "../core/geo/geometry";
+import { GameClient } from "../worker/client";
+import { MapView, type MapMode } from "./map/MapView";
+import type { CameraFocus } from "./map/CameraRig";
+import { ChroniclePanel, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar } from "./ui/hud";
+import { GameMenu } from "./ui/GameMenu";
+import { sandboxScenario } from "../shared/sandbox";
+
+const SAVE_KEY = "azs.save.quick";
+
+export function App({ data: rawData }: { data: GameData }) {
+  // A world drawn in the editor may not match the shipped scenario: fall back to a sandbox start.
+  const { data, notice } = useMemo(() => {
+    const errs = validateScenario(rawData.scenario, rawData.world, rawData.content).filter((i) => i.severity === "error");
+    if (!errs.length) return { data: rawData, notice: null as string | null };
+    return { data: { ...rawData, scenario: sandboxScenario(rawData.world, rawData.content) }, notice: "Mapa z edytora nie pasuje do scenariusza – uruchomiono tryb piaskownicy." };
+  }, [rawData]);
+
+  const client = useMemo(() => new GameClient(data), [data]);
+  useEffect(() => () => client.dispose(), [client]);
+  useSyncExternalStore(client.subscribe, client.getVersion);
+  const state = client.state;
+
+  const [selected, setSelected] = useState<Id | null>(null);
+  const [tab, setTab] = useState<string | null>(null);
+  const [mode, setMode] = useState<MapMode>("political");
+  const [focus, setFocus] = useState<CameraFocus>();
+  const [menu, setMenu] = useState(false);
+  const [toast, setToast] = useState<string | null>(notice);
+  const lastSpeed = useRef(1);
+  const issues = useMemo(() => validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error"), [data]);
+
+  const say = (t: string) => {
+    setToast(t);
+    window.setTimeout(() => setToast((x) => (x === t ? null : x)), 4000);
+  };
+  const focusRegion = (id: Id) => {
+    const r = data.world.regions.find((x) => x.id === id);
+    if (!r) return;
+    const p = regionLabelPoint(data.world, r);
+    setSelected(id);
+    setTab("region");
+    setFocus((f) => ({ x: p[0], y: p[1], n: (f?.n ?? 0) + 1 }));
+  };
+  const onCommand = async (c: Command) => {
+    const r = await client.command(c);
+    if (!r.ok) say(r.reason ?? "Nie można wykonać polecenia.");
+  };
+  const setSpeed = (s: number) => {
+    if (s > 0) lastSpeed.current = s;
+    client.setSpeed(s);
+  };
+
+  useEffect(() => {
+    const kd = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setSpeed(client.speed === 0 ? lastSpeed.current : 0);
+      } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
+      else if (e.key === "Escape") {
+        if (tab) setTab(null);
+        else setMenu((m) => !m);
+      }
+    };
+    window.addEventListener("keydown", kd);
+    return () => window.removeEventListener("keydown", kd);
+  }, [client, tab]);
+
+  const save = async (toFile: boolean) => {
+    const s = await client.save();
+    if (toFile) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: "application/json" }));
+      a.download = `zapis-${s.state.date.year}-${s.state.date.month}-${s.state.date.day}.json`;
+      a.click();
+    } else {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      say("Gra zapisana.");
+    }
+  };
+  const load = async (s: SaveFile | null) => {
+    if (!s) return say("Brak zapisu.");
+    const r = await client.load(s);
+    say(r.error ?? (r.warnings.length ? r.warnings.join(" ") : "Gra wczytana."));
+  };
+
+  const engine = client.view;
+  const panel =
+    tab === "region" && selected ? (
+      <RegionPanel data={data} state={state} engine={engine} id={selected} onClose={() => setTab(null)} onCommand={onCommand} />
+    ) : tab === "realm" ? (
+      <RealmPanel data={data} state={state} engine={engine} onClose={() => setTab(null)} />
+    ) : tab === "chronicle" ? (
+      <ChroniclePanel data={data} state={state} onClose={() => setTab(null)} onFocus={focusRegion} />
+    ) : null;
+
+  return (
+    <div className="game">
+      <MapView
+        data={data}
+        state={state}
+        mode={mode}
+        selected={selected}
+        focus={focus}
+        onSelect={(id) => {
+          setSelected(id);
+          if (id) setTab("region");
+          else if (tab === "region") setTab(null);
+        }}
+      />
+      <div className="vignette" />
+      <TopBar data={data} state={state} engine={engine} speed={client.speed} onSpeed={setSpeed} onMenu={() => setMenu(true)} />
+      <LeftNav tab={tab} onTab={(t) => (t === "region" && !selected ? setTab("realm") : setTab(t))} />
+      {panel && <div className="leftpanel">{panel}</div>}
+      <Outliner data={data} state={state} onFocus={focusRegion} onCommand={onCommand} />
+      <MapModes mode={mode} onMode={setMode} />
+      {state.log.length > 0 && (
+        <div className="lastevent" onClick={() => setTab("chronicle")}>
+          <span className="chip" style={{ background: data.scenario.factions.find((f) => f.id === state.log[state.log.length - 1].faction)?.color }} />{" "}
+          {state.log[state.log.length - 1].text}
+        </div>
+      )}
+      {client.speed === 0 && <div className="paused">PAUZA</div>}
+      {toast && <div className="toast">{toast}</div>}
+      {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}
+      {menu && (
+        <GameMenu
+          onClose={() => setMenu(false)}
+          onQuickSave={() => save(false)}
+          onQuickLoad={() => load(JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null"))}
+          onExport={() => save(true)}
+          onImport={(s) => load(s)}
+        />
+      )}
+    </div>
+  );
+}
