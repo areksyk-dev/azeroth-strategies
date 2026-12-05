@@ -1,3 +1,4 @@
+import { unitPos } from "../core/geo/unitPos";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { GameData, Id } from "../core/data/types";
 import { validateAll, validateScenario } from "../core/data/validate";
@@ -27,6 +28,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const state = client.state;
 
   const [selected, setSelected] = useState<Id | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
   const [tab, setTab] = useState<string | null>(null);
   const [mode, setMode] = useState<MapMode>("political");
   const [focus, setFocus] = useState<CameraFocus>();
@@ -64,13 +66,14 @@ export function App({ data: rawData }: { data: GameData }) {
         setSpeed(client.speed === 0 ? lastSpeed.current : 0);
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
       else if (e.key === "Escape") {
-        if (tab) setTab(null);
+        if (selectedUnit != null) setSelectedUnit(null);
+        else if (tab) setTab(null);
         else setMenu((m) => !m);
       }
     };
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
-  }, [client, tab]);
+  }, [client, tab, selectedUnit]);
 
   const save = async (toFile: boolean) => {
     const s = await client.save();
@@ -93,7 +96,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const engine = client.view;
   const panel =
     tab === "region" && selected ? (
-      <RegionPanel data={data} state={state} engine={engine} id={selected} onClose={() => setTab(null)} onCommand={onCommand} />
+      <RegionPanel data={data} state={state} engine={engine} id={selected} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} />
     ) : tab === "realm" ? (
       <RealmPanel data={data} state={state} engine={engine} onClose={() => setTab(null)} />
     ) : tab === "chronicle" ? (
@@ -108,6 +111,11 @@ export function App({ data: rawData }: { data: GameData }) {
         mode={mode}
         selected={selected}
         focus={focus}
+        selectedUnit={selectedUnit}
+        onSelectUnit={setSelectedUnit}
+        onOrder={(id) => {
+          if (selectedUnit != null) onCommand({ type: "move", faction: state.player, unit: selectedUnit, region: id });
+        }}
         onSelect={(id) => {
           setSelected(id);
           if (id) setTab("region");
@@ -118,7 +126,14 @@ export function App({ data: rawData }: { data: GameData }) {
       <TopBar data={data} state={state} engine={engine} speed={client.speed} onSpeed={setSpeed} onMenu={() => setMenu(true)} />
       <LeftNav tab={tab} onTab={(t) => (t === "region" && !selected ? setTab("realm") : setTab(t))} />
       {panel && <div className="leftpanel">{panel}</div>}
-      <Outliner data={data} state={state} onFocus={focusRegion} onCommand={onCommand} />
+      <Outliner data={data} state={state} onFocus={focusRegion} onCommand={onCommand} selectedUnit={selectedUnit} onSelectUnit={(id) => {
+        setSelectedUnit(id);
+        const u = state.units.find((x) => x.id === id);
+        if (u) {
+          const p = unitPos(data.world, u);
+          setFocus((f) => ({ x: p[0], y: p[1], n: (f?.n ?? 0) + 1 }));
+        }
+      }} />
       <MapModes mode={mode} onMode={setMode} />
       {state.log.length > 0 && (
         <div className="lastevent" onClick={() => setTab("chronicle")}>

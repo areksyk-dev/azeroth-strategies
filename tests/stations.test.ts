@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { Engine } from "../src/core/sim/engine";
 import { fromSave, toSave } from "../src/core/sim/save";
 import { migrateWorld } from "../src/core/data/migrate";
+import { unitPos } from "../src/core/geo/unitPos";
 import { regionCenter } from "../src/core/geo/geometry";
 import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
 
@@ -73,5 +74,50 @@ describe("population (M2)", () => {
     const before = e.popOf(cap);
     e.run(e.content.rules.calendar.daysPerMonth);
     expect(e.popOf(cap)).toBeLessThan(before);
+  });
+});
+
+describe("scout parties (M2)", () => {
+  it("walk the roads, survey what they enter and obey move orders", () => {
+    const e = Engine.newGame(kraina());
+    const me = "f_crown";
+    const scout = e.unitsOf(me)[0];
+    expect(scout.at).toBe(e.capital(me));
+    const goal = e.graph.neighbours(scout.at).map((x) => x.to).find((r) => !e.state.factions[me].surveyed.includes(r)) ?? e.graph.neighbours(scout.at)[0].to;
+    expect(e.apply({ type: "move", faction: me, unit: scout.id, region: goal }).ok).toBe(true);
+    expect(scout.leg?.to).toBe(goal);
+    expect(unitPos(e.world, scout)).toEqual(unitPos(e.world, { at: scout.at, leg: { ...scout.leg!, daysLeft: scout.leg!.daysTotal } }));
+    const days = scout.leg!.daysTotal;
+    e.run(days);
+    expect(scout.at).toBe(goal);
+    expect(scout.leg).toBeUndefined();
+    expect(e.state.factions[me].surveyed).toContain(goal);
+    // Not your unit, impassable or unknown targets are refused.
+    expect(e.canMove("f_bandits", scout.id, goal).ok).toBe(false);
+    expect(e.canMove(me, scout.id, "nope").ok).toBe(false);
+  });
+
+  it("a survey order sends the nearest idle scouts; a new party can be raised", () => {
+    const e = Engine.newGame(kraina());
+    const me = "f_crown";
+    const target = Object.keys(e.state.regions).sort().find((r) => e.canSurvey(me, r).ok);
+    if (target) {
+      const gold = e.state.factions[me].resources.gold;
+      expect(e.apply({ type: "survey", faction: me, region: target }).ok).toBe(true);
+      expect(e.state.factions[me].resources.gold).toBe(gold - (e.content.rules.survey.cost.gold ?? 0));
+      expect(e.canSurvey(me, target).ok).toBe(false); // already on the way
+    }
+    e.state.factions[me].resources.gold = 500;
+    expect(e.apply({ type: "scout", faction: me }).ok).toBe(true);
+    e.run(e.content.rules.scout.days);
+    expect(e.unitsOf(me).length).toBe(2);
+  });
+
+  it("old saves get a scout party for each faction", () => {
+    const data = kraina();
+    const raw: any = JSON.parse(JSON.stringify(toSave(Engine.newGame(data).state).state));
+    delete raw.units;
+    const r = fromSave({ format: "azeroth-strategies-save", saveVersion: 3, worldId: data.world.id, worldDataVersion: data.world.dataVersion, scenarioId: "x", state: raw }, data);
+    expect(r.state?.units.length).toBe(data.scenario.factions.length);
   });
 });

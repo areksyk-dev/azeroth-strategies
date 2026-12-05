@@ -2,7 +2,7 @@ import type { ContentDef, GameData, Id, RegionDef, ResourceBag, ScenarioDef, Ter
 import { MoveGraph } from "../geo/graph";
 import { isSite } from "../geo/geometry";
 import { housingOf, jobsOf, staffingOf, startingPop } from "./pop";
-import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project } from "./state";
+import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
 export type Command =
@@ -10,6 +10,8 @@ export type Command =
   | { type: "claim"; faction: Id; region: Id }
   | { type: "upgrade"; faction: Id; region: Id }
   | { type: "station"; faction: Id; site: Id }
+  | { type: "move"; faction: Id; unit: number; region: Id }
+  | { type: "scout"; faction: Id }
   | { type: "cancel"; faction: Id; project: number };
 
 export interface CommandResult {
@@ -51,9 +53,11 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     factionOrder: scenario.factions.map((f) => f.id),
     regions,
     pop: {},
+    units: [],
     stations: {},
     log: [],
   };
+  for (const f of scenario.factions) state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: f.capital, route: [] });
   for (const r of world.regions) if (regions[r.id].owner) state.pop[r.id] = startingPop({ world, content }, r.id, regions[r.id].outpost);
   // Neighbours of owned land start surveyed, as known surroundings.
   const engine = new Engine({ world, content, scenario }, state);
@@ -136,8 +140,90 @@ export class Engine {
     if (this.hasProject(faction, region, "survey")) return { ok: false, reason: "Ekspedycja już tam wyruszyła." };
     const known = new Set([...f.surveyed, ...this.owned(faction)]);
     if (!this.graph.neighbours(region).some((e) => known.has(e.to))) return { ok: false, reason: "Region jest poza zasięgiem ekspedycji (brak połączenia z poznanymi ziemiami)." };
+    if (this.scoutsEnRoute(faction).some((u) => u.route[u.route.length - 1] === region || u.leg?.to === region)) return { ok: false, reason: "Zwiadowcy już tam idą." };
+    if (!this.pickScout(faction, region)) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą do tego regionu." };
     if (!canAfford(f.resources, this.content.rules.survey.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
+  }
+
+  unitsOf(faction: Id): Unit[] {
+    return this.state.units.filter((u) => u.faction === faction);
+  }
+
+  private scoutsEnRoute(faction: Id): Unit[] {
+    return this.unitsOf(faction).filter((u) => u.leg || u.route.length);
+  }
+
+  /** The idle scout party that reaches the region soonest. */
+  private pickScout(faction: Id, region: Id): Unit | undefined {
+    let best: Unit | undefined, bd = Infinity;
+    for (const u of this.unitsOf(faction)) {
+      if (u.leg || u.route.length) continue;
+      const p = this.graph.path(u.at, region);
+      if (p && p.days < bd) (bd = p.days), (best = u);
+    }
+    return best;
+  }
+
+  canMove(faction: Id, unitId: number, region: Id): CommandResult {
+    const u = this.state.units.find((x) => x.id === unitId);
+    if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twój oddział." };
+    if (!this.regionById.has(region)) return { ok: false, reason: "Nieznany region." };
+    if (this.isImpassable(region)) return { ok: false, reason: "Teren nie do przebycia." };
+    const from = u.leg ? u.leg.to : u.at;
+    if (!u.leg && u.at === region) return { ok: false, reason: "Oddział już tam jest." };
+    if (u.leg && (region === u.leg.to || region === u.leg.from)) return { ok: true };
+    if (from !== region && !this.graph.path(from, region)) return { ok: false, reason: "Żadna droga tam nie prowadzi." };
+    return { ok: true };
+  }
+
+  private orderMove(u: Unit, region: Id) {
+    if (u.leg && region === u.leg.from && region !== u.leg.to) {
+      // Turn back on the road.
+      u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: u.leg.daysTotal - u.leg.daysLeft };
+      if (u.leg.daysLeft <= 0) u.leg.daysLeft = 1;
+      u.route = [];
+      return;
+    }
+    const from = u.leg ? u.leg.to : u.at;
+    const path = from === region ? { regions: [from] } : this.graph.path(from, region)!;
+    u.route = path.regions.slice(1);
+    if (!u.leg) this.startLeg(u);
+  }
+
+  private startLeg(u: Unit) {
+    while (!u.leg && u.route.length) {
+      const next = u.route[0];
+      const e = this.graph.neighbours(u.at).find((x) => x.to === next);
+      if (!e) {
+        u.route = []; // the road is gone
+        return;
+      }
+      u.route.shift();
+      const days = Math.max(1, Math.round(e.cost));
+      u.leg = { road: e.road, from: u.at, to: next, daysLeft: days, daysTotal: days };
+    }
+  }
+
+  private moveUnits() {
+    for (const u of this.state.units) {
+      if (!u.leg) continue;
+      u.leg.daysLeft--;
+      if (u.leg.daysLeft > 0) continue;
+      u.at = u.leg.to;
+      u.leg = undefined;
+      this.reveal(u);
+      this.startLeg(u);
+    }
+  }
+
+  /** A party that enters a region learns it and its surroundings. */
+  private reveal(u: Unit) {
+    const f = this.state.factions[u.faction];
+    const fresh = !f.surveyed.includes(u.at);
+    for (const id of [u.at, ...this.graph.neighbours(u.at).map((e) => e.to)]) if (!f.surveyed.includes(id)) f.surveyed.push(id);
+    f.surveyed.sort();
+    if (fresh) this.log(u.faction, `${u.name} dotarli do regionu ${this.regionById.get(u.at)?.name ?? u.at}.`, u.at);
   }
 
   canClaim(faction: Id, region: Id): CommandResult {
@@ -234,8 +320,23 @@ export class Engine {
         const r = this.canSurvey(cmd.faction, cmd.region);
         if (!r.ok) return r;
         addBag(f.resources, rules.survey.cost, -1);
-        this.addProject(f, "survey", cmd.region, rules.survey.days);
+        this.orderMove(this.pickScout(cmd.faction, cmd.region)!, cmd.region);
         return r;
+      }
+      case "move": {
+        const r = this.canMove(cmd.faction, cmd.unit, cmd.region);
+        if (!r.ok) return r;
+        this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.region);
+        return r;
+      }
+      case "scout": {
+        const cap = this.capital(cmd.faction);
+        if (!cap || this.state.regions[cap]?.owner !== cmd.faction) return { ok: false, reason: "Brak stolicy, w której można zwerbować zwiadowców." };
+        if (f.projects.some((p) => p.kind === "scout")) return { ok: false, reason: "Zwiadowcy są już werbowani." };
+        if (!canAfford(f.resources, rules.scout.cost)) return { ok: false, reason: "Brak zasobów." };
+        addBag(f.resources, rules.scout.cost, -1);
+        this.addProject(f, "scout", cap, rules.scout.days);
+        return { ok: true };
       }
       case "claim": {
         const r = this.canClaim(cmd.faction, cmd.region);
@@ -282,6 +383,7 @@ export class Engine {
   step(): void {
     const s = this.state;
     s.tick++;
+    this.moveUnits();
     for (const fid of s.factionOrder) this.progressProjects(s.factions[fid]);
     const cal = this.content.rules.calendar;
     s.date.day++;
@@ -313,7 +415,10 @@ export class Engine {
   private complete(f: FactionState, p: Project) {
     const name = this.regionById.get(p.region)?.name ?? p.region;
     const rs = this.state.regions[p.region];
-    if (p.kind === "survey") {
+    if (p.kind === "scout") {
+      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: "Zwiadowcy", at: p.region, route: [] });
+      this.log(f.id, `Nowi zwiadowcy gotowi w regionie ${name}.`, p.region);
+    } else if (p.kind === "survey") {
       if (!f.surveyed.includes(p.region)) {
         f.surveyed.push(p.region);
         f.surveyed.sort();
