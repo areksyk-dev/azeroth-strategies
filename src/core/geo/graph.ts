@@ -1,33 +1,43 @@
-import type { ContentDef, Id, LinkKind, WorldDef } from "../data/types";
+import type { ContentDef, Id, WorldDef } from "../data/types";
+import { roadDays } from "./roads";
 
 export interface Edge {
   to: Id;
-  kind: LinkKind;
+  /** Road kind id. */
+  kind: Id;
+  road: Id;
+  /** Travel time in days. */
   cost: number;
 }
 
-/** Movement graph built from world.links. Used by the simulation and by the UI (same data). */
+/**
+ * Movement graph built from world.roads (roads are the connections). Used by the
+ * simulation and the UI alike. Between two regions the fastest road counts.
+ */
 export class MoveGraph {
   readonly adj = new Map<Id, Edge[]>();
 
   constructor(world: WorldDef, content: ContentDef) {
-    const terrainCost = new Map(content.terrains.map((t) => [t.id, t]));
-    const linkCost = new Map(content.linkKinds.map((k) => [k.id, k.moveCost]));
-    const regionById = new Map(world.regions.map((r) => [r.id, r]));
+    const terrain = new Map(content.terrains.map((t) => [t.id, t]));
+    const regionTerrain = new Map(world.regions.map((r) => [r.id, terrain.get(r.terrain)]));
     for (const r of world.regions) this.adj.set(r.id, []);
-    // Links are sorted so iteration order (and so the simulation) never depends on file order quirks.
-    const links = [...world.links].sort((x, y) => (x.a + x.b).localeCompare(y.a + y.b));
-    for (const l of links) {
-      const ra = regionById.get(l.a), rb = regionById.get(l.b);
-      if (!ra || !rb) continue;
-      const ta = terrainCost.get(ra.terrain), tb = terrainCost.get(rb.terrain);
+    const roads = [...world.roads].sort((x, y) => x.id.localeCompare(y.id));
+    for (const road of roads) {
+      const ta = regionTerrain.get(road.a), tb = regionTerrain.get(road.b);
+      if (!this.adj.has(road.a) || !this.adj.has(road.b) || road.a === road.b) continue;
       if (ta?.impassable || tb?.impassable) continue;
-      const base = linkCost.get(l.kind) ?? 1;
-      const cost = base * (((ta?.moveCost ?? 1) + (tb?.moveCost ?? 1)) / 2);
-      this.adj.get(l.a)!.push({ to: l.b, kind: l.kind, cost });
-      this.adj.get(l.b)!.push({ to: l.a, kind: l.kind, cost });
+      const cost = roadDays(world, content, road, (id) => regionTerrain.get(id)?.moveCost ?? 1);
+      this.link(road.a, { to: road.b, kind: road.kind, road: road.id, cost });
+      this.link(road.b, { to: road.a, kind: road.kind, road: road.id, cost });
     }
     for (const list of this.adj.values()) list.sort((x, y) => x.to.localeCompare(y.to));
+  }
+
+  private link(from: Id, e: Edge) {
+    const list = this.adj.get(from)!;
+    const i = list.findIndex((x) => x.to === e.to);
+    if (i < 0) list.push(e);
+    else if (e.cost < list[i].cost) list[i] = e;
   }
 
   neighbours(id: Id): Edge[] {
@@ -54,8 +64,8 @@ export class MoveGraph {
     return dist;
   }
 
-  /** Cheapest path (Dijkstra). Returns region ids from start to goal, or null. */
-  path(start: Id, goal: Id): Id[] | null {
+  /** Fastest route (Dijkstra on travel days). Returns region ids from start to goal, or null. */
+  path(start: Id, goal: Id): { regions: Id[]; days: number } | null {
     const dist = new Map<Id, number>([[start, 0]]);
     const prev = new Map<Id, Id>();
     const open = new Set<Id>([start]);
@@ -76,6 +86,6 @@ export class MoveGraph {
     if (!dist.has(goal)) return null;
     const out = [goal];
     while (out[0] !== start) out.unshift(prev.get(out[0])!);
-    return out;
+    return { regions: out, days: dist.get(goal)! };
   }
 }

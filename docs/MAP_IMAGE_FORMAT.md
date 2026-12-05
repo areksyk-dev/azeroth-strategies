@@ -1,47 +1,74 @@
 # Format obrazka mapy (import w edytorze)
 
-Edytor zamienia obrazek PNG na dane świata: regiony ze wspólnymi granicami, sąsiedztwo, połączenia, drogi i osady. Potem można je dalej poprawiać ręcznie. Przykład: [examples/mapa-przyklad.png](examples/mapa-przyklad.png) i [examples/mapa-przyklad.csv](examples/mapa-przyklad.csv).
+## Podział mapy
 
-## Obrazek (PNG)
+Mapa ma trzy poziomy: **kontynent → region → podregion**. Podregion to najmniejszy kawałek mapy: to on ma właściciela, teren, osady i drogi. Region (np. „Kraina 18”) grupuje podregiony, a kontynent grupuje regiony.
+
+**Jeden obrazek = jeden region.** Kolorowe pola na obrazku to jego podregiony. W oknie importu podajesz nazwę regionu i wybierasz kontynent. Pierwszy obrazek tworzy nową mapę, każdy kolejny można dodać do obecnej mapy jako nowy region (opcja „Dodaj jako nowy region do obecnej mapy”, z położeniem x, y).
+
+Edytor zamienia obrazek na dane świata: podregiony ze wspólnymi granicami, drogi między nimi i osady. Potem można je dalej poprawiać ręcznie.
+
+## Drogi to połączenia
+
+Armie przechodzą z podregionu do podregionu tylko drogą. Każda droga łączy dwa sąsiednie podregiony, a jej rodzaj decyduje o prędkości. Czas przejścia = długość drogi / prędkość rodzaju (dla ścieżek i bezdroży także razy trudność terenu). Rodzaje i prędkości są w `public/data/content/base.json` (`roadKinds`):
+
+| Rodzaj | id | Prędkość (jedn./dzień) | Kolor na obrazku (płaskie kolory) |
+| --- | --- | --- | --- |
+| Trakt królewski | `highway` | 14 | **#000000** |
+| Droga | `road` | 9 | **#808080** |
+| Ścieżka | `track` | 6 × teren | **#FF00FF** |
+| Przełęcz górska | `pass` | 3 | **#FF0000** |
+| Bród | `ford` | 5 | **#FF8000** |
+| Most | `bridge` | 9 | **#FFFF00** |
+| Szlak morski | `sea` | 12 | **#00FFFF** |
+| Tunel | `tunnel` | 6 | **#00FF00** |
+| Bezdroża | `wild` | 3,5 × teren | (przycisk „Bezdroża dla sąsiadów” w edytorze) |
+| Portal | `portal` | natychmiast | (rysowany w edytorze) |
+
+Narysowana linia, która przechodzi przez kilka podregionów, jest cięta na granicach: powstaje osobna droga dla każdej pary sąsiadów.
+
+## Dwa rodzaje obrazków
+
+### 1. Malowana mapa + legenda (JPG lub PNG z teksturą)
+
+Tak wygląda pierwsza mapa testowa (Kraina 18). Podregiony to obszary w kolorach z legendy, wszystko inne (góry, rzeki, tło, napisy) jest pomijane.
+
+- Każdy podregion pokryty jednym wyraźnym kolorem; tekstura i cieniowanie mogą być.
+- **Ciągła czarna linia = trakt królewski, przerywana czarna linia = droga.**
+- Osada = biała kropka (najlepiej z ciemną obwódką), ok. 10–20 px.
+- Napisy mogą być, ale jeśli zasłaniają drogę, importer próbuje połączyć przerwę; warto to sprawdzić po imporcie.
+- Wymagany CSV legendy:
+
+```
+kolor,nazwa,teren
+#8844AD,Stormwind,plains
+#E74C3C,Northshire,forest
+```
+
+### 2. Płaskie kolory (PNG bez wygładzania)
 
 | Element | Jak narysować |
 | --- | --- |
-| Region | Jeden **unikalny, płaski kolor** na region. Bez wygładzania krawędzi (antyaliasingu), bez gradientów. Kilka oddzielnych plam tego samego koloru to jeden region z kilkoma częściami (wyspy). |
-| Morze i tereny nieprzebyte | Kolor zarezerwowany **#1E3A5F**. Każda oddzielna plama staje się osobnym regionem typu `sea`. Przezroczyste piksele są traktowane tak samo. |
-| Trakt główny | Czarna linia **#000000**, 2–5 px. |
-| Droga lokalna | Szara linia **#808080**, 2–5 px. |
-| Osada | Biała kropka **#FFFFFF**, średnica około 6–12 px. Duża kropka (ponad 120 px powierzchni) staje się „miejscem dużej osady”. |
+| Podregion | Jeden **unikalny, płaski kolor**. Bez wygładzania krawędzi i bez gradientów. Kilka plam tego samego koloru to jeden podregion z kilkoma częściami (wyspy). |
+| Morze i tereny nieprzebyte | **#1E3A5F**. Każda plama staje się osobnym obszarem typu `sea`. Przezroczyste piksele tak samo. |
+| Drogi | Linie 2–5 px w kolorach z tabeli wyżej. |
+| Osada | Biała kropka **#FFFFFF**, 6–12 px. |
 
-Nie używaj na regiony kolorów zarezerwowanych ani bardzo im bliskich: czarnego, białego, szarego (128 ± 12) i #1E3A5F.
+Nie używaj na podregiony kolorów zarezerwowanych ani bardzo im bliskich. W GIMP-ie: Ołówek (nie Pędzel) i wypełnianie bez antyaliasingu.
 
-Wskazówki:
+## CSV
 
-- GIMP: narzędzie Ołówek (nie Pędzel), wypełnianie z wyłączonym „Antialiasing” i progiem 0. Photoshop: Ołówek oraz Wiadro z wyłączonym „Anti-alias”.
-- Skala: 1 piksel to 1 jednostka mapy. Rozsądny rozmiar to od 1200×800 do około 4000×3000.
-- Drogi i kropki nakładaj na kolory regionów. Importer sam odtworzy kolor regionu pod nimi.
-- Pojedyncze zabłąkane piksele (mniej niż 24 px) są scalane z sąsiadem.
-- Region całkowicie otoczony innym regionem (np. jezioro w środku lasu) nie jest jeszcze obsługiwany, bo wymaga „dziury”. Raport importu wskaże taki przypadek. Wystarczy wtedy podzielić otaczający region na dwa.
+Kodowanie UTF-8, kolumny oddzielone przecinkiem (lub średnikiem albo tabulatorem): `kolor,nazwa,teren`.
 
-## CSV nazw (opcjonalny)
+- `teren` (opcjonalny): `plains`, `farmland`, `forest`, `hills`, `marsh`, `mountains`, `peaks`, `lake`, `sea`.
 
-Kodowanie UTF-8, kolumny oddzielone przecinkiem (lub średnikiem albo tabulatorem):
-
-```
-kolor,nazwa,teren,obszar
-#b23434,Grodzisko,plains,Strefa startowa
-#37d766,Dąbrowa,forest,Strefa startowa
-```
-
-- `kolor` to kolor regionu na obrazku (`#rrggbb`).
-- `teren` (opcjonalny) to identyfikator z `public/data/content/base.json`: `plains`, `farmland`, `forest`, `hills`, `marsh`, `mountains`, `peaks`, `lake`, `sea`.
-- `obszar` (opcjonalny) to nazwa grupy regionów (strefy lub prowincji). Obszary tworzą się automatycznie.
-
-Regiony bez wpisu w CSV dostaną nazwy „Region N”, a raport importu wypisze ich kolory.
+Kolory bez wpisu dostaną nazwy „Podregion N”, a raport importu wypisze ich kolory. Osady dostają nazwy „Osada N”: zmienisz je w panelu po kliknięciu kropki.
 
 ## Po imporcie
 
 1. Obrazek zostaje w edytorze jako podkład, więc od razu widać, czy granice się zgadzają.
-2. Suwak „Wygładzanie granic” w oknie importu decyduje, ile wierzchołków powstanie. Większa wartość daje prostsze granice.
-3. Sprawdź zakładkę **Walidacja**, popraw nazwy i tereny, połączenia (np. usuń przejście przez góry, dodaj szlak morski), nazwy i typy osad.
-4. **Eksportuj JSON** i zapisz plik jako `public/data/worlds/<id>.json`. Scenariusz (`public/data/scenarios/*.json`) wskazuje świat przez `world` i przypisuje frakcjom regiony po `id`.
-5. **Testuj w grze** uruchamia grę na mapie z edytora bez eksportu. Gdy scenariusz do niej nie pasuje, gra startuje w trybie piaskownicy.
+2. Sprawdź zakładkę **Walidacja**: popraw nazwy, tereny, typy osad; brakujące drogi dorysuj narzędziem Droga (D), wybierając rodzaj pod narzędziami.
+3. **Eksportuj JSON** i zapisz jako `public/data/worlds/<id>.json`. Scenariusz (`public/data/scenarios/*.json`) wskazuje świat przez `world` i przypisuje frakcjom podregiony po `id`.
+4. **Testuj w grze** uruchamia grę na mapie z edytora bez eksportu.
+
+Import z wiersza poleceń (ten sam kod): `npx tsx scripts/import-map-image.ts mapa.jpg legenda.csv wynik.json "Kraina 18" "Kontynent 1"`.

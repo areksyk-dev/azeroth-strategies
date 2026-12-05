@@ -1,9 +1,10 @@
 import { useState } from "react";
-import type { ContentDef, LinkKind, RoadKind, WorldDef } from "../core/data/types";
+import type { ContentDef, Vec2, WorldDef } from "../core/data/types";
+import { roadDays } from "../core/geo/roads";
 import type { Issue } from "../core/data/validate";
 import type { Selection } from "./Editor";
 import { importImage, type ImportReport } from "./importImage";
-import { slugId, updateRegion } from "./model";
+import { mergeWorld, slugId, updateRegion } from "./model";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -38,12 +39,12 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
 
   if (sel.kind === "region") {
     const r = world.regions.find((x) => x.id === sel.id);
-    if (!r) return <p className="muted pad">Brak regionu.</p>;
-    const neighbours = world.links.filter((l) => l.a === r.id || l.b === r.id);
+    if (!r) return <p className="muted pad">Brak podregionu.</p>;
+    const roads = world.roads.filter((l) => l.a === r.id || l.b === r.id);
     const settl = world.settlements.filter((s) => s.region === r.id);
     return (
       <div className="ed-props">
-        <h3>Region</h3>
+        <h3>Podregion</h3>
         <Field label="Nazwa">
           <TextInput value={r.name} onCommit={(name) => onChange(updateRegion(world, r.id, { name }))} />
         </Field>
@@ -72,7 +73,7 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
             ))}
           </select>
         </Field>
-        <Field label="Obszar">
+        <Field label="Region">
           <select value={r.area ?? ""} onChange={(e) => onChange(updateRegion(world, r.id, { area: e.target.value || undefined }))}>
             <option value="">—</option>
             {world.areas.map((a) => (
@@ -85,30 +86,18 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
         <p className="muted tiny">
           {r.parts.length} {r.parts.length > 1 ? "części" : "część"}, {r.parts.reduce((s, p) => s + p.length, 0)} wierzchołków. Ważne: identyfikator jest trwały – zapisy gier i scenariusze odwołują się do niego.
         </p>
-        <h3>Połączenia ({neighbours.length})</h3>
+        <h3>Drogi ({roads.length})</h3>
         <ul className="ed-list">
-          {neighbours.map((l) => {
+          {roads.map((l) => {
             const other = l.a === r.id ? l.b : l.a;
             return (
-              <li key={other}>
-                <button className="linkbtn" onClick={() => onSelect({ kind: "region", id: other })}>
-                  {world.regions.find((x) => x.id === other)?.name ?? other}
+              <li key={l.id}>
+                <button className="linkbtn" onClick={() => onSelect({ kind: "road", id: l.id })}>
+                  → {world.regions.find((x) => x.id === other)?.name ?? other}
                 </button>
-                <select
-                  value={l.kind}
-                  onChange={(e) => {
-                    const w = clone();
-                    const ll = w.links.find((x) => x.a === l.a && x.b === l.b)!;
-                    ll.kind = e.target.value as LinkKind;
-                    onChange(w);
-                  }}
-                >
-                  {content.linkKinds.map((k) => (
-                    <option key={k.id} value={k.id}>
-                      {k.name}
-                    </option>
-                  ))}
-                </select>
+                <span className="muted tiny">
+                  {content.roadKinds.find((k) => k.id === l.kind)?.name ?? l.kind} · {roadDays(world, content, l)} dni
+                </span>
               </li>
             );
           })}
@@ -124,7 +113,7 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
             </li>
           ))}
         </ul>
-        <button className="danger" onClick={onDelete}>Usuń region</button>
+        <button className="danger" onClick={onDelete}>Usuń podregion</button>
       </div>
     );
   }
@@ -155,10 +144,10 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
             ))}
           </select>
         </Field>
-        <Field label="Region">
+        <Field label="Podregion">
           <span className="mono">{world.regions.find((r) => r.id === s.region)?.name ?? s.region}</span>
         </Field>
-        <p className="muted tiny">Przeciągnij kropkę, by przesunąć osadę. Region przypisuje się sam.</p>
+        <p className="muted tiny">Przeciągnij kropkę, by przesunąć osadę. Podregion przypisuje się sam (przycisk „Przypisz osady”).</p>
         <button className="danger" onClick={onDelete}>Usuń osadę</button>
       </div>
     );
@@ -179,15 +168,19 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
           <TextInput value={r.name ?? ""} onCommit={(name) => set({ name: name || undefined })} />
         </Field>
         <Field label="Rodzaj">
-          <select value={r.kind} onChange={(e) => set({ kind: e.target.value as RoadKind })}>
-            <option value="main">Trakt główny</option>
-            <option value="local">Droga lokalna</option>
-            <option value="path">Ścieżka</option>
-            <option value="pass">Przełęcz</option>
-            <option value="bridge">Most</option>
-            <option value="tunnel">Tunel</option>
+          <select value={r.kind} onChange={(e) => set({ kind: e.target.value })}>
+            {content.roadKinds.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.name} ({k.speed}/dzień{k.terrainAffected ? ", zależy od terenu" : ""})
+              </option>
+            ))}
           </select>
         </Field>
+        <p>
+          <button className="linkbtn" onClick={() => onSelect({ kind: "region", id: r.a })}>{world.regions.find((x) => x.id === r.a)?.name ?? r.a}</button> ↔{" "}
+          <button className="linkbtn" onClick={() => onSelect({ kind: "region", id: r.b })}>{world.regions.find((x) => x.id === r.b)?.name ?? r.b}</button>
+        </p>
+        <p className="muted tiny">Czas przejścia: {roadDays(world, content, r)} dni.</p>
         <p className="muted tiny">{r.points.length} punktów.</p>
         <button className="danger" onClick={onDelete}>Usuń drogę</button>
       </div>
@@ -210,37 +203,6 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
     );
   }
 
-  if (sel.kind === "link") {
-    const [a, b] = sel.id.split("|");
-    const l = world.links.find((x) => x.a === a && x.b === b);
-    if (!l) return null;
-    return (
-      <div className="ed-props">
-        <h3>Połączenie</h3>
-        <p>
-          {world.regions.find((r) => r.id === a)?.name} ↔ {world.regions.find((r) => r.id === b)?.name}
-        </p>
-        <Field label="Rodzaj">
-          <select
-            value={l.kind}
-            onChange={(e) => {
-              const w = clone();
-              w.links.find((x) => x.a === a && x.b === b)!.kind = e.target.value as LinkKind;
-              onChange(w);
-            }}
-          >
-            {content.linkKinds.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <button className="danger" onClick={onDelete}>Usuń połączenie</button>
-      </div>
-    );
-  }
-
   // World
   return (
     <div className="ed-props">
@@ -258,7 +220,34 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
         <TextInput mono value={String(world.size[1])} onCommit={(v) => +v > 0 && onChange({ ...world, size: [world.size[0], +v] })} />
       </Field>
       <p className="muted tiny">Wersja danych: {world.dataVersion} (rośnie przy każdym eksporcie).</p>
-      <h3>Obszary</h3>
+      <h3>Kontynenty</h3>
+      <ul className="ed-list">
+        {world.continents.map((c, i) => (
+          <li key={c.id}>
+            <TextInput
+              value={c.name}
+              onCommit={(name) => {
+                const w = clone();
+                w.continents[i].name = name;
+                onChange(w);
+              }}
+            />
+            <span className="muted tiny mono">{c.id}</span>
+          </li>
+        ))}
+      </ul>
+      <button
+        className="small"
+        onClick={() => {
+          const w = clone();
+          const n = w.continents.length + 1;
+          w.continents.push({ id: slugId("c_", `kontynent ${n}`, w.continents.map((x) => x.id)), name: `Kontynent ${n}` });
+          onChange(w);
+        }}
+      >
+        + Dodaj kontynent
+      </button>
+      <h3>Regiony</h3>
       <ul className="ed-list">
         {world.areas.map((a, i) => (
           <li key={a.id}>
@@ -270,7 +259,23 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
                 onChange(w);
               }}
             />
-            <span className="muted tiny mono">{a.id}</span>
+            <select
+              value={a.continent ?? ""}
+              title="Kontynent"
+              onChange={(e) => {
+                const w = clone();
+                w.areas[i].continent = e.target.value || undefined;
+                onChange(w);
+              }}
+            >
+              <option value="">—</option>
+              {world.continents.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <span className="muted tiny">{world.regions.filter((r) => r.area === a.id).length} podr.</span>
           </li>
         ))}
       </ul>
@@ -279,13 +284,13 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
         onClick={() => {
           const w = clone();
           const n = w.areas.length + 1;
-          w.areas.push({ id: slugId("a_", `obszar ${n}`, w.areas.map((x) => x.id)), name: `Obszar ${n}` });
+          w.areas.push({ id: slugId("a_", `region ${n}`, w.areas.map((x) => x.id)), name: `Region ${n}`, continent: w.continents[0]?.id });
           onChange(w);
         }}
       >
-        + Dodaj obszar
+        + Dodaj region
       </button>
-      <p className="muted tiny">Kliknij region na mapie, aby edytować jego nazwę, teren i połączenia.</p>
+      <p className="muted tiny">Mapa ma trzy poziomy: kontynent → region → podregion. Kliknij podregion na mapie, aby edytować jego nazwę, teren, region i drogi.</p>
     </div>
   );
 }
@@ -359,10 +364,16 @@ async function decodePng(file: File) {
   return ctx.getImageData(0, 0, bmp.width, bmp.height);
 }
 
-export function ImportDialog({ onClose, onImported }: { onClose: () => void; onImported: (w: WorldDef, png: File) => void }) {
+export function ImportDialog({ world, onClose, onImported }: { world: WorldDef; onClose: () => void; onImported: (w: WorldDef, png: File, replaced: boolean) => void }) {
   const [png, setPng] = useState<File | null>(null);
   const [csv, setCsv] = useState<File | null>(null);
-  const [simplify, setSimplify] = useState(1.2);
+  const [simplify, setSimplify] = useState(1.5);
+  const [mode, setMode] = useState<"auto" | "exact" | "legend">("auto");
+  const [areaName, setAreaName] = useState("Region 1");
+  const [target, setTarget] = useState<"replace" | "add">("replace");
+  const [continent, setContinent] = useState<string>(world.continents[0]?.id ?? "");
+  const [newContinent, setNewContinent] = useState("Kontynent 1");
+  const [offset, setOffset] = useState<Vec2>([world.size[0] + 40, 0]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ world: WorldDef; report: ImportReport } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -374,7 +385,16 @@ export function ImportDialog({ onClose, onImported }: { onClose: () => void; onI
     await new Promise((r) => setTimeout(r, 30));
     try {
       const img = await decodePng(png);
-      const r = importImage(img, { csv: csv ? await csv.text() : undefined, simplify, worldId: png.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-") });
+      const contName = target === "add" && continent ? world.continents.find((c) => c.id === continent)?.name : newContinent;
+      const r = importImage(img, {
+        csv: csv ? await csv.text() : undefined,
+        mode,
+        simplify,
+        areaName,
+        continentName: contName,
+        worldName: contName,
+        worldId: png.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      });
       setResult(r);
     } catch (e) {
       setError(String(e));
@@ -382,21 +402,80 @@ export function ImportDialog({ onClose, onImported }: { onClose: () => void; onI
     setBusy(false);
   };
 
+  const accept = () => {
+    if (!result || !png) return;
+    if (target === "replace") return onImported(result.world, png, true);
+    let base = world, cid = continent;
+    if (!cid) {
+      base = structuredClone(world);
+      cid = slugId("c_", newContinent, base.continents.map((c) => c.id));
+      base.continents.push({ id: cid, name: newContinent });
+    }
+    onImported(mergeWorld(base, result.world, offset, cid), png, false);
+  };
+
   return (
     <div className="ed-modal-bg" onClick={onClose}>
       <div className="ed-modal" onClick={(e) => e.stopPropagation()}>
         <h2>Import mapy z obrazka</h2>
         <p className="tiny muted">
-          PNG bez wygładzania krawędzi: każdy region jednym unikalnym kolorem, morze i tereny nieprzebyte #1E3A5F, trakty czarne, drogi lokalne szare #808080, osady białe kropki. Opcjonalny CSV: <code>kolor,nazwa,teren[,obszar]</code>. Szczegóły w docs/MAP_IMAGE_FORMAT.md.
+          Jeden obrazek = jeden region; jego kolorowe pola to podregiony. Dwa rodzaje obrazków: płaskie kolory (PNG bez wygładzania, drogi w kolorach zarezerwowanych) albo malowana mapa (JPG/PNG z teksturą) z legendą w CSV: wtedy regionami są tylko kolory z legendy, czarne ciągłe linie to trakty, przerywane to drogi. CSV: <code>kolor,nazwa,teren</code>. Szczegóły w docs/MAP_IMAGE_FORMAT.md.
         </p>
         <label className="ed-field">
-          <span>Obraz PNG</span>
-          <input type="file" accept="image/png" onChange={(e) => setPng(e.target.files?.[0] ?? null)} />
+          <span>Obraz (PNG lub JPG)</span>
+          <input type="file" accept="image/png,image/jpeg" onChange={(e) => setPng(e.target.files?.[0] ?? null)} />
         </label>
         <label className="ed-field">
-          <span>CSV nazw (opcjonalnie)</span>
+          <span>CSV legendy (kolor,nazwa,teren)</span>
           <input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => setCsv(e.target.files?.[0] ?? null)} />
         </label>
+        <label className="ed-field">
+          <span>Rodzaj obrazka</span>
+          <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
+            <option value="auto">Rozpoznaj sam</option>
+            <option value="exact">Płaskie kolory</option>
+            <option value="legend">Malowana mapa + legenda CSV</option>
+          </select>
+        </label>
+        <label className="ed-field">
+          <span>Nazwa regionu (cały obrazek)</span>
+          <input value={areaName} onChange={(e) => setAreaName(e.target.value)} />
+        </label>
+        <label className="ed-field">
+          <span>Co zrobić</span>
+          <select value={target} onChange={(e) => setTarget(e.target.value as typeof target)}>
+            <option value="replace">Nowa mapa (zastąp obecną)</option>
+            <option value="add">Dodaj jako nowy region do obecnej mapy</option>
+          </select>
+        </label>
+        {target === "add" && (
+          <>
+            <label className="ed-field">
+              <span>Kontynent</span>
+              <select value={continent} onChange={(e) => setContinent(e.target.value)}>
+                {world.continents.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+                <option value="">+ nowy kontynent</option>
+              </select>
+            </label>
+            <label className="ed-field">
+              <span>Położenie na mapie (x, y)</span>
+              <span className="row">
+                <input type="number" value={offset[0]} onChange={(e) => setOffset([+e.target.value, offset[1]])} />
+                <input type="number" value={offset[1]} onChange={(e) => setOffset([offset[0], +e.target.value])} />
+              </span>
+            </label>
+          </>
+        )}
+        {(target === "replace" || !continent) && (
+          <label className="ed-field">
+            <span>Nazwa nowego kontynentu</span>
+            <input value={newContinent} onChange={(e) => setNewContinent(e.target.value)} />
+          </label>
+        )}
         <label className="ed-field">
           <span>Wygładzanie granic: {simplify.toFixed(1)} px</span>
           <input type="range" min={0.5} max={4} step={0.1} value={simplify} onChange={(e) => setSimplify(+e.target.value)} />
@@ -411,20 +490,15 @@ export function ImportDialog({ onClose, onImported }: { onClose: () => void; onI
         {result && (
           <div className="ed-report">
             <p>
-              Regiony: <b>{result.report.regions}</b>, morza/nieprzebyte: <b>{result.report.seaRegions}</b>, drogi: <b>{result.report.roads}</b>, osady: <b>{result.report.settlements}</b>, połączenia: <b>{result.world.links.length}</b>, wierzchołki: <b>{Object.keys(result.world.vertices).length}</b>.
+              Tryb: <b>{result.report.mode === "legend" ? "malowana mapa" : "płaskie kolory"}</b>. Podregiony: <b>{result.report.regions}</b>, morza/nieprzebyte: <b>{result.report.seaRegions}</b>, drogi (odcinki między podregionami): <b>{result.report.roads}</b>, osady: <b>{result.report.settlements}</b>, wierzchołki: <b>{Object.keys(result.world.vertices).length}</b>.
             </p>
-            {result.report.mergedSpecks > 0 && <p className="tiny">Scalono {result.report.mergedSpecks} drobnych plam (pojedyncze piksele).</p>}
+            {result.report.mergedSpecks > 0 && <p className="tiny">Scalono {result.report.mergedSpecks} drobnych plam.</p>}
             {result.report.unnamedColors.length > 0 && <p className="tiny">Kolory bez nazwy w CSV ({result.report.unnamedColors.length}): {result.report.unnamedColors.slice(0, 12).join(", ")}{result.report.unnamedColors.length > 12 ? "…" : ""}</p>}
             {result.report.unusedCsv.length > 0 && <p className="tiny">Kolory z CSV, których nie ma na obrazku: {result.report.unusedCsv.join(", ")}</p>}
-            {result.report.withHoles.length > 0 && <p className="tiny err">Regiony z innym regionem w środku (dziury nie są jeszcze obsługiwane, podziel otaczający region): {result.report.withHoles.join(", ")}</p>}
-            <button
-              className="primary"
-              onClick={() => {
-                onImported(result.world, png!);
-                onClose();
-              }}
-            >
-              Zastąp mapę w edytorze (Cofnij przywróci poprzednią)
+            {result.report.withHoles.length > 0 && <p className="tiny err">Podregiony z innym podregionem w środku (dziury nie są jeszcze obsługiwane): {result.report.withHoles.join(", ")}</p>}
+            <p className="tiny muted">Osady dostają nazwy „Osada N”: zmienisz je w panelu po kliknięciu kropki.</p>
+            <button className="primary" onClick={accept}>
+              {target === "replace" ? "Zastąp mapę w edytorze" : "Dodaj do mapy"} (Cofnij przywróci poprzednią)
             </button>
           </div>
         )}

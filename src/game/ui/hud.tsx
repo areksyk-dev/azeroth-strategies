@@ -89,7 +89,7 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
 
 export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean }[] = [
   { id: "realm", name: "Państwo", icon: "crown", ready: true },
-  { id: "region", name: "Region", icon: "map", ready: true },
+  { id: "region", name: "Podregion", icon: "map", ready: true },
   { id: "settlements", name: "Osady", icon: "castle", ready: false },
   { id: "economy", name: "Gospodarka", icon: "coins", ready: false },
   { id: "tech", name: "Technologie", icon: "book", ready: false },
@@ -146,6 +146,7 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
   const rs = state.regions[id];
   const terrain = data.content.terrains.find((t) => t.id === region.terrain);
   const area = data.world.areas.find((a) => a.id === region.area);
+  const continent = data.world.continents.find((c) => c.id === area?.continent);
   const owner = rs.owner ? data.scenario.factions.find((f) => f.id === rs.owner) : null;
   const me = state.player;
   const known = state.factions[me].surveyed.includes(id) || rs.owner === me;
@@ -160,7 +161,7 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
   const project = state.factions[me].projects.find((p) => p.region === id);
 
   return (
-    <Panel title={region.name} sub={`${area?.name ?? "—"} · ${terrain?.name ?? region.terrain}`} onClose={onClose}>
+    <Panel title={region.name} sub={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter(Boolean).join(" · ")} onClose={onClose}>
       <div className="kv">
         <span>Właściciel</span>
         <b>{owner ? <><span className="chip" style={{ background: owner.color }} /> {owner.name}</> : terrain?.impassable ? "—" : "Ziemia niczyja"}</b>
@@ -170,7 +171,7 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
         <b>{known ? "zbadany" : "nieznany"}</b>
       </div>
 
-      <h3>Zasoby regionu</h3>
+      <h3>Zasoby podregionu</h3>
       {known ? <Cost bag={terrain?.yields ?? {}} data={data} /> : <p className="muted">Wyślij ekspedycję, aby poznać zasoby.</p>}
 
       <h3>Lokalizacje</h3>
@@ -192,17 +193,17 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
         <p className="muted">{known ? "Brak znanych lokalizacji." : "Nieznane."}</p>
       )}
 
-      <h3>Połączenia</h3>
+      <h3>Drogi</h3>
       <ul className="list compact">
         {links.map((e) => (
           <li key={e.to}>
             <span>{data.world.regions.find((r) => r.id === e.to)?.name}</span>
             <span className="muted">
-              {data.content.linkKinds.find((k) => k.id === e.kind)?.name} · koszt {e.cost.toFixed(1)}
+              {data.content.roadKinds.find((k) => k.id === e.kind)?.name ?? e.kind} · {e.cost} {e.cost === 1 ? "dzień" : "dni"}
             </span>
           </li>
         ))}
-        {!links.length && <li className="muted">Brak przejść.</li>}
+        {!links.length && <li className="muted">Żadna droga tu nie prowadzi.</li>}
       </ul>
 
       <div className="actions">
@@ -292,7 +293,7 @@ export function Outliner({ data, state, onFocus, onCommand }: { data: GameData; 
         })}
       </Section>
       <Section id="projects" title="Projekty i ekspedycje" count={me.projects.length}>
-        {me.projects.length === 0 && <div className="muted tiny pad">Brak aktywnych projektów. Wybierz region na mapie.</div>}
+        {me.projects.length === 0 && <div className="muted tiny pad">Brak aktywnych projektów. Wybierz podregion na mapie.</div>}
         {me.projects.map((p, i) => (
           <ProjectRow key={p.id} p={p} data={data} queued={i >= slots} onFocus={() => onFocus(p.region)} onCancel={() => onCommand({ type: "cancel", faction: state.player, project: p.id })} />
         ))}
@@ -321,7 +322,8 @@ export function MapModes({ mode, onMode }: { mode: MapMode; onMode: (m: MapMode)
   const modes: { id: MapMode; name: string; icon: string }[] = [
     { id: "political", name: "Polityczny", icon: "flag" },
     { id: "terrain", name: "Geograficzny", icon: "compass" },
-    { id: "logistics", name: "Logistyczny (połączenia)", icon: "map" },
+    { id: "regions", name: "Regiony i kontynenty", icon: "layers" },
+    { id: "logistics", name: "Drogi (typy i prędkość)", icon: "road" },
   ];
   return (
     <div className="mapmodes">
@@ -343,9 +345,9 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
       <div className="kv">
         <span>Stolica</span>
         <b>{data.world.regions.find((r) => r.id === fdef.capital)?.name}</b>
-        <span>Regiony</span>
+        <span>Podregiony</span>
         <b>{owned.length}</b>
-        <span>Zbadane regiony</span>
+        <span>Zbadane podregiony</span>
         <b>{state.factions[state.player].surveyed.length}</b>
       </div>
       <h3>Bilans miesięczny</h3>
