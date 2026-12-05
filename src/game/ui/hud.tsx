@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { GameData, Id, ResourceBag } from "../../core/data/types";
+import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
 import { formatDate, type Engine } from "../../core/sim/engine";
 import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
@@ -538,16 +538,39 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
     const known = engine.seen(me).has(id);
     title = known ? def.name : "Nieznane miejsce";
     const cs = state.cities[id];
-    if (selectedUnit != null) items.push({ label: "Wyślij tu zaznaczony oddział", result: engine.canMove(me, selectedUnit, id), run: () => onCommand({ type: "move", faction: me, unit: selectedUnit, city: id }) });
-    if (known && !engine.isSurveyed(me, id)) items.push({ label: "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", result: engine.canSurvey(me, id), run: () => onCommand({ type: "survey", faction: me, city: id }) });
-    if (known && engine.isSurveyed(me, id) && !cs.owner) items.push({ label: "Załóż posterunek", sub: "budowniczowie ruszą na miejsce", result: engine.canClaim(me, id), run: () => onCommand({ type: "claim", faction: me, city: id }) });
-    if (cs.owner === me) {
-      items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, city: id }) });
-      for (const b of data.content.buildings.filter((x) => x.trains && !cs.buildings.includes(x.id))) items.push({ label: `Zbuduj: ${b.name}`, sub: b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych", result: engine.canBuild(me, id, b.id), run: () => onCommand({ type: "build", faction: me, city: id, building: b.id }) });
-      for (const d of engine.deposits(id)) {
-        const b = engine.buildingFor(d.resource);
-        if (!b || cs.buildings.includes(b.id)) continue;
-        items.push({ label: `Zbuduj: ${b.name}`, sub: `złoże +${d.amount}`, result: engine.canBuild(me, id, b.id), run: () => onCommand({ type: "build", faction: me, city: id, building: b.id }) });
+    const sel = state.units.find((x) => x.id === selectedUnit && x.faction === me);
+    const sub = (b: BuildingDef) => (b.trains ? (b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych") : "na złożu");
+    if (sel) {
+      items.push({ label: "Idź tutaj", result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
+      if (sel.kind === "scout") {
+        items.unshift({ label: "Zbadaj", sub: "rozpoznanie złóż i anomalii", result: known ? engine.canSurvey(me, id, sel.id) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: sel.id }) });
+      } else {
+        if (!cs.owner) items.unshift({ label: "Zbuduj posterunek", sub: "wymaga rozpoznania i drogi z Twojego miasta", result: engine.canClaim(me, id, sel.id), run: () => onCommand({ type: "claim", faction: me, city: id, unit: sel.id }) });
+        else if (cs.owner !== me) items.unshift({ label: "Zbuduj posterunek", result: { ok: false, reason: "Miejsce należy do innej frakcji." }, run: () => {} });
+        else {
+          const list: Item[] = [];
+          for (const b of data.content.buildings) {
+            if (cs.buildings.includes(b.id)) continue;
+            const res = engine.canBuild(me, id, b.id, sel.id);
+            if (!b.trains && res.reason === "Tu nie ma takiego złoża.") continue;
+            const dep = b.resource ? engine.deposits(id).find((d) => d.resource === b.resource) : undefined;
+            list.push({ label: `Zbuduj: ${b.name}`, sub: dep ? `złoże +${dep.amount}` : sub(b), result: res, run: () => onCommand({ type: "build", faction: me, city: id, building: b.id, unit: sel.id }) });
+          }
+          list.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id, sel.id), run: () => onCommand({ type: "upgrade", faction: me, city: id, unit: sel.id }) });
+          items.unshift(...list);
+        }
+      }
+    } else {
+      if (known && !engine.isSurveyed(me, id)) items.push({ label: "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", result: engine.canSurvey(me, id), run: () => onCommand({ type: "survey", faction: me, city: id }) });
+      if (known && engine.isSurveyed(me, id) && !cs.owner) items.push({ label: "Zbuduj posterunek", sub: "budowniczowie ruszą na miejsce", result: engine.canClaim(me, id), run: () => onCommand({ type: "claim", faction: me, city: id }) });
+      if (cs.owner === me) {
+        for (const b of data.content.buildings.filter((x) => !cs.buildings.includes(x.id))) {
+          const res = engine.canBuild(me, id, b.id);
+          if (!b.trains && res.reason === "Tu nie ma takiego złoża.") continue;
+          const dep = b.resource ? engine.deposits(id).find((d) => d.resource === b.resource) : undefined;
+          items.push({ label: `Zbuduj: ${b.name}`, sub: dep ? `złoże +${dep.amount}` : sub(b), result: res, run: () => onCommand({ type: "build", faction: me, city: id, building: b.id }) });
+        }
+        items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, city: id }) });
       }
     }
     items.push({ label: "Otwórz panel", result: { ok: true }, run: () => onOpenCity(id) });

@@ -126,11 +126,7 @@ export function App({ data: rawData }: { data: GameData }) {
         onSelectUnit={setSelectedUnit}
         selectedCity={selectedCity}
         onSelectCity={setSelectedCity}
-        onOrder={(id, at) => {
-          // As in Stellaris: with a unit selected a right click orders it there, otherwise it opens the menu.
-          if (selectedUnit != null) onCommand({ type: "move", faction: state.player, unit: selectedUnit, city: id });
-          else setCtx({ ...at, city: id });
-        }}
+        onOrder={(id, at) => setCtx({ ...at, city: id })}
         onContext={setCtx}
         onSelect={(id) => {
           setSelected(id);
