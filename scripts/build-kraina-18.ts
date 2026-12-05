@@ -52,9 +52,9 @@ const relabel = (color: Int32Array, W: number, H: number) => {
 const { world, report } = importImage(img, {
   relabel,
   csv: readFileSync(csvPath, "utf8"),
-  areaName: "Kraina 18",
-  continentName: "Kontynent 1",
-  worldName: "Kontynent 1 – Kraina 18",
+  areaName: "Region 18",
+  continentName: "Continent 1",
+  worldName: "Continent 1 – Region 18",
   worldId: "kraina-18",
 });
 console.log(report);
@@ -62,10 +62,10 @@ console.log(report);
 // 2. Settlement names from the labels on the picture; kinds are a first guess.
 //    Each subregion has one main town ("center"); the other places are sites for sub-outposts.
 const names: [number, number, string, string, SettlementRole, string][] = [
-  [621, 241, "Opactwo", "temple", "site", "r_northshire"],
+  [621, 241, "Abbey", "temple", "site", "r_northshire"],
   [325, 278, "Stormwind", "capital", "center", "r_stormwind"],
   [620, 352, "Northshire", "village", "center", "r_northshire"],
-  [420, 381, "Brama", "watchtower", "site", "r_goldshire"],
+  [420, 381, "Gate", "watchtower", "site", "r_goldshire"],
   [937, 414, "Stone Cairn Lake", "village", "center", "r_stone_cairn_lake"],
   [546, 509, "Goldshire", "village", "center", "r_goldshire"],
   [1093, 527, "Eastvale Logging Camp", "lumber", "center", "r_eastvale"],
@@ -170,7 +170,7 @@ world.settlements.push({ id: "s_eastvale_garrison", name: "Eastvale Garrison", k
     .filter((f) => f.kind === "lake" && pointInRegion(world, region("r_goldshire"), centre(f.points)))
     .sort((a, b) => b.points.length - a.points.length)[0];
   const kept: FeatureDef[] = feats.filter((f) => f.kind === "mountains" && centre(f.points)[1] < 540);
-  if (goldLake) kept.push({ ...goldLake, id: "lake_goldshire", name: "Jezioro Goldshire" });
+  if (goldLake) kept.push({ ...goldLake, id: "lake_goldshire", name: "Goldshire Lake" });
   const stone = feats.find((f) => f.id === "lake_stone_cairn");
 
   /** A river running just outside a subregion's outline, on the edges `keep` accepts. */
@@ -189,7 +189,7 @@ world.settlements.push({ id: "s_eastvale_garrison", name: "Eastvale Garrison", k
   const nsRun = along("r_northshire", (a, b, o) => o.length === 1 && Math.min(a[1], b[1]) < 340 && Math.max(a[0], b[0]) > 560, 6);
   const nsLine = nsRun[0][0] < nsRun[nsRun.length - 1][0] ? nsRun : [...nsRun].reverse();
   const toLake: Vec2[] = [[694, 335], [684, 370], [668, 400], [646, 425], [630, 452], [626, 478]];
-  kept.push(river("river_northshire", "Rzeka Northshire", [...nsLine.filter((p) => p[1] < 330), ...toLake], 9));
+  kept.push(river("river_northshire", "Northshire River", [...nsLine.filter((p) => p[1] < 330), ...toLake], 9));
 
   // Between Westbrook and Goldshire, from a small lake in the north down to the border river in the south.
   // Run it a little inside Westbrook, so Stonefield Farm stays on the Goldshire bank.
@@ -198,20 +198,20 @@ world.settlements.push({ id: "s_eastvale_garrison", name: "Eastvale Garrison", k
   if (!pointInRegion(world, region("r_westbrook"), wbShift[wbShift.length >> 1])) wbShift = offsetLine(wb, -6);
   const wbLine = wbShift[0][1] < wbShift[wbShift.length - 1][1] ? wbShift : [...wbShift].reverse();
   const pondC: Vec2 = [wbLine[0][0] + 4, wbLine[0][1] - 12];
-  kept.push({ id: "lake_westbrook", kind: "lake", name: "Stawek Westbrook", points: roundPts(ellipse(pondC, 16, 10, 18)) });
-  kept.push(river("river_westbrook", "Rzeka Westbrook", [pondC, ...wbLine], 8));
+  kept.push({ id: "lake_westbrook", kind: "lake", name: "Westbrook Pond", points: roundPts(ellipse(pondC, 16, 10, 18)) });
+  kept.push(river("river_westbrook", "Westbrook River", [pondC, ...wbLine], 8));
 
   // West of Westbrook: a river towards the next region, crossed by a bridge.
   const west = along("r_westbrook", (a, b, o) => o.length === 1 && Math.min(a[0], b[0]) > 212 && Math.max(a[0], b[0]) < 318 && (a[1] + b[1]) / 2 > 535, 6);
   const westLine = west[0][1] < west[west.length - 1][1] ? west : [...west].reverse();
-  kept.push(river("river_west", "Rzeka Zachodnia", westLine, 9));
+  kept.push(river("river_west", "West River", westLine, 9));
 
   // Along the bottom: the river between this region and the next one to the south.
   const south = (rid: string, minX: number) =>
     along(rid, (a, b, o) => o.length === 1 && (a[1] + b[1]) / 2 > 600 && Math.min(a[0], b[0]) > minX, 7);
   const byX = (l: Vec2[]) => (l[0][0] < l[l.length - 1][0] ? l : [...l].reverse());
   const southLine = [...byX(south("r_goldshire", 365)), ...byX(south("r_eastvale", 0))];
-  kept.push(river("river_south", "Rzeka Graniczna", [[wbLine[wbLine.length - 1][0], wbLine[wbLine.length - 1][1] + 4], ...southLine], 11));
+  kept.push(river("river_south", "Border River", [[wbLine[wbLine.length - 1][0], wbLine[wbLine.length - 1][1] + 4], ...southLine], 11));
 
   // Stone Cairn Lake: the lake is a ring, the town stands on the island in the middle.
   if (stone) {
@@ -225,7 +225,7 @@ world.settlements.push({ id: "s_eastvale_garrison", name: "Eastvale Garrison", k
     for (let t = 0; t <= 2; t += 0.005) if (pointInRing([c[0] + dir[0] * t, c[1] + dir[1] * t], stone.points)) edge = dist * t;
     const outer = roundPts(scaleAbout(stone.points, c, Math.min(1, (dist - 5) / edge)));
     const island = roundPts(scaleAbout(stone.points, c, 0.55));
-    kept.push({ ...stone, points: outer, name: "Jezioro Stone Cairn", holes: [island] });
+    kept.push({ ...stone, points: outer, name: "Stone Cairn Lake", holes: [island] });
     // The subregion's name goes on the dry land north of the lake.
     region("r_stone_cairn_lake").label = [880, 302];
     town.pos = [Math.round(c[0]), Math.round(c[1])];
@@ -245,7 +245,7 @@ world.settlements.push({ id: "s_eastvale_garrison", name: "Eastvale Garrison", k
     const outlet: Vec2[] = [[1014, 456], [1020, 478], [1034, 502], [1044, 528], [1036, 556], [1022, 580], [1015, 604], [1020, 628], [1026, 652]];
     // Start it right at the lake shore.
     const source = outer.reduce((b, p) => (Math.hypot(p[0] - outlet[0][0], p[1] - outlet[0][1]) < Math.hypot(b[0] - outlet[0][0], b[1] - outlet[0][1]) ? p : b));
-    kept.push(river("river_stone_cairn", "Strumień Stone Cairn", [[source[0], source[1] - 3], ...outlet.filter((p) => p[1] > source[1] + 4)], 6));
+    kept.push(river("river_stone_cairn", "Stone Cairn Stream", [[source[0], source[1] - 3], ...outlet.filter((p) => p[1] > source[1] + 4)], 6));
   }
 
   // West of Westbrook Garrison the road crosses the river on a bridge; the far bank is the next region (not built yet).
@@ -447,15 +447,15 @@ const res = (gold: number, food: number, wood: number, stone: number, influence:
 const scenario: ScenarioDef = {
   schemaVersion: 1,
   id: "kraina-18-1",
-  name: "Kraina 18: pierwsza mapa testowa",
+  name: "Region 18: first test map",
   world: "kraina-18",
   startDate: { year: 1, month: 1, day: 1 },
   seed: 1337,
   playerFaction: "f_crown",
   factions: [
-    { id: "f_crown", name: "Korona", adjective: "koronny", color: "#2f5fa8", playable: true, ai: "none", capital: "r_stormwind", regions: ["r_stormwind"], resources: res(150, 100, 80, 60, 100, 50) },
-    { id: "f_bandits", name: "Rozbójnicy", adjective: "rozbójniczy", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_westbrook", regions: ["r_westbrook"], resources: res(80, 40, 40, 0, 60, 30) },
-    { id: "f_hills", name: "Klan ze wzgórz", adjective: "klanowy", color: "#7a5a2a", playable: true, ai: "expander", capital: "r_stone_cairn_lake", regions: ["r_stone_cairn_lake"], resources: res(80, 40, 20, 60, 60, 30) },
+    { id: "f_crown", name: "Crown", adjective: "crown", color: "#2f5fa8", playable: true, ai: "none", capital: "r_stormwind", regions: ["r_stormwind"], resources: res(150, 100, 80, 60, 100, 50) },
+    { id: "f_bandits", name: "Bandits", adjective: "bandit", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_westbrook", regions: ["r_westbrook"], resources: res(80, 40, 40, 0, 60, 30) },
+    { id: "f_hills", name: "Hill Clan", adjective: "clan", color: "#7a5a2a", playable: true, ai: "expander", capital: "r_stone_cairn_lake", regions: ["r_stone_cairn_lake"], resources: res(80, 40, 20, 60, 60, 30) },
   ],
 };
 for (const i of validateScenario(scenario, world, content)) console.log(i.severity, i.message);

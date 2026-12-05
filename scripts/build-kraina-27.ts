@@ -25,20 +25,20 @@ const W = src.width, H = src.height;
 
 // Towns: the brown dots. Names: Arek's where he gave them, the rest invented to fit.
 const towns: [number, number, string, string, SettlementRole, string][] = [
-  [580, 152, "Saldean's Farm", "farm", "site", "r_polnoc"],
-  [442, 196, "Jangolode Mine", "mine", "center", "r_polnoc"],
-  [361, 291, "Gold Coast Quarry", "quarry", "site", "r_zachod"],
-  [570, 352, "Sentinel Hill", "watchtower", "center", "r_wschod"],
-  [648, 372, "Eastside Farms", "farm", "site", "r_wschod"],
-  [583, 436, "Harrow's Ford", "village", "site", "r_wschod"],
-  [442, 462, "Moonbrook", "village", "center", "r_zachod"],
-  [310, 556, "Westfall Lighthouse", "port", "site", "r_zachod"],
+  [580, 152, "Saldean's Farm", "farm", "site", "r_north"],
+  [442, 196, "Jangolode Mine", "mine", "center", "r_north"],
+  [361, 291, "Gold Coast Quarry", "quarry", "site", "r_west"],
+  [570, 352, "Sentinel Hill", "watchtower", "center", "r_east"],
+  [648, 372, "Eastside Farms", "farm", "site", "r_east"],
+  [583, 436, "Harrow's Ford", "village", "site", "r_east"],
+  [442, 462, "Moonbrook", "village", "center", "r_west"],
+  [310, 556, "Westfall Lighthouse", "port", "site", "r_west"],
 ];
 // 1. The painted picture to three flat subregions.
 const REGIONS = [
-  { id: 1, hex: 0xe74c3c, name: "Północ", terrain: "hills", is: (r: number, g: number, b: number) => r > 205 && g < 110 && b < 70 },
-  { id: 2, hex: 0xffa500, name: "Zachód", terrain: "plains", is: (r: number, g: number, b: number) => b > 140 && r < 150 && g < 120 && b > r + 20 },
-  { id: 3, hex: 0x2988b9, name: "Wschód", terrain: "farmland", is: (r: number, g: number, b: number) => r > 135 && b > 105 && g < 105 && r > g + 50 && b > g + 20 && !(b > 140 && r < 150) },
+  { id: 1, hex: 0xe74c3c, name: "North", terrain: "hills", is: (r: number, g: number, b: number) => r > 205 && g < 110 && b < 70 },
+  { id: 2, hex: 0xffa500, name: "West", terrain: "plains", is: (r: number, g: number, b: number) => b > 140 && r < 150 && g < 120 && b > r + 20 },
+  { id: 3, hex: 0x2988b9, name: "East", terrain: "farmland", is: (r: number, g: number, b: number) => r > 135 && b > 105 && g < 105 && r > g + 50 && b > g + 20 && !(b > 140 && r < 150) },
 ];
 const label = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) {
@@ -86,7 +86,7 @@ for (let i = 0; i < W * H; i++) {
 }
 // A dot on the very edge of the painting (the lighthouse) gets a little land under it.
 for (const [x, y, , , , region] of towns) {
-  const id = { r_polnoc: 1, r_zachod: 2, r_wschod: 3 }[region]!;
+  const id = { r_north: 1, r_west: 2, r_east: 3 }[region]!;
   for (let yy = Math.max(0, y - 16); yy <= Math.min(H - 1, y + 16); yy++)
     for (let xx = Math.max(0, x - 16); xx <= Math.min(W - 1, x + 16); xx++)
       if (Math.hypot(xx - x, yy - y) <= 16 && !label[yy * W + xx]) label[yy * W + xx] = id;
@@ -98,9 +98,9 @@ for (let i = 0; i < W * H; i++) {
   flat.data.set([(c >> 16) & 255, (c >> 8) & 255, c & 255, 255], i * 4);
 }
 const csv = "kolor,nazwa,teren\n" + REGIONS.map((r) => `#${r.hex.toString(16).padStart(6, "0")},${r.name},${r.terrain}`).join("\n");
-const { world, report } = importImage(flat, { csv, mode: "legend", areaName: "Kraina 27", continentName: "Kontynent 1", worldName: "Kontynent 1 – Kraina 27", worldId: "kraina-27" });
+const { world, report } = importImage(flat, { csv, mode: "legend", areaName: "Region 27", continentName: "Continent 1", worldName: "Continent 1 – Region 27", worldId: "kraina-27" });
 console.log(report);
-const rid: Record<string, string> = { Północ: "r_polnoc", Zachód: "r_zachod", Wschód: "r_wschod" };
+const rid: Record<string, string> = { North: "r_north", West: "r_west", East: "r_east" };
 for (const r of world.regions) if (!Object.values(rid).includes(r.id)) throw new Error(`nieoczekiwany podregion ${r.id}`);
 world.roads = [];
 world.settlements = [];
@@ -126,14 +126,14 @@ const features: FeatureDef[] = [];
     for (let x = 0; x < W; x++) if (label[y * W + x] === 1 || label[y * W + x] === 3) mx = x;
     if (mx > 0) east.push([mx + 14, y]);
   }
-  features.push({ id: "river_east", kind: "river", name: "Rzeka Graniczna", width: 11, points: roundPts(smoothLine(east, 3)) });
+  features.push({ id: "river_east", kind: "river", name: "Border River", width: 11, points: roundPts(smoothLine(east, 3)) });
   const top: Vec2[] = [];
   for (let x = 395; x <= 735; x += 25) {
     let y = 440;
     while (y < H - 1 && !(label[y * W + x] === 0 && label[(y - 1) * W + x] !== 0)) y++;
     if (y < H - 1) top.push([x, y + 6]);
   }
-  if (top.length > 4) features.push({ id: "mountains_south", kind: "mountains", name: "Góry Południowe", points: [...top, ...[...top].reverse().map(([x, y]): Vec2 => [x, y + 95])] });
+  if (top.length > 4) features.push({ id: "mountains_south", kind: "mountains", name: "South Mountains", points: [...top, ...[...top].reverse().map(([x, y]): Vec2 => [x, y + 95])] });
 }
 world.features = features;
 
@@ -229,14 +229,14 @@ const res = (gold: number, food: number, wood: number, stone: number, influence:
 const scenario: ScenarioDef = {
   schemaVersion: 1,
   id: "kraina-27-1",
-  name: "Kraina 27: druga mapa",
+  name: "Region 27: second map",
   world: "kraina-27",
   startDate: { year: 1, month: 1, day: 1 },
   seed: 2701,
   playerFaction: "f_crown",
   factions: [
-    { id: "f_crown", name: "Korona", adjective: "koronny", color: "#2f5fa8", playable: true, ai: "none", capital: "r_polnoc", regions: ["r_polnoc"], resources: res(150, 100, 80, 60, 100, 50) },
-    { id: "f_coast", name: "Wybrzeżowcy", adjective: "wybrzeżowy", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_zachod", regions: ["r_zachod"], resources: res(80, 40, 40, 0, 60, 30) },
+    { id: "f_crown", name: "Crown", adjective: "crown", color: "#2f5fa8", playable: true, ai: "none", capital: "r_north", regions: ["r_north"], resources: res(150, 100, 80, 60, 100, 50) },
+    { id: "f_coast", name: "Coastmen", adjective: "coastal", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_west", regions: ["r_west"], resources: res(80, 40, 40, 0, 60, 30) },
   ],
 };
 for (const i of validateScenario(scenario, world, content)) console.log(i.severity, i.message);
