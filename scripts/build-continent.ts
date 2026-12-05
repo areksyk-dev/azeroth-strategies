@@ -167,7 +167,21 @@ const place = (w: WorldDef, ai: number): Vec2 => {
   const b = bboxOf(w), a = areaBox(ai);
   return [((a[0] + a[2]) / 2) * SCALE - (b[0] + b[2]) / 2, ((a[1] + a[3]) / 2) * SCALE - (b[1] + b[3]) / 2];
 };
-const o18 = place(w18, A18), o27 = place(w27, A27);
+// Region 18 sits with its southern border (the river) on the border with Region 22 and is centred sideways in its
+// sketch area; Region 27 hangs on the road that leaves Westbrook's bridge, so that road has no jump.
+const o18 = place(w18, A18);
+{
+  const b = bboxOf(w18), a = areaBox(A18);
+  o18[1] = a[3] * SCALE - b[3];
+}
+const o27 = place(w27, A27);
+{
+  const bridge = w18.roads.find((r) => r.id === "road_westbrook_bridge")!;
+  const e = bridge.points[bridge.points.length - 1];
+  const gate: Vec2 = [621, 121];
+  o27[0] = e[0] + o18[0] - gate[0];
+  o27[1] = e[1] + o18[1] - gate[1];
+}
 console.log("offsets", o18.map(Math.round), o27.map(Math.round));
 
 // 3. The working picture: one label per region.
@@ -281,7 +295,7 @@ for (const [w, o, tag] of [[w18, o18, "k18"], [w27, o27, "k27"]] as [WorldDef, V
   const bridge = world.roads.find((r) => r.id === "k18_road_westbrook_bridge")!;
   const end = bridge.points[bridge.points.length - 1];
   const gate = shift([621, 121], o27);
-  world.roads.push({ id: "road_region_18_27", a: "r_westbrook", b: "r_north", kind: "highway", points: [end, [Math.round((end[0] + gate[0]) / 2), Math.round((end[1] + gate[1]) / 2)], gate] });
+  world.roads.push({ id: "road_region_18_27", a: "r_westbrook", b: "r_north", kind: "highway", points: Math.hypot(end[0] - gate[0], end[1] - gate[1]) < 1 ? [end, [end[0] + 1, end[1]]] : [end, [Math.round((end[0] + gate[0]) / 2), Math.round((end[1] + gate[1]) / 2)], gate] });
 }
 world.roads.sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true }));
 

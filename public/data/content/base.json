@@ -182,7 +182,9 @@
         "unity": 2,
         "manpower": 2
       },
-      "major": true
+      "major": true,
+      "housing": 120,
+      "jobs": 24
     },
     {
       "id": "major_site",
@@ -191,7 +193,9 @@
       "yields": {
         "gold": 1
       },
-      "major": true
+      "major": true,
+      "housing": 0,
+      "jobs": 6
     },
     {
       "id": "village",
@@ -200,7 +204,9 @@
       "yields": {
         "food": 1,
         "gold": 1
-      }
+      },
+      "housing": 40,
+      "jobs": 8
     },
     {
       "id": "farm",
@@ -208,7 +214,9 @@
       "icon": "farm",
       "yields": {
         "food": 3
-      }
+      },
+      "housing": 0,
+      "jobs": 8
     },
     {
       "id": "lumber",
@@ -216,7 +224,9 @@
       "icon": "lumber",
       "yields": {
         "wood": 3
-      }
+      },
+      "housing": 0,
+      "jobs": 8
     },
     {
       "id": "quarry",
@@ -224,7 +234,9 @@
       "icon": "quarry",
       "yields": {
         "stone": 3
-      }
+      },
+      "housing": 0,
+      "jobs": 8
     },
     {
       "id": "mine",
@@ -233,7 +245,9 @@
       "yields": {
         "ore": 3,
         "alloys": 1
-      }
+      },
+      "housing": 0,
+      "jobs": 10
     },
     {
       "id": "temple",
@@ -242,7 +256,9 @@
       "yields": {
         "unity": 2,
         "research": 1
-      }
+      },
+      "housing": 0,
+      "jobs": 4
     },
     {
       "id": "watchtower",
@@ -250,7 +266,9 @@
       "icon": "tower",
       "yields": {
         "manpower": 1
-      }
+      },
+      "housing": 0,
+      "jobs": 3
     },
     {
       "id": "ruins",
@@ -258,7 +276,9 @@
       "icon": "ruins",
       "yields": {
         "research": 1
-      }
+      },
+      "housing": 0,
+      "jobs": 2
     },
     {
       "id": "port",
@@ -267,7 +287,9 @@
       "yields": {
         "gold": 2,
         "food": 1
-      }
+      },
+      "housing": 30,
+      "jobs": 8
     }
   ],
   "roadKinds": [
@@ -284,7 +306,11 @@
       "name": "Droga",
       "speed": 9,
       "color": "#e2cc96",
-      "width": 3.5, "dash": [8, 5],
+      "width": 3.5,
+      "dash": [
+        8,
+        5
+      ],
       "imageColor": "#808080"
     },
     {
@@ -513,6 +539,15 @@
         "gold": 1
       }
     },
-    "maxParallelProjects": 2
+    "maxParallelProjects": 2,
+    "pop": {
+      "startShare": 0.5,
+      "workerShare": 0.5,
+      "growth": 0.03,
+      "starvation": 0.05,
+      "foodPerPop": 0.03,
+      "colonists": 10,
+      "housingPerLevel": 0.25
+    }
   }
 }

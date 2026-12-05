@@ -1,4 +1,5 @@
 import type { GameData } from "../data/types";
+import { startingPop } from "./pop";
 import { SAVE_SCHEMA_VERSION, type GameState } from "./state";
 
 export interface SaveFile {
@@ -25,6 +26,8 @@ export function toSave(state: GameState): SaveFile {
 const migrations: Record<number, (s: any) => any> = {
   // 1 -> 2: stations (sub-outposts) at sites.
   1: (s) => ({ ...s, stations: {} }),
+  // 2 -> 3: population of main towns (filled in from the rules when loading).
+  2: (s) => ({ ...s, pop: {} }),
 };
 
 export interface LoadResult {
@@ -53,6 +56,9 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   for (const id of Object.keys(state.regions)) if (!data.world.regions.some((r) => r.id === id)) delete state.regions[id];
   for (const r of data.world.regions) if (!state.regions[r.id]) state.regions[r.id] = { owner: null, outpost: 0 };
   for (const id of Object.keys(state.stations ?? {})) if (!data.world.settlements.some((s) => s.id === id)) delete state.stations[id];
+  state.pop ??= {};
+  for (const id of Object.keys(state.pop)) if (state.regions[id]?.owner == null) delete state.pop[id];
+  for (const [id, r] of Object.entries<any>(state.regions)) if (r.owner && state.pop[id] == null) state.pop[id] = startingPop(data, id, r.outpost);
   state.worldDataVersion = data.world.dataVersion;
   return { state, warnings };
 }

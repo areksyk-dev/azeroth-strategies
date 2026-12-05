@@ -32,6 +32,7 @@ describe("main towns and sites (Stellaris-like)", () => {
     expect(e.apply({ type: "claim", faction: me, region: "r_goldshire" }).ok).toBe(true);
     e.run(e.content.rules.outpost.days);
     expect(e.state.regions.r_goldshire.owner).toBe(me);
+    e.state.pop.r_goldshire = 40; // a full town: enough hands for the town and the farm
     const without = e.monthlyBalance(me).total.food ?? 0;
     e.state.factions[me].resources.gold = 999;
     e.state.factions[me].resources.influence = 999;
@@ -39,7 +40,7 @@ describe("main towns and sites (Stellaris-like)", () => {
     e.run(e.content.rules.station.days);
     expect(e.state.stations.s_stonefield_farm).toBe(me);
     const farm = e.content.settlementKinds.find((k) => k.id === "farm")!;
-    expect(e.monthlyBalance(me).total.food ?? 0).toBe(without + (farm.yields.food ?? 0));
+    expect(e.monthlyBalance(me).total.food ?? 0).toBeCloseTo(without + (farm.yields.food ?? 0), 0); // (the capital also grew a little and eats more)
   });
 
   it("old saves (format 1) load with no stations", () => {
@@ -49,5 +50,28 @@ describe("main towns and sites (Stellaris-like)", () => {
     const r = fromSave(save, kraina());
     expect(r.error).toBeUndefined();
     expect(r.state!.stations).toEqual({});
+  });
+});
+
+describe("population (M2)", () => {
+  it("staffing limits yields, growth fills housing, hunger shrinks the town", () => {
+    const e = Engine.newGame(kraina());
+    const me = "f_crown";
+    const cap = e.capital(me)!;
+    expect(e.popOf(cap)).toBeGreaterThan(0);
+    expect(e.staffing(cap)).toBe(1);
+    const full = e.monthlyBalance(me).total.gold ?? 0;
+    e.state.pop[cap] = 0;
+    expect(e.staffing(cap)).toBe(0);
+    expect(e.monthlyBalance(me).total.gold ?? 0).toBeLessThan(full);
+    e.state.pop[cap] = 10;
+    e.state.factions[me].resources.food = 1000;
+    e.run(e.content.rules.calendar.daysPerMonth);
+    expect(e.popOf(cap)).toBeGreaterThan(10);
+    e.state.factions[me].resources.food = 0;
+    e.content.rules.pop.foodPerPop = 1000;
+    const before = e.popOf(cap);
+    e.run(e.content.rules.calendar.daysPerMonth);
+    expect(e.popOf(cap)).toBeLessThan(before);
   });
 });
