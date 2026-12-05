@@ -2,6 +2,8 @@
 
 Zakres M4 dla ludzi według [GDD §14](../GDD.md#14-badania-technologiczne). Gra wczytuje [300 kart z danych](../../public/data/content/technologies.json), po 100 dla Magii, Inżynierii i Rozwoju Społecznego. Każda dziedzina ma pięć poziomów i dziesięć ścieżek z dwiema technologiami na poziom. Osobny [katalog technologii](TECHNOLOGY_CATALOG.md) opisuje zakres ścieżek.
 
+Nazwy dziedzin, ścieżek i technologii są po angielsku. Każda z 30 ścieżek ma małą ilustrację wykorzystywaną na jej kartach, także w katalogu.
+
 ## Wnioski z analizy Stellaris
 
 Katalog referencyjny zawiera wszystkie trzy dziedziny oraz technologie związane z dodatkami i szczególnymi warunkami odblokowania. Jeden zestaw danych pokazuje 662 wpisy, 582 relacje i 13 grup, w których wystarcza jedno z kilku wymagań. Rozkład jest nierówny: 162 wpisy Fizyki, 189 Inżynierii i 311 Społeczeństwa. Liczby odnoszą się do tego zestawu i jego zakresu. [Katalog StellarisTechTree](https://github.com/AgentMystia/StellarisTechTree/blob/main/README.en.md)

@@ -25,6 +25,23 @@ function describeEffect(effect: ResearchEffect, data: GameData): string {
 const amount = (n: number) => n.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
 const tiers = ["I", "II", "III", "IV", "V"];
 
+const artworkOrder: Record<ResearchField, string[]> = {
+  magic: ["arcana", "wards", "runes", "light", "alchemy", "enchanting", "battle", "passages", "anomalies", "cleansing"],
+  engineering: ["farming", "forestry", "mining", "metallurgy", "building", "industry", "roads", "forts", "siege", "sailing"],
+  society: ["administration", "colonies", "education", "health", "trade", "law", "military", "diplomacy", "culture", "chronicles"],
+};
+
+function ResearchArtwork({ technology }: { technology: TechnologyDef }) {
+  const index = artworkOrder[technology.field].indexOf(technology.id.split(".")[1]);
+  if (index < 0) return <div className="research-art research-art-fallback" aria-hidden="true"><Icon name={RESEARCH_FIELDS[technology.field].icon} /></div>;
+  return <div className="research-art" aria-hidden="true">
+    <span style={{
+      backgroundImage: `url(${import.meta.env.BASE_URL}art/research-${technology.field}.jpg)`,
+      backgroundPosition: `${index % 5 * 25}% ${Math.floor(index / 5) * 100}%`,
+    }} />
+  </div>;
+}
+
 export function ResearchPanel({ data, engine, onCommand, onClose }: {
   data: GameData;
   engine: Engine;
@@ -65,8 +82,13 @@ export function ResearchPanel({ data, engine, onCommand, onClose }: {
     const partial = slot.progress[tech.id] ?? 0;
     return (
       <article className={`research-card${active ? " research-card-active" : ""}`} key={tech.id}>
-        <div className="research-card-meta"><span>{tech.branch}</span><b>Poziom {tiers[tech.tier - 1]}</b></div>
-        <h4>{tech.name}</h4>
+        <div className="research-card-title">
+          <ResearchArtwork technology={tech} />
+          <div>
+            <div className="research-card-meta"><span>{tech.branch}</span><b>Poziom {tiers[tech.tier - 1]}</b></div>
+            <h4>{tech.name}</h4>
+          </div>
+        </div>
         <ul>{tech.effects.map((effect, index) => <li key={index}>{describeEffect(effect, data)}</li>)}</ul>
         {catalogue && tech.requires?.length ? <p className="research-requirements">Wymaga {names(tech.requires)}</p> : null}
         {catalogue && tech.requiresAny?.length ? <p className="research-requirements">Wymaga jednej z kart: {names(tech.requiresAny)}</p> : null}

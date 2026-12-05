@@ -1,9 +1,9 @@
 import type { Id, ResourceBag } from "./types";
 
 export const RESEARCH_FIELDS = {
-  magic: { name: "Magia", resource: "research_magic", icon: "crystal", color: "#ac7af3" },
-  engineering: { name: "Inżynieria", resource: "research_engineering", icon: "gear", color: "#f0a75c" },
-  society: { name: "Rozwój społeczny", resource: "research_society", icon: "book", color: "#83c7a6" },
+  magic: { name: "Magic", resource: "research_magic", icon: "crystal", color: "#ac7af3" },
+  engineering: { name: "Engineering", resource: "research_engineering", icon: "gear", color: "#f0a75c" },
+  society: { name: "Social Development", resource: "research_society", icon: "book", color: "#83c7a6" },
 } as const;
 
 export type ResearchField = keyof typeof RESEARCH_FIELDS;

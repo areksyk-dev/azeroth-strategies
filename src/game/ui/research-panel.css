@@ -30,6 +30,11 @@
 .research-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid #bcae93; background: #faf4e9; padding: 9px; }
 .research-card-active { border-color: #345383; box-shadow: inset 0 0 0 1px #345383; }
 .research-card h4 { font-size: 16px; }
+.research-card-title { display: flex; align-items: flex-start; gap: 7px; }
+.research-card-title > div:last-child { flex: 1; min-width: 0; }
+.research-art { position: relative; overflow: hidden; width: 43px; height: 47px; flex: none; border: 1px solid #b69a63; background: #243b60; }
+.research-art span { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); background-size: 500% 200%; background-repeat: no-repeat; }
+.research-art-fallback { display: grid; place-items: center; color: #e7c883; }
 .research-card-meta, .research-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 11px; }
 .research-card-meta { color: #655742; padding-bottom: 4px; }
 .research-card ul { margin: 5px 0; padding-left: 15px; font-size: 12px; }

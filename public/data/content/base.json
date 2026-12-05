@@ -65,21 +65,21 @@
     },
     {
       "id": "research_magic",
-      "name": "Badania magiczne",
+      "name": "Magic Research",
       "icon": "crystal",
       "color": "#ac7af3",
       "topBar": true
     },
     {
       "id": "research_engineering",
-      "name": "Badania inżynieryjne",
+      "name": "Engineering Research",
       "icon": "gear",
       "color": "#f0a75c",
       "topBar": true
     },
     {
       "id": "research_society",
-      "name": "Badania społeczne",
+      "name": "Social Research",
       "icon": "book",
       "color": "#83c7a6",
       "topBar": true
