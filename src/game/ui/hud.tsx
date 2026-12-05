@@ -34,7 +34,9 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
   return (
     <header className="topbar">
       <button className="emblem" onClick={onMenu} title="Menu gry (Esc)">
-        <span className="emblem-flag" style={{ background: fdef?.color }} />
+        <span className="emblem-medal">
+          <span className="emblem-flag" style={{ background: fdef?.color }} />
+        </span>
         <span className="emblem-name">{fdef?.name}</span>
       </button>
       <div className="resources">
@@ -44,7 +46,9 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
             const inc = f.income[r.id] ?? 0;
             return (
               <div key={r.id} className="res" onMouseEnter={() => setTip(r.id)} onMouseLeave={() => setTip(null)}>
-                <Icon name={r.icon} color={r.color} size={18} />
+                <span className="slot res-ico">
+                  <Icon name={r.icon} color={r.color} size={15} />
+                </span>
                 <span className="res-amount">{fmt(f.resources[r.id] ?? 0)}</span>
                 <span className={`res-inc ${inc > 0 ? "pos" : inc < 0 ? "neg" : ""}`}>{sign(inc)}</span>
                 {tip === r.id && breakdown && (
@@ -75,7 +79,7 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
       <div className="clock">
         <div className="date">{formatDate(state.date, data.content.rules.calendar.monthNames)}</div>
         <div className="speeds">
-          <button className={`speed-btn pause ${speed === 0 ? "on" : ""}`} onClick={() => onSpeed(0)} title="Pauza (Spacja)">
+          <button className={`slot speed-btn pause ${speed === 0 ? "on" : ""}`} onClick={() => onSpeed(0)} title="Pauza (Spacja)">
             <Icon name={speed === 0 ? "play" : "pause"} size={14} />
           </button>
           {[1, 2, 3, 4, 5].map((s) => (
@@ -106,36 +110,44 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
 
 export function LeftNav({ tab, onTab }: { tab: string | null; onTab: (t: string | null) => void }) {
   return (
-    <nav className="leftnav">
+    <nav className="leftnav wframe">
       {LEFT_TABS.map((t) => (
         <button
           key={t.id}
-          className={`nav-btn ${tab === t.id ? "on" : ""} ${t.ready ? "" : "locked"}`}
+          className={`slot square nav-btn ${tab === t.id ? "on" : ""} ${t.ready ? "" : "locked"}`}
           title={t.ready ? t.name : `${t.name} – w kolejnych etapach`}
           onClick={() => t.ready && onTab(tab === t.id ? null : t.id)}
         >
-          <Icon name={t.icon} size={20} />
+          <Icon name={t.icon} size={21} />
         </button>
       ))}
     </nav>
   );
 }
 
-export function Panel({ title, onClose, children, sub }: { title: ReactNode; sub?: ReactNode; onClose?: () => void; children: ReactNode }) {
+export function Panel({ title, onClose, children, sub, kind, crumbs, parchment }: { title: ReactNode; sub?: ReactNode; kind?: string; crumbs?: string[]; parchment?: boolean; onClose?: () => void; children: ReactNode }) {
   return (
-    <section className="panel">
+    <section className="panel wframe">
       <header className="panel-head">
-        <div>
-          <h2>{title}</h2>
-          {sub && <div className="panel-sub">{sub}</div>}
-        </div>
+        <div className="titlebar">{kind ?? title}</div>
         {onClose && (
           <button className="x" onClick={onClose} title="Zamknij">
-            <Icon name="close" size={14} />
+            <Icon name="close" size={12} flat />
           </button>
         )}
+        {kind && <h2>{title}</h2>}
+        {crumbs && crumbs.length > 0 && (
+          <div className="crumbs">
+            {crumbs.map((c, i) => (
+              <span key={i} className="crumb">
+                {c}
+              </span>
+            ))}
+          </div>
+        )}
+        {sub && <div className="panel-sub">{sub}</div>}
       </header>
-      <div className="panel-body">{children}</div>
+      <div className={`panel-body ${parchment ? "parchment" : ""}`}>{children}</div>
     </section>
   );
 }
@@ -161,7 +173,7 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
   const project = state.factions[me].projects.find((p) => p.region === id);
 
   return (
-    <Panel title={region.name} sub={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter(Boolean).join(" · ")} onClose={onClose}>
+    <Panel title={region.name} kind="Podregion" crumbs={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter((x): x is string => !!x)} onClose={onClose}>
       <div className="kv">
         <span>Właściciel</span>
         <b>{owner ? <><span className="chip" style={{ background: owner.color }} /> {owner.name}</> : terrain?.impassable ? "—" : "Ziemia niczyja"}</b>
@@ -251,7 +263,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">
-            <Icon name="close" size={10} />
+            <Icon name="close" size={10} flat />
           </button>
         )}
       </div>
@@ -271,15 +283,17 @@ export function Outliner({ data, state, onFocus, onCommand }: { data: GameData; 
   const Section = ({ id, title, count, children }: { id: string; title: string; count: number; children: ReactNode }) => (
     <div className="ol-section">
       <button className="ol-head" onClick={() => setOpen({ ...open, [id]: !open[id] })}>
-        <span>{open[id] ? "▾" : "▸"} {title}</span>
+        <span className="ol-toggle">{open[id] ? "−" : "+"}</span>
+        <span>{title}</span>
         <span className="ol-count">{count}</span>
       </button>
       {open[id] && <div className="ol-body">{children}</div>}
     </div>
   );
   return (
-    <aside className="outliner">
-      <div className="ol-title">Przegląd</div>
+    <aside className="outliner wframe">
+      <div className="titlebar">Przegląd</div>
+      <div className="ol-scroll">
       <Section id="territory" title="Terytorium" count={owned.length}>
         {owned.map((r) => {
           const reg = data.world.regions.find((x) => x.id === r)!;
@@ -314,6 +328,7 @@ export function Outliner({ data, state, onFocus, onCommand }: { data: GameData; 
             );
           })}
       </Section>
+      </div>
     </aside>
   );
 }
@@ -326,10 +341,10 @@ export function MapModes({ mode, onMode }: { mode: MapMode; onMode: (m: MapMode)
     { id: "logistics", name: "Drogi (typy i prędkość)", icon: "road" },
   ];
   return (
-    <div className="mapmodes">
+    <div className="mapmodes wframe">
       {modes.map((m) => (
-        <button key={m.id} className={mode === m.id ? "on" : ""} onClick={() => onMode(m.id)} title={`Tryb mapy: ${m.name}`}>
-          <Icon name={m.icon} size={18} />
+        <button key={m.id} className={`slot ${mode === m.id ? "on" : ""}`} onClick={() => onMode(m.id)} title={`Tryb mapy: ${m.name}`}>
+          <Icon name={m.icon} size={20} />
         </button>
       ))}
     </div>
@@ -341,7 +356,7 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
   const owned = engine.owned(state.player);
   const bal = engine.monthlyBalance(state.player);
   return (
-    <Panel title={fdef.name} sub="Państwo" onClose={onClose}>
+    <Panel title={fdef.name} kind="Państwo" onClose={onClose}>
       <div className="kv">
         <span>Stolica</span>
         <b>{data.world.regions.find((r) => r.id === fdef.capital)?.name}</b>
@@ -364,7 +379,7 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
 
 export function ChroniclePanel({ data, state, onClose, onFocus }: { data: GameData; state: GameState; onClose: () => void; onFocus: (id: Id) => void }) {
   return (
-    <Panel title="Kronika" sub="Wydarzenia w świecie" onClose={onClose}>
+    <Panel title="Wydarzenia w świecie" kind="Kronika" parchment onClose={onClose}>
       <ul className="list chronicle">
         {[...state.log].reverse().map((l, i) => {
           const f = data.scenario.factions.find((x) => x.id === l.faction);

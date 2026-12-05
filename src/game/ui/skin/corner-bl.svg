@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56"><g transform="translate(0 56) scale(1 -1)">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#fff3c2"/><stop offset=".35" stop-color="#e2b84a"/>
+  <stop offset=".7" stop-color="#9a6a1c"/><stop offset="1" stop-color="#4d3008"/>
+ </linearGradient>
+ <radialGradient id="gem" cx=".35" cy=".35" r=".7">
+  <stop offset="0" stop-color="#ff9a7a"/><stop offset=".45" stop-color="#b0190f"/><stop offset="1" stop-color="#3a0402"/>
+ </radialGradient>
+</defs>
+<g stroke="#1a0f03" stroke-width="1" stroke-linejoin="round">
+ <!-- L bracket, tapered -->
+ <path fill="url(#g)" d="M2 2H54L50 7H7V50L2 54Z"/>
+ <!-- inner thin rail -->
+ <path fill="url(#g)" d="M9 9H40L38 11H11V38L9 40Z"/>
+ <!-- knot: interlaced loops -->
+ <path fill="none" stroke="url(#g)" stroke-width="3.2" d="M7 22C16 22 22 16 22 7"/>
+ <path fill="none" stroke="#1a0f03" stroke-width="5" d="M13 30C24 30 30 24 30 13" opacity=".55"/>
+ <path fill="none" stroke="url(#g)" stroke-width="3" d="M13 30C24 30 30 24 30 13"/>
+ <path fill="none" stroke="url(#g)" stroke-width="2.2" d="M30 13C34 9 39 10 40 14C41 18 36 20 34 17M13 30C9 34 10 39 14 40C18 41 20 36 17 34"/>
+ <!-- gem -->
+ <path fill="url(#g)" d="M17 6L28 17L17 28L6 17Z"/>
+ <circle cx="17" cy="17" r="6.2" fill="url(#gem)"/>
+ <circle cx="15" cy="15" r="1.6" fill="#ffd9c8" stroke="none" opacity=".85"/>
+</g></g></svg>

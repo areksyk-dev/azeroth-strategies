@@ -3,7 +3,9 @@ import type { ContentDef, ScenarioDef, WorldDef } from "../core/data/types";
 import { Editor } from "./Editor";
 import { migrateWorld } from "../core/data/migrate";
 import { DEFAULT_SCENARIO } from "../shared/loadData";
+import "@fontsource/marcellus";
 import "./editor.css";
+import "./editor-skin.css";
 
 const base = import.meta.env.BASE_URL;
 const get = <T,>(p: string): Promise<T> => fetch(`${base}data/${p}`).then((r) => r.json());
