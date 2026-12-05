@@ -1,4 +1,4 @@
-import type { Id, RegionDef, Vec2, WorldDef } from "../data/types";
+import type { Id, RegionDef, SettlementDef, Vec2, WorldDef } from "../data/types";
 
 export function ringPoints(world: Pick<WorldDef, "vertices">, ring: Id[]): Vec2[] {
   const out: Vec2[] = [];
@@ -147,4 +147,15 @@ export function polylineCrossesRing(line: Vec2[], ring: Vec2[]): boolean {
     for (let a = 0, b = ring.length - 1; a < ring.length; b = a++)
       if (segmentsIntersect(line[i - 1], line[i], ring[b], ring[a])) return true;
   return false;
+}
+
+/** The main town of a subregion: the settlement marked "center", else its first settlement. */
+export function regionCenter(world: Pick<WorldDef, "settlements">, regionId: Id): SettlementDef | undefined {
+  const here = world.settlements.filter((s) => s.region === regionId);
+  return here.find((s) => s.role === "center") ?? here.find((s) => s.role !== "site");
+}
+
+/** Whether a settlement is a site (not the main town of its subregion). */
+export function isSite(world: Pick<WorldDef, "settlements">, s: SettlementDef): boolean {
+  return regionCenter(world, s.region)?.id !== s.id;
 }

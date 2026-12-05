@@ -109,12 +109,23 @@ export interface FeatureDef {
   name?: string;
 }
 
+/**
+ * A place in a subregion. Like a planet and its moons in Stellaris: every
+ * subregion has one main town ("center"); the outpost there makes the whole
+ * subregion yours, and an army must take the main town to take the subregion.
+ * Other places ("site": farms, mines, camps) can get a sub-outpost (a station)
+ * of their own; taking a site only destroys its station.
+ */
+export type SettlementRole = "center" | "site";
+
 export interface SettlementDef {
   id: Id;
   name: string;
   region: Id;
   kind: Id;
   pos: Vec2;
+  /** Main town or a site. Missing: the first settlement of the subregion is its main town. */
+  role?: SettlementRole;
 }
 
 export interface ResourceDef {
@@ -181,6 +192,8 @@ export interface RulesDef {
   survey: { cost: ResourceBag; days: number };
   outpost: { cost: ResourceBag; costPerDistance: ResourceBag; days: number };
   outpostLevels: OutpostLevelDef[];
+  /** A sub-outpost (station) at a site in your own subregion. */
+  station: { cost: ResourceBag; days: number; upkeep: ResourceBag };
   /** How many projects of each kind may run at the same time per faction. */
   maxParallelProjects: number;
 }

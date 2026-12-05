@@ -503,6 +503,16 @@
         }
       }
     ],
+    "station": {
+      "cost": {
+        "gold": 25,
+        "influence": 10
+      },
+      "days": 30,
+      "upkeep": {
+        "gold": 1
+      }
+    },
     "maxParallelProjects": 2
   }
 }

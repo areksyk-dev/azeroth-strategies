@@ -22,7 +22,10 @@ export function toSave(state: GameState): SaveFile {
 }
 
 /** Migrations from version N to N+1. Add one per schema change; never edit old ones. */
-const migrations: Record<number, (s: any) => any> = {};
+const migrations: Record<number, (s: any) => any> = {
+  // 1 -> 2: stations (sub-outposts) at sites.
+  1: (s) => ({ ...s, stations: {} }),
+};
 
 export interface LoadResult {
   state?: GameState;
@@ -49,6 +52,7 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   // Reconcile with the current world: drop removed regions, add new ones as unowned.
   for (const id of Object.keys(state.regions)) if (!data.world.regions.some((r) => r.id === id)) delete state.regions[id];
   for (const r of data.world.regions) if (!state.regions[r.id]) state.regions[r.id] = { owner: null, outpost: 0 };
+  for (const id of Object.keys(state.stations ?? {})) if (!data.world.settlements.some((s) => s.id === id)) delete state.stations[id];
   state.worldDataVersion = data.world.dataVersion;
   return { state, warnings };
 }

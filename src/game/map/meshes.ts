@@ -238,3 +238,107 @@ export function mountainTexture(): THREE.CanvasTexture {
   mountainTex.anisotropy = 4;
   return mountainTex;
 }
+
+/**
+ * A capital drawn like the mountains: a walled city painted at runtime (original art):
+ * ring of walls with towers, houses with blue roofs and a keep with a tall spire,
+ * ink outlines and flat shading, seen from slightly above.
+ */
+let cityTex: THREE.CanvasTexture | null = null;
+export const CITY_ASPECT = 1.25;
+export function cityTexture(): THREE.CanvasTexture {
+  if (cityTex) return cityTex;
+  const W = 640, H = 512;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  let seed = 5;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const ink = "#2e2014", stone = "#e3d6b6", stoneShade = "#a99878", roof = "#3f62a6", roofShade = "#2a4479";
+  const cx = W / 2, cy = H * 0.58, rx = W * 0.42, ry = H * 0.3;
+  const poly = (pts: [number, number][], fill: string, line = 3) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = line;
+    ctx.stroke();
+  };
+  // Shadow and the ground inside the walls.
+  ctx.fillStyle = "rgba(50,32,12,0.28)";
+  ctx.beginPath();
+  ctx.ellipse(cx + 8, cy + 14, rx + 10, ry + 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#cdbf98";
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const tower = (x: number, y: number, s: number) => {
+    const w = 18 * s, h = 42 * s;
+    poly([[x - w, y], [x - w, y - h], [x + w, y - h], [x + w, y]], stone);
+    poly([[x + w * 0.2, y], [x + w * 0.2, y - h], [x + w, y - h], [x + w, y]], stoneShade, 2);
+    poly([[x - w - 4 * s, y - h], [x, y - h - 34 * s], [x + w + 4 * s, y - h]], roof);
+    poly([[x, y - h - 34 * s], [x + w + 4 * s, y - h], [x + w * 0.3, y - h]], roofShade, 2);
+  };
+  const house = (x: number, y: number, s: number) => {
+    const w = 22 * s, h = 18 * s;
+    poly([[x - w, y], [x - w, y - h], [x + w, y - h], [x + w, y]], stone, 2.5);
+    poly([[x - w - 3, y - h], [x - w * 0.4, y - h - 20 * s], [x + w * 0.6, y - h - 20 * s], [x + w + 3, y - h]], roof, 2.5);
+    ctx.fillStyle = ink;
+    ctx.fillRect(x - 4 * s, y - 10 * s, 7 * s, 10 * s);
+  };
+  // Back wall (upper half of the ellipse), then the town, then the front wall.
+  const wallAt = (a: number): [number, number] => [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+  const wallH = 26;
+  const back: [number, number][] = [];
+  for (let a = Math.PI; a <= Math.PI * 2 + 1e-6; a += Math.PI / 24) back.push(wallAt(a));
+  poly([...back, ...[...back].reverse().map(([x, y]) => [x, y - wallH] as [number, number])], stoneShade, 3);
+  const towers = 10;
+  const towerAngles = Array.from({ length: towers }, (_, i) => (i / towers) * Math.PI * 2 + 0.15);
+  for (const a of towerAngles.filter((a) => Math.sin(a) < 0)) tower(...wallAt(a), 0.75);
+  // Houses in rows, back to front.
+  const homes: [number, number, number][] = [];
+  for (let i = 0; i < 26; i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.78;
+    homes.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r + 10, 0.8 + rnd() * 0.5]);
+  }
+  homes.sort((p, q) => p[1] - q[1]);
+  const keepY = cy - 6;
+  for (const h of homes.filter((h) => h[1] < keepY)) house(...h);
+  // The keep with a tall spire.
+  const kx = cx, kw = 46;
+  poly([[kx - kw, keepY + 30], [kx - kw, keepY - 90], [kx + kw, keepY - 90], [kx + kw, keepY + 30]], stone, 3.5);
+  poly([[kx + 10, keepY + 30], [kx + 10, keepY - 90], [kx + kw, keepY - 90], [kx + kw, keepY + 30]], stoneShade, 2.5);
+  poly([[kx - kw - 8, keepY - 90], [kx, keepY - 210], [kx + kw + 8, keepY - 90]], roof, 3.5);
+  poly([[kx, keepY - 210], [kx + kw + 8, keepY - 90], [kx + 12, keepY - 90]], roofShade, 2.5);
+  for (const dx of [-26, 0, 26]) {
+    ctx.fillStyle = ink;
+    ctx.fillRect(kx + dx - 5, keepY - 60, 10, 18);
+  }
+  for (const h of homes.filter((h) => h[1] >= keepY)) house(...h);
+  // Front wall with a gate.
+  const front: [number, number][] = [];
+  for (let a = 0; a <= Math.PI + 1e-6; a += Math.PI / 24) front.push(wallAt(a));
+  poly([...front, ...[...front].reverse().map(([x, y]) => [x, y - wallH] as [number, number])], stone, 3);
+  ctx.strokeStyle = "rgba(46,32,20,0.55)";
+  ctx.lineWidth = 2;
+  for (let a = 0.1; a < Math.PI; a += 0.12) {
+    const [x, y] = wallAt(a);
+    ctx.beginPath();
+    ctx.moveTo(x, y - wallH);
+    ctx.lineTo(x, y - wallH + 7);
+    ctx.stroke();
+  }
+  const [gx, gy] = wallAt(Math.PI / 2);
+  poly([[gx - 18, gy], [gx - 18, gy - 20], [gx, gy - 30], [gx + 18, gy - 20], [gx + 18, gy]], "#3a2614", 3);
+  for (const a of towerAngles.filter((a) => Math.sin(a) >= 0)) tower(...wallAt(a), 0.9);
+  cityTex = new THREE.CanvasTexture(c);
+  cityTex.colorSpace = THREE.SRGBColorSpace;
+  cityTex.anisotropy = 4;
+  return cityTex;
+}

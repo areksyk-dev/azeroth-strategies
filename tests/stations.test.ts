@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { Engine } from "../src/core/sim/engine";
+import { fromSave, toSave } from "../src/core/sim/save";
+import { migrateWorld } from "../src/core/data/migrate";
+import { regionCenter } from "../src/core/geo/geometry";
+import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
+
+const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
+const kraina = (): GameData => ({
+  world: migrateWorld(load<unknown>("worlds/kraina-18.json")),
+  content: load<ContentDef>("content/base.json"),
+  scenario: load<ScenarioDef>("scenarios/kraina-18.json"),
+});
+
+describe("main towns and sites (Stellaris-like)", () => {
+  it("every subregion of Kraina 18 has exactly one main town", () => {
+    const { world } = kraina();
+    for (const r of world.regions) {
+      expect(world.settlements.filter((s) => s.region === r.id && s.role === "center")).toHaveLength(1);
+    }
+    expect(regionCenter(world, "r_goldshire")?.name).toBe("Goldshire");
+    expect(regionCenter(world, "r_northshire")?.name).toBe("Northshire");
+  });
+
+  it("the outpost in the main town takes the subregion; a site needs its own station", () => {
+    const e = Engine.newGame(kraina());
+    const me = "f_crown";
+    expect(e.canStation(me, "s_stonefield_farm").ok).toBe(false); // Goldshire is not ours yet
+    expect(e.canStation(me, "s_goldshire").ok).toBe(false); // a main town is not a site
+    e.state.factions[me].surveyed.push("r_goldshire");
+    expect(e.apply({ type: "claim", faction: me, region: "r_goldshire" }).ok).toBe(true);
+    e.run(e.content.rules.outpost.days);
+    expect(e.state.regions.r_goldshire.owner).toBe(me);
+    const without = e.monthlyBalance(me).total.food ?? 0;
+    e.state.factions[me].resources.gold = 999;
+    e.state.factions[me].resources.influence = 999;
+    expect(e.apply({ type: "station", faction: me, site: "s_stonefield_farm" }).ok).toBe(true);
+    e.run(e.content.rules.station.days);
+    expect(e.state.stations.s_stonefield_farm).toBe(me);
+    const farm = e.content.settlementKinds.find((k) => k.id === "farm")!;
+    expect(e.monthlyBalance(me).total.food ?? 0).toBe(without + (farm.yields.food ?? 0));
+  });
+
+  it("old saves (format 1) load with no stations", () => {
+    const save: any = JSON.parse(JSON.stringify(toSave(Engine.newGame(kraina()).state)));
+    save.saveVersion = 1;
+    delete save.state.stations;
+    const r = fromSave(save, kraina());
+    expect(r.error).toBeUndefined();
+    expect(r.state!.stations).toEqual({});
+  });
+});

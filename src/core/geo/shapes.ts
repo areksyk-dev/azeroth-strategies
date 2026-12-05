@@ -76,3 +76,36 @@ export function ellipse(c: Vec2, rx: number, ry: number, n = 16): Vec2[] {
 export function roundPts(points: Vec2[]): Vec2[] {
   return points.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10] as Vec2);
 }
+
+/**
+ * Moves the border between subregions `inside` and `outside` so that a point
+ * (a town drawn right on the border) ends up inside `inside`, with `margin` to spare.
+ * Only vertices shared by exactly these two subregions move, in a smooth bump
+ * that fades out at 3 × margin from the point.
+ */
+export function pushBorder(world: Pick<WorldDef, "regions" | "vertices">, inside: Id, outside: Id, p: Vec2, margin: number): number {
+  const owners = edgeOwners(world);
+  const shared = new Set<Id>();
+  for (const [k, o] of owners) if (o.length === 2 && o.includes(inside) && o.includes(outside)) for (const v of k.split("|")) shared.add(v);
+  // Direction: from the middle of `inside` towards the point.
+  const pts = (world.regions.find((r) => r.id === inside)?.parts.flat() ?? []).map((v) => world.vertices[v]).filter(Boolean);
+  if (!pts.length) return 0;
+  const c: Vec2 = [pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length];
+  let dx = p[0] - c[0], dy = p[1] - c[1];
+  const len = Math.hypot(dx, dy) || 1;
+  dx /= len;
+  dy /= len;
+  let moved = 0;
+  for (const v of shared) {
+    const q = world.vertices[v];
+    const rx = q[0] - p[0], ry = q[1] - p[1];
+    const along = rx * dx + ry * dy, across = Math.abs(rx * -dy + ry * dx);
+    if (across >= margin * 3) continue;
+    const need = margin * (1 - (across / (margin * 3)) ** 2);
+    if (along < need) {
+      world.vertices[v] = [Math.round((q[0] + dx * (need - along)) * 10) / 10, Math.round((q[1] + dy * (need - along)) * 10) / 10];
+      moved++;
+    }
+  }
+  return moved;
+}

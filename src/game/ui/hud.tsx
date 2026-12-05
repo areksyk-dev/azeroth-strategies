@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { GameData, Id, ResourceBag } from "../../core/data/types";
 import { formatDate, type Engine } from "../../core/sim/engine";
+import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
 import type { MapMode } from "../map/MapView";
 import { Icon } from "./Icon";
@@ -162,7 +163,8 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
   const owner = rs.owner ? data.scenario.factions.find((f) => f.id === rs.owner) : null;
   const me = state.player;
   const known = state.factions[me].surveyed.includes(id) || rs.owner === me;
-  const settlements = data.world.settlements.filter((s) => s.region === id);
+  const center = regionCenter(data.world, id);
+  const settlements = data.world.settlements.filter((s) => s.region === id).sort((a, b) => (a.id === center?.id ? -1 : b.id === center?.id ? 1 : 0));
   const level = data.content.rules.outpostLevels.find((l) => l.level === rs.outpost);
   const nextLevel = data.content.rules.outpostLevels.find((l) => l.level === rs.outpost + 1);
   const links = engine.graph.neighbours(id);
@@ -170,7 +172,8 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
   const claim = engine.canClaim(me, id);
   const upgrade = engine.canUpgrade(me, id);
   const have = state.factions[me].resources;
-  const project = state.factions[me].projects.find((p) => p.region === id);
+  const project = state.factions[me].projects.find((p) => p.region === id && p.kind !== "station");
+  const stationProjects = state.factions[me].projects.filter((p) => p.region === id && p.kind === "station");
 
   return (
     <Panel title={region.name} kind="Podregion" crumbs={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter((x): x is string => !!x)} onClose={onClose}>
@@ -191,12 +194,24 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
         <ul className="list">
           {settlements.map((s) => {
             const k = data.content.settlementKinds.find((x) => x.id === s.kind);
+            const main = s.id === center?.id;
+            const st = state.stations[s.id];
+            const stOwner = st ? data.scenario.factions.find((f) => f.id === st) : null;
+            const building = stationProjects.find((p) => p.site === s.id);
+            const can = engine.canStation(me, s.id);
             return (
-              <li key={s.id}>
+              <li key={s.id} className="settlement-row">
                 <span>
-                  <b>{s.name}</b> <span className="muted">{k?.name}</span>
+                  <b>{s.name}</b> <span className="muted">{main ? `miasto główne · ${k?.name ?? ""}` : `${k?.name ?? ""} · podlokacja`}</span>
                 </span>
                 <Cost bag={k?.yields ?? {}} data={data} />
+                {!main && stOwner && <span className="muted tiny">Podposterunek: {stOwner.name}</span>}
+                {!main && building && <ProjectRow p={building} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: building.id })} />}
+                {!main && !st && !building && rs.owner === me && (
+                  <ActionButton label="Zbuduj podposterunek" result={can} onClick={() => onCommand({ type: "station", faction: me, site: s.id })}>
+                    <Cost bag={data.content.rules.station.cost} data={data} have={have} /> · {data.content.rules.station.days} dni
+                  </ActionButton>
+                )}
               </li>
             );
           })}
@@ -226,7 +241,7 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
           </ActionButton>
         )}
         {!terrain?.impassable && !rs.owner && known && (
-          <ActionButton label="Załóż posterunek" result={claim} onClick={() => onCommand({ type: "claim", faction: me, region: id })}>
+          <ActionButton label={center ? `Załóż posterunek: ${center.name}` : "Załóż posterunek"} result={claim} onClick={() => onCommand({ type: "claim", faction: me, region: id })}>
             <Cost bag={engine.outpostCost(me, id)} data={data} have={have} /> · {data.content.rules.outpost.days} dni
           </ActionButton>
         )}
@@ -250,10 +265,10 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { survey: "Ekspedycja", outpost: "Budowa posterunku", upgrade: "Rozbudowa" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { survey: "Ekspedycja", outpost: "Budowa posterunku", upgrade: "Rozbudowa", station: "Podposterunek" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean }) {
-  const name = data.world.regions.find((r) => r.id === p.region)?.name ?? p.region;
+  const name = (p.site && data.world.settlements.find((s) => s.id === p.site)?.name) || (data.world.regions.find((r) => r.id === p.region)?.name ?? p.region);
   const pct = 100 * (1 - p.daysLeft / p.daysTotal);
   return (
     <div className="project">

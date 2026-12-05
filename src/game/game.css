@@ -87,6 +87,8 @@
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(212, 167, 60, .14); }
 .list li b { font-weight: 400; color: var(--brass-hi); }
+.list li.settlement-row { flex-wrap: wrap; }
+.list li.settlement-row > .action, .list li.settlement-row > .project, .list li.settlement-row > .tiny { flex-basis: 100%; }
 .list.compact li { padding: 2px 0; font-size: 13px; }
 .chronicle li { flex-direction: column; align-items: flex-start; }
 .cost { display: inline-flex; gap: 9px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }

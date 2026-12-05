@@ -60,6 +60,23 @@ Zasady:
 | M7. Zawartość | Pełna mapa Arka, frakcje, bohaterowie, wydarzenia, kryzysy (GDD 3–4, 16, 21–27) | |
 | M8. Oprawa | Rzeźba terenu, woda, modele, LOD, Electron (GDD 33, etap 8) | |
 
+## Miasta główne i podlokacje (decyzja Arka, 2026-12-05)
+
+Podregion działa jak układ gwiezdny w Stellaris, a jego miejsca jak planety i stacje:
+
+- Każdy podregion ma **jedno miasto główne** (`role: "center"`, np. Goldshire w Goldshire). Posterunek założony w mieście głównym daje cały podregion.
+- Pozostałe miejsca to **podlokacje** (`role: "site"`: farmy, winnice, obozy, np. Stonefield Farm i Maclure Vineyards w Goldshire). Na nich buduje się **podposterunki** (jak stacje górnicze i badawcze) i, w przyszłości, fortyfikacje. Podlokacja daje dochód dopiero z podposterunkiem.
+- Nie każdy podregion ma podlokacje (Westbrook ma tylko Westbrook Garrison).
+- Stolica startowa rasy (np. Stormwind) jest rysowana na mapie jako duże miasto.
+- Drogi łączą miasta główne. Podlokacja może leżeć po drodze (Stonefield Farm na drodze Goldshire – Westbrook Garrison).
+
+Zasady do etapu M3 (wojsko):
+
+- Aby przejąć podregion, obca armia musi zdobyć (szturmem, jak inwazja na planetę) jego miasto główne.
+- Zdobycie podlokacji niszczy tylko jej podposterunek i fortyfikacje; podregion zostaje przy właścicielu.
+
+Już działa (M1+): role w danych i edytorze, walidacja (jedno miasto główne na podregion), podposterunki jako projekt `station` z kosztem i utrzymaniem w `rules.station`.
+
 ## M1: kryteria odbioru
 
 - Gra startuje w przeglądarce z danymi z `public/data`. Region testowy ma 16 regionów grywalnych, ziemie graniczne, drogi i osady.

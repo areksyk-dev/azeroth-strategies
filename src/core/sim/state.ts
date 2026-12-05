@@ -1,6 +1,6 @@
 import type { Id, ResourceBag } from "../data/types";
 
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 
 export interface GameDate {
   year: number;
@@ -8,7 +8,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "survey" | "outpost" | "upgrade";
+export type ProjectKind = "survey" | "outpost" | "upgrade" | "station";
 
 export interface Project {
   id: number;
@@ -18,6 +18,8 @@ export interface Project {
   daysTotal: number;
   /** Target outpost level for "upgrade". */
   level?: number;
+  /** The site (settlement id) for "station". */
+  site?: Id;
 }
 
 export interface FactionState {
@@ -56,6 +58,8 @@ export interface GameState {
   /** Fixed iteration order (scenario order) for determinism. */
   factionOrder: Id[];
   regions: Record<Id, RegionState>;
+  /** Stations (sub-outposts) at sites: settlement id -> owning faction. */
+  stations: Record<Id, Id>;
   log: LogEntry[];
 }
 
@@ -66,3 +70,4 @@ export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {
 export function canAfford(have: Record<Id, number>, cost: ResourceBag): boolean {
   return Object.entries(cost).every(([k, v]) => (have[k] ?? 0) >= (v ?? 0));
 }
+
