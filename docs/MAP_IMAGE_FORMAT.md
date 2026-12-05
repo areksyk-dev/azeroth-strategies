@@ -74,11 +74,25 @@ Kolory bez wpisu dostaną nazwy „Podregion N”, a raport importu wypisze ich 
 
 ## Woda i góry (obiekty)
 
-Obiekty (`world.features`) to zamknięte kontury `lake`, `river` albo `mountains`. Są tylko wyglądem: nie zmieniają ruchu ani własności. W edytorze rysujesz je narzędziem **Woda / góry (T)**: rodzaj wybierasz pod narzędziami, klikasz kolejne punkty, Enter kończy. Kliknięty obiekt można zmienić lub usunąć w panelu.
+Obiekty (`world.features`) to `lake`, `river` albo `mountains`. Są tylko wyglądem: nie zmieniają ruchu ani własności.
+
+- Jezioro i góry to zamknięty kontur (`points`). Jezioro może mieć wyspy (`holes`), np. jezioro-pierścień w Stone Cairn Lake z miasteczkiem na wyspie.
+- Rzeka to linia jej biegu (`points`) z szerokością (`width`).
+- Góry są rysowane w grze jak na malowanej mapie: płaskie, ręcznie rysowane szczyty.
+
+W edytorze rysujesz je narzędziem **Woda / góry (T)**: rodzaj wybierasz pod narzędziami, klikasz kolejne punkty (dla rzeki punkty biegu), Enter kończy. Kliknięty obiekt można zmienić lub usunąć w panelu, a rzece zmienić szerokość.
+
+Droga lokalna (oba końce w tym samym podregionie) może wychodzić poza mapę, w stronę krainy, której jeszcze nie ma, np. most z Westbrook na zachód. Wystarczy, że jeden jej koniec leży w podregionie.
 
 ## Przepis na krainę (Kraina 18)
 
-`scripts/build-kraina-18.ts` to cały proces dla jednej krainy: import obrazka z legendą, nazwy i typy osad (po pozycji kropki), jezioro Stone Cairn, walidacja i zapis `worlds/kraina-18.json` oraz `scenarios/kraina-18.json`:
+`scripts/build-kraina-18.ts` to cały proces dla jednej krainy:
+
+1. import obrazka z legendą;
+2. nazwy i typy osad (po pozycji kropki);
+3. jezioro namalowane kolorem podregionu (Stone Cairn);
+4. poprawki autora mapy: które góry zostają, rzeki poprowadzone wzdłuż granic podregionów (`outlineRun` + `offsetLine` z `src/core/geo/shapes.ts`) albo po punktach, wyspa z miasteczkiem, mosty i drogi do sąsiednich krain;
+5. walidacja i zapis `worlds/kraina-18.json` oraz `scenarios/kraina-18.json`.
 
 ```
 npx tsx scripts/build-kraina-18.ts mapa.jpg legenda.csv

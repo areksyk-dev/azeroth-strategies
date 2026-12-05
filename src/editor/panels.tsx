@@ -208,7 +208,14 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
         <Field label="Nazwa">
           <TextInput value={f.name ?? ""} onCommit={(name) => set({ name: name || undefined })} />
         </Field>
-        <p className="muted tiny">{f.points.length} punktów obrysu. To tylko wygląd mapy: przejścia wyznaczają drogi.</p>
+        {f.width !== undefined && (
+          <Field label="Szerokość rzeki">
+            <input type="number" min={1} max={60} value={f.width} onChange={(e) => set({ width: Math.max(1, Number(e.target.value) || 1) })} />
+          </Field>
+        )}
+        <p className="muted tiny">
+          {f.width !== undefined ? `${f.points.length} punktów biegu rzeki.` : `${f.points.length} punktów obrysu${f.holes?.length ? `, wyspy: ${f.holes.length}` : ""}.`} To tylko wygląd mapy: przejścia wyznaczają drogi.
+        </p>
         <button className="danger" onClick={onDelete}>Usuń obiekt</button>
       </div>
     );

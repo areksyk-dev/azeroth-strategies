@@ -3,14 +3,16 @@ import type { Vec2 } from "../../core/data/types";
 
 /** Map data (x, y) lies on the ground plane as world (X = x, Z = y), Y is height. */
 
-export function polygonGeometry(rings: Vec2[][], height: number): THREE.BufferGeometry {
+export function polygonGeometry(rings: Vec2[][], height: number, holes: (Vec2[][] | undefined)[] = []): THREE.BufferGeometry {
   const pos: number[] = [];
-  for (const ring of rings) {
-    if (ring.length < 3) continue;
+  rings.forEach((ring, k) => {
+    if (ring.length < 3) return;
+    const hs = (holes[k] ?? []).filter((h) => h.length >= 3);
     const contour = ring.map(([x, y]) => new THREE.Vector2(x, y));
-    const tris = THREE.ShapeUtils.triangulateShape(contour, []);
-    for (const t of tris) for (const i of t) pos.push(ring[i][0], height, ring[i][1]);
-  }
+    const tris = THREE.ShapeUtils.triangulateShape(contour, hs.map((h) => h.map(([x, y]) => new THREE.Vector2(x, y))));
+    const all = [...ring, ...hs.flat()];
+    for (const t of tris) for (const i of t) pos.push(all[i][0], height, all[i][1]);
+  });
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.computeBoundingSphere();
@@ -144,4 +146,95 @@ export function parchmentTexture(): THREE.CanvasTexture {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/**
+ * Hand-drawn mountain glyphs (original, painted at runtime on a canvas): four
+ * variants side by side, each a peak with a lit face, a shaded face, an ink
+ * outline and a few hatching strokes, in the style of a painted paper map.
+ */
+export const MOUNTAIN_GLYPHS = 4;
+let mountainTex: THREE.CanvasTexture | null = null;
+export function mountainTexture(): THREE.CanvasTexture {
+  if (mountainTex) return mountainTex;
+  const cell = 128;
+  const c = document.createElement("canvas");
+  c.width = cell * MOUNTAIN_GLYPHS;
+  c.height = cell;
+  const ctx = c.getContext("2d")!;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const peak = (ox: number, cx: number, top: number, half: number, base: number) => {
+    const L: [number, number] = [ox + cx - half, base], R: [number, number] = [ox + cx + half, base];
+    const P: [number, number] = [ox + cx + (rnd() - 0.5) * half * 0.3, top];
+    const foot: [number, number] = [ox + cx + half * (0.15 + rnd() * 0.2), base];
+    const mid: [number, number] = [(P[0] + foot[0]) / 2 + (rnd() - 0.5) * 6, (P[1] + base) / 2];
+    // Lit face (left) and shaded face (right), split by a crooked ridge.
+    ctx.fillStyle = "#d4b072";
+    ctx.beginPath();
+    ctx.moveTo(...L);
+    ctx.lineTo(L[0] + (P[0] - L[0]) * 0.5, L[1] + (P[1] - L[1]) * 0.5 - 3);
+    ctx.lineTo(...P);
+    ctx.lineTo(...mid);
+    ctx.lineTo(...foot);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#8c6030";
+    ctx.beginPath();
+    ctx.moveTo(...P);
+    ctx.lineTo(R[0] - (R[0] - P[0]) * 0.45, R[1] - (R[1] - P[1]) * 0.45 + 2);
+    ctx.lineTo(...R);
+    ctx.lineTo(...foot);
+    ctx.lineTo(...mid);
+    ctx.closePath();
+    ctx.fill();
+    // Hatching on the shaded face.
+    ctx.strokeStyle = "rgba(70,44,18,0.75)";
+    ctx.lineWidth = 2.2;
+    for (let i = 1; i <= 3; i++) {
+      const t = 0.25 + i * 0.17;
+      const sx = P[0] + (R[0] - P[0]) * t, sy = P[1] + (R[1] - P[1]) * t;
+      ctx.beginPath();
+      ctx.moveTo(sx - 2, sy + 3);
+      ctx.lineTo(sx - 9 - rnd() * 5, sy + 12 + rnd() * 6);
+      ctx.stroke();
+    }
+    // Ridge and ink outline.
+    ctx.strokeStyle = "#5b3b19";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(...P);
+    ctx.lineTo(...mid);
+    ctx.lineTo(foot[0], foot[1] - 4);
+    ctx.stroke();
+    ctx.strokeStyle = "#3a2510";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(L[0] - 4, L[1]);
+    ctx.lineTo(...L);
+    ctx.lineTo(L[0] + (P[0] - L[0]) * 0.5, L[1] + (P[1] - L[1]) * 0.5 - 3);
+    ctx.lineTo(...P);
+    ctx.lineTo(R[0] - (R[0] - P[0]) * 0.45, R[1] - (R[1] - P[1]) * 0.45 + 2);
+    ctx.lineTo(...R);
+    ctx.lineTo(R[0] + 4, R[1]);
+    ctx.stroke();
+  };
+  for (let g = 0; g < MOUNTAIN_GLYPHS; g++) {
+    const ox = g * cell;
+    // Soft shadow at the foot.
+    ctx.fillStyle = "rgba(60,38,14,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(ox + 66, 112, 54, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Low, wide ridges: one or two smaller peaks behind the main one.
+    if (g !== 0) peak(ox, g === 1 ? 38 : 88, 58 + g * 3, 30, 104);
+    if (g === 3) peak(ox, 30, 66, 24, 106);
+    peak(ox, g === 1 ? 76 : g === 3 ? 60 : 64, 36 + g * 5, 54 - g * 2, 112);
+  }
+  mountainTex = new THREE.CanvasTexture(c);
+  mountainTex.colorSpace = THREE.SRGBColorSpace;
+  mountainTex.anisotropy = 4;
+  return mountainTex;
 }

@@ -93,12 +93,19 @@ export interface RoadDef {
 
 export type FeatureKind = "lake" | "river" | "mountains";
 
-/** A map feature: an outline (closed polygon) of water or mountains. */
+/**
+ * A map feature: water or mountains. Without `width` it is a closed outline;
+ * with `width` it is a line of that width (a river drawn along its course).
+ */
 export interface FeatureDef {
   id: Id;
   kind: FeatureKind;
-  /** Closed outline in map units. */
+  /** Closed outline in map units, or the course of a line when `width` is set. */
   points: Vec2[];
+  /** Line width in map units: the feature is a ribbon along `points`. */
+  width?: number;
+  /** Islands: closed outlines cut out of the feature (outline features only). */
+  holes?: Vec2[][];
   name?: string;
 }
 
