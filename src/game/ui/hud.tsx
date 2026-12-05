@@ -153,7 +153,7 @@ export function Panel({ title, onClose, children, sub, kind, crumbs, parchment }
   );
 }
 
-export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { data: GameData; state: GameState; engine: Engine; id: Id; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void }) {
+export function RegionPanel({ data, state, engine, id, onClose, onCommand, selectedUnit }: { data: GameData; state: GameState; engine: Engine; id: Id; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null }) {
   const region = data.world.regions.find((r) => r.id === id);
   if (!region) return null;
   const rs = state.regions[id];
@@ -242,10 +242,15 @@ export function RegionPanel({ data, state, engine, id, onClose, onCommand }: { d
       </ul>
 
       <div className="actions">
+        {selectedUnit != null && (
+          <ActionButton label="Wyślij tu zaznaczony oddział" result={engine.canMove(me, selectedUnit, id)} onClick={() => onCommand({ type: "move", faction: me, unit: selectedUnit, region: id })}>
+            zwiadowcy
+          </ActionButton>
+        )}
         {project && <ProjectRow p={project} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: project.id })} />}
         {!terrain?.impassable && !known && (
-          <ActionButton label="Wyślij ekspedycję" result={survey} onClick={() => onCommand({ type: "survey", faction: me, region: id })}>
-            <Cost bag={data.content.rules.survey.cost} data={data} have={have} /> · {data.content.rules.survey.days} dni
+          <ActionButton label="Wyślij zwiadowców" result={survey} onClick={() => onCommand({ type: "survey", faction: me, region: id })}>
+            <Cost bag={data.content.rules.survey.cost} data={data} have={have} /> · po drodze
           </ActionButton>
         )}
         {!terrain?.impassable && !rs.owner && known && (
@@ -273,7 +278,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { survey: "Ekspedycja", outpost: "Budowa posterunku", upgrade: "Rozbudowa", station: "Podposterunek" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { scout: "Werbunek zwiadowców", survey: "Ekspedycja", outpost: "Budowa posterunku", upgrade: "Rozbudowa", station: "Podposterunek" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean }) {
   const name = (p.site && data.world.settlements.find((s) => s.id === p.site)?.name) || (data.world.regions.find((r) => r.id === p.region)?.name ?? p.region);
@@ -298,11 +303,12 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
   );
 }
 
-export function Outliner({ data, state, onFocus, onCommand }: { data: GameData; state: GameState; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void }) {
+export function Outliner({ data, state, onFocus, onCommand, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit: number | null; onSelectUnit: (id: number | null) => void }) {
   const me = state.factions[state.player];
   const owned = Object.keys(state.regions).filter((r) => state.regions[r].owner === state.player);
   const slots = data.content.rules.maxParallelProjects;
-  const [open, setOpen] = useState<Record<string, boolean>>({ territory: true, projects: true, rivals: true });
+  const myUnits = state.units.filter((u) => u.faction === state.player);
+  const [open, setOpen] = useState<Record<string, boolean>>({ units: true, territory: true, projects: true, rivals: true });
   const Section = ({ id, title, count, children }: { id: string; title: string; count: number; children: ReactNode }) => (
     <div className="ol-section">
       <button className="ol-head" onClick={() => setOpen({ ...open, [id]: !open[id] })}>
@@ -317,6 +323,22 @@ export function Outliner({ data, state, onFocus, onCommand }: { data: GameData; 
     <aside className="outliner wframe">
       <div className="titlebar">Przegląd</div>
       <div className="ol-scroll">
+      <Section id="units" title="Oddziały" count={myUnits.length}>
+        {myUnits.map((u) => {
+          const where = data.world.regions.find((r) => r.id === (u.leg ? u.leg.to : u.at))?.name ?? "";
+          return (
+            <button key={u.id} className={"ol-row" + (u.id === selectedUnit ? " sel" : "")} onClick={() => onSelectUnit(u.id === selectedUnit ? null : u.id)}>
+              <span>{u.name}</span>
+              <span className="muted tiny">{u.leg ? `w drodze: ${where} (${u.leg.daysLeft} dn.)` : u.route.length ? "w drodze" : `postój: ${where}`}</span>
+            </button>
+          );
+        })}
+        {selectedUnit != null && <p className="muted tiny">Prawy przycisk myszy na regionie wyśle oddział w drogę. Esc odznacza.</p>}
+        <button className="ol-row" onClick={() => onCommand({ type: "scout", faction: state.player })}>
+          <span>+ Zwerbuj zwiadowców</span>
+          <span className="muted tiny">{Object.entries(data.content.rules.scout.cost).map(([k, v]) => `${v} ${k}`).join(", ")}</span>
+        </button>
+      </Section>
       <Section id="territory" title="Terytorium" count={owned.length}>
         {owned.map((r) => {
           const reg = data.world.regions.find((x) => x.id === r)!;

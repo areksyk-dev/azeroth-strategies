@@ -1,3 +1,4 @@
+import { unitPos } from "../../core/geo/unitPos";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -16,6 +17,10 @@ interface Props {
   selected: Id | null;
   onSelect: (id: Id | null) => void;
   focus?: CameraFocus;
+  selectedUnit?: number | null;
+  onSelectUnit?: (id: number | null) => void;
+  /** Right click on a region with a unit selected. */
+  onOrder?: (region: Id) => void;
 }
 
 // Layer heights. Flat layers are a few units apart (not fractions): with the camera hundreds of
@@ -45,6 +50,7 @@ export function MapView(props: Props) {
       {props.selected && <Selection data={props.data} id={props.selected} />}
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
+      <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} />
       <Labels data={props.data} state={props.state} />
       <SettlementLabels data={props.data} />
       <AreaLabels data={props.data} />
@@ -113,7 +119,7 @@ function regionColor(data: GameData, state: GameState, id: Id, mode: MapMode, ho
   return c;
 }
 
-function Regions({ data, state, mode, onSelect }: Props) {
+function Regions({ data, state, mode, onSelect, onOrder }: Props) {
   const geos = useMemo(
     () => data.world.regions.map((r) => ({ id: r.id, geo: polygonGeometry(regionRings(data.world, r), H.fill) })),
     [data.world],
@@ -131,6 +137,11 @@ function Regions({ data, state, mode, onSelect }: Props) {
           key={id}
           geometry={geo}
           onClick={click(id)}
+          onContextMenu={(e) => {
+            e.nativeEvent.preventDefault();
+            e.stopPropagation();
+            onOrder?.(id);
+          }}
           onPointerOver={(e) => {
             e.stopPropagation();
             setHover(id);
@@ -497,6 +508,65 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
     <mesh geometry={geo}>
       <meshBasicMaterial ref={ref} color="#ffe9a8" transparent side={THREE.DoubleSide} />
     </mesh>
+  );
+}
+
+/** Scout parties walking the roads. They glide towards their position, which only changes once a day. */
+function UnitMarkers({ data, state, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; selectedUnit: number | null; onSelectUnit?: (id: number | null) => void }) {
+  const known = new Set(state.factions[state.player]?.surveyed ?? []);
+  const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at));
+  return (
+    <group>
+      {shown.map((u) => (
+        <UnitMarker key={u.id} data={data} unit={u} selected={u.id === selectedUnit} onSelect={onSelectUnit} />
+      ))}
+    </group>
+  );
+}
+
+function UnitMarker({ data, unit, selected, onSelect }: { data: GameData; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void }) {
+  const ref = useRef<THREE.Group>(null);
+  const target = unitPos(data.world, unit);
+  const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
+  const first = useRef(true);
+  useFrame((_s, dt) => {
+    const g = ref.current;
+    if (!g) return;
+    if (first.current) {
+      g.position.set(target[0], H.label, target[1]);
+      first.current = false;
+    } else {
+      const k = 1 - Math.exp(-dt * 6);
+      g.position.x += (target[0] - g.position.x) * k;
+      g.position.z += (target[1] - g.position.z) * k;
+    }
+  });
+  return (
+    <group
+      ref={ref}
+      onClick={(e) => {
+        if (e.delta > 6) return;
+        e.stopPropagation();
+        onSelect?.(selected ? null : unit.id);
+      }}
+    >
+      <group scale={1.5}>
+        <mesh position={[0, 4, 0]} renderOrder={20}>
+          <coneGeometry args={[7, 14, 4]} />
+          <meshBasicMaterial color={color} depthTest={false} transparent />
+        </mesh>
+        <mesh position={[0, 11.5, 0]} renderOrder={21}>
+          <sphereGeometry args={[3.2, 8, 6]} />
+          <meshBasicMaterial color="#f4e4bc" depthTest={false} transparent />
+        </mesh>
+        {selected && (
+          <mesh position={[0, -1, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={19}>
+            <ringGeometry args={[11, 14, 24]} />
+            <meshBasicMaterial color="#ffe9a8" side={THREE.DoubleSide} depthTest={false} transparent />
+          </mesh>
+        )}
+      </group>
+    </group>
   );
 }
 
