@@ -486,6 +486,7 @@
       {
         "level": 1,
         "districtSlots": 1,
+        "centerBuildingSlots": 4,
         "name": "Posterunek",
         "upgradeCost": {},
         "upgradeDays": 0,
@@ -495,7 +496,8 @@
       },
       {
         "level": 2,
-        "districtSlots": 2,
+        "districtSlots": 3,
+        "centerBuildingSlots": 9,
         "name": "Garnizon",
         "upgradeCost": {
           "gold": 60,
@@ -508,7 +510,8 @@
       },
       {
         "level": 3,
-        "districtSlots": 3,
+        "districtSlots": 5,
+        "centerBuildingSlots": 10,
         "name": "Fort",
         "upgradeCost": {
           "gold": 120,
@@ -522,7 +525,8 @@
       },
       {
         "level": 4,
-        "districtSlots": 4,
+        "districtSlots": 7,
+        "centerBuildingSlots": 11,
         "name": "Twierdza",
         "upgradeCost": {
           "gold": 250,
@@ -536,7 +540,8 @@
       },
       {
         "level": 5,
-        "districtSlots": 4,
+        "districtSlots": 9,
+        "centerBuildingSlots": 12,
         "name": "Cytadela",
         "upgradeCost": {
           "gold": 500,
@@ -550,7 +555,8 @@
       },
       {
         "level": 6,
-        "districtSlots": 4,
+        "districtSlots": 12,
+        "centerBuildingSlots": 13,
         "name": "Wielka cytadela",
         "upgradeCost": {
           "gold": 1000,
@@ -878,7 +884,7 @@
       "jobs": 0,
       "upkeep": { "gold": 1 },
       "housing": 36,
-      "district": {}
+      "district": { "buildingSlots": 3, "maxSectors": 6 }
     },
     {
       "id": "district_farm",
@@ -888,7 +894,7 @@
       "jobs": 6,
       "occupation": "farmer",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 } }
+      "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["farmstead", "saldean_storehouse", "workers_housing"] }
     },
     {
       "id": "district_lumber",
@@ -898,7 +904,7 @@
       "jobs": 6,
       "occupation": "forester",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["forest", "hills"], "output": { "wood": 10 } }
+      "district": { "terrains": ["forest", "hills"], "output": { "wood": 10 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["sawmill", "eastvale_joinery", "scout_lodge", "workers_housing"] }
     },
     {
       "id": "district_mining",
@@ -908,7 +914,7 @@
       "jobs": 6,
       "occupation": "miner",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["hills", "mountains"], "output": { "ore": 5, "stone": 6 } }
+      "district": { "terrains": ["hills", "mountains"], "output": { "ore": 5, "stone": 6 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["quarry_works", "mine_works", "forge", "jangolode_assay_office", "stormwind_foundry"] }
     }
   ],
   "pointsOfInterest": [

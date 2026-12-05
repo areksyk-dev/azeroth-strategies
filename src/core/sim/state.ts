@@ -22,6 +22,10 @@ export interface Project {
   level?: number;
   /** Building id for "building". */
   building?: Id;
+  /** Quarter reserved for a new building. Null refers to the city center. */
+  district?: Id | null;
+  /** Adds a sector to an existing district instead of building another structure. */
+  districtExpansion?: boolean;
   /** The leader a scout party is raised with. */
   leader?: number;
   /** The builder party doing the work: construction only advances while it stands at the city. */
@@ -76,6 +80,10 @@ export interface CityState {
   buildings: Id[];
   /** Existing buildings without an entry are level 1. */
   buildingLevels?: Record<Id, number>;
+  /** Old buildings without a recorded quarter belong to the city center. */
+  buildingDistricts?: Record<Id, Id | null>;
+  /** A built district without a recorded sector count has one sector. */
+  districtSectors?: Record<Id, number>;
 }
 
 export interface LogEntry {

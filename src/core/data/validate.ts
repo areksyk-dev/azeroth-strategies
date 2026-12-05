@@ -198,6 +198,8 @@ export function validateContent(c: ContentDef): Issue[] {
     check(`rules.outpostLevels[${l.level}].upkeep`, l.upkeep);
     if (l.districtSlots != null && (!Number.isInteger(l.districtSlots) || l.districtSlots < 0))
       out.push({ severity: "error", file: "content", field: `rules.outpostLevels[${l.level}].districtSlots`, message: "Limit dzielnic musi być liczbą całkowitą większą lub równą zero." });
+    if (l.centerBuildingSlots != null && (!Number.isInteger(l.centerBuildingSlots) || l.centerBuildingSlots < 0))
+      out.push({ severity: "error", file: "content", field: `rules.outpostLevels[${l.level}].centerBuildingSlots`, message: "Limit parcel centrum musi być liczbą całkowitą większą lub równą zero." });
   }
   for (const [index, profile] of (c.rules.buildingLevels ?? []).entries()) {
     const factors = [profile.cost, profile.days, profile.output, profile.jobs, profile.housing, profile.upkeep, profile.training];
@@ -221,6 +223,9 @@ export function validateContent(c: ContentDef): Issue[] {
       if (b.district.output) checkAmounts(`${field}.output`, b.district.output);
       if (b.resource || b.trains || b.recipe || (!b.housing && !b.district.output) || b.district.terrains?.some((terrain) => !terrainIds.has(terrain)))
         out.push({ severity: "error", file: "content", field, message: "Dzielnica wymaga efektu oraz prawidłowych typów terenu." });
+      if ([b.district.buildingSlots, b.district.maxSectors].some((value) => value != null && (!Number.isInteger(value) || value <= 0))
+        || b.district.accepts?.some((id) => !c.buildings.some((building) => building.id === id && !building.district)))
+        out.push({ severity: "error", file: "content", field, message: "Dzielnica wymaga poprawnych limitów i identyfikatorów budynków." });
     }
     if (!b.recipe) continue;
     const field = `buildings.${b.id}.recipe`;

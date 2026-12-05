@@ -39,9 +39,13 @@ Domy zwiększają pojemność dopiero po ukończeniu budowy. Gdy frakcja ma doś
 
 Kliknięcie posiadanego miejsca na mapie lub w przeglądzie terytorium otwiera panel miasta. Zakładki **Zabudowa**, **Ludność** i **Miejsca** pokazują dostępne działania. W kolejce można śledzić i anulować projekty miasta. Ilustracje przedstawiają ludzką architekturę w stylu Stormwind.
 
-Dzielnica mieszkalna zwiększa pojemność miasta. Dzielnica rolnicza zapewnia żywność, leśna drewno, a wydobywcza rudę i kamień, jeśli teren pozwala na budowę. Poziom posterunku określa liczbę miejsc na dzielnice. Zlecenie rezerwuje miejsce, ukończenie zajmuje je na stałe, a anulowanie zwalnia rezerwację.
+Dzielnica mieszkalna zwiększa pojemność miasta. Dzielnica rolnicza zapewnia żywność, leśna drewno, a wydobywcza rudę i kamień. Teren określa dostępność dzielnic gospodarczych. Poziom posterunku wyznacza wspólny limit sektorów. Budowa otwiera pierwszy sektor dzielnicy, a każde zlecenie dobudowy zajmuje kolejne miejsce z limitu. Sektor dodaje parcele i powiela bazowy efekt dzielnicy, m.in. mieszkania lub stanowiska pracy. Kolejka rezerwuje sektor lub parcelę, a anulowanie zwalnia rezerwację.
 
-Każda dzielnica, budynek i placówka ma pięć poziomów z osobnymi ilustracjami. Budowniczowie podnoszą poziom istniejącego obiektu po opłaceniu kosztu, jeśli pozwala na to poziom posterunku. Takie zlecenie zajmuje budowniczych, ale nie zużywa dodatkowego miejsca na dzielnicę. Efekt poziomu zależy od funkcji obiektu. Może zwiększyć produkcję, liczbę stanowisk, mieszkania lub skrócić werbunek. Starsze budynki bez zapisanego poziomu zaczynają na pierwszym.
+Centrum osady i dzielnica mieszkalna mają parcele uniwersalne. Dzielnice rolnicza, leśna i wydobywcza przyjmują budynki związane ze swoim profilem. Kliknięcie wolnej parceli otwiera katalog danej dzielnicy. Obowiązują w nim także zwykłe wymagania terenu, technologii i kosztów. Starsze budynki i zlecenia bez przypisanej dzielnicy trafiają do centrum.
+
+Podział na zabudowę ogólną i wyspecjalizowaną oraz rozwój pojemności dzielnic opiera się na systemie wprowadzonym w Stellaris 4.0. W grze ludzkie dzielnice gospodarcze mają stały profil wynikający z terenu i własny limit sektorów. [Stellaris Update 4.0](https://www.paradoxinteractive.com/games/stellaris/news/stellaris-update-4-0)
+
+Każda dzielnica, budynek i placówka ma pięć poziomów z osobnymi ilustracjami. Budowniczowie podnoszą poziom istniejącego obiektu po opłaceniu kosztu, jeśli pozwala na to poziom posterunku. Ulepszenie poziomu odbywa się w obrębie zajętej parceli lub istniejących sektorów. Efekt poziomu zależy od funkcji obiektu. Może zwiększyć produkcję, liczbę stanowisk, mieszkania lub skrócić werbunek. Starsze budynki bez zapisanego poziomu zaczynają na pierwszym.
 
 Zawody wynikają z katalogu budynków i dzielnic. Pracownicy tej samej frakcji w podregionie są przydzielani proporcjonalnie do liczby stanowisk z zaokrągleniem do całych osób. Wybrany zawód może otrzymać pierwszeństwo. Produkcja budynku zależy od jego faktycznej obsady. Zapis przechowuje wybór priorytetu, a przydział można odtworzyć z bieżącej ludności i zabudowy.
 
