@@ -44,6 +44,8 @@ export interface ImportOptions {
   /** Legend mode: kinds for solid and dashed black lines. */
   solidKind?: string;
   dashedKind?: string;
+  /** Legend mode: may change the region label of pixels (rgb colour per pixel) once they are classified and cleaned. */
+  relabel?: (color: Int32Array, width: number, height: number) => void;
   /** Receives intermediate pixel masks (for tuning; not used by the editor). */
   debug?: (name: string, mask: Uint8Array | Int32Array) => void;
   debugLines?: (kind: string, lines: Vec2[][]) => void;
@@ -144,6 +146,7 @@ export function importImage(img: RasterImage, opts: ImportOptions = {}): { world
   if (mode === "legend") {
     modeFilter(color, W, H, 3);
     modeFilter(color, W, H, 3);
+    opts.relabel?.(color, W, H);
   }
   const wasBg = mode === "legend" ? Uint8Array.from(color, (c) => (c === BG ? 1 : 0)) : null;
   let mergedSpecks = removeSpecks(color, W, H, minPx, mode === "legend" ? Math.round(N * 0.015) : 0);

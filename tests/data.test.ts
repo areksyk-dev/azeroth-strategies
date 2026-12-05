@@ -23,9 +23,15 @@ describe("shipped data", () => {
     const content = load<ContentDef>("content/base.json");
     expect(world.continents.map((c) => c.name)).toEqual(["Kontynent 1"]);
     expect(world.areas.map((a) => a.name)).toEqual(["Kraina 18"]);
-    expect(world.regions.length).toBe(7);
+    expect(world.regions.length).toBe(6);
     const g = new MoveGraph(world, content);
-    expect(g.hops(["r_stormwind"]).size).toBe(7);
+    // The only way on from Stormwind leads through Goldshire; Tower of Azora is a site of Goldshire.
+    expect(g.neighbours("r_stormwind").map((e) => e.to)).toEqual(["r_goldshire"]);
+    const tower = world.settlements.find((x) => x.id === "s_tower_of_azora")!;
+    expect(tower.region).toBe("r_goldshire");
+    expect(tower.role).toBe("site");
+    expect(world.settlements.find((x) => x.id === "s_eastvale_logging_camp")!.role).toBe("center");
+    expect(g.hops(["r_stormwind"]).size).toBe(6);
     // Arek's map: lakes in Goldshire and Stone Cairn Lake, rivers, mountains around.
     const kinds = new Set((world.features ?? []).map((f) => f.kind));
     expect(kinds).toEqual(new Set(["lake", "river", "mountains", "ridge"]));

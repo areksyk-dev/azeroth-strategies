@@ -24,7 +24,33 @@ const [imgPath, csvPath] = process.argv.slice(2);
 if (!imgPath || !csvPath) throw new Error("użycie: build-kraina-18 <mapa.jpg> <legenda.csv>");
 const buf = readFileSync(imgPath);
 const img = /\.jpe?g$/i.test(imgPath) ? jpeg.decode(buf, { useTArray: true, formatAsRGBA: true }) : PNG.sync.read(buf);
+// 1a. Arek's corrections to the territory, applied to the region labels of the picture (ink, rivers and
+//     the rest stay): the southern band is part of Eastvale, Tower of Azora lies in Goldshire, and
+//     Goldshire reaches along the dashed road up to Stone Cairn Lake.
+const relabel = (color: Int32Array, W: number, H: number) => {
+  const BLUE = 0x2988b9, PINK = 0xe91e63, TEAL = 0x1abc9c;
+  const tower = [772.7, 550.4];
+  // Goldshire's strip runs east of the dashed road from Tower of Azora up to the lake: x limit per row.
+  const edge: [number, number][] = [[400, 960], [420, 960], [440, 905], [460, 872], [480, 852], [500, 840], [560, 830]];
+  const lobeEdge = (y: number) => {
+    if (y <= edge[0][0]) return edge[0][1];
+    for (let i = 1; i < edge.length; i++) {
+      if (y <= edge[i][0]) return edge[i - 1][1] + ((edge[i][1] - edge[i - 1][1]) * (y - edge[i - 1][0])) / (edge[i][0] - edge[i - 1][0]);
+    }
+    return edge[edge.length - 1][1];
+  };
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const c = color[y * W + x];
+      if (c !== PINK && c !== TEAL) continue;
+      const nearTower = Math.hypot(x - tower[0], y - tower[1]) < 55;
+      const westLobe = c === PINK && y < 560 && x < lobeEdge(y); // Eastvale's western lobe along the road to Stone Cairn Lake
+      color[y * W + x] = nearTower || westLobe ? BLUE : PINK; // the southern band and Eastvale are one subregion
+    }
+  }
+};
 const { world, report } = importImage(img, {
+  relabel,
   csv: readFileSync(csvPath, "utf8"),
   areaName: "Kraina 18",
   continentName: "Kontynent 1",
@@ -43,10 +69,10 @@ const names: [number, number, string, string, SettlementRole, string][] = [
   [937, 414, "Stone Cairn Lake", "village", "center", "r_stone_cairn_lake"],
   [546, 509, "Goldshire", "village", "center", "r_goldshire"],
   [1093, 527, "Eastvale Logging Camp", "lumber", "center", "r_eastvale"],
-  [771, 550, "Tower of Azora", "watchtower", "center", "r_tower_of_azora"],
+  [771, 550, "Tower of Azora", "watchtower", "site", "r_goldshire"],
   [312, 600, "Westbrook Garrison", "watchtower", "center", "r_westbrook"],
   [368, 606, "Stonefield Farm", "farm", "site", "r_goldshire"],
-  [959, 622, "Brackwell Pumpkin Patch", "farm", "site", "r_tower_of_azora"],
+  [959, 622, "Brackwell Pumpkin Patch", "farm", "site", "r_eastvale"],
   [537, 668, "Maclure Vineyards", "farm", "site", "r_goldshire"],
 ];
 for (const s of world.settlements) {
@@ -182,7 +208,7 @@ if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[
   const south = (rid: string, minX: number) =>
     along(rid, (a, b, o) => o.length === 1 && (a[1] + b[1]) / 2 > 600 && Math.min(a[0], b[0]) > minX, 7);
   const byX = (l: Vec2[]) => (l[0][0] < l[l.length - 1][0] ? l : [...l].reverse());
-  const southLine = [...byX(south("r_goldshire", 365)), ...byX(south("r_tower_of_azora", 0))];
+  const southLine = [...byX(south("r_goldshire", 365)), ...byX(south("r_eastvale", 0))];
   kept.push(river("river_south", "Rzeka Graniczna", [[wbLine[wbLine.length - 1][0], wbLine[wbLine.length - 1][1] + 4], ...southLine], 11));
 
   // Stone Cairn Lake: the lake is a ring, the town stands on the island in the middle.
@@ -231,14 +257,6 @@ if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[
       mk("road_westbrook_bridge", "bridge", [[riverX + 12, y], [riverX - 12, y]]),
     );
   }
-  // The highway east of Tower of Azora runs on to the edge of the map, towards the next region.
-  world.roads.push({
-    id: "road_east_edge",
-    a: "r_tower_of_azora",
-    b: "r_tower_of_azora",
-    kind: "highway",
-    points: [[1046, 557.5], [1100, 566], [1150, 567], [1200, 563], [1250, 557], [1300, 553], [1330, 552]],
-  });
   world.features = kept;
 }
 
@@ -270,14 +288,19 @@ if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[
   }
   const add = (kind: string, pts: Vec2[]) => addRoads(world, splitIntoRoads(world, pts, kind, locator));
   // The east-west highway between the Stone Cairn road and the eastern edge, and the camp road.
-  add("highway", [[967, 551], [982, 555], [1000, 557], [1018, 556], [1046, 558]]);
+  // The main road from Tower of Azora leads straight into the logging camp, and from there on east, to the next
+  // region; a second highway comes down from Stone Cairn Lake and meets it at the crossroads.
+  add("highway", [[771.2, 550], [788, 553], [812, 561], [848, 569], [872, 572], [896, 566], [920, 551], [944, 546], [968, 555], [1004, 557], [1018, 556], [1046, 559], [1070, 545], camp]);
+  add("highway", [camp, [1115, 548], [1140, 566], [1172, 573], [1208, 569], [1244, 569], [1268, 567], [1292, 554], [1330, 553]]);
+  add("highway", [[937.1, 414.1], [975, 455], [1010, 490], [1030, 530], [1018, 556]]);
   // South from the crossroads to the border river (towards the third region), with a bridge.
   const south: Vec2[] = [[1018, 556], [1000, 572], [996, 590], [1004, 610], [1016, 630], [1022, 645]];
-  world.roads.push({ id: "road_south_edge", a: "r_tower_of_azora", b: "r_tower_of_azora", kind: "highway", points: south });
-  world.roads.push({ id: "road_south_bridge", a: "r_tower_of_azora", b: "r_tower_of_azora", kind: "bridge", points: [[1022, 645], [1027, 672]] });
+  world.roads.push({ id: "road_south_edge", a: "r_eastvale", b: "r_eastvale", kind: "highway", points: south });
+  world.roads.push({ id: "road_south_bridge", a: "r_eastvale", b: "r_eastvale", kind: "bridge", points: [[1022, 645], [1027, 672]] });
 
   // Join two roads of one kind that meet at a site into one road through it.
-  for (const s of world.settlements.filter((x) => x.role === "site")) {
+  // Tower of Azora is a junction of several roads, not a stop on one: nothing is joined there.
+  for (const s of world.settlements.filter((x) => x.role === "site" && x.id !== "s_tower_of_azora")) {
     for (const kind of ["highway", "road"]) {
       const at = world.roads.filter((r) => r.kind === kind && ends(r).some((e) => near(e, s.pos)));
       if (at.length !== 2) continue;
