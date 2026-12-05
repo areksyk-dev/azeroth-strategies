@@ -552,8 +552,8 @@ export function unitIconTexture(kind: "scout" | "builder", color: string): THREE
 
 const yieldTex = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
 /** A row of resource icons (the same glyphs as the top bar, engraved in the resource colour) with an amount each. */
-export function yieldsTexture(items: { icon: string; color: string; value: number }[]): { tex: THREE.CanvasTexture; aspect: number } {
-  const key = items.map((i) => `${i.icon}${i.color}${i.value}`).join("|");
+export function yieldsTexture(items: { icon: string; color: string; value: number; built?: boolean }[]): { tex: THREE.CanvasTexture; aspect: number } {
+  const key = items.map((i) => `${i.icon}${i.color}${i.value}${i.built ? 1 : 0}`).join("|");
   const hit = yieldTex.get(key);
   if (hit) return hit;
   const H = 72, ico = 60, gap = 16, textW = 44;
@@ -571,6 +571,7 @@ export function yieldsTexture(items: { icon: string; color: string; value: numbe
     const path = new Path2D(d);
     const stroked = STROKED.has(it.icon), lineOnly = LINE_ONLY.has(it.icon);
     ctx.save();
+    ctx.globalAlpha = it.built === false ? 0.5 : 1; // a deposit with no building yet is shown faded
     ctx.translate(x0, (H - ico) / 2);
     ctx.scale(ico / 24, ico / 24);
     // Dark outline underneath, then the colour.
@@ -578,6 +579,7 @@ export function yieldsTexture(items: { icon: string; color: string; value: numbe
     if (!lineOnly) { ctx.fillStyle = it.color; ctx.fill(path, "evenodd"); }
     if (stroked) { ctx.strokeStyle = it.color; ctx.lineWidth = 1.8; ctx.stroke(path); }
     ctx.restore();
+    ctx.globalAlpha = it.built === false ? 0.6 : 1;
     ctx.font = "bold 46px Marcellus, serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff6dc"; ctx.strokeStyle = "rgba(20,12,4,.9)"; ctx.lineWidth = 6;
     ctx.strokeText(String(it.value), x0 + ico + 6, H / 2 + 2); ctx.fillText(String(it.value), x0 + ico + 6, H / 2 + 2);
   });

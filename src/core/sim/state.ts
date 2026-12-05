@@ -1,6 +1,6 @@
 import type { Id, ResourceBag } from "../data/types";
 
-export const SAVE_SCHEMA_VERSION = 5;
+export const SAVE_SCHEMA_VERSION = 6;
 
 export interface GameDate {
   year: number;
@@ -8,19 +8,20 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "survey" | "outpost" | "upgrade" | "station" | "scout" | "builder";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder";
 
 export interface Project {
   id: number;
   kind: ProjectKind;
-  region: Id;
+  /** The city it is about (where it is built, or where a new party is raised). */
+  city: Id;
   daysLeft: number;
   daysTotal: number;
   /** Target outpost level for "upgrade". */
   level?: number;
-  /** The site (settlement id) for "station". */
-  site?: Id;
-  /** The builder party doing the work: construction only advances while it stands at the site. */
+  /** Building id for "building". */
+  building?: Id;
+  /** The builder party doing the work: construction only advances while it stands at the city. */
   builder?: number;
 }
 
@@ -32,12 +33,12 @@ export interface Unit {
   faction: Id;
   kind: UnitKind;
   name: string;
-  /** The region it stands in (or has just left, while on a leg). */
+  /** The city it stands in (or has just left, while on a leg). */
   at: Id;
-  /** Regions still to visit after `at` (or after the end of the current leg). */
+  /** Cities still to visit after `at` (or after the end of the current leg). */
   route: Id[];
   /** The road it is walking now. */
-  leg?: { road: Id; from: Id; to: Id; daysLeft: number; daysTotal: number };
+  leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number };
 }
 
 export interface FactionState {
@@ -45,13 +46,19 @@ export interface FactionState {
   resources: Record<Id, number>;
   /** Last computed monthly balance per resource (for the top bar). */
   income: Record<Id, number>;
+  /** Cities a scout party has visited (fully surveyed: deposits and anomalies are known). */
   surveyed: Id[];
   projects: Project[];
 }
 
-export interface RegionState {
+/** A city (settlement) in play: who holds it, its outpost level, its people and buildings. */
+export interface CityState {
   owner: Id | null;
-  outpost: number; // 0 = none, 1..6 = level
+  /** 0 = not held, 1..6 = outpost level. */
+  level: number;
+  pop: number;
+  /** Ids of the buildings standing here. */
+  buildings: Id[];
 }
 
 export interface LogEntry {
@@ -75,12 +82,8 @@ export interface GameState {
   factions: Record<Id, FactionState>;
   /** Fixed iteration order (scenario order) for determinism. */
   factionOrder: Id[];
-  regions: Record<Id, RegionState>;
+  cities: Record<Id, CityState>;
   units: Unit[];
-  /** Population of the main town of each owned subregion (M2). */
-  pop: Record<Id, number>;
-  /** Stations (sub-outposts) at sites: settlement id -> owning faction. */
-  stations: Record<Id, Id>;
   log: LogEntry[];
 }
 

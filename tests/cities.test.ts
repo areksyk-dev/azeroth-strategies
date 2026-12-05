@@ -1,0 +1,181 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { Engine } from "../src/core/sim/engine";
+import { fromSave, toSave } from "../src/core/sim/save";
+import { migrateWorld } from "../src/core/data/migrate";
+import { cityCells, depositsOf, ensureCities } from "../src/core/geo/cities";
+import { unitPos } from "../src/core/geo/unitPos";
+import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
+
+const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
+const kraina = (): GameData => ({
+  world: ensureCities(migrateWorld(load<unknown>("worlds/kraina-18.json"))),
+  content: load<ContentDef>("content/base.json"),
+  scenario: load<ScenarioDef>("scenarios/kraina-18.json"),
+});
+const solo = () => {
+  const e = Engine.newGame(kraina());
+  for (const f of e.scenario.factions) if (f.id !== "f_crown") f.ai = "none"; // nobody else races for the land
+  return e;
+};
+const me = "f_crown";
+/** Runs until the condition holds (or the day limit passes). */
+function until(e: Engine, cond: () => boolean, max = 4000) {
+  for (let i = 0; i < max && !cond(); i++) e.step();
+  expect(cond()).toBe(true);
+}
+function takeCity(e: Engine, city: string) {
+  e.state.factions[me].resources.gold = 9999;
+  e.state.factions[me].resources.influence = 9999;
+  if (!e.isSurveyed(me, city)) {
+    expect(e.apply({ type: "survey", faction: me, city }).ok).toBe(true);
+    until(e, () => e.isSurveyed(me, city));
+  }
+  expect(e.apply({ type: "claim", faction: me, city }).ok).toBe(true);
+  until(e, () => e.ownerOf(city) === me);
+}
+
+describe("cities as systems (M2)", () => {
+  it("every shipped world is one connected road network of cities", () => {
+    for (const f of ["kraina-18", "kraina-27", "continent-1"]) {
+      const world = ensureCities(migrateWorld(load<unknown>(`worlds/${f}.json`)));
+      const g = new Engine({ ...kraina(), world }, Engine.newGame(kraina()).state).graph;
+      // (empty placeholder subregions only have an automatic city and no road yet)
+      const real = g.components().filter((c) => c.some((id) => !id.startsWith("s_auto_")));
+      expect(real.length, f).toBe(1);
+    }
+  });
+
+  it("Goldshire can only be taken after Gate, and only once surveyed by scouts", () => {
+    const e = solo();
+    expect(e.owned(me)).toEqual(["s_stormwind"]);
+    expect(e.canClaim(me, "s_goldshire").ok).toBe(false);
+    expect(e.canSurvey(me, "s_goldshire").ok).toBe(false); // not even in sight yet
+    expect(e.canSurvey(me, "s_gate").ok).toBe(true);
+    expect(e.canClaim(me, "s_gate").reason).toContain("rozpoznaj"); // must be surveyed first
+    takeCity(e, "s_gate");
+    expect(e.canSurvey(me, "s_goldshire").ok).toBe(true);
+    takeCity(e, "s_goldshire");
+    expect(e.owned(me)).toEqual(["s_gate", "s_goldshire", "s_stormwind"]);
+  });
+
+  it("a city takes only its own part of the subregion", () => {
+    const d = kraina();
+    const cells = cityCells(d.world);
+    const area = (rings: [number, number][][]) => rings.reduce((a, r) => a + Math.abs(r.reduce((s, p, i) => s + p[0] * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * p[1], 0)) / 2, 0);
+    const inGoldshire = d.world.settlements.filter((s) => s.region === "r_goldshire");
+    expect(inGoldshire.length).toBeGreaterThan(1);
+    const parts = inGoldshire.map((s) => area(cells.get(s.id) ?? []));
+    const whole = area(d.world.regions.find((r) => r.id === "r_goldshire")!.parts.map((p) => p.map((v) => d.world.vertices[v])));
+    expect(parts.every((a) => a > 0)).toBe(true);
+    expect(parts.reduce((a, b) => a + b, 0)).toBeCloseTo(whole, -1);
+  });
+
+  it("the main town holds about 40% of the subregion's deposits", () => {
+    const d = kraina();
+    const total = (id: string) => depositsOf(d.world, d.content, d.scenario.seed, d.world.settlements.find((s) => s.id === id)!).reduce((a, x) => a + x.amount, 0);
+    const mainTown = total("s_goldshire");
+    const rest = d.world.settlements.filter((s) => s.region === "r_goldshire" && s.id !== "s_goldshire").reduce((a, s) => a + total(s.id), 0);
+    expect(mainTown / (mainTown + rest)).toBeGreaterThanOrEqual(0.38);
+  });
+
+  it("a deposit yields only with its building, scaled by staffing", () => {
+    const e = solo();
+    const cs = e.state.cities.s_stormwind;
+    const full = e.monthlyBalance(me).total.research ?? 0;
+    expect(full).toBeGreaterThan(0);
+    cs.buildings = cs.buildings.filter((b) => b !== "library");
+    expect(e.monthlyBalance(me).total.research ?? 0).toBeLessThan(full);
+    cs.pop = 0;
+    expect(e.staffing("r_stormwind", me)).toBe(0);
+  });
+
+  it("buildings need a builder at the city and are paid for", () => {
+    const e = solo();
+    takeCity(e, "s_gate");
+    const dep = e.deposits("s_gate");
+    expect(dep.length).toBeGreaterThan(0);
+    const b = e.buildingFor(dep[0].resource)!;
+    expect(e.canBuild("f_bandits", "s_gate", b.id).ok).toBe(false);
+    e.state.factions[me].resources.gold = 999;
+    e.state.factions[me].resources.wood = 999;
+    e.state.factions[me].resources.stone = 999;
+    expect(e.apply({ type: "build", faction: me, city: "s_gate", building: b.id }).ok).toBe(true);
+    until(e, () => e.state.cities.s_gate.buildings.includes(b.id));
+    expect(e.canBuild(me, "s_gate", b.id).ok).toBe(false); // already stands
+  });
+
+  it("population: growth fills housing, hunger shrinks the town", () => {
+    const e = solo();
+    const cap = "s_stormwind";
+    e.state.cities[cap].pop = 10;
+    e.state.factions[me].resources.food = 1000;
+    e.run(e.content.rules.calendar.daysPerMonth);
+    expect(e.popOf(cap)).toBeGreaterThan(10);
+    e.state.factions[me].resources.food = 0;
+    e.content.rules.pop.foodPerPop = 1000;
+    const before = e.popOf(cap);
+    e.run(e.content.rules.calendar.daysPerMonth);
+    expect(e.popOf(cap)).toBeLessThan(before);
+  });
+});
+
+describe("scout and builder parties (M2)", () => {
+  it("scouts walk the roads slowly and survey the cities they reach", () => {
+    const e = solo();
+    const scout = e.unitsOf(me).find((u) => u.kind === "scout")!;
+    expect(e.apply({ type: "move", faction: me, unit: scout.id, city: "s_gate" }).ok).toBe(true);
+    expect(scout.leg?.to).toBe("s_gate");
+    expect(scout.leg!.daysTotal).toBeGreaterThanOrEqual(10 * Math.round(e.graph.neighbours("s_stormwind")[0].cost)); // ten times slower
+    const start = unitPos(e.graph, e.world, scout);
+    e.run(scout.leg!.daysTotal - 1);
+    expect(unitPos(e.graph, e.world, scout)).not.toEqual(start);
+    e.run(1);
+    expect(scout.at).toBe("s_gate");
+    expect(e.state.factions[me].surveyed).toContain("s_gate");
+    expect(e.canMove("f_bandits", scout.id, "s_gate").ok).toBe(false);
+    expect(e.canMove(me, scout.id, "nope").ok).toBe(false);
+  });
+
+  it("a claim needs a builder who walks there first; work starts on arrival", () => {
+    const e = solo();
+    e.state.factions[me].surveyed.push("s_gate");
+    const builder = e.unitsOf(me).find((u) => u.kind === "builder")!;
+    expect(e.apply({ type: "claim", faction: me, city: "s_gate" }).ok).toBe(true);
+    const p = e.state.factions[me].projects[0];
+    expect(p.builder).toBe(builder.id);
+    expect(builder.leg).toBeDefined();
+    expect(e.pickBuilder(me, "s_gate")).toBeUndefined(); // the only builder is busy
+    const total = p.daysLeft;
+    e.run(1);
+    expect(p.daysLeft).toBe(total); // still walking
+    e.run(builder.leg!.daysLeft + 2);
+    expect(builder.at).toBe("s_gate");
+    expect(p.daysLeft).toBeLessThan(total);
+    until(e, () => e.ownerOf("s_gate") === me);
+  });
+
+  it("new parties can be raised and units can be stopped", () => {
+    const e = solo();
+    e.state.factions[me].resources.gold = 500;
+    expect(e.apply({ type: "scout", faction: me }).ok).toBe(true);
+    expect(e.apply({ type: "builder", faction: me }).ok).toBe(true);
+    e.run(e.content.rules.builder.days + 1);
+    expect(e.unitsOf(me).length).toBe(4);
+    const scout = e.unitsOf(me).find((u) => u.kind === "scout")!;
+    e.apply({ type: "move", faction: me, unit: scout.id, city: "s_goldshire" });
+    expect(scout.route.length).toBeGreaterThan(0);
+    e.apply({ type: "stop", faction: me, unit: scout.id });
+    expect(scout.route.length).toBe(0);
+  });
+
+  it("saves from before ownership by city are refused", () => {
+    const data = kraina();
+    const raw: any = JSON.parse(JSON.stringify(toSave(Engine.newGame(data).state)));
+    const r = fromSave({ ...raw, saveVersion: 5 }, data);
+    expect(r.error).toBeTruthy();
+    const ok = fromSave(raw, data);
+    expect(ok.error).toBeUndefined();
+    expect(ok.state?.units.length).toBe(data.scenario.factions.length * 2);
+  });
+});

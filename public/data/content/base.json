@@ -561,6 +561,227 @@
       },
       "days": 20
     },
-    "unitDaysFactor": 10
-  }
+    "unitDaysFactor": 10,
+    "anomalyChance": 0.4,
+    "centerShare": 0.4
+  },
+  "buildings": [
+    {
+      "id": "farmstead",
+      "resource": "food",
+      "name": "Gospodarstwo",
+      "cost": {
+        "gold": 20,
+        "wood": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "sawmill",
+      "resource": "wood",
+      "name": "Tartak",
+      "cost": {
+        "gold": 20,
+        "stone": 5
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "quarry_works",
+      "resource": "stone",
+      "name": "Kamieniołom",
+      "cost": {
+        "gold": 20,
+        "wood": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "mine_works",
+      "resource": "ore",
+      "name": "Kopalnia",
+      "cost": {
+        "gold": 30,
+        "wood": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "forge",
+      "resource": "alloys",
+      "name": "Kuźnia",
+      "cost": {
+        "gold": 40,
+        "stone": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "market",
+      "resource": "gold",
+      "name": "Targowisko",
+      "cost": {
+        "gold": 25,
+        "wood": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "workshop",
+      "resource": "goods",
+      "name": "Warsztat",
+      "cost": {
+        "gold": 35,
+        "wood": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "library",
+      "resource": "research",
+      "name": "Biblioteka",
+      "cost": {
+        "gold": 40,
+        "stone": 15
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "chapel",
+      "resource": "unity",
+      "name": "Kaplica",
+      "cost": {
+        "gold": 30,
+        "stone": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "barracks",
+      "resource": "manpower",
+      "name": "Koszary",
+      "cost": {
+        "gold": 30,
+        "wood": 10
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "mage_tower",
+      "resource": "mana",
+      "name": "Wieża magów",
+      "cost": {
+        "gold": 50,
+        "stone": 20
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    },
+    {
+      "id": "embassy",
+      "resource": "influence",
+      "name": "Poselstwo",
+      "cost": {
+        "gold": 50
+      },
+      "days": 30,
+      "jobs": 4,
+      "upkeep": {
+        "gold": 0.5
+      }
+    }
+  ],
+  "anomalies": [
+    {
+      "id": "cache",
+      "name": "Opuszczony skład",
+      "weight": 3,
+      "reward": {
+        "gold": 40
+      }
+    },
+    {
+      "id": "notes",
+      "name": "Starożytne zapiski",
+      "weight": 2,
+      "reward": {
+        "research": 30
+      }
+    },
+    {
+      "id": "bandit_camp",
+      "name": "Obóz zbójców",
+      "weight": 1,
+      "reward": {
+        "manpower": -10
+      }
+    },
+    {
+      "id": "rich_vein",
+      "name": "Bogata żyła",
+      "weight": 2,
+      "deposit": {
+        "ore": 2
+      }
+    },
+    {
+      "id": "fertile",
+      "name": "Żyzna ziemia",
+      "weight": 2,
+      "deposit": {
+        "food": 2
+      }
+    },
+    {
+      "id": "shrine",
+      "name": "Stare sanktuarium",
+      "weight": 1,
+      "deposit": {
+        "unity": 1
+      }
+    }
+  ]
 }
