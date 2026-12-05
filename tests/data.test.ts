@@ -46,7 +46,7 @@ describe("shipped data", () => {
     // Both solid highways and dashed roads are present, and every settlement has a road.
     const roadKinds = new Set(world.roads.map((r) => r.kind));
     expect(roadKinds.has("highway") && roadKinds.has("road")).toBe(true);
-    expect(world.settlements.length).toBe(12);
+    expect(world.settlements.length).toBe(13);
     // Faint sketches from the picture: farmland, buildings and escarpments.
     const sketchKinds = new Set((world.sketches ?? []).map((k) => k.kind));
     for (const k of ["field", "vineyard", "tower", "camp"]) expect(sketchKinds.has(k as never)).toBe(true);
