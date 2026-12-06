@@ -17,6 +17,8 @@ export class GameClient {
   readonly view: Engine;
   state: GameState;
   speed = 0;
+  private dayStartedAt = performance.now();
+  private dayStartFraction = 0;
   version = 0;
   lastError: string | null = null;
 
@@ -35,6 +37,13 @@ export class GameClient {
   private onMessage(m: FromWorker) {
     switch (m.t) {
       case "snapshot":
+        if (m.state.tick !== this.state.tick) {
+          this.dayStartedAt = performance.now();
+          this.dayStartFraction = 0;
+        } else if (m.speed !== this.speed) {
+          this.dayStartFraction = this.dayFraction();
+          this.dayStartedAt = performance.now();
+        }
         this.state = m.state;
         this.view.state = m.state;
         this.speed = m.speed;
@@ -70,6 +79,13 @@ export class GameClient {
     return () => this.listeners.delete(fn);
   };
   getVersion = () => this.version;
+  /** Render progress between worker ticks. While paused, hold the last displayed position. */
+  dayFraction = () => {
+    if (!this.speed) return this.dayStartFraction;
+    const duration = this.data.content.rules.speedsMs[this.speed - 1] ?? 200;
+    const elapsed = Math.min(1, (performance.now() - this.dayStartedAt) / duration);
+    return this.dayStartFraction + elapsed * (1 - this.dayStartFraction);
+  };
   private emit() {
     for (const l of this.listeners) l();
   }

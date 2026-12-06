@@ -1,10 +1,10 @@
 import { unitPos } from "../core/geo/unitPos";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { GameData, Id } from "../core/data/types";
 import { validateAll, validateScenario } from "../core/data/validate";
 import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
-import { regionLabelPoint } from "../core/geo/geometry";
+import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
 import { MapView, type MapMenu, type MapMode } from "./map/MapView";
 import type { CameraFocus } from "./map/CameraRig";
@@ -34,6 +34,7 @@ export function App({ data: rawData }: { data: GameData }) {
   useSyncExternalStore(client.subscribe, client.getVersion);
   const state = client.state;
 
+  const [regional, setRegional] = useState<Id | null>(null);
   const [selected, setSelected] = useState<Id | null>(null);
   const [selectedCity, setSelectedCity] = useState<Id | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
@@ -46,6 +47,15 @@ export function App({ data: rawData }: { data: GameData }) {
   const [battle, setBattle] = useState(() => location.hash === "#bitwa");
   const [toast, setToast] = useState<string | null>(notice);
   const lastSpeed = useRef(1);
+  const changeRegionView = useCallback((region: Id | null) => {
+    setRegional(region);
+    setCtx(null);
+    if (region) {
+      setSelected(region);
+      setSelectedCity(null);
+      setTab(null);
+    }
+  }, []);
   const issues = useMemo(() => validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error"), [data]);
 
   const say = (t: string) => {
@@ -56,6 +66,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const focusCity = (id: Id) => {
     const c = data.world.settlements.find((x) => x.id === id);
     if (!c) return;
+    if (regional !== c.region) setRegional(null);
     setSelected(c.region);
     setSelectedCity(id);
     setTab("region");
@@ -64,6 +75,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const focusRegion = (id: Id) => {
     const r = data.world.regions.find((x) => x.id === id);
     if (!r) return;
+    if (regional !== id) setRegional(null);
     const p = regionLabelPoint(data.world, r);
     setSelected(id);
     setSelectedCity(null);
@@ -89,14 +101,16 @@ export function App({ data: rawData }: { data: GameData }) {
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
       else if (e.key === "Escape") {
         if (document.querySelector("[popover]:popover-open")) return;
-        if (selectedUnit != null) setSelectedUnit(null);
+        if (ctx) setCtx(null);
+        else if (regional && !menu && !battle) changeRegionView(null);
+        else if (selectedUnit != null) setSelectedUnit(null);
         else if (tab) setTab(null);
         else setMenu((m) => !m);
       }
     };
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
-  }, [client, tab, selectedUnit]);
+  }, [client, tab, selectedUnit, ctx, regional, menu, battle, changeRegionView]);
 
   // A new event pop-up pauses the game, as in Stellaris; the player resumes after reading it.
   const lastNotice = useRef(0);
@@ -133,7 +147,10 @@ export function App({ data: rawData }: { data: GameData }) {
     setSelectedUnit(id);
     const unit = state.units.find((item) => item.id === id);
     if (!unit) return;
-    const [x, y] = unitPos(engine.graph, data.world, unit);
+    const point = unitPos(engine.graph, data.world, unit, client.dayFraction());
+    const [x, y] = point;
+    const viewed = data.world.regions.find((region) => region.id === regional);
+    if (viewed && !pointInRegion(data.world, viewed, point)) setRegional(null);
     setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
   const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
@@ -154,10 +171,16 @@ export function App({ data: rawData }: { data: GameData }) {
         mode={mode}
         selected={selected}
         focus={focus}
+        regional={regional}
+        onRegionView={changeRegionView}
+        dayFraction={client.dayFraction}
         selectedUnit={selectedUnit}
         onSelectUnit={setSelectedUnit}
         selectedCity={selectedCity}
-        onSelectCity={setSelectedCity}
+        onSelectCity={(id) => {
+          setSelectedCity(id);
+          if (regional && id) setTab("region");
+        }}
         onOrder={(id, at) => setCtx({ ...at, city: id })}
         onContext={setCtx}
         onSelect={(id) => {
@@ -189,7 +212,7 @@ export function App({ data: rawData }: { data: GameData }) {
         onTestBattle={() => { setSpeed(0); setBattle(true); }} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
       <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnit={selectedUnit} onSelectUnit={focusUnit} />
-      <MapModes mode={mode} onMode={setMode} />
+      {!regional && <MapModes mode={mode} onMode={setMode} />}
       {ctx && (
         <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
       )}
