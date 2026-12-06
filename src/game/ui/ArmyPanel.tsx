@@ -99,7 +99,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                   </option>)}
                 </select></label>
                 {general && <p className="army-commander">
-                  <HeroPortrait leader={general} year={engine.state.date.year} /> {general.name} · {leaderAge(general, engine.state.date.year)} lat
+                  <HeroPortrait leader={general} year={engine.state.date.year} /> {general.name} · wiek {leaderAge(general, engine.state.date.year)}
                 </p>}
                 {army.leader != null && <small>+{Math.round(100 * engine.armyMarchBonus(army))}% do tempa marszu</small>}
                 <button type="button" className="city-button" onClick={() => onFocus(army.id)}>Pokaż na mapie</button>

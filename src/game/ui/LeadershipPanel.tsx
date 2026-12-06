@@ -65,7 +65,7 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
               })}>
                 <option value="">Wakat</option>
                 {faction.leaders.filter((leader) => leaderCareer(leader) === seat).map((leader) => (
-                  <option value={leader.id} key={leader.id}>{leader.name} · {leaderAge(leader, year)} lat · poz. {leaderRank(leader).level}</option>
+                  <option value={leader.id} key={leader.id}>{leader.name} · wiek {leaderAge(leader, year)} · poz. {leaderRank(leader).level}</option>
                 ))}
               </select>
               {seated && <Trait leader={seated} />}
@@ -86,7 +86,7 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
               const recruit = career === "scout" && !unit && !project ? engine.canRecruit(faction.id, "scout", leader.id) : undefined;
               return <article className="leadership-card parchment" key={leader.id}>
                 <h4><HeroPortrait leader={leader} year={year} /> {leader.name}</h4>
-                <p>{role.name} · {leaderAge(leader, year)} lat · Poziom {rank.level}{leader.rarity === "epic" && " · Epicki"}</p>
+                <p>{role.name} · wiek {leaderAge(leader, year)} · Poziom {rank.level}{leader.rarity === "epic" && " · Epicki"}</p>
                 <Trait leader={leader} />
                 <p>{unit ? unit.name : project ? "Oddział w werbunku" : council ? role.office : "Bez przydziału"}</p>
                 {rank.next !== undefined
@@ -110,7 +110,7 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
               const hire = engine.canHire(faction.id, candidate.key);
               return <article className="leadership-card parchment" key={candidate.key}>
                 <h4><HeroPortrait leader={candidate} candidate={candidate.key} year={year} /> {candidate.name}</h4>
-                <p>{role.name} · {leaderAge(candidate, year)} lat · Poziom {leaderRank(candidate).level}{candidate.rarity === "epic" && " · Epicki"}</p>
+                <p>{role.name} · wiek {leaderAge(candidate, year)} · Poziom {leaderRank(candidate).level}{candidate.rarity === "epic" && " · Epicki"}</p>
                 <Trait leader={candidate} />
                 <p>{candidate.career === "scout" ? "Działa " + role.office : "Stanowisko: " + role.office}</p>
                 <Cost bag={candidate.cost} data={data} have={faction.resources} />
