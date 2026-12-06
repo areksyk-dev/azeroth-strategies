@@ -1,11 +1,11 @@
 # Soldier models
 
-`kaykit/*.glb` come from **KayKit : Adventurers Character Pack 1.0** by Kay Lousberg
-(www.kaylousberg.com), https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+`ual/mannequin.glb` is the mannequin and part of the animations of **Universal Animation Library**
+(standard free version) by Quaternius, https://quaternius.com/packs/universalanimationlibrary.html,
+taken from the CC0 mirror https://github.com/J-Ponzo/gltf-universal-animation-library.
 
-License: Creative Commons Zero (CC0), http://creativecommons.org/publicdomain/zero/1.0/
-("free to use in personal, educational and commercial projects"; credit is not required, given here anyway).
+License: Creative Commons Zero (CC0 1.0). Credit is not required, given here anyway.
 
-Changes: unused animations removed; only `knight.glb` keeps the 20 clips the battle view uses
-(all KayKit characters share one rig, so the other models borrow them). Made with
-`tools/assets/prune-kaykit.mjs`. Team colours are applied at runtime by recolouring the palette texture.
+Changes: only the 14 clips the battle view uses are kept, packed into one .glb with
+`tools/assets/prune-clips.mjs` (KEEP=clip,clip,... env). Clothes, armour, weapons and colours
+are drawn by our own code in `src/game/battle/kit.ts`; none of them come from a pack.

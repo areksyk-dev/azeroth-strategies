@@ -6,7 +6,7 @@ import { MOVE_COST, groundAt, siteGround, siteHeight, type BattleSiteDef, type F
 import type { Vec2 } from "../../core/data/types";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { kitMesh, loadKit, setFrame, tinted, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
+import { kitMesh, kitModel, loadKit, setFrame, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
 import { engineGeometry, formation, formationSpacing, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
 
 /** One company on the field, as the view needs it. */
@@ -433,6 +433,8 @@ interface Soldier {
   z: number;
   yaw: number;
   placed: boolean;
+  /** Men differ a little in height. */
+  size: number;
   /** Clock time when it fell, or -1 while alive. */
   diedAt: number;
   fallYaw: number;
@@ -458,15 +460,15 @@ const angleTo = (from: number, to: number, step: number) => {
 };
 
 /** Which baked clip shows a company's action. */
-function kitClip(act: Action, variant: Variant, k: number): Clip {
+function kitClip(act: Action, variant: Variant, cue: number): Clip {
   switch (act) {
     case "walk": return "walk";
     case "run": return "run";
-    case "strike": return variant === "cutthroat" ? "stab" : k % 3 === 0 ? "strike2" : "strike";
-    case "shoot": return "shoot";
+    case "strike": return "strike";
+    case "shoot": return cue >= 0 && cue < 0.5 ? "shoot" : "aim";
     case "cast": return "cast";
     case "bless": return "bless";
-    default: return "idle";
+    default: return variant === "footman" || variant === "guard" ? "guard" : "idle";
   }
 }
 
@@ -504,22 +506,19 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
       const order = slots.map((_, k) => k).sort((a, b) => hash(i * 31 + a, 5) - hash(i * 31 + b, 5));
       const rank: number[] = new Array(slots.length);
       order.forEach((k, n) => (rank[k] = n));
-      slots.forEach((_, k) => (out[groupOf[i]] ??= []).push({ reg: i, k, jx: (hash(k, i + 7) - 0.5) * 0.4, jz: (hash(i + 3, k) - 0.5) * 0.45, pace: 0.85 + hash(k * 3, i) * 0.3, rank: rank[k], phase: hash(i, k) * 10, x: 0, z: 0, yaw: 0, placed: false, diedAt: -1, fallYaw: (hash(k, i) - 0.5) * 1.2 }));
+      slots.forEach((_, k) => (out[groupOf[i]] ??= []).push({ reg: i, k, jx: (hash(k, i + 7) - 0.5) * 0.4, jz: (hash(i + 3, k) - 0.5) * 0.45, pace: 0.85 + hash(k * 3, i) * 0.3, rank: rank[k], phase: hash(i, k) * 10, size: 0.94 + hash(k * 7, i + 1) * 0.1, x: 0, z: 0, yaw: 0, placed: false, diedAt: -1, fallYaw: (hash(k, i) - 0.5) * 1.2 }));
     });
     return out;
   }, [regs, looks, groupOf]);
   const kitGroups = useMemo(() => {
     if (!kit) return {} as Record<string, { model: KitModel; mesh: THREE.InstancedMesh; anim: THREE.InstancedBufferAttribute; variant: Variant }>;
-    const maps: Record<string, THREE.Texture> = {};
     return Object.fromEntries(kinds.filter((k) => k.includes(":")).map((k) => {
       const [variant, side] = k.split(":") as [Variant, string];
-      const model = kit.models[variant];
-      const key = `${model.texture.uuid}:${side}`;
-      const map = (maps[key] ??= tinted(model.texture, model.file, SIDE_COLOR[+side]));
-      return [k, { model, variant, ...kitMesh(model, map, soldiers[k].length) }];
+      const model = kitModel(kit, variant, SIDE_COLOR[+side]);
+      return [k, { model, variant, ...kitMesh(model, soldiers[k].length) }];
     }));
   }, [kit, kinds, soldiers]);
-  useEffect(() => () => { for (const g of Object.values(kitGroups)) { g.mesh.geometry.dispose(); g.mesh.dispose(); } }, [kitGroups]);
+  useEffect(() => () => { for (const g of Object.values(kitGroups)) { g.mesh.geometry.dispose(); (g.mesh.material as THREE.Material).dispose(); g.mesh.dispose(); } }, [kitGroups]);
   const meshes = useRef<Record<string, (THREE.InstancedMesh | null)[]>>({});
   const flags = useRef<THREE.InstancedMesh>(null);
   const poles = useRef<THREE.InstancedMesh>(null);
@@ -681,10 +680,9 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
             return (((t - last) / 6 + 0.75) % 1 + 1) % 1;
           })() : -1;
           if (kg) {
-            const sc = kg.model.scale;
-            root.compose(v.set(s.x - W / 2, ground(s.x, s.z), s.z - H / 2), q.setFromEuler(e.set(0, s.yaw, 0)), scl.set(sc, sc, sc));
+            root.compose(v.set(s.x - W / 2, ground(s.x, s.z), s.z - H / 2), q.setFromEuler(e.set(0, s.yaw, 0)), scl.set(s.size, s.size, s.size));
             kg.mesh.setMatrixAt(n, root);
-            const clip = kitClip(!result ? "idle" : act, kg.variant, s.k);
+            const clip = kitClip(!result ? "idle" : act, kg.variant, cue);
             const len = kg.model.clips[clip].seconds;
             setFrame(kg.model, kg.anim, n, clip, cue >= 0 ? cue * len : (time + s.phase) * s.pace);
             return;
@@ -697,10 +695,9 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
             s.diedAt = time;
           }
           if (kg) {
-            const sc = kg.model.scale;
-            root.compose(v.set(s.x - W / 2, ground(s.x, s.z), s.z - H / 2), q.setFromEuler(e.set(0, s.yaw + s.fallYaw * 0.5, 0)), scl.set(sc, sc, sc));
+            root.compose(v.set(s.x - W / 2, ground(s.x, s.z), s.z - H / 2), q.setFromEuler(e.set(0, s.yaw + s.fallYaw * 0.5, 0)), scl.set(s.size, s.size, s.size));
             kg.mesh.setMatrixAt(n, root);
-            setFrame(kg.model, kg.anim, n, s.k % 2 ? "die" : "die2", time - s.diedAt, false);
+            setFrame(kg.model, kg.anim, n, "die", (time - s.diedAt) * 1.4, false);
             return;
           }
           // Falls backwards (riders: horse topples sideways) and stays where it fell.
