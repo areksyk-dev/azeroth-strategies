@@ -97,71 +97,65 @@
   box-shadow: inset 0 0 0 1px #271915, inset 0 0 0 2px #bd81524d, 0 2px 6px #000b;
 }
 
+.game .topbar {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+}
+
+.game .emblem { min-width: 0; }
+.game .emblem-name { min-width: 0; max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
+
 .game .resources {
   position: relative;
   min-width: 0;
+  width: 67%;
+  height: 44px;
+  justify-self: center;
   align-self: center;
-  min-height: 36px;
-  margin-inline: 7px;
-  padding-inline: 14px;
-  gap: 1px;
-  border-block: 1px solid #bc894f;
+  justify-content: space-between;
+  padding: 3px 4px;
+  gap: 2px;
+  border: solid transparent;
+  border-width: 0 24px;
+  border-image: url("/art/ui-resource-papyrus.png") 0 95 fill / 0 24px stretch;
+}
+
+.game .res {
+  display: grid;
+  grid-template: repeat(2, 11px) / auto auto;
+  align-content: center;
+  column-gap: 3px;
+  row-gap: 0;
+  flex: none;
+  min-width: 34px;
+  min-height: 28px;
+  padding: 2px;
   border-radius: 3px;
-  background:
-    linear-gradient(90deg, #75402170, transparent 4%, transparent 96%, #75402170),
-    linear-gradient(#a5643738, #fff4d858 35%, #fff4d834 70%, #9d5a333d),
-    var(--game-papyrus) center / 650px repeat, #eac98d;
-  box-shadow: inset 0 1px #fff0c487, inset 0 -1px #7f492937, 0 2px 6px #1c0c07b3;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.game .resources::before,
-.game .resources::after {
-  content: "";
-  position: absolute;
-  inset-block: -3px;
-  width: 10px;
-  z-index: 1;
-  border: 1px solid #7d472c;
-  border-radius: 45% 45% 35% 35% / 8% 8% 8% 8%;
-  background:
-    linear-gradient(#855036 0 2px, #d59a68 2px 4px, transparent 4px calc(100% - 3px), #814c31 calc(100% - 3px)),
-    linear-gradient(90deg, #643b24, #dcaa69 34%, #f6d79d 58%, #ad7646 84%, #73472c);
-  box-shadow: 0 1px 3px #24130dda;
-  pointer-events: none;
-}
-
-.game .resources::before { left: -3px; }
-.game .resources::after { right: -3px; }
-.game .res { gap: 4px; min-height: 30px; padding: 2px 4px; border-radius: 3px; }
-.game .res:not(:first-child)::before { position: absolute; inset: 5px auto 5px -1px; content: ""; border-left: 1px solid #8a582c40; }
 .game .res:is(:hover, :focus-visible) { background: #87522728; box-shadow: inset 0 0 0 1px #97642453; }
-.game .res-ico { width: 24px; height: 24px; }
-.game .res-amount { color: #27170e; font-weight: bold; text-shadow: none; }
-.game .res-inc { color: #5d412b; text-shadow: none; }
+.game .res-ico { grid-row: 1 / span 2; width: 19px; height: 19px; }
+.game .res-ico svg { width: 12px; height: 12px; }
+.game .res-amount { color: #27170e; font-size: 13px; font-weight: bold; text-shadow: none; }
+.game .res-inc { color: #5d412b; font-size: 11px; text-shadow: none; }
 .game .res-inc.pos { color: #295222; }
 .game .res-inc.neg { color: #87281e; }
+.game .res .tooltip { line-height: normal; white-space: normal; }
 
-@media (min-width: 1541px) {
-  .game .resources { justify-content: space-between; }
-  .game .clock { flex-shrink: 0; }
-  .game .emblem-name { max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
-}
-
-@media (min-width: 1021px) and (max-width: 1540px) {
-  .game { --hud-base: 96px; }
-  .game .topbar { height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: 44px 36px; }
-  .game .resources { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; overflow-y: hidden; }
-  .game .res { flex: none; }
+@media (max-width: 1540px) {
+  .game { --hud-base: 104px; }
+  .game .topbar { height: 88px; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: 44px 44px; }
+  .game .resources { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; overflow-y: hidden; scrollbar-color: #9c603b #dcc591; }
   .game .clock { grid-row: 1; grid-column: 2; }
   .game .emblem { padding-left: 53px; }
   .game .emblem-medal { width: 39px; height: 39px; top: 2px; }
   .game .emblem-flag { width: 19px; height: 24px; }
-  .game .res .tooltip { position: fixed; top: 85px; left: 9px; }
-  .game .paused { top: 88px; }
+  .game .res .tooltip { position: fixed; top: 94px; left: 9px; }
+  .game .paused { top: 96px; }
 }
 
-@media (max-width: 1540px) {
-  .game .resources { margin-inline: 7px; padding-inline: 7px; scrollbar-color: #9c603b #dcc591; }
-  .game .resources::before,
-  .game .resources::after { display: none; }
+@media (max-width: 650px) {
+  .game .resources { width: 94%; }
 }
