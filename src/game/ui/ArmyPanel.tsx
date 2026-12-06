@@ -14,7 +14,7 @@ const roles: Record<CompanyDef["role"], { name: string; icon: string }> = {
   siege: { name: "Oblężnicze", icon: "gear" },
 };
 
-export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit", onCommand, onFocus, onClose }: {
+export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit", onCommand, onFocus, onClose, onTestBattle }: {
   data: GameData;
   engine: Engine;
   preferredCity: Id | null;
@@ -22,6 +22,8 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
   onCommand: (command: Command) => void;
   onFocus: (unit: number) => void;
   onClose: () => void;
+  /** Opens the practice battle at Goldshire. */
+  onTestBattle?: () => void;
 }) {
   const faction = engine.state.factions[engine.state.player];
   const cities = engine.owned(faction.id);
@@ -106,6 +108,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
               </article>;
             })}
           </div> : <p>Zwerbuj pierwszy oddział w koszarach.</p>}
+          {view === "field" && onTestBattle && <button type="button" className="city-button" onClick={onTestBattle}>Bitwa próbna pod Goldshire</button>}
         </section>}
       </div>
     </aside>
