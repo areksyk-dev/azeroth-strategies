@@ -36,3 +36,25 @@ export function profileOf(company: CompanyDef): CombatProfile {
 }
 
 export const isRanged = (p: CombatProfile) => p.ranged > 0 && p.range > 0;
+
+/**
+ * Fighting worth of one soldier of a company, folded from its combat profile:
+ * blows and shots, a little for the charge, healing, armour and nerve.
+ */
+export function soldierPower(p: CombatProfile) {
+  const hit = p.melee * (1 + p.charge * 0.25) + (isRanged(p) ? p.ranged * 1.3 : 0) + (p.heal ?? 0) * 40;
+  return hit * (0.6 + 0.4 * p.defense) * (0.5 + p.morale / 100) * 10;
+}
+
+/** Army power, the single number shown on armies (like fleet power in Stellaris). */
+export function armyPower(companies: { company: CompanyDef; men?: number }[], generalLevel = 0) {
+  const sum = companies.reduce((s, { company, men }) => s + (men ?? company.soldiers) * soldierPower(profileOf(company)), 0);
+  return Math.round(sum * (1 + 0.03 * generalLevel));
+}
+
+/** 840, 1.2k, 15k. */
+export function formatPower(n: number) {
+  if (n < 1000) return String(Math.round(n));
+  if (n < 10000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  return `${Math.round(n / 1000)}k`;
+}

@@ -1,3 +1,4 @@
+import { formatPower } from "../../core/battle/profiles";
 import { useState } from "react";
 import type { CompanyDef, GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
@@ -90,7 +91,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
               const general = generals.find(({ id }) => id === army.leader);
               const companies = (army.companies ?? []).map((company) => engine.companyById.get(company));
               return <article className="leadership-card parchment" key={army.id}>
-                <h4><ArmyPortrait companies={companies} /> {army.name} · {engine.armyStrength(army)} żołnierzy</h4>
+                <h4><ArmyPortrait companies={companies} /> {army.name} · {engine.armyStrength(army)} żołnierzy · <span className="army-power" title="Moc armii: siła oddziałów, morale i dowódca">⚔ {formatPower(engine.armyPower(army))}</span></h4>
                 <p>{destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`}</p>
                 <ul className="army-roster">{army.companies?.map((company, index) => <li key={index}>{engine.companyById.get(company)?.name ?? company}</li>)}</ul>
                 <label>Generał<select aria-label={`Generał · ${army.name}`} value={army.leader ?? ""} disabled={!canAssign.ok}

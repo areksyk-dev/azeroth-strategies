@@ -2,7 +2,7 @@ import { Canvas, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CompanyDef, Id } from "../../core/data/types";
 import type { Field } from "../../core/battle/field";
-import { profileOf, isRanged } from "../../core/battle/profiles";
+import { armyPower, formatPower, profileOf, isRanged } from "../../core/battle/profiles";
 import {
   STATE_CODE, TICKS_PER_DAY, autoDeploy, deploymentInfo, effectiveRange, runBattle,
   type BattleResult, type DeployInfo, type Edge, type Placement,
@@ -134,7 +134,9 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
     const men = frame ? idx.reduce((a, i) => a + (frame.u[i][4] === STATE_CODE.gone ? 0 : frame.u[i][2]), 0) : start;
     const fighting = frame ? idx.filter((i) => frame.u[i][4] < STATE_CODE.routing) : idx;
     const morale = fighting.length ? Math.round(fighting.reduce((a, i) => a + (frame ? frame.u[i][3] : profileOf(regs[i].company).morale), 0) / fighting.length) : 0;
-    return { start, men: Math.round(men), morale };
+    const gen = (s === 0 ? player : enemy).general?.level ?? 0;
+    const power = armyPower(idx.map((i) => ({ company: regs[i].company, men: frame ? (frame.u[i][4] === STATE_CODE.gone ? 0 : frame.u[i][2]) : regs[i].men })), gen);
+    return { start, men: Math.round(men), morale, power };
   };
   const s0 = side(0), s1 = side(1);
   const done = result && t >= result.ticks;
@@ -180,7 +182,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
           <div className="bv-name"><span className="chip" style={{ background: player.color }} /> {player.name}</div>
           <div className="bv-sub">{player.general ? `gen. ${player.general.name}` : "bez generała"} · {playerAttacks ? "atak" : "obrona"}</div>
           <div className="bv-hp"><i style={{ width: `${(s0.men / Math.max(1, s0.start)) * 100}%`, background: player.color }} /></div>
-          <div className="bv-sub">Żołnierze {s0.men}/{s0.start} · Morale {s0.morale}</div>
+          <div className="bv-sub">Moc ⚔ {formatPower(s0.power)} · Żołnierze {s0.men}/{s0.start} · Morale {s0.morale}</div>
         </div>
         <div className="bv-mid">
           <div className="bv-phase">{phase}</div>
@@ -190,7 +192,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
           <div className="bv-name">{enemy.name} <span className="chip" style={{ background: enemy.color }} /></div>
           <div className="bv-sub">{enemy.general ? `gen. ${enemy.general.name}` : "bez generała"} · {playerAttacks ? "obrona" : "atak"}</div>
           <div className="bv-hp"><i style={{ width: `${(s1.men / Math.max(1, s1.start)) * 100}%`, background: enemy.color, marginLeft: "auto" }} /></div>
-          <div className="bv-sub">Żołnierze {s1.men}/{s1.start} · Morale {s1.morale}</div>
+          <div className="bv-sub">Moc ⚔ {formatPower(s1.power)} · Żołnierze {s1.men}/{s1.start} · Morale {s1.morale}</div>
         </div>
         <div className="bv-front"><i style={{ width: `${frontShare * 100}%`, background: player.color }} /><b style={{ left: `${frontShare * 100}%` }} /></div>
       </header>
