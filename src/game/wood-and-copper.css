@@ -141,12 +141,13 @@
 .game .res-inc.pos { color: #295222; }
 .game .res-inc.neg { color: #87281e; }
 
-@media (min-width: 1451px) {
+@media (min-width: 1541px) {
+  .game .resources { justify-content: space-between; }
   .game .clock { flex-shrink: 0; }
   .game .emblem-name { max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
 }
 
-@media (min-width: 1021px) and (max-width: 1450px) {
+@media (min-width: 1021px) and (max-width: 1540px) {
   .game { --hud-base: 96px; }
   .game .topbar { height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: 44px 36px; }
   .game .resources { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; overflow-y: hidden; }
@@ -159,7 +160,7 @@
   .game .paused { top: 88px; }
 }
 
-@media (max-width: 1450px) {
+@media (max-width: 1540px) {
   .game .resources { margin-inline: 7px; padding-inline: 7px; scrollbar-color: #9c603b #dcc591; }
   .game .resources::before,
   .game .resources::after { display: none; }
