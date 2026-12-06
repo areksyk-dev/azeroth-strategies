@@ -248,10 +248,13 @@ export function posePose(pose: Pose, root: THREE.Matrix4, p: PoseInput) {
   jm(pose.handR, pose.armR, 0, -ARM, 0, handR);
 }
 
-/** Formation slots of a company (local x to the right, z backwards), in metres. */
-export function formation(look: Look, n: number): [number, number][] {
-  const cols = look === "cav" ? Math.min(8, n) : Math.max(4, Math.ceil(Math.sqrt(n * 1.8)));
-  const sx = look === "cav" ? 1.5 : look === "priest" || look === "mage" ? 1.3 : 1.05;
+/** Side-by-side spacing of a company's soldiers, metres. */
+export const formationSpacing = (look: Look) => (look === "cav" ? 1.5 : look === "priest" || look === "mage" ? 1.3 : 1.05);
+
+/** Formation slots of a company (local x to the right, z backwards), in metres. `maxCols` narrows it (bridges, gaps). */
+export function formation(look: Look, n: number, maxCols = Infinity): [number, number][] {
+  const cols = Math.max(1, Math.min(maxCols, look === "cav" ? Math.min(8, n) : Math.max(4, Math.ceil(Math.sqrt(n * 1.8)))));
+  const sx = formationSpacing(look);
   const sz = look === "cav" ? 2.6 : 1.15;
   const rows = Math.ceil(n / cols);
   const out: [number, number][] = [];

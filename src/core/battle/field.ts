@@ -27,6 +27,8 @@ export interface BattleSiteDef {
 }
 
 export const CELL = 4;
+/** Half the width of a bridge deck, metres. */
+export const BRIDGE_HALF_WIDTH = 4.5;
 
 export interface Field {
   site: BattleSiteDef;
@@ -89,7 +91,13 @@ export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
       case "hill": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r * 0.7 && g === "open") g = "hill"; break;
       case "river": if (distPath(p, f.path) < f.width / 2) g = "water"; break;
       case "road": if (distPath(p, f.path) < f.width / 2 && g !== "water") g = "road"; break;
-      case "bridge": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r) g = "bridge"; break;
+      case "bridge": {
+        // The deck follows the road over the river: as wide as the bridge, not a disc.
+        const roads = site.features.filter((r) => r.kind === "road") as { path: Vec2[] }[];
+        const onRoad = !roads.length || roads.some((r) => distPath(p, r.path) < BRIDGE_HALF_WIDTH);
+        if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r && onRoad) g = "bridge";
+        break;
+      }
       case "ford": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r && g === "water") g = "ford"; break;
       case "building": if (inBox(p, f)) g = "building"; break;
     }

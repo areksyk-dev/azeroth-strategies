@@ -2,11 +2,11 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import type { CompanyDef } from "../../core/data/types";
-import { groundAt, siteHeight, type BattleSiteDef, type Field } from "../../core/battle/field";
+import { MOVE_COST, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field } from "../../core/battle/field";
 import type { Vec2 } from "../../core/data/types";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { engineGeometry, formation, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
+import { engineGeometry, formation, formationSpacing, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
 
 /** One company on the field, as the view needs it. */
 export interface ViewRegiment { side: 0 | 1; company: CompanyDef; men: number }
@@ -23,7 +23,7 @@ export const TICKS_PER_SECOND = 8;
 /** Height of the ground surface: smooth hills, river beds and shallows; soldiers on the bridge walk on its deck. */
 export function surfaceY(site: BattleSiteDef, x: number, y: number) {
   const h = terrainY(site, x, y);
-  for (const f of site.features) if (f.kind === "bridge" && Math.hypot(x - f.at[0], y - f.at[1]) < f.r) return Math.max(h, 0.75);
+  for (const f of site.features) if (f.kind === "bridge" && Math.hypot(x - f.at[0], y - f.at[1]) < f.r && siteGround(site, [x, y]) === "bridge") return Math.max(h, 0.75);
   return h;
 }
 
@@ -418,7 +418,13 @@ const SIDE_COLOR = ["#2f5597", "#8c2e22"];
 
 interface Soldier {
   reg: number;
-  slot: [number, number];
+  /** Index within its company (fixed): alive soldiers fill the formation in this order. */
+  k: number;
+  /** Small personal offset, so ranks are never ruler-straight. */
+  jx: number;
+  jz: number;
+  /** Walks a little faster or slower than the rest. */
+  pace: number;
   /** Order of falling: soldiers with rank >= men alive are dead. */
   rank: number;
   phase: number;
@@ -450,8 +456,8 @@ const angleTo = (from: number, to: number, step: number) => {
   return from + Math.max(-step, Math.min(step, d));
 };
 
-export function Regiments({ site, regs, placements, result, play, own, onGrab, onHover }: {
-  site: BattleSiteDef;
+export function Regiments({ field, regs, placements, result, play, own, onGrab, onHover }: {
+  field: Field;
   regs: ViewRegiment[];
   placements: Placement[];
   result: BattleResult | null;
@@ -460,6 +466,7 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
   onGrab: (i: number) => void;
   onHover: (i: number | null) => void;
 }) {
+  const site = field.site;
   const [W, H] = site.size;
   const ground = (x: number, z: number) => surfaceY(site, Math.max(0, Math.min(W - 0.01, x)), Math.max(0, Math.min(H - 0.01, z)));
   const looks = useMemo(() => regs.map((r) => lookOf(r.company)), [regs]);
@@ -473,7 +480,7 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
       const order = slots.map((_, k) => k).sort((a, b) => hash(i * 31 + a, 5) - hash(i * 31 + b, 5));
       const rank: number[] = new Array(slots.length);
       order.forEach((k, n) => (rank[k] = n));
-      slots.forEach((slot, k) => (out[looks[i]] ??= []).push({ reg: i, slot, rank: rank[k], phase: hash(i, k) * 10, x: 0, z: 0, yaw: 0, placed: false, diedAt: -1, fallYaw: (hash(k, i) - 0.5) * 1.2 }));
+      slots.forEach((_, k) => (out[looks[i]] ??= []).push({ reg: i, k, jx: (hash(k, i + 7) - 0.5) * 0.4, jz: (hash(i + 3, k) - 0.5) * 0.45, pace: 0.85 + hash(k * 3, i) * 0.3, rank: rank[k], phase: hash(i, k) * 10, x: 0, z: 0, yaw: 0, placed: false, diedAt: -1, fallYaw: (hash(k, i) - 0.5) * 1.2 }));
     });
     return out;
   }, [regs, looks]);
@@ -491,6 +498,8 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
   const engineRegs = useMemo(() => regs.map((_, i) => i).filter((i) => looks[i] === "crew"), [regs, looks]);
   const lastT = useRef(-1);
   const facing = useRef<number[]>([]);
+  const narrow = useRef<number[]>([]);
+  const lastNarrow = useRef(-1);
 
   useEffect(() => {
     const c = new THREE.Color();
@@ -552,6 +561,32 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
       if (a.state === STATE_CODE.moving) return regs[i].company.role === "cavalry" ? "run" : "walk";
       return "idle";
     });
+    // Companies squeeze their line through bridges, fords and gaps between houses.
+    if (time - lastNarrow.current > 0.3 || !result) {
+      lastNarrow.current = time;
+      now.forEach((a, i) => {
+        const look = looks[i];
+        const full = formation(look, Math.max(1, Math.round(a.men))).reduce((m, p) => Math.max(m, p[0]), 0) * 2 + formationSpacing(look);
+        const cs = Math.cos(face[i]), sn = Math.sin(face[i]);
+        let width = full;
+        for (const ahead of a.state === STATE_CODE.moving || a.state === STATE_CODE.routing ? [0, 3, 6] : [0]) {
+          const cx = a.x + sn * ahead, cz = a.y + cs * ahead;
+          const reach = (dir: number) => {
+            let d = 0;
+            while (d < full / 2 + 1) {
+              const x = cx + cs * dir * (d + 0.5), z = cz - sn * dir * (d + 0.5);
+              if (x < 0 || z < 0 || x >= W || z >= H || MOVE_COST[groundAt(field, x, z)] === Infinity) break;
+              d += 0.5;
+            }
+            return d;
+          };
+          width = Math.min(width, reach(1) + reach(-1));
+        }
+        narrow.current[i] = Math.max(1, Math.floor(width / formationSpacing(look)));
+      });
+    }
+    const layout = now.map((a, i) => formation(looks[i], Math.max(1, Math.round(a.men)), narrow.current[i] ?? Infinity));
+    const aliveIdx = new Array(regs.length).fill(0);
     for (const k of kinds) {
       const list = soldiers[k];
       const ms = meshes.current[k];
@@ -562,9 +597,13 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
         const gone = a.state === STATE_CODE.gone;
         const alive = s.rank < Math.round(a.men) && !gone;
         const cs = Math.cos(yaw), sn = Math.sin(yaw);
-        let tx = a.x + s.slot[0] * cs - s.slot[1] * sn;
-        let tz = a.y - s.slot[0] * sn - s.slot[1] * cs;
-        if (alive && a.state === STATE_CODE.fighting && s.slot[1] < 1.2) {
+        // Alive soldiers fill the formation in order, so ranks close up as men fall.
+        const slotOf = alive ? layout[s.reg][Math.min(layout[s.reg].length - 1, aliveIdx[s.reg]++)] : [0, 0];
+        const narrowed = (narrow.current[s.reg] ?? 99) < 4;
+        const slot: [number, number] = [slotOf[0] + s.jx * (narrowed ? 0.3 : 1), slotOf[1] + s.jz];
+        let tx = a.x + slot[0] * cs - slot[1] * sn;
+        let tz = a.y - slot[0] * sn - slot[1] * cs;
+        if (alive && a.state === STATE_CODE.fighting && slot[1] < 1.2) {
           // The front ranks press in and sway back and forth.
           const push = 0.7 + Math.sin(time * 1.3 + s.phase) * 0.35;
           tx += sn * push + Math.sin(time * 0.7 + s.phase) * 0.25;
@@ -576,13 +615,13 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
           const d = Math.hypot(tx - s.x, tz - s.z);
           if (!s.placed || d > 25 || !result) { s.x = tx; s.z = tz; s.yaw = yaw; s.placed = true; }
           else {
-            const step = Math.min(d, (regs[s.reg].company.role === "cavalry" ? 1.6 : 0.9) * dTicks + delta * 0.6);
+            const step = Math.min(d, (regs[s.reg].company.role === "cavalry" ? 1.6 : 0.9) * s.pace * dTicks + delta * 0.6);
             if (d > 0.01) { s.x += ((tx - s.x) / d) * step; s.z += ((tz - s.z) / d) * step; }
             // Soldiers catching up with their place walk, even when the company stands.
             if (d > 0.6 && act === "idle") act = "walk";
             s.yaw = angleTo(s.yaw, d > 1.5 && (act === "walk" || act === "run") ? Math.atan2(tx - s.x, tz - s.z) : yaw, delta * 5);
           }
-          if (act === "strike" && s.slot[1] > 2.5) act = "idle";
+          if (act === "strike" && slot[1] > 2.5) act = "idle";
           const cue = act === "shoot" ? (() => {
             const last = shotTimes[s.reg].filter((st) => st <= t).pop() ?? 0;
             return (((t - last) / 6 + 0.75) % 1 + 1) % 1;

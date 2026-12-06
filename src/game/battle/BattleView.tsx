@@ -163,7 +163,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
         <Trees field={field} />
         <Decor field={field} />
         {!result && <Zones field={field} edges={edges} side={own} />}
-        <Regiments site={field.site} regs={regs} placements={dragged ? all.map((p, i) => (i === drag ? dragged : p)) : all} result={result} play={play} own={own}
+        <Regiments field={field} regs={regs} placements={dragged ? all.map((p, i) => (i === drag ? dragged : p)) : all} result={result} play={play} own={own}
           onGrab={(i) => { busy.current = true; setDrag(i); setPreview({ p: places[i], info: info(i, places[i]) }); }}
           onHover={setHover} />
         <Missiles site={field.site} result={result} play={play} />
