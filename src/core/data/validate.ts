@@ -223,6 +223,11 @@ export function validateContent(c: ContentDef): Issue[] {
       || [company.soldiers, company.days, company.barracksLevel].some((value) => !Number.isInteger(value) || value <= 0)
       || company.barracksLevel > (c.rules.buildingLevels?.length ?? 1))
       out.push({ severity: "error", file: "content", field, message: "Nieprawidłowa rola, liczebność, czas lub poziom koszar." });
+    const ranks = company.rankNames;
+    if (ranks !== undefined && (!Array.isArray(ranks) || ranks.length !== 4
+      || ranks.some((name) => typeof name !== "string" || !name.trim())
+      || dupes([company.name, ...ranks].map((name) => name.trim().toLowerCase())).length > 0))
+      out.push({ severity: "error", file: "content", field: `${field}.rankNames`, message: "Podaj cztery różne nazwy poziomów od 2 do 5, inne niż nazwa podstawowa." });
   }
   const terrainIds = new Set(c.terrains.map((terrain) => terrain.id));
   const occupations = c.occupations ?? [];
@@ -244,9 +249,13 @@ export function validateContent(c: ContentDef): Issue[] {
         || b.district.accepts?.some((id) => !c.buildings.some((building) => building.id === id && !building.district)))
         out.push({ severity: "error", file: "content", field, message: "Dzielnica wymaga poprawnych limitów i identyfikatorów budynków." });
     }
+    if (b.requiresDistrict && (b.district || !c.buildings.some((district) =>
+      district.id === b.requiresDistrict && district.district
+      && (!district.district.accepts || district.district.accepts.includes(b.id)))))
+      out.push({ severity: "error", file: "content", field: `buildings.${b.id}.requiresDistrict`, message: "Wskaż dzielnicę, która dopuszcza ten budynek." });
     if (!b.recipe) continue;
     const field = `buildings.${b.id}.recipe`;
-    checkAmounts(`${field}.inputs`, b.recipe.inputs);
+    if (!b.requiresDistrict || Object.keys(b.recipe.inputs).length > 0) checkAmounts(`${field}.inputs`, b.recipe.inputs);
     checkAmounts(`${field}.outputs`, b.recipe.outputs);
     if (b.resource || b.trains)
       out.push({ severity: "error", file: "content", field, message: "Budynek z recepturą jest osobną placówką." });
@@ -313,7 +322,9 @@ function validateResearch(content: ContentDef): Issue[] {
   const buildings = new Set(content.buildings.map((building) => building.id));
   const resources = new Set(content.resources.map((resource) => resource.id));
   const targets = new Set(["housing", "growth", "construction", "training", "claim",
-    ...RESEARCH_AREAS.map((field) => `research:${field}`), ...[...resources].map((id) => `yield:${id}`)]);
+    ...RESEARCH_AREAS.map((field) => `research:${field}`), ...[...resources].map((id) => `yield:${id}`),
+    ...content.buildings.filter((building) => building.resource || building.recipe || building.district?.output || data.buildings[building.id])
+      .map((building) => `output:${building.id}`)]);
   const checkBag = (field: string, points: ResearchPoints) => {
     for (const [area, value] of Object.entries(points)) {
       if (!RESEARCH_AREAS.some((id) => id === area) || typeof value !== "number" || !Number.isFinite(value) || value <= 0)

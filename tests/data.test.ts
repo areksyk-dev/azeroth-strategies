@@ -3,8 +3,12 @@ import { readFileSync } from "node:fs";
 import { validateAll } from "../src/core/data/validate";
 import { migrateWorld } from "../src/core/data/migrate";
 import { MoveGraph } from "../src/core/geo/graph";
+import { CityGraph } from "../src/core/geo/cityGraph";
+import { ensureCities } from "../src/core/geo/cities";
+import { createInitialState, Engine } from "../src/core/sim/engine";
 import { pointInRing } from "../src/core/geo/geometry";
-import type { ContentDef, ScenarioDef } from "../src/core/data/types";
+import { dryTerrainBorders } from "../src/game/map/terrainTransitions";
+import type { ContentDef, ScenarioDef, WorldDef } from "../src/core/data/types";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 
@@ -102,7 +106,252 @@ describe("continent-1", () => {
     const names = w.areas.map((a: { name: string }) => a.name);
     expect(names).toContain("Elwynn Forest");
     expect(names).toContain("Westfall");
-    expect(names.length).toBeGreaterThanOrEqual(30);
+    expect(names).toContain("Stranglethorn Vale");
+    expect(names).not.toContain("Region 28 (III)");
+    expect(names).not.toContain("Region 29 (II)");
+    expect(names).not.toContain("Region 30 (III)");
     expect(w.roads.some((r: { id: string }) => r.id === "road_region_18_27")).toBe(true);
+  });
+
+  it("routes Duskwood traffic through named junctions from both neighbouring regions", () => {
+    const world = migrateWorld(load("worlds/continent-1.json"));
+    const duskwood = world.areas.find((a) => a.id === "a_region_22");
+    expect(duskwood?.name).toBe("Duskwood");
+    const regions = world.regions.filter((r) => r.area === duskwood?.id);
+    expect(regions).toHaveLength(5);
+    const places = world.settlements.filter((s) => regions.some((r) => r.id === s.region));
+    const graph = new CityGraph(world, load("content/base.json"));
+    for (const place of places) {
+      expect(graph.path("s_harrow_s_ford", place.id), place.name).not.toBeNull();
+      expect(graph.path("s_tower_of_azora", place.id), place.name).not.toBeNull();
+    }
+    const junctions = places.filter((s) => s.kind === "crossroads");
+    expect(junctions).toHaveLength(4);
+    for (const junction of junctions) expect(graph.neighbours(junction.id).length).toBeGreaterThanOrEqual(3);
+    expect(graph.path("s_raven_hill", "s_willow_orchard")?.cities).toEqual(["s_raven_hill", "s_raven_crossroads", "s_willow_orchard"]);
+  });
+
+  it("lets a survey and builders secure and fortify a crossroads with zero population", () => {
+    const world = ensureCities(migrateWorld(load("worlds/continent-1.json")));
+    const content = load<ContentDef>("content/base.json");
+    const scenario = load<ScenarioDef>("scenarios/continent-1.json");
+    const state = createInitialState(world, content, scenario);
+    const engine = new Engine({ world, content, scenario }, state);
+    const faction = state.player;
+    const city = "s_raven_crossroads";
+    const ford = "s_harrow_s_ford";
+    state.cities[ford].owner = faction;
+    state.cities[ford].level = 1;
+    const builder = state.units.find((unit) => unit.faction === faction && unit.kind === "builder")!;
+    builder.at = ford;
+    const resources = state.factions[faction].resources;
+    for (const key of Object.keys(resources)) resources[key] = 1000;
+
+    expect(engine.canClaim(faction, city, builder.id).ok).toBe(false);
+    state.factions[faction].surveyed.push(city);
+    expect(engine.apply({ type: "claim", faction, city, unit: builder.id }).ok).toBe(true);
+    engine.run(150);
+    expect(engine.ownerOf(city)).toBe(faction);
+    expect(engine.housing(city)).toBe(0);
+    expect(engine.popOf(city)).toBe(0);
+    expect(engine.canUpgrade(faction, city).ok).toBe(false);
+    expect(engine.availableBuildings(faction, city).map((b) => b.id)).toEqual(["crossroads_palisade"]);
+    expect(engine.canBuild(faction, city, "builders_yard").ok).toBe(false);
+
+    const building = "crossroads_palisade";
+    expect(engine.apply({ type: "build", faction, city, building, unit: builder.id }).ok).toBe(true);
+    engine.run(150);
+    expect(state.cities[city].buildings).toContain(building);
+    expect(engine.apply({ type: "upgradeBuilding", faction, city, building, unit: builder.id }).ok).toBe(true);
+    engine.run(150);
+    expect(engine.buildingProfile(city, building).level).toBe(2);
+    expect(engine.popOf(city)).toBe(0);
+  });
+});
+
+describe("Stranglethorn Vale", () => {
+  const world = ensureCities(migrateWorld(load("worlds/continent-1.json")));
+  const content = load<ContentDef>("content/base.json");
+  const scenario = load<ScenarioDef>("scenarios/continent-1.json");
+
+  it("joins the three former regions and connects every place to the Greybriar Quarry mountain pass", () => {
+    const area = world.areas.find((item) => item.name === "Stranglethorn Vale")!;
+    const regionIds = world.regions.filter((region) => region.area === area.id).map((region) => region.id);
+    expect(regionIds).toEqual(expect.arrayContaining(["r_region_28_iii", "r_region_29_ii", "r_region_30_iii"]));
+    const places = world.settlements.filter((place) => regionIds.includes(place.region));
+    expect(places).toHaveLength(18);
+    const graph = new CityGraph(world, content);
+    for (const { id, name, kind } of places) {
+      expect(graph.path("s_grove_crossroads", id)?.cities.slice(0, 3), name)
+        .toEqual(["s_grove_crossroads", "s_ash_quarry", "s_northern_crossroads"]);
+      if (kind === "crossroads") expect(graph.neighbours(id)).toHaveLength(id === "s_nazferiti_crossroads" ? 4 : 3);
+    }
+    expect(graph.neighbours("s_ash_quarry").find((edge) => edge.to === "s_northern_crossroads")?.kind).toBe("pass");
+    expect(graph.neighbours("s_vile_reef").map((edge) => [edge.to, edge.kind])).toEqual([["s_gromgol", "sea"]]);
+    expect(graph.neighbours("s_southwatch").map((edge) => [edge.to, edge.kind])).toEqual([["s_booty_bay", "sea"]]);
+  });
+
+  it("grants the reef discovery on arrival and unlocks the Booty Bay warehouse after surveying", () => {
+    const customContent = structuredClone(content);
+    customContent.rules.anomalyChance = 0;
+    customContent.rules.calendar.daysPerMonth = 100000;
+    const engine = Engine.newGame({ world, content: customContent, scenario });
+    const faction = scenario.playerFaction;
+    const player = engine.state.factions[faction];
+    const scout = engine.unitsOf(faction).find((unit) => unit.kind === "scout")!;
+    scout.at = "s_gromgol";
+    player.surveyed.push(scout.at);
+    expect(engine.pointsOfInterest(faction, "s_vile_reef")).toEqual([]);
+    expect(engine.apply({ type: "survey", faction, city: "s_vile_reef", unit: scout.id }).ok).toBe(true);
+    engine.run(160);
+    expect(engine.isSurveyed(faction, "s_vile_reef")).toBe(true);
+    expect(player.resources.goods).toBe(8);
+    expect(engine.availableBuildings(faction, "s_booty_bay").map((b) => b.id)).not.toContain("booty_bay_warehouse");
+    player.surveyed.push("s_booty_bay");
+    expect(engine.pointsOfInterest(faction, "s_booty_bay").map((point) => point.id)).toEqual(["booty_bay_wharf"]);
+    expect(engine.availableBuildings(faction, "s_booty_bay").map((b) => b.id)).toContain("booty_bay_warehouse");
+  });
+});
+
+describe("Deadwind Pass", () => {
+  it("uses barren terrain and routes travellers from Duskwood through named junctions", () => {
+    const world = migrateWorld(load("worlds/continent-1.json"));
+    const content = load<ContentDef>("content/base.json");
+    const area = world.areas.find((item) => item.id === "a_region_28_ii");
+    expect(area?.name).toBe("Deadwind Pass");
+    const regions = world.regions.filter((region) => region.area === area?.id);
+    expect(regions).toHaveLength(3);
+    expect(regions.map((region) => region.terrain)).toEqual(["barren", "barren", "barren"]);
+    const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
+    const graph = new CityGraph(world, content);
+    const route = ["s_ashen_ridge", "s_deadwind_crossroads", "s_karazhan_gate", "s_karazhan"];
+    expect(graph.path(route[0], route[3])?.cities).toEqual(route);
+    expect(graph.neighbours(route[0]).find((edge) => edge.to === route[1])?.kind).toBe("pass");
+    for (const place of places) {
+      expect(graph.path("s_ashen_ridge", place.id), place.name).not.toBeNull();
+      if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
+    }
+    const points = content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city));
+    expect(points).toHaveLength(4);
+    expect(points).toContainEqual(expect.objectContaining({ id: "deadwind_karazhan_archive", city: route[3] }));
+  });
+});
+
+describe("Swamp of Sorrows", () => {
+  it("connects the wetlands to Deadwind and places the temple on an island reached by a causeway", () => {
+    const world = migrateWorld(load("worlds/continent-1.json"));
+    const content = load<ContentDef>("content/base.json");
+    const swamp = world.areas.find((area) => area.id === "a_region_25");
+    expect(swamp?.name).toBe("Swamp of Sorrows");
+    const regions = world.regions.filter((region) => region.area === swamp?.id);
+    expect(regions).toHaveLength(5);
+    expect(regions.every((region) => region.terrain === "marsh")).toBe(true);
+    const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
+    const graph = new CityGraph(world, content);
+    for (const place of places) {
+      expect(graph.path("s_eastwatch_cairn", place.id)?.cities.slice(0, 2), place.name)
+        .toEqual(["s_eastwatch_cairn", "s_splinterspear_junction"]);
+      if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
+    }
+
+    const temple = places.find((place) => place.id === "s_atal_hakkar")!;
+    const pool = world.features?.find((feature) => feature.id === "sos_pool_of_tears")!;
+    expect(pointInRing(temple.pos, pool.points)).toBe(true);
+    expect(pool.holes?.some((island) => pointInRing(temple.pos, island))).toBe(true);
+    expect(graph.neighbours(temple.id).map((edge) => [edge.to, edge.kind])).toEqual([["s_marshtide_watch", "bridge"]]);
+    expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(6);
+  });
+});
+
+describe("Redridge Mountains", () => {
+  it("connects the autumn foothills and both shores of Everstill to neighbouring regions", () => {
+    const world = migrateWorld(load("worlds/continent-1.json"));
+    const content = load<ContentDef>("content/base.json");
+    const area = world.areas.find((item) => item.id === "a_region_26");
+    expect(area?.name).toBe("Redridge Mountains");
+    const regions = world.regions.filter((region) => region.area === area?.id);
+    expect(regions).toHaveLength(5);
+    expect(regions.every((region) => region.terrain === "redridge")).toBe(true);
+    const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
+    const lake = world.features?.find((feature) => feature.id === "redridge_lake_everstill")!;
+    const graph = new CityGraph(world, content);
+    for (const place of places) {
+      expect(pointInRing(place.pos, lake.points), place.name).toBe(false);
+      expect(graph.path("s_eastvale_logging_camp", place.id)?.cities.slice(0, 2), place.name)
+        .toEqual(["s_eastvale_logging_camp", "s_lakeshire_crossroads"]);
+      if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
+    }
+    expect(graph.neighbours("s_everstill_landing").find((edge) => edge.to === "s_the_harborage")?.kind).toBe("pass");
+    expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(5);
+  });
+});
+
+it("blends only dry portions of a shared border where a river follows the rest", () => {
+  const world: WorldDef = {
+    ...migrateWorld(load("worlds/continent-1.json")),
+    vertices: { a: [0, 0], b: [100, 0], c: [100, 100], d: [0, 100], e: [200, 0], f: [200, 100] },
+    regions: [
+      { id: "wetland", name: "Wetland", terrain: "marsh", parts: [["a", "b", "c", "d"]] },
+      { id: "wastes", name: "Wastes", terrain: "blasted", parts: [["b", "e", "f", "c"]] },
+    ],
+    features: [{ id: "river", kind: "river", width: 10, points: [[100, 0], [100, 49]] }],
+  };
+  const borders = dryTerrainBorders(world);
+  const dry = borders.get("wetland")?.get("wastes");
+  expect(dry).toHaveLength(1);
+  expect(dry?.[0][0][1]).toBeGreaterThan(55);
+  expect(dry?.[0][1]).toEqual([100, 100]);
+  expect(borders.get("wastes")?.get("wetland")).toEqual(dry);
+  world.features![0].points[1] = [100, 100];
+  expect(dryTerrainBorders(world).get("wetland")?.has("wastes")).toBe(false);
+});
+
+describe("Burning Steppes", () => {
+  it("connects the volcanic region through Morgan’s Vigil and leaves Blackrock’s approach above the lava", () => {
+    const world = migrateWorld(load("worlds/continent-1.json"));
+    const content = load<ContentDef>("content/base.json");
+    const area = world.areas.find((item) => item.id === "a_region_17");
+    expect(area?.name).toBe("Burning Steppes");
+    const regions = world.regions.filter((region) => region.area === area?.id);
+    expect(regions).toHaveLength(5);
+    expect(regions.every((region) => region.terrain === "volcanic")).toBe(true);
+
+    const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
+    const graph = new CityGraph(world, content);
+    for (const place of places) {
+      expect(graph.path("s_northwatch_camp", place.id)?.cities.slice(0, 2), place.name)
+        .toEqual(["s_northwatch_camp", "s_morgans_vigil"]);
+      if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
+    }
+
+    const pools = world.features?.filter((feature) => feature.kind === "lava" && !feature.width) ?? [];
+    expect(pools).toHaveLength(3);
+    expect(world.features?.some((feature) => feature.kind === "lava" && !!feature.width)).toBe(true);
+    const ascent = graph.neighbours("s_blackrock_mountain")[0];
+    expect([ascent.to, ascent.kind]).toEqual(["s_blackrock_crossroads", "pass"]);
+    for (const point of ascent.points) expect(pools.some((pool) => pointInRing(point, pool.points))).toBe(false);
+    expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(6);
+  });
+});
+
+describe("Blasted Lands", () => {
+  it("uses the existing coastal outline and links the portal basin to both neighbouring regions", () => {
+    const world = migrateWorld(load("worlds/continent-1.json"));
+    const content = load<ContentDef>("content/base.json");
+    const area = world.areas.find((item) => item.id === "a_region_30_ii");
+    expect(area?.name).toBe("Blasted Lands");
+    const regions = world.regions.filter((region) => region.area === area?.id);
+    expect(regions.map((region) => region.terrain).sort()).toEqual(["blasted", "blasted", "blasted", "blasted", "tainted"]);
+    const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
+    const graph = new CityGraph(world, content);
+    expect(graph.neighbours("s_stonard").find((edge) => edge.to === "s_ashborder_crossroads")?.kind).toBe("pass");
+    expect(graph.neighbours("s_the_vice").find((edge) => edge.to === "s_altar_of_storms")?.kind).toBe("pass");
+    for (const place of places) {
+      expect(graph.path("s_stonard", place.id), place.name).not.toBeNull();
+      expect(graph.path("s_the_vice", place.id), place.name).not.toBeNull();
+      if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
+    }
+    expect(graph.neighbours("s_dark_portal").map((edge) => edge.to)).toEqual(["s_portal_crossroads", "s_red_reaches"]);
+    expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(6);
   });
 });

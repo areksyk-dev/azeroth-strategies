@@ -1,6 +1,7 @@
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
 import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
+import type { CitySpecialization } from "./cityPolicy";
 
 export const SAVE_SCHEMA_VERSION = 6;
 
@@ -10,7 +11,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand";
 
 export interface Project {
   id: number;
@@ -31,8 +32,10 @@ export interface Project {
   leader?: number;
   /** The builder party doing the work: construction only advances while it stands at the city. */
   builder?: number;
+  waitingForBuilder?: boolean;
   company?: Id;
   army?: number;
+  companySlot?: number;
 }
 
 export type UnitKind = "scout" | "builder" | "army" | "raiders";
@@ -46,6 +49,8 @@ export interface Unit {
   /** Scout captain or assigned general. */
   leader?: number;
   companies?: Id[];
+  /** Company levels keyed by roster slot. Missing entries start at level 1. */
+  companyLevels?: Record<number, number>;
   /** The city it stands in (or has just left, while on a leg). */
   at: Id;
   /** Cities still to visit after `at` (or after the end of the current leg). */
@@ -142,6 +147,11 @@ export interface CityState {
   buildingDistricts?: Record<Id, Id | null>;
   /** A built district without a recorded sector count has one sector. */
   districtSectors?: Record<Id, number>;
+  governor?: number;
+  specialization?: CitySpecialization;
+  automated?: boolean;
+  clearedLand?: boolean;
+  suspendedBuildings?: Id[];
 }
 
 export interface LogEntry {

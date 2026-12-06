@@ -1,8 +1,8 @@
 /**
  * Builds Continent 1 from Arek's colour sketch of the whole continent: every numbered region in the sketch is an
  * area of the world; Region 18 and Region 27 are filled in with their detailed maps (public/data/worlds/kraina-18.json
- * and kraina-27.json, built by build-kraina-18.ts and build-kraina-27.ts) and joined by a road; all other regions
- * stay empty for now (one subregion each, no towns, no roads).
+ * and kraina-27.json, built by build-kraina-18.ts and build-kraina-27.ts) and joined by a road. Duskwood
+ * replaces Region 22, and Stranglethorn Vale joins Regions 28 (III), 29 (II) and 30 (III).
  *   npx tsx scripts/build-continent.ts <continent-sketch.png>
  * Writes public/data/worlds/continent-1.json and public/data/scenarios/continent-1.json. The sketch is not kept in the repository.
  *
@@ -16,6 +16,13 @@ import { importImage } from "../src/editor/importImage";
 import { validateScenario, validateWorld } from "../src/core/data/validate";
 import { regionRings } from "../src/core/geo/geometry";
 import { migrateWorld } from "../src/core/data/migrate";
+import { addDuskwood } from "./duskwood";
+import { addStranglethorn } from "./stranglethorn";
+import { addDeadwind } from "./deadwind";
+import { addSwampOfSorrows } from "./swamp-of-sorrows";
+import { addBlastedLands } from "./blasted-lands";
+import { addRedridgeMountains } from "./redridge-mountains";
+import { addBurningSteppes } from "./burning-steppes";
 import type { ContentDef, FeatureDef, RoadDef, ScenarioDef, SketchDef, Vec2, WorldDef } from "../src/core/data/types";
 
 const [imgPath] = process.argv.slice(2);
@@ -299,6 +306,13 @@ world.areas.find((a) => a.id === "a_region_27")!.name = w27.name;
   const gate = shift([621, 121], o27);
   world.roads.push({ id: "road_region_18_27", a: "r_westbrook", b: "r_north", kind: "highway", points: Math.hypot(end[0] - gate[0], end[1] - gate[1]) < 1 ? [end, [end[0] + 1, end[1]]] : [end, [Math.round((end[0] + gate[0]) / 2), Math.round((end[1] + gate[1]) / 2)], gate] });
 }
+addDuskwood(world);
+addStranglethorn(world);
+addDeadwind(world);
+addSwampOfSorrows(world);
+addBlastedLands(world);
+addRedridgeMountains(world);
+addBurningSteppes(world);
 world.roads.sort((x, y) => x.id.localeCompare(y.id, "en", { numeric: true }));
 
 // 6. Validate and write.
@@ -310,7 +324,7 @@ const s27: ScenarioDef = JSON.parse(readFileSync("public/data/scenarios/kraina-2
 const scenario: ScenarioDef = {
   ...s18,
   id: "continent-1-1",
-  name: `${s18.name} i ${s27.name}`,
+  name: `${s18.name}, ${s27.name}, Duskwood, Stranglethorn Vale, Deadwind Pass, Swamp of Sorrows, Blasted Lands, Redridge Mountains i Burning Steppes`,
   world: "continent-1",
   factions: [...s18.factions, ...s27.factions.filter((f) => f.id !== "f_crown")],
 };

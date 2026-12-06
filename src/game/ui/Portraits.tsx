@@ -46,11 +46,36 @@ export function HeroPortrait({ leader, candidate = leader.candidate, year, class
 
 const armyPortraits = { infantry: 0, ranged: 1, cavalry: 2, siege: 3, support: 0 } as const;
 
-export function ArmyPortrait({ companies, className }: { companies: (CompanyDef | undefined)[]; className?: string }) {
-  const soldiers = [0, 0, 0, 0];
+const companyAtlases = {
+  "companies-infantry": ["footmen", "militia", "longbow_company"],
+  "companies-specialists": ["mounted_patrol", "field_mages", "chaplain_company"],
+  "companies-siege": ["bolt_thrower_crew", "trebuchet_company", "royal_guard"],
+};
+const companyPortraits = new Map(Object.entries(companyAtlases).flatMap(([atlas, ids]) =>
+  ids.map((id, row) => [id, { atlas, row }] as const),
+));
+
+type PortrayedCompany = CompanyDef & { level?: number };
+
+export function CompanyPortrait({ company, className }: { company: PortrayedCompany; className?: string }) {
+  const image = companyPortraits.get(company.id);
+  if (!image) return <PortraitTile atlas="army-portraits" index={armyPortraits[company.role]} columns={2} rows={2} className={className} />;
+  const level = company.level ?? 1;
+  return <PortraitTile atlas={image.atlas} index={image.row * 5 + level - 1} columns={5} rows={3} className={className} />;
+}
+
+export function ArmyPortrait({ companies, className }: { companies: (PortrayedCompany | undefined)[]; className?: string }) {
+  const byType = new Map<string, { soldiers: number; portrait: PortrayedCompany }>();
   for (const company of companies) {
-    if (company) soldiers[armyPortraits[company.role]] += company.soldiers;
+    if (!company) continue;
+    const type = byType.get(company.id);
+    if (!type) byType.set(company.id, { soldiers: company.soldiers, portrait: company });
+    else {
+      type.soldiers += company.soldiers;
+      if ((company.level ?? 1) > (type.portrait.level ?? 1)) type.portrait = company;
+    }
   }
-  return <PortraitTile atlas="army-portraits" index={soldiers.indexOf(Math.max(...soldiers))}
-    columns={2} rows={2} className={className} />;
+  const leading = [...byType.values()].sort((a, b) => b.soldiers - a.soldiers)[0];
+  return leading ? <CompanyPortrait company={leading.portrait} className={className} /> :
+    <PortraitTile atlas="army-portraits" index={0} columns={2} rows={2} className={className} />;
 }

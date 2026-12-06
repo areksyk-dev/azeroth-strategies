@@ -2,10 +2,11 @@ import { formatPower } from "../../core/battle/profiles";
 import { useState } from "react";
 import type { CompanyDef, GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
+import { companyLevels, companyName, companyProfile } from "../../core/sim/companies";
 import { leaderAge, leaderCareer, leaderRank } from "../../core/sim/leaders";
 import { Cost, ProjectRow } from "./hud";
 import { Icon } from "./Icon";
-import { ArmyPortrait, HeroPortrait } from "./Portraits";
+import { ArmyPortrait, CompanyPortrait, HeroPortrait } from "./Portraits";
 
 const roles: Record<CompanyDef["role"], { name: string; icon: string }> = {
   infantry: { name: "Piechota", icon: "sword" },
@@ -31,6 +32,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
   const [view, setView] = useState(initialView);
   const [cityId, setCityId] = useState(preferredCity);
   const [target, setTarget] = useState<number>();
+  const [selectedLevels, setSelectedLevels] = useState<Record<Id, number>>({});
   const city = cityId && cities.includes(cityId) ? cityId : cities.find((id) => engine.state.cities[id].buildings.includes("barracks")) ?? cities[0];
   const armies = engine.unitsOf(faction.id).filter((unit) => unit.kind === "army");
   const stationed = city ? engine.armiesAt(faction.id, city) : [];
@@ -62,26 +64,32 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
             </div>
             {!engine.state.cities[city].buildings.includes("barracks") && <p>Koszary można zbudować w osadzie od poziomu 2.</p>}
             <div className="leadership-grid">
-              {[...engine.companyById.values()].map((company) => {
-                const check = engine.canRecruitCompany(faction.id, city, company.id, canTarget ? target : undefined);
-                return <article className="leadership-card parchment" key={company.id}>
-                  <h4><Icon name={roles[company.role].icon} size={19} /> {company.name}</h4>
-                  <p>{roles[company.role].name} · {company.soldiers} żołnierzy</p>
-                  <p>Koszary poz. {company.barracksLevel} · {engine.companyDays(faction.id, city, company)} dni</p>
-                  <Cost bag={company.cost} data={data} have={faction.resources} />
-                  <button type="button" className="city-button" disabled={!check.ok} aria-label={`Werbuj ${company.name}`}
-                    onClick={() => onCommand({ type: "recruitCompany", faction: faction.id, city, company: company.id, army: canTarget ? target : undefined })}>Werbuj</button>
-                  {!check.ok && <small>{check.reason}</small>}
+              {[...engine.companyById.values()].map((definition) => {
+                const level = selectedLevels[definition.id] ?? 1;
+                const company = companyProfile(definition, level);
+                const check = engine.canRecruitCompany(faction.id, city, company.id, canTarget ? target : undefined, level);
+                return <article className="leadership-card parchment army-recruit-card" key={company.id}>
+                  <div className="army-recruit-art"><CompanyPortrait company={company} /></div>
+                  <div className="army-recruit-details">
+                    <h4><Icon name={roles[company.role].icon} size={19} /> {company.name}</h4>
+                    <div className="company-levels" role="group" aria-label={`Poziom oddziału ${definition.name}`}>
+                      {companyLevels.map((rank) => {
+                        const name = companyName(definition, rank);
+                        return <button key={rank} type="button" aria-pressed={rank === level} aria-label={`Poziom ${rank} · ${name}`} title={name}
+                          onClick={() => setSelectedLevels((levels) => ({ ...levels, [company.id]: rank }))}>{rank}</button>;
+                      })}
+                    </div>
+                    <p>{roles[company.role].name} · {company.soldiers} żołnierzy</p>
+                    <p>Koszary poz. {company.barracksLevel} · {engine.companyDays(faction.id, city, company)} dni</p>
+                    <Cost bag={company.cost} data={data} have={faction.resources} />
+                    <button type="button" className="city-button" disabled={!check.ok} aria-label={`Werbuj ${company.name}`}
+                      onClick={() => onCommand({ type: "recruitCompany", faction: faction.id, city, company: company.id, army: canTarget ? target : undefined, level })}>Werbuj</button>
+                    {!check.ok && <small>{check.reason}</small>}
+                  </div>
                 </article>;
               })}
             </div>
           </section> : <p>Werbunek wymaga własnej osady.</p>}
-          {projects.length > 0 && <section className="leadership-section">
-            <h3>Kolejka werbunku</h3>
-            {projects.map((project) => <ProjectRow key={project.id} data={data} p={project}
-              queued={faction.projects.filter((item) => item.builder === undefined).indexOf(project) >= data.content.rules.maxParallelProjects}
-              onCancel={() => onCommand({ type: "cancel", faction: faction.id, project: project.id })} />)}
-          </section>}
         </> : <section className="leadership-section">
           <h3>Armie w polu</h3>
           {armies.length ? <div className="leadership-grid">
@@ -89,11 +97,24 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
               const destination = army.route.at(-1) ?? army.leg?.to;
               const canAssign = engine.canAssignGeneral(faction.id, army.id, null);
               const general = generals.find(({ id }) => id === army.leader);
-              const companies = (army.companies ?? []).map((company) => engine.companyById.get(company));
+              const companies = engine.armyCompanies(army);
               return <article className="leadership-card parchment" key={army.id}>
                 <h4><ArmyPortrait companies={companies} /> {army.name} · {engine.armyStrength(army)} żołnierzy · <span className="army-power" title="Moc armii: siła oddziałów, morale i dowódca">⚔ {formatPower(engine.armyPower(army))}</span></h4>
                 <p>{destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`}</p>
-                <ul className="army-roster">{army.companies?.map((company, index) => <li key={index}>{engine.companyById.get(company)?.name ?? company}</li>)}</ul>
+                <ul className="army-roster">{companies.map((company, slot) => {
+                  if (!company) return <li key={slot}>{army.companies?.[slot]}</li>;
+                  const upgrade = engine.companyUpgrade(faction.id, army.id, slot);
+                  return <li key={slot}>
+                    <div className="army-company-row"><CompanyPortrait company={company} />
+                      <span>{company.name} · poz. {company.level}</span>
+                    </div>
+                    {upgrade && <div className="army-company-training">
+                      <Cost bag={upgrade.cost} data={data} have={faction.resources} /> <small>{upgrade.days} dni</small>
+                      <button type="button" className="city-button" disabled={!upgrade.check.ok} title={upgrade.check.reason}
+                        onClick={() => onCommand({ type: "trainCompany", faction: faction.id, army: army.id, slot })}>Szkol do poz. {upgrade.company.level} · {upgrade.company.name}</button>
+                    </div>}
+                  </li>;
+                })}</ul>
                 <label>Generał<select aria-label={`Generał · ${army.name}`} value={army.leader ?? ""} disabled={!canAssign.ok}
                   onChange={(event) => onCommand({ type: "assignGeneral", faction: faction.id, army: army.id, leader: event.currentTarget.value ? Number(event.currentTarget.value) : null })}>
                   <option value="">Bez generała</option>
@@ -110,6 +131,12 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
             })}
           </div> : <p>Zwerbuj pierwszy oddział w koszarach.</p>}
           {view === "field" && onTestBattle && <button type="button" className="city-button" onClick={onTestBattle}>Bitwa próbna pod Goldshire</button>}
+        </section>}
+        {projects.length > 0 && <section className="leadership-section">
+          <h3>Werbunek i szkolenie</h3>
+          {projects.map((project) => <ProjectRow key={project.id} data={data} p={project}
+            queued={faction.projects.filter((item) => item.builder === undefined).indexOf(project) >= data.content.rules.maxParallelProjects}
+            onCancel={() => onCommand({ type: "cancel", faction: faction.id, project: project.id })} />)}
         </section>}
       </div>
     </aside>

@@ -5,15 +5,21 @@ import { WildMarkers } from "./WildMarkers";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
 import { seenCities } from "../../core/sim/vision";
-import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { CompanyDef, GameData, Id, Vec2 } from "../../core/data/types";
+import type { CompanyDef, GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
-import { edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
+import { distToSegment, edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
-import { CITY_ASPECT, cityTexture, dashes, geometryFrom, MOUNTAIN_GLYPHS, mountainTexture, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
+import { Woodlands } from "./Woodlands";
+import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
+import { HILL_GLYPHS, MOUNTAIN_GLYPHS, RELIEF_GLYPHS, SCREE_GLYPHS, reliefTexture } from "./relief";
+import { DuskwoodMist } from "./DuskwoodMist";
+import { AtlasRegionLabels } from "./AtlasRegionLabels";
+import { CITADEL_ASPECT, citadelTexture } from "./citadel";
+import { dryTerrainBorders, isWaterTerrain, PAPER_SCALE, terrainPaletteTexture, type TerrainBorders } from "./terrainTransitions";
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
 
@@ -49,10 +55,14 @@ const useMap = () => useContext(MapCtx)!;
 // Layer heights. Flat layers are a few units apart (not fractions): with the camera hundreds of
 // units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
 // Roads lie on top of every border and every river (bridges and fords cross them).
-const H = { ground: -6, mountainBase: -3, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, road: 5, select: 6.5, label: 9 };
+const H = { ground: -6, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, road: 5, select: 6.5, label: 9 };
+const SEA_COLOR = "#7d9d97";
+const SEA_TEXTURE_SCALE = 360;
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
+  const ocean = props.data.world.id === "continent-1";
+  const landBorders = useMemo(() => dryTerrainBorders(props.data.world), [props.data.world]);
   const graph = useMemo(() => new CityGraph(props.data.world, props.data.content), [props.data.world, props.data.content]);
   const cells = useMemo(() => cityCells(props.data.world), [props.data.world]);
   const cityRegion = useMemo(() => new Map(props.data.world.settlements.map((c) => [c.id, c.region])), [props.data.world]);
@@ -66,41 +76,62 @@ export function MapView(props: Props) {
       onPointerMissed={() => props.onSelect(null)}
       style={{ position: "absolute", inset: 0 }}
     >
-      <color attach="background" args={["#1b140d"]} />
+      <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
       <CameraRig size={[w, h]} focus={props.focus} />
-      <Ground size={[w, h]} />
-      <Regions {...props} />
-      <Features data={props.data} />
+      <Ground size={[w, h]} ocean={ocean} />
+      <Regions {...props} landBorders={landBorders} />
+      <Features data={props.data} ocean={ocean} />
+      <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />
+      {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
+      {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
       <Sketches data={props.data} />
-      <RegionEdges data={props.data} />
-      <HierarchyBorders data={props.data} />
+      <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
+      {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
       <Roads data={props.data} mode={props.mode} />
-      <FactionBorders data={props.data} state={props.state} />
+      {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
       {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
       <WildMarkers data={props.data} state={props.state} seen={seen} />
       <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
       <Labels data={props.data} state={props.state} />
-      <SettlementLabels data={props.data} />
+      <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
       <SettlementYields data={props.data} state={props.state} />
-      <AreaLabels data={props.data} />
+      <AreaLabels data={props.data} terrain={props.mode === "terrain"} />
     </Canvas>
     </MapCtx.Provider>
   );
 }
 
-function Ground({ size }: { size: [number, number] }) {
+function paperUV(geo: THREE.BufferGeometry, scale: number) {
+  const points = geo.getAttribute("position");
+  const uv = new Float32Array(points.count * 2);
+  for (let i = 0; i < points.count; i++) {
+    uv[2 * i] = points.getX(i) / scale;
+    uv[2 * i + 1] = -points.getZ(i) / scale;
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return geo;
+}
+
+function Ground({ size: [w, h], ocean }: { size: Vec2; ocean: boolean }) {
+  const aspect = useThree((state) => state.viewport.aspect);
   const tex = useMemo(() => {
+    if (ocean) return atlasSeaTexture();
     const t = parchmentTexture();
     t.repeat.set(8, 8);
     return t;
-  }, []);
-  const pad = 2000;
+  }, [ocean]);
+  const geometry = useMemo(() => {
+    const pad = ocean ? Math.max(w, h) * 2 * Math.max(2, aspect) : 2000;
+    const plane = new THREE.PlaneGeometry(w + pad, h + pad);
+    plane.rotateX(-Math.PI / 2);
+    plane.translate(w / 2, H.ground, h / 2);
+    return ocean ? paperUV(plane, SEA_TEXTURE_SCALE) : plane;
+  }, [w, h, ocean, aspect]);
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[size[0] / 2, H.ground, size[1] / 2]}>
-      <planeGeometry args={[size[0] + pad, size[1] + pad]} />
-      <meshBasicMaterial map={tex} color="#6d5a3f" />
+    <mesh geometry={geometry}>
+      <meshBasicMaterial map={tex} color={ocean ? SEA_COLOR : "#e2c99e"} />
     </mesh>
   );
 }
@@ -119,6 +150,7 @@ function areaColor(data: GameData, areaId: Id | undefined): THREE.Color {
 /** Political map: land nobody owns yet is a translucent grey; it takes its owner's colour once claimed. */
 const UNOWNED_GREY = "#9b9b97";
 const UNOWNED_OPACITY = 0.55;
+const TERRAIN_HOVER = new THREE.Color(1.13, 1.10, 1.02);
 
 function cityOwner(state: GameState, city: Id): Id | null {
   return state.cities[city]?.owner ?? null;
@@ -149,16 +181,29 @@ function cellColor(data: GameData, state: GameState, city: Id, regionKnown: bool
     c.getHSL(hsl);
     c.setHSL(hsl.h, hsl.s * 0.35, Math.min(0.75, hsl.l + 0.15));
   }
-  if (!regionKnown && !terrain?.impassable && !(mode === "political" && !owner)) c.multiplyScalar(0.55); // fog of the unknown
+  if (!regionKnown && !terrain?.impassable && !(mode === "political" && !owner)) c.multiplyScalar(0.55);
   if (hovered) c.lerp(tmpA.set("#fff3d0"), 0.22);
   return c;
 }
 
 /** The land, drawn in cells: each city's part of its subregion (the whole subregion where it has one city). */
-function Regions({ data, state, mode, onSelect, onSelectCity, onOrder }: Props) {
+function Regions({ data, state, mode, onSelect, onSelectCity, onOrder, landBorders }: Props & { landBorders: TerrainBorders }) {
   const { cells, seen, cityRegion } = useMap();
+  const paper = useMemo(() => parchmentTexture("#f6eedb"), []);
+  const palette = useMemo(() => terrainPaletteTexture(data.world, data.content, landBorders), [data.world, data.content, landBorders]);
+  const [w, h] = data.world.size;
+  useEffect(() => () => palette.dispose(), [palette]);
+  const applyPalette = useCallback<THREE.MeshBasicMaterial["onBeforeCompile"]>((shader) => {
+    shader.uniforms.atlasPalette = { value: palette };
+    shader.uniforms.atlasScale = { value: new THREE.Vector2(PAPER_SCALE / w, PAPER_SCALE / h) };
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform sampler2D atlasPalette;\nuniform vec2 atlasScale;")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        diffuseColor.rgb *= texture2D(atlasPalette, vec2(vMapUv.x * atlasScale.x, 1.0 + vMapUv.y * atlasScale.y)).rgb;`);
+  }, [palette, w, h]);
   const geos = useMemo(
-    () => [...cells].filter(([, rings]) => rings.length).map(([id, rings]) => ({ id, region: cityRegion.get(id)!, geo: polygonGeometry(rings, H.fill) })),
+    () => [...cells].filter(([, rings]) => rings.length).map(([id, rings]) =>
+      ({ id, region: cityRegion.get(id)!, geo: paperUV(polygonGeometry(rings, H.fill), PAPER_SCALE) })),
     [cells, cityRegion],
   );
   const knownRegions = useMemo(() => {
@@ -167,7 +212,6 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onOrder }: Props) 
     return k;
   }, [seen, cityRegion]);
   const [hover, setHover] = useState<Id | null>(null);
-  const [w, h] = data.world.size;
   /** The city whose territory holds the point: by the cells, else the nearest city of the subregion under it. */
   const hit = (x: number, y: number): { id: Id; region: Id } | null => {
     for (const [id, rings] of cells) if (rings.some((r) => pointInRing([x, y], r))) return { id, region: cityRegion.get(id)! };
@@ -188,7 +232,10 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onOrder }: Props) 
     <group>
       {geos.map(({ id, region, geo }) => (
         <mesh key={id} geometry={geo}>
-          <meshBasicMaterial color={cellColor(data, state, id, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide} transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.9} />
+          {mode === "terrain"
+            ? <meshBasicMaterial key="terrain" map={paper} onBeforeCompile={applyPalette} color={hover === id ? TERRAIN_HOVER : "#fff"} side={THREE.DoubleSide} />
+            : <meshBasicMaterial key="overlay" color={cellColor(data, state, id, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide}
+                transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.95} />}
         </mesh>
       ))}
       {/* One invisible plane takes the clicks, so a gap in the drawn cells never swallows an order. */}
@@ -220,26 +267,20 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onOrder }: Props) 
   );
 }
 
-function RegionEdges({ data }: { data: GameData }) {
+function RegionEdges({ data, terrain }: { data: GameData; terrain: boolean }) {
   const geo = useMemo(() => {
     const pos: number[] = [];
-    const done = new Set<string>();
-    for (const r of data.world.regions) {
-      for (const ring of r.parts) {
-        for (let i = 0; i < ring.length; i++) {
-          const a = ring[i], b = ring[(i + 1) % ring.length];
-          const k = a < b ? a + b : b + a;
-          if (done.has(k)) continue;
-          done.add(k);
-          ribbon([data.world.vertices[a], data.world.vertices[b]], 1.1, H.edge, pos);
-        }
-      }
+    const waterRegions = new Set(data.world.regions.filter((region) => isWaterTerrain(region.terrain)).map((region) => region.id));
+    for (const [edge, owners] of edgeOwners(data.world)) {
+      if (terrain && owners.length > 1 && !owners.some((owner) => waterRegions.has(owner))) continue;
+      const [a, b] = edge.split("|");
+      ribbon([data.world.vertices[a], data.world.vertices[b]], 1.1, terrain ? H.water - 0.5 : H.edge, pos);
     }
     return geometryFrom(pos);
-  }, [data.world]);
+  }, [data.world, terrain]);
   return (
     <mesh geometry={geo}>
-      <meshBasicMaterial color="#2b1f12" transparent opacity={0.55} side={THREE.DoubleSide} />
+      <meshBasicMaterial color="#2b1f12" transparent opacity={terrain ? 0.26 : 0.55} side={THREE.DoubleSide} />
     </mesh>
   );
 }
@@ -252,18 +293,33 @@ function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
       const k = data.content.roadKinds.find((x) => x.id === r.kind);
       if (!k) continue;
       if (k.id === "wild" && mode !== "logistics") continue;
-      const list = by.get(k.id) ?? [];
-      const w = mode === "logistics" ? k.width * 1.3 : k.width;
-      if (k.dash) for (const d of dashes(r.points, k.dash[0], k.dash[1])) ribbon(d, w, H.road, list);
+      const atlas = mode === "terrain" && ["highway", "road", "track", "pass"].includes(k.id);
+      const color = atlas ? (r.id.startsWith("burning_") ? "#bba081" : "#493623") : k.color;
+      const list = by.get(color) ?? [];
+      const w = mode === "logistics" ? k.width * 1.3 : atlas ? (k.id === "highway" ? 2.8 : 1.7) : k.width;
+      const dash = atlas ? (k.id === "highway" ? [3.2, 3.9] : [1.7, 3.1]) : k.dash;
+      if (dash) for (const d of dashes(r.points, dash[0], dash[1])) {
+        const [[x, z]] = d;
+        const width = atlas ? w * (0.85 + Math.sin(x * 17 + z * 3) * 0.14) : w;
+        ribbon(d, width, H.road, list);
+        if (atlas) for (const [cx, cz] of [d[0], d.at(-1)!]) {
+          for (let i = 0; i < 6; i++) {
+            const a = i * Math.PI / 3, b = a + Math.PI / 3;
+            const radius = width / 2;
+            list.push(cx, H.road, cz, cx + Math.cos(a) * radius, H.road, cz + Math.sin(a) * radius,
+              cx + Math.cos(b) * radius, H.road, cz + Math.sin(b) * radius);
+          }
+        }
+      }
       else ribbon(r.points, w, H.road - 0.4, list);
-      by.set(k.id, list);
+      by.set(color, list);
     }
-    return [...by].map(([id, pos]) => ({ id, geo: geometryFrom(pos), color: data.content.roadKinds.find((x) => x.id === id)!.color }));
+    return [...by].map(([color, pos]) => ({ color, geo: geometryFrom(pos) }));
   }, [data.world, data.content, mode]);
   return (
     <group>
       {groups.map((g) => (
-        <mesh key={g.id} geometry={g.geo}>
+        <mesh key={g.color} geometry={g.geo}>
           <meshBasicMaterial color={g.color} side={THREE.DoubleSide} />
         </mesh>
       ))}
@@ -275,13 +331,14 @@ function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
  * Lakes and rivers (water over the land; a river is a line with a width) and
  * mountains: a painted base with hand-drawn peaks lying on the map, like on a paper map.
  */
-function Features({ data }: { data: GameData }) {
+function Features({ data, ocean }: { data: GameData; ocean: boolean }) {
   const built = useMemo(() => {
     const feats = data.world.features ?? [];
+    const seas = ocean ? [] : feats.filter((f) => f.kind === "sea" && !f.width);
     const water = feats.filter((f) => f.kind === "lake" || f.kind === "river");
-    const areas = water.filter((f) => !f.width);
-    const lines = water.filter((f) => f.width);
+    const lava = feats.filter((f) => f.kind === "lava");
     const mountains = feats.filter((f) => f.kind === "mountains" && !f.width);
+    const passes = data.world.roads.filter((r) => r.kind === "pass");
     // Ridges (escarpments): a thin line with short hatching on the downhill side.
     const ridge: number[] = [], ticks: number[] = [];
     for (const f of feats.filter((x) => x.kind === "ridge")) {
@@ -301,77 +358,156 @@ function Features({ data }: { data: GameData }) {
         carry = ((carry - len) % 7 + 7) % 7;
       }
     }
-    const shore: number[] = [];
-    const lineWater: number[] = [];
-    // Shore lines sit under the water (drawn first, pushed back), so where a river runs into a lake
-    // the water covers them and only the outer rim shows.
-    for (const f of areas) for (const r of [f.points, ...(f.holes ?? [])]) ribbon([...r, r[0], r[1]], 2.6, H.water - 0.4, shore);
-    for (const f of lines) {
-      ribbon(f.points, f.width!, H.water, lineWater);
-      ribbon(f.points, f.width! + 2.4, H.water - 0.4, shore);
-    }
+    const waterLayers = [false, true].flatMap((swamp) => {
+      const features = water.filter((f) => f.id.startsWith("sos_") === swamp);
+      if (!features.length) return [];
+      const areas = features.filter((f) => !f.width);
+      const shore: number[] = [], lines: number[] = [];
+      // Draw the banks below the water so converging streams share an unbroken surface.
+      const bank = swamp ? 3.8 : 2.6;
+      for (const f of areas) for (const ring of [f.points, ...(f.holes ?? [])])
+        ribbon([...ring, ring[0], ring[1]], bank, H.water - 0.4, shore);
+      for (const f of features) {
+        if (!f.width) continue;
+        ribbon(f.points, f.width, H.water, lines);
+        ribbon(f.points, f.width + bank, H.water - 0.4, shore);
+      }
+      return [{
+        swamp,
+        areas: areas.length ? paperUV(polygonGeometry(areas.map((f) => f.points), H.water, areas.map((f) => f.holes)), 250) : null,
+        lines: paperUV(geometryFrom(lines), 250),
+        shore: geometryFrom(shore),
+      }];
+    });
+    const molten = lava.length ? (() => {
+      const basin = lava.filter((f) => !f.width);
+      const crust: number[] = [], flows: number[] = [], embers: number[] = [];
+      for (const f of basin) for (const bank of [f.points, ...(f.holes ?? [])])
+        ribbon([...bank, bank[0], bank[1]], 6.6, H.water - 0.3, crust);
+      for (const flow of lava) {
+        if (!flow.width) continue;
+        ribbon(flow.points, flow.width + 6.6, H.water - 0.3, crust);
+        ribbon(flow.points, flow.width, H.water, flows);
+        ribbon(flow.points, Math.max(0.9, flow.width * 0.21), H.water + 0.15, embers);
+      }
+      return {
+        basin: paperUV(polygonGeometry(basin.map((f) => f.points), H.water, basin.map((f) => f.holes)), 115),
+        flows: paperUV(geometryFrom(flows), 115), crust: geometryFrom(crust), embers: geometryFrom(embers),
+      };
+    })() : null;
     // Peaks: a loose grid inside each mountain outline, jittered deterministically,
     // drawn from the back (north) to the front so nearer peaks overlap farther ones.
-    const peaks: { x: number; z: number; s: number; g: number }[] = [];
+    const peaks: { x: number; z: number; w: number; h: number; g: number; tint?: "ash" | "rust" | "ochre" | "soot" }[] = [];
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (const f of mountains) {
       const [x0, y0, x1, y1] = bbox(f.points);
-      const step = 24;
+      const tint = f.id.startsWith("deadwind_") ? "ash" : f.id.startsWith("blasted_") ? "rust"
+        : f.id.startsWith("redridge_") ? "ochre" : f.id.startsWith("burning_") ? "soot" : undefined;
+      const step = tint ? 22 : 26;
       for (let y = y0 + step / 2; y < y1; y += step * 0.8)
         for (let x = x0 + step / 2; x < x1; x += step) {
-          const p: Vec2 = [x + (rnd() - 0.5) * step * 0.8, y + (rnd() - 0.5) * step * 0.5];
-          if (pointInRing(p, f.points)) peaks.push({ x: p[0], z: p[1], s: 0.75 + rnd() * 0.55, g: Math.floor(rnd() * MOUNTAIN_GLYPHS) });
+          const p: Vec2 = [x + (rnd() - 0.5) * step, y + (rnd() - 0.5) * step * 0.8];
+          if (pointInRing(p, f.points) && !passes.some((r) => r.points.some((b, i) => i > 0 && distToSegment(p, r.points[i - 1], b) < 20))) {
+            peaks.push({ x: p[0], z: p[1], w: 29 + rnd() * 37, h: 24 + rnd() * 38, g: Math.floor(rnd() * MOUNTAIN_GLYPHS), tint });
+          }
         }
     }
+    for (const region of data.world.regions.filter((r) => r.terrain === "hills" || r.terrain === "redridge" || r.id === "r_northshire")) {
+      const western = region.area === "a_region_27";
+      const autumn = region.terrain === "redridge";
+      const localRoads = data.world.roads.filter((r) => r.a === region.id || r.b === region.id);
+      const step = western || autumn ? 55 : 42;
+      for (const ring of regionRings(data.world, region)) {
+        const [x0, y0, x1, y1] = bbox(ring);
+        for (let y = y0 + step / 2; y < y1; y += step * 0.56) {
+          for (let x = x0 + step / 2; x < x1; x += step) {
+            const p: Vec2 = [x + (rnd() - 0.5) * step, y + (rnd() - 0.5) * step * 0.7];
+            if (rnd() > (western || autumn ? 0.42 : 0.69) || !pointInRing(p, ring) || mountains.some((f) => pointInRing(p, f.points))) continue;
+            if (water.some((f) => f.width ? f.points.some((b, i) => i > 0 && distToSegment(p, f.points[i - 1], b) < f.width! / 2 + 8)
+              : pointInRing(p, f.points) && !(f.holes ?? []).some((hole) => pointInRing(p, hole)))) continue;
+            if (localRoads.some((r) => r.points.some((b, i) => i > 0 && distToSegment(p, r.points[i - 1], b) < 12))) continue;
+            peaks.push({ x: p[0], z: p[1], w: 39 + rnd() * 36, h: 16 + rnd() * 14, g: MOUNTAIN_GLYPHS + Math.floor(rnd() * HILL_GLYPHS) });
+          }
+        }
+      }
+    }
+    for (const region of data.world.regions.filter((r) => r.terrain === "barren" || r.terrain === "blasted" || r.terrain === "volcanic")) {
+      const localRoads = data.world.roads.filter((r) => r.a === region.id || r.b === region.id);
+      const settlements = data.world.settlements.filter((s) => s.region === region.id);
+      for (const ring of regionRings(data.world, region)) {
+        const [x0, z0, x1, z1] = bbox(ring);
+        for (let z = z0 + 8; z < z1; z += 16) for (let x = x0 + 8; x < x1; x += 16) {
+          const p: Vec2 = [x + (rnd() - 0.5) * 16, z + (rnd() - 0.5) * 16];
+          const density = 0.49 + Math.sin(p[0] / 29) * Math.cos(p[1] / 22) * 0.36;
+          if (rnd() > density || !pointInRing(p, ring) || mountains.some((f) => pointInRing(p, f.points))) continue;
+          if (region.terrain === "volcanic" && lava.some((f) => f.width
+            ? f.points.some((b, i) => i > 0 && distToSegment(p, f.points[i - 1], b) < f.width! / 2 + 5)
+            : pointInRing(p, f.points))) continue;
+          if (localRoads.some((r) => r.points.some((b, i) => i > 0 && distToSegment(p, r.points[i - 1], b) < 7))) continue;
+          if (settlements.some((s) => Math.hypot(s.pos[0] - p[0], s.pos[1] - p[1]) < 12)) continue;
+          peaks.push({ x: p[0], z: p[1], w: 17 + rnd() * 20, h: 15 + rnd() * 15, g: MOUNTAIN_GLYPHS + HILL_GLYPHS + Math.floor(rnd() * SCREE_GLYPHS),
+            tint: region.terrain === "blasted" ? "rust" : region.terrain === "volcanic" ? "soot" : undefined });
+        }
+      }
+    }
     peaks.sort((a, b) => a.z - b.z);
-    const pos: number[] = [], uv: number[] = [];
-    peaks.forEach((p, i) => {
-      const w = 25 * p.s, h = 25 * p.s;
+    const pos: number[] = [], uv: number[] = [], colors: number[] = [];
+    const tints = { ash: new THREE.Color("#b5bbc1"), rust: new THREE.Color("#e2af97"), ochre: new THREE.Color("#efd0a0"), soot: new THREE.Color("#919797") };
+    peaks.forEach((p) => {
+      const { w, h } = p;
       const y = H.border + 0.5; // above borders: peaks may overlap the edge of a subregion
       const l = p.x - w / 2, r = p.x + w / 2, top = p.z - h * 0.88, bot = p.z + h * 0.12;
-      const u0 = p.g / MOUNTAIN_GLYPHS, u1 = (p.g + 1) / MOUNTAIN_GLYPHS;
+      const u0 = (p.g + 0.004) / RELIEF_GLYPHS, u1 = (p.g + 0.996) / RELIEF_GLYPHS;
       pos.push(l, y, bot, r, y, bot, r, y, top, l, y, bot, r, y, top, l, y, top);
       uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
+      const tint = p.tint ? tints[p.tint] : undefined;
+      for (let i = 0; i < 6; i++) colors.push(tint?.r ?? 1, tint?.g ?? 1, tint?.b ?? 1);
     });
     const peakGeo = geometryFrom(pos);
     peakGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    peakGeo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     return {
       ridge: geometryFrom(ridge),
       ticks: geometryFrom(ticks),
-      water: areas.length ? polygonGeometry(areas.map((f) => f.points), H.water, areas.map((f) => f.holes)) : null,
-      lineWater: geometryFrom(lineWater),
-      shore: geometryFrom(shore),
-      mountains: mountains.length ? polygonGeometry(mountains.map((f) => f.points), H.mountainBase) : null,
+      waterLayers,
+      molten,
+      sea: seas.length ? paperUV(polygonGeometry(seas.map((f) => f.points), H.fill - 0.35, seas.map((f) => f.holes)), SEA_TEXTURE_SCALE) : null,
       peakGeo,
       hasPeaks: peaks.length > 0,
     };
-  }, [data.world]);
-  const peakTex = useMemo(() => mountainTexture(), []);
-  const waterMat = { color: "#4f86a8", side: THREE.DoubleSide } as const;
+  }, [data.world, ocean]);
+  const peakTex = useMemo(reliefTexture, []);
+  const waterTexture = useMemo(() => parchmentTexture("#f5f7ea", "45,107,117"), []);
+  const swampTexture = useMemo(() => parchmentTexture("#edf1da", "41,79,59"), []);
+  const seaTexture = built.sea ? atlasSeaTexture() : null;
+  const lavaMat = built.molten ? { map: atlasLavaTexture(), color: "#fc9048", side: THREE.DoubleSide } : null;
   return (
     <group>
-      {built.mountains && (
-        <mesh geometry={built.mountains}>
-          <meshBasicMaterial color="#a08660" side={THREE.DoubleSide} />
-        </mesh>
-      )}
+      {built.sea && <mesh geometry={built.sea}>
+        <meshBasicMaterial map={seaTexture} color={SEA_COLOR} side={THREE.DoubleSide} />
+      </mesh>}
       {built.hasPeaks && (
         <mesh geometry={built.peakGeo} renderOrder={1}>
-          <meshBasicMaterial map={peakTex} transparent opacity={0.78} alphaTest={0.05} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial map={peakTex} vertexColors transparent opacity={0.95} alphaTest={0.05} depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
       )}
-      <mesh geometry={built.shore}>
-        <meshBasicMaterial color="#a9c8d2" side={THREE.DoubleSide} />
-      </mesh>
-      {built.water && (
-        <mesh geometry={built.water}>
-          <meshBasicMaterial {...waterMat} />
-        </mesh>
-      )}
-      <mesh geometry={built.lineWater}>
-        <meshBasicMaterial {...waterMat} />
-      </mesh>
+      {built.waterLayers.map(({ swamp, areas, lines, shore }) => {
+        const waterMat = { map: swamp ? swampTexture : waterTexture, color: swamp ? "#779592" : "#789fa1", side: THREE.DoubleSide } as const;
+        return <group key={swamp ? "swamp" : "freshwater"}>
+          <mesh geometry={shore}>
+            <meshBasicMaterial color={swamp ? "#4c5740" : "#4d543f"} side={THREE.DoubleSide} />
+          </mesh>
+          {areas && <mesh geometry={areas}><meshBasicMaterial {...waterMat} /></mesh>}
+          <mesh geometry={lines}><meshBasicMaterial {...waterMat} /></mesh>
+        </group>;
+      })}
+      {built.molten && lavaMat && <group>
+        <mesh geometry={built.molten.crust}><meshBasicMaterial color="#6e3728" side={THREE.DoubleSide} /></mesh>
+        <mesh geometry={built.molten.basin}><meshBasicMaterial {...lavaMat} /></mesh>
+        <mesh geometry={built.molten.flows}><meshBasicMaterial {...lavaMat} /></mesh>
+        <mesh geometry={built.molten.embers}><meshBasicMaterial color="#ffad54" side={THREE.DoubleSide} /></mesh>
+      </group>}
       <mesh geometry={built.ridge} renderOrder={1}>
         <meshBasicMaterial color="#33220f" transparent opacity={0.42} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
@@ -385,45 +521,76 @@ function Features({ data }: { data: GameData }) {
 /** Light pencil sketches of fields, vineyards and buildings lying on the land. */
 function Sketches({ data }: { data: GameData }) {
   const tex = useMemo(() => sketchTexture(), []);
-  const geo = useMemo(() => {
-    const pos: number[] = [], uv: number[] = [];
+  const layers = useMemo(() => {
+    const sketchesLayer = { pos: [] as number[], uv: [] as number[] };
+    const volcanoLayer = { pos: [] as number[], uv: [] as number[] };
     const n = SKETCH_KINDS.length;
-    const sketches = [...(data.world.sketches ?? [])].sort((a, b) => a.pos[1] - b.pos[1]);
+    const decorative = data.world.sketches ?? [];
+    const glyphs: Partial<Record<Id, SketchDef["kind"]>> = {
+      village: "hut", major_site: "fort", lumber: "camp", mine: "camp", quarry: "camp", temple: "temple",
+      ruins: "tower", watchtower: "tower", port: "hut",
+    };
+    const places = data.world.settlements.flatMap((s): SketchDef[] => {
+      const kind = glyphs[s.kind];
+      if (!kind || s.id.startsWith("s_auto_") || decorative.some((item) => Math.hypot(s.pos[0] - item.pos[0], s.pos[1] - item.pos[1]) < 22)) return [];
+      return [{ id: s.id, kind, size: s.kind === "major_site" ? 43 : 27, pos: [s.pos[0], s.pos[1] - 4] }];
+    });
+    const sketches = [...decorative, ...places].sort((a, b) => a.pos[1] - b.pos[1]);
     sketches.forEach((s, i) => {
       const w = s.size ?? 24, h = w;
       const a = ((s.angle ?? 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
       const g = Math.max(0, SKETCH_KINDS.indexOf(s.kind));
-      const y = H.water + 0.7 + i * 0.002;
+      const y = (s.kind === "spire" || s.kind === "portal" || s.kind === "volcano" ? H.road + 0.3 : H.water + 0.7) + i * 0.002;
       // Corners (local, y down) rotated about the centre; a building's base sits on its position.
       const base = s.kind === "field" || s.kind === "vineyard" ? 0.5 : 0.88;
       const c = (lx: number, ly: number): [number, number] => [s.pos[0] + lx * ca - ly * sa, s.pos[1] + lx * sa + ly * ca];
       const bl = c(-w / 2, h * (1 - base)), br = c(w / 2, h * (1 - base)), tr = c(w / 2, -h * base), tl = c(-w / 2, -h * base);
       const u0 = g / n, u1 = (g + 1) / n;
+      const { pos, uv } = s.kind === "volcano" ? volcanoLayer : sketchesLayer;
       pos.push(bl[0], y, bl[1], br[0], y, br[1], tr[0], y, tr[1], bl[0], y, bl[1], tr[0], y, tr[1], tl[0], y, tl[1]);
       uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
     });
-    const g = geometryFrom(pos);
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-    return g;
+    return [sketchesLayer, volcanoLayer].map(({ pos, uv }) => {
+      const geometry = geometryFrom(pos);
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      return geometry;
+    });
   }, [data.world]);
-  if (!(data.world.sketches ?? []).length) return null;
   return (
-    <mesh geometry={geo} renderOrder={1}>
-      <meshBasicMaterial map={tex} transparent opacity={0.9} alphaTest={0.04} depthWrite={false} side={THREE.DoubleSide} />
-    </mesh>
+    <group>
+      <mesh geometry={layers[0]} renderOrder={1}>
+        <meshBasicMaterial map={tex} transparent opacity={0.9} alphaTest={0.04} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+      {layers[1].getAttribute("position").count > 0 && <mesh geometry={layers[1]}>
+        <meshBasicMaterial map={tex} alphaTest={0.35} side={THREE.DoubleSide} />
+      </mesh>}
+    </group>
   );
 }
 
-/** Settlement names next to their markers, shown when zoomed in. */
-function SettlementLabels({ data }: { data: GameData }) {
+const ATLAS_LANDMARKS = new Set([
+  "s_gromgol", "s_moshogg", "s_zul_gurub", "s_gurubashi_arena", "s_booty_bay", "s_vile_reef", "s_karazhan", "s_the_vice",
+  "s_stonard", "s_bogpaddle", "s_atal_hakkar", "s_marshtide_watch",
+  "s_dreadmaul_hold", "s_nethergarde_keep", "s_dark_portal", "s_altar_of_storms", "s_surwich",
+  "s_lakeshire", "s_stonewatch_keep", "s_ilgalar_tower",
+  "s_blackrock_mountain", "s_thaurissan_ruins", "s_morgans_vigil", "s_flame_crest",
+]);
+
+/** Settlement names next to their markers, with main landmarks visible at atlas scale. */
+function SettlementLabels({ data, terrain }: { data: GameData; terrain: boolean }) {
   const items = useMemo(
     () =>
       data.world.settlements
         .filter((s) => !s.id.startsWith("s_auto_"))
         .map((s) => {
           const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
-          const h = isSite(data.world, s) ? 7 : 9;
-          return { id: s.id, p: s.pos, tex, aspect, h, dy: s.kind === "capital" ? h + 34 : h + 7 };
+          const overview = ATLAS_LANDMARKS.has(s.id);
+          const h = s.kind === "capital" ? 15 : terrain && overview ? 12 : isSite(data.world, s) ? 7 : 9;
+          if (s.kind === "capital") {
+            const { center, width } = capitalPlacement(data.world, s);
+            return { id: s.id, p: center, tex, aspect, h, overview, dy: -(width / CITADEL_ASPECT) * 0.43 };
+          }
+          return { id: s.id, p: s.pos, tex, aspect, h, overview, dy: h + 7 };
         })
         // Names that would overlap (at a typical zoom) are moved down one line.
         .sort((a, b) => a.p[0] - b.p[0])
@@ -436,7 +603,7 @@ function SettlementLabels({ data }: { data: GameData }) {
           }
           return it;
         }),
-    [data.world],
+    [data.world, terrain],
   );
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
@@ -446,7 +613,8 @@ function SettlementLabels({ data }: { data: GameData }) {
     const o = THREE.MathUtils.clamp((1300 - y) / 500, 0, 1);
     // A little larger when the camera is high, so the names stay readable.
     const k = THREE.MathUtils.clamp(y / 650, 1, 1.9);
-    mats.current.forEach((m) => m && (m.opacity = o));
+    const far = THREE.MathUtils.clamp((1930 - y) / 420, 0, 1);
+    mats.current.forEach((m, i) => m && (m.opacity = terrain && items[i]?.overview ? Math.max(far, o) : o));
     meshes.current.forEach((m) => m && m.scale.set(k, k, 1));
   });
   return (
@@ -498,7 +666,11 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
       if (!rows.length) return null;
       const { tex, aspect } = yieldsTexture(rows);
       const h = isSite(data.world, s) ? 11 : 13;
-      return { id: s.id, p: s.pos, tex, aspect, h, dy: (s.kind === "capital" ? 34 + 9 + 7 : 9 + 7) + (isSite(data.world, s) ? 12 : 14) };
+      if (s.kind === "capital") {
+        const { center, width } = capitalPlacement(data.world, s);
+        return { id: s.id, p: center, tex, aspect, h, dy: -(width / CITADEL_ASPECT) * 0.43 + 22 };
+      }
+      return { id: s.id, p: s.pos, tex, aspect, h, dy: 16 + (isSite(data.world, s) ? 12 : 14) };
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
@@ -542,7 +714,7 @@ function HierarchyBorders({ data }: { data: GameData }) {
   return (
     <group>
       <mesh geometry={areaGeo}>
-        <meshBasicMaterial color="#2b1f12" transparent opacity={0.8} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#403722" transparent opacity={0.8} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={contGeo}>
         <meshBasicMaterial color="#1a120a" side={THREE.DoubleSide} />
@@ -674,13 +846,38 @@ function UnitMarker({ data, state, unit, slot, selected, onSelect, onContext }: 
 }
 
 function Settlements({ data, state }: { data: GameData; state: GameState }) {
+  const fort = useMemo(() => {
+    const geo = new THREE.PlaneGeometry(32, 32);
+    const uv = geo.getAttribute("uv");
+    const glyph = SKETCH_KINDS.indexOf("fort");
+    for (let i = 0; i < uv.count; i++) uv.setX(i, (glyph + uv.getX(i)) / SKETCH_KINDS.length);
+    return geo;
+  }, []);
+  const ink = useMemo(sketchTexture, []);
   return (
     <group>
       {data.world.settlements.filter((s) => !s.id.startsWith("s_auto_")).map((s) => {
         const kind = data.content.settlementKinds.find((k) => k.id === s.kind);
         const owner = state.cities[s.id]?.owner;
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
-        if (s.kind === "capital") return <City key={s.id} pos={s.pos} />;
+        if (s.kind === "capital") return <City key={s.id} world={data.world} settlement={s} />;
+        if (s.kind === "crossroads") return (
+          <group key={s.id} position={[s.pos[0], H.road + 0.4, s.pos[1]]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]}>
+              <circleGeometry args={[5.8, 24]} />
+              <meshBasicMaterial color="#3a3023" />
+            </mesh>
+            <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[2.5, 4.5, 24]} />
+              <meshBasicMaterial color={color} />
+            </mesh>
+            {state.cities[s.id]?.buildings.includes("crossroads_palisade") && (
+              <mesh geometry={fort} position={[0, 0.3, -13]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+                <meshBasicMaterial map={ink} transparent alphaTest={0.04} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        );
         // Sites (farms, camps…) are small; the main town of a subregion is a full marker.
         const big = kind?.major;
         if (isSite(data.world, s))
@@ -707,13 +904,22 @@ function Settlements({ data, state }: { data: GameData; state: GameState }) {
   );
 }
 
-/** The capital, drawn like the mountains: a big painted city lying on the map. */
-function City({ pos }: { pos: Vec2 }) {
-  const tex = useMemo(() => cityTexture(), []);
-  const w = 190, h = w / CITY_ASPECT;
+function capitalPlacement(world: WorldDef, settlement: SettlementDef): { center: Vec2; width: number } {
+  const region = world.regions.find((r) => r.id === settlement.region);
+  if (region?.id !== "r_stormwind") return { center: settlement.pos, width: 190 };
+  const [x0, z0, x1, z1] = bbox(regionRings(world, region).flat());
+  return {
+    center: [(x0 + x1) / 2, (z0 + z1) / 2 + (z1 - z0) * 0.025],
+    width: Math.min((x1 - x0) * 0.98, (z1 - z0) * CITADEL_ASPECT * 0.94),
+  };
+}
+
+function City({ world, settlement }: { world: WorldDef; settlement: SettlementDef }) {
+  const tex = useMemo(citadelTexture, []);
+  const { center, width } = capitalPlacement(world, settlement);
   return (
-    <mesh position={[pos[0], H.road + 0.6, pos[1] - h * 0.08]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
-      <planeGeometry args={[w, h]} />
+    <mesh position={[center[0], H.road + 0.6, center[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+      <planeGeometry args={[width, width / CITADEL_ASPECT]} />
       <meshBasicMaterial map={tex} transparent alphaTest={0.05} depthWrite={false} />
     </mesh>
   );
@@ -748,7 +954,7 @@ function Outposts({ data, state }: { data: GameData; state: GameState }) {
 function Labels({ data, state }: { data: GameData; state: GameState }) {
   const items = useMemo(
     () =>
-      data.world.regions.map((r) => {
+      data.world.regions.filter((r) => !data.world.settlements.some((s) => s.kind === "capital" && s.region === r.id && s.name === r.name)).map((r) => {
         const rings = regionRings(data.world, r);
         const biggest = rings.reduce((a, b) => (area(a) >= area(b) ? a : b), rings[0] ?? []);
         const [x0, , x1] = bbox(biggest as Vec2[]);
@@ -780,7 +986,11 @@ function Labels({ data, state }: { data: GameData; state: GameState }) {
 }
 
 /** Names of regions (middle level), shown when zoomed out, where subregion names fade. */
-function AreaLabels({ data }: { data: GameData }) {
+const AREA_BANNER_START: Partial<Record<Id, number>> = {
+  a_region_28_iii: 1780, a_region_28_ii: 1360, a_region_25: 1570, a_region_30_ii: 1600, a_region_26: 1600, a_region_17: 1670,
+};
+
+function AreaLabels({ data, terrain }: { data: GameData; terrain: boolean }) {
   const items = useMemo(() => {
     const out: { id: Id; p: Vec2; tex: THREE.Texture; aspect: number; width: number }[] = [];
     for (const a of data.world.areas) {
@@ -806,7 +1016,10 @@ function AreaLabels({ data }: { data: GameData }) {
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   useFrame(({ camera }) => {
     const o = THREE.MathUtils.clamp((camera.position.y - 1150) / 300, 0, 0.85);
-    for (const m of mats.current) if (m) m.opacity = o;
+    for (const [i, m] of mats.current.entries()) if (m) {
+      const banner = terrain ? AREA_BANNER_START[items[i]?.id ?? ""] : undefined;
+      m.opacity = banner ? THREE.MathUtils.clamp((camera.position.y - banner) / 400, 0, 0.85) : o;
+    }
   });
   return (
     <group>

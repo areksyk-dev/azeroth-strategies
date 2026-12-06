@@ -416,6 +416,8 @@ Lekka piechota, ciężka piechota, łucznicy, kusznicy, strzelcy, kawaleria, zwi
 
 ## 10.2. Dziesięć poziomów rozwoju militarnego
 
+Poniższe klasy opisują docelowe odblokowywanie typów wojsk. W bieżącej kampanii każdy dostępny typ oddziału ma pięć własnych poziomów szkolenia, odblokowywanych przez rozbudowę koszar.
+
 | Tier | Klasa | Charakterystyka |
 |---|---|---|
 | T1 | Milicja | Podstawowe, tanie oddziały |

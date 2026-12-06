@@ -143,6 +143,48 @@
       "moveCost": 1.4
     },
     {
+      "id": "jungle",
+      "name": "Dżungla",
+      "color": "#506b43",
+      "yields": { "wood": 3, "food": 2 },
+      "moveCost": 1.75
+    },
+    {
+      "id": "barren",
+      "name": "Martwy teren skalny",
+      "color": "#8f8075",
+      "yields": { "stone": 3, "ore": 1 },
+      "moveCost": 2.2
+    },
+    {
+      "id": "blasted",
+      "name": "Spękana czerwona ziemia",
+      "color": "#a65e47",
+      "yields": { "stone": 2, "ore": 1, "mana": 1 },
+      "moveCost": 2.0
+    },
+    {
+      "id": "tainted",
+      "name": "Skażony las",
+      "color": "#70735a",
+      "yields": { "wood": 2, "mana": 1 },
+      "moveCost": 1.65
+    },
+    {
+      "id": "redridge",
+      "name": "Jesienne pogórze",
+      "color": "#b79b64",
+      "yields": { "food": 2, "stone": 2 },
+      "moveCost": 1.4
+    },
+    {
+      "id": "volcanic",
+      "name": "Wulkaniczne pustkowie",
+      "color": "#625d56",
+      "yields": { "stone": 2, "ore": 3, "mana": 1 },
+      "moveCost": 2.4
+    },
+    {
       "id": "hills",
       "name": "Wzgórza",
       "color": "#9c8f66",
@@ -298,6 +340,12 @@
       "jobs": 3
     },
     {
+      "id": "crossroads",
+      "name": "Skrzyżowanie",
+      "icon": "tower",
+      "yields": {}
+    },
+    {
       "id": "ruins",
       "name": "Ruiny",
       "icon": "ruins",
@@ -320,15 +368,15 @@
     }
   ],
   "companies": [
-    { "id": "footmen", "name": "Footmen", "role": "infantry", "soldiers": 20, "barracksLevel": 1, "days": 18, "cost": { "gold": 25, "manpower": 20 }, "combat": { "melee": 1.1, "defense": 1.2, "morale": 72 } },
-    { "id": "militia", "name": "Militia", "role": "infantry", "soldiers": 25, "barracksLevel": 1, "days": 12, "cost": { "gold": 15, "manpower": 25 }, "combat": { "melee": 0.8, "defense": 0.8, "morale": 55, "speed": 0.6 } },
-    { "id": "longbow_company", "name": "Longbow Company", "role": "ranged", "soldiers": 20, "barracksLevel": 1, "days": 22, "cost": { "gold": 28, "wood": 12, "manpower": 20 }, "combat": { "ranged": 0.85, "range": 46 } },
-    { "id": "mounted_patrol", "name": "Mounted Rangers", "role": "cavalry", "soldiers": 16, "barracksLevel": 2, "days": 26, "cost": { "gold": 42, "food": 12, "manpower": 16 }, "combat": { "melee": 1.3, "charge": 1.0, "speed": 1.1 } },
-    { "id": "field_mages", "name": "Field Mages", "role": "support", "soldiers": 12, "barracksLevel": 1, "days": 28, "cost": { "gold": 36, "mana": 10, "manpower": 12 }, "combat": { "ranged": 1.2, "range": 34, "magic": true, "melee": 0.25, "defense": 0.5 } },
-    { "id": "chaplain_company", "name": "Chaplain Company", "role": "support", "soldiers": 12, "barracksLevel": 2, "days": 28, "cost": { "gold": 35, "unity": 8, "manpower": 12 }, "combat": { "heal": 0.06, "morale": 75 } },
-    { "id": "bolt_thrower_crew", "name": "Ballista Crew", "role": "siege", "soldiers": 10, "barracksLevel": 2, "days": 32, "cost": { "gold": 40, "wood": 20, "manpower": 10 }, "combat": { "ranged": 1.6, "range": 60, "speed": 0.35 } },
-    { "id": "trebuchet_company", "name": "Trebuchet Company", "role": "siege", "soldiers": 16, "barracksLevel": 3, "days": 38, "cost": { "gold": 55, "wood": 25, "alloys": 4, "manpower": 16 }, "combat": { "ranged": 1.8, "range": 80, "speed": 0.25 } },
-    { "id": "royal_guard", "name": "Royal Guard", "role": "infantry", "soldiers": 30, "barracksLevel": 4, "days": 35, "cost": { "gold": 65, "alloys": 12, "manpower": 30 }, "combat": { "melee": 1.4, "defense": 1.5, "morale": 85, "charge": 0.4 } }
+    { "id": "footmen", "name": "Footmen", "rankNames": ["Trained Footmen", "Veteran Footmen", "Ironwall Infantry", "Bastion Infantry"], "role": "infantry", "soldiers": 20, "barracksLevel": 1, "days": 18, "cost": { "gold": 25, "manpower": 20 }, "combat": { "melee": 1.1, "defense": 1.2, "morale": 72 } },
+    { "id": "militia", "name": "Militia", "rankNames": ["Town Watch", "Veteran Town Watch", "Borough Defenders", "City Bulwark"], "role": "infantry", "soldiers": 25, "barracksLevel": 1, "days": 12, "cost": { "gold": 15, "manpower": 25 }, "combat": { "melee": 0.8, "defense": 0.8, "morale": 55, "speed": 0.6 } },
+    { "id": "longbow_company", "name": "Longbow Company", "rankNames": ["Trained Longbowmen", "Veteran Longbowmen", "Ridgewatch Archers", "Yewguard Marksmen"], "role": "ranged", "soldiers": 20, "barracksLevel": 1, "days": 22, "cost": { "gold": 28, "wood": 12, "manpower": 20 }, "combat": { "ranged": 0.85, "range": 46 } },
+    { "id": "mounted_patrol", "name": "Mounted Rangers", "rankNames": ["Border Riders", "Veteran Mounted Rangers", "Redcloak Outriders", "Highmoor Ranger Guard"], "role": "cavalry", "soldiers": 16, "barracksLevel": 2, "days": 26, "cost": { "gold": 42, "food": 12, "manpower": 16 }, "combat": { "melee": 1.3, "charge": 1, "speed": 1.1 } },
+    { "id": "field_mages", "name": "Field Mages", "rankNames": ["Battle Adepts", "Veteran Battlemages", "Sapphire Warcasters", "Astral Magisters"], "role": "support", "soldiers": 12, "barracksLevel": 1, "days": 28, "cost": { "gold": 36, "mana": 10, "manpower": 12 }, "combat": { "ranged": 1.2, "range": 34, "magic": true, "melee": 0.25, "defense": 0.5 } },
+    { "id": "chaplain_company", "name": "Chaplain Company", "rankNames": ["Field Chaplains", "Veteran Field Chaplains", "Lanternbearer Order", "Order of the Dawn Lantern"], "role": "support", "soldiers": 12, "barracksLevel": 2, "days": 28, "cost": { "gold": 35, "unity": 8, "manpower": 12 }, "combat": { "heal": 0.06, "morale": 75 } },
+    { "id": "bolt_thrower_crew", "name": "Ballista Crew", "rankNames": ["Reinforced Ballista Crew", "Ironbound Ballista Crew", "Heavy Siege Ballista Crew", "Stormbolt Ballista Crew"], "role": "siege", "soldiers": 10, "barracksLevel": 2, "days": 32, "cost": { "gold": 40, "wood": 20, "manpower": 10 }, "combat": { "ranged": 1.6, "range": 60, "speed": 0.35 } },
+    { "id": "trebuchet_company", "name": "Trebuchet Company", "rankNames": ["Trained Trebuchet Crew", "Veteran Trebuchet Engineers", "Rampart Breakers", "Citadel Breaker Company"], "role": "siege", "soldiers": 16, "barracksLevel": 3, "days": 38, "cost": { "gold": 55, "wood": 25, "alloys": 4, "manpower": 16 }, "combat": { "ranged": 1.8, "range": 80, "speed": 0.25 } },
+    { "id": "royal_guard", "name": "Royal Guard", "rankNames": ["Royal Halberdiers", "Veteran Royal Guard", "Gilded Palace Guard", "Crownward Sentinels"], "role": "infantry", "soldiers": 30, "barracksLevel": 4, "days": 35, "cost": { "gold": 65, "alloys": 12, "manpower": 30 }, "combat": { "melee": 1.4, "defense": 1.5, "morale": 85, "charge": 0.4 } }
   ],
   "roadKinds": [
     {
@@ -642,6 +690,26 @@
   ],
   "buildings": [
     {
+      "id": "booty_bay_warehouse",
+      "name": "Magazyn portowy",
+      "description": "Port pakuje prowiant w drewniane skrzynie i sprzedaje go załogom statków.",
+      "cost": { "wood": 35, "stone": 15, "gold": 25 },
+      "days": 28,
+      "jobs": 8,
+      "occupation": "artisan",
+      "upkeep": { "gold": 1 },
+      "recipe": { "inputs": { "food": 5, "wood": 2 }, "outputs": { "gold": 8 } }
+    },
+    {
+      "id": "crossroads_palisade",
+      "name": "Palisada",
+      "description": "Wał i wieża strażnicza przy skrzyżowaniu.",
+      "cost": { "wood": 25, "stone": 10 },
+      "days": 20,
+      "jobs": 0,
+      "upkeep": {}
+    },
+    {
       "id": "farmstead",
       "occupation": "farmer",
       "resource": "food",
@@ -920,7 +988,7 @@
       "jobs": 6,
       "occupation": "farmer",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["farmstead", "saldean_storehouse", "workers_housing"] }
+      "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["grain_barn", "windmill", "apiary", "market_gardens", "farmstead", "saldean_storehouse", "workers_housing"] }
     },
     {
       "id": "district_lumber",
@@ -930,7 +998,7 @@
       "jobs": 6,
       "occupation": "forester",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["forest", "hills"], "output": { "wood": 10 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["sawmill", "eastvale_joinery", "scout_lodge", "workers_housing"] }
+      "district": { "terrains": ["forest", "hills", "jungle"], "output": { "wood": 10 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["charcoal_kiln", "resin_works", "sawmill", "eastvale_joinery", "scout_lodge", "workers_housing"] }
     },
     {
       "id": "district_mining",
@@ -940,10 +1008,312 @@
       "jobs": 6,
       "occupation": "miner",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["hills", "mountains"], "output": { "ore": 5, "stone": 6 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["quarry_works", "mine_works", "forge", "jangolode_assay_office", "stormwind_foundry"] }
+      "district": { "terrains": ["hills", "mountains"], "output": { "ore": 5, "stone": 6 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["stonecutters", "lime_kiln", "quarry_works", "mine_works", "forge", "jangolode_assay_office", "stormwind_foundry"] }
+    },
+    {
+      "id": "district_military", "name": "Dzielnica militarna",
+      "description": "Garnizon zapewnia rezerwy wojskowe i miejsce pod zaplecze armii.",
+      "cost": { "gold": 55, "wood": 22, "stone": 15 }, "days": 34, "jobs": 6,
+      "occupation": "soldier", "upkeep": { "gold": 2 },
+      "district": { "output": { "manpower": 8 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["drill_yard", "armory", "barracks", "forge", "scout_lodge"] }
+    },
+    {
+      "id": "district_magic", "name": "Dzielnica magiczna",
+      "description": "Krąg wież i pracowni gromadzi manę i rozwija studia nad arkanami.",
+      "cost": { "gold": 62, "wood": 15, "stone": 25 }, "days": 38, "jobs": 6,
+      "occupation": "mage", "upkeep": { "gold": 2 },
+      "district": { "output": { "mana": 6 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["arcane_well", "scriptorium", "mage_tower", "library", "chapel"] }
+    },
+    {
+      "id": "grain_barn", "name": "Spichlerz", "requiresDistrict": "district_farm",
+      "description": "Suszy ziarno i ogranicza straty po żniwach.",
+      "cost": { "gold": 16, "wood": 9 }, "days": 16, "jobs": 2, "occupation": "farmer", "upkeep": { "gold": 0.3 },
+      "recipe": { "inputs": {}, "outputs": { "food": 5 } }
+    },
+    {
+      "id": "windmill", "name": "Młyn wiatrowy", "requiresDistrict": "district_farm",
+      "description": "Miele ziarno na mąkę przeznaczoną do sprzedaży.",
+      "cost": { "gold": 22, "wood": 14 }, "days": 20, "jobs": 3, "occupation": "artisan", "upkeep": { "gold": 0.4 },
+      "recipe": { "inputs": { "food": 3 }, "outputs": { "goods": 3 } }
+    },
+    {
+      "id": "apiary", "name": "Pasieka", "requiresDistrict": "district_farm",
+      "description": "Dostarcza miodu, a sprzedaż wosku przynosi niewielki dochód.",
+      "cost": { "gold": 16, "wood": 8 }, "days": 16, "jobs": 2, "occupation": "farmer", "upkeep": { "gold": 0.3 },
+      "recipe": { "inputs": {}, "outputs": { "food": 2, "gold": 2 } }
+    },
+    {
+      "id": "market_gardens", "name": "Ogrody warzywne", "requiresDistrict": "district_farm",
+      "description": "Dostarczają świeżych warzyw miejscowej ludności.",
+      "cost": { "gold": 19, "wood": 8 }, "days": 18, "jobs": 3, "occupation": "farmer", "upkeep": { "gold": 0.5 },
+      "recipe": { "inputs": {}, "outputs": { "food": 7 } }
+    },
+    {
+      "id": "charcoal_kiln", "name": "Węglarnia", "requiresDistrict": "district_lumber",
+      "description": "Przerabia drewno na węgiel drzewny dla kuźni i kupców.",
+      "cost": { "gold": 19, "stone": 8 }, "days": 20, "jobs": 2, "occupation": "forester", "upkeep": { "gold": 0.4 },
+      "recipe": { "inputs": { "wood": 3 }, "outputs": { "gold": 5 } }
+    },
+    {
+      "id": "resin_works", "name": "Smolarnia", "requiresDistrict": "district_lumber",
+      "description": "Dostarcza smoły i żywicy warsztatom oraz budowniczym.",
+      "cost": { "gold": 18, "wood": 8 }, "days": 18, "jobs": 3, "occupation": "artisan", "upkeep": { "gold": 0.4 },
+      "recipe": { "inputs": { "wood": 2 }, "outputs": { "goods": 3 } }
+    },
+    {
+      "id": "stonecutters", "name": "Zakład kamieniarski", "requiresDistrict": "district_mining",
+      "description": "Obrabia kamień pozyskiwany podczas wydobycia.",
+      "cost": { "gold": 22, "wood": 8 }, "days": 20, "jobs": 3, "occupation": "miner", "upkeep": { "gold": 0.5 },
+      "recipe": { "inputs": {}, "outputs": { "stone": 5 } }
+    },
+    {
+      "id": "lime_kiln", "name": "Piec wapienniczy", "requiresDistrict": "district_mining",
+      "description": "Wypala kamień na wapno dla rzemieślników.",
+      "cost": { "gold": 22, "stone": 10 }, "days": 21, "jobs": 2, "occupation": "artisan", "upkeep": { "gold": 0.4 },
+      "recipe": { "inputs": { "stone": 3 }, "outputs": { "goods": 3 } }
+    },
+    {
+      "id": "drill_yard", "name": "Plac musztry", "requiresDistrict": "district_military",
+      "description": "Przygotowuje rezerwistów do służby.",
+      "cost": { "gold": 24, "wood": 10 }, "days": 20, "jobs": 3, "occupation": "soldier", "upkeep": { "gold": 0.5 },
+      "recipe": { "inputs": { "food": 2 }, "outputs": { "manpower": 5 } }
+    },
+    {
+      "id": "armory", "name": "Zbrojownia", "requiresDistrict": "district_military",
+      "description": "Wykuwa i magazynuje wyposażenie dla oddziałów.",
+      "cost": { "gold": 32, "wood": 10, "stone": 8 }, "days": 24, "jobs": 3, "occupation": "smith", "upkeep": { "gold": 0.6 },
+      "recipe": { "inputs": { "ore": 2, "wood": 1 }, "outputs": { "alloys": 2 } }
+    },
+    {
+      "id": "arcane_well", "name": "Studnia many", "requiresDistrict": "district_magic",
+      "description": "Kryształy zasilają miejscowe pracownie magiczne.",
+      "cost": { "gold": 25, "stone": 12 }, "days": 22, "jobs": 3, "occupation": "mage", "upkeep": { "gold": 0.6 },
+      "recipe": { "inputs": {}, "outputs": { "mana": 4 } }
+    },
+    {
+      "id": "scriptorium", "name": "Skryptorium arkanów", "requiresDistrict": "district_magic",
+      "description": "Uczeni zużywają manę, by utrwalać zaklęcia i rozwijać badania.",
+      "cost": { "gold": 30, "wood": 12, "stone": 6 }, "days": 24, "jobs": 3, "occupation": "scholar", "upkeep": { "gold": 0.6 },
+      "recipe": { "inputs": { "mana": 2 }, "outputs": { "research_magic": 3 } }
     }
   ],
   "pointsOfInterest": [
+    {
+      "id": "burning_blackrock_foundry", "city": "s_blackrock_mountain",
+      "name": "Zasypana kuźnia Blackrock",
+      "description": "Pod kamiennym wejściem do kuźni zachowały się żużle, próbki rud i szkice pieców.",
+      "reward": { "ore": 30, "research": 22 }
+    },
+    {
+      "id": "burning_altar_echo", "city": "s_blackrock_altar",
+      "name": "Płyty Ołtarza Burz",
+      "description": "Na ocalałych płytach widać oznaczenia dawnych obrzędów.",
+      "reward": { "research": 18, "mana": 14 }
+    },
+    {
+      "id": "burning_thaurissan_slates", "city": "s_thaurissan_ruins",
+      "name": "Tablice z ruin Thaurissan",
+      "description": "Kamienne tablice opisują ulice miasta sprzed erupcji.",
+      "reward": { "research": 25, "influence": 8 }
+    },
+    {
+      "id": "burning_chiselgrip_stock", "city": "s_chiselgrip",
+      "name": "Skład skalników",
+      "description": "W skrzyniach pod nawisem przetrwały obrobione bloki i narzędzia.",
+      "reward": { "stone": 24, "ore": 10 }
+    },
+    {
+      "id": "burning_flame_crest_glass", "city": "s_flame_crest",
+      "name": "Wulkaniczne szkło Flame Crest",
+      "description": "Wokół szczeliny leżą próbki obsydianu o różnym stopniu zeszklenia.",
+      "reward": { "research": 14, "stone": 10 }
+    },
+    {
+      "id": "burning_morgans_watch_log", "city": "s_morgans_vigil",
+      "name": "Dziennik straży Morgan’s Vigil",
+      "description": "Straż zapisała przebieg bezpiecznych ścieżek do Redridge.",
+      "reward": { "influence": 8, "food": 14 }
+    },
+    {
+      "id": "redridge_lakeshire_logs", "city": "s_lakeshire",
+      "name": "Dzienniki przystani Lakeshire",
+      "description": "Rejestry rybaków i kupców opisują przeprawy przez jezioro Everstill i szlaki do Elwynn.",
+      "reward": { "research": 15, "influence": 6 }
+    },
+    {
+      "id": "redridge_everstill_supplies", "city": "s_everstill_landing",
+      "name": "Zapasy przy pomoście Everstill",
+      "description": "W szopie nad południowym brzegiem zachował się suszony prowiant i drewno na naprawę łodzi.",
+      "reward": { "food": 22, "wood": 12 }
+    },
+    {
+      "id": "redridge_stonewatch_charts", "city": "s_stonewatch_keep",
+      "name": "Mapy straży Stonewatch",
+      "description": "Zapiski załogi wskazują przełęcze i stare ścieżki wśród górskich zboczy.",
+      "reward": { "research": 18, "stone": 14 }
+    },
+    {
+      "id": "redridge_ilgalar_archive", "city": "s_ilgalar_tower",
+      "name": "Archiwum Ilgalar",
+      "description": "Pod schodami wieży ukryto fragmenty traktatów o zaklęciach ochronnych.",
+      "reward": { "research": 22, "mana": 12 }
+    },
+    {
+      "id": "redridge_northwatch_cairn", "city": "s_northwatch_camp",
+      "name": "Znaki na północnej przełęczy",
+      "description": "Kamienne kopce na grzbiecie wskazują drogę między osuwiskami.",
+      "reward": { "research": 12, "influence": 7 }
+    },
+    {
+      "id": "blasted_dreadmaul_crates", "city": "s_dreadmaul_hold",
+      "name": "Zasobnik Dreadmaul",
+      "description": "W starym zagłębieniu pod murem pozostały zapasy rudy i narzędzia.",
+      "reward": { "ore": 18, "stone": 12 }
+    },
+    {
+      "id": "blasted_storms_inscriptions", "city": "s_altar_of_storms",
+      "name": "Inskrypcje Ołtarza Burz",
+      "description": "Pęknięte kamienie zachowały część rytych formuł i znaków ochronnych.",
+      "reward": { "research": 16, "mana": 12 }
+    },
+    {
+      "id": "blasted_nethergarde_charts", "city": "s_nethergarde_keep",
+      "name": "Mapy straży Nethergarde",
+      "description": "Pomiary z wież strażniczych pokazują najbezpieczniejsze przejścia przez pustkowie.",
+      "reward": { "research": 17, "influence": 8 }
+    },
+    {
+      "id": "blasted_portal_fragments", "city": "s_dark_portal",
+      "name": "Fragmenty Ciemnego Portalu",
+      "description": "Na stopniach bramy znaleziono odłamki kamienia naznaczone resztkami magii.",
+      "reward": { "research": 30, "mana": 20 }
+    },
+    {
+      "id": "blasted_ashroot_samples", "city": "s_tainted_grove",
+      "name": "Próbki z Ashroot Grove",
+      "description": "Wśród martwych korzeni przetrwały minerały zmienione przez skażenie.",
+      "reward": { "research": 12, "mana": 10 }
+    },
+    {
+      "id": "blasted_surwich_cargo", "city": "s_surwich",
+      "name": "Odzyskany ładunek z Surwich",
+      "description": "Między palami starego pomostu zaklinowały się skrzynie z towarami.",
+      "reward": { "goods": 8, "gold": 18 }
+    },
+    {
+      "id": "sos_harborage_chart", "city": "s_the_harborage",
+      "name": "Mapa starych grobli",
+      "description": "Mieszkańcy oznaczyli na korze brody i drogi, które znikają pod wodą podczas przypływu.",
+      "reward": { "research": 15, "influence": 6 }
+    },
+    {
+      "id": "sos_stonard_supplies", "city": "s_stonard",
+      "name": "Skład zaopatrzenia Stonard",
+      "description": "Kamienny skład nad groblą kryje suszony prowiant i zapas drewna.",
+      "reward": { "food": 25, "wood": 14 }
+    },
+    {
+      "id": "sos_marshtide_gauge", "city": "s_marshtide_watch",
+      "name": "Wodowskaz Marshtide",
+      "description": "Wykute na palach kreski pozwalają odczytać zasięg sezonowych rozlewisk.",
+      "reward": { "research": 16 }
+    },
+    {
+      "id": "sos_atal_hakkar_stela", "city": "s_atal_hakkar",
+      "name": "Stela z zatopionej świątyni",
+      "description": "Kamienna tablica z podwodnego dziedzińca wciąż nosi ślady dawnych rytuałów.",
+      "reward": { "research": 28, "mana": 16 }
+    },
+    {
+      "id": "sos_bogpaddle_crates", "city": "s_bogpaddle",
+      "name": "Skrzynie pod pomostem",
+      "description": "W suchych wnękach pod nabrzeżem pozostała część ładunku kupców.",
+      "reward": { "gold": 20, "goods": 8 }
+    },
+    {
+      "id": "sos_sorrowmurk_cache", "city": "s_sorrowmurk",
+      "name": "Skrytka na skraju moczarów",
+      "description": "W zatopionych ruinach ocalały narzędzia i woreczek monet.",
+      "reward": { "gold": 16, "ore": 10 }
+    },
+    {
+      "id": "deadwind_watch_log", "city": "s_deadwind_watch",
+      "name": "Dziennik straży przełęczy",
+      "description": "Zapisy strażników wskazują, które przejścia pozostają otwarte po obrywach.",
+      "reward": { "research": 15, "influence": 6 }
+    },
+    {
+      "id": "deadwind_vice_relic", "city": "s_the_vice",
+      "name": "Pieczęć z wąwozu",
+      "description": "W popękanym kamieniu ocalała pieczęć z wyrytymi znakami ochronnymi.",
+      "reward": { "research": 19, "mana": 9 }
+    },
+    {
+      "id": "deadwind_quarry_tools", "city": "s_riven_quarry",
+      "name": "Skład kamieniarzy",
+      "description": "Porzucone bloki i narzędzia leżą pod skalnym nawisem.",
+      "reward": { "stone": 26, "ore": 10 }
+    },
+    {
+      "id": "deadwind_karazhan_archive", "city": "s_karazhan",
+      "name": "Archiwum Karazhanu",
+      "description": "W ocalałej komnacie wieży pozostały notatki o zaklęciach i mapy podziemi.",
+      "reward": { "research": 32, "mana": 18 }
+    },
+    {
+      "id": "gromgol_supply_cache", "city": "s_gromgol",
+      "name": "Skład zaopatrzenia Grom’gol",
+      "description": "Stosy skrzyń przy palisadzie kryją zapasy dla straży i drwali.",
+      "reward": { "food": 24, "wood": 15 }
+    },
+    {
+      "id": "kurzen_field_notes", "city": "s_kurzen_watch",
+      "name": "Dziennik patrolu",
+      "description": "Patrol opisał przejścia przez dżunglę i rozlewiska.",
+      "reward": { "research": 15, "influence": 6 }
+    },
+    {
+      "id": "nazferiti_flood_marks", "city": "s_nazferiti",
+      "name": "Kamienie powodziowe Nazferiti",
+      "description": "Pomiary poziomu wody pomagają przewidywać wylewy jeziora.",
+      "reward": { "research": 18 }
+    },
+    {
+      "id": "moshogg_ore_cache", "city": "s_moshogg",
+      "name": "Skrytka rudy Mosh’Ogg",
+      "description": "Pod skalnym nawisem zostały kosze z rudą i obrobionym kamieniem.",
+      "reward": { "ore": 20, "stone": 15 }
+    },
+    {
+      "id": "zul_gurub_steles", "city": "s_zul_gurub",
+      "name": "Stele Zul’Gurub",
+      "description": "Inskrypcje na tarasach opisują dawne obrzędy i historię osady.",
+      "reward": { "research": 25, "unity": 10 }
+    },
+    {
+      "id": "gurubashi_arena_vault", "city": "s_gurubashi_arena",
+      "name": "Skarbiec pod areną",
+      "description": "W komorze pod trybuną ocalała część nagród dla uczestników igrzysk.",
+      "reward": { "gold": 32, "unity": 8 }
+    },
+    {
+      "id": "vile_reef_wreck", "city": "s_vile_reef",
+      "name": "Wrak na rafie",
+      "description": "Z rozbitej jednostki można wydobyć monety i część odzyskanego ładunku.",
+      "reward": { "gold": 22, "goods": 8 }
+    },
+    {
+      "id": "booty_bay_wharf", "city": "s_booty_bay",
+      "name": "Nabrzeże targowe",
+      "description": "Na nabrzeżu jest miejsce na magazyn prowiantu dla statków.",
+      "building": "booty_bay_warehouse"
+    },
+    {
+      "id": "southwatch_charts", "city": "s_southwatch",
+      "name": "Mapy Przesmyku Południowego",
+      "description": "Na przystani ocalała skrzynia z mapami torów wodnych i podwodnych raf.",
+      "reward": { "research": 12, "influence": 8 }
+    },
     {
       "id": "stormwind_foundry_site",
       "city": "s_stormwind",

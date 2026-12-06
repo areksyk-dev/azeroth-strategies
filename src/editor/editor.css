@@ -43,9 +43,12 @@
 .ed-road.draft { stroke: #9fe0ff; }
 .ed-feature { stroke: #0d2433; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
 .ed-feature.lake, .ed-feature.river { fill: #4f86a8; fill-opacity: 0.8; }
+.ed-feature.sea { fill: #6b9299; fill-opacity: 0.65; }
+.ed-feature.lava { fill: #df782b; fill-opacity: 0.85; }
 .ed-feature.mountains { fill: #6e5b44; fill-opacity: 0.7; }
 .ed-feature.sel { stroke: #fff; stroke-width: 3; }
 .ed-feature.line { fill: none; stroke: #4f86a8; stroke-opacity: 0.85; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
+.ed-feature.lava.line { stroke: #df782b; }
 .ed-feature.ridge { stroke: #6b4a2a; stroke-width: 2; stroke-dasharray: 5 3; }
 .ed-feature.line.sel { stroke: #9fe0ff; stroke-opacity: 1; }
 .ed-feature.draft { fill: #4f86a8; fill-opacity: 0.3; stroke: #9fe0ff; stroke-width: 2; }

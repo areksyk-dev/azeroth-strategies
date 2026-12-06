@@ -502,7 +502,9 @@ export function Editor({ content, shipped }: { content: ContentDef; shipped: Wor
         {tool === "feature" && (
           <select value={featureKind} onChange={(e) => setFeatureKind(e.target.value as FeatureKind)} title="Rodzaj obiektu">
             <option value="lake">Jezioro</option>
+            <option value="sea">Morze</option>
             <option value="river">Rzeka</option>
+            <option value="lava">Lawa</option>
             <option value="mountains">Góry</option>
             <option value="ridge">Skarpa (linia)</option>
           </select>

@@ -219,7 +219,9 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
         <Field label="Rodzaj">
           <select value={f.kind} onChange={(e) => set({ kind: e.target.value as typeof f.kind })}>
             <option value="lake">Jezioro</option>
+            <option value="sea">Morze</option>
             <option value="river">Rzeka</option>
+            <option value="lava">Lawa</option>
             <option value="mountains">Góry</option>
             <option value="ridge">Skarpa</option>
           </select>
@@ -228,12 +230,12 @@ export function PropertiesPanel({ world, content, sel, onChange, onSelect, onDel
           <TextInput value={f.name ?? ""} onCommit={(name) => set({ name: name || undefined })} />
         </Field>
         {f.width !== undefined && (
-          <Field label="Szerokość rzeki">
+          <Field label={f.kind === "lava" ? "Szerokość potoku lawy" : "Szerokość rzeki"}>
             <input type="number" min={1} max={60} value={f.width} onChange={(e) => set({ width: Math.max(1, Number(e.target.value) || 1) })} />
           </Field>
         )}
         <p className="muted tiny">
-          {f.width !== undefined ? `${f.points.length} punktów biegu rzeki.` : `${f.points.length} punktów obrysu${f.holes?.length ? `, wyspy: ${f.holes.length}` : ""}.`} To tylko wygląd mapy: przejścia wyznaczają drogi.
+          {f.width !== undefined ? `${f.points.length} punktów przebiegu.` : `${f.points.length} punktów obrysu${f.holes?.length ? `, wyspy: ${f.holes.length}` : ""}.`} To tylko wygląd mapy: przejścia wyznaczają drogi.
         </p>
         <button className="danger" onClick={onDelete}>Usuń obiekt</button>
       </div>

@@ -67,10 +67,13 @@ export class CityGraph {
     // Settlements are the nodes. Road ends are helper nodes (junctions, bridges): they join roads that meet
     // without a settlement at the crossing, and are folded away afterwards.
     const nodes: { id: Id; pos: Vec2 }[] = world.settlements.map((s) => ({ id: s.id, pos: s.pos }));
+    const occupied = new Set(nodes.map(({ pos }) => pos.join(",")));
     const helpers = new Set<Id>();
     for (const r of world.roads) {
       if (r.points.length < 2) continue;
       for (const [k, p] of [[0, r.points[0]], [1, r.points[r.points.length - 1]]] as [number, Vec2][]) {
+        // Folding a helper at a town would let traffic skip the named junction.
+        if (occupied.has(p.join(","))) continue;
         const id = `~${r.id}:${k}`;
         helpers.add(id);
         nodes.push({ id, pos: p });

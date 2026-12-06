@@ -19,16 +19,16 @@ function dataFor(worldId = "kraina-18"): GameData {
 }
 
 describe("research", () => {
-  it("loads all 679 reachable cards and draws deterministic hands for all three fields", () => {
+  it("loads all 680 reachable cards and draws deterministic hands for all three fields", () => {
     const data = dataFor("continent-1");
     const catalogue = data.content.research!.technologies;
     expect(validateAll(data.world, data.content, data.scenario).filter((issue) => issue.severity === "error")).toEqual([]);
-    expect(catalogue).toHaveLength(679);
+    expect(catalogue).toHaveLength(680);
     expect(new Set(catalogue.map((tech) => tech.name)).size).toBe(catalogue.length);
     const game = Engine.newGame(data);
     expect(stateHash(game.state)).toBe(stateHash(Engine.newGame(data).state));
     const faction = game.state.factions[game.state.player];
-    const sizes = { magic: 168, engineering: 199, society: 312 };
+    const sizes = { magic: 168, engineering: 200, society: 312 };
     for (const field of RESEARCH_AREAS) {
       expect(catalogue.filter((tech) => tech.field === field)).toHaveLength(sizes[field]);
       expect(game.research.options(faction, field)).toHaveLength(3);
@@ -51,7 +51,7 @@ describe("research", () => {
     game.run(game.content.rules.calendar.daysPerMonth);
     const restored = new Engine(data, fromSave(toSave(game.state), data).state!);
     expect(restored.state.factions[faction.id].research).toEqual(faction.research);
-    expect(restored.research.byId.size).toBe(679);
+    expect(restored.research.byId.size).toBe(680);
   });
 
   it("runs three projects together, pauses one, and resumes the same progress after load", () => {
@@ -118,6 +118,44 @@ describe("research", () => {
     }
     expect(game.research.options(faction, "engineering").some((tech) => tech.tier === 2)).toBe(true);
     expect(game.research.options(faction, "magic").every((tech) => tech.tier === 1)).toBe(true);
+  });
+
+  it("keeps starting district buildings available and applies targeted research to output rather than input", () => {
+    const data = dataFor();
+    data.content.research!.choices = 100;
+    const game = Engine.newGame(data);
+    const faction = game.state.factions[game.state.player];
+    const city = "s_stormwind";
+    const district = "district_farm";
+    const state = game.state.cities[city];
+    state.buildings.push(district);
+    Object.assign(faction.resources, { gold: 500, wood: 200, food: 200, research_engineering: 200 });
+    const basic = data.content.buildings.filter((building) => building.requiresDistrict);
+    expect(basic).toHaveLength(12);
+    expect(basic.every((building) => game.research.buildingTechnologies(building.id).some((tech) =>
+      tech.effects.some((effect) => effect.kind === "bonus" && effect.target === `output:${building.id}`)))).toBe(true);
+    for (const id of new Set(basic.map((building) => building.requiresDistrict))) {
+      expect(basic.filter((building) => building.requiresDistrict === id && !game.research.buildingGate(faction, building.id).length).length)
+        .toBeGreaterThanOrEqual(2);
+    }
+    expect(game.canBuild(faction.id, city, "windmill", undefined, district).ok).toBe(true);
+    expect(game.canBuild(faction.id, city, "apiary", undefined, district).reason).toContain("Managed Apiaries");
+    const card = "engineering.orchards.11";
+    expect(game.apply({ type: "research", faction: faction.id, field: "engineering", technology: card }).ok).toBe(true);
+    game.run(game.content.rules.calendar.daysPerMonth);
+    expect(game.canBuild(faction.id, city, "apiary", undefined, district).ok).toBe(true);
+    expect(game.canBuild(faction.id, city, "market_gardens", undefined, district).reason).toContain("Irrigation Ditches");
+    expect(game.apply({ type: "build", faction: faction.id, city, building: "windmill", district }).ok).toBe(true);
+    game.run(20);
+    const mill = () => game.monthlyBalance(faction.id).recipes.find((job) => job.city === city && job.building === "windmill")!;
+    const baseline = mill();
+    expect(baseline.blocked).toBeUndefined();
+    faction.research!.completed.push("engineering.farming.05");
+    const improved = mill();
+    expect(improved.inputs.food).toBe(baseline.inputs.food);
+    expect(improved.outputs.goods).toBeCloseTo((baseline.outputs.goods ?? 0) * 1.15);
+    expect(game.apply({ type: "cityPolicy", faction: faction.id, city, specialization: "agriculture", automated: false }).ok).toBe(true);
+    expect(mill().outputs.goods).toBeCloseTo((improved.outputs.goods ?? 0) * 1.15);
   });
 
   it("migrates general knowledge and recovers a known site card without granting the old reward again", () => {
