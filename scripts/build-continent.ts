@@ -290,6 +290,8 @@ for (const [w, o, tag] of [[w18, o18, "k18"], [w27, o27, "k27"]] as [WorldDef, V
   for (const f of w.features ?? []) world.features!.push({ ...f, id: `${tag}_${f.id}`, points: f.points.map((p) => shift(p, o)), holes: f.holes?.map((h) => h.map((p) => shift(p, o))) });
   for (const s of w.sketches ?? []) (world.sketches ??= []).push({ ...s, id: `${tag}_${s.id}`, pos: shift(s.pos, o) } as SketchDef);
 }
+world.areas.find((a) => a.id === "a_region_18")!.name = w18.name;
+world.areas.find((a) => a.id === "a_region_27")!.name = w27.name;
 // The road west out of Westbrook (Region 18) ends at its bridge; it goes on to the north-east gate of Region 27.
 {
   const bridge = world.roads.find((r) => r.id === "k18_road_westbrook_bridge")!;
@@ -308,7 +310,7 @@ const s27: ScenarioDef = JSON.parse(readFileSync("public/data/scenarios/kraina-2
 const scenario: ScenarioDef = {
   ...s18,
   id: "continent-1-1",
-  name: "Continent 1: Regions 18 and 27",
+  name: `${s18.name} i ${s27.name}`,
   world: "continent-1",
   factions: [...s18.factions, ...s27.factions.filter((f) => f.id !== "f_crown")],
 };

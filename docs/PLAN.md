@@ -64,7 +64,7 @@ Mapa pokrycia wyróżnia mechaniki bez zatwierdzonego etapu, w tym politykę wew
 
 ## Przywódcy ludzkiej kampanii
 
-Pierwszy zakres z [GDD §16–17](GDD.md#16-bohaterowie-i-przywódcy) obejmuje ludzkich kandydatów do rekrutacji oraz radę królestwa. W zakładce **Bohaterowie** można porównać koszt, doświadczenie i cechę kandydata. Nowe postacie wchodzą na poziomach 1–3, a służba pozwala osiągnąć poziom 5. Skład ofert zmienia się kwartalnie.
+Pierwszy zakres z [GDD §16–17](GDD.md#16-bohaterowie-i-przywódcy) obejmuje ludzkich kandydatów do rekrutacji oraz radę królestwa. W zakładce **Bohaterowie** można porównać koszt, doświadczenie i cechę kandydata. Zwykli kandydaci zaczynają na poziomach 1–3, a służba pozwala osiągnąć poziom 5. Skład ofert zmienia się kwartalnie. W drugim kwartale roku rotacja może udostępnić jednego kandydata epickiego. Taki bohater zaczyna na poziomie 4, ma premię cechy większą o 50% od zwykłego bohatera na tym samym poziomie i może służyć tylko jednej frakcji w kampanii.
 
 Przywódcy zwiadowców prowadzą oddziały rozpoznawcze. Otrzymują doświadczenie za odwiedzenie wcześniej nierozpoznanego miejsca, a ich cecha wpływa na podróż lub nagrody. W **Polityce** można powołać generała na marszałka, zarządcę na kanclerza i uczonego na mistrza badań. Powołanie włącza premię cechy i zapewnia doświadczenie miesięczne. Generałowie dowodzą też ludzkimi oddziałami w zakresie wdrożonym w M3.
 

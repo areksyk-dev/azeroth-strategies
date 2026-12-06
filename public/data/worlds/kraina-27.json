@@ -1,7 +1,7 @@
 {
  "schemaVersion": 2,
  "id": "kraina-27",
- "name": "Continent 1 – Region 27",
+ "name": "Westfall",
  "dataVersion": 1,
  "size": [
   1002,
@@ -2193,7 +2193,7 @@
  "areas": [
   {
    "id": "a_main",
-   "name": "Region 27",
+   "name": "Westfall",
    "continent": "c_continent_1"
   }
  ],

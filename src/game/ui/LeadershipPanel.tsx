@@ -12,6 +12,20 @@ const careers: Record<LeaderCareer, { name: string; icon: string; office: string
   scholar: { name: "Uczony", icon: "book", office: "Mistrz badań" },
 };
 
+const portraitOrder = [
+  "bolvar_fordragon", "khadgar", "varian_wrynn", "mathias_shaw",
+  "gryan_stoutmantle", "jaina_proudmoore", "althea_ebonlocke",
+];
+
+function HeroPortrait({ candidate, icon }: { candidate?: string; icon: string }) {
+  const index = portraitOrder.indexOf(candidate ?? "");
+  if (index < 0) return <Icon name={icon} size={19} />;
+  return <span className="leadership-portrait" aria-hidden="true" style={{
+    backgroundImage: `url(${import.meta.env.BASE_URL}art/epic-leader-portraits.png)`,
+    backgroundPosition: `${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100}%`,
+  }} />;
+}
+
 const benefitNames = {
   travel: "tempo podróży zwiadowców",
   discoveries: "nagrody za odkrycia",
@@ -24,7 +38,7 @@ const benefitNames = {
   society: "dochód badań Social Development",
 };
 
-function Trait({ leader }: { leader: Pick<Leader, "xp" | "trait"> }) {
+function Trait({ leader }: { leader: Pick<Leader, "xp" | "trait" | "rarity"> }) {
   const effect = leaderEffect(leader);
   return effect ? <p><b>{effect.label}</b> · +{Math.round(effect.amount * 100)}% {benefitNames[effect.benefit]}</p> : null;
 }
@@ -57,7 +71,7 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
             const role = careers[seat];
             const seated = engine.councillor(faction.id, seat);
             return <article className="leadership-card parchment" key={seat}>
-              <h4><Icon name={role.icon} size={19} /> {role.office}</h4>
+              <h4><HeroPortrait candidate={seated?.candidate} icon={role.icon} /> {role.office}</h4>
               <select aria-label={role.office} value={seated?.id ?? ""} onChange={(event) => onCommand({
                 type: "appoint", faction: faction.id, seat, leader: event.currentTarget.value ? Number(event.currentTarget.value) : null,
               })}>
@@ -83,8 +97,8 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
               const council = career !== "scout" && engine.councillor(faction.id, career)?.id === leader.id;
               const recruit = career === "scout" && !unit && !project ? engine.canRecruit(faction.id, "scout", leader.id) : undefined;
               return <article className="leadership-card parchment" key={leader.id}>
-                <h4><Icon name={role.icon} size={19} /> {leader.name}</h4>
-                <p>{role.name} · Poziom {rank.level}</p>
+                <h4><HeroPortrait candidate={leader.candidate} icon={role.icon} /> {leader.name}</h4>
+                <p>{role.name} · Poziom {rank.level}{leader.rarity === "epic" && " · Epicki"}</p>
                 <Trait leader={leader} />
                 <p>{unit ? unit.name : project ? "Oddział w werbunku" : council ? role.office : "Bez przydziału"}</p>
                 {rank.next !== undefined
@@ -107,8 +121,8 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
               const role = careers[candidate.career];
               const hire = engine.canHire(faction.id, candidate.key);
               return <article className="leadership-card parchment" key={candidate.key}>
-                <h4><Icon name={role.icon} size={19} /> {candidate.name}</h4>
-                <p>{role.name} · Poziom {leaderRank(candidate).level}</p>
+                <h4><HeroPortrait candidate={candidate.key} icon={role.icon} /> {candidate.name}</h4>
+                <p>{role.name} · Poziom {leaderRank(candidate).level}{candidate.rarity === "epic" && " · Epicki"}</p>
                 <Trait leader={candidate} />
                 <p>{candidate.career === "scout" ? "Działa " + role.office : "Stanowisko: " + role.office}</p>
                 <Cost bag={candidate.cost} data={data} have={faction.resources} />

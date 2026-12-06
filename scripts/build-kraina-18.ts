@@ -54,9 +54,10 @@ const { world, report } = importImage(img, {
   csv: readFileSync(csvPath, "utf8"),
   areaName: "Region 18",
   continentName: "Continent 1",
-  worldName: "Continent 1 – Region 18",
+  worldName: "Elwynn Forest",
   worldId: "kraina-18",
 });
+world.areas[0].name = world.name;
 console.log(report);
 
 // 2. Settlement names from the labels on the picture; kinds are a first guess.
@@ -91,6 +92,8 @@ for (const s of world.settlements) {
 }
 const missing = names.filter((n) => !world.settlements.some((s) => s.name === n[2]));
 if (missing.length) console.warn("Nie znaleziono kropek:", missing.map((n) => n[2]));
+const abbey = world.settlements.find((s) => s.id === "s_abbey");
+if (abbey) abbey.name = "Northshire Abbey";
 // The little tower south of the logging camp is not a dot on the picture; Arek named it Eastvale Garrison.
 world.settlements.push({ id: "s_eastvale_garrison", name: "Eastvale Garrison", kind: "watchtower", region: "r_eastvale", pos: [1178, 622], role: "site" });
 
@@ -447,13 +450,13 @@ const res = (gold: number, food: number, wood: number, stone: number, influence:
 const scenario: ScenarioDef = {
   schemaVersion: 1,
   id: "kraina-18-1",
-  name: "Region 18: first test map",
+  name: world.name,
   world: "kraina-18",
   startDate: { year: 1, month: 1, day: 1 },
   seed: 1337,
   playerFaction: "f_crown",
   factions: [
-    { id: "f_crown", name: "Crown", adjective: "crown", color: "#2f5fa8", playable: true, ai: "none", capital: "r_stormwind", regions: ["r_stormwind"], resources: res(150, 100, 80, 60, 100, 50) },
+    { id: "f_crown", name: "Królestwo Stormwind", adjective: "Stormwind", color: "#2f5fa8", playable: true, ai: "none", capital: "r_stormwind", regions: ["r_stormwind"], resources: res(150, 100, 80, 60, 100, 50) },
     { id: "f_bandits", name: "Defias Brotherhood", adjective: "Defias", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_westbrook", regions: ["r_westbrook"], resources: res(80, 40, 40, 0, 60, 30) },
     { id: "f_hills", name: "Hill Clan", adjective: "clan", color: "#7a5a2a", playable: true, ai: "expander", capital: "r_stone_cairn_lake", regions: ["r_stone_cairn_lake"], resources: res(80, 40, 20, 60, 60, 30) },
   ],

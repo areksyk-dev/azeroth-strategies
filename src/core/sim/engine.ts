@@ -303,7 +303,10 @@ export class Engine {
   }
 
   leaderCandidates(faction: Id) {
-    return candidatesFor(this.state.date, this.state.factions[faction].leaders);
+    return candidatesFor(this.state.date, this.state.factions[faction].leaders).filter((candidate) =>
+      candidate.rarity !== "epic" || !Object.values(this.state.factions).some((other) =>
+        other.leaders.some((leader) => leader.candidate === candidate.key)),
+    );
   }
 
   councillor(faction: Id, seat: CouncilSeat) {
@@ -960,10 +963,10 @@ export class Engine {
         const r = this.canHire(cmd.faction, cmd.candidate);
         if (!r.ok) return r;
         if (cmd.candidate !== undefined) {
-          const { key, name, career, trait, xp, cost } = this.leaderCandidates(cmd.faction).find((item) => item.key === cmd.candidate)!;
+          const { key, cost, ...leader } = this.leaderCandidates(cmd.faction).find((item) => item.key === cmd.candidate)!;
           addBag(f.resources, cost, -1);
-          f.leaders.push({ id: this.state.nextId++, name, career, trait, xp, candidate: key });
-          this.log(cmd.faction, `Zatrudniono bohatera: ${name}.`);
+          f.leaders.push({ id: this.state.nextId++, ...leader, candidate: key });
+          this.log(cmd.faction, `Zatrudniono bohatera: ${leader.name}.`);
           return r;
         }
         addBag(f.resources, rules.leader.cost, -1);

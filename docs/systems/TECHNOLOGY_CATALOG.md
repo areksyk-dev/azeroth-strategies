@@ -12,7 +12,7 @@ W obrębie jednej ścieżki pierwsza pozycja w parze oznacza zasadniczy projekt 
 | Wards | Ward Chalk · Watch Sigils | Gate Barriers · Guard Wards | Ward Towers · Defenders’ Oaths | District Barriers · Curse Dispersal | Citywide Ward · Mana-Shielded Guard |
 | Runes | Rune Carving · Stonecutters’ Script | Rampart Runes · Runic Weights | Fortification Arrays · Restoration Stones | Layered Inscriptions · Runic Gatekeeping | Runic Foundations · Enduring Matrices |
 | The Light | Acolyte Instruction · Field Altars | Priestly Infirmaries · Guiding Lamps | Clinic of the Light · Healers’ Standards | Frontier Sanctuaries · Sanctuary Guard | Grand Hospice · Rite of Recovery |
-| Alchemy | Herbal Extracts · Copper Retorts | Fever Draughts · Water Purification | Guild Apothecaries · Toxin Remedies | Elixir Workshop · Field Antidote Reserves | Royal Alchemical Laboratories · Essence Distillation |
+| Alchemy | Herbal Extracts · Copper Retorts | Fever Draughts · Water Purification | Guild Apothecaries · Toxin Remedies | Alchemy Laboratory · Field Antidote Reserves | Royal Alchemical Laboratories · Essence Distillation |
 | Enchanting | Runic Metal Etching · Enchanters’ Manuals | Spell-Cored Blades · Watch Amulets | Protective Cloaks · Enchanted Tools | Warded Armor · Regalia Workshop | Renewable Enchantments · Forge of Grand Regalia |
 | Battle Magic | Spark Drills · Concentration Training | Fire Mage Companies · Frost Scouts | Arcane Batteries · Choral Incantation | Arcane Engineers · Counterbattery Spells | Archmage Guard · Dispersal Wave |
 | Portals | Anchor Points · Signal Relays | Short-Range Circles · Relay Towers | Messenger Paths · Portal Wards | Permanent Cargo Gates · Gate Control Posts | Royal Gateway Network · Rapid Field Transport |

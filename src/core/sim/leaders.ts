@@ -27,6 +27,7 @@ interface Candidate {
   trait: LeaderTrait;
   xp: number;
   cost: ResourceBag;
+  rarity?: "epic";
 }
 
 const candidates: Candidate[] = [
@@ -44,6 +45,16 @@ const candidates: Candidate[] = [
   { key: "aveline", name: "Aveline Starwell", career: "scholar", trait: "arcanist", xp: 30, cost: { gold: 74, influence: 10 } },
 ];
 
+const epicCandidates: Candidate[] = [
+  { key: "bolvar_fordragon", name: "Bolvar Fordragon", career: "marshal", trait: "drillmaster", xp: 54, cost: { gold: 220, influence: 45 }, rarity: "epic" },
+  { key: "khadgar", name: "Khadgar", career: "scholar", trait: "arcanist", xp: 54, cost: { gold: 250, influence: 55 }, rarity: "epic" },
+  { key: "varian_wrynn", name: "Varian Wrynn", career: "steward", trait: "quartermaster", xp: 54, cost: { gold: 240, influence: 50 }, rarity: "epic" },
+  { key: "mathias_shaw", name: "Mathias Shaw", career: "scout", trait: "relic_hunter", xp: 54, cost: { gold: 230, influence: 50 }, rarity: "epic" },
+  { key: "gryan_stoutmantle", name: "Gryan Stoutmantle", career: "marshal", trait: "recruiter", xp: 54, cost: { gold: 210, influence: 40 }, rarity: "epic" },
+  { key: "jaina_proudmoore", name: "Jaina Proudmoore", career: "scholar", trait: "arcanist", xp: 54, cost: { gold: 250, influence: 55 }, rarity: "epic" },
+  { key: "althea_ebonlocke", name: "Althea Ebonlocke", career: "scout", trait: "pathfinder", xp: 54, cost: { gold: 210, influence: 45 }, rarity: "epic" },
+];
+
 const ranks = [0, 12, 30, 54, 84];
 
 export function leaderCareer(leader: Leader): LeaderCareer {
@@ -56,20 +67,26 @@ export function leaderRank(leader: Pick<Leader, "xp">) {
   return { level: level < 0 ? ranks.length : level, xp, next: ranks[level] };
 }
 
-export function leaderEffect(leader: Pick<Leader, "trait" | "xp">) {
+export function leaderEffect(leader: Pick<Leader, "trait" | "xp" | "rarity">) {
   const trait = leader.trait ? leaderTraits[leader.trait] : undefined;
   const level = leaderRank(leader).level;
   if (!trait) return level === 1 ? undefined : { label: "Doświadczony zwiadowca", benefit: "travel" as const, amount: .05 * (level - 1) };
-  return { ...trait, amount: trait.amount * (1 + .25 * (level - 1)) };
+  const rarityMultiplier = leader.rarity === "epic" ? 1.5 : 1;
+  return { ...trait, amount: trait.amount * (1 + .25 * (level - 1)) * rarityMultiplier };
 }
 
 export function candidatesFor(date: GameDate, leaders: Leader[]) {
   const hired = new Set(leaders.map((leader) => leader.candidate));
   const quarter = ((date.year - 1) * 4 + Math.floor((date.month - 1) / 3)) % 3;
-  return (["scout", ...councilSeats] as const).flatMap((career) => {
+  const offers = (["scout", ...councilSeats] as const).flatMap((career) => {
     const roster = candidates.filter((candidate) => candidate.career === career);
     return [...roster.slice(quarter), ...roster.slice(0, quarter)].filter(({ key }) => !hired.has(key)).slice(0, 2);
   });
+  if (date.month >= 4 && date.month <= 6) {
+    const epic = epicCandidates[(date.year - 1) % epicCandidates.length];
+    if (!hired.has(epic.key)) offers.push(epic);
+  }
+  return offers;
 }
 
 export function leaderBonus(leader: Leader | undefined, benefit: LeaderBenefit) {

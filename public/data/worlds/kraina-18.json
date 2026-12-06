@@ -1,7 +1,7 @@
 {
  "schemaVersion": 2,
  "id": "kraina-18",
- "name": "Continent 1 – Region 18",
+ "name": "Elwynn Forest",
  "dataVersion": 1,
  "size": [
   1376,
@@ -8067,7 +8067,7 @@
  "areas": [
   {
    "id": "a_main",
-   "name": "Region 18",
+   "name": "Elwynn Forest",
    "continent": "c_continent_1"
   }
  ],
@@ -9506,7 +9506,7 @@
  "settlements": [
   {
    "id": "s_abbey",
-   "name": "Abbey",
+   "name": "Northshire Abbey",
    "kind": "temple",
    "region": "r_northshire",
    "pos": [

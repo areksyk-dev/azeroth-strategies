@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { Engine } from "../src/core/sim/engine";
-import { leaderRank } from "../src/core/sim/leaders";
+import { leaderBonus, leaderRank } from "../src/core/sim/leaders";
 import { fromSave, toSave } from "../src/core/sim/save";
 import { migrateWorld } from "../src/core/data/migrate";
 import { cityCells, depositsOf, ensureCities } from "../src/core/geo/cities";
@@ -284,6 +284,47 @@ describe("scout and builder parties (M2)", () => {
     expect(loaded.councillor(me, "steward")).toEqual(leader);
     expect(loaded.apply({ type: "appoint", faction: me, seat: "steward", leader: null }).ok).toBe(true);
     expect(loaded.buildDays(capital, 100)).toBe(before);
+  });
+
+  it("rotates at most one epic offer through the second quarter of each year", () => {
+    const e = solo();
+    const epicOffers = () => e.leaderCandidates(me).filter((candidate) => candidate.rarity === "epic").map(({ key }) => key);
+    expect(epicOffers()).toEqual([]);
+    const rotation = ["bolvar_fordragon", "khadgar", "varian_wrynn", "mathias_shaw", "gryan_stoutmantle", "jaina_proudmoore", "althea_ebonlocke"];
+    for (const [index, key] of [...rotation, rotation[0]].entries()) {
+      const year = index + 1;
+      e.state.date = { year, month: 3, day: 1 };
+      expect(e.canHire(me, key).reason).toBe("Ten kandydat jest niedostępny.");
+      e.state.date.month = 4;
+      expect(epicOffers()).toEqual([key]);
+      e.state.date.month = 6;
+      expect(epicOffers()).toEqual([key]);
+      e.state.date.month = 7;
+      expect(epicOffers()).toEqual([]);
+    }
+  });
+
+  it("charges for an epic candidate once and preserves the stronger trait on reload", () => {
+    const e = solo();
+    const f = e.state.factions[me];
+    e.state.date.month = 4;
+    const offer = e.leaderCandidates(me).find((candidate) => candidate.rarity === "epic")!;
+    const hire = { type: "hire", faction: me, candidate: offer.key } as const;
+    expect(e.canHire(me, offer.key).reason).toBe("Brak zasobów.");
+    f.resources.gold = 300;
+    f.resources.influence = 100;
+    expect(e.apply(hire).ok).toBe(true);
+    expect(f.resources.gold).toBe(300 - offer.cost.gold!);
+    expect(f.resources.influence).toBe(100 - offer.cost.influence!);
+    expect(e.apply(hire).ok).toBe(false);
+    expect(e.leaderCandidates("f_bandits").some(({ rarity }) => rarity === "epic")).toBe(false);
+    const leader = f.leaders.find(({ candidate }) => candidate === offer.key)!;
+    expect(leaderRank(leader).level).toBe(4);
+    expect(leaderBonus(leader, "training")).toBeCloseTo(1.5 * leaderBonus({ ...leader, rarity: undefined }, "training"));
+    expect(e.apply({ type: "appoint", faction: me, seat: "marshal", leader: leader.id }).ok).toBe(true);
+    const loaded = new Engine(kraina(), fromSave(toSave(e.state), kraina()).state!);
+    expect(loaded.councillor(me, "marshal")).toEqual(leader);
+    expect(leaderBonus(loaded.councillor(me, "marshal"), "training")).toBeCloseTo(.315);
   });
 
   it("reserves the chosen scout leader and awards experience on a new discovery", () => {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "continent-1-1",
-  "name": "Continent 1: Regions 18 and 27",
+  "name": "Elwynn Forest i Westfall",
   "world": "continent-1",
   "startDate": {
     "year": 1,
@@ -13,8 +13,8 @@
   "factions": [
     {
       "id": "f_crown",
-      "name": "Crown",
-      "adjective": "crown",
+      "name": "Królestwo Stormwind",
+      "adjective": "Stormwind",
       "color": "#2f5fa8",
       "playable": true,
       "ai": "none",

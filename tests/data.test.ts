@@ -20,7 +20,7 @@ describe("shipped data", () => {
 
   it("kraina-27: three subregions, one main town each, all joined by road", () => {
     const world = migrateWorld(load("worlds/kraina-27.json"));
-    expect(world.areas.map((a) => a.name)).toEqual(["Region 27"]);
+    expect(world.areas.map((a) => a.name)).toEqual(["Westfall"]);
     expect(world.regions.map((r) => r.id).sort()).toEqual(["r_east", "r_north", "r_west"]);
     for (const r of world.regions) expect(world.settlements.filter((s) => s.region === r.id && s.role === "center")).toHaveLength(1);
     const g = new MoveGraph(world, load<ContentDef>("content/base.json"));
@@ -64,7 +64,7 @@ describe("shipped data", () => {
     const world = migrateWorld(load("worlds/kraina-18.json"));
     const content = load<ContentDef>("content/base.json");
     expect(world.continents.map((c) => c.name)).toEqual(["Continent 1"]);
-    expect(world.areas.map((a) => a.name)).toEqual(["Region 18"]);
+    expect(world.areas.map((a) => a.name)).toEqual(["Elwynn Forest"]);
     expect(world.regions.length).toBe(6);
     const g = new MoveGraph(world, content);
     // The only way on from Stormwind leads through Goldshire; Tower of Azora is a site of Goldshire.
@@ -97,11 +97,11 @@ describe("shipped data", () => {
 });
 
 describe("continent-1", () => {
-  it("joins Region 18 and Region 27 by road, other regions exist", () => {
+  it("joins Elwynn Forest and Westfall by road, other regions exist", () => {
     const w = JSON.parse(readFileSync(new URL("../public/data/worlds/continent-1.json", import.meta.url), "utf8"));
     const names = w.areas.map((a: { name: string }) => a.name);
-    expect(names).toContain("Region 18");
-    expect(names).toContain("Region 27");
+    expect(names).toContain("Elwynn Forest");
+    expect(names).toContain("Westfall");
     expect(names.length).toBeGreaterThanOrEqual(30);
     expect(w.roads.some((r: { id: string }) => r.id === "road_region_18_27")).toBe(true);
   });

@@ -92,6 +92,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
         </div>
         <div className="city-card-body">
           <h4>{building.name}</h4>
+          {building.description && <span>{building.description}</span>}
           {building.id === "barracks" && built && <button type="button" className="city-button" onClick={onOpenArmies}>Werbunek oddziałów</button>}
           <button type="button" className="city-artwork-link" onClick={() => artworkDialog.current?.showModal()}>Zobacz ilustracje poziomów</button>
           {building.district && <span>Sektory {built ? sectors : 0} / {building.district.maxSectors ?? 1}</span>}
@@ -176,7 +177,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
           </button>
         ))}
       </nav>
-      <div className="city-content">
+      <div className={`city-content${tab === "construction" ? " city-construction" : ""}`}>
         <div className="city-main">
           {tab === "construction" && (
             <section>
@@ -247,6 +248,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
               </ul>
             ) : <p>Brak pasujących budynków do postawienia w tej dzielnicy.</p>}
           </>}
+          {!inspected && !zone && <p>Wybierz budynek, dzielnicę lub wolną parcelę.</p>}
         </section>}
         <section className="city-queue">
           <h3>Kolejka budowy</h3>

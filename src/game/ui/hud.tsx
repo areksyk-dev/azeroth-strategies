@@ -60,6 +60,7 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
                 {tip === r.id && breakdown && (
                   <div className="tooltip">
                     <div className="tooltip-title">{r.name}</div>
+                    {r.description && <p className="tooltip-description">{r.description}</p>}
                     <div className="tooltip-row">
                       <span>Zapas</span>
                       <b>{Math.floor(f.resources[r.id] ?? 0)}</b>

@@ -3,6 +3,7 @@
     {
       "id": "gold",
       "name": "Złoto",
+      "description": "Finansuje budowę, utrzymanie osad i werbunek oddziałów.",
       "icon": "coin",
       "color": "#e8c15a",
       "topBar": true
@@ -10,6 +11,7 @@
     {
       "id": "food",
       "name": "Żywność",
+      "description": "Wyżywienie mieszkańców i prowiant potrzebny przy werbunku kawalerii.",
       "icon": "wheat",
       "color": "#9fc25a",
       "topBar": true
@@ -17,6 +19,7 @@
     {
       "id": "wood",
       "name": "Drewno",
+      "description": "Materiał budowlany i rzemieślniczy. Odlewnia w Stormwind używa go jako paliwa.",
       "icon": "log",
       "color": "#b07a45",
       "topBar": true
@@ -24,6 +27,7 @@
     {
       "id": "stone",
       "name": "Kamień",
+      "description": "Materiał do wznoszenia budynków, murów i fortyfikacji.",
       "icon": "stone",
       "color": "#a7a39a",
       "topBar": true
@@ -31,6 +35,7 @@
     {
       "id": "ore",
       "name": "Ruda",
+      "description": "Surowiec dla odlewni. W Jangolode przerób rudy przynosi złoto.",
       "icon": "ore",
       "color": "#c9805e",
       "topBar": true
@@ -38,6 +43,7 @@
     {
       "id": "alloys",
       "name": "Materiały wojskowe",
+      "description": "Potrzebne do wyposażenia oddziałów oblężniczych i gwardii królewskiej oraz rozbudowy fortyfikacji.",
       "icon": "anvil",
       "color": "#9fb3c8",
       "topBar": true
@@ -639,7 +645,8 @@
       "id": "farmstead",
       "occupation": "farmer",
       "resource": "food",
-      "name": "Gospodarstwo",
+      "name": "Farma",
+      "description": "Wytwarza żywność dla mieszkańców.",
       "cost": {
         "gold": 20,
         "wood": 10
@@ -655,6 +662,7 @@
       "occupation": "forester",
       "resource": "wood",
       "name": "Tartak",
+      "description": "Dostarcza drewno z miejscowych lasów.",
       "cost": {
         "gold": 20,
         "stone": 5
@@ -685,6 +693,7 @@
       "occupation": "miner",
       "resource": "ore",
       "name": "Kopalnia",
+      "description": "Wydobywa rudę z miejscowych złóż.",
       "cost": {
         "gold": 30,
         "wood": 10
@@ -699,7 +708,8 @@
       "id": "forge",
       "occupation": "smith",
       "resource": "alloys",
-      "name": "Kuźnia",
+      "name": "Kuźnia zbrojeniowa",
+      "description": "Wytwarza materiały wojskowe.",
       "cost": {
         "gold": 40,
         "stone": 10
@@ -714,7 +724,8 @@
       "id": "market",
       "occupation": "merchant",
       "resource": "gold",
-      "name": "Targowisko",
+      "name": "Plac targowy",
+      "description": "Kupcy przynoszą osadzie dochód w złocie.",
       "cost": {
         "gold": 25,
         "wood": 10
@@ -745,6 +756,7 @@
       "occupation": "scholar",
       "resource": "research",
       "name": "Biblioteka",
+      "description": "Uczeni zdobywają tu punkty badań.",
       "cost": {
         "gold": 40,
         "stone": 15
@@ -760,6 +772,7 @@
       "occupation": "priest",
       "resource": "unity",
       "name": "Kaplica",
+      "description": "Nabożeństwa wzmacniają jedność mieszkańców.",
       "cost": {
         "gold": 30,
         "stone": 10
@@ -775,6 +788,7 @@
       "occupation": "soldier",
       "resource": "manpower",
       "name": "Koszary",
+      "description": "Prowadzą werbunek i zwiększają rezerwy wojskowe.",
       "cost": {
         "gold": 30,
         "wood": 10
@@ -790,6 +804,7 @@
       "occupation": "mage",
       "resource": "mana",
       "name": "Wieża magów",
+      "description": "Magowie gromadzą tu manę i prowadzą badania nad magią.",
       "cost": {
         "gold": 50,
         "stone": 20

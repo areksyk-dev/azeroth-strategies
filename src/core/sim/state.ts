@@ -77,6 +77,7 @@ export interface Leader {
   trait?: LeaderTrait;
   xp?: number;
   candidate?: string;
+  rarity?: "epic";
 }
 
 /** A city (settlement) in play: who holds it, its outpost level, its people and buildings. */

@@ -14,7 +14,7 @@ Zakres M2 według [planu](../PLAN.md). [GDD §6–9](../GDD.md#6-osady--odpowied
 - Stan kampanii obejmuje rozwój danej osady, obsadę zawodów, grupy ludności, zapasy, budowę i wynik rozliczenia. Interfejs osady pokazuje poziom, limity, zatrudnienie, produkcję, potrzeby i przyczyny blokad.
 - Obecna symulacja rozlicza dochód, utrzymanie posterunków i budynków oraz wyżywienie ludności. Receptury placówek rozwijają ten cykl.
 
-## Punkty zainteresowania w Regionach 18 i 27
+## Punkty zainteresowania w Elwynn Forest i Westfall
 
 Punkty są przypisane po identyfikatorze istniejącej osady w `public/data/content/base.json`. To samo przypisanie działa na mapie kontynentu i w osobnych scenariuszach. Zwiadowcy odkrywają punkt po dotarciu do osady. Miejsce rozpoznane na starcie pokazuje punkt od razu.
 

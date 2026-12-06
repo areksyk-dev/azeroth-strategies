@@ -149,6 +149,7 @@ export interface SettlementDef {
 export interface ResourceDef {
   id: Id;
   name: string;
+  description?: string;
   icon: string;
   color: string;
   /** Shown in the top bar. */
@@ -274,6 +275,7 @@ export interface BuildingDef {
   /** A building that raises this kind of party, like a shipyard in Stellaris. */
   trains?: "scout" | "builder";
   name: string;
+  description?: string;
   cost: ResourceBag;
   days: number;
   /** Work places it needs staffed from the subregion's population. */

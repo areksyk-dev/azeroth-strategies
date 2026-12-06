@@ -98,7 +98,7 @@ for (let i = 0; i < W * H; i++) {
   flat.data.set([(c >> 16) & 255, (c >> 8) & 255, c & 255, 255], i * 4);
 }
 const csv = "kolor,nazwa,teren\n" + REGIONS.map((r) => `#${r.hex.toString(16).padStart(6, "0")},${r.name},${r.terrain}`).join("\n");
-const { world, report } = importImage(flat, { csv, mode: "legend", areaName: "Region 27", continentName: "Continent 1", worldName: "Continent 1 – Region 27", worldId: "kraina-27" });
+const { world, report } = importImage(flat, { csv, mode: "legend", areaName: "Westfall", continentName: "Continent 1", worldName: "Westfall", worldId: "kraina-27" });
 console.log(report);
 const rid: Record<string, string> = { North: "r_north", West: "r_west", East: "r_east" };
 for (const r of world.regions) if (!Object.values(rid).includes(r.id)) throw new Error(`nieoczekiwany podregion ${r.id}`);
@@ -229,13 +229,13 @@ const res = (gold: number, food: number, wood: number, stone: number, influence:
 const scenario: ScenarioDef = {
   schemaVersion: 1,
   id: "kraina-27-1",
-  name: "Region 27: second map",
+  name: world.name,
   world: "kraina-27",
   startDate: { year: 1, month: 1, day: 1 },
   seed: 2701,
   playerFaction: "f_crown",
   factions: [
-    { id: "f_crown", name: "Crown", adjective: "crown", color: "#2f5fa8", playable: true, ai: "none", capital: "r_north", regions: ["r_north"], resources: res(150, 100, 80, 60, 100, 50) },
+    { id: "f_crown", name: "Królestwo Stormwind", adjective: "Stormwind", color: "#2f5fa8", playable: true, ai: "none", capital: "r_north", regions: ["r_north"], resources: res(150, 100, 80, 60, 100, 50) },
     { id: "f_coast", name: "Coastmen", adjective: "coastal", color: "#8a2f2f", playable: true, ai: "expander", capital: "r_west", regions: ["r_west"], resources: res(80, 40, 40, 0, 60, 30) },
   ],
 };
