@@ -289,7 +289,7 @@ export interface BuildingDef {
   /** Basic structures unlocked by a completed district. */
   requiresDistrict?: Id;
   /** Districts reserve a slot and may provide local, staffed production. */
-  district?: { terrains?: Id[]; output?: ResourceBag; buildingSlots?: number; accepts?: Id[]; maxSectors?: number };
+  district?: { terrains?: Id[]; output?: ResourceBag; buildingSlots?: number; accepts?: Id[]; maxSectors?: number; /** Retired district ids merged into this one (old saves). */ replaces?: Id[] };
   /** Monthly inputs and outputs at full staffing. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
