@@ -1,0 +1,185 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { Engine } from "../src/core/sim/engine";
+import { fromSave, toSave } from "../src/core/sim/save";
+import { migrateWorld } from "../src/core/data/migrate";
+import { ensureCities } from "../src/core/geo/cities";
+import { validateContent, validateScenario } from "../src/core/data/validate";
+import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
+import type { ResearchDef } from "../src/core/data/research";
+import { DIG_PHASES, type WildsDef } from "../src/core/data/wilds";
+
+const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
+const data = (world = "continent-1"): GameData => {
+  const content = load<ContentDef>("content/base.json");
+  content.research = load<ResearchDef>("content/technologies.json");
+  content.wilds = load<WildsDef>("content/wilds.json");
+  return { world: ensureCities(migrateWorld(load<unknown>(`worlds/${world}.json`))), content, scenario: load<ScenarioDef>(`scenarios/${world}.json`) };
+};
+const me = "f_crown";
+const quiet = (e: Engine) => {
+  for (const f of e.scenario.factions) if (f.id !== me) f.ai = "none";
+  return e;
+};
+function until(e: Engine, cond: () => boolean, max = 4000) {
+  for (let i = 0; i < max && !cond(); i++) e.step();
+  expect(cond()).toBe(true);
+}
+/** Puts an army of the given companies at a city. */
+function army(e: Engine, faction: string, city: string, companies: string[]) {
+  const unit = { id: e.state.nextId++, faction, kind: "army" as const, name: "Testowa armia", companies, at: city, route: [] };
+  e.state.units.push(unit);
+  return unit;
+}
+
+describe("wilds content", () => {
+  it("validates and covers every subregion of Regions 18 and 27 with 1–3 rare monsters", () => {
+    const d = data();
+    expect(validateContent(d.content).filter((i) => i.severity === "error")).toEqual([]);
+    expect(validateScenario(d.scenario, d.world, d.content)).toEqual([]);
+    const k18 = data("kraina-18");
+    expect(validateScenario(k18.scenario, k18.world, k18.content)).toEqual([]);
+    const cityRegion = new Map(d.world.settlements.map((s) => [s.id, s.region]));
+    const wild = d.content.wilds!;
+    for (const m of wild.monsters) expect(cityRegion.has(m.city), m.id).toBe(true);
+    const named = new Set(d.world.settlements.filter((s) => !s.id.startsWith("s_auto_")).map((s) => s.region));
+    for (const region of named) {
+      const n = wild.monsters.filter((m) => cityRegion.get(m.city) === region).length;
+      expect(n, region).toBeGreaterThanOrEqual(1);
+      expect(n, region).toBeLessThanOrEqual(3);
+    }
+    expect(wild.monsters.some((m) => !m.hostile)).toBe(true);
+  });
+
+  it("every dig site has 15 scenarios over four phases, with rare raid stages", () => {
+    const wild = data().content.wilds!;
+    expect(wild.dungeons.length).toBeGreaterThanOrEqual(5);
+    for (const d of wild.dungeons) {
+      expect(d.stages.length, d.id).toBe(15);
+      for (let phase = 1; phase <= DIG_PHASES; phase++) expect(d.stages.some((s) => s.phase === phase && !s.raid), `${d.id} ${phase}`).toBe(true);
+      const raids = d.stages.filter((s) => s.raid).length;
+      expect(raids).toBeGreaterThanOrEqual(1);
+      expect(raids).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe("nomadic bandits", () => {
+  it("hold no land, keep one camp that cannot be claimed, and raid nearby towns", () => {
+    const e = quiet(Engine.newGame(data()));
+    expect(e.owned("f_bandits")).toEqual([]);
+    expect(e.unitsOf("f_bandits")).toEqual([]);
+    const camp = e.state.wilds!.camps.f_bandits;
+    expect(camp.city).toBe("s_jangolode_mine");
+    expect(e.wilds.campAt("s_jangolode_mine")?.faction).toBe("f_bandits");
+    e.state.factions[me].surveyed.push(camp.city);
+    expect(e.canClaim(me, camp.city).reason).toContain("obóz");
+    // Bandits never claim: months pass, they still hold nothing.
+    e.run(30 * 3);
+    expect(e.owned("f_bandits")).toEqual([]);
+
+    const targets = e.wilds.raidTargets("f_bandits");
+    expect(targets.length).toBeGreaterThan(0);
+    const victim = e.ownerOf(targets[0])!;
+    e.state.factions[victim].resources.gold = 300;
+    camp.nextRaid = 1;
+    until(e, () => e.unitsOf("f_bandits").some((u) => u.kind === "raiders"), 40);
+    const band = e.unitsOf("f_bandits").find((u) => u.kind === "raiders")!;
+    const target = band.raid!.target;
+    expect(targets).toContain(target);
+    until(e, () => !!band.raid!.back);
+    expect(e.state.wilds!.plundered[target]).toBeGreaterThan(0);
+    expect(Object.values(band.raid!.loot ?? {}).some((v) => (v ?? 0) > 0)).toBe(true);
+    until(e, () => !e.unitsOf("f_bandits").some((u) => u.kind === "raiders"));
+    expect(e.state.wilds!.camps.f_bandits.raiders).toBeGreaterThan(e.content.wilds!.bandits.raiderStrength);
+  });
+
+  it("a garrison strong enough repels the band; an army storms the camp", () => {
+    const e = quiet(Engine.newGame(data()));
+    const camp = e.state.wilds!.camps.f_bandits;
+    camp.nextRaid = 1;
+    until(e, () => e.unitsOf("f_bandits").some((u) => u.kind === "raiders"), 40);
+    const band = e.unitsOf("f_bandits").find((u) => u.kind === "raiders")!;
+    const owner = e.ownerOf(band.raid!.target)!;
+    army(e, owner, band.raid!.target, ["royal_guard", "royal_guard"]);
+    until(e, () => !e.state.units.includes(band));
+    expect(e.state.wilds!.plundered[band.raid!.target]).toBeUndefined();
+
+    const weak = army(e, me, camp.city, ["militia"]);
+    expect(e.apply({ type: "assault", faction: me, camp: "f_bandits", unit: weak.id }).ok).toBe(false);
+    weak.companies = Array(6).fill("royal_guard");
+    const gold = e.state.factions[me].resources.gold;
+    expect(e.apply({ type: "assault", faction: me, camp: "f_bandits", unit: weak.id }).ok).toBe(true);
+    expect(e.state.wilds!.camps.f_bandits).toBeUndefined();
+    expect(e.state.factions[me].resources.gold).toBeGreaterThan(gold);
+    expect(e.state.factions[me].notices?.some((n) => n.title === "Księga Bractwa")).toBe(true);
+    // A destroyed camp stays destroyed after save and load.
+    const loaded = fromSave(JSON.parse(JSON.stringify(toSave(e.state))), e);
+    expect(new Engine(e, loaded.state!).state.wilds!.camps.f_bandits).toBeUndefined();
+  });
+});
+
+describe("rare monsters", () => {
+  it("hostile ones block claims until an army strong enough slays them; slaying may fire an event", () => {
+    const d = data();
+    d.content.wilds!.slayEventChance = 1;
+    const e = quiet(Engine.newGame(d));
+    const m = e.wilds.monstersAt("s_maclure_vineyards").find((x) => x.hostile)!;
+    expect(m).toBeTruthy();
+    e.state.factions[me].surveyed.push(m.city);
+    expect(e.canClaim(me, m.city).reason).toContain(m.name);
+    const a = army(e, me, m.city, ["militia"]);
+    expect(e.apply({ type: "slay", faction: me, monster: m.id }).reason).toContain("Za słaba");
+    a.companies = ["footmen", "footmen", "militia"];
+    expect(e.apply({ type: "slay", faction: me, monster: m.id }).ok).toBe(true);
+    expect(e.wilds.monstersAt(m.city).some((x) => x.id === m.id)).toBe(false);
+    expect(e.canClaim(me, m.city).reason ?? "").not.toContain(m.name);
+    const notices = e.state.factions[me].notices ?? [];
+    expect(notices.length).toBe(1);
+    expect(m.events.map((id) => e.wilds.eventById.get(id)!.title)).toContain(notices[0].title);
+    expect(e.apply({ type: "dismiss", faction: me, notice: notices[0].id }).ok).toBe(true);
+    expect(e.state.factions[me].notices).toEqual([]);
+  });
+
+  it("events add deposits, timed bonuses and technologies", () => {
+    const e = quiet(Engine.newGame(data()));
+    const f = e.state.factions[me];
+    const before = e.deposits("s_goldshire").find((x) => x.resource === "food")?.amount ?? 0;
+    e.wilds.fire(f, e.wilds.eventById.get("ev_murloc_fishery")!, "s_goldshire");
+    expect(e.deposits("s_goldshire").find((x) => x.resource === "food")?.amount).toBe(before + 2);
+    const food = e.monthlyBalance(me).total.food ?? 0;
+    e.wilds.fire(f, e.wilds.eventById.get("ev_gnoll_farmers")!, "s_goldshire");
+    expect(e.monthlyBalance(me).total.food).toBeCloseTo(food + 3);
+    e.run(30 * 24);
+    expect(f.modifiers).toEqual([]);
+    e.wilds.fire(f, e.wilds.eventById.get("ev_spider_venom")!, "s_goldshire");
+    expect(f.research?.slots.magic.discoveries).toContain("magic.alchemy.01");
+  });
+});
+
+describe("dungeons", () => {
+  it("scouts find a dig site when surveying, work it stage by stage, and raid stages need an army", () => {
+    const e = quiet(Engine.newGame(data()));
+    const f = e.state.factions[me];
+    const dungeon = e.wilds.dungeonAt("s_stonefield_farm")!;
+    expect(dungeon.id).toBe("d_fargodeep");
+    // Known lands reach the farm by road.
+    for (const edge of e.graph.neighbours(dungeon.city)) f.surveyed.push(edge.to);
+    expect(e.apply({ type: "survey", faction: me, city: dungeon.city }).reason).toBeUndefined();
+    until(e, () => e.isSurveyed(me, dungeon.city));
+    const dig = f.digs![dungeon.id];
+    expect(dig.plan.length).toBe(DIG_PHASES);
+    expect(dig.plan.map((id) => e.wilds.stage(dungeon, id)!.phase)).toEqual([1, 2, 3, 4]);
+    // Make the last stage the raid, to see both kinds of work.
+    dig.plan[3] = dungeon.stages.find((s) => s.raid)!.id;
+    expect(e.apply({ type: "excavate", faction: me, dungeon: dungeon.id }).ok).toBe(true);
+    until(e, () => dig.stage === 3);
+    expect(f.notices!.filter((n) => n.title.startsWith(dungeon.name)).length).toBe(3);
+    expect(e.apply({ type: "excavate", faction: me, dungeon: dungeon.id }).reason).toContain("rajd");
+    e.run(60);
+    expect(dig.stage).toBe(3);
+    army(e, me, dungeon.city, Array(6).fill("royal_guard"));
+    until(e, () => dig.stage === 4);
+    expect(e.wilds.currentStage(me, dungeon)).toBeUndefined();
+  });
+});

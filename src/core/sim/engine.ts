@@ -7,6 +7,7 @@ import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
+import { WildsSystem, type WildsCommand } from "./wilds";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -28,7 +29,8 @@ export type Command =
   | { type: "hire"; faction: Id; candidate?: string }
   | { type: "appoint"; faction: Id; seat: CouncilSeat; leader: number | null }
   | { type: "stop"; faction: Id; unit: number }
-  | { type: "cancel"; faction: Id; project: number };
+  | { type: "cancel"; faction: Id; project: number }
+  | WildsCommand;
 
 export interface CommandResult {
   ok: boolean;
@@ -75,6 +77,11 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     for (const res of content.resources) resources[res.id] = f.resources[res.id] ?? 0;
     factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [], leaders: [] };
     // A faction starts holding the main town of each of its starting subregions, fully built.
+    // A nomadic faction holds nothing: it lives in its camp (set up by the wilds) and only raids.
+    if (f.nomadic) {
+      engine.research.initialize(factions[f.id], true);
+      continue;
+    }
     for (const rid of f.regions) {
       const c = regionCenter(world, rid);
       if (!c) continue;
@@ -135,6 +142,8 @@ export class Engine {
   readonly cityById: Map<Id, SettlementDef>;
   readonly research: ResearchSystem;
   readonly companyById: ReadonlyMap<Id, CompanyDef>;
+  /** Monsters, events, dungeons and bandit camps. */
+  readonly wilds: WildsSystem;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
   state: GameState;
@@ -154,6 +163,8 @@ export class Engine {
       points.push(point);
       this.pointsByCity.set(point.city, points);
     }
+    this.wilds = new WildsSystem(this);
+    if (!state.wilds) this.wilds.initialize();
   }
 
   static newGame(data: GameData): Engine {
@@ -207,9 +218,20 @@ export class Engine {
     let d = this.depositCache.get(city);
     if (!d) {
       d = depositsOf(this.world, this.content, this.scenario.seed, this.cityById.get(city)!);
+      const extra = this.wilds.extraDeposits(city);
+      if (extra) {
+        const merged = new Map(d.map((x) => [x.resource, x.amount]));
+        for (const [k, v] of Object.entries(extra)) if (v) merged.set(k, (merged.get(k) ?? 0) + v);
+        d = [...merged].map(([resource, amount]) => ({ resource, amount })).sort((a, b) => a.resource.localeCompare(b.resource));
+      }
       this.depositCache.set(city, d);
     }
     return d;
+  }
+
+  /** Deposits changed (an event found a new one): recompute them on the next query. */
+  invalidateDeposits(city: Id) {
+    this.depositCache.delete(city);
   }
 
   anomaly(city: Id) {
@@ -511,6 +533,9 @@ export class Engine {
     if (this.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
     if (cs.owner) return { ok: false, reason: cs.owner === faction ? "Miejsce już należy do Ciebie." : "Miejsce należy do innej frakcji." };
     if (!f.surveyed.includes(city)) return { ok: false, reason: "Najpierw rozpoznaj miejsce zwiadowcami." };
+    const monster = this.wilds.hostileAt(city);
+    if (monster) return { ok: false, reason: `Najpierw pokonaj potwora: ${monster.name} (siła ${monster.strength}).` };
+    if (this.wilds.campAt(city)) return { ok: false, reason: "Tu stoi obóz bandytów: najpierw go zniszcz." };
     if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
     if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta." };
     const nb = this.needBuilder(faction, city, unit);
@@ -608,7 +633,7 @@ export class Engine {
   }
 
   /** The idle scout party that reaches the city soonest. */
-  private pickScout(faction: Id, city: Id, only?: number): Unit | undefined {
+  pickScout(faction: Id, city: Id, only?: number): Unit | undefined {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
       if (u.kind !== "scout" || u.leg || u.route.length || (only !== undefined && u.id !== only)) continue;
@@ -648,7 +673,7 @@ export class Engine {
     return { ok: true };
   }
 
-  private orderMove(u: Unit, city: Id) {
+  orderMove(u: Unit, city: Id) {
     if (u.leg && city === u.leg.from && city !== u.leg.to) {
       // Turn back on the road.
       u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: Math.max(1, u.leg.daysTotal - u.leg.daysLeft) };
@@ -705,6 +730,7 @@ export class Engine {
       u.at = u.leg.to;
       u.leg = undefined;
       if (u.kind === "scout") this.survey(u);
+      if (u.kind === "raiders" && this.wilds.onArrive(u)) continue;
       this.startLeg(u);
     }
   }
@@ -739,6 +765,7 @@ export class Engine {
       }
     }
     this.research.initialize(f, true);
+    text += this.wilds.onSurvey(u, u.at);
     this.log(u.faction, text, c.region);
   }
 
@@ -792,7 +819,7 @@ export class Engine {
         }
         if (!b.resource) continue;
         const dep = this.deposits(cid).find((d) => d.resource === b.resource);
-        if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * productivity;
+        if (dep) production[b.resource] = (production[b.resource] ?? 0) + dep.amount * productivity * this.wilds.outputShare(cid);
       }
     }
     const goldBonus = leaderBonus(this.councillor(faction, "steward"), "gold");
@@ -818,6 +845,7 @@ export class Engine {
     }
     lines.push({ label: "Produkcja budynków (według obsady)", bag: production }, { label: "Utrzymanie posterunków i budynków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
     if (Object.keys(districtProduction).length) lines.push({ label: "Produkcja dzielnic (według obsady)", bag: districtProduction });
+    lines.push(...this.wilds.incomeLines(faction));
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     if (recipes.length) {
@@ -988,6 +1016,11 @@ export class Engine {
         f.income = this.monthlyBalance(cmd.faction).total;
         return { ok: true };
       }
+      case "slay":
+      case "excavate":
+      case "assault":
+      case "dismiss":
+        return this.wilds.apply(cmd);
       case "cancel": {
         const i = f.projects.findIndex((p) => p.id === cmd.project);
         if (i < 0) return { ok: false, reason: "Nie ma takiego projektu." };
@@ -1016,6 +1049,7 @@ export class Engine {
     const s = this.state;
     s.tick++;
     this.moveUnits();
+    this.wilds.daily();
     for (const fid of s.factionOrder) this.progressProjects(s.factions[fid]);
     const cal = this.content.rules.calendar;
     s.date.day++;
@@ -1121,6 +1155,7 @@ export class Engine {
         if (leader) leader.xp = (leader.xp ?? 0) + 2;
       }
     }
+    this.wilds.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 
@@ -1175,7 +1210,7 @@ export class Engine {
     void rules;
   }
 
-  private log(faction: Id | null, text: string, region?: Id) {
+  log(faction: Id | null, text: string, region?: Id) {
     this.state.log.push({ date: { ...this.state.date }, faction, text, region });
     if (this.state.log.length > MAX_LOG) this.state.log.splice(0, this.state.log.length - MAX_LOG);
   }

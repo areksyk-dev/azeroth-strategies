@@ -1,0 +1,2174 @@
+{
+ "slayEventChance": 0.5,
+ "surveyEventChance": 0.25,
+ "surveyEvents": [
+  "ev_survey_wagon",
+  "ev_survey_wanderer",
+  "ev_survey_barrow",
+  "ev_survey_refugees",
+  "ev_survey_orchard",
+  "ev_survey_spring",
+  "ev_survey_ambush",
+  "ev_survey_shrine"
+ ],
+ "bandits": {
+  "raidRange": 3,
+  "raidEveryMonths": 4,
+  "lootShare": 0.15,
+  "lootCap": 60,
+  "plunderOutput": 0.5,
+  "plunderMonths": 3,
+  "raiderStrength": 40,
+  "campStrength": 70,
+  "growth": 5,
+  "campEvent": "ev_bandit_ledger"
+ },
+ "events": [
+  {
+   "id": "ev_kobold_candles",
+   "title": "Skrzynia świec",
+   "text": "W norze kobolda leży skrzynia ogarków i wosku, zrabowanych z górniczych składów. Kupcy z Goldshire chętnie odkupią to, co w zasadzie i tak było ich.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 45
+     }
+    }
+   ],
+   "button": "Sprzedać wosk"
+  },
+  {
+   "id": "ev_kobold_tunnels",
+   "title": "Mapa tuneli",
+   "text": "Wódz koboldów nosił przy sobie kawałek skóry z wydrapanymi tunelami. Jeden z nich prowadzi do żyły rudy, której ludzie nigdy nie znaleźli.",
+   "effects": [
+    {
+     "kind": "deposit",
+     "bag": {
+      "ore": 2
+     }
+    }
+   ],
+   "button": "Zaczynamy kopać"
+  },
+  {
+   "id": "ev_kobold_tools",
+   "title": "Zdobyczne kilofy",
+   "text": "Koboldy kradły narzędzia latami. Teraz wracają do ludzkich rąk, a górnicy przyglądają się, jak sprytnie je przerabiano.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "ore": 20,
+      "stone": 20
+     }
+    },
+    {
+     "kind": "tech",
+     "id": "engineering.mining.01"
+    }
+   ]
+  },
+  {
+   "id": "ev_spider_silk",
+   "title": "Jedwab pajęczycy",
+   "text": "Gniazdo pajęczycy jest pełne mocnej, lśniącej przędzy. Tkacze z miasta płacą za nią jak za najlepszy len.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Pajęczy jedwab",
+     "income": {
+      "goods": 2
+     },
+     "months": 18
+    }
+   ],
+   "button": "Do warsztatów"
+  },
+  {
+   "id": "ev_spider_venom",
+   "title": "Gruczoły jadowe",
+   "text": "Alchemik z opactwa prosi o gruczoły jadowe pajęczycy. Z odpowiednio rozcieńczonego jadu można zrobić lek na gorączkę.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_magic": 35
+     }
+    },
+    {
+     "kind": "tech",
+     "id": "magic.alchemy.01"
+    }
+   ]
+  },
+  {
+   "id": "ev_gnoll_hoard",
+   "title": "Łupy gnolli",
+   "text": "Obozowisko gnolli kryło zrabowane wozy kupieckie. Część towaru wciąż nadaje się do sprzedaży.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 60,
+      "food": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_gnoll_farmers",
+   "title": "Uwolnieni farmerzy",
+   "text": "W klatkach gnolli siedzieli farmerzy z okolicznych zagród. Wracają na pola, a wdzięczne wsie dzielą się plonami.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Wdzięczne zagrody",
+     "income": {
+      "food": 3
+     },
+     "months": 24
+    },
+    {
+     "kind": "resources",
+     "bag": {
+      "unity": 10
+     }
+    }
+   ],
+   "button": "Niech wracają do domu"
+  },
+  {
+   "id": "ev_gnoll_banner",
+   "title": "Sztandar watahy",
+   "text": "Rozbita wataha zostawiła na polu swój zakrwawiony sztandar. Wystawiony na rynku, dodaje odwagi ochotnikom.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Sława pogromców gnolli",
+     "income": {
+      "manpower": 2
+     },
+     "months": 12
+    },
+    {
+     "kind": "resources",
+     "bag": {
+      "influence": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_murloc_pearls",
+   "title": "Perły z jeziora",
+   "text": "Murloki gromadziły w legowisku wszystko, co błyszczy. Wśród skorup i ości leżą prawdziwe perły słodkowodne.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_murloc_fishery",
+   "title": "Wolne łowiska",
+   "text": "Gdy murloki zniknęły, rybacy znów zarzucają sieci w zatoczkach, których od lat unikali.",
+   "effects": [
+    {
+     "kind": "deposit",
+     "bag": {
+      "food": 2
+     }
+    }
+   ],
+   "button": "Zarzucić sieci"
+  },
+  {
+   "id": "ev_murloc_charts",
+   "title": "Mapa prądów",
+   "text": "Pod legowiskiem znaleziono gliniane tabliczki z dziwnymi znakami. Żeglarze rozpoznają w nich mapę przybrzeżnych prądów.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_engineering": 30
+     }
+    },
+    {
+     "kind": "tech",
+     "id": "engineering.sailing.01"
+    }
+   ]
+  },
+  {
+   "id": "ev_beast_pelts",
+   "title": "Futra i skóry",
+   "text": "Myśliwi oprawili zwierzę i sprzedali skóry na jarmarku. Opowieść o polowaniu sprzedała się jeszcze lepiej.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 30,
+      "goods": 10
+     }
+    },
+    {
+     "kind": "xp",
+     "amount": 10
+    }
+   ]
+  },
+  {
+   "id": "ev_beast_herbs",
+   "title": "Zioła z legowiska",
+   "text": "W legowisku bestii rosną zioła, których nie ruszały żadne owce ani kozy. Zielarze zbierają je do ostatniego listka.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_magic": 30,
+      "food": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_beast_hunters",
+   "title": "Cech łowców",
+   "text": "Po polowaniu młodzi łowcy proszą o przyjęcie do straży. Ich oko i cierpliwość przydadzą się w każdej kompanii łuczników.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Ochotnicy łowcy",
+     "income": {
+      "manpower": 2
+     },
+     "months": 12
+    }
+   ]
+  },
+  {
+   "id": "ev_golem_parts",
+   "title": "Części golema",
+   "text": "Z wraku golema da się odzyskać kute przekładnie i płyty pancerza. Kowale wiedzą, co z nimi zrobić.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "alloys": 15,
+      "ore": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_golem_schematics",
+   "title": "Schematy z warsztatu",
+   "text": "W skrzyni pod pancerzem golema leżą zwinięte schematy. Ktoś bardzo zdolny i bardzo zgorzkniały projektował te maszyny.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_engineering": 40
+     }
+    },
+    {
+     "kind": "tech",
+     "id": "engineering.industry.02"
+    }
+   ],
+   "button": "Do biblioteki"
+  },
+  {
+   "id": "ev_golem_harvest",
+   "title": "Żniwa bez strachu",
+   "text": "Pola, które golem pustoszył od miesięcy, wreszcie można zebrać. Okoliczne gospodarstwa odżywają.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Bezpieczne żniwa",
+     "income": {
+      "food": 3
+     },
+     "months": 24
+    }
+   ]
+  },
+  {
+   "id": "ev_undead_rest",
+   "title": "Spokój dusz",
+   "text": "Kapłan odmawia modlitwę nad szczątkami. Mieszkańcy, którzy przez lata omijali to miejsce, przychodzą zapalić świece.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Ukojone duchy",
+     "income": {
+      "unity": 1
+     },
+     "months": 36
+    }
+   ]
+  },
+  {
+   "id": "ev_undead_relic",
+   "title": "Relikwia z grobu",
+   "text": "Wśród prochów leży medalion z symbolem Światłości. Kapłani z opactwa chcą go wystawić w kaplicy.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "unity": 30,
+      "influence": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_undead_wards",
+   "title": "Pieczęcie krypty",
+   "text": "Ktoś kiedyś próbował zapieczętować to zło. Zapisy pieczęci przetrwały i dają się odczytać.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_magic": 30
+     }
+    },
+    {
+     "kind": "tech",
+     "id": "magic.cleansing.02"
+    }
+   ]
+  },
+  {
+   "id": "ev_elemental_mana",
+   "title": "Skupiona mana",
+   "text": "Tam, gdzie wir żywiołu zniknął, ziemia wciąż mrowi od magii. Magowie twierdzą, że to trwałe źródło.",
+   "effects": [
+    {
+     "kind": "deposit",
+     "bag": {
+      "mana": 1
+     }
+    }
+   ],
+   "button": "Postawić strażnicę"
+  },
+  {
+   "id": "ev_elemental_crystals",
+   "title": "Kryształy pyłowe",
+   "text": "Rozproszony żywioł zostawił po sobie garść kryształów. Każdy z nich brzęczy cicho jak zamknięta burza.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "mana": 25,
+      "research_magic": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_canal_clean",
+   "title": "Oczyszczone kanały",
+   "text": "Bez potwora w kanałach barki z towarem znów kursują nocą. Cło z przewozów zasila skarbiec.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Spławne kanały",
+     "income": {
+      "gold": 2
+     },
+     "months": 24
+    }
+   ]
+  },
+  {
+   "id": "ev_wild_tale",
+   "title": "Bajarze śpiewają",
+   "text": "Wieść o polowaniu niesie się od karczmy do karczmy. Ludzie mówią o tym głośniej niż o podatkach.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "influence": 15,
+      "unity": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_bandit_ledger",
+   "title": "Księga Bractwa",
+   "text": "W namiocie przywódcy leży księga rozliczeń: kto płacił bandytom, kto ich ukrywał i kto kupował łupy. Teraz ten wstyd ma swoją cenę.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 80,
+      "influence": 25
+     }
+    },
+    {
+     "kind": "modifier",
+     "name": "Ład na drogach",
+     "income": {
+      "gold": 1,
+      "unity": 1
+     },
+     "months": 24
+    }
+   ],
+   "button": "Na tron z tym"
+  },
+  {
+   "id": "ev_survey_wagon",
+   "title": "Porzucony wóz",
+   "text": "Zwiadowcy natrafiają na wóz z połamanym kołem. Woźnica zniknął, ale skrzynie są nietknięte.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 25,
+      "food": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_survey_wanderer",
+   "title": "Zbłąkany uczony",
+   "text": "Przy drodze odpoczywa wędrowny uczony. Za ciepły posiłek opowiada wszystko, co wie o tej okolicy.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_society": 20
+     }
+    },
+    {
+     "kind": "xp",
+     "amount": 5
+    }
+   ]
+  },
+  {
+   "id": "ev_survey_barrow",
+   "title": "Stary kurhan",
+   "text": "Na wzgórzu stoi zarośnięty kurhan z czasów Arathoru. Nie wolno go rozkopywać, ale napisy na kamieniach warto przerysować.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_magic": 15,
+      "research_society": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_survey_refugees",
+   "title": "Uciekinierzy",
+   "text": "W lesie ukrywa się kilka rodzin, które uciekły przed bandytami. Zgadzają się wrócić pod opiekę straży.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "manpower": 15,
+      "food": -10
+     }
+    }
+   ],
+   "button": "Przyjąć ich"
+  },
+  {
+   "id": "ev_survey_orchard",
+   "title": "Dziki sad",
+   "text": "Za starym murem rośnie zdziczały sad. Drzewa wciąż owocują, wystarczy je przyciąć.",
+   "effects": [
+    {
+     "kind": "deposit",
+     "bag": {
+      "food": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_survey_spring",
+   "title": "Źródło w skale",
+   "text": "Zwiadowcy znajdują czyste źródło, które nie zamarza zimą. Pasterze z okolicy nazywają je Srebrnym Okiem.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Dobre źródło",
+     "income": {
+      "food": 1,
+      "unity": 1
+     },
+     "months": 24
+    }
+   ]
+  },
+  {
+   "id": "ev_survey_ambush",
+   "title": "Zasadzka",
+   "text": "Na zwiadowców napadają rabusie. Udaje się uciec, ale część zapasów przepada.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": -15
+     }
+    },
+    {
+     "kind": "xp",
+     "amount": 15
+    }
+   ],
+   "button": "Następnym razem będziemy gotowi"
+  },
+  {
+   "id": "ev_survey_shrine",
+   "title": "Zapomniana kapliczka",
+   "text": "W gęstwinie stoi kapliczka Światłości, zarośnięta bluszczem. Zwiadowcy oczyszczają ją i zostawiają znak dla pielgrzymów.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "unity": 20
+     }
+    }
+   ]
+  }
+ ],
+ "monsters": [
+  {
+   "id": "m_grubwick",
+   "name": "Grubwick Tunnel-Boss",
+   "kind": "humanoid",
+   "city": "s_northshire",
+   "hostile": true,
+   "strength": 30,
+   "description": "Kobold wodzowski z zapaloną świecą na hełmie. Jego banda podkopuje winnice i kradnie narzędzia z opactwa.",
+   "events": [
+    "ev_kobold_candles",
+    "ev_kobold_tunnels",
+    "ev_kobold_tools"
+   ]
+  },
+  {
+   "id": "m_grey_matron",
+   "name": "Grey Matron",
+   "kind": "beast",
+   "city": "s_abbey",
+   "hostile": false,
+   "strength": 25,
+   "description": "Stara, siwa wilczyca. Omija mnichów, ale każdej zimy jej wataha schodzi bliżej opactwa.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_canal_lurker",
+   "name": "Canal Lurker",
+   "kind": "aquatic",
+   "city": "s_stormwind",
+   "hostile": false,
+   "strength": 40,
+   "description": "Coś długiego i śliskiego żyje w kanałach stolicy. Przewoźnicy przysięgają, że widzieli oko wielkie jak tarcza.",
+   "events": [
+    "ev_canal_clean",
+    "ev_wild_tale"
+   ]
+  },
+  {
+   "id": "m_gnashfang",
+   "name": "Gnashfang the Raider",
+   "kind": "humanoid",
+   "city": "s_maclure_vineyards",
+   "hostile": true,
+   "strength": 45,
+   "description": "Gnoll z klanu Riverpaw, który zamienił winnice w swoje łowisko. Nosi kolczugę zdartą z poległego strażnika.",
+   "events": [
+    "ev_gnoll_hoard",
+    "ev_gnoll_farmers",
+    "ev_gnoll_banner"
+   ]
+  },
+  {
+   "id": "m_silkweaver",
+   "name": "Silkweaver Matron",
+   "kind": "spider",
+   "city": "s_stonefield_farm",
+   "hostile": true,
+   "strength": 35,
+   "description": "Ogromna pajęczyca z kopalni pod farmą. Jej sieci rozciągają się już nad stodołami.",
+   "events": [
+    "ev_spider_silk",
+    "ev_spider_venom"
+   ]
+  },
+  {
+   "id": "m_murkfin",
+   "name": "Old Murkfin",
+   "kind": "aquatic",
+   "city": "s_goldshire",
+   "hostile": false,
+   "strength": 20,
+   "description": "Stary murlok z Crystal Lake. Siedzi na kamieniu i bulgocze na przechodniów, ale jeszcze nikogo nie skrzywdził.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_fishery"
+   ]
+  },
+  {
+   "id": "m_brinejaw",
+   "name": "Brinejaw Tidehunter",
+   "kind": "aquatic",
+   "city": "s_stone_cairn_lake",
+   "hostile": true,
+   "strength": 30,
+   "description": "Wódz murloków znad jeziora. Jego plemię wyciąga sieci rybaków i porywa łodzie.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_fishery",
+    "ev_murloc_charts"
+   ]
+  },
+  {
+   "id": "m_thornback",
+   "name": "Thornback",
+   "kind": "beast",
+   "city": "s_stone_cairn_lake",
+   "hostile": false,
+   "strength": 25,
+   "description": "Niedźwiedź z porośniętym mchem grzbietem. Łowi ryby obok ludzi i nie lubi, gdy ktoś mu przeszkadza.",
+   "events": [
+    "ev_beast_herbs",
+    "ev_beast_pelts"
+   ]
+  },
+  {
+   "id": "m_fizzik",
+   "name": "Candlemaster Fizzik",
+   "kind": "humanoid",
+   "city": "s_eastvale_logging_camp",
+   "hostile": true,
+   "strength": 35,
+   "description": "Kobold z kopalni Jasperlode, który rządzi tunelami przy obozie drwali. Zbiera świece jak skarby.",
+   "events": [
+    "ev_kobold_candles",
+    "ev_kobold_tunnels",
+    "ev_kobold_tools"
+   ]
+  },
+  {
+   "id": "m_brushfang",
+   "name": "Brushfang Alpha",
+   "kind": "beast",
+   "city": "s_eastvale_garrison",
+   "hostile": true,
+   "strength": 30,
+   "description": "Przywódca watahy z gęstwin Eastvale. Jego wilki zagryzają konie przy samej strażnicy.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_hollow_harvester",
+   "name": "Hollow Harvester",
+   "kind": "construct",
+   "city": "s_brackwell_pumpkin_patch",
+   "hostile": false,
+   "strength": 20,
+   "description": "Strach na wróble, który chodzi nocą między dyniami. Nikt nie wie, kto go ożywił. Na razie tylko pilnuje pola.",
+   "events": [
+    "ev_undead_wards",
+    "ev_wild_tale"
+   ]
+  },
+  {
+   "id": "m_gravelmaw",
+   "name": "Gravelmaw",
+   "kind": "humanoid",
+   "city": "s_westbrook_garrison",
+   "hostile": true,
+   "strength": 40,
+   "description": "Wódz gnolli, który obozuje na wzgórzach nad garnizonem. Jego łucznicy strzelają do każdego, kto idzie drogą na zachód.",
+   "events": [
+    "ev_gnoll_hoard",
+    "ev_gnoll_banner"
+   ]
+  },
+  {
+   "id": "m_rusted_golem",
+   "name": "Rusted Harvester Mk. I",
+   "kind": "construct",
+   "city": "s_saldean_s_farm",
+   "hostile": true,
+   "strength": 50,
+   "description": "Golem żniwny, który zbuntował się przeciw farmerom. Chodzi w kółko po polach i kosi wszystko, co się rusza.",
+   "events": [
+    "ev_golem_parts",
+    "ev_golem_schematics",
+    "ev_golem_harvest"
+   ]
+  },
+  {
+   "id": "m_dustwing",
+   "name": "Dustwing",
+   "kind": "beast",
+   "city": "s_saldean_s_farm",
+   "hostile": false,
+   "strength": 20,
+   "description": "Królowa sępów z Westfall. Krąży nad polami i czeka. Zawsze czeka.",
+   "events": [
+    "ev_beast_herbs",
+    "ev_wild_tale"
+   ]
+  },
+  {
+   "id": "m_mrrgul",
+   "name": "Tidecaller Mrrgul",
+   "kind": "aquatic",
+   "city": "s_westfall_lighthouse",
+   "hostile": true,
+   "strength": 45,
+   "description": "Kapłan murloków z groty pod latarnią. Gasi jej światło, a statki rozbijają się o skały.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_charts"
+   ]
+  },
+  {
+   "id": "m_dust_devil",
+   "name": "The Restless Gale",
+   "kind": "elemental",
+   "city": "s_gold_coast_quarry",
+   "hostile": false,
+   "strength": 55,
+   "description": "Wir pyłu i kamieni, który krąży po kamieniołomie od czasu wielkiej suszy. Nie atakuje, ale nikt nie pracuje w jego pobliżu.",
+   "events": [
+    "ev_elemental_mana",
+    "ev_elemental_crystals"
+   ]
+  },
+  {
+   "id": "m_moonbrook_revenant",
+   "name": "Moonbrook Revenant",
+   "kind": "undead",
+   "city": "s_moonbrook",
+   "hostile": true,
+   "strength": 60,
+   "description": "Duch kamieniarza, który nigdy nie dostał zapłaty za odbudowę stolicy. Nocą chodzi po ruinach i woła o sprawiedliwość.",
+   "events": [
+    "ev_undead_rest",
+    "ev_undead_relic",
+    "ev_undead_wards"
+   ]
+  },
+  {
+   "id": "m_harrow_reaper",
+   "name": "Harrow Reaper",
+   "kind": "construct",
+   "city": "s_harrow_s_ford",
+   "hostile": true,
+   "strength": 70,
+   "description": "Wielki golem żniwny przerobiony na machinę wojenną. Ktoś wciąż go nakręca.",
+   "events": [
+    "ev_golem_parts",
+    "ev_golem_schematics",
+    "ev_golem_harvest"
+   ]
+  },
+  {
+   "id": "m_packmother",
+   "name": "Coyote Packmother",
+   "kind": "beast",
+   "city": "s_eastside_farms",
+   "hostile": false,
+   "strength": 20,
+   "description": "Kojocica, która wychowała już trzy mioty pod stodołą farmy. Farmerzy dokarmiają ją resztkami i udają, że jej nie widzą.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  }
+ ],
+ "dungeons": [
+  {
+   "id": "d_deadmines",
+   "name": "The Deadmines",
+   "city": "s_moonbrook",
+   "description": "Pod ruinami Moonbrook ciągną się stare chodniki kopalni. Mieszkańcy mówią, że nocą słychać z nich stukot młotów i skrzypienie lin, choć kopalnię zamknięto lata temu.",
+   "stages": [
+    {
+     "id": "dm1a",
+     "phase": 1,
+     "title": "Zawalony szyb",
+     "text": "Zwiadowcy odkopują wejście w ruinach kuźni. Ktoś niedawno podparł strop nowymi belkami.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "stone": 20,
+        "wood": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm1b",
+     "phase": 1,
+     "title": "Rozmowy w ciemności",
+     "text": "Ukryci za wózkiem z rudą zwiadowcy podsłuchują strażników w czerwonych chustach. Mówią o „wielkim dniu” i o statku.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_society": 20
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "id": "dm1c",
+     "phase": 1,
+     "title": "Czujki w kapturach",
+     "text": "Przy wejściu stoją wartownicy. Zwiadowcy czekają na zmianę warty i prześlizgują się do środka.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 15
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm1d",
+     "phase": 1,
+     "title": "Stara kuźnia Moonbrook",
+     "text": "W kuźni wciąż leżą narzędzia górnicze i kosze rudy. Wystarczy oczyścić stare wyrobisko, by znów dawało urobek.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "deposit",
+       "bag": {
+        "ore": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm2a",
+     "phase": 2,
+     "title": "Goblińskie odlewnie",
+     "text": "Głębiej pracowały gobliny. Ich piece wytapiają metal szybciej niż cokolwiek w Stormwind.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 25
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "engineering.metallurgy.01"
+      }
+     ]
+    },
+    {
+     "id": "dm2b",
+     "phase": 2,
+     "title": "Wózki pełne rudy",
+     "text": "Na bocznym torze stoi rząd wózków załadowanych rudą, czekających na transport, który nigdy nie nadjechał.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "ore": 40
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm2c",
+     "phase": 2,
+     "title": "Zalane chodniki",
+     "text": "Woda wdarła się do niższych korytarzy. Zwiadowcy przechodzą po pas w lodowatej wodzie i tracą część zapasów.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "food": -15
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "id": "dm2d",
+     "phase": 2,
+     "title": "Księga płac",
+     "text": "W kantorku leży księga płac kamieniarzy, którzy odbudowywali Stormwind. Przy wielu nazwiskach widnieje dopisek: „niezapłacone”.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "unity": 15,
+        "influence": 10
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Pamięć kamieniarzy",
+       "income": {
+        "influence": 1
+       },
+       "months": 12
+      }
+     ]
+    },
+    {
+     "id": "dm3a",
+     "phase": 3,
+     "title": "Tartak w grocie",
+     "text": "W ogromnej grocie stoi tartak napędzany podziemnym strumieniem. Leżą tam stosy gotowych desek okrętowych.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "wood": 45
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm3b",
+     "phase": 3,
+     "title": "Arsenał",
+     "text": "Skrzynie z kulami armatnimi, beczki prochu i kute okucia. Bractwo szykowało się do wojny.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "alloys": 15,
+        "gold": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm3c",
+     "phase": 3,
+     "title": "Pułapki prochowe",
+     "text": "Korytarz jest zaminowany. Najstarszy ze zwiadowców rozbraja zapalniki jeden po drugim, a reszta wstrzymuje oddech.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 25
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm3d",
+     "phase": 3,
+     "title": "Straż doków",
+     "text": "Przejście do zatoki broni oddział najlepszych ludzi Bractwa. Zwiadowcy nie przejdą, potrzebna jest armia.",
+     "days": 20,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 60,
+        "manpower": 10
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 10
+      }
+     ],
+     "raid": 80
+    },
+    {
+     "id": "dm4a",
+     "phase": 4,
+     "title": "Ukryta zatoka",
+     "text": "Pod klifami leży podziemna zatoka, a w niej okręt w budowie. Jego kadłub to arcydzieło ciesielstwa.",
+     "days": 50,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 35
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "engineering.sailing.02"
+      }
+     ]
+    },
+    {
+     "id": "dm4b",
+     "phase": 4,
+     "title": "Skarbiec Bractwa",
+     "text": "Za żelaznymi drzwiami leży skarbiec: złoto z napadów, srebrne puchary i weksle kupców ze Stormwind.",
+     "days": 50,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 130
+       }
+      }
+     ]
+    },
+    {
+     "id": "dm4c",
+     "phase": 4,
+     "title": "Okręt flagowy",
+     "text": "Na pokładzie okrętu czeka kapitan Bractwa ze swoją załogą. Bitwa w ciemnej zatoce rozstrzygnie, kto rządzi Westfall.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 150,
+        "alloys": 20
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Rozbite Bractwo",
+       "income": {
+        "unity": 2,
+        "gold": 1
+       },
+       "months": 24
+      }
+     ],
+     "raid": 120
+    }
+   ]
+  },
+  {
+   "id": "d_fargodeep",
+   "name": "Fargodeep Mine",
+   "city": "s_stonefield_farm",
+   "description": "Pod polami farmy Stonefield leży stara kopalnia złota. Koboldy zajęły ją dawno temu, a farmerzy zamurowali wejście. Teraz mur jest rozbity od środka.",
+   "stages": [
+    {
+     "id": "fd1a",
+     "phase": 1,
+     "title": "Rozbity mur",
+     "text": "Zwiadowcy oglądają resztki muru. Cegły wypchnięto od wewnątrz, a na glinie widać ślady małych łap.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 10
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "stone": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd1b",
+     "phase": 1,
+     "title": "Ogarki na progu",
+     "text": "Wejście jest usiane ogarkami świec. Koboldy oznaczają tak swoje terytorium.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd1c",
+     "phase": 1,
+     "title": "Opowieść farmera",
+     "text": "Stary farmer opowiada, jak kopalnię zamknięto po zawale. Pamięta, gdzie biegła główna sztolnia.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_society": 15
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 5
+      }
+     ]
+    },
+    {
+     "id": "fd1d",
+     "phase": 1,
+     "title": "Zapomniana szopa",
+     "text": "W szopie przy wejściu leżą liny, haki i stara lampa górnicza. Przydadzą się w głębszych tunelach.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "wood": 15,
+        "ore": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd2a",
+     "phase": 2,
+     "title": "Złota żyła",
+     "text": "W bocznej sztolni połyskuje żyła złota, której koboldy nie zauważyły. Wystarczy ją odsłonić.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "deposit",
+       "bag": {
+        "gold": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd2b",
+     "phase": 2,
+     "title": "Gniazdo pająków",
+     "text": "Korytarz zasnuwają pajęczyny. Zwiadowcy wypalają je pochodniami, krok po kroku.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "goods": 10
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "id": "fd2c",
+     "phase": 2,
+     "title": "Kobold kartograf",
+     "text": "Pojmany kobold w zamian za świecę rysuje mapę tuneli. Jest zaskakująco dokładna.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 20
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "id": "fd2d",
+     "phase": 2,
+     "title": "Podziemne jeziorko",
+     "text": "Tunel kończy się czystym jeziorkiem. Woda jest zimna i słodka, a w ciemności pływają ślepe ryby.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "food": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd3a",
+     "phase": 3,
+     "title": "Skład koboldów",
+     "text": "Komnata pełna kradzionych rzeczy: kilofy, garnki, buty i jeden dzwon kościelny.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 40,
+        "ore": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd3b",
+     "phase": 3,
+     "title": "Podpory sztolni",
+     "text": "Zwiadowcy oglądają podpory zbudowane przez dawnych górników. Ta technika mogłaby uratować niejedną kopalnię.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 20
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "engineering.mining.02"
+      }
+     ]
+    },
+    {
+     "id": "fd3c",
+     "phase": 3,
+     "title": "Zawał",
+     "text": "Strop zawala się za plecami zwiadowców. Przez dwa dni przekopują się z powrotem.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 25
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "food": -10
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd3d",
+     "phase": 3,
+     "title": "Szept w skale",
+     "text": "W najgłębszej komnacie skała jest ciepła i szepcze. Kapłani z opactwa każą to zapisać i więcej nie dotykać.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 30
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd4a",
+     "phase": 4,
+     "title": "Komnata wodza",
+     "text": "Wódz koboldów siedzi na stosie świec jak na tronie. Ucieka, zostawiając cały swój skarb.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 90
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd4b",
+     "phase": 4,
+     "title": "Stary sztygar",
+     "text": "W zawalonej komnacie leżą szczątki sztygara i jego dziennik. Opisuje w nim, gdzie biegną bogate żyły.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "deposit",
+       "bag": {
+        "ore": 2
+       }
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "fd4c",
+     "phase": 4,
+     "title": "Matka gniazda",
+     "text": "Na dnie kopalni żyje coś wielkiego, co pożera koboldy. Bez wojska nie da się tam zejść.",
+     "days": 20,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 80,
+        "goods": 20
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Kopalnia oczyszczona",
+       "income": {
+        "ore": 2
+       },
+       "months": 24
+      }
+     ],
+     "raid": 70
+    }
+   ]
+  },
+  {
+   "id": "d_azora_vaults",
+   "name": "Vaults of the Tower of Azora",
+   "city": "s_tower_of_azora",
+   "description": "Pod wieżą maga, który od lat nie przyjmuje gości, ciągną się piwnice i krypty. Uczniowie z wieży szepczą, że w najniższych komnatach drzwi otwierają się same.",
+   "stages": [
+    {
+     "id": "az1a",
+     "phase": 1,
+     "title": "Zaproszenie",
+     "text": "Zwiadowcy zostają wpuszczeni przez ucznia maga. Ten prosi, by nie dotykać niczego, co świeci.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "az1b",
+     "phase": 1,
+     "title": "Biblioteka na schodach",
+     "text": "Na schodach do piwnic stoją regały pełne ksiąg. Część jest pisana językiem, którego nikt nie zna.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 20,
+        "research_society": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "az1c",
+     "phase": 1,
+     "title": "Strażnik z kamienia",
+     "text": "U wejścia stoi kamienny strażnik. Odpowiada na zagadkę tylko temu, kto ukłoni się jak uczony.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 15
+      }
+     ]
+    },
+    {
+     "id": "az1d",
+     "phase": 1,
+     "title": "Pracownia ucznia",
+     "text": "W pracowni leżą notatki o kalibracji kryształów. Uczeń chętnie je sprzeda, byle mistrz się nie dowiedział.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": -20
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "magic.arcana.03"
+      }
+     ]
+    },
+    {
+     "id": "az2a",
+     "phase": 2,
+     "title": "Kryształowa grota",
+     "text": "Ściany groty porastają kryształy many. Magowie z wieży pozwalają wydobywać tylko te, które same odpadły.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "mana": 30
+       }
+      }
+     ]
+    },
+    {
+     "id": "az2b",
+     "phase": 2,
+     "title": "Krąg przyzwania",
+     "text": "Na podłodze wyryto krąg przyzwania. Ktoś go niedawno używał, a kreda wciąż jest świeża.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 25
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "magic.wards.02"
+      }
+     ]
+    },
+    {
+     "id": "az2c",
+     "phase": 2,
+     "title": "Uciekające księgi",
+     "text": "Księgi w tej komnacie fruwają i gryzą. Złapanie kilku zajmuje zwiadowcom cały tydzień.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 30
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 15
+      }
+     ]
+    },
+    {
+     "id": "az2d",
+     "phase": 2,
+     "title": "Lustro",
+     "text": "W lustrze widać tę samą komnatę, tylko pełną ludzi w szatach sprzed wieków.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_society": 25
+       }
+      }
+     ]
+    },
+    {
+     "id": "az3a",
+     "phase": 3,
+     "title": "Laboratorium alchemika",
+     "text": "Retorty i kolby wciąż bulgoczą. Receptury na ścianach mogą zmienić pracę każdego zielarza.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 20
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "magic.alchemy.02"
+      }
+     ]
+    },
+    {
+     "id": "az3b",
+     "phase": 3,
+     "title": "Skarbiec maga",
+     "text": "Złoto, kamienie i nieznane monety. Mag przyjmie zapłatę za milczenie, ale tylko część.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 70
+       }
+      }
+     ]
+    },
+    {
+     "id": "az3c",
+     "phase": 3,
+     "title": "Źródło mocy",
+     "text": "Pod wieżą bije źródło magii. Mag zgadza się podzielić nim z królestwem, w zamian za spokój.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "deposit",
+       "bag": {
+        "mana": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "az3d",
+     "phase": 3,
+     "title": "Pęknięta pieczęć",
+     "text": "Jedna z pieczęci pękła i coś próbuje się przez nią przecisnąć. Zwiadowcy uciekają, zanim się uda.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 25
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "az4a",
+     "phase": 4,
+     "title": "Komnata gwiazd",
+     "text": "Sufit komnaty pokazuje niebo innego świata. Astrolodzy z wieży proszą o kopię każdej gwiazdy.",
+     "days": 50,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 40
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Mapy gwiazd",
+       "income": {
+        "research_magic": 2
+       },
+       "months": 24
+      }
+     ]
+    },
+    {
+     "id": "az4b",
+     "phase": 4,
+     "title": "Rozmowa z mistrzem",
+     "text": "Mag wreszcie przyjmuje zwiadowców. Rozmawia z nimi do świtu i obiecuje pomoc koronie.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "influence": 25
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Przychylność maga",
+       "income": {
+        "mana": 1,
+        "research_magic": 1
+       },
+       "months": 36
+      }
+     ]
+    },
+    {
+     "id": "az4c",
+     "phase": 4,
+     "title": "Przyzwany strażnik",
+     "text": "Z pękniętej pieczęci wyszedł demon pilnujący najniższej krypty. Trzeba go odesłać mieczem i ogniem.",
+     "days": 20,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "mana": 40,
+        "research_magic": 40
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "magic.anomalies.03"
+      }
+     ],
+     "raid": 90
+    }
+   ]
+  },
+  {
+   "id": "d_stone_cairn_barrow",
+   "name": "Barrow of the Stone Cairn",
+   "city": "s_stone_cairn_lake",
+   "description": "Nad jeziorem stoi kamienny kopiec, starszy niż Stormwind. Rybacy mówią, że to grób wodza z czasów Arathoru i że w mgliste noce świecą się w nim światła.",
+   "stages": [
+    {
+     "id": "sc1a",
+     "phase": 1,
+     "title": "Kamienne kręgi",
+     "text": "Wokół kopca stoją kręgi głazów. Zwiadowcy przerysowują znaki wyryte na każdym z nich.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_society": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sc1b",
+     "phase": 1,
+     "title": "Ofiary rybaków",
+     "text": "U stóp kopca leżą świeże ofiary: ryby, chleb, rzeźbione amulety. Ktoś wciąż się tu modli.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "unity": 10
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 5
+      }
+     ]
+    },
+    {
+     "id": "sc1c",
+     "phase": 1,
+     "title": "Wejście w zboczu",
+     "text": "Za krzakami jarzębiny kryje się wąskie wejście. Kamień progu jest wytarty przez wieki stóp.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "id": "sc1d",
+     "phase": 1,
+     "title": "Rozmowa z kapłanką",
+     "text": "Stara kapłanka znad jeziora prosi, by nie zabierać kości. Mówi, że zdradzi, jak przejść przez pierwszą komnatę.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "unity": 10,
+        "research_society": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "sc2a",
+     "phase": 2,
+     "title": "Komnata tarcz",
+     "text": "Ściany pokrywają tarcze dawnych wojowników. Herby na nich pasują do starych rodów Stormwind.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "influence": 20
+       }
+      },
+      {
+       "kind": "xp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "id": "sc2b",
+     "phase": 2,
+     "title": "Grobowy skarb",
+     "text": "W niszach leżą złote zapinki i bransolety. Zwiadowcy biorą tylko to, co już leży na ziemi.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 50
+       }
+      }
+     ]
+    },
+    {
+     "id": "sc2c",
+     "phase": 2,
+     "title": "Mgła w korytarzu",
+     "text": "Mgła gęstnieje, a w niej słychać śpiew. Zwiadowcy idą za liną, żeby nie zabłądzić.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 20
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sc2d",
+     "phase": 2,
+     "title": "Tablica z prawami",
+     "text": "Kamienna tablica opisuje prawa dawnego plemienia: jak dzielić ziemię i jak sądzić spory.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_society": 25
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "society.law.01"
+      }
+     ]
+    },
+    {
+     "id": "sc3a",
+     "phase": 3,
+     "title": "Kuźnia przodków",
+     "text": "W głębi kopca stała kuźnia. Na kowadle leży nieskończone ostrze ze stali, jakiej już się nie robi.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "alloys": 10,
+        "research_engineering": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "sc3b",
+     "phase": 3,
+     "title": "Strażnicy w zbrojach",
+     "text": "W bocznych niszach stoją szkielety w zbrojach. Jeden z nich odwraca głowę za zwiadowcami.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 25
+      }
+     ]
+    },
+    {
+     "id": "sc3c",
+     "phase": 3,
+     "title": "Źródło pod kopcem",
+     "text": "Pod komnatą płynie podziemne źródło. Woda leczy zmęczenie, a rybacy od wieków przychodzą tu po nią nocą.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "modifier",
+       "name": "Woda z kopca",
+       "income": {
+        "food": 1,
+        "unity": 1
+       },
+       "months": 24
+      }
+     ]
+    },
+    {
+     "id": "sc3d",
+     "phase": 3,
+     "title": "Zapieczętowane drzwi",
+     "text": "Kamienne drzwi pokrywają runy ostrzegawcze. Kapłani z opactwa pomagają je odczytać.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 25
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "magic.runes.01"
+      }
+     ]
+    },
+    {
+     "id": "sc4a",
+     "phase": 4,
+     "title": "Grób wodza",
+     "text": "W sercu kopca leży wódz w złotym hełmie. Zwiadowcy zostawiają go w spokoju i wychodzą z pokłonem.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "modifier",
+       "name": "Błogosławieństwo przodków",
+       "income": {
+        "unity": 2
+       },
+       "months": 36
+      }
+     ]
+    },
+    {
+     "id": "sc4b",
+     "phase": 4,
+     "title": "Kronika plemienia",
+     "text": "Na ścianach grobowca wyryto kronikę plemienia, od przybycia nad jezioro po ostatnią bitwę.",
+     "days": 50,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_society": 40,
+        "influence": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sc4c",
+     "phase": 4,
+     "title": "Wódz się budzi",
+     "text": "Martwy wódz wstaje ze swoją drużyną. Trzeba stoczyć bitwę w grobowcu, a potem pochować ich na nowo.",
+     "days": 20,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 90,
+        "alloys": 15
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Uspokojony kopiec",
+       "income": {
+        "unity": 2
+       },
+       "months": 24
+      }
+     ],
+     "raid": 75
+    }
+   ]
+  },
+  {
+   "id": "d_lighthouse_grottoes",
+   "name": "Grottoes beneath the Lighthouse",
+   "city": "s_westfall_lighthouse",
+   "description": "Pod latarnią Westfall morze wydrążyło labirynt grot. Przemytnicy znali je od zawsze, a teraz z głębi dochodzi bulgotanie murloków.",
+   "stages": [
+    {
+     "id": "lh1a",
+     "phase": 1,
+     "title": "Ścieżka przemytników",
+     "text": "Zwiadowcy schodzą po wykutych w skale stopniach. Na ścianach widnieją znaki przemytników: strzałki, liczby, czaszki.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "id": "lh1b",
+     "phase": 1,
+     "title": "Latarnik",
+     "text": "Latarnik pokazuje, gdzie w czasie odpływu otwiera się przejście. Prosi tylko, żeby ktoś w końcu zrobił porządek z murlokami.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_society": 10,
+        "unity": 5
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh1c",
+     "phase": 1,
+     "title": "Beczki na plaży",
+     "text": "Fale wyrzuciły beczki z przemytu. W środku jest wino i solona ryba.",
+     "days": 25,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "food": 20,
+        "goods": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh1d",
+     "phase": 1,
+     "title": "Przypływ",
+     "text": "Przypływ zamyka zwiadowców w grocie na całą noc. Rano wszyscy są przemoczeni, ale cali.",
+     "days": 30,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 15
+      },
+      {
+       "kind": "resources",
+       "bag": {
+        "food": -10
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh2a",
+     "phase": 2,
+     "title": "Kryjówka przemytników",
+     "text": "W suchej grocie stoją skrzynie z towarem i księga z nazwiskami kupców ze Stormwind.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 40,
+        "influence": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh2b",
+     "phase": 2,
+     "title": "Mapy wybrzeża",
+     "text": "W skrzyni leżą mapy z płyciznami i rafami, których nie ma na mapach korony.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 20
+       }
+      },
+      {
+       "kind": "tech",
+       "id": "engineering.sailing.01"
+      }
+     ]
+    },
+    {
+     "id": "lh2c",
+     "phase": 2,
+     "title": "Murlocze malowidła",
+     "text": "Ściany pokrywają malowidła murloków: fale, ryby i coś ogromnego z mackami.",
+     "days": 35,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_magic": 20,
+        "research_society": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh2d",
+     "phase": 2,
+     "title": "Perłowa ławica",
+     "text": "W płytkiej lagunie żyją małże perłowe. Nikt ich nie ruszał od pokoleń.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "deposit",
+       "bag": {
+        "goods": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh3a",
+     "phase": 3,
+     "title": "Wrak w grocie",
+     "text": "Pod sklepieniem stoi wrak statku, który utknął tu przy wysokiej fali sto lat temu. Ładownia jest nienaruszona.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 50,
+        "wood": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh3b",
+     "phase": 3,
+     "title": "Wylęgarnia",
+     "text": "Groty pełne murloczego skrzeku. Zwiadowcy przechodzą po cichu, nie budząc strażników.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "xp",
+       "amount": 25
+      }
+     ]
+    },
+    {
+     "id": "lh3c",
+     "phase": 3,
+     "title": "Słona studnia",
+     "text": "W grocie bije źródło solanki. Warzelnia soli przy latarni wyżywi pół wybrzeża.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "modifier",
+       "name": "Warzelnia soli",
+       "income": {
+        "food": 2,
+        "gold": 1
+       },
+       "months": 24
+      }
+     ]
+    },
+    {
+     "id": "lh3d",
+     "phase": 3,
+     "title": "Ołtarz pływów",
+     "text": "Murloki czczą tu kamień, który świeci w rytm fal. Magowie chcieliby go zbadać.",
+     "days": 40,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "mana": 20,
+        "research_magic": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh4a",
+     "phase": 4,
+     "title": "Morska grota",
+     "text": "Ostatnia grota otwiera się na morze. To idealne miejsce na ukrytą przystań dla floty.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "research_engineering": 30
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Ukryta przystań",
+       "income": {
+        "gold": 2
+       },
+       "months": 24
+      }
+     ]
+    },
+    {
+     "id": "lh4b",
+     "phase": 4,
+     "title": "Skarb kapitana",
+     "text": "W szczelinie leży skrzynia kapitana piratów z jego dziennikiem pełnym przekleństw.",
+     "days": 45,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 110
+       }
+      }
+     ]
+    },
+    {
+     "id": "lh4c",
+     "phase": 4,
+     "title": "Plemię przypływu",
+     "text": "Całe plemię murloków broni swojej świętej groty. Zwiadowcy wycofują się, sprawę musi zakończyć wojsko.",
+     "days": 20,
+     "effects": [
+      {
+       "kind": "resources",
+       "bag": {
+        "gold": 70,
+        "mana": 20
+       }
+      },
+      {
+       "kind": "modifier",
+       "name": "Spokojne wybrzeże",
+       "income": {
+        "food": 2,
+        "gold": 1
+       },
+       "months": 24
+      }
+     ],
+     "raid": 85
+    }
+   ]
+  }
+ ]
+}

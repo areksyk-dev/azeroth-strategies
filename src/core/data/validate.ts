@@ -1,6 +1,7 @@
-import type { ContentDef, Id, ScenarioDef, WorldDef } from "./types";
+import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
+import { DIG_PHASES, type WildEffect } from "./wilds";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
 export interface Issue {
@@ -160,7 +161,12 @@ export function validateScenario(s: ScenarioDef, world: WorldDef, content: Conte
   for (const d of dupes(s.factions.map((f) => f.id))) err({ kind: "faction", record: d, message: `Zdublowana frakcja „${d}”.` });
   for (const f of s.factions) {
     if (!regionIds.has(f.capital)) err({ kind: "faction", record: f.id, field: "capital", message: `Stolica frakcji „${f.id}” („${f.capital}”) nie istnieje.` });
-    if (!f.regions.includes(f.capital)) err({ kind: "faction", record: f.id, field: "capital", message: `Stolica frakcji „${f.id}” nie należy do jej podregionów.` });
+    if (f.nomadic) {
+      // Bandits hold no land: the camp must be a real place, and the "capital" is just the subregion of the camp.
+      const camp = world.settlements.find((c) => c.id === f.nomadic!.camp);
+      if (!camp) err({ kind: "faction", record: f.id, field: "nomadic", message: `Obóz frakcji „${f.id}” („${f.nomadic.camp}”) nie istnieje.` });
+      if (f.regions.length) err({ kind: "faction", record: f.id, field: "regions", message: `Frakcja koczownicza „${f.id}” nie może posiadać podregionów.` });
+    } else if (!f.regions.includes(f.capital)) err({ kind: "faction", record: f.id, field: "capital", message: `Stolica frakcji „${f.id}” nie należy do jej podregionów.` });
     for (const r of f.regions) {
       if (!regionIds.has(r)) err({ kind: "faction", record: f.id, field: "regions", message: `Frakcja „${f.id}” posiada nieistniejący podregion „${r}”.` });
       if (owner.has(r)) err({ kind: "faction", record: f.id, field: "regions", message: `Podregion „${r}” jest przypisany do „${owner.get(r)}” i „${f.id}”.` });
@@ -261,7 +267,41 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });
-  return [...out, ...validateResearch(c)];
+  return [...out, ...validateResearch(c), ...validateWilds(c)];
+}
+
+function validateWilds(content: ContentDef): Issue[] {
+  const data = content.wilds;
+  if (!data) return [];
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  const resources = new Set(content.resources.map((resource) => resource.id));
+  const techs = content.research ? new Set(content.research.technologies.map((t) => t.id)) : null;
+  const events = new Set(data.events.map((e) => e.id));
+  const bag = (field: string, b: ResourceBag) => {
+    for (const k of Object.keys(b)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`);
+  };
+  const effects = (field: string, list: WildEffect[]) => {
+    for (const fx of list) {
+      if (fx.kind === "resources" || fx.kind === "deposit") bag(field, fx.bag);
+      if (fx.kind === "modifier") bag(field, fx.income);
+      if (fx.kind === "tech" && techs && !techs.has(fx.id)) err(field, `Nieznana technologia „${fx.id}”.`);
+    }
+  };
+  for (const d of dupes([...data.events.map((e) => e.id), ...data.monsters.map((m) => m.id), ...data.dungeons.map((d) => d.id)])) err(`wilds.${d}`, `Zdublowany identyfikator „${d}”.`);
+  for (const e of data.events) effects(`wilds.events.${e.id}`, e.effects);
+  for (const id of [...data.surveyEvents, ...(data.bandits.campEvent ? [data.bandits.campEvent] : [])]) if (!events.has(id)) err("wilds.surveyEvents", `Nieznane wydarzenie „${id}”.`);
+  for (const m of data.monsters) {
+    if (!(m.strength > 0)) err(`wilds.monsters.${m.id}`, `Potwór „${m.id}” musi mieć dodatnią siłę.`);
+    for (const id of m.events) if (!events.has(id)) err(`wilds.monsters.${m.id}`, `Nieznane wydarzenie „${id}”.`);
+  }
+  for (const d of data.dungeons) {
+    for (const id of dupes(d.stages.map((s) => s.id))) err(`wilds.dungeons.${d.id}`, `Zdublowany etap „${id}”.`);
+    for (let phase = 1; phase <= DIG_PHASES; phase++)
+      if (!d.stages.some((s) => s.phase === phase)) err(`wilds.dungeons.${d.id}`, `Loch „${d.id}” nie ma etapu w fazie ${phase}.`);
+    for (const s of d.stages) effects(`wilds.dungeons.${d.id}.${s.id}`, s.effects);
+  }
+  return out;
 }
 
 function validateResearch(content: ContentDef): Issue[] {

@@ -688,14 +688,14 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   }
   return (
     <div className="unitpanel wframe">
-      <div className="titlebar">{u.kind === "army" ? u.name : u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
+      <div className="titlebar">{u.kind === "army" || u.kind === "raiders" ? u.name : u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
       <div className="up-head">
         {u.kind === "army" ? <ArmyPortrait className="up-portrait" companies={(u.companies ?? []).map((company) => engine.companyById.get(company))} /> :
           leader ? <HeroPortrait className="up-portrait" leader={leader} year={state.date.year} /> :
             <img className="up-portrait" src={(unitIconTexture(u.kind, color).image as HTMLCanvasElement).toDataURL()} alt="" />}
         <div>
           <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
-          <div className="muted tiny">{u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
+          <div className="muted tiny">{u.kind === "raiders" ? `banda bandytów · siła ${u.raid?.strength ?? 0}${u.raid?.back ? " · wraca z łupem" : ""}` : u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
           <div className="tiny">{status}</div>
         </div>
       </div>
