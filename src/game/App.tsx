@@ -15,7 +15,9 @@ import { ResearchPanel } from "./ui/ResearchPanel";
 import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
+import { EventPopup } from "./ui/WildsPanel";
 import { sandboxScenario } from "../shared/sandbox";
+import { TestBattle } from "./battle/TestBattle";
 
 const SAVE_KEY = "azs.save.quick";
 
@@ -41,6 +43,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const [mode, setMode] = useState<MapMode>("terrain");
   const [focus, setFocus] = useState<CameraFocus>();
   const [menu, setMenu] = useState(false);
+  const [battle, setBattle] = useState(() => location.hash === "#bitwa");
   const [toast, setToast] = useState<string | null>(notice);
   const lastSpeed = useRef(1);
   const issues = useMemo(() => validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error"), [data]);
@@ -85,7 +88,7 @@ export function App({ data: rawData }: { data: GameData }) {
         setSpeed(client.speed === 0 ? lastSpeed.current : 0);
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
       else if (e.key === "Escape") {
-        if (document.querySelector(".campaign-alert-list:popover-open")) return;
+        if (document.querySelector("[popover]:popover-open")) return;
         if (selectedUnit != null) setSelectedUnit(null);
         else if (tab) setTab(null);
         else setMenu((m) => !m);
@@ -94,6 +97,14 @@ export function App({ data: rawData }: { data: GameData }) {
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
   }, [client, tab, selectedUnit]);
+
+  // A new event pop-up pauses the game, as in Stellaris; the player resumes after reading it.
+  const lastNotice = useRef(0);
+  const newestNotice = state.factions[state.player]?.notices?.at(-1)?.id ?? 0;
+  useEffect(() => {
+    if (newestNotice > lastNotice.current && client.speed > 0) setSpeed(0);
+    lastNotice.current = Math.max(lastNotice.current, newestNotice);
+  }, [newestNotice]);
 
   const save = async (toFile: boolean) => {
     const s = await client.save();
@@ -174,7 +185,8 @@ export function App({ data: rawData }: { data: GameData }) {
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
-        onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }} />}
+        onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
+        onTestBattle={() => { setSpeed(0); setBattle(true); }} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
       <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnit={selectedUnit} onSelectUnit={focusUnit} />
       <MapModes mode={mode} onMode={setMode} />
@@ -187,9 +199,11 @@ export function App({ data: rawData }: { data: GameData }) {
           {state.log[state.log.length - 1].text}
         </button>
       )}
+      <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} />
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}
+      {battle && <TestBattle data={data} engine={engine} onClose={() => { setBattle(false); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
           onClose={() => setMenu(false)}

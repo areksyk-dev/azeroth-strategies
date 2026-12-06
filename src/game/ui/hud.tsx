@@ -1,4 +1,6 @@
+import { formatPower } from "../../core/battle/profiles";
 import { useState, type ReactNode } from "react";
+import { WildsSection } from "./WildsPanel";
 import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
 import { researchBag } from "../../core/data/research";
 import { formatDate, type Engine, type RecipeStatus } from "../../core/sim/engine";
@@ -8,11 +10,10 @@ import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
 import type { MapMode } from "../map/MapView";
 import { Icon } from "./Icon";
+import { ResourceLedger } from "./ResourceLedger";
 import { unitIconTexture } from "../map/meshes";
 import { ArmyPortrait, HeroPortrait } from "./Portraits";
 
-const fmt = (n: number) => (Math.abs(n) >= 10000 ? `${(n / 1000).toFixed(0)}k` : Math.abs(n) >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.floor(n)}`);
-const sign = (n: number) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "±0");
 
 export function Cost({ bag, data, have, precision }: { bag: ResourceBag; data: GameData; have?: Record<Id, number>; precision?: number }) {
   const items = Object.entries(bag).filter(([, v]) => v);
@@ -33,10 +34,7 @@ export function Cost({ bag, data, have, precision }: { bag: ResourceBag; data: G
 }
 
 export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: GameData; state: GameState; engine: Engine; speed: number; onSpeed: (s: number) => void; onMenu: () => void }) {
-  const f = state.factions[state.player];
   const fdef = data.scenario.factions.find((x) => x.id === state.player);
-  const [tip, setTip] = useState<Id | null>(null);
-  const breakdown = tip ? engine.monthlyBalance(state.player) : null;
   return (
     <header className="topbar">
       <button className="emblem" onClick={onMenu} title="Menu gry (Esc)">
@@ -45,46 +43,7 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
         </span>
         <span className="emblem-name">{fdef?.name}</span>
       </button>
-      <div className="resources">
-        {data.content.resources
-          .filter((r) => r.topBar)
-          .map((r) => {
-            const inc = f.income[r.id] ?? 0;
-            return (
-              <div key={r.id} className="res" tabIndex={0} aria-label={r.name}
-                onMouseEnter={() => setTip(r.id)} onMouseLeave={() => setTip(null)}
-                onFocus={() => setTip(r.id)} onBlur={() => setTip(null)}>
-                <span className="slot res-ico">
-                  <Icon name={r.icon} color={r.color} size={15} />
-                </span>
-                <span className="res-amount">{fmt(f.resources[r.id] ?? 0)}</span>
-                <span className={`res-inc ${inc > 0 ? "pos" : inc < 0 ? "neg" : ""}`}>{sign(inc)}</span>
-                {tip === r.id && breakdown && (
-                  <div className="tooltip">
-                    <div className="tooltip-title">{r.name}</div>
-                    {r.description && <p className="tooltip-description">{r.description}</p>}
-                    <div className="tooltip-row">
-                      <span>Zapas</span>
-                      <b>{Math.floor(f.resources[r.id] ?? 0)}</b>
-                    </div>
-                    {breakdown.lines
-                      .filter((l) => l.bag[r.id])
-                      .map((l) => (
-                        <div className="tooltip-row" key={l.label}>
-                          <span>{l.label}</span>
-                          <b className={(l.bag[r.id] ?? 0) > 0 ? "pos" : "neg"}>{sign(l.bag[r.id] ?? 0)}</b>
-                        </div>
-                      ))}
-                    <div className="tooltip-row total">
-                      <span>Bilans miesięczny</span>
-                      <b>{sign(inc)}</b>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-      </div>
+      <ResourceLedger engine={engine} />
       <div className="clock">
         <div className="date">{formatDate(state.date, data.content.rules.calendar.monthNames)}</div>
         <div className="speeds">
@@ -402,7 +361,8 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
           </ul>
         </>
       )}
-      {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby odkryć złoża, anomalie i punkty zainteresowania.</p>}
+      {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby odkryć złoża, anomalie, lochy i punkty zainteresowania.</p>}
+      {known && <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} />}
       <div className="actions">
         {selectedUnit != null && known && (
           <ActionButton label="Wyślij tu zaznaczony oddział" result={engine.canMove(me, selectedUnit, city)} onClick={() => onCommand({ type: "move", faction: me, unit: selectedUnit, city })}>
@@ -758,14 +718,14 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   }
   return (
     <div className="unitpanel wframe">
-      <div className="titlebar">{u.kind === "army" ? u.name : u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
+      <div className="titlebar">{u.kind === "army" || u.kind === "raiders" ? u.name : u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
       <div className="up-head">
         {u.kind === "army" ? <ArmyPortrait className="up-portrait" companies={engine.armyCompanies(u)} /> :
           leader ? <HeroPortrait className="up-portrait" leader={leader} year={state.date.year} /> :
             <img className="up-portrait" src={(unitIconTexture(u.kind, color).image as HTMLCanvasElement).toDataURL()} alt="" />}
         <div>
           <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
-          <div className="muted tiny">{u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
+          <div className="muted tiny">{u.kind === "raiders" ? `banda bandytów · moc ${formatPower(u.raid?.strength ?? 0)}${u.raid?.back ? " · wraca z łupem" : ""}` : u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy · moc ${formatPower(engine.armyPower(u))}` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
           <div className="tiny">{status}</div>
         </div>
       </div>

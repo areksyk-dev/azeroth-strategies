@@ -38,7 +38,7 @@ export interface Project {
   companySlot?: number;
 }
 
-export type UnitKind = "scout" | "builder" | "army";
+export type UnitKind = "scout" | "builder" | "army" | "raiders";
 
 /** A small party sent out by a faction (M2: scouts; armies later). Moves along roads, region to region. */
 export interface Unit {
@@ -57,6 +57,8 @@ export interface Unit {
   route: Id[];
   /** The road it is walking now. */
   leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number };
+  /** A raiding band of a nomadic faction: where it strikes, where it returns, how strong it is and what it carries. */
+  raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
 }
 
 export interface FactionState {
@@ -73,6 +75,51 @@ export interface FactionState {
   /** Preferred occupation in each subregion. Missing means balanced staffing. */
   workPriorities?: Record<Id, Id>;
   research?: ResearchState;
+  /** Event bonuses running out after some months. */
+  modifiers?: ActiveModifier[];
+  /** Dungeons this faction has found, by dungeon id. */
+  digs?: Record<Id, DigState>;
+  /** Event pop-ups waiting for the player to read them. */
+  notices?: WildNotice[];
+}
+
+export interface ActiveModifier {
+  name: string;
+  income: ResourceBag;
+  monthsLeft: number;
+}
+
+/** An expedition into a dungeon: one drawn stage per phase, worked through in order. */
+export interface DigState {
+  plan: Id[];
+  /** Index into `plan` of the stage being worked on; plan.length when finished. */
+  stage: number;
+  /** Days of work done on the current stage. */
+  progress: number;
+  /** The scout party assigned to the dig. */
+  unit?: number;
+}
+
+export interface WildNotice {
+  id: number;
+  date: GameDate;
+  title: string;
+  text: string;
+  /** What happened, one line each ("+40 Złoto", "Nowe złoże: Ruda +2"). */
+  lines: string[];
+  button?: string;
+  city?: Id;
+}
+
+/** The wilds' shared state: slain monsters, bandit camps, plundered towns, deposits found by events. */
+export interface WildsState {
+  slain: Id[];
+  /** Camps of nomadic factions, by faction. */
+  camps: Record<Id, { city: Id; strength: number; raiders: number; nextRaid: number }>;
+  /** Towns recently plundered: months they still work at reduced output. */
+  plundered: Record<Id, number>;
+  /** Extra deposits found by events, by city. */
+  deposits: Record<Id, ResourceBag>;
 }
 
 export interface Leader {
@@ -133,6 +180,7 @@ export interface GameState {
   cities: Record<Id, CityState>;
   units: Unit[];
   log: LogEntry[];
+  wilds?: WildsState;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {

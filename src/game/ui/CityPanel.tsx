@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { WildsSection } from "./WildsPanel";
 import type { BuildingDef, GameData, Id } from "../../core/data/types";
 import { researchBag, type TechnologyDef } from "../../core/data/research";
 import type { BuildingZone, Command, Engine } from "../../core/sim/engine";
@@ -359,6 +360,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                   {site.unlock && <p>Badanie terenowe · {engine.research.byId.get(site.unlock)?.name}</p>}
                 </li>)}
               </ul>}
+              <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} />
             </section>
           )}
         </div>

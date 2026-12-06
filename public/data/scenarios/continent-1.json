@@ -42,12 +42,10 @@
       "name": "Defias Brotherhood",
       "adjective": "Defias",
       "color": "#8a2f2f",
-      "playable": true,
-      "ai": "expander",
-      "capital": "r_westbrook",
-      "regions": [
-        "r_westbrook"
-      ],
+      "playable": false,
+      "ai": "none",
+      "capital": "r_north",
+      "regions": [],
       "resources": {
         "gold": 80,
         "food": 40,
@@ -61,6 +59,9 @@
         "unity": 0,
         "influence": 60,
         "manpower": 30
+      },
+      "nomadic": {
+        "camp": "s_jangolode_mine"
       }
     },
     {

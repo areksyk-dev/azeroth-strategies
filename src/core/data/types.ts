@@ -1,4 +1,5 @@
 import type { ResearchDef } from "./research";
+import type { WildsDef } from "./wilds";
 
 /**
  * Data model for everything the engine loads from files.
@@ -319,6 +320,8 @@ export interface ContentDef {
   pointsOfInterest?: PointOfInterestDef[];
   occupations?: { id: Id; name: string }[];
   research?: ResearchDef;
+  /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
+  wilds?: WildsDef;
   companies?: CompanyDef[];
   rules: RulesDef;
 }
@@ -333,6 +336,8 @@ export interface CompanyDef {
   barracksLevel: number;
   days: number;
   cost: ResourceBag;
+  /** Battle values over the role's defaults (src/core/battle/profiles.ts). */
+  combat?: Partial<import("../battle/profiles").CombatProfile>;
 }
 
 export interface FactionDef {
@@ -345,6 +350,8 @@ export interface FactionDef {
   capital: Id;
   regions: Id[];
   resources: ResourceBag;
+  /** A nomadic faction (bandits) holds no land: one camp, from which it raids nearby towns. */
+  nomadic?: { camp: Id };
 }
 
 export interface ScenarioDef {

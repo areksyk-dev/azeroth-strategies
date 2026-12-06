@@ -1,0 +1,112 @@
+import type { Id, ResourceBag } from "./types";
+
+/**
+ * The wilds: everything on the map that is not a playable realm.
+ *  - rare monsters lairing at cities (hostile ones block claims, neutral ones only roam),
+ *  - events (Stellaris-like pop-ups) rolled when a monster is slain or a place is surveyed,
+ *  - dungeons: lore dig sites explored stage by stage by scouts, rare stages need an army,
+ *  - rules for nomadic factions (bandits): one camp, no territory, raids on nearby towns.
+ * Data lives in public/data/content/wilds.json; the logic in core/sim/wilds.ts.
+ */
+
+/** What an event or a dig stage does. */
+export type WildEffect =
+  /** One-time gain (or loss, with negative numbers). */
+  | { kind: "resources"; bag: ResourceBag }
+  /** A permanent extra deposit in the city where it happened (needs the usual building to be worked). */
+  | { kind: "deposit"; bag: ResourceBag }
+  /** A realm-wide monthly bonus for a number of months. */
+  | { kind: "modifier"; name: string; income: ResourceBag; months: number }
+  /** A technology card becomes available to research. */
+  | { kind: "tech"; id: Id }
+  /** Experience for the leader of the party that was there. */
+  | { kind: "xp"; amount: number };
+
+export interface WildEventDef {
+  id: Id;
+  title: string;
+  /** The story shown in the pop-up. */
+  text: string;
+  /** Label of the pop-up's button. */
+  button?: string;
+  effects: WildEffect[];
+}
+
+/** What a monster looks like on the map: the glyph of its icon. */
+export type MonsterKind = "beast" | "humanoid" | "undead" | "construct" | "aquatic" | "elemental" | "spider";
+
+export interface MonsterDef {
+  id: Id;
+  name: string;
+  kind: MonsterKind;
+  /** The city it lairs at. */
+  city: Id;
+  /** Hostile monsters block founding an outpost at their city; neutral ones only live there. */
+  hostile: boolean;
+  /** Army power (Engine.armyPower) needed to slay it. */
+  strength: number;
+  description: string;
+  /** Events one of which may happen when it is slain. */
+  events: Id[];
+}
+
+/** One stage of a dig site. Stages are grouped in phases; an expedition draws one stage per phase. */
+export interface DigStageDef {
+  id: Id;
+  /** 1 = entrance … 4 = heart of the dungeon. */
+  phase: number;
+  title: string;
+  text: string;
+  /** Scouts need this many days on site (shorter with an experienced leader). */
+  days: number;
+  /** A raid stage: an army of at least this power must stand at the dungeon. */
+  raid?: number;
+  effects: WildEffect[];
+}
+
+export interface DungeonDef {
+  id: Id;
+  name: string;
+  city: Id;
+  description: string;
+  /** Fifteen possible stages; each expedition draws one per phase. */
+  stages: DigStageDef[];
+}
+
+export interface BanditRulesDef {
+  /** Raids reach towns at most this many roads from the camp. */
+  raidRange: number;
+  /** Months between two raids of one band. */
+  raidEveryMonths: number;
+  /** Share of the victim's gold and food carried away. */
+  lootShare: number;
+  /** Most of each resource one raid can carry. */
+  lootCap: number;
+  /** A plundered town works at this share of its output... */
+  plunderOutput: number;
+  /** ...for this many months. */
+  plunderMonths: number;
+  /** Army power of a raiding band at the start. */
+  raiderStrength: number;
+  /** Army power of a camp's defenders at the start. */
+  campStrength: number;
+  /** Power a band gains with every successful raid. */
+  growth: number;
+  /** Event when a camp is destroyed. */
+  campEvent?: Id;
+}
+
+export interface WildsDef {
+  /** Chance that slaying a monster triggers one of its events. */
+  slayEventChance: number;
+  /** Chance that surveying a city triggers one of `surveyEvents` (besides the anomaly roll). */
+  surveyEventChance: number;
+  surveyEvents: Id[];
+  events: WildEventDef[];
+  monsters: MonsterDef[];
+  dungeons: DungeonDef[];
+  bandits: BanditRulesDef;
+}
+
+/** Number of stages in one expedition: one per phase. */
+export const DIG_PHASES = 4;

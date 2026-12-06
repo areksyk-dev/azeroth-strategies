@@ -1,3 +1,4 @@
+import { formatPower } from "../../core/battle/profiles";
 import { useState } from "react";
 import type { CompanyDef, GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
@@ -15,7 +16,7 @@ const roles: Record<CompanyDef["role"], { name: string; icon: string }> = {
   siege: { name: "Oblężnicze", icon: "gear" },
 };
 
-export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit", onCommand, onFocus, onClose }: {
+export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit", onCommand, onFocus, onClose, onTestBattle }: {
   data: GameData;
   engine: Engine;
   preferredCity: Id | null;
@@ -23,6 +24,8 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
   onCommand: (command: Command) => void;
   onFocus: (unit: number) => void;
   onClose: () => void;
+  /** Opens the practice battle at Goldshire. */
+  onTestBattle?: () => void;
 }) {
   const faction = engine.state.factions[engine.state.player];
   const cities = engine.owned(faction.id);
@@ -96,7 +99,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
               const general = generals.find(({ id }) => id === army.leader);
               const companies = engine.armyCompanies(army);
               return <article className="leadership-card parchment" key={army.id}>
-                <h4><ArmyPortrait companies={companies} /> {army.name} · {engine.armyStrength(army)} żołnierzy</h4>
+                <h4><ArmyPortrait companies={companies} /> {army.name} · {engine.armyStrength(army)} żołnierzy · <span className="army-power" title="Moc armii: siła oddziałów, morale i dowódca">⚔ {formatPower(engine.armyPower(army))}</span></h4>
                 <p>{destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`}</p>
                 <ul className="army-roster">{companies.map((company, slot) => {
                   if (!company) return <li key={slot}>{army.companies?.[slot]}</li>;
@@ -127,6 +130,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
               </article>;
             })}
           </div> : <p>Zwerbuj pierwszy oddział w koszarach.</p>}
+          {view === "field" && onTestBattle && <button type="button" className="city-button" onClick={onTestBattle}>Bitwa próbna pod Goldshire</button>}
         </section>}
         {projects.length > 0 && <section className="leadership-section">
           <h3>Werbunek i szkolenie</h3>

@@ -488,7 +488,7 @@ export function sketchTexture(): THREE.CanvasTexture {
 
 const unitIcons = new Map<string, THREE.CanvasTexture>();
 /** Round medallion in the faction colour with a drawn glyph: spyglass (scouts) or hammer and trowel (builders). */
-export function unitIconTexture(kind: "scout" | "builder" | "army", color: string): THREE.CanvasTexture {
+export function unitIconTexture(kind: "scout" | "builder" | "army" | "raiders", color: string): THREE.CanvasTexture {
   const key = `${kind}:${color}`;
   const hit = unitIcons.get(key);
   if (hit) return hit;
@@ -526,6 +526,17 @@ export function unitIconTexture(kind: "scout" | "builder" | "army", color: strin
     line([[54, -30], [54, 30]], 8, ink);
     line([[-8, -17], [-8, 17]], 5); line([[28, -25], [28, 25]], 5);
     ctx.fillStyle = "#9fd0e8"; ctx.beginPath(); ctx.ellipse(55, 0, 6, 24, 0, 0, 7); ctx.fill();
+  } else if (kind === "raiders") {
+    // A bandit band: two crossed daggers over a red bandana.
+    poly([[-50, -12], [50, -12], [40, 14], [-40, 14]], "#9b1c1c");
+    for (const dir of [1, -1]) {
+      ctx.save();
+      ctx.rotate(dir * Math.PI / 4);
+      poly([[-6, -56], [6, -56], [5, 14], [-5, 14]], "#cfd3d8");
+      line([[-20, 14], [20, 14]], 10, ink);
+      line([[0, 16], [0, 44]], 11, ink); line([[0, 16], [0, 44]], 5, "#6b3f1f");
+      ctx.restore();
+    }
   } else if (kind === "army") {
     poly([[-44, -47], [44, -47], [39, 18], [0, 54], [-39, 18]], color);
     line([[0, -30], [0, 30]], 10, cream);

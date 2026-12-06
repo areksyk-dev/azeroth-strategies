@@ -3,6 +3,8 @@
 Strategia 4X / grand strategy w stylu Stellaris, w świecie fantasy z epoki „Wrath of the Lich King”. Projekt osobisty, niekomercyjny. Silnik jest w całości oparty na danych: mapę, nazwy, frakcje i zasady wczytuje z plików JSON.
 
 - Plan i etapy: [docs/PLAN.md](docs/PLAN.md)
+- Pełna wizja gry: [docs/GDD.md](docs/GDD.md), decyzje: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Specyfikacje systemów: [docs/systems/](docs/systems/)
 - Format obrazka do importu mapy: [docs/MAP_IMAGE_FORMAT.md](docs/MAP_IMAGE_FORMAT.md)
 
 ## Uruchomienie
@@ -30,9 +32,13 @@ npm run build      # wersja statyczna w dist/
 ## Dane
 
 ```
-public/data/content/base.json      zasoby, tereny, typy osad, połączenia, zasady
-public/data/worlds/test-start.json region testowy (zastępczy kształt i nazwy)
-public/data/scenarios/test-start.json frakcje i stan początkowy
+public/data/content/base.json          zasoby, tereny, typy osad, budynki i dzielnice, zawody, punkty zainteresowania, anomalie, zasady
+public/data/content/technologies.json  katalog kart badań
+public/data/worlds/<id>.json           geografia: regiony, podregiony, drogi, osady
+public/data/scenarios/<id>.json        frakcje i stan początkowy
+public/art/                            ilustracje budynków, portrety i plansze
 ```
 
-Region testowy generuje `node scripts/generate-test-world.ts`. Właściwą mapę tworzy się w edytorze.
+Scenariusz domyślny to `continent-1` (Regiony 18 i 27 na kontynencie). Inny scenariusz wybiera parametr adresu, np. `?scenario=kraina-18`, `?scenario=kraina-27` albo `?scenario=test-start`.
+
+Skrypty w `scripts/` budują światy z obrazków Arka (`build-kraina-18.ts`, `build-kraina-27.ts`, `build-continent.ts`) oraz świat testowy (`generate-test-world.ts`).

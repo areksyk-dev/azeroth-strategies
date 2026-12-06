@@ -1,11 +1,14 @@
+import { armyPower, formatPower } from "../../core/battle/profiles";
+import { leaderRank } from "../../core/sim/leaders";
 import { unitPos } from "../../core/geo/unitPos";
+import { WildMarkers } from "./WildMarkers";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
 import { seenCities } from "../../core/sim/vision";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
+import type { CompanyDef, GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
 import { distToSegment, edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
@@ -89,6 +92,7 @@ export function MapView(props: Props) {
       {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
+      <WildMarkers data={props.data} state={props.state} seen={seen} />
       <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
       <Labels data={props.data} state={props.state} />
       <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
@@ -774,19 +778,25 @@ function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { d
         // Idle parties standing in the same town are lined up side by side.
         const mates = u.leg ? [u] : shown.filter((o) => !o.leg && o.at === u.at);
         const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 34;
-        return <UnitMarker key={u.id} data={data} unit={u} slot={slot} selected={u.id === selectedUnit} onSelect={onSelectUnit} onContext={onContext} />;
+        return <UnitMarker key={u.id} data={data} state={state} unit={u} slot={slot} selected={u.id === selectedUnit} onSelect={onSelectUnit} onContext={onContext} />;
       })}
     </group>
   );
 }
 
-function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data: GameData; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+function UnitMarker({ data, state, unit, slot, selected, onSelect, onContext }: { data: GameData; state: GameState; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const pos = unitPos(graph, data.world, unit);
   const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 18)];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
   const tex = useMemo(() => unitIconTexture(unit.kind, color), [unit.kind, color]);
+  // Army power under the icon, like fleet power in Stellaris.
+  const leader = unit.leader != null ? state.factions[unit.faction]?.leaders.find((l) => l.id === unit.leader) : undefined;
+  const power = unit.kind === "army" && unit.companies?.length
+    ? armyPower(unit.companies.map((id) => data.content.companies?.find((c) => c.id === id)).filter((c): c is CompanyDef => !!c).map((company) => ({ company })), leader ? leaderRank(leader).level : 0)
+    : 0;
+  const label = useMemo(() => (power ? textTexture(`⚔ ${formatPower(power)}`, { size: 44, color: "#f3e6c4", stroke: "rgba(30,18,8,0.9)" }) : null), [power]);
   const first = useRef(true);
   useFrame((_s, dt) => {
     const g = ref.current;
@@ -825,6 +835,12 @@ function UnitMarker({ data, unit, slot, selected, onSelect, onContext }: { data:
         <planeGeometry args={[size, size]} />
         <meshBasicMaterial map={tex} transparent depthTest={false} depthWrite={false} />
       </mesh>
+      {label && (
+        <mesh position={[0, 0, size * 0.72]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={21}>
+          <planeGeometry args={[11 * label.aspect, 11]} />
+          <meshBasicMaterial map={label.tex} transparent depthTest={false} depthWrite={false} />
+        </mesh>
+      )}
     </group>
   );
 }
