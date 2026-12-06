@@ -232,6 +232,9 @@ export function validateContent(c: ContentDef): Issue[] {
   const terrainIds = new Set(c.terrains.map((terrain) => terrain.id));
   const occupations = c.occupations ?? [];
   const occupationIds = new Set(occupations.map((occupation) => occupation.id));
+  const retiredDistricts = c.buildings.flatMap((building) => building.district?.replaces ?? []);
+  if (dupes(retiredDistricts).length || retiredDistricts.some((id) => !id || localBuildingIds.has(id)))
+    out.push({ severity: "error", file: "content", field: "buildings", message: "Scalane dzielnice wymagają unikalnych, wycofanych identyfikatorów." });
   for (const id of dupes(occupations.map((occupation) => occupation.id)))
     out.push({ severity: "error", file: "content", field: "occupations", message: `Zdublowany zawód „${id}”.` });
   for (const b of c.buildings) {
@@ -243,6 +246,13 @@ export function validateContent(c: ContentDef): Issue[] {
     if (b.district) {
       const field = `buildings.${b.id}.district`;
       if (b.district.output) checkAmounts(`${field}.output`, b.district.output);
+      const allowedTerrain = (terrain: Id) => terrainIds.has(terrain) && (b.district?.terrains?.includes(terrain) ?? true);
+      if (Object.entries(b.district.outputTerrains ?? {}).some(([resource, terrains]) =>
+        b.district?.output?.[resource] == null || !terrains?.length || terrains.some((terrain) => !allowedTerrain(terrain))))
+        out.push({ severity: "error", file: "content", field: `${field}.outputTerrains`, message: "Wskaż dozwolony teren dla produkowanego surowca." });
+      if (Object.entries(b.district.occupationByTerrain ?? {}).some(([terrain, occupation]) =>
+        !allowedTerrain(terrain) || !occupation || !occupationIds.has(occupation) || b.jobs === 0))
+        out.push({ severity: "error", file: "content", field: `${field}.occupationByTerrain`, message: "Wskaż dozwolony teren i istniejący zawód." });
       if (b.resource || b.trains || b.recipe || (!b.housing && !b.district.output) || b.district.terrains?.some((terrain) => !terrainIds.has(terrain)))
         out.push({ severity: "error", file: "content", field, message: "Dzielnica wymaga efektu oraz prawidłowych typów terenu." });
       if ([b.district.buildingSlots, b.district.maxSectors].some((value) => value != null && (!Number.isInteger(value) || value <= 0))

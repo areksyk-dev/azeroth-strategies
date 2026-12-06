@@ -991,24 +991,45 @@
       "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["grain_barn", "windmill", "apiary", "market_gardens", "farmstead", "saldean_storehouse", "workers_housing"] }
     },
     {
-      "id": "district_lumber",
-      "name": "Dzielnica leśna",
-      "cost": { "gold": 35, "wood": 12 },
-      "days": 24,
-      "jobs": 6,
-      "occupation": "forester",
-      "upkeep": { "gold": 1 },
-      "district": { "terrains": ["forest", "hills", "jungle"], "output": { "wood": 10 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["charcoal_kiln", "resin_works", "sawmill", "eastvale_joinery", "scout_lodge", "workers_housing"] }
-    },
-    {
       "id": "district_mining",
-      "name": "Dzielnica wydobywcza",
-      "cost": { "gold": 45, "wood": 18, "stone": 8 },
-      "days": 32,
+      "name": "Dzielnica surowcowa",
+      "description": "Zaplecze leśnictwa i wydobycia. Surowce i stanowiska pracy zależą od terenu.",
+      "cost": { "gold": 42, "wood": 16, "stone": 6 },
+      "days": 28,
       "jobs": 6,
       "occupation": "miner",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["hills", "mountains"], "output": { "ore": 5, "stone": 6 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["stonecutters", "lime_kiln", "quarry_works", "mine_works", "forge", "jangolode_assay_office", "stormwind_foundry"] }
+      "district": {
+        "terrains": ["forest", "hills", "jungle", "mountains"],
+        "output": { "wood": 8, "ore": 4, "stone": 5 },
+        "outputTerrains": { "wood": ["forest", "hills", "jungle"], "ore": ["hills", "mountains"], "stone": ["hills", "mountains"] },
+        "occupationByTerrain": { "forest": "forester", "jungle": "forester" },
+        "buildingSlots": 3,
+        "maxSectors": 8,
+        "replaces": ["district_lumber"],
+        "accepts": ["charcoal_kiln", "resin_works", "sawmill", "eastvale_joinery", "scout_lodge", "workers_housing", "stonecutters", "lime_kiln", "quarry_works", "mine_works", "forge", "jangolode_assay_office", "stormwind_foundry"]
+      }
+    },
+    {
+      "id": "district_administration", "name": "Dzielnica administracyjna",
+      "description": "Urzędy miasta prowadzą rejestry i organizują życie publiczne. Wytwarzają wpływy oraz jedność.",
+      "cost": { "gold": 38, "wood": 16, "stone": 12 }, "days": 26, "jobs": 5,
+      "occupation": "administrator", "upkeep": { "gold": 1 },
+      "district": { "output": { "influence": 3, "unity": 2 }, "buildingSlots": 3, "maxSectors": 4, "accepts": ["town_hall", "civic_archive", "embassy", "library", "chapel"] }
+    },
+    {
+      "id": "town_hall", "name": "Ratusz", "requiresDistrict": "district_administration",
+      "description": "Rada miejska rozstrzyga sprawy osady i wzmacnia wpływy królestwa.",
+      "cost": { "gold": 28, "wood": 10, "stone": 8 }, "days": 22, "jobs": 3,
+      "occupation": "administrator", "upkeep": { "gold": 0.6 },
+      "recipe": { "inputs": {}, "outputs": { "influence": 3 } }
+    },
+    {
+      "id": "civic_archive", "name": "Archiwum miejskie", "requiresDistrict": "district_administration",
+      "description": "Kronikarze i uczeni udostępniają miejskie rejestry i dokumenty.",
+      "cost": { "gold": 32, "wood": 12 }, "days": 24, "jobs": 3,
+      "occupation": "scholar", "upkeep": { "gold": 0.7 },
+      "recipe": { "inputs": {}, "outputs": { "unity": 3 } }
     },
     {
       "id": "district_military", "name": "Dzielnica militarna",
@@ -1049,13 +1070,13 @@
       "recipe": { "inputs": {}, "outputs": { "food": 7 } }
     },
     {
-      "id": "charcoal_kiln", "name": "Węglarnia", "requiresDistrict": "district_lumber",
+      "id": "charcoal_kiln", "name": "Węglarnia", "requiresDistrict": "district_mining",
       "description": "Przerabia drewno na węgiel drzewny dla kuźni i kupców.",
       "cost": { "gold": 19, "stone": 8 }, "days": 20, "jobs": 2, "occupation": "forester", "upkeep": { "gold": 0.4 },
       "recipe": { "inputs": { "wood": 3 }, "outputs": { "gold": 5 } }
     },
     {
-      "id": "resin_works", "name": "Smolarnia", "requiresDistrict": "district_lumber",
+      "id": "resin_works", "name": "Smolarnia", "requiresDistrict": "district_mining",
       "description": "Dostarcza smoły i żywicy warsztatom oraz budowniczym.",
       "cost": { "gold": 18, "wood": 8 }, "days": 18, "jobs": 3, "occupation": "artisan", "upkeep": { "gold": 0.4 },
       "recipe": { "inputs": { "wood": 2 }, "outputs": { "goods": 3 } }

@@ -6,8 +6,70 @@ import { testData } from "./helpers";
 const faction = "f_kingdom";
 const city = "s_grodzisko";
 const farming = "district_farm";
+const extraction = "district_mining";
 
 describe("city management", () => {
+  it("uses the local terrain for resource district production and staffing", () => {
+    const data = testData();
+    const region = data.world.regions.find((item) => item.id === "r_grodzisko")!;
+    const definition = data.content.buildings.find((item) => item.id === extraction)!;
+    region.terrain = "forest";
+    const engine = Engine.newGame(data);
+    engine.state.cities[city].buildings.push(extraction);
+    expect(engine.districtOutput(city, definition)).toEqual({ wood: 8 });
+    expect(engine.workforce(region.id, faction).places.find((job) => job.building === extraction)?.occupation).toBe("forester");
+    expect(engine.monthlyBalance(faction).cities[city].wood).toBeGreaterThan(0);
+    region.terrain = "hills";
+    expect(engine.districtOutput(city, definition)).toEqual({ wood: 8, ore: 4, stone: 5 });
+    region.terrain = "mountains";
+    expect(engine.districtOutput(city, definition)).toEqual({ ore: 4, stone: 5 });
+    expect(engine.workforce(region.id, faction).places.find((job) => job.building === extraction)?.occupation).toBe("miner");
+  });
+
+  it("merges legacy district sectors, levels, parcels and projects when loading a save", () => {
+    const data = testData();
+    const engine = Engine.newGame(data);
+    const save = toSave(engine.state);
+    const forestry = "district_lumber";
+    Object.assign(save.state.cities[city], {
+      specialization: "forestry",
+      buildings: [forestry, extraction, "resin_works", "lime_kiln"],
+      buildingLevels: { [forestry]: 2, [extraction]: 3 },
+      districtSectors: { [forestry]: 2, [extraction]: 1 },
+      buildingDistricts: { resin_works: forestry, lime_kiln: extraction },
+    });
+    save.state.factions[faction].projects.push(
+      { id: 401, city, kind: "building", building: forestry, districtExpansion: true, daysLeft: 2, daysTotal: 24 },
+      { id: 402, city, kind: "building", building: "charcoal_kiln", district: forestry, daysLeft: 4, daysTotal: 20 },
+    );
+    const loaded = fromSave(save, data).state!;
+    expect(loaded.cities[city]).toMatchObject({
+      specialization: "mining",
+      buildings: [extraction, "resin_works", "lime_kiln"],
+      buildingLevels: { [extraction]: 3 },
+      districtSectors: { [extraction]: 3 },
+      buildingDistricts: { resin_works: extraction, lime_kiln: extraction },
+    });
+    expect(loaded.cities[city].districtSectors?.[forestry]).toBeUndefined();
+    expect(loaded.factions[faction].projects).toMatchObject([
+      { building: extraction, districtExpansion: true, daysLeft: 2 },
+      { building: "charcoal_kiln", district: extraction, daysLeft: 4 },
+    ]);
+    expect(fromSave(toSave(loaded), data).state).toEqual(loaded);
+  });
+
+  it("preserves both founding orders from an old save even when the second order finishes first", () => {
+    const data = testData();
+    const save = toSave(Engine.newGame(data).state);
+    save.state.factions[faction].projects.push(
+      { id: 401, city, kind: "building", building: "district_lumber", daysLeft: 3, daysTotal: 24 },
+      { id: 402, city, kind: "building", building: extraction, daysLeft: 1, daysTotal: 32 },
+    );
+    const engine = new Engine(data, fromSave(save, data).state!);
+    engine.run(8);
+    expect(engine.districtSectors(city, extraction)).toBe(2);
+  });
+
   it("fills both farm district parcels without a deposit or discovered site and resumes the queue from a save", () => {
     const data = testData();
     const engine = Engine.newGame(data);

@@ -18,8 +18,8 @@ const tabs = [
 ] as const;
 
 const districtIcons: Record<Id, string> = {
-  district_housing: "people", district_farm: "wheat", district_lumber: "log",
-  district_mining: "ore", district_military: "shield", district_magic: "crystal",
+  district_housing: "people", district_farm: "wheat", district_mining: "ore",
+  district_administration: "crown", district_military: "shield", district_magic: "crystal",
 };
 
 const signed = (amount: number) => (amount > 0 ? "+" : "") + amount.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
@@ -131,7 +131,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
     const outputFactor = 1 + engine.research.bonus(faction, target);
     const sectors = building.district ? Math.max(1, engine.districtSectors(city, building.id)) : 1;
     const deposit = building.resource && engine.deposits(city).find((item) => item.resource === building.resource);
-    const output = building.district?.output ?? (deposit ? { [deposit.resource]: deposit.amount } : null);
+    const output = engine.districtOutput(city, building) ?? (deposit ? { [deposit.resource]: deposit.amount } : null);
     const staffing = role ? role.filled / role.capacity : 1;
     const produced = output && Object.fromEntries(Object.entries(output).map(([id, amount]) =>
       [id, (amount ?? 0) * staffing * profile.output * sectors * outputFactor]));
@@ -157,7 +157,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
           {project && <progress aria-label="Postęp budowy" max={project.daysTotal} value={project.daysTotal - project.daysLeft} />}
           {building.district && <span>Sektory {built ? sectors : 0} / {building.district.maxSectors ?? 1}</span>}
           {building.housing != null && <span>+{Math.round(building.housing * profile.housing * sectors)} miejsc dla mieszkańców</span>}
-          {produced && !suspended && <span>{role ? "Bazowa produkcja / mies." : "Przy pełnej obsadzie"} {role?.filled === 0 ? "—" : <Cost bag={produced} data={data} precision={2} />}</span>}
+          {produced && Object.keys(produced).length > 0 && !suspended && <span>{role ? "Bazowa produkcja / mies." : "Przy pełnej obsadzie"} {role?.filled === 0 ? "—" : <Cost bag={produced} data={data} precision={2} />}</span>}
           {building.recipe && !suspended && <span>{Object.keys(building.recipe.inputs).length > 0 && <>
             <Cost bag={recipe && !recipe.blocked ? recipe.inputs : building.recipe.inputs} data={data} precision={2} /> → </>
           }<Cost bag={recipe && !recipe.blocked ? recipe.outputs : recipePreview ?? {}} data={data} precision={2} /> / mies.</span>}
@@ -294,8 +294,11 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                   const level = engine.buildingProfile(city, building.id).level;
                   const max = building.district?.maxSectors ?? 1;
                   const project = projects.find((item) => item.building === building.id);
+                  const terrainAllows = available.includes(building);
+                  const researchLocked = engine.research.buildingGate(faction, building.id).length > 0;
+                  const districtStatus = !terrainAllows ? "Wymaga innego terenu" : researchLocked ? "Wymaga badań" : "Do zabudowy";
                   return <article className="city-quarter" key={building.id} data-district={building.id}
-                    data-selected={selection.district === building.id} data-unavailable={!available.includes(building) && !district}>
+                    data-selected={selection.district === building.id} data-unavailable={(!terrainAllows || researchLocked) && !district}>
                     <button type="button" className="city-quarter-title" aria-pressed={selection.building === building.id}
                       onClick={() => inspect({ district: building.id, building: building.id })}>
                       <div className="city-quarter-art"><BuildingArtwork id={building.id} level={level} fallback={buildingArt(building)} /></div>
@@ -304,7 +307,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                         <span>
                         <b>{building.name}</b>
                         <small>{sectors ? `${sectors} / ${max} sektorów · poz. ${level}`
-                          : project ? "W trakcie budowy" : available.includes(building) ? "Do zabudowy" : "Wymaga innego terenu"}</small>
+                          : project ? "W trakcie budowy" : districtStatus}</small>
                         </span>
                       </span>
                     </button>

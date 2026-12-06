@@ -7,6 +7,9 @@
     "society": 1
   },
   "buildings": {
+    "civic_archive": {
+      "society": 3
+    },
     "builders_yard": {
       "engineering": 1
     },
@@ -214,7 +217,7 @@
     {"id":"engineering.farming.08","name":"Farm Presses","field":"engineering","branch":"Agriculture","tier":4,"cost":192,"weight":6,"requiresAny":["engineering.farming.05","engineering.farming.06"],"effects":[{"kind":"bonus","target":"growth","amount":0.05}]},
     {"id":"engineering.farming.09","name":"Terrace Crops","field":"engineering","branch":"Agriculture","tier":5,"cost":300,"weight":10,"requires":["engineering.farming.07"],"effects":[{"kind":"bonus","target":"yield:food","amount":0.06}]},
     {"id":"engineering.farming.10","name":"Distributed Irrigation Canals","field":"engineering","branch":"Agriculture","tier":5,"cost":315,"weight":6,"requiresAny":["engineering.farming.07","engineering.farming.08"],"effects":[{"kind":"bonus","target":"growth","amount":0.06}]},
-    {"id":"engineering.forestry.01","name":"Timber Surveys","field":"engineering","branch":"Forestry","tier":1,"cost":22,"weight":15,"effects":[{"kind":"bonus","target":"yield:wood","amount":0.02},{"kind":"building","id":"eastvale_joinery"},{"kind":"bonus","target":"output:district_lumber","amount":0.08}]},
+    {"id":"engineering.forestry.01","name":"Timber Surveys","field":"engineering","branch":"Forestry","tier":1,"cost":22,"weight":15,"effects":[{"kind":"bonus","target":"yield:wood","amount":0.02},{"kind":"building","id":"eastvale_joinery"},{"kind":"bonus","target":"output:district_mining","amount":0.08}]},
     {"id":"engineering.forestry.02","name":"Splitting Mauls","field":"engineering","branch":"Forestry","tier":1,"cost":25,"weight":6,"effects":[{"kind":"bonus","target":"construction","amount":0.02}]},
     {"id":"engineering.forestry.03","name":"Water-Powered Saws","field":"engineering","branch":"Forestry","tier":2,"cost":50,"weight":10,"requires":["engineering.forestry.01"],"effects":[{"kind":"bonus","target":"yield:wood","amount":0.03}]},
     {"id":"engineering.forestry.04","name":"Logging Roads","field":"engineering","branch":"Forestry","tier":2,"cost":56,"weight":6,"requiresAny":["engineering.forestry.01","engineering.forestry.02"],"effects":[{"kind":"bonus","target":"construction","amount":0.03}]},
@@ -304,7 +307,7 @@
     {"id":"engineering.sailing.08","name":"Grand Quay Cranes","field":"engineering","branch":"Seafaring","tier":4,"cost":192,"weight":6,"requiresAny":["engineering.sailing.05","engineering.sailing.06"],"effects":[{"kind":"bonus","target":"research:engineering","amount":0.05}]},
     {"id":"engineering.sailing.09","name":"Deepwater Harbors","field":"engineering","branch":"Seafaring","tier":5,"cost":300,"weight":10,"requires":["engineering.sailing.07"],"effects":[{"kind":"bonus","target":"yield:gold","amount":0.06}]},
     {"id":"engineering.sailing.10","name":"Expedition Fleet","field":"engineering","branch":"Seafaring","tier":5,"cost":315,"weight":6,"requiresAny":["engineering.sailing.07","engineering.sailing.08"],"effects":[{"kind":"bonus","target":"research:engineering","amount":0.06}]},
-    {"id":"society.administration.01","name":"Household Registers","field":"society","branch":"Administration","tier":1,"cost":22,"weight":10,"effects":[{"kind":"bonus","target":"yield:influence","amount":0.02}]},
+    {"id":"society.administration.01","name":"Household Registers","field":"society","branch":"Administration","tier":1,"cost":22,"weight":10,"effects":[{"kind":"bonus","target":"yield:influence","amount":0.02},{"kind":"building","id":"district_administration"}]},
     {"id":"society.administration.02","name":"Official Seals","field":"society","branch":"Administration","tier":1,"cost":25,"weight":6,"effects":[{"kind":"bonus","target":"research:society","amount":0.02}]},
     {"id":"society.administration.03","name":"Levy Records","field":"society","branch":"Administration","tier":2,"cost":50,"weight":10,"requires":["society.administration.01"],"effects":[{"kind":"bonus","target":"yield:influence","amount":0.03}]},
     {"id":"society.administration.04","name":"Municipal Scribes","field":"society","branch":"Administration","tier":2,"cost":56,"weight":6,"requiresAny":["society.administration.01","society.administration.02"],"effects":[{"kind":"bonus","target":"research:society","amount":0.03}]},
@@ -325,7 +328,7 @@
     {"id":"society.colonies.09","name":"Metropolitan Charter","field":"society","branch":"Settlement","tier":5,"cost":300,"weight":10,"requires":["society.colonies.07"],"effects":[{"kind":"bonus","target":"claim","amount":0.06}]},
     {"id":"society.colonies.10","name":"Frontier Settlement Program","field":"society","branch":"Settlement","tier":5,"cost":315,"weight":6,"requiresAny":["society.colonies.07","society.colonies.08"],"effects":[{"kind":"bonus","target":"housing","amount":0.06}]},
     {"id":"society.education.01","name":"Apprentice Training","field":"society","branch":"Labor and Education","tier":1,"cost":22,"weight":15,"effects":[{"kind":"bonus","target":"research:society","amount":0.02},{"kind":"building","id":"embassy"}]},
-    {"id":"society.education.02","name":"Parish Schools","field":"society","branch":"Labor and Education","tier":1,"cost":25,"weight":6,"effects":[{"kind":"bonus","target":"research:engineering","amount":0.02}]},
+    {"id":"society.education.02","name":"Parish Schools","field":"society","branch":"Labor and Education","tier":1,"cost":25,"weight":6,"effects":[{"kind":"bonus","target":"research:engineering","amount":0.02},{"kind":"building","id":"civic_archive"}]},
     {"id":"society.education.03","name":"Urban Apprenticeships","field":"society","branch":"Labor and Education","tier":2,"cost":50,"weight":10,"requires":["society.education.01"],"effects":[{"kind":"bonus","target":"research:society","amount":0.03}]},
     {"id":"society.education.04","name":"Guild Examinations","field":"society","branch":"Labor and Education","tier":2,"cost":56,"weight":6,"requiresAny":["society.education.01","society.education.02"],"effects":[{"kind":"bonus","target":"research:engineering","amount":0.03}]},
     {"id":"society.education.05","name":"Secular Academies","field":"society","branch":"Labor and Education","tier":3,"cost":100,"weight":10,"requires":["society.education.03"],"effects":[{"kind":"bonus","target":"research:society","amount":0.04}]},

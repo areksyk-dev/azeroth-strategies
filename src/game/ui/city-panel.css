@@ -106,7 +106,7 @@
 .city-quarter { --quarter-accent: #d4ae72; }
 .game .city-panel .city-quarter { min-width: 0; overflow: hidden; border: 1px solid var(--city-line); border-radius: 6px; background: #1d2022; }
 .city-quarter[data-district="district_farm"] { --quarter-accent: #b8c982; }
-.city-quarter[data-district="district_lumber"] { --quarter-accent: #89c399; }
+.city-quarter[data-district="district_administration"] { --quarter-accent: #d3aa72; }
 .city-quarter[data-district="district_mining"] { --quarter-accent: #a4c1d5; }
 .city-quarter[data-district="district_military"] { --quarter-accent: #e4a495; }
 .city-quarter[data-district="district_magic"] { --quarter-accent: #cabbf3; }

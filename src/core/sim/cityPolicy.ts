@@ -3,8 +3,8 @@ import type { Id } from "../data/types";
 export const citySpecializations = {
   balanced: { name: "Wszechstronna", district: null, resources: [] },
   agriculture: { name: "Rolnicza", district: "district_farm", resources: ["food"] },
-  forestry: { name: "Leśna", district: "district_lumber", resources: ["wood"] },
-  mining: { name: "Wydobywcza", district: "district_mining", resources: ["ore", "stone"] },
+  mining: { name: "Surowcowa", district: "district_mining", resources: ["wood", "ore", "stone"] },
+  administration: { name: "Administracyjna", district: "district_administration", resources: ["influence", "unity", "research_society"] },
   military: { name: "Militarna", district: "district_military", resources: ["manpower", "alloys"] },
   magic: { name: "Magiczna", district: "district_magic", resources: ["mana", "research_magic"] },
 } satisfies Record<string, { name: string; district: Id | null; resources: Id[] }>;
