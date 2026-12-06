@@ -1,4 +1,5 @@
 import type { GameData } from "../data/types";
+import { initialLeaderBirthYear } from "./leaders";
 import { ResearchSystem } from "./research";
 import { SAVE_SCHEMA_VERSION, type FactionState, type GameState } from "./state";
 
@@ -57,6 +58,9 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   const research = new ResearchSystem(data.content.research, data.scenario.seed);
   for (const f of Object.values<FactionState>(state.factions)) {
     f.leaders ??= [];
+    for (const leader of f.leaders) {
+      leader.birthYear ??= initialLeaderBirthYear(data.scenario.startDate.year, leader.candidate);
+    }
     research.initialize(f, true);
   }
   const units: GameState["units"] = (state.units ?? []).filter((u: GameState["units"][number]) => state.cities[u.at] && state.factions[u.faction]);

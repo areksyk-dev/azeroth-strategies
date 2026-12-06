@@ -8,6 +8,7 @@ import type { GameState, Project } from "../../core/sim/state";
 import type { MapMode } from "../map/MapView";
 import { Icon } from "./Icon";
 import { unitIconTexture } from "../map/meshes";
+import { ArmyPortrait, HeroPortrait } from "./Portraits";
 
 const fmt = (n: number) => (Math.abs(n) >= 10000 ? `${(n / 1000).toFixed(0)}k` : Math.abs(n) >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.floor(n)}`);
 const sign = (n: number) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "±0");
@@ -703,7 +704,6 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   const me = state.player;
   const mine = u.faction === me;
   const color = data.scenario.factions.find((f) => f.id === u.faction)?.color ?? "#888";
-  const portrait = unitIconTexture(u.kind, color).image as HTMLCanvasElement;
   const here = data.world.settlements.find((c) => c.id === u.at);
   const dest = data.world.settlements.find((c) => c.id === (u.route.at(-1) ?? u.leg?.to));
   const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
@@ -733,7 +733,9 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
     <div className="unitpanel wframe">
       <div className="titlebar">{u.kind === "army" ? u.name : u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
       <div className="up-head">
-        <img className="up-portrait" src={portrait.toDataURL()} alt="" />
+        {u.kind === "army" ? <ArmyPortrait className="up-portrait" companies={(u.companies ?? []).map((company) => engine.companyById.get(company))} /> :
+          leader ? <HeroPortrait className="up-portrait" leader={leader} year={state.date.year} /> :
+            <img className="up-portrait" src={(unitIconTexture(u.kind, color).image as HTMLCanvasElement).toDataURL()} alt="" />}
         <div>
           <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
           <div className="muted tiny">{u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>

@@ -6,7 +6,7 @@ import { regionCenter } from "../geo/geometry";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
-import { candidatesFor, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
+import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -89,7 +89,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     if (cap) {
       const lid = state.nextId++;
       const lname = LEADER_NAMES[(lid + state.factionOrder.indexOf(f.id)) % LEADER_NAMES.length];
-      factions[f.id].leaders.push({ id: lid, name: lname });
+      factions[f.id].leaders.push({ id: lid, name: lname, birthYear: initialLeaderBirthYear(state.date.year) });
       state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: `Zwiadowcy ${lname}`, leader: lid, at: cap, route: [] });
       state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: cap, route: [] });
     }
@@ -303,7 +303,7 @@ export class Engine {
   }
 
   leaderCandidates(faction: Id) {
-    return candidatesFor(this.state.date, this.state.factions[faction].leaders).filter((candidate) =>
+    return candidatesFor(this.state.date, this.state.factions[faction].leaders, this.scenario.startDate.year).filter((candidate) =>
       candidate.rarity !== "epic" || !Object.values(this.state.factions).some((other) =>
         other.leaders.some((leader) => leader.candidate === candidate.key)),
     );
@@ -973,7 +973,7 @@ export class Engine {
         const id = this.state.nextId++;
         const taken = new Set(f.leaders.map((l) => l.name));
         const name = LEADER_NAMES.find((n, i) => !taken.has(n) && i >= id % LEADER_NAMES.length) ?? LEADER_NAMES.find((n) => !taken.has(n)) ?? `Zwiadowca ${id}`;
-        f.leaders.push({ id, name });
+        f.leaders.push({ id, name, birthYear: initialLeaderBirthYear(this.state.date.year) });
         this.log(cmd.faction, `Zatrudniono przywódcę zwiadowców: ${name}.`);
         return { ok: true };
       }

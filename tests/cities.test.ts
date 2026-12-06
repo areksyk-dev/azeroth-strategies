@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { Engine } from "../src/core/sim/engine";
-import { leaderBonus, leaderRank } from "../src/core/sim/leaders";
+import { leaderAge, leaderBonus, leaderRank } from "../src/core/sim/leaders";
 import { fromSave, toSave } from "../src/core/sim/save";
 import { migrateWorld } from "../src/core/data/migrate";
 import { cityCells, depositsOf, ensureCities } from "../src/core/geo/cities";
@@ -325,6 +325,28 @@ describe("scout and builder parties (M2)", () => {
     const loaded = new Engine(kraina(), fromSave(toSave(e.state), kraina()).state!);
     expect(loaded.councillor(me, "marshal")).toEqual(leader);
     expect(leaderBonus(loaded.councillor(me, "marshal"), "training")).toBeCloseTo(.315);
+  });
+
+  it("ages candidates and hired leaders together and fills in birth years in old saves", () => {
+    const data = kraina();
+    const e = solo();
+    const f = e.state.factions[me];
+    const scout = f.leaders[0];
+    const offer = e.leaderCandidates(me).find(({ key }) => key === "corren")!;
+    expect(leaderAge(scout, e.state.date.year)).toBe(31);
+    expect(leaderAge(offer, e.state.date.year)).toBe(33);
+    Object.assign(e.state.date, { month: e.content.rules.calendar.monthsPerYear, day: e.content.rules.calendar.daysPerMonth });
+    e.step();
+    const stillAvailable = e.leaderCandidates(me).find(({ key }) => key === offer.key)!;
+    expect(leaderAge(stillAvailable, e.state.date.year)).toBe(34);
+    expect(e.apply({ type: "hire", faction: me, candidate: stillAvailable.key }).ok).toBe(true);
+    const hired = f.leaders.find(({ candidate }) => candidate === stillAvailable.key)!;
+    expect(hired.birthYear).toBe(offer.birthYear);
+    const save = toSave(e.state);
+    for (const leader of save.state.factions[me].leaders) Reflect.deleteProperty(leader, "birthYear");
+    const loaded = fromSave(save, data).state!;
+    expect(loaded.factions[me].leaders.map((leader) => leaderAge(leader, loaded.date.year))).toEqual([32, 34]);
+    expect(fromSave(toSave(loaded), data).state?.factions[me].leaders).toEqual(loaded.factions[me].leaders);
   });
 
   it("reserves the chosen scout leader and awards experience on a new discovery", () => {

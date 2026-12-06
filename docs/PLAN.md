@@ -68,6 +68,8 @@ Pierwszy zakres z [GDD §16–17](GDD.md#16-bohaterowie-i-przywódcy) obejmuje l
 
 Przywódcy zwiadowców prowadzą oddziały rozpoznawcze. Otrzymują doświadczenie za odwiedzenie wcześniej nierozpoznanego miejsca, a ich cecha wpływa na podróż lub nagrody. W **Polityce** można powołać generała na marszałka, zarządcę na kanclerza i uczonego na mistrza badań. Powołanie włącza premię cechy i zapewnia doświadczenie miesięczne. Generałowie dowodzą też ludzkimi oddziałami w zakresie wdrożonym w M3.
 
+Bohaterowie i kandydaci starzeją się z początkiem roku gry. Rok urodzenia pozostaje w zapisie kampanii. Portret przechodzi w starszy wariant po osiągnięciu 50 lat przez zwykłych bohaterów, 60 lat przez większość epickich i 76 lat przez Khadgara. Portret armii wynika z dominującego rodzaju wojsk według liczby żołnierzy.
+
 Punktem odniesienia dla klas, poziomów, cech i stanowisk rady jest oficjalny opis rozszerzenia. [Stellaris Galactic Paragons](https://www.paradoxinteractive.com/games/stellaris/add-ons/stellaris-galactic-paragons)
 
 ## Skala mapy i kampanii

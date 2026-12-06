@@ -73,6 +73,7 @@ export interface FactionState {
 export interface Leader {
   id: number;
   name: string;
+  birthYear: number;
   career?: LeaderCareer;
   trait?: LeaderTrait;
   xp?: number;

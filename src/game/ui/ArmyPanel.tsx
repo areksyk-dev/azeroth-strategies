@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { CompanyDef, GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
-import { leaderCareer, leaderRank } from "../../core/sim/leaders";
+import { leaderAge, leaderCareer, leaderRank } from "../../core/sim/leaders";
 import { Cost, ProjectRow } from "./hud";
 import { Icon } from "./Icon";
+import { ArmyPortrait, HeroPortrait } from "./Portraits";
 
 const roles: Record<CompanyDef["role"], { name: string; icon: string }> = {
   infantry: { name: "Piechota", icon: "sword" },
@@ -84,8 +85,10 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
             {armies.map((army) => {
               const destination = army.route.at(-1) ?? army.leg?.to;
               const canAssign = engine.canAssignGeneral(faction.id, army.id, null);
+              const general = generals.find(({ id }) => id === army.leader);
+              const companies = (army.companies ?? []).map((company) => engine.companyById.get(company));
               return <article className="leadership-card parchment" key={army.id}>
-                <h4><Icon name="shield" size={19} /> {army.name} · {engine.armyStrength(army)} żołnierzy</h4>
+                <h4><ArmyPortrait companies={companies} /> {army.name} · {engine.armyStrength(army)} żołnierzy</h4>
                 <p>{destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`}</p>
                 <ul className="army-roster">{army.companies?.map((company, index) => <li key={index}>{engine.companyById.get(company)?.name ?? company}</li>)}</ul>
                 <label>Generał<select aria-label={`Generał · ${army.name}`} value={army.leader ?? ""} disabled={!canAssign.ok}
@@ -95,6 +98,9 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                     {person.name} · poz. {leaderRank(person).level}
                   </option>)}
                 </select></label>
+                {general && <p className="army-commander">
+                  <HeroPortrait leader={general} year={engine.state.date.year} /> {general.name} · {leaderAge(general, engine.state.date.year)} lat
+                </p>}
                 {army.leader != null && <small>+{Math.round(100 * engine.armyMarchBonus(army))}% do tempa marszu</small>}
                 <button type="button" className="city-button" onClick={() => onFocus(army.id)}>Pokaż na mapie</button>
               </article>;
