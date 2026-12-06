@@ -26,7 +26,7 @@ export interface Project {
   building?: Id;
   /** Quarter reserved for a new building. Null refers to the city center. */
   district?: Id | null;
-  /** Adds a sector to an existing district instead of building another structure. */
+  /** Adds a sector. A migrated project can also complete the first sector. */
   districtExpansion?: boolean;
   /** The leader a scout party is raised with. */
   leader?: number;

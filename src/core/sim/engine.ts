@@ -442,6 +442,14 @@ export class Engine {
     return state?.buildings.includes(district) ? state.districtSectors?.[district] ?? 1 : 0;
   }
 
+  districtOutput(city: Id, building: BuildingDef): ResourceBag | undefined {
+    const district = building.district;
+    if (!district?.outputTerrains || !district.output) return district?.output;
+    const terrain = this.world.regions.find((region) => region.id === this.regionOf(city))?.terrain ?? "";
+    return Object.fromEntries(Object.entries(district.output).filter(([resource]) =>
+      district.outputTerrains?.[resource]?.includes(terrain) ?? true));
+  }
+
   buildingZones(city: Id): BuildingZone[] {
     const state = this.state.cities[city];
     if (!state?.owner) return [];
@@ -460,9 +468,12 @@ export class Engine {
     const legacy = center.buildings.filter((id) => state.buildingDistricts?.[id] === undefined).length
       + center.pending.filter((p) => p.district === undefined).length;
     center.capacity = Math.max(center.capacity, legacy);
-    return [center, ...districts.filter((b) => state.buildings.includes(b.id)).map((b) =>
-      createZone(b.id, b.name, (b.district?.buildingSlots ?? 2) + this.districtSectors(city, b.id) - 1
-        + Math.floor((this.buildingProfile(city, b.id).level - 1) / 2), b.district?.accepts))];
+    return [center, ...districts.filter((b) => state.buildings.includes(b.id)).map((b) => {
+      const zone = createZone(b.id, b.name, (b.district?.buildingSlots ?? 2) + this.districtSectors(city, b.id) - 1
+        + Math.floor((this.buildingProfile(city, b.id).level - 1) / 2), b.district?.accepts);
+      if (b.district?.replaces?.length) zone.capacity = Math.max(zone.capacity, zone.buildings.length + zone.pending.length);
+      return zone;
+    })];
   }
 
   private availableZone(city: Id, building: Id, requested?: Id | null) {
@@ -572,6 +583,7 @@ export class Engine {
   workforce(region: Id, faction: Id) {
     let pop = 0;
     const places: Workplace[] = [];
+    const terrain = this.world.regions.find((item) => item.id === region)?.terrain ?? "";
     for (const city of this.owned(faction)) {
       if (this.regionOf(city) !== region) continue;
       const state = this.state.cities[city];
@@ -582,7 +594,8 @@ export class Engine {
         if (building && building.jobs > 0) {
           const sectors = building.district ? this.districtSectors(city, id) : 1;
           const capacity = Math.round(building.jobs * this.buildingProfile(city, id).jobs * sectors);
-          if (capacity > 0) places.push({ city, building: id, occupation: building.occupation, capacity, filled: 0 });
+          const occupation = building.district?.occupationByTerrain?.[terrain] ?? building.occupation;
+          if (capacity > 0) places.push({ city, building: id, occupation, capacity, filled: 0 });
         }
       }
     }
@@ -961,7 +974,8 @@ export class Engine {
         for (const site of sites) if (site.building === bid && staffing > 0) addBag(localScience, researchBag(site.income!), outputRate);
         const sectors = b.district ? this.districtSectors(cid, bid) : 1;
         addBag(localUpkeep, b.upkeep, -profile.upkeep * sectors);
-        if (b.district?.output && staffing > 0) addBag(localDistricts, b.district.output, outputRate * sectors);
+        const districtOutput = this.districtOutput(cid, b);
+        if (districtOutput && staffing > 0) addBag(localDistricts, districtOutput, outputRate * sectors);
         if (b.recipe) {
           const inputs: Record<Id, number> = {}, outputs: Record<Id, number> = {};
           if (staffing > 0) {
@@ -1388,9 +1402,10 @@ export class Engine {
       const name = this.content.buildings.find((b) => b.id === p.building)?.name ?? p.building;
       const built = cs.buildings.includes(p.building);
       if (p.districtExpansion) {
-        if (!built) return;
-        (cs.districtSectors ??= {})[p.building] = this.districtSectors(p.city, p.building) + 1;
-        this.log(f.id, `Dobudowano sektor: ${name} (${city.name}).`, city.region);
+        const sectors = this.districtSectors(p.city, p.building) + 1;
+        if (!built) cs.buildings.push(p.building);
+        (cs.districtSectors ??= {})[p.building] = sectors;
+        this.log(f.id, `${built ? "Dobudowano sektor" : "Zbudowano"}: ${name} (${city.name}).`, city.region);
       } else if (p.level) {
         if (!built || this.buildingProfile(p.city, p.building).level + 1 !== p.level) return;
         (cs.buildingLevels ??= {})[p.building] = p.level;

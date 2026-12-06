@@ -60,8 +60,8 @@ Zasady:
 | Etap | Zakres | Status |
 | --- | --- | --- |
 | **M1. Fundament** | Czas i pauza, [mapa i ekspansja](systems/WORLD_AND_EXPANSION.md), kamera, zaznaczanie, frakcje, własność, dochód miesięczny, prosta AI, zapis, edytor z importem i świat testowy | Zakres bazowy |
-| M2. Gospodarka i osadnictwo | [Osady, ich poziomy, dzielnice i budynki, grupy ludności, zawody, produkcja i łańcuchy oraz zakładanie osad](systems/ECONOMY_AND_SETTLEMENTS.md) | W toku. Działają posterunki w miastach, budynki z pięcioma poziomami, dzielnice z sektorami i parcelami, zawody, receptury oraz odkrycia w Regionach 18 i 27 |
-| M3. Wojsko | [Armie, ruch po grafie, szablony, bitwy automatyczne, zaopatrzenie i oblężenia](systems/MILITARY.md) | W toku. Działają werbunek ludzi, skład armii, przydział generałów i marsz |
+| M2. Gospodarka i osadnictwo | [Osady, ich poziomy, dzielnice i budynki, grupy ludności, zawody, produkcja i łańcuchy oraz zakładanie osad](systems/ECONOMY_AND_SETTLEMENTS.md) | W toku. Działają dzielnice z sektorami i parcelami, w tym surowcowa i administracyjna, budynki z pięcioma poziomami, bilans surowców, zawody, receptury oraz odkrycia w Regionach 18 i 27 |
+| M3. Wojsko | [Armie, ruch po grafie, szablony, bitwy automatyczne, zaopatrzenie i oblężenia](systems/MILITARY.md) | W toku. Działają werbunek ludzi, skład armii, przydział generałów, marsz i automatyczne bitwy z widokiem starcia |
 | M4. Technologie i tradycje | [Trzy dziedziny badań, 679 technologii, karty i odblokowania](systems/TECHNOLOGY.md), tradycje i dziedzictwa cywilizacyjne, dziesięć poziomów wojskowych | Działają badania gospodarcze i budowlane. Tradycje i wojskowe zastosowania w dalszym zakresie |
 | M5. Dyplomacja | Opinie, pakty, wojny, roszczenia, okupacja, traktaty pokojowe, handel między frakcjami i wasalizacja | Planowany |
 | M6. AI | Cele i osobowości, zarządzanie gospodarką i osadami, ekspansja, rekrutacja, wojny, dyplomacja, kampanie testowe bez grafiki | Planowany |

@@ -1,4 +1,5 @@
 import type { GameData } from "../data/types";
+import { mergeRetiredDistricts } from "./districtMigration";
 import { initialLeaderBirthYear } from "./leaders";
 import { ResearchSystem } from "./research";
 import { SAVE_SCHEMA_VERSION, type FactionState, type GameState } from "./state";
@@ -55,6 +56,7 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   // Reconcile with the current world: drop removed cities, add new ones as unheld.
   for (const id of Object.keys(state.cities)) if (!data.world.settlements.some((s) => s.id === id)) delete state.cities[id];
   for (const s of data.world.settlements) if (!state.cities[s.id]) state.cities[s.id] = { owner: null, level: 0, pop: 0, buildings: [] };
+  mergeRetiredDistricts(state, data.content);
   const research = new ResearchSystem(data.content.research, data.scenario.seed);
   for (const f of Object.values<FactionState>(state.factions)) {
     f.leaders ??= [];

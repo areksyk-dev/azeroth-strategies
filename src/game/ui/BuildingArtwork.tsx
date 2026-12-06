@@ -5,11 +5,14 @@ const atlasRows = {
   civic: ["market", "workshop", "library", "chapel", "barracks"],
   services: ["mage_tower", "embassy", "builders_yard", "scout_lodge", "stormwind_foundry"],
   town: ["eastvale_joinery", "jangolode_assay_office", "saldean_storehouse", "workers_housing", "district_housing"],
-  districts: ["district_farm", "district_lumber", "district_mining"],
+  districts: ["district_farm", null, null],
+  "resource-civic": ["district_mining", "district_administration"],
 };
 
 const buildingImages = new Map(Object.entries(atlasRows).flatMap(([atlas, buildings]) =>
-  buildings.map((id, row) => [id, { atlas, row, rows: buildings.length }] as const)));
+  buildings.flatMap((id, row) => id ? [[id, { atlas, row, rows: buildings.length }] as const] : [])));
+
+const civicArtwork: Record<string, string> = { town_hall: "embassy", civic_archive: "library" };
 
 const districtTiles = [
   "district_military", "district_magic", "grain_barn", "windmill",
@@ -19,7 +22,7 @@ const districtTiles = [
 ];
 
 export function hasLevelArtwork(id: string) {
-  return buildingImages.has(id);
+  return buildingImages.has(civicArtwork[id] ?? id);
 }
 
 export function BuildingArtwork({ id, level, fallback }: { id: string; level: number; fallback: string }) {
@@ -30,11 +33,11 @@ export function BuildingArtwork({ id, level, fallback }: { id: string; level: nu
     backgroundPosition: `${tile % 4 * 100 / 3}% ${Math.floor(tile / 4) * 100 / 3}%`,
     aspectRatio: 1,
   }} /></div>;
-  const image = buildingImages.get(id);
+  const image = buildingImages.get(civicArtwork[id] ?? id);
   if (!image) return <div className={`city-art city-art-${fallback}`} aria-hidden="true"><div /></div>;
   const left = Math.max(0, Math.min(4, level - 1)) * 25;
   const top = 100 * image.row / (image.rows - 1);
-  const ratio = image.rows === 3 ? 1 : 1.25;
+  const ratio = image.rows <= 3 ? 1 : 1.25;
   const style: CSSProperties = {
     backgroundImage: `url(${import.meta.env.BASE_URL}art/building-levels-${image.atlas}.jpg)`,
     backgroundSize: `500% ${100 * image.rows}%`,

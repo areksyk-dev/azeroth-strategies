@@ -39,9 +39,13 @@ Domy zwiększają pojemność dopiero po ukończeniu budowy. Gdy frakcja ma doś
 
 Kliknięcie posiadanego miejsca na mapie lub w przeglądzie terytorium otwiera panel miasta. Zakładki **Zabudowa**, **Ludność** i **Miejsca** pokazują dostępne działania. W kolejce można śledzić i anulować projekty miasta. Ilustracje przedstawiają ludzką architekturę w stylu Stormwind.
 
-Dzielnica mieszkalna zwiększa pojemność miasta. Dzielnica rolnicza zapewnia żywność, leśna drewno, a wydobywcza rudę i kamień. Teren określa dostępność dzielnic gospodarczych. Poziom posterunku wyznacza wspólny limit sektorów. Budowa otwiera pierwszy sektor dzielnicy, a każde zlecenie dobudowy zajmuje kolejne miejsce z limitu. Sektor dodaje parcele i powiela bazowy efekt dzielnicy, m.in. mieszkania lub stanowiska pracy. Kolejka rezerwuje sektor lub parcelę, a anulowanie zwalnia rezerwację.
+Dzielnica mieszkalna zwiększa pojemność miasta. Dzielnica rolnicza zapewnia żywność. Dzielnica surowcowa pozyskuje drewno w lasach i dżungli, rudę i kamień w górach, a wszystkie trzy surowce na wzgórzach. Poziom posterunku wyznacza wspólny limit sektorów. Budowa otwiera pierwszy sektor dzielnicy, a każde zlecenie dobudowy zajmuje kolejne miejsce z limitu. Sektor dodaje parcele i powiela bazowy efekt dzielnicy, m.in. mieszkania lub stanowiska pracy. Kolejka rezerwuje sektor lub parcelę, a anulowanie zwalnia rezerwację.
 
-Centrum osady i dzielnica mieszkalna mają parcele uniwersalne. Dzielnice rolnicza, leśna i wydobywcza przyjmują budynki związane ze swoim profilem. Kliknięcie wolnej parceli otwiera katalog danej dzielnicy. Obowiązują w nim także zwykłe wymagania terenu, technologii i kosztów. Starsze budynki i zlecenia bez przypisanej dzielnicy trafiają do centrum.
+Centrum osady i dzielnica mieszkalna mają parcele uniwersalne. Dzielnica surowcowa przyjmuje budynki leśne i wydobywcze na wspólnych parcelach. Kliknięcie wolnej parceli otwiera katalog danej dzielnicy. Obowiązują w nim także zwykłe wymagania terenu, technologii i kosztów.
+
+Dzielnica administracyjna zapewnia wpływy i jedność. Odblokowuje ją technologia **Household Registers**. Ratusz wzmacnia dochód wpływów, a Archiwum miejskie daje jedność i punkty badań społeczeństwa po opracowaniu **Parish Schools**. Dzielnica mieści także ambasadę, bibliotekę i kaplicę. Specjalizacja administracyjna wzmacnia wpływy, jedność i badania społeczeństwa w tej osadzie.
+
+Podczas wczytywania starszych zapisów sektory dzielnic leśnej i wydobywczej sumują się, a dzielnica surowcowa zachowuje wyższy z dotychczasowych poziomów. Jej parcele przejmują istniejące budynki oraz zlecenia z obu dzielnic.
 
 Podział na zabudowę ogólną i wyspecjalizowaną oraz rozwój pojemności dzielnic opiera się na systemie wprowadzonym w Stellaris 4.0. W grze ludzkie dzielnice gospodarcze mają stały profil wynikający z terenu i własny limit sektorów. [Stellaris Update 4.0](https://www.paradoxinteractive.com/games/stellaris/news/stellaris-update-4-0)
 

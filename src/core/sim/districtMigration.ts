@@ -7,6 +7,7 @@ export function mergeRetiredDistricts(state: GameState, content: ContentDef) {
     if (!district?.replaces?.length) continue;
     const retired = new Set(district.replaces);
     for (const city of Object.values(state.cities)) {
+      if (retired.has("district_lumber") && String(city.specialization) === "forestry") city.specialization = "mining";
       const merged = city.buildings.filter((building) => building === id || retired.has(building));
       if (merged.some((building) => retired.has(building))) {
         const sectors = merged.reduce((sum, building) => sum + (city.districtSectors?.[building] ?? 1), 0);

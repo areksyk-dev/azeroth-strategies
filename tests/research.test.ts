@@ -19,6 +19,33 @@ function dataFor(worldId = "kraina-18"): GameData {
 }
 
 describe("research", () => {
+  it("unlocks the administrative district and its archive through societal research", () => {
+    const game = Engine.newGame(dataFor());
+    const faction = game.state.player;
+    const state = game.state.factions[faction];
+    const city = "s_stormwind";
+    const district = "district_administration";
+    const baselineUnity = game.monthlyBalance(faction).cities[city].unity ?? 0;
+    const build = (building: string, quarter?: string) =>
+      game.apply({ type: "build", faction, city, building, district: quarter, enqueue: true });
+
+    expect(game.canBuild(faction, city, district).reason).toContain("Household Registers");
+    state.research!.completed.push("society.administration.01");
+    Object.assign(state.resources, { gold: 500, wood: 300, stone: 300 });
+    expect(build(district).ok).toBe(true);
+    game.run(30);
+    expect(game.monthlyBalance(faction).cities[city].unity).toBe(baselineUnity + 2);
+    expect(game.canBuild(faction, city, "town_hall", undefined, null).ok).toBe(false);
+    expect(build("town_hall", district).ok).toBe(true);
+    expect(game.canBuild(faction, city, "civic_archive").reason).toContain("Parish Schools");
+    state.research!.completed.push("society.education.02");
+    expect(build("civic_archive", district).ok).toBe(true);
+    game.run(65);
+    expect(game.buildingZones(city).find((zone) => zone.id === district)?.buildings).toEqual(["town_hall", "civic_archive"]);
+    expect(game.monthlyBalance(faction).cities[city].research_society).toBeGreaterThanOrEqual(3);
+    expect(game.monthlyBalance(faction).cities[city].unity).toBe(baselineUnity + 5);
+  });
+
   it("loads all 680 reachable cards and draws deterministic hands for all three fields", () => {
     const data = dataFor("continent-1");
     const catalogue = data.content.research!.technologies;
@@ -130,7 +157,8 @@ describe("research", () => {
     const state = game.state.cities[city];
     state.buildings.push(district);
     Object.assign(faction.resources, { gold: 500, wood: 200, food: 200, research_engineering: 200 });
-    const basic = data.content.buildings.filter((building) => building.requiresDistrict);
+    const basic = data.content.buildings.filter((building) =>
+      building.requiresDistrict && !game.research.buildingGate(faction, building.requiresDistrict).length);
     expect(basic).toHaveLength(12);
     expect(basic.every((building) => game.research.buildingTechnologies(building.id).some((tech) =>
       tech.effects.some((effect) => effect.kind === "bonus" && effect.target === `output:${building.id}`)))).toBe(true);
