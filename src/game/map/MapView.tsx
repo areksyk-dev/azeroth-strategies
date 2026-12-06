@@ -1,6 +1,7 @@
 import { armyPower, formatPower } from "../../core/battle/profiles";
 import { leaderRank } from "../../core/sim/leaders";
 import { unitPos } from "../../core/geo/unitPos";
+import { WildMarkers } from "./WildMarkers";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
 import { seenCities } from "../../core/sim/vision";
@@ -78,6 +79,7 @@ export function MapView(props: Props) {
       {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
       <Settlements data={props.data} state={props.state} />
       <Outposts data={props.data} state={props.state} />
+      <WildMarkers data={props.data} state={props.state} seen={seen} />
       <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
       <Labels data={props.data} state={props.state} />
       <SettlementLabels data={props.data} />

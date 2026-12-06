@@ -15,6 +15,7 @@ import { ResearchPanel } from "./ui/ResearchPanel";
 import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
+import { EventPopup } from "./ui/WildsPanel";
 import { sandboxScenario } from "../shared/sandbox";
 import { TestBattle } from "./battle/TestBattle";
 
@@ -96,6 +97,14 @@ export function App({ data: rawData }: { data: GameData }) {
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
   }, [client, tab, selectedUnit]);
+
+  // A new event pop-up pauses the game, as in Stellaris; the player resumes after reading it.
+  const lastNotice = useRef(0);
+  const newestNotice = state.factions[state.player]?.notices?.at(-1)?.id ?? 0;
+  useEffect(() => {
+    if (newestNotice > lastNotice.current && client.speed > 0) setSpeed(0);
+    lastNotice.current = Math.max(lastNotice.current, newestNotice);
+  }, [newestNotice]);
 
   const save = async (toFile: boolean) => {
     const s = await client.save();
@@ -188,6 +197,7 @@ export function App({ data: rawData }: { data: GameData }) {
           {state.log[state.log.length - 1].text}
         </button>
       )}
+      <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} />
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}

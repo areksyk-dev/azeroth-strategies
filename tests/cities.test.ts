@@ -370,7 +370,8 @@ describe("scout and builder parties (M2)", () => {
     expect(r.error).toBeTruthy();
     const ok = fromSave(raw, data);
     expect(ok.error).toBeUndefined();
-    expect(ok.state?.units.length).toBe(data.scenario.factions.length * 2);
+    // Every landed faction starts with a scout and a builder party; nomads (bandits) start with none.
+    expect(ok.state?.units.length).toBe(data.scenario.factions.filter((f) => !f.nomadic).length * 2);
   });
 });
 

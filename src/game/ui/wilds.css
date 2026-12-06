@@ -1,0 +1,43 @@
+/* Monsters, bandit camps, dig sites and event pop-ups. */
+.wilds { display: grid; gap: 8px; margin-top: 10px; }
+.wild-badge { width: 34px; height: auto; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.wild-card { border: 1px solid rgba(255, 209, 0, .18); border-left: 3px solid var(--brass-lo); background: rgba(10, 9, 8, .45); padding: 7px 10px; border-radius: 3px; }
+.wild-card header { display: flex; gap: 9px; align-items: center; }
+.wild-card header b { display: block; font-size: 15px; }
+.wild-card header small { color: var(--ink-dim); font-size: 11.5px; }
+.wild-card p { margin: 6px 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-dim); }
+.wild-card .action { width: 100%; margin-top: 4px; }
+.wild-hostile { border-left-color: #e0412f; }
+.wild-neutral { border-left-color: #e6b43c; }
+.wild-camp { border-left-color: #c8262b; }
+.wild-dig { border-left-color: #e7bb72; }
+.wild-plundered { display: flex; gap: 8px; align-items: center; color: #f0a65c; font-size: 12.5px; margin: 0; }
+.wild-plundered .wild-badge { width: 26px; }
+.dig-stages { margin: 6px 0; padding-left: 0; list-style: none; display: grid; gap: 4px; font-size: 12.5px; }
+.dig-done { color: #8fd18a; }
+.dig-next { color: #7d7468; }
+.dig-now { border: 1px solid rgba(231, 187, 114, .35); padding: 5px 7px; border-radius: 3px; }
+.dig-now p { margin: 3px 0 5px; }
+.dig-now small { color: var(--ink-dim); }
+.dig-raid { color: #ff8a7a; }
+.dig-bar { height: 5px; background: rgba(0, 0, 0, .5); border-radius: 3px; overflow: hidden; margin-bottom: 3px; }
+.dig-bar > div { height: 100%; background: linear-gradient(90deg, #a9781f, #f1d290); }
+
+.wild-event-wrap { position: absolute; inset: 0; z-index: 40; display: grid; place-items: start center; padding-top: 14vh; background: rgba(5, 4, 3, .35); }
+.wild-event { width: min(480px, 92vw); }
+.wild-event-body { padding: 12px 18px 10px; }
+.wild-event-text { font-size: 15px; line-height: 1.5; margin: 6px 0 10px; }
+.wild-event-lines { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.wild-event-lines li { margin: 2px 0; }
+.wild-event-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; }
+.wild-event-buttons button { padding: 7px 16px; }
+.wild-event-buttons .wild-ghost { filter: saturate(.25) brightness(.85); }
+/* On parchment panels: ink on paper instead of light on iron. */
+.parchment .wild-card { background: rgba(90, 55, 15, .07); border-color: rgba(90, 55, 15, .3); }
+.parchment .wild-card header b { color: #3f2412; }
+.parchment .wild-card header small, .parchment .dig-now small { color: #6b4c2a; }
+.parchment .wild-card p { color: #4a3018; }
+.parchment .dig-done { color: #345720; }
+.parchment .dig-next { color: #8a7458; }
+.parchment .dig-raid { color: #852818; }
+.parchment .wild-plundered { color: #8a3a10; }
