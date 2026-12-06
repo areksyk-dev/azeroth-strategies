@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { WildsSection } from "./WildsPanel";
 import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
 import { researchBag } from "../../core/data/research";
 import { formatDate, type Engine, type RecipeStatus } from "../../core/sim/engine";
@@ -339,7 +340,8 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
           </ul>
         </>
       )}
-      {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby odkryć złoża, anomalie i punkty zainteresowania.</p>}
+      {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby odkryć złoża, anomalie, lochy i punkty zainteresowania.</p>}
+      {known && <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} />}
       <div className="actions">
         {selectedUnit != null && known && (
           <ActionButton label="Wyślij tu zaznaczony oddział" result={engine.canMove(me, selectedUnit, city)} onClick={() => onCommand({ type: "move", faction: me, unit: selectedUnit, city })}>

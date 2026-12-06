@@ -218,20 +218,14 @@ export class Engine {
     let d = this.depositCache.get(city);
     if (!d) {
       d = depositsOf(this.world, this.content, this.scenario.seed, this.cityById.get(city)!);
-      const extra = this.wilds.extraDeposits(city);
-      if (extra) {
-        const merged = new Map(d.map((x) => [x.resource, x.amount]));
-        for (const [k, v] of Object.entries(extra)) if (v) merged.set(k, (merged.get(k) ?? 0) + v);
-        d = [...merged].map(([resource, amount]) => ({ resource, amount })).sort((a, b) => a.resource.localeCompare(b.resource));
-      }
       this.depositCache.set(city, d);
     }
-    return d;
-  }
-
-  /** Deposits changed (an event found a new one): recompute them on the next query. */
-  invalidateDeposits(city: Id) {
-    this.depositCache.delete(city);
+    // Deposits found by events live in the state (the cache only holds what the map itself gives).
+    const extra = this.wilds.extraDeposits(city);
+    if (!extra) return d;
+    const merged = new Map(d.map((x) => [x.resource, x.amount]));
+    for (const [k, v] of Object.entries(extra)) if (v) merged.set(k, (merged.get(k) ?? 0) + v);
+    return [...merged].map(([resource, amount]) => ({ resource, amount })).sort((a, b) => a.resource.localeCompare(b.resource));
   }
 
   anomaly(city: Id) {

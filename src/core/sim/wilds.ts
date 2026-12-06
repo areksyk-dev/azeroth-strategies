@@ -426,7 +426,6 @@ export class WildsSystem {
       } else if (fx.kind === "deposit") {
         const extra = (this.state.deposits[city] ??= {});
         addBag(extra as Record<Id, number>, fx.bag);
-        e.invalidateDeposits(city);
         lines.push(`Nowe złoże w ${e.cityById.get(city)?.name ?? city}: ${this.bagText(fx.bag).join(", ")}`);
       } else if (fx.kind === "modifier") {
         (f.modifiers ??= []).push({ name: fx.name, income: fx.income, monthsLeft: fx.months });
