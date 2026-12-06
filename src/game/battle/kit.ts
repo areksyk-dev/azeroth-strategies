@@ -152,8 +152,8 @@ const OUTFIT: Record<Variant, Outfit> = {
   crossbow: { skin: SKIN, torso: "#a08a64", sleeves: "#8f7a58", legs: "#4b4036", boots: LEATHER, hands: LEATHER },
   mage: { skin: SKIN, torso: "#3b3550", sleeves: "#3b3550", legs: "#2e2a3e", boots: DARK, hands: SKIN },
   priest: { skin: SKIN, torso: "#e6dfcc", sleeves: "#e6dfcc", legs: "#d8d0bb", boots: LEATHER, hands: SKIN },
-  cutthroat: { skin: SKIN, torso: "#3a2f28", sleeves: "#2f2925", legs: "#2a2420", boots: DARK, hands: DARK },
-  outlawBow: { skin: SKIN, torso: "#4a3c30", sleeves: "#3a302a", legs: "#2a2420", boots: DARK, hands: DARK },
+  cutthroat: { skin: SKIN, torso: "#6e5440", sleeves: "#5c4636", legs: "#4a3c30", boots: LEATHER, hands: LEATHER },
+  outlawBow: { skin: SKIN, torso: "#7a6248", sleeves: "#634c3a", legs: "#4a3c30", boots: LEATHER, hands: LEATHER },
 };
 
 /** The body painted by the bone that moves each vertex most. */
@@ -300,9 +300,9 @@ function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeometry[] {
       torsoShell("#e6dfcc", 0.95, 0.95); robe("#e6dfcc", GOLD); panel(0.09, 0.55, team, "spine.002", 1.27, 0.145, -0.08);
       belt(GOLD); staff("#ffe9a0"); break;
     case "cutthroat":
-      torsoShell("#3a2f28", 0.95, 0.95); belt(); hood("#2e2622", team); dagger("R"); dagger("L");
+      torsoShell("#6e5440", 0.95, 0.95); belt(); hood("#5a4a3e", team); dagger("R"); dagger("L");
       panel(0.22, 0.3, teamDark, skirtSkin, 0.88, 0.135, 0.04); break;
-    case "outlawBow": torsoShell("#4a3c30", 0.95, 0.95); belt(); hood("#3a302a", team); crossbow(); break;
+    case "outlawBow": torsoShell("#7a6248", 0.95, 0.95); belt(); hood("#5a4a3e", team); crossbow(); break;
   }
   return out;
 }
