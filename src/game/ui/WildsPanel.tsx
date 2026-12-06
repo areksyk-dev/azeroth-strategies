@@ -34,7 +34,7 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
   const dungeon = wilds.dungeonAt(city);
   const dig = dungeon ? engine.state.factions[me].digs?.[dungeon.id] : undefined;
   const armies = engine.armiesAt(me, city);
-  const best = armies.reduce((a, u) => Math.max(a, engine.armyStrength(u)), 0);
+  const best = armies.reduce((a, u) => Math.max(a, engine.armyPower(u)), 0);
   if (!monsters.length && !camp && !plundered && !dig) return null;
   const armyNote = armies.length ? `najsilniejsza armia na miejscu: ⚔ ${best}` : "brak armii na miejscu";
 
@@ -50,7 +50,7 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
           <article className="wild-card wild-camp">
             <header><Badge kind="camp" power={defence} /><div><b>Obóz: {faction?.name}</b><small>koczownicy · nie zajmują ziem, napadają na miasta w promieniu {data.content.wilds?.bandits.raidRange ?? 3} dróg</small></div></header>
             <p>Bandyci mają tu jedno stałe obozowisko. Co kilka miesięcy wysyłają bandę, która plądruje pobliskie miasta i wraca z łupem. Zniszczenie obozu kończy napady.</p>
-            <Act label="Zaatakuj obóz" result={wilds.canAssault(me, camp.faction)} onClick={() => onCommand({ type: "assault", faction: me, camp: camp.faction })}>siła obrońców ⚔ {defence} · {armyNote}</Act>
+            <Act label="Zaatakuj obóz" result={wilds.canAssault(me, camp.faction)} onClick={() => onCommand({ type: "assault", faction: me, camp: camp.faction })}>moc obrońców ⚔ {defence} · {armyNote}</Act>
           </article>
         );
       })()}
@@ -59,7 +59,7 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
           <header><Badge kind={m.hostile ? "hostile" : "neutral"} power={m.strength} /><div><b>{m.name}</b><small>rzadki potwór · {m.hostile ? "wrogi: blokuje założenie posterunku" : "neutralny"}</small></div></header>
           <p>{m.description}</p>
           <Act label="Zabij potwora" result={wilds.canSlay(me, m.id)} onClick={() => onCommand({ type: "slay", faction: me, monster: m.id })}>
-            siła ⚔ {m.strength} · {armyNote} · {Math.round((data.content.wilds?.slayEventChance ?? 0.5) * 100)}% szans na wydarzenie
+            moc ⚔ {m.strength} · {armyNote} · {Math.round((data.content.wilds?.slayEventChance ?? 0.5) * 100)}% szans na wydarzenie
           </Act>
         </article>
       ))}
@@ -89,10 +89,10 @@ function DigCard({ engine, dungeonId, onCommand }: { engine: Engine; dungeonId: 
           if (i > dig.stage) return <li key={id} className="dig-next">Etap {i + 1}: ???</li>;
           return (
             <li key={id} className="dig-now">
-              <b>{s.title}</b>{s.raid ? <span className="dig-raid"> · rajd: armia ⚔ {s.raid}</span> : null}
+              <b>{s.title}</b>{s.raid ? <span className="dig-raid"> · rajd: armia o mocy ⚔ {s.raid}</span> : null}
               <p>{s.text}</p>
               <div className="dig-bar"><div style={{ width: `${Math.round((dig.progress / Math.max(1, days)) * 100)}%` }} /></div>
-              <small>{dig.progress} / {days} dni · {working ? (s.raid ? "armia szturmuje" : "zwiadowcy kopią") : s.raid ? `czeka na armię o sile ${s.raid}` : scout ? (scout.leg || scout.route.length ? `${scout.name} w drodze` : `${scout.name} poza wykopaliskiem`) : "nikt nie pracuje"}</small>
+              <small>{dig.progress} / {days} dni · {working ? (s.raid ? "armia szturmuje" : "zwiadowcy kopią") : s.raid ? `czeka na armię o mocy ${s.raid}` : scout ? (scout.leg || scout.route.length ? `${scout.name} w drodze` : `${scout.name} poza wykopaliskiem`) : "nikt nie pracuje"}</small>
             </li>
           );
         })}

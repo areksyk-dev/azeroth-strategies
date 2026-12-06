@@ -43,7 +43,7 @@ export interface MonsterDef {
   city: Id;
   /** Hostile monsters block founding an outpost at their city; neutral ones only live there. */
   hostile: boolean;
-  /** Army strength needed to slay it (same scale as an army's strength). */
+  /** Army power (Engine.armyPower) needed to slay it. */
   strength: number;
   description: string;
   /** Events one of which may happen when it is slain. */
@@ -59,7 +59,7 @@ export interface DigStageDef {
   text: string;
   /** Scouts need this many days on site (shorter with an experienced leader). */
   days: number;
-  /** A raid stage: an army of at least this strength must stand at the dungeon. */
+  /** A raid stage: an army of at least this power must stand at the dungeon. */
   raid?: number;
   effects: WildEffect[];
 }
@@ -86,11 +86,11 @@ export interface BanditRulesDef {
   plunderOutput: number;
   /** ...for this many months. */
   plunderMonths: number;
-  /** Strength of a raiding band at the start. */
+  /** Army power of a raiding band at the start. */
   raiderStrength: number;
-  /** Strength of a camp's defenders at the start. */
+  /** Army power of a camp's defenders at the start. */
   campStrength: number;
-  /** Strength a band gains with every successful raid. */
+  /** Power a band gains with every successful raid. */
   growth: number;
   /** Event when a camp is destroyed. */
   campEvent?: Id;

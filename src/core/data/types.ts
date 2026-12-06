@@ -332,6 +332,8 @@ export interface CompanyDef {
   barracksLevel: number;
   days: number;
   cost: ResourceBag;
+  /** Battle values over the role's defaults (src/core/battle/profiles.ts). */
+  combat?: Partial<import("../battle/profiles").CombatProfile>;
 }
 
 export interface FactionDef {

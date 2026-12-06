@@ -18,9 +18,9 @@
   "lootCap": 60,
   "plunderOutput": 0.5,
   "plunderMonths": 3,
-  "raiderStrength": 40,
-  "campStrength": 70,
-  "growth": 5,
+  "raiderStrength": 480,
+  "campStrength": 840,
+  "growth": 60,
   "campEvent": "ev_bandit_ledger"
  },
  "events": [
@@ -553,7 +553,7 @@
    "kind": "humanoid",
    "city": "s_northshire",
    "hostile": true,
-   "strength": 30,
+   "strength": 360,
    "description": "Kobold wodzowski z zapaloną świecą na hełmie. Jego banda podkopuje winnice i kradnie narzędzia z opactwa.",
    "events": [
     "ev_kobold_candles",
@@ -567,7 +567,7 @@
    "kind": "beast",
    "city": "s_abbey",
    "hostile": false,
-   "strength": 25,
+   "strength": 300,
    "description": "Stara, siwa wilczyca. Omija mnichów, ale każdej zimy jej wataha schodzi bliżej opactwa.",
    "events": [
     "ev_beast_pelts",
@@ -580,7 +580,7 @@
    "kind": "aquatic",
    "city": "s_stormwind",
    "hostile": false,
-   "strength": 40,
+   "strength": 480,
    "description": "Coś długiego i śliskiego żyje w kanałach stolicy. Przewoźnicy przysięgają, że widzieli oko wielkie jak tarcza.",
    "events": [
     "ev_canal_clean",
@@ -593,7 +593,7 @@
    "kind": "humanoid",
    "city": "s_maclure_vineyards",
    "hostile": true,
-   "strength": 45,
+   "strength": 540,
    "description": "Gnoll z klanu Riverpaw, który zamienił winnice w swoje łowisko. Nosi kolczugę zdartą z poległego strażnika.",
    "events": [
     "ev_gnoll_hoard",
@@ -607,7 +607,7 @@
    "kind": "spider",
    "city": "s_stonefield_farm",
    "hostile": true,
-   "strength": 35,
+   "strength": 420,
    "description": "Ogromna pajęczyca z kopalni pod farmą. Jej sieci rozciągają się już nad stodołami.",
    "events": [
     "ev_spider_silk",
@@ -620,7 +620,7 @@
    "kind": "aquatic",
    "city": "s_goldshire",
    "hostile": false,
-   "strength": 20,
+   "strength": 240,
    "description": "Stary murlok z Crystal Lake. Siedzi na kamieniu i bulgocze na przechodniów, ale jeszcze nikogo nie skrzywdził.",
    "events": [
     "ev_murloc_pearls",
@@ -633,7 +633,7 @@
    "kind": "aquatic",
    "city": "s_stone_cairn_lake",
    "hostile": true,
-   "strength": 30,
+   "strength": 360,
    "description": "Wódz murloków znad jeziora. Jego plemię wyciąga sieci rybaków i porywa łodzie.",
    "events": [
     "ev_murloc_pearls",
@@ -647,7 +647,7 @@
    "kind": "beast",
    "city": "s_stone_cairn_lake",
    "hostile": false,
-   "strength": 25,
+   "strength": 300,
    "description": "Niedźwiedź z porośniętym mchem grzbietem. Łowi ryby obok ludzi i nie lubi, gdy ktoś mu przeszkadza.",
    "events": [
     "ev_beast_herbs",
@@ -660,7 +660,7 @@
    "kind": "humanoid",
    "city": "s_eastvale_logging_camp",
    "hostile": true,
-   "strength": 35,
+   "strength": 420,
    "description": "Kobold z kopalni Jasperlode, który rządzi tunelami przy obozie drwali. Zbiera świece jak skarby.",
    "events": [
     "ev_kobold_candles",
@@ -674,7 +674,7 @@
    "kind": "beast",
    "city": "s_eastvale_garrison",
    "hostile": true,
-   "strength": 30,
+   "strength": 360,
    "description": "Przywódca watahy z gęstwin Eastvale. Jego wilki zagryzają konie przy samej strażnicy.",
    "events": [
     "ev_beast_pelts",
@@ -687,7 +687,7 @@
    "kind": "construct",
    "city": "s_brackwell_pumpkin_patch",
    "hostile": false,
-   "strength": 20,
+   "strength": 240,
    "description": "Strach na wróble, który chodzi nocą między dyniami. Nikt nie wie, kto go ożywił. Na razie tylko pilnuje pola.",
    "events": [
     "ev_undead_wards",
@@ -700,7 +700,7 @@
    "kind": "humanoid",
    "city": "s_westbrook_garrison",
    "hostile": true,
-   "strength": 40,
+   "strength": 480,
    "description": "Wódz gnolli, który obozuje na wzgórzach nad garnizonem. Jego łucznicy strzelają do każdego, kto idzie drogą na zachód.",
    "events": [
     "ev_gnoll_hoard",
@@ -713,7 +713,7 @@
    "kind": "construct",
    "city": "s_saldean_s_farm",
    "hostile": true,
-   "strength": 50,
+   "strength": 600,
    "description": "Golem żniwny, który zbuntował się przeciw farmerom. Chodzi w kółko po polach i kosi wszystko, co się rusza.",
    "events": [
     "ev_golem_parts",
@@ -727,7 +727,7 @@
    "kind": "beast",
    "city": "s_saldean_s_farm",
    "hostile": false,
-   "strength": 20,
+   "strength": 240,
    "description": "Królowa sępów z Westfall. Krąży nad polami i czeka. Zawsze czeka.",
    "events": [
     "ev_beast_herbs",
@@ -740,7 +740,7 @@
    "kind": "aquatic",
    "city": "s_westfall_lighthouse",
    "hostile": true,
-   "strength": 45,
+   "strength": 540,
    "description": "Kapłan murloków z groty pod latarnią. Gasi jej światło, a statki rozbijają się o skały.",
    "events": [
     "ev_murloc_pearls",
@@ -753,7 +753,7 @@
    "kind": "elemental",
    "city": "s_gold_coast_quarry",
    "hostile": false,
-   "strength": 55,
+   "strength": 660,
    "description": "Wir pyłu i kamieni, który krąży po kamieniołomie od czasu wielkiej suszy. Nie atakuje, ale nikt nie pracuje w jego pobliżu.",
    "events": [
     "ev_elemental_mana",
@@ -766,7 +766,7 @@
    "kind": "undead",
    "city": "s_moonbrook",
    "hostile": true,
-   "strength": 60,
+   "strength": 720,
    "description": "Duch kamieniarza, który nigdy nie dostał zapłaty za odbudowę stolicy. Nocą chodzi po ruinach i woła o sprawiedliwość.",
    "events": [
     "ev_undead_rest",
@@ -780,7 +780,7 @@
    "kind": "construct",
    "city": "s_harrow_s_ford",
    "hostile": true,
-   "strength": 70,
+   "strength": 840,
    "description": "Wielki golem żniwny przerobiony na machinę wojenną. Ktoś wciąż go nakręca.",
    "events": [
     "ev_golem_parts",
@@ -794,7 +794,7 @@
    "kind": "beast",
    "city": "s_eastside_farms",
    "hostile": false,
-   "strength": 20,
+   "strength": 240,
    "description": "Kojocica, która wychowała już trzy mioty pod stodołą farmy. Farmerzy dokarmiają ją resztkami i udają, że jej nie widzą.",
    "events": [
     "ev_beast_pelts",
@@ -1024,7 +1024,7 @@
        "amount": 10
       }
      ],
-     "raid": 80
+     "raid": 960
     },
     {
      "id": "dm4a",
@@ -1084,7 +1084,7 @@
        "months": 24
       }
      ],
-     "raid": 120
+     "raid": 1440
     }
    ]
   },
@@ -1359,7 +1359,7 @@
        "months": 24
       }
      ],
-     "raid": 70
+     "raid": 840
     }
    ]
   },
@@ -1634,7 +1634,7 @@
        "id": "magic.anomalies.03"
       }
      ],
-     "raid": 90
+     "raid": 1080
     }
    ]
   },
@@ -1901,7 +1901,7 @@
        "months": 24
       }
      ],
-     "raid": 75
+     "raid": 900
     }
    ]
   },
@@ -2166,7 +2166,7 @@
        "months": 24
       }
      ],
-     "raid": 85
+     "raid": 1020
     }
    ]
   }

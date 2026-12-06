@@ -46,7 +46,7 @@ export class WildsSystem {
     for (const f of this.engine.scenario.factions) {
       if (!f.nomadic || wilds.camps[f.id] || !this.engine.cityById.has(f.nomadic.camp)) continue;
       const rules = this.def?.bandits;
-      wilds.camps[f.id] = { city: f.nomadic.camp, strength: rules?.campStrength ?? 60, raiders: rules?.raiderStrength ?? 30, nextRaid: (rules?.raidEveryMonths ?? 4) + 2 };
+      wilds.camps[f.id] = { city: f.nomadic.camp, strength: rules?.campStrength ?? 720, raiders: rules?.raiderStrength ?? 360, nextRaid: (rules?.raidEveryMonths ?? 4) + 2 };
     }
   }
 
@@ -105,7 +105,7 @@ export class WildsSystem {
   /** Strongest army of the faction standing at the city (or the one asked for). */
   private armyAt(faction: Id, city: Id, only?: number): Unit | undefined {
     const armies = this.engine.armiesAt(faction, city).filter((u) => only === undefined || u.id === only);
-    return armies.sort((a, b) => this.engine.armyStrength(b) - this.engine.armyStrength(a))[0];
+    return armies.sort((a, b) => this.engine.armyPower(b) - this.engine.armyPower(a))[0];
   }
 
   canSlay(faction: Id, monsterId: Id, unit?: number): CommandResult {
@@ -113,7 +113,7 @@ export class WildsSystem {
     if (!m || this.state.slain.includes(m.id)) return { ok: false, reason: "Tego potwora już nie ma." };
     const army = this.armyAt(faction, m.city, unit);
     if (!army) return { ok: false, reason: "Armia musi stać w tym miejscu." };
-    const power = this.engine.armyStrength(army);
+    const power = this.engine.armyPower(army);
     if (power < m.strength) return { ok: false, reason: `Za słaba armia: ${power} / ${m.strength}.` };
     return { ok: true };
   }
@@ -124,7 +124,7 @@ export class WildsSystem {
     if (!d || !dig) return { ok: false, reason: "Nie odkryto tego lochu." };
     const stage = this.currentStage(faction, d);
     if (!stage) return { ok: false, reason: "Loch został już zbadany do końca." };
-    if (stage.raid) return { ok: false, reason: `Ten etap to rajd: potrzebna armia o sile ${stage.raid}.` };
+    if (stage.raid) return { ok: false, reason: `Ten etap to rajd: potrzebna armia o mocy ${stage.raid}.` };
     const assigned = this.engine.state.units.find((u) => u.id === dig.unit && u.faction === faction);
     if (assigned && !assigned.leg && !assigned.route.length && assigned.at === d.city && unit === undefined) return { ok: false, reason: "Zwiadowcy już prowadzą wykopaliska." };
     const scout = unit !== undefined ? this.engine.unitsOf(faction).find((u) => u.id === unit && u.kind === "scout") : this.engine.pickScout(faction, d.city);
@@ -138,7 +138,7 @@ export class WildsSystem {
     if (campFaction === faction) return { ok: false, reason: "To Twój obóz." };
     const army = this.armyAt(faction, camp.city, unit);
     if (!army) return { ok: false, reason: "Armia musi stać przy obozie." };
-    const power = this.engine.armyStrength(army);
+    const power = this.engine.armyPower(army);
     const defence = this.campDefence(campFaction);
     if (power < defence) return { ok: false, reason: `Za słaba armia: ${power} / ${defence}.` };
     return { ok: true };
@@ -271,7 +271,7 @@ export class WildsSystem {
   working(faction: Id, d: DungeonDef, dig: DigState, stage: DigStageDef): boolean {
     if (stage.raid) {
       const army = this.armyAt(faction, d.city);
-      return !!army && this.engine.armyStrength(army) >= stage.raid;
+      return !!army && this.engine.armyPower(army) >= stage.raid;
     }
     const u = this.engine.state.units.find((x) => x.id === dig.unit);
     return !!u && u.faction === faction && !u.leg && !u.route.length && u.at === d.city;
@@ -288,7 +288,7 @@ export class WildsSystem {
     e.log(f.id, `${d.name}: ukończono etap „${stage.title}”.${last ? " Loch zbadany do końca." : ""}`, city.region);
     const lines = this.applyEffects(f, stage.effects, d.city, party);
     const next = last ? undefined : this.stage(d, dig.plan[dig.stage]);
-    if (next?.raid) lines.push(`Następny etap to rajd: potrzebna armia o sile ${next.raid}.`);
+    if (next?.raid) lines.push(`Następny etap to rajd: potrzebna armia o mocy ${next.raid}.`);
     if (last) lines.push("Wykopaliska zakończone.");
     this.notify(f, { title: `${d.name} – etap ${dig.stage} z ${dig.plan.length}: ${stage.title}`, text: stage.text, lines, city: d.city });
   }
@@ -376,11 +376,11 @@ export class WildsSystem {
       e.orderMove(u, raid.home);
       return false;
     }
-    const defenders = e.armiesAt(victim, u.at).reduce((a, x) => a + e.armyStrength(x), 0);
+    const defenders = e.armiesAt(victim, u.at).reduce((a, x) => a + e.armyPower(x), 0);
     if (defenders >= raid.strength) {
       e.log(victim, `Odparto napad: ${u.name} rozbita pod ${c.name}.`, c.region);
       const camp = this.state.camps[u.faction];
-      if (camp) camp.raiders = Math.max(this.def?.bandits.raiderStrength ?? 20, Math.round(camp.raiders * 0.7));
+      if (camp) camp.raiders = Math.max(this.def?.bandits.raiderStrength ?? 240, Math.round(camp.raiders * 0.7));
       e.state.units = e.state.units.filter((x) => x !== u);
       return true;
     }
@@ -399,7 +399,7 @@ export class WildsSystem {
     const lost = this.bagText(loot, -1);
     e.log(victim, `${u.name} splądrowała ${c.name}${lost.length ? `: ${lost.join(", ")}` : ""}.`, c.region);
     if (victim === e.state.player)
-      this.notify(vf, { title: `Napad na ${c.name}`, text: `${u.name} spadła na ${c.name} jak burza: spalone stodoły, rozbite skrzynie, uprowadzone konie. Zanim straż zdążyła się zebrać, bandyci znikli na drodze do obozu.`, lines: [...lost, `${c.name} pracuje na ${Math.round((rules?.plunderOutput ?? 0.5) * 100)}% przez ${rules?.plunderMonths ?? 3} mies.`, "Armia stojąca w mieście odeprze następny napad, jeśli dorówna sile bandy."], city: u.at, button: "Zapłacą za to" });
+      this.notify(vf, { title: `Napad na ${c.name}`, text: `${u.name} spadła na ${c.name} jak burza: spalone stodoły, rozbite skrzynie, uprowadzone konie. Zanim straż zdążyła się zebrać, bandyci znikli na drodze do obozu.`, lines: [...lost, `${c.name} pracuje na ${Math.round((rules?.plunderOutput ?? 0.5) * 100)}% przez ${rules?.plunderMonths ?? 3} mies.`, "Armia stojąca w mieście odeprze następny napad, jeśli dorówna mocy bandy."], city: u.at, button: "Zapłacą za to" });
     raid.back = true;
     e.orderMove(u, raid.home);
     return false;

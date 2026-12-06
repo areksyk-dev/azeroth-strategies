@@ -6,6 +6,7 @@ import { regionCenter } from "../geo/geometry";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
+import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
@@ -260,6 +261,13 @@ export class Engine {
 
   armiesAt(faction: Id, city: Id) {
     return this.unitsOf(faction).filter((unit) => unit.kind === "army" && unit.at === city && !unit.leg && !unit.route.length);
+  }
+
+  /** Army power (Stellaris-style single number): see armyPower in core/battle/profiles. */
+  armyPower(unit: Unit) {
+    const companies = (unit.companies ?? []).map((id) => this.companyById.get(id)).filter((c): c is NonNullable<typeof c> => !!c);
+    const general = this.unitLeader(unit);
+    return armyPower(companies.map((company) => ({ company })), general ? leaderRank(general).level : 0);
   }
 
   armyStrength(unit: Unit) {
@@ -528,7 +536,7 @@ export class Engine {
     if (cs.owner) return { ok: false, reason: cs.owner === faction ? "Miejsce już należy do Ciebie." : "Miejsce należy do innej frakcji." };
     if (!f.surveyed.includes(city)) return { ok: false, reason: "Najpierw rozpoznaj miejsce zwiadowcami." };
     const monster = this.wilds.hostileAt(city);
-    if (monster) return { ok: false, reason: `Najpierw pokonaj potwora: ${monster.name} (siła ${monster.strength}).` };
+    if (monster) return { ok: false, reason: `Najpierw pokonaj potwora: ${monster.name} (moc ${monster.strength}).` };
     if (this.wilds.campAt(city)) return { ok: false, reason: "Tu stoi obóz bandytów: najpierw go zniszcz." };
     if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
     if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta." };

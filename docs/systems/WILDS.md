@@ -2,37 +2,38 @@
 
 Dane: `public/data/content/wilds.json` (ten plik jest z nich wygenerowany, opisy w JSON są źródłem). Logika: `src/core/sim/wilds.ts`. Ikony mapy: `src/game/map/wildIcons.ts`.
 
+Wszystkie progi to **moc armii** (`Engine.armyPower`, ta sama liczba ⚔ co w panelu armii). Dla skali: Footmen ≈ 310, Royal Guard ≈ 750.
+
 ## Frakcje koczownicze (bandyci)
 - Frakcja z `nomadic: { camp }` w scenariuszu nie posiada ziem i nie zakłada posterunków. Ma jeden obóz (Defias: Jangolode Mine na kontynencie, Westbrook Garrison w scenariuszu Kraina 18).
-- Obozu nie da się zająć posterunkiem, dopóki stoi. Armia o sile ≥ obrońcy obozu (garnizon 70 + banda, gdy jest w obozie) niszczy go rozkazem „Zaatakuj obóz”: łupy bandytów przechodzą na zwycięzcę, odpala się wydarzenie „Księga Bractwa”.
-- Co 4 mies. obóz wysyła bandę (start: siła 40) na miasto innej frakcji w promieniu 3 dróg (bogatsze miasta częściej). Banda idzie drogami jak każdy oddział.
-- Na miejscu: jeśli armie właściciela w mieście mają siłę ≥ bandy, napad jest odparty. W przeciwnym razie bandyci zabierają 15% złota i żywności (max 60 każdego), a miasto przez 3 mies. produkuje 50%. Udany napad wzmacnia bandę o 5.
-- Siła = `Engine.armyStrength` (liczba żołnierzy). Gdy powstanie liczba mocy armii z wątku bitew, wystarczy podmienić tę jedną funkcję w `wilds.ts`.
+- Obozu nie da się zająć posterunkiem, dopóki stoi. Armia o mocy ≥ obrońców obozu (garnizon 840 + banda, gdy jest w obozie) niszczy go rozkazem „Zaatakuj obóz”: łupy bandytów przechodzą na zwycięzcę, odpala się wydarzenie „Księga Bractwa”.
+- Co 4 mies. obóz wysyła bandę (start: moc 480) na miasto innej frakcji w promieniu 3 dróg (bogatsze miasta częściej). Banda idzie drogami jak każdy oddział.
+- Na miejscu: jeśli armie właściciela w mieście mają moc ≥ bandy, napad jest odparty. W przeciwnym razie bandyci zabierają 15% złota i żywności (max 60 każdego), a miasto przez 3 mies. produkuje 50%. Udany napad wzmacnia bandę o 60.
 
 ## Rzadkie potwory
-Wrogie (czerwona czaszka) blokują założenie posterunku w swoim miejscu; neutralne (żółta łapa) tylko tam żyją. Zabija je armia stojąca w miejscu, o sile ≥ sile potwora. Po zabiciu 50% szans na jedno z wydarzeń potwora.
+Wrogie (czerwona czaszka) blokują założenie posterunku w swoim miejscu; neutralne (żółta łapa) tylko tam żyją. Zabija je armia stojąca w miejscu, o mocy ≥ mocy potwora. Po zabiciu 50% szans na jedno z wydarzeń potwora.
 
-| Potwór | Miejsce | Wrogi | Siła | Możliwe wydarzenia |
+| Potwór | Miejsce | Wrogi | Moc | Możliwe wydarzenia |
 |---|---|---|---|---|
-| Grubwick Tunnel-Boss | Northshire | tak | 30 | Skrzynia świec, Mapa tuneli, Zdobyczne kilofy |
-| Grey Matron | Northshire Abbey | nie | 25 | Futra i skóry, Cech łowców |
-| Canal Lurker | Stormwind | nie | 40 | Oczyszczone kanały, Bajarze śpiewają |
-| Gnashfang the Raider | Maclure Vineyards | tak | 45 | Łupy gnolli, Uwolnieni farmerzy, Sztandar watahy |
-| Silkweaver Matron | Stonefield Farm | tak | 35 | Jedwab pajęczycy, Gruczoły jadowe |
-| Old Murkfin | Goldshire | nie | 20 | Perły z jeziora, Wolne łowiska |
-| Brinejaw Tidehunter | Stone Cairn Lake | tak | 30 | Perły z jeziora, Wolne łowiska, Mapa prądów |
-| Thornback | Stone Cairn Lake | nie | 25 | Zioła z legowiska, Futra i skóry |
-| Candlemaster Fizzik | Eastvale Logging Camp | tak | 35 | Skrzynia świec, Mapa tuneli, Zdobyczne kilofy |
-| Brushfang Alpha | Eastvale Garrison | tak | 30 | Futra i skóry, Cech łowców |
-| Hollow Harvester | Brackwell Pumpkin Patch | nie | 20 | Pieczęcie krypty, Bajarze śpiewają |
-| Gravelmaw | Westbrook Garrison | tak | 40 | Łupy gnolli, Sztandar watahy |
-| Rusted Harvester Mk. I | Saldean's Farm | tak | 50 | Części golema, Schematy z warsztatu, Żniwa bez strachu |
-| Dustwing | Saldean's Farm | nie | 20 | Zioła z legowiska, Bajarze śpiewają |
-| Tidecaller Mrrgul | Westfall Lighthouse | tak | 45 | Perły z jeziora, Mapa prądów |
-| The Restless Gale | Gold Coast Quarry | nie | 55 | Skupiona mana, Kryształy pyłowe |
-| Moonbrook Revenant | Moonbrook | tak | 60 | Spokój dusz, Relikwia z grobu, Pieczęcie krypty |
-| Harrow Reaper | Harrow's Ford | tak | 70 | Części golema, Schematy z warsztatu, Żniwa bez strachu |
-| Coyote Packmother | Eastside Farms | nie | 20 | Futra i skóry, Cech łowców |
+| Grubwick Tunnel-Boss | Northshire | tak | 360 | Skrzynia świec, Mapa tuneli, Zdobyczne kilofy |
+| Grey Matron | Northshire Abbey | nie | 300 | Futra i skóry, Cech łowców |
+| Canal Lurker | Stormwind | nie | 480 | Oczyszczone kanały, Bajarze śpiewają |
+| Gnashfang the Raider | Maclure Vineyards | tak | 540 | Łupy gnolli, Uwolnieni farmerzy, Sztandar watahy |
+| Silkweaver Matron | Stonefield Farm | tak | 420 | Jedwab pajęczycy, Gruczoły jadowe |
+| Old Murkfin | Goldshire | nie | 240 | Perły z jeziora, Wolne łowiska |
+| Brinejaw Tidehunter | Stone Cairn Lake | tak | 360 | Perły z jeziora, Wolne łowiska, Mapa prądów |
+| Thornback | Stone Cairn Lake | nie | 300 | Zioła z legowiska, Futra i skóry |
+| Candlemaster Fizzik | Eastvale Logging Camp | tak | 420 | Skrzynia świec, Mapa tuneli, Zdobyczne kilofy |
+| Brushfang Alpha | Eastvale Garrison | tak | 360 | Futra i skóry, Cech łowców |
+| Hollow Harvester | Brackwell Pumpkin Patch | nie | 240 | Pieczęcie krypty, Bajarze śpiewają |
+| Gravelmaw | Westbrook Garrison | tak | 480 | Łupy gnolli, Sztandar watahy |
+| Rusted Harvester Mk. I | Saldean's Farm | tak | 600 | Części golema, Schematy z warsztatu, Żniwa bez strachu |
+| Dustwing | Saldean's Farm | nie | 240 | Zioła z legowiska, Bajarze śpiewają |
+| Tidecaller Mrrgul | Westfall Lighthouse | tak | 540 | Perły z jeziora, Mapa prądów |
+| The Restless Gale | Gold Coast Quarry | nie | 660 | Skupiona mana, Kryształy pyłowe |
+| Moonbrook Revenant | Moonbrook | tak | 720 | Spokój dusz, Relikwia z grobu, Pieczęcie krypty |
+| Harrow Reaper | Harrow's Ford | tak | 840 | Części golema, Schematy z warsztatu, Żniwa bez strachu |
+| Coyote Packmother | Eastside Farms | nie | 240 | Futra i skóry, Cech łowców |
 
 ## Wydarzenia
 Okno wydarzenia (jak w Stellaris) pauzuje grę. Rozpoznanie miejsca przez zwiadowców ma 25% szans na wydarzenie z puli zwiadu (obok dotychczasowych anomalii).
@@ -74,12 +75,12 @@ Okno wydarzenia (jak w Stellaris) pauzuje grę. Rozpoznanie miejsca przez zwiado
 | Zapomniana kapliczka (zwiad) | +20 Jedność |
 
 ## Lochy (wykopaliska)
-Loch odkrywa się, rozpoznając jego miejsce. Każdy ma 15 scenariuszy w 4 fazach (wejście, głębiny, serce, finał); wyprawa losuje po jednym etapie z każdej fazy, więc każda rozgrywka wygląda inaczej. Etapy zwiadowcze wymagają oddziału zwiadowców stojącego na miejscu (doświadczony przywódca kopie szybciej). Etapy rajdowe (rzadkie: 1–2 na 15) wymagają armii o podanej sile.
+Loch odkrywa się, rozpoznając jego miejsce. Każdy ma 15 scenariuszy w 4 fazach (wejście, głębiny, serce, finał); wyprawa losuje po jednym etapie z każdej fazy, więc każda rozgrywka wygląda inaczej. Etapy zwiadowcze wymagają oddziału zwiadowców stojącego na miejscu (doświadczony przywódca kopie szybciej). Etapy rajdowe (rzadkie: 1–2 na 15) wymagają armii o podanej mocy.
 
 ### The Deadmines (Moonbrook)
 Pod ruinami Moonbrook ciągną się stare chodniki kopalni. Mieszkańcy mówią, że nocą słychać z nich stukot młotów i skrzypienie lin, choć kopalnię zamknięto lata temu.
 
-| Faza | Etap | Dni | Rajd | Skutki |
+| Faza | Etap | Dni | Rajd (moc) | Skutki |
 |---|---|---|---|---|
 | 1 | **Zawalony szyb**: Zwiadowcy odkopują wejście w ruinach kuźni. Ktoś niedawno podparł strop nowymi belkami. | 30 |  | +20 Kamień, +10 Drewno |
 | 1 | **Rozmowy w ciemności**: Ukryci za wózkiem z rudą zwiadowcy podsłuchują strażników w czerwonych chustach. Mówią o „wielkim dniu” i o statku. | 30 |  | +20 Social Research; +10 dośw. |
@@ -92,15 +93,15 @@ Pod ruinami Moonbrook ciągną się stare chodniki kopalni. Mieszkańcy mówią,
 | 3 | **Tartak w grocie**: W ogromnej grocie stoi tartak napędzany podziemnym strumieniem. Leżą tam stosy gotowych desek okrętowych. | 40 |  | +45 Drewno |
 | 3 | **Arsenał**: Skrzynie z kulami armatnimi, beczki prochu i kute okucia. Bractwo szykowało się do wojny. | 40 |  | +15 Materiały wojskowe, +20 Złoto |
 | 3 | **Pułapki prochowe**: Korytarz jest zaminowany. Najstarszy ze zwiadowców rozbraja zapalniki jeden po drugim, a reszta wstrzymuje oddech. | 45 |  | +25 dośw.; +15 Engineering Research |
-| 3 | **Straż doków**: Przejście do zatoki broni oddział najlepszych ludzi Bractwa. Zwiadowcy nie przejdą, potrzebna jest armia. | 20 | ⚔ 80 | +60 Złoto, +10 Rezerwy wojskowe; +10 dośw. |
+| 3 | **Straż doków**: Przejście do zatoki broni oddział najlepszych ludzi Bractwa. Zwiadowcy nie przejdą, potrzebna jest armia. | 20 | ⚔ 960 | +60 Złoto, +10 Rezerwy wojskowe; +10 dośw. |
 | 4 | **Ukryta zatoka**: Pod klifami leży podziemna zatoka, a w niej okręt w budowie. Jego kadłub to arcydzieło ciesielstwa. | 50 |  | +35 Engineering Research; technologia Reinforced Ship Frames |
 | 4 | **Skarbiec Bractwa**: Za żelaznymi drzwiami leży skarbiec: złoto z napadów, srebrne puchary i weksle kupców ze Stormwind. | 50 |  | +130 Złoto |
-| 4 | **Okręt flagowy**: Na pokładzie okrętu czeka kapitan Bractwa ze swoją załogą. Bitwa w ciemnej zatoce rozstrzygnie, kto rządzi Westfall. | 25 | ⚔ 120 | +150 Złoto, +20 Materiały wojskowe; Rozbite Bractwo: +2 Jedność, +1 Złoto/mies. × 24 |
+| 4 | **Okręt flagowy**: Na pokładzie okrętu czeka kapitan Bractwa ze swoją załogą. Bitwa w ciemnej zatoce rozstrzygnie, kto rządzi Westfall. | 25 | ⚔ 1440 | +150 Złoto, +20 Materiały wojskowe; Rozbite Bractwo: +2 Jedność, +1 Złoto/mies. × 24 |
 
 ### Fargodeep Mine (Stonefield Farm)
 Pod polami farmy Stonefield leży stara kopalnia złota. Koboldy zajęły ją dawno temu, a farmerzy zamurowali wejście. Teraz mur jest rozbity od środka.
 
-| Faza | Etap | Dni | Rajd | Skutki |
+| Faza | Etap | Dni | Rajd (moc) | Skutki |
 |---|---|---|---|---|
 | 1 | **Rozbity mur**: Zwiadowcy oglądają resztki muru. Cegły wypchnięto od wewnątrz, a na glinie widać ślady małych łap. | 25 |  | +10 dośw.; +15 Kamień |
 | 1 | **Ogarki na progu**: Wejście jest usiane ogarkami świec. Koboldy oznaczają tak swoje terytorium. | 25 |  | +15 Złoto |
@@ -116,12 +117,12 @@ Pod polami farmy Stonefield leży stara kopalnia złota. Koboldy zajęły ją da
 | 3 | **Szept w skale**: W najgłębszej komnacie skała jest ciepła i szepcze. Kapłani z opactwa każą to zapisać i więcej nie dotykać. | 35 |  | +30 Magic Research |
 | 4 | **Komnata wodza**: Wódz koboldów siedzi na stosie świec jak na tronie. Ucieka, zostawiając cały swój skarb. | 45 |  | +90 Złoto |
 | 4 | **Stary sztygar**: W zawalonej komnacie leżą szczątki sztygara i jego dziennik. Opisuje w nim, gdzie biegną bogate żyły. | 45 |  | złoże +2 Ruda; +15 Engineering Research |
-| 4 | **Matka gniazda**: Na dnie kopalni żyje coś wielkiego, co pożera koboldy. Bez wojska nie da się tam zejść. | 20 | ⚔ 70 | +80 Złoto, +20 Dobra konsumpcyjne; Kopalnia oczyszczona: +2 Ruda/mies. × 24 |
+| 4 | **Matka gniazda**: Na dnie kopalni żyje coś wielkiego, co pożera koboldy. Bez wojska nie da się tam zejść. | 20 | ⚔ 840 | +80 Złoto, +20 Dobra konsumpcyjne; Kopalnia oczyszczona: +2 Ruda/mies. × 24 |
 
 ### Vaults of the Tower of Azora (Tower of Azora)
 Pod wieżą maga, który od lat nie przyjmuje gości, ciągną się piwnice i krypty. Uczniowie z wieży szepczą, że w najniższych komnatach drzwi otwierają się same.
 
-| Faza | Etap | Dni | Rajd | Skutki |
+| Faza | Etap | Dni | Rajd (moc) | Skutki |
 |---|---|---|---|---|
 | 1 | **Zaproszenie**: Zwiadowcy zostają wpuszczeni przez ucznia maga. Ten prosi, by nie dotykać niczego, co świeci. | 25 |  | +15 Magic Research |
 | 1 | **Biblioteka na schodach**: Na schodach do piwnic stoją regały pełne ksiąg. Część jest pisana językiem, którego nikt nie zna. | 30 |  | +20 Magic Research, +10 Social Research |
@@ -137,12 +138,12 @@ Pod wieżą maga, który od lat nie przyjmuje gości, ciągną się piwnice i kr
 | 3 | **Pęknięta pieczęć**: Jedna z pieczęci pękła i coś próbuje się przez nią przecisnąć. Zwiadowcy uciekają, zanim się uda. | 30 |  | +25 dośw.; +15 Magic Research |
 | 4 | **Komnata gwiazd**: Sufit komnaty pokazuje niebo innego świata. Astrolodzy z wieży proszą o kopię każdej gwiazdy. | 50 |  | +40 Magic Research; Mapy gwiazd: +2 Magic Research/mies. × 24 |
 | 4 | **Rozmowa z mistrzem**: Mag wreszcie przyjmuje zwiadowców. Rozmawia z nimi do świtu i obiecuje pomoc koronie. | 45 |  | +25 Wpływy; Przychylność maga: +1 Mana, +1 Magic Research/mies. × 36 |
-| 4 | **Przyzwany strażnik**: Z pękniętej pieczęci wyszedł demon pilnujący najniższej krypty. Trzeba go odesłać mieczem i ogniem. | 20 | ⚔ 90 | +40 Mana, +40 Magic Research; technologia Artifact Dating |
+| 4 | **Przyzwany strażnik**: Z pękniętej pieczęci wyszedł demon pilnujący najniższej krypty. Trzeba go odesłać mieczem i ogniem. | 20 | ⚔ 1080 | +40 Mana, +40 Magic Research; technologia Artifact Dating |
 
 ### Barrow of the Stone Cairn (Stone Cairn Lake)
 Nad jeziorem stoi kamienny kopiec, starszy niż Stormwind. Rybacy mówią, że to grób wodza z czasów Arathoru i że w mgliste noce świecą się w nim światła.
 
-| Faza | Etap | Dni | Rajd | Skutki |
+| Faza | Etap | Dni | Rajd (moc) | Skutki |
 |---|---|---|---|---|
 | 1 | **Kamienne kręgi**: Wokół kopca stoją kręgi głazów. Zwiadowcy przerysowują znaki wyryte na każdym z nich. | 25 |  | +15 Social Research |
 | 1 | **Ofiary rybaków**: U stóp kopca leżą świeże ofiary: ryby, chleb, rzeźbione amulety. Ktoś wciąż się tu modli. | 25 |  | +10 Jedność; +5 dośw. |
@@ -158,12 +159,12 @@ Nad jeziorem stoi kamienny kopiec, starszy niż Stormwind. Rybacy mówią, że t
 | 3 | **Zapieczętowane drzwi**: Kamienne drzwi pokrywają runy ostrzegawcze. Kapłani z opactwa pomagają je odczytać. | 40 |  | +25 Magic Research; technologia Rune Carving |
 | 4 | **Grób wodza**: W sercu kopca leży wódz w złotym hełmie. Zwiadowcy zostawiają go w spokoju i wychodzą z pokłonem. | 45 |  | Błogosławieństwo przodków: +2 Jedność/mies. × 36 |
 | 4 | **Kronika plemienia**: Na ścianach grobowca wyryto kronikę plemienia, od przybycia nad jezioro po ostatnią bitwę. | 50 |  | +40 Social Research, +15 Wpływy |
-| 4 | **Wódz się budzi**: Martwy wódz wstaje ze swoją drużyną. Trzeba stoczyć bitwę w grobowcu, a potem pochować ich na nowo. | 20 | ⚔ 75 | +90 Złoto, +15 Materiały wojskowe; Uspokojony kopiec: +2 Jedność/mies. × 24 |
+| 4 | **Wódz się budzi**: Martwy wódz wstaje ze swoją drużyną. Trzeba stoczyć bitwę w grobowcu, a potem pochować ich na nowo. | 20 | ⚔ 900 | +90 Złoto, +15 Materiały wojskowe; Uspokojony kopiec: +2 Jedność/mies. × 24 |
 
 ### Grottoes beneath the Lighthouse (Westfall Lighthouse)
 Pod latarnią Westfall morze wydrążyło labirynt grot. Przemytnicy znali je od zawsze, a teraz z głębi dochodzi bulgotanie murloków.
 
-| Faza | Etap | Dni | Rajd | Skutki |
+| Faza | Etap | Dni | Rajd (moc) | Skutki |
 |---|---|---|---|---|
 | 1 | **Ścieżka przemytników**: Zwiadowcy schodzą po wykutych w skale stopniach. Na ścianach widnieją znaki przemytników: strzałki, liczby, czaszki. | 25 |  | +10 dośw. |
 | 1 | **Latarnik**: Latarnik pokazuje, gdzie w czasie odpływu otwiera się przejście. Prosi tylko, żeby ktoś w końcu zrobił porządek z murlokami. | 25 |  | +10 Social Research, +5 Jedność |
@@ -179,4 +180,4 @@ Pod latarnią Westfall morze wydrążyło labirynt grot. Przemytnicy znali je od
 | 3 | **Ołtarz pływów**: Murloki czczą tu kamień, który świeci w rytm fal. Magowie chcieliby go zbadać. | 40 |  | +20 Mana, +20 Magic Research |
 | 4 | **Morska grota**: Ostatnia grota otwiera się na morze. To idealne miejsce na ukrytą przystań dla floty. | 45 |  | +30 Engineering Research; Ukryta przystań: +2 Złoto/mies. × 24 |
 | 4 | **Skarb kapitana**: W szczelinie leży skrzynia kapitana piratów z jego dziennikiem pełnym przekleństw. | 45 |  | +110 Złoto |
-| 4 | **Plemię przypływu**: Całe plemię murloków broni swojej świętej groty. Zwiadowcy wycofują się, sprawę musi zakończyć wojsko. | 20 | ⚔ 85 | +70 Złoto, +20 Mana; Spokojne wybrzeże: +2 Żywność, +1 Złoto/mies. × 24 |
+| 4 | **Plemię przypływu**: Całe plemię murloków broni swojej świętej groty. Zwiadowcy wycofują się, sprawę musi zakończyć wojsko. | 20 | ⚔ 1020 | +70 Złoto, +20 Mana; Spokojne wybrzeże: +2 Żywność, +1 Złoto/mies. × 24 |
