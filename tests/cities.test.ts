@@ -180,6 +180,35 @@ describe("human armies (M3)", () => {
     expect(e.armiesAt(me, city)[0].id).not.toBe(army.id);
     expect(e.armyStrength(army)).toBe(20);
   });
+
+  it("recruits a company at a selected level and trains the saved roster slot up to level five", () => {
+    const data = kraina();
+    const e = Engine.newGame(data);
+    const city = e.capitalCity(me)!;
+    const recruit = { type: "recruitCompany", faction: me, city, company: "footmen", level: 4 } as const;
+    expect(e.apply(recruit).reason).toContain("Koszary wymagają poziomu 4");
+    (e.state.cities[city].buildingLevels ??= {}).barracks = 5;
+    const resources = e.state.factions[me].resources;
+    resources.gold = 500;
+    resources.manpower = 100;
+    expect(e.apply({ ...recruit, level: 6 }).ok).toBe(false);
+    expect(e.apply(recruit).ok).toBe(true);
+    expect(resources.manpower).toBe(74);
+    until(e, () => e.armiesAt(me, city).length > 0);
+    const [army] = e.armiesAt(me, city);
+    expect(e.armyCompanies(army)[0]).toMatchObject({ id: "footmen", name: "Ironwall Infantry", level: 4, soldiers: 26 });
+    const upgrade = { type: "trainCompany", faction: me, army: army.id, slot: 0 } as const;
+    expect(e.apply(upgrade).ok).toBe(true);
+    expect(e.apply(upgrade).ok).toBe(false);
+    expect(e.canMove(me, army.id, "s_goldshire").reason).toContain("szkoli");
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    const [restored] = loaded.armiesAt(me, city);
+    until(loaded, () => restored.companyLevels?.[0] === 5);
+    expect(loaded.armyStrength(restored)).toBe(28);
+    expect(loaded.armyCompanies(restored)[0]?.name).toBe("Bastion Infantry");
+    expect(loaded.apply(upgrade).ok).toBe(false);
+    expect(loaded.canMove(me, restored.id, "s_goldshire").ok).toBe(true);
+  });
 });
 
 describe("scout and builder parties (M2)", () => {
@@ -378,7 +407,10 @@ describe("points of interest in Regions 18 and 27", () => {
   it("uses the same eight authored points in the separate maps and the combined campaign", () => {
     const data = kraina();
     const points = data.content.pointsOfInterest!;
-    expect(points).toHaveLength(8);
+    const originalCities = new Set(["kraina-18", "kraina-27"].flatMap((id) =>
+      migrateWorld(load<unknown>(`worlds/${id}.json`)).settlements.map((city) => city.id)));
+    const originalPoints = points.filter((point) => originalCities.has(point.city));
+    expect(originalPoints).toHaveLength(8);
     expect(Engine.newGame(data).housing("s_eastvale_logging_camp")).toBeGreaterThan(0);
     for (const [id, count] of [["kraina-18", 4], ["kraina-27", 4], ["continent-1", 8], ["test-start", 0]] as const) {
       const world = ensureCities(migrateWorld(load<unknown>(`worlds/${id}.json`)));
@@ -386,11 +418,11 @@ describe("points of interest in Regions 18 and 27", () => {
       const engine = Engine.newGame({ ...data, world, scenario });
       const faction = scenario.playerFaction;
       engine.state.factions[faction].surveyed.push(...world.settlements.map((city) => city.id));
-      expect(world.settlements.flatMap((city) => engine.pointsOfInterest(faction, city.id)), id).toHaveLength(count);
+      expect(world.settlements.filter((city) => originalCities.has(city.id)).flatMap((city) => engine.pointsOfInterest(faction, city.id)), id).toHaveLength(count);
     }
     expect(validateContent(data.content)).toEqual([]);
-    points[0].building = "missing";
-    expect(validateContent(data.content).some((issue) => issue.field === `pointsOfInterest.${points[0].id}`)).toBe(true);
+    originalPoints[0].building = "missing";
+    expect(validateContent(data.content).some((issue) => issue.field === `pointsOfInterest.${originalPoints[0].id}`)).toBe(true);
   });
 
   it("discovers the Azora archive only once per faction, including after loading a save", () => {

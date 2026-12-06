@@ -1,9 +1,10 @@
 import { useId, useRef } from "react";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchField } from "../../core/data/research";
+import type { Id } from "../../core/data/types";
 import type { Engine } from "../../core/sim/engine";
 import { Icon } from "./Icon";
 
-export type CampaignAlertTarget = { type: "research"; field: ResearchField } | { type: "food" } | { type: "army" };
+export type CampaignAlertTarget = { type: "research"; field: ResearchField; technology?: Id } | { type: "food" } | { type: "army" };
 
 export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (target: CampaignAlertTarget) => void }) {
   const researchId = useId();

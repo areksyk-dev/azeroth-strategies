@@ -119,12 +119,12 @@ export function textTexture(text: string, opts: { color?: string; stroke?: strin
 }
 
 /** Procedural parchment for the ground plane (original, generated at runtime). */
-export function parchmentTexture(): THREE.CanvasTexture {
+export function parchmentTexture(base = "#cdb98f", stain = "120,90,50"): THREE.CanvasTexture {
   const s = 512;
   const c = document.createElement("canvas");
   c.width = c.height = s;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#cdb98f";
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, s, s);
   const img = ctx.getImageData(0, 0, s, s);
   let seed = 7;
@@ -136,12 +136,17 @@ export function parchmentTexture(): THREE.CanvasTexture {
     img.data[i + 2] += n * 0.7;
   }
   ctx.putImageData(img, 0, 0);
-  for (let i = 0; i < 60; i++) {
-    const g = ctx.createRadialGradient(rnd() * s, rnd() * s, 0, rnd() * s, rnd() * s, 40 + rnd() * 120);
-    g.addColorStop(0, "rgba(120,90,50,0.10)");
-    g.addColorStop(1, "rgba(120,90,50,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 76; i++) {
+    const x = rnd() * s, y = rnd() * s, radius = 30 + rnd() * 80;
+    const copiesX = x < radius ? [x, x + s] : x + radius > s ? [x, x - s] : [x];
+    const copiesY = y < radius ? [y, y + s] : y + radius > s ? [y, y - s] : [y];
+    for (const px of copiesX) for (const py of copiesY) {
+      const g = ctx.createRadialGradient(px, py, 0, px, py, radius);
+      g.addColorStop(0, `rgba(${stain},0.12)`);
+      g.addColorStop(1, `rgba(${stain},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
+    }
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -149,199 +154,46 @@ export function parchmentTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/**
- * Hand-drawn mountain glyphs (original, painted at runtime on a canvas): four
- * variants side by side, each a peak with a lit face, a shaded face, an ink
- * outline and a few hatching strokes, in the style of a painted paper map.
- */
-export const MOUNTAIN_GLYPHS = 4;
-let mountainTex: THREE.CanvasTexture | null = null;
-export function mountainTexture(): THREE.CanvasTexture {
-  if (mountainTex) return mountainTex;
-  const cell = 128;
-  const c = document.createElement("canvas");
-  c.width = cell * MOUNTAIN_GLYPHS;
-  c.height = cell;
-  const ctx = c.getContext("2d")!;
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  let seed = 11;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const peak = (ox: number, cx: number, top: number, half: number, base: number) => {
-    const L: [number, number] = [ox + cx - half, base], R: [number, number] = [ox + cx + half, base];
-    const P: [number, number] = [ox + cx + (rnd() - 0.5) * half * 0.3, top];
-    const foot: [number, number] = [ox + cx + half * (0.15 + rnd() * 0.2), base];
-    const mid: [number, number] = [(P[0] + foot[0]) / 2 + (rnd() - 0.5) * 6, (P[1] + base) / 2];
-    // Lit face (left) and shaded face (right), split by a crooked ridge.
-    ctx.fillStyle = "#e0c58e";
-    ctx.beginPath();
-    ctx.moveTo(...L);
-    ctx.lineTo(L[0] + (P[0] - L[0]) * 0.5, L[1] + (P[1] - L[1]) * 0.5 - 3);
-    ctx.lineTo(...P);
-    ctx.lineTo(...mid);
-    ctx.lineTo(...foot);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#b08a5a";
-    ctx.beginPath();
-    ctx.moveTo(...P);
-    ctx.lineTo(R[0] - (R[0] - P[0]) * 0.45, R[1] - (R[1] - P[1]) * 0.45 + 2);
-    ctx.lineTo(...R);
-    ctx.lineTo(...foot);
-    ctx.lineTo(...mid);
-    ctx.closePath();
-    ctx.fill();
-    // Hatching on the shaded face.
-    ctx.strokeStyle = "rgba(90,60,30,0.42)";
-    ctx.lineWidth = 1.6;
-    for (let i = 1; i <= 3; i++) {
-      const t = 0.25 + i * 0.17;
-      const sx = P[0] + (R[0] - P[0]) * t, sy = P[1] + (R[1] - P[1]) * t;
+let seaTexture: THREE.CanvasTexture | undefined;
+
+export function atlasSeaTexture(): THREE.CanvasTexture {
+  if (seaTexture) return seaTexture;
+  const tex = parchmentTexture("#d7decf", "47,81,75");
+  const ctx = (tex.image as HTMLCanvasElement).getContext("2d")!;
+  ctx.strokeStyle = "rgba(54,85,80,0.22)";
+  ctx.lineWidth = 0.9;
+  for (let y = 10; y < 512; y += 7) {
+    for (let x = ((y * 17) % 35) - 25; x < 512; x += 38 + (y % 13)) {
       ctx.beginPath();
-      ctx.moveTo(sx - 2, sy + 3);
-      ctx.lineTo(sx - 9 - rnd() * 5, sy + 12 + rnd() * 6);
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 6, y - 1, x + 24 + (y % 9), y + 0.4);
       ctx.stroke();
     }
-    // Ridge and ink outline.
-    ctx.strokeStyle = "rgba(100,70,38,0.7)";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(...P);
-    ctx.lineTo(...mid);
-    ctx.lineTo(foot[0], foot[1] - 4);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(78,52,28,0.8)";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(L[0] - 4, L[1]);
-    ctx.lineTo(...L);
-    ctx.lineTo(L[0] + (P[0] - L[0]) * 0.5, L[1] + (P[1] - L[1]) * 0.5 - 3);
-    ctx.lineTo(...P);
-    ctx.lineTo(R[0] - (R[0] - P[0]) * 0.45, R[1] - (R[1] - P[1]) * 0.45 + 2);
-    ctx.lineTo(...R);
-    ctx.lineTo(R[0] + 4, R[1]);
-    ctx.stroke();
-  };
-  for (let g = 0; g < MOUNTAIN_GLYPHS; g++) {
-    const ox = g * cell;
-    // Soft shadow at the foot.
-    ctx.fillStyle = "rgba(60,38,14,0.1)";
-    ctx.beginPath();
-    ctx.ellipse(ox + 66, 112, 54, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Low, wide ridges: one or two smaller peaks behind the main one.
-    if (g !== 0) peak(ox, g === 1 ? 38 : 88, 58 + g * 3, 30, 104);
-    if (g === 3) peak(ox, 30, 66, 24, 106);
-    peak(ox, g === 1 ? 76 : g === 3 ? 60 : 64, 36 + g * 5, 54 - g * 2, 112);
   }
-  mountainTex = new THREE.CanvasTexture(c);
-  mountainTex.colorSpace = THREE.SRGBColorSpace;
-  mountainTex.anisotropy = 4;
-  return mountainTex;
+  tex.needsUpdate = true;
+  seaTexture = tex;
+  return tex;
 }
 
-/**
- * A capital drawn like the mountains: a walled city painted at runtime (original art):
- * ring of walls with towers, houses with blue roofs and a keep with a tall spire,
- * ink outlines and flat shading, seen from slightly above.
- */
-let cityTex: THREE.CanvasTexture | null = null;
-export const CITY_ASPECT = 1.25;
-export function cityTexture(): THREE.CanvasTexture {
-  if (cityTex) return cityTex;
-  const W = 640, H = 512;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const ctx = c.getContext("2d")!;
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  let seed = 5;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const ink = "#2e2014", stone = "#e3d6b6", stoneShade = "#a99878", roof = "#3f62a6", roofShade = "#2a4479";
-  const cx = W / 2, cy = H * 0.58, rx = W * 0.42, ry = H * 0.3;
-  const poly = (pts: [number, number][], fill: string, line = 3) => {
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = line;
-    ctx.stroke();
-  };
-  // Shadow and the ground inside the walls.
-  ctx.fillStyle = "rgba(50,32,12,0.28)";
-  ctx.beginPath();
-  ctx.ellipse(cx + 8, cy + 14, rx + 10, ry + 12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#cdbf98";
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill();
-  const tower = (x: number, y: number, s: number) => {
-    const w = 18 * s, h = 42 * s;
-    poly([[x - w, y], [x - w, y - h], [x + w, y - h], [x + w, y]], stone);
-    poly([[x + w * 0.2, y], [x + w * 0.2, y - h], [x + w, y - h], [x + w, y]], stoneShade, 2);
-    poly([[x - w - 4 * s, y - h], [x, y - h - 34 * s], [x + w + 4 * s, y - h]], roof);
-    poly([[x, y - h - 34 * s], [x + w + 4 * s, y - h], [x + w * 0.3, y - h]], roofShade, 2);
-  };
-  const house = (x: number, y: number, s: number) => {
-    const w = 22 * s, h = 18 * s;
-    poly([[x - w, y], [x - w, y - h], [x + w, y - h], [x + w, y]], stone, 2.5);
-    poly([[x - w - 3, y - h], [x - w * 0.4, y - h - 20 * s], [x + w * 0.6, y - h - 20 * s], [x + w + 3, y - h]], roof, 2.5);
-    ctx.fillStyle = ink;
-    ctx.fillRect(x - 4 * s, y - 10 * s, 7 * s, 10 * s);
-  };
-  // Back wall (upper half of the ellipse), then the town, then the front wall.
-  const wallAt = (a: number): [number, number] => [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
-  const wallH = 26;
-  const back: [number, number][] = [];
-  for (let a = Math.PI; a <= Math.PI * 2 + 1e-6; a += Math.PI / 24) back.push(wallAt(a));
-  poly([...back, ...[...back].reverse().map(([x, y]) => [x, y - wallH] as [number, number])], stoneShade, 3);
-  const towers = 10;
-  const towerAngles = Array.from({ length: towers }, (_, i) => (i / towers) * Math.PI * 2 + 0.15);
-  for (const a of towerAngles.filter((a) => Math.sin(a) < 0)) tower(...wallAt(a), 0.75);
-  // Houses in rows, back to front.
-  const homes: [number, number, number][] = [];
-  for (let i = 0; i < 26; i++) {
-    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.78;
-    homes.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r + 10, 0.8 + rnd() * 0.5]);
+let lavaTexture: THREE.CanvasTexture | undefined;
+
+export function atlasLavaTexture(): THREE.CanvasTexture {
+  if (lavaTexture) return lavaTexture;
+  const tex = parchmentTexture("#fff1d2", "191,69,32");
+  const ink = (tex.image as HTMLCanvasElement).getContext("2d")!;
+  ink.lineCap = "round";
+  for (let i = 0; i < 145; i++) {
+    const x = (i * 331) % 512, y = (i * 173) % 512, span = 15 + i % 23;
+    ink.beginPath();
+    ink.moveTo(x, y);
+    ink.quadraticCurveTo(x + span * 0.53, y + Math.sin(i * 5) * 12, x + span, y + 3);
+    ink.lineWidth = i % 3 ? 1.7 : 3.2;
+    ink.strokeStyle = i % 3 ? "rgba(255,235,143,0.44)" : "rgba(140,46,26,0.34)";
+    ink.stroke();
   }
-  homes.sort((p, q) => p[1] - q[1]);
-  const keepY = cy - 6;
-  for (const h of homes.filter((h) => h[1] < keepY)) house(...h);
-  // The keep with a tall spire.
-  const kx = cx, kw = 46;
-  poly([[kx - kw, keepY + 30], [kx - kw, keepY - 90], [kx + kw, keepY - 90], [kx + kw, keepY + 30]], stone, 3.5);
-  poly([[kx + 10, keepY + 30], [kx + 10, keepY - 90], [kx + kw, keepY - 90], [kx + kw, keepY + 30]], stoneShade, 2.5);
-  poly([[kx - kw - 8, keepY - 90], [kx, keepY - 210], [kx + kw + 8, keepY - 90]], roof, 3.5);
-  poly([[kx, keepY - 210], [kx + kw + 8, keepY - 90], [kx + 12, keepY - 90]], roofShade, 2.5);
-  for (const dx of [-26, 0, 26]) {
-    ctx.fillStyle = ink;
-    ctx.fillRect(kx + dx - 5, keepY - 60, 10, 18);
-  }
-  for (const h of homes.filter((h) => h[1] >= keepY)) house(...h);
-  // Front wall with a gate.
-  const front: [number, number][] = [];
-  for (let a = 0; a <= Math.PI + 1e-6; a += Math.PI / 24) front.push(wallAt(a));
-  poly([...front, ...[...front].reverse().map(([x, y]) => [x, y - wallH] as [number, number])], stone, 3);
-  ctx.strokeStyle = "rgba(46,32,20,0.55)";
-  ctx.lineWidth = 2;
-  for (let a = 0.1; a < Math.PI; a += 0.12) {
-    const [x, y] = wallAt(a);
-    ctx.beginPath();
-    ctx.moveTo(x, y - wallH);
-    ctx.lineTo(x, y - wallH + 7);
-    ctx.stroke();
-  }
-  const [gx, gy] = wallAt(Math.PI / 2);
-  poly([[gx - 18, gy], [gx - 18, gy - 20], [gx, gy - 30], [gx + 18, gy - 20], [gx + 18, gy]], "#3a2614", 3);
-  for (const a of towerAngles.filter((a) => Math.sin(a) >= 0)) tower(...wallAt(a), 0.9);
-  cityTex = new THREE.CanvasTexture(c);
-  cityTex.colorSpace = THREE.SRGBColorSpace;
-  cityTex.anisotropy = 4;
-  return cityTex;
+  tex.needsUpdate = true;
+  lavaTexture = tex;
+  return tex;
 }
 
 /**
@@ -349,11 +201,11 @@ export function cityTexture(): THREE.CanvasTexture {
  * Thin brown ink and a barely-there wash, so they read on every region colour
  * without competing with roads, rivers and towns.
  */
-export const SKETCH_KINDS = ["field", "vineyard", "tower", "fort", "camp", "temple", "hut", "grove"] as const;
+export const SKETCH_KINDS = ["field", "vineyard", "tower", "fort", "camp", "temple", "hut", "grove", "arena", "harbor", "terrace", "spire", "portal", "volcano"] as const;
 let sketchTex: THREE.CanvasTexture | null = null;
 export function sketchTexture(): THREE.CanvasTexture {
   if (sketchTex) return sketchTex;
-  const cell = 128;
+  const cell = 256;
   const c = document.createElement("canvas");
   c.width = cell * SKETCH_KINDS.length;
   c.height = cell;
@@ -405,16 +257,19 @@ export function sketchTexture(): THREE.CanvasTexture {
     const ox = g * cell;
     ctx.save();
     ctx.translate(ox, 0);
+    ctx.scale(cell / 128, cell / 128);
     if (kind === "field" || kind === "vineyard") {
       const q: P[] = [[14, 44], [104, 28], [118, 92], [24, 108]];
-      path(q, true, wash, ink, 2.2);
+      path([q[0], [42, 37], [76, 33], [99, 28], [108, 38], [111, 58], q[2], [95, 98], [65, 101], [35, 108], [24, 104], [18, 82]],
+        true, kind === "field" ? "rgba(204,179,98,0.64)" : "rgba(133,125,66,0.38)", "rgba(89,76,45,0.54)", 1.8);
       const rows = kind === "field" ? 9 : 7;
       for (let i = 1; i < rows; i++) {
         const t = i / rows;
         const a = lerp(q[0], q[3], t), b = lerp(q[1], q[2], t);
-        path([a, b], false, undefined, thin, 1.4);
+        const start = lerp(a, b, 0.06 + rnd() * 0.11), end = lerp(a, b, 0.82 + rnd() * 0.12);
+        path([start, [a[0] + (b[0] - a[0]) * 0.55, (a[1] + b[1]) / 2 + rnd() * 5], end], false, undefined, thin, 1.2 + rnd() * 0.7);
         if (kind === "vineyard") for (let s = 0.08; s < 1; s += 0.1) {
-          const p = lerp(a, b, s);
+          const p = lerp(start, end, s);
           ctx.beginPath();
           ctx.arc(p[0], p[1], 2.1, 0, Math.PI * 2);
           ctx.fillStyle = ink;
@@ -425,6 +280,144 @@ export function sketchTexture(): THREE.CanvasTexture {
         path([[10, 40], [10, 52]], false, undefined, ink, 2);
         path([[120, 88], [120, 100]], false, undefined, ink, 2);
       }
+    } else if (kind === "arena") {
+      const perimeter: P[] = [[13, 61], [28, 43], [54, 35], [89, 39], [112, 52], [119, 70], [109, 94], [84, 105], [45, 104], [19, 89]];
+      path(perimeter.map(([x, y]) => [x, y + 9]), true, "#8f7350", ink, 2.4);
+      path(perimeter, true, "#c8aa77", ink, 2.4);
+      path([[29, 68], [43, 55], [72, 49], [99, 59], [104, 71], [87, 87], [58, 93], [36, 84]], true, "#a7835b", ink, 1.8);
+      for (const [x, y] of perimeter.slice(5)) {
+        path([[x, y], [x, y + 8]], false, undefined, ink, 1.5);
+        path([[x - 3, y], [x - 3, y - 5], [x + 4, y - 5], [x + 4, y]], false, "#d5bb8b");
+      }
+      path([[57, 98], [57, 108], [66, 111], [66, 98]], true, "#4e3924", ink, 1.7);
+    } else if (kind === "harbor") {
+      path([[14, 102], [19, 77], [43, 58], [91, 61], [116, 90], [104, 106], [42, 116]], true, "#8d7952", ink, 1.8);
+      path([[51, 100], [53, 117], [15, 123], [11, 115], [31, 111], [30, 103]], true, "#a77a4d", ink, 1.5);
+      for (const [x, y, s] of [[15, 90, 0.82], [43, 84, 1.1], [78, 88, 0.8], [72, 106, 0.85], [101, 100, 0.65]]) {
+        path([[x, y], [x, y - 13 * s], [x + 21 * s, y - 12 * s], [x + 20 * s, y + 2 * s]], true, "#d8bf82", ink, 1.6);
+        path([[x - 2, y - 13 * s], [x + 6 * s, y - 25 * s], [x + 24 * s, y - 22 * s], [x + 23 * s, y - 11 * s]], true, "#8f5740", ink, 1.6);
+      }
+    } else if (kind === "terrace") {
+      for (let level = 0; level < 4; level++) {
+        const x = 14 + level * 10, y = 110 - level * 14, width = 100 - level * 21;
+        path([[x, y], [x + width, y], [x + width, y - 11], [x + width - 9, y - 17], [x + 7, y - 17], [x, y - 10]], true, level % 2 ? "#b19461" : "#c7ac76", ink, 1.8);
+        path([[x + 4, y - 9], [x + width - 3, y - 9]], false, undefined, thin, 1.4);
+      }
+      path([[54, 111], [54, 67], [60, 58], [69, 58], [76, 67], [76, 111]], true, "#97805b", ink, 1.9);
+      for (let row = 73; row < 109; row += 6) path([[55, row], [75, row]], false, undefined, thin, 1.25);
+      path([[54, 52], [54, 33], [63, 23], [73, 33], [73, 52]], true, "#886e4c", ink, 2);
+    } else if (kind === "volcano") {
+      const outline: P[] = [[4, 109], [13, 98], [22, 79], [31, 72], [36, 57], [45, 50], [43, 42], [51, 30], [49, 25], [58, 18],
+        [64, 21], [71, 16], [78, 20], [87, 13], [94, 24], [90, 38], [98, 50], [96, 62], [107, 73], [111, 90], [123, 108],
+        [114, 117], [90, 116], [75, 120], [52, 118], [36, 121], [15, 116]];
+      path(outline, true, "#3f3c3a", "#292524", 1.8);
+      ctx.save();
+      ctx.clip();
+      const slope = ctx.createLinearGradient(0, 15, 0, 121);
+      slope.addColorStop(0, "#989085");
+      slope.addColorStop(0.60, "#57544e");
+      slope.addColorStop(1, "#3b3937");
+      ctx.fillStyle = slope;
+      ctx.fillRect(0, 0, 128, 128);
+      path([[4, 109], [31, 72], [45, 50], [45, 38], [58, 18], [63, 26], [57, 48], [45, 69], [42, 87], [28, 109]],
+        true, "#68635b", "#49423a", 0.8);
+      path([[87, 13], [94, 24], [90, 38], [98, 50], [96, 62], [112, 80], [123, 108], [90, 116], [95, 96],
+        [85, 77], [83, 60], [72, 43], [78, 27]], true, "#393735", "#302d2b", 1.5);
+      path([[36, 112], [41, 101], [47, 87], [49, 73], [56, 70], [60, 53], [68, 34], [77, 41], [78, 58],
+        [88, 83], [87, 97], [97, 112]], true, "#57514a", "#3b3532", 1.3);
+      for (let i = 0; i < 23; i++) {
+        const x = 10 + rnd() * 107, y = 55 + rnd() * 63;
+        const lean = x < 67 ? -1 : 1, length = 6 + rnd() * 18;
+        path([[x, y], [x + lean * 3, y + length * 0.35], [x + lean * (4 + rnd() * 5), y + length]],
+          false, undefined, i % 3 ? "rgba(36,34,32,0.65)" : "rgba(182,166,143,0.62)", 0.6 + rnd() * 0.65);
+      }
+      for (let i = 0; i < 310; i++) {
+        const x = rnd() * 128, y = 18 + rnd() * 104, grain = 0.32 + rnd() * 0.7;
+        ctx.fillStyle = i % 2 ? "rgba(208,188,164,0.20)" : "rgba(31,28,26,0.24)";
+        ctx.fillRect(x, y, grain, grain * 0.72);
+      }
+      path([[51, 28], [59, 20], [70, 21], [78, 24], [87, 18], [85, 31], [78, 37], [66, 34], [60, 36]], true, "#362c2b", "#4d3831", 1.5);
+      path([[56, 28], [63, 24], [73, 26], [80, 31], [76, 33], [67, 31], [61, 33]], true, "#b94c2e", "#6e392d", 0.8);
+      const streams: P[][] = [
+        [[59, 30], [55, 39], [56, 47], [51, 53], [48, 62], [41, 68], [37, 76], [29, 83], [26, 92]],
+        [[74, 31], [78, 43], [80, 48], [78, 53], [82, 64], [88, 69], [92, 80]],
+        [[45, 65], [48, 74], [46, 82], [41, 87]],
+      ];
+      for (const stream of streams) {
+        path(stream, false, undefined, "#73392e", 4);
+        path(stream, false, undefined, "#ca542d", 2.45);
+        path(stream, false, undefined, "#eda553", 0.85);
+      }
+      ctx.restore();
+      path([[43, 109], [49, 102], [49, 92], [57, 86], [72, 85], [81, 92], [82, 104], [90, 109], [89, 113], [42, 114]],
+        true, "#827566", "#352e2a", 1.5);
+      path([[54, 105], [54, 96], [60, 91], [69, 90], [76, 95], [77, 105], [69, 108]], true, "#302b29", "#483c33", 1.2);
+      path([[44, 109], [57, 107], [83, 108], [90, 111]], false, undefined, "#b0a08a", 1);
+      path([[43, 112], [62, 111], [89, 112]], false, undefined, "#544941", 0.9);
+    } else if (kind === "portal") {
+      const base = "#7a574c", shadow = "#4a3935", face = "#9c7864", lit = "#bb9e7f";
+      path([[8, 111], [26, 93], [105, 92], [120, 110], [105, 120], [23, 120]], true, shadow, ink, 2.4);
+      for (let step = 0; step < 3; step++) {
+        const x = 20 + step * 6, y = 116 - step * 5;
+        path([[x, y], [128 - x, y], [122 - x, y - 9], [x + 5, y - 9]], true, step % 2 ? base : face, ink, 1.7);
+      }
+      const aperture: P[] = [[43, 101], [42, 48], [49, 37], [63, 30], [79, 37], [87, 47], [86, 101]];
+      const glow = ctx.createRadialGradient(65, 77, 3, 65, 77, 45);
+      glow.addColorStop(0, "#abc45f");
+      glow.addColorStop(0.52, "#5b8149");
+      glow.addColorStop(1, "#284a42");
+      path(aperture, true, "#33634a", ink, 2.4);
+      ctx.fillStyle = glow;
+      ctx.fill();
+      for (let k = 0; k < 5; k++) {
+        ctx.beginPath();
+        ctx.moveTo(46 + k * 5, 96);
+        ctx.bezierCurveTo(45 + k * 5, 76, 80 - k * 3, 66, 75 - k * 4, 43);
+        ctx.strokeStyle = "rgba(201,221,125,0.6)";
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+      for (const [left, right] of [[22, 43], [86, 107]]) {
+        path([[left - 3, 100], [left, 49], [left - 4, 27], [left + 6, 18], [right + 3, 26], [right, 46], [right + 2, 101]], true, face, ink, 2.4);
+        path([[right - 6, 100], [right - 3, 47], [right + 3, 26], [right + 2, 101]], true, base, ink, 1.4);
+        for (let y = 50; y < 97; y += 9) path([[left + 1, y], [right - 5, y + 1]], false, undefined, "#5c453b", 1.15);
+        path([[left + 6, 78], [left + 7, 68], [left + 9, 63], [left + 11, 68], [left + 11, 76]], false, undefined, "#c8bf82", 1.2);
+      }
+      path([[21, 33], [27, 24], [41, 22], [50, 15], [62, 16], [68, 11], [88, 21], [107, 24],
+        [111, 32], [101, 46], [87, 49], [81, 37], [63, 31], [51, 36], [44, 49], [26, 46]], true, face, ink, 2.6);
+      path([[24, 31], [43, 29], [53, 21], [65, 24], [69, 16], [95, 29], [105, 30]], false, undefined, lit, 1.8);
+      path([[61, 29], [58, 24], [61, 20], [67, 21], [70, 27], [66, 30]], true, "#c1a482", ink, 1.1);
+    } else if (kind === "spire") {
+      const rock = "#71655a", shade = "#514942", ash = "#a59785", edge = "#c8baa5";
+      path([[8, 109], [18, 88], [39, 82], [68, 87], [98, 79], [122, 94], [116, 113], [72, 120], [31, 117]],
+        true, "#8c7c69", ink, 2.2);
+      const pillar = (x: number, y: number, width: number, height: number) => {
+        const top = y - height, far = x + width;
+        path([[x, y], [x, top], [far, top - 4], [far, y - 3], [x + width * 0.65, y + 3]], true, ash, ink, 2);
+        path([[x + width * 0.65, y + 3], [x + width * 0.65, top], [far, top - 4], [far, y - 3]], true, rock, ink, 1.4);
+        for (let row = y - 9; row > top + 5; row -= 7) {
+          path([[x + 1, row - 1], [x + width * 0.65, row + 1], [far - 1, row - 3]], false, undefined, thin, 0.95);
+          const block = x + width * (row % 2 ? 0.26 : 0.42);
+          path([[block, row], [block + 0.3, row + 6]], false, undefined, thin, 0.85);
+          path([[x + 2, row + 1.5], [x + width * 0.55, row + 2]], false, undefined, edge, 0.48);
+        }
+        for (let row = y - 17; row > top + 3; row -= 14) {
+          path([[x + width * 0.25, row + 2], [x + width * 0.25, row - 2], [x + width * 0.36, row - 5],
+            [x + width * 0.48, row - 2], [x + width * 0.48, row + 2]], true, shade, ink, 0.85);
+        }
+      };
+      pillar(17, 107, 21, 33);
+      path([[15, 75], [20, 66], [28, 62], [37, 65], [40, 74], [33, 78], [22, 79]], true, rock, ink, 1.6);
+      pillar(87, 107, 23, 56);
+      path([[85, 52], [90, 43], [97, 39], [105, 45], [111, 51], [104, 55], [94, 56]], true, shade, ink, 1.7);
+      pillar(45, 114, 32, 84);
+      path([[41, 31], [51, 24], [73, 24], [82, 29], [80, 35], [55, 39], [42, 35]], true, edge, ink, 1.9);
+      path([[47, 27], [52, 18], [60, 13], [64, 4], [69, 13], [77, 25], [73, 28], [59, 31]], true, rock, ink, 1.9);
+      path([[58, 25], [62, 18], [64, 8]], false, undefined, "#c8baa5", 1.15);
+      path([[61, 26], [64, 20], [65, 12], [69, 24]], false, undefined, thin, 1.2);
+      path([[51, 113], [51, 100], [56, 95], [62, 99], [62, 115]], true, shade, ink, 1.7);
+      path([[34, 114], [43, 107], [52, 104], [53, 114], [44, 118]], true, "#a79883", ink, 1.7);
+      path([[77, 97], [86, 93], [88, 98], [91, 101], [79, 105]], true, "#91806a", ink, 1.6);
     } else if (kind === "tower") {
       path([[44, 112], [44, 52], [84, 52], [84, 112]], true, wash, ink, 2.4);
       path([[70, 112], [70, 52]], false, undefined, thin, 1.6);
@@ -596,4 +589,39 @@ export function yieldsTexture(items: { icon: string; color: string; value?: numb
   const r = { tex: t, aspect: W / H };
   yieldTex.set(key, r);
   return r;
+}
+
+export function bannerTexture(name: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 144;
+  const ink = canvas.getContext("2d")!;
+  ink.lineJoin = "round";
+  const draw = (points: [number, number][], color: string | CanvasGradient) => {
+    ink.beginPath();
+    ink.moveTo(...points[0]);
+    for (const point of points.slice(1)) ink.lineTo(...point);
+    ink.closePath();
+    ink.fillStyle = color;
+    ink.fill();
+    ink.lineWidth = 3.5;
+    ink.strokeStyle = "#5e4d32";
+    ink.stroke();
+  };
+  draw([[102, 43], [18, 54], [47, 86], [19, 122], [121, 106]], "#a5936b");
+  draw([[536, 44], [620, 55], [596, 90], [621, 121], [523, 105]], "#a5936b");
+  const paper = ink.createLinearGradient(0, 17, 0, 110);
+  paper.addColorStop(0, "#e5d6ac");
+  paper.addColorStop(0.55, "#cdbb8e");
+  paper.addColorStop(1, "#b4a077");
+  draw([[87, 30], [187, 20], [306, 18], [446, 19], [554, 32], [565, 98], [472, 91], [329, 87], [205, 91], [76, 104]], paper);
+  ink.fillStyle = "#352b1e";
+  ink.font = '600 60px "Palatino Linotype", Palatino, Georgia, serif';
+  ink.textAlign = "center";
+  ink.textBaseline = "middle";
+  ink.fillText(name, 320, 58, 450);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
 }

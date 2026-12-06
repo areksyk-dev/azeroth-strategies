@@ -217,7 +217,20 @@
 .army-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .army-filters label, .army-panel .leadership-card label { display: grid; gap: 4px; }
 .army-filters select { min-width: 155px; padding: 5px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
-.army-roster { margin: 0 0 4px; padding-left: 18px; }
+.army-recruit-card { gap: 0; padding: 0; overflow: hidden; }
+.army-recruit-art { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid #977545; background: #2a211d; }
+.army-recruit-art .leadership-portrait { position: absolute; top: 50%; left: 0; width: 100%; height: auto; aspect-ratio: 1; border: 0; transform: translateY(-45%); }
+.army-recruit-details { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 12px; }
+.company-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.company-levels button { min-height: 28px; padding: 0 3px; color: #512e16; border: 1px solid #977545; background: #d8b27f66; cursor: pointer; }
+.company-levels button:hover { background: #dbb17c; }
+.company-levels button[aria-pressed="true"] { color: #fff1cd; background: linear-gradient(#833a23, #562216); }
+.army-roster { display: grid; gap: 6px; margin: 0 0 4px; padding: 0; list-style: none; }
+.army-roster > li { padding: 5px 0; border-top: 1px solid #97754566; }
+.army-company-row, .army-company-training { display: flex; align-items: center; gap: 5px; }
+.army-company-row .leadership-portrait { width: 31px; height: 31px; }
+.army-company-training { flex-wrap: wrap; margin-top: 4px; }
+.army-company-training .cost { margin: 0; }
 
 @media (max-width: 1250px) {
   .game { --panel-left: 75px; }

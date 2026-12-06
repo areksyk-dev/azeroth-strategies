@@ -51,7 +51,7 @@ export function bbox(pts: Vec2[]): [number, number, number, number] {
   return [minX, minY, maxX, maxY];
 }
 
-function distToSegment(p: Vec2, a: Vec2, b: Vec2): number {
+export function distToSegment(p: Vec2, a: Vec2, b: Vec2): number {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const len2 = dx * dx + dy * dy;
   let t = len2 === 0 ? 0 : ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2;

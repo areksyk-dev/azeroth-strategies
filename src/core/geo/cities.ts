@@ -49,6 +49,7 @@ export function anomalyOf(content: ContentDef, seed: number, cityId: Id) {
  * terrain's yields and is scaled up so it holds about `centerShare` of the subregion's deposits.
  */
 export function depositsOf(world: WorldDef, content: ContentDef, seed: number, city: SettlementDef): Deposit[] {
+  if (city.kind === "crossroads") return [];
   const kind = content.settlementKinds.find((k) => k.id === city.kind);
   const dep: Record<Id, number> = {};
   const add = (bag: ResourceBag, mul = 1) => {

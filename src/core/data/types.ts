@@ -96,13 +96,13 @@ export interface RoadDef {
 }
 
 /** "ridge": a faint escarpment drawn as a line with hatching (look only). */
-export type FeatureKind = "lake" | "river" | "mountains" | "ridge";
+export type FeatureKind = "lake" | "sea" | "river" | "lava" | "mountains" | "ridge";
 
 /**
  * A small sketch drawn lightly on the map, like pencil on a paper map: fields,
  * vineyards, towers, camps. Look only: places that matter are settlements.
  */
-export type SketchKind = "field" | "vineyard" | "tower" | "fort" | "camp" | "temple" | "hut" | "grove";
+export type SketchKind = "field" | "vineyard" | "tower" | "fort" | "camp" | "temple" | "hut" | "grove" | "arena" | "harbor" | "terrace" | "spire" | "portal" | "volcano";
 
 export interface SketchDef {
   id: Id;
@@ -285,9 +285,11 @@ export interface BuildingDef {
   upkeep: ResourceBag;
   /** Additional residents this building can house. */
   housing?: number;
+  /** Basic structures unlocked by a completed district. */
+  requiresDistrict?: Id;
   /** Districts reserve a slot and may provide local, staffed production. */
   district?: { terrains?: Id[]; output?: ResourceBag; buildingSlots?: number; accepts?: Id[]; maxSectors?: number };
-  /** Monthly inputs and outputs at full staffing, unlocked by a point of interest. */
+  /** Monthly inputs and outputs at full staffing. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
 
@@ -324,6 +326,8 @@ export interface ContentDef {
 export interface CompanyDef {
   id: Id;
   name: string;
+  /** Names for levels 2–5. Level 1 uses name. */
+  rankNames?: [string, string, string, string];
   role: "infantry" | "ranged" | "cavalry" | "support" | "siege";
   soldiers: number;
   barracksLevel: number;

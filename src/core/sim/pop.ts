@@ -8,6 +8,7 @@ type Data = { world: Pick<WorldDef, "settlements">; content: Pick<ContentDef, "s
 
 /** Room for people in a city: housing of its kind (a main town at least a small default), grown by its outpost level. */
 export function housingOf(d: Data, city: SettlementDef, level: number): number {
+  if (city.kind === "crossroads") return 0;
   const kind = d.content.settlementKinds.find((k) => k.id === city.kind);
   const isCenter = regionCenter(d.world, city.region)?.id === city.id;
   const base = kind?.housing || (isCenter ? DEFAULT_CENTER_HOUSING : 0);

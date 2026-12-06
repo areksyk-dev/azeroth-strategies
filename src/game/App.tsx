@@ -38,7 +38,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
-  const [mode, setMode] = useState<MapMode>("political");
+  const [mode, setMode] = useState<MapMode>("terrain");
   const [focus, setFocus] = useState<CameraFocus>();
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState<string | null>(notice);
@@ -125,7 +125,7 @@ export function App({ data: rawData }: { data: GameData }) {
     const [x, y] = unitPos(engine.graph, data.world, unit);
     setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
-  const managedCity = tab === "region" && selectedCity && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
+  const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
   const panel =
     tab === "region" && selected && !managedCity ? (
       <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} />
@@ -164,10 +164,12 @@ export function App({ data: rawData }: { data: GameData }) {
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }} />}
+        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
+        onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
       {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}
         initialArea={alertPanel?.target.type === "research" ? alertPanel.target.field : undefined}
-        onCommand={onCommand} onClose={() => setTab(null)} />}
+        initialTechnology={alertPanel?.target.type === "research" ? alertPanel.target.technology : undefined}
+        onCommand={onCommand} onClose={() => setTab(alertPanel?.target.type === "research" && alertPanel.target.technology ? "region" : null)} />}
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}

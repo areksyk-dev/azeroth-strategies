@@ -17,7 +17,9 @@ function describeEffect(effect: ResearchEffect, data: GameData): string {
   if (effect.kind === "building") return "Odblokowanie · " + (data.content.buildings.find((b) => b.id === effect.id)?.name ?? effect.id);
   if (effect.kind === "unit") return "Odblokowanie werbunku · " + effect.name;
   const [type, id] = effect.target.split(":");
-  const label = bonusLabels[type] ?? (type === "yield"
+  const label = bonusLabels[type] ?? (type === "output"
+    ? "wydajność · " + (data.content.buildings.find((building) => building.id === id)?.name ?? id)
+    : type === "yield"
     ? "produkcja · " + (data.content.resources.find((r) => r.id === id)?.name ?? id)
     : "tempo badań · " + (RESEARCH_FIELDS[id as ResearchField]?.name ?? id));
   return "+" + Math.round(effect.amount * 100) + "% · " + label;
@@ -25,19 +27,20 @@ function describeEffect(effect: ResearchEffect, data: GameData): string {
 
 const amount = (n: number) => n.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
 
-export function ResearchPanel({ data, engine, initialArea = "magic", onCommand, onClose }: {
+export function ResearchPanel({ data, engine, initialArea = "magic", initialTechnology, onCommand, onClose }: {
   data: GameData;
   engine: Engine;
   initialArea?: ResearchField;
+  initialTechnology?: Id;
   onCommand: (command: Command) => void;
   onClose: () => void;
 }) {
   const [area, setArea] = useState<ResearchField>(initialArea);
-  const [view, setView] = useState<"choices" | "tree">("choices");
-  const [selectedId, setSelectedId] = useState<Id>();
+  const [view, setView] = useState<"choices" | "tree">(initialTechnology ? "tree" : "choices");
+  const [selectedId, setSelectedId] = useState(initialTechnology);
   const [query, setQuery] = useState("");
   const [onlyChoices, setOnlyChoices] = useState(false);
-  const [branch, setBranch] = useState("");
+  const [branch, setBranch] = useState(initialTechnology ? engine.research.byId.get(initialTechnology)?.branch ?? "" : "");
   const faction = engine.state.factions[engine.state.player];
   const rules = engine.research.data;
   const technologies = useMemo(() => rules?.technologies.filter((tech) => tech.field === area) ?? [], [area, rules]);
@@ -61,7 +64,8 @@ export function ResearchPanel({ data, engine, initialArea = "magic", onCommand, 
   const known = technologies.filter((tech) => completed.has(tech.id)).length;
   const term = query.trim().toLocaleLowerCase("en");
   const matches = term || onlyChoices ? new Set(visibleTechnologies.filter((tech) => (!onlyChoices || offered.has(tech.id))
-    && (tech.name + " " + tech.branch).toLocaleLowerCase("en").includes(term)).map((tech) => tech.id)) : undefined;
+    && [tech.name, tech.branch, ...tech.effects.map((effect) => describeEffect(effect, data))]
+      .some((label) => label.toLocaleLowerCase("en").includes(term))).map((tech) => tech.id)) : undefined;
 
   function status(id: Id): NodeStatus {
     if (completed.has(id)) return "complete";

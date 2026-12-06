@@ -11,7 +11,25 @@ const atlasRows = {
 const buildingImages = new Map(Object.entries(atlasRows).flatMap(([atlas, buildings]) =>
   buildings.map((id, row) => [id, { atlas, row, rows: buildings.length }] as const)));
 
+const districtTiles = [
+  "district_military", "district_magic", "grain_barn", "windmill",
+  "apiary", "market_gardens", "charcoal_kiln", "resin_works",
+  "stonecutters", "lime_kiln", "drill_yard", "armory",
+  "arcane_well", "scriptorium", "booty_bay_warehouse", "crossroads_palisade",
+];
+
+export function hasLevelArtwork(id: string) {
+  return buildingImages.has(id);
+}
+
 export function BuildingArtwork({ id, level, fallback }: { id: string; level: number; fallback: string }) {
+  const tile = districtTiles.indexOf(id);
+  if (tile >= 0) return <div className="building-art" aria-hidden="true"><div style={{
+    backgroundImage: `url(${import.meta.env.BASE_URL}art/city-district-buildings.jpg)`,
+    backgroundSize: "400% 400%",
+    backgroundPosition: `${tile % 4 * 100 / 3}% ${Math.floor(tile / 4) * 100 / 3}%`,
+    aspectRatio: 1,
+  }} /></div>;
   const image = buildingImages.get(id);
   if (!image) return <div className={`city-art city-art-${fallback}`} aria-hidden="true"><div /></div>;
   const left = Math.max(0, Math.min(4, level - 1)) * 25;
@@ -22,7 +40,7 @@ export function BuildingArtwork({ id, level, fallback }: { id: string; level: nu
     backgroundSize: `500% ${100 * image.rows}%`,
     backgroundPosition: `${left}% ${top}%`,
     aspectRatio: ratio,
-    width: `min(100%, ${ratio * 100}cqh)`,
-  };
+    "--art-ratio": ratio,
+  } as CSSProperties;
   return <div className="building-art" aria-hidden="true"><div style={style} /></div>;
 }

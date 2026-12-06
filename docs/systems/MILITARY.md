@@ -6,12 +6,13 @@ Zakres M3 według [planu](../PLAN.md), rozwijany na podstawie [GDD §10–13](..
 
 - Panel **Armie** pozwala werbować oddziały z koszar we własnej osadzie. Footmen są dostępni od razu. Osiem pozostałych oddziałów wiąże się z istniejącymi badaniami, a część wymaga wyższego poziomu koszar. Koszary można zbudować od drugiego poziomu osady, także w osadach bez złoża rezerw.
 - Ukończony werbunek tworzy armię albo uzupełnia wskazaną armię stacjonującą w osadzie. Armia mieści do sześciu oddziałów. Jeśli armia odejdzie przed ukończeniem projektu, nowy oddział zostaje w osadzie jako osobna armia.
+- Każdy typ oddziału ma pięć poziomów z osobnymi ilustracjami. W werbunku wybiera się poziom nowego oddziału. Koszary muszą mieć co najmniej ten poziom oraz spełniać bazowy wymóg danego typu. Wyższe poziomy zwiększają liczebność, koszt i bazowy czas werbunku. Armia we własnej osadzie może szkolić posiadany oddział o jeden poziom za różnicę w kosztach. Na czas szkolenia armia pozostaje w osadzie. Starsze zapisy traktują zapisane oddziały jako oddziały poziomu pierwszego.
 - We własnej osadzie można przydzielić generała. Jeden generał dowodzi jedną armią i może równocześnie pełnić urząd w radzie. Każdy jego poziom daje 4% bazowej premii do tempa marszu. Panel oddziału podaje cel i pozostały czas całej trasy. Werbunek, skład, dowódca i marsz są częścią zapisu kampanii.
 - Szablony, zaopatrzenie polowe, rozstrzyganie bitew i oblężenia należą do kolejnych prac M3.
 
 ## Przepływ rozgrywki
 
-1. Gracz rekrutuje oddziały z dostępnych definicji, składa armię i może zapisać jej skład jako szablon. Dane określają klasy oddziałów, parametry, koszty, wymagania i limity. Dziesięć poziomów rozwoju to docelowy system. Odblokowanie kolejnych poziomów wiąże się z M4.
+1. Gracz rekrutuje i szkoli oddziały z dostępnych definicji. Dane określają klasy oddziałów, parametry, koszty, wymagania i limity. Zapisywanie składu jako szablonu należy do kolejnych prac M3.
 2. Armia otrzymuje cel i przemieszcza się po [grafie dróg](WORLD_AND_EXPANSION.md). Trasa ma obliczony czas. Zaopatrzenie wpływa na sprawność armii. Pełne zasady przepustowości, linii dostaw i skutków odcięcia wymagają doprecyzowania.
 3. Bitwy rozstrzyga symulacja. Skład, teren i morale wpływają na wynik. Raport pokazuje przebieg i straty. GDD opisuje fazy walki, formację i doświadczenie jako elementy docelowego modelu.
 4. Ufortyfikowane miasto może wymagać oblężenia. M3 określi skutki zdobycia miasta głównego i podlokacji, w tym los działających placówek. Rozliczenie roszczeń, warunków pokoju i aneksji należy do M5.

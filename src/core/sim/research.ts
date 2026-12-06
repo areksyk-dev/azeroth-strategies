@@ -24,17 +24,19 @@ export class ResearchSystem {
   readonly byId: ReadonlyMap<Id, TechnologyDef>;
   private readonly gates = new Map<Id, TechnologyDef[]>();
   private readonly companyGates = new Map<Id, TechnologyDef[]>();
+  private readonly improvements = new Map<Id, TechnologyDef[]>();
   private readonly bonusCache = new WeakMap<FactionState, { completed: number; modifiers: Map<BonusTarget, number> }>();
 
   constructor(readonly data: ResearchDef | undefined, private readonly seed: number) {
     this.byId = new Map(data?.technologies.map((tech) => [tech.id, tech]));
     for (const tech of this.byId.values()) {
       for (const effect of tech.effects) {
-        if (effect.kind === "bonus") continue;
-        const index = effect.kind === "building" ? this.gates : this.companyGates;
-        const gates = index.get(effect.id) ?? [];
-        gates.push(tech);
-        index.set(effect.id, gates);
+        const index = effect.kind === "building" ? this.gates : effect.kind === "unit" ? this.companyGates : this.improvements;
+        if (effect.kind === "bonus" && !effect.target.startsWith("output:")) continue;
+        const id = effect.kind === "bonus" ? effect.target.slice("output:".length) : effect.id;
+        const matching = index.get(id) ?? [];
+        if (!matching.includes(tech)) matching.push(tech);
+        index.set(id, matching);
       }
     }
   }
@@ -151,6 +153,10 @@ export class ResearchSystem {
   buildingGate(faction: FactionState, building: Id): TechnologyDef[] {
     const gates = this.gates.get(building) ?? [];
     return gates.some((tech) => faction.research?.completed.includes(tech.id)) ? [] : gates;
+  }
+
+  buildingTechnologies(building: Id) {
+    return [...new Set([...(this.gates.get(building) ?? []), ...(this.improvements.get(building) ?? [])])];
   }
 
   companyGate(faction: FactionState, company: Id): TechnologyDef[] {
