@@ -27,6 +27,9 @@ const ROLE_NAME: Record<CompanyDef["role"], string> = { infantry: "piechota", ra
  * A battle in a town, in 3D: deployment by drag and drop, then the replay of the simulated battle.
  * The player's army (side 0) comes in from `edges[0]`, the enemy from `edges[1]`.
  */
+/** Factions whose troops are drawn as hooded outlaws. */
+const OUTLAW = /bandit|defias|outlaw/i;
+
 export function BattleView({ field, title, player, enemy, edges, playerAttacks, seed, onClose }: {
   field: Field;
   title: string;
@@ -39,8 +42,8 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
 }) {
   const own = 0 as const;
   const regs: ViewRegiment[] = useMemo(() => [
-    ...player.companies.map((company) => ({ side: 0 as const, company, men: company.soldiers })),
-    ...enemy.companies.map((company) => ({ side: 1 as const, company, men: company.soldiers })),
+    ...player.companies.map((company) => ({ side: 0 as const, company, men: company.soldiers, outlaw: OUTLAW.test(player.faction) })),
+    ...enemy.companies.map((company) => ({ side: 1 as const, company, men: company.soldiers, outlaw: OUTLAW.test(enemy.faction) })),
   ], [player, enemy]);
   const enemyPlaces = useMemo(() => autoDeploy(field, edges[1], enemy.companies), [field, edges, enemy]);
   const [places, setPlaces] = useState<Placement[]>(() => autoDeploy(field, edges[0], player.companies));
