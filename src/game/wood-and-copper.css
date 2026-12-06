@@ -142,7 +142,7 @@
 .game .res-inc { color: #5d412b; font-size: 11px; text-shadow: none; }
 .game .res-inc.pos { color: #295222; }
 .game .res-inc.neg { color: #87281e; }
-.game .res .tooltip { line-height: normal; white-space: normal; }
+.game .resource-preview { line-height: normal; white-space: normal; }
 
 @media (max-width: 1540px) {
   .game { --hud-base: 104px; }
@@ -152,10 +152,26 @@
   .game .emblem { padding-left: 53px; }
   .game .emblem-medal { width: 39px; height: 39px; top: 2px; }
   .game .emblem-flag { width: 19px; height: 24px; }
-  .game .res .tooltip { position: fixed; top: 94px; left: 9px; }
+  .game .resource-preview { position: fixed; top: 94px; left: 9px; }
   .game .paused { top: 96px; }
 }
 
 @media (max-width: 650px) {
   .game .resources { width: 94%; }
 }
+
+.game .resource-item { position: relative; flex: none; }
+.game button.res { border: 0; background: transparent; text-align: left; cursor: pointer; }
+.game button.res[aria-expanded='true'] { background: #8752273d; box-shadow: inset 0 0 0 1px #97642475; }
+.game .resource-ledger { position: fixed; inset: calc(var(--hud-base) - 13px) 0 auto; width: min(390px, calc(100vw - 24px)); max-height: 65vh; margin: 0 auto; padding: 0; color: var(--ink); overflow: auto; }
+.game .resource-ledger .titlebar { justify-content: flex-start; padding-inline: 12px; }
+.game .resource-ledger h2 { margin: 0; font-size: 15px; font-weight: normal; }
+.game .resource-ledger .x { margin-left: auto; }
+.game .resource-ledger-page { padding: 12px 15px; }
+.game .resource-description { margin: 0 0 10px; }
+.game .resource-balance { display: grid; gap: 5px; margin: 0; }
+.game .resource-balance > div { display: flex; justify-content: space-between; gap: 12px; }
+.game .resource-balance dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.game .resource-total { padding-top: 5px; border-top: 1px solid currentColor; }
+.game .resource-ledger .pos { color: #295222; }
+.game .resource-ledger .neg { color: #87281e; }

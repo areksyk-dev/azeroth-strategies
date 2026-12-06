@@ -85,7 +85,7 @@ export function App({ data: rawData }: { data: GameData }) {
         setSpeed(client.speed === 0 ? lastSpeed.current : 0);
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
       else if (e.key === "Escape") {
-        if (document.querySelector(".campaign-alert-list:popover-open")) return;
+        if (document.querySelector("[popover]:popover-open")) return;
         if (selectedUnit != null) setSelectedUnit(null);
         else if (tab) setTab(null);
         else setMenu((m) => !m);
