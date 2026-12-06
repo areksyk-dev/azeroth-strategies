@@ -8,7 +8,7 @@ import {
   type BattleResult, type DeployInfo, type Edge, type Placement,
 } from "../../core/battle/sim";
 import {
-  BattleCamera, Missiles, RangeRing, Regiments, SceneSetting, Terrain, Trees, Zones, TICKS_PER_SECOND,
+  BattleCamera, Decor, Missiles, RangeRing, Regiments, SceneSetting, Terrain, Trees, Zones, TICKS_PER_SECOND,
   type Playback, type ViewRegiment,
 } from "./BattleScene";
 import "./battle.css";
@@ -155,12 +155,13 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
 
   return (
     <div className="battle-view">
-      <Canvas shadows camera={{ fov: 34, near: 1, far: 1200, position: [0, 110, 90] }} gl={{ antialias: true }}
+      <Canvas shadows camera={{ fov: 34, near: 0.5, far: 2000, position: [0, 150, 120] }} gl={{ antialias: true }}
         onPointerMissed={() => setHover(null)} style={{ position: "absolute", inset: 0 }}>
         <SceneSetting site={field.site} />
         <BattleCamera size={field.site.size} busy={busy} />
         <Terrain field={field} onPoint={onPoint} />
         <Trees field={field} />
+        <Decor field={field} />
         {!result && <Zones field={field} edges={edges} side={own} />}
         <Regiments site={field.site} regs={regs} placements={dragged ? all.map((p, i) => (i === drag ? dragged : p)) : all} result={result} play={play} own={own}
           onGrab={(i) => { busy.current = true; setDrag(i); setPreview({ p: places[i], info: info(i, places[i]) }); }}

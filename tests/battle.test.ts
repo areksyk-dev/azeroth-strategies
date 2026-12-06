@@ -26,11 +26,11 @@ const HUMANS = ["footmen", "footmen", "longbow_company", "mounted_patrol", "chap
 
 describe("battlefield", () => {
   it("rasterises the Goldshire site: river, bridge, ford, village", () => {
-    expect(groundAt(goldshire, 92, 30)).toBe("water");
-    expect(groundAt(goldshire, 94.5, 51)).toBe("bridge");
-    expect(groundAt(goldshire, 93, 80)).toBe("ford");
-    expect(groundAt(goldshire, 50, 46)).toBe("building");
-    expect(groundAt(goldshire, 130, 15)).toBe("forest");
+    expect(groundAt(goldshire, 203, 60)).toBe("water");
+    expect(groundAt(goldshire, 212.6, 114.8)).toBe("bridge");
+    expect(groundAt(goldshire, 209.2, 180)).toBe("ford");
+    expect(groundAt(goldshire, 112.5, 103.5)).toBe("building");
+    expect(groundAt(goldshire, 290, 35)).toBe("forest");
   });
 
   it("generates a different field for every town", () => {

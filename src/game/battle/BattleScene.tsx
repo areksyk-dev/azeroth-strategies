@@ -2,9 +2,11 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import type { CompanyDef } from "../../core/data/types";
-import { groundAt, siteGround, siteHeight, type BattleSiteDef, type Field } from "../../core/battle/field";
+import { groundAt, siteHeight, type BattleSiteDef, type Field } from "../../core/battle/field";
+import type { Vec2 } from "../../core/data/types";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
-import { engineGeometry, figureGeometry, formation, lookOf, type Look } from "./figures";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { engineGeometry, formation, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
 
 /** One company on the field, as the view needs it. */
 export interface ViewRegiment { side: 0 | 1; company: CompanyDef; men: number }
@@ -16,124 +18,331 @@ export interface Playback {
   speed: number;
 }
 
-export const TICKS_PER_SECOND = 24;
+export const TICKS_PER_SECOND = 8;
 
-/** Height of the ground surface (river beds sink, the bridge deck sits on top). */
+/** Height of the ground surface: smooth hills, river beds and shallows; soldiers on the bridge walk on its deck. */
 export function surfaceY(site: BattleSiteDef, x: number, y: number) {
-  const g = siteGround(site, [x, y]);
-  const h = siteHeight(site, [x, y]);
-  if (g === "water") return h - 1.8;
-  if (g === "ford") return h - 0.7;
-  if (g === "bridge") return 0.5;
+  const h = terrainY(site, x, y);
+  for (const f of site.features) if (f.kind === "bridge" && Math.hypot(x - f.at[0], y - f.at[1]) < f.r) return Math.max(h, 0.75);
   return h;
 }
 
-const GROUND_COLOR: Record<string, string> = {
-  open: "#7c8748", road: "#8c7150", forest: "#4f5f33", hill: "#8a8a58", ford: "#6f6a4c", bridge: "#7c8748", water: "#4b5a4a", building: "#8c7150",
+function distSeg(px: number, py: number, a: Vec2, b: Vec2) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy);
+}
+const distPath = (px: number, py: number, path: Vec2[]) => {
+  let d = Infinity;
+  for (let i = 1; i < path.length; i++) d = Math.min(d, distSeg(px, py, path[i - 1], path[i]));
+  return d;
 };
+const smooth = (e0: number, e1: number, x: number) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+function inPoly(x: number, y: number, poly: Vec2[]) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** Bare terrain height, rounded off at the river banks (no steps). */
+export function terrainY(site: BattleSiteDef, x: number, y: number) {
+  let h = siteHeight(site, [x, y]) + (vnoise(x * 0.05, y * 0.05) - 0.5) * 0.9;
+  for (const f of site.features) if (f.kind === "river") {
+    const d = distPath(x, y, f.path);
+    let depth = 2.4 * smooth(f.width / 2 + 3, f.width / 2 - 1.5, d);
+    for (const g of site.features) if (g.kind === "ford") depth *= 0.35 + 0.65 * smooth(g.r * 0.6, g.r * 1.4, Math.hypot(x - g.at[0], y - g.at[1]));
+    h -= depth;
+  }
+  return h;
+}
 
 function hash(x: number, y: number) {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return s - Math.floor(s);
 }
+function vnoise(x: number, y: number) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const fbm = (x: number, y: number) => vnoise(x, y) * 0.5 + vnoise(x * 2.1, y * 2.1) * 0.3 + vnoise(x * 4.3, y * 4.3) * 0.2;
+
+const PAL = {
+  grass: new THREE.Color("#6f8a3e"), grassDry: new THREE.Color("#a29a55"), grassDeep: new THREE.Color("#4f6a2e"), forest: new THREE.Color("#3f4f26"),
+  road: new THREE.Color("#8a6b48"), roadEdge: new THREE.Color("#7a6a44"), mud: new THREE.Color("#5d5236"), bed: new THREE.Color("#4a4d3c"),
+  rock: new THREE.Color("#8d8a7a"), farm: new THREE.Color("#c2a54e"), farmGreen: new THREE.Color("#8a9a3e"), outside: new THREE.Color("#55653a"),
+};
+
+/** Ground colour at a point: meadow patches, dirt roads with soft verges, muddy banks, crop fields. */
+function groundColor(site: BattleSiteDef, field: Field, x: number, y: number, c: THREE.Color) {
+  const n = fbm(x * 0.03, y * 0.03);
+  c.copy(PAL.grass).lerp(PAL.grassDry, smooth(0.45, 0.75, n)).lerp(PAL.grassDeep, smooth(0.5, 0.2, fbm(x * 0.02 + 7, y * 0.02 + 3)) * 0.8);
+  const inside = x >= 0 && y >= 0 && x <= site.size[0] && y <= site.size[1];
+  const cx = Math.min(site.size[0] - 0.01, Math.max(0, x)), cy = Math.min(site.size[1] - 0.01, Math.max(0, y));
+  if (groundAt(field, cx, cy) === "forest") c.lerp(PAL.forest, 0.75);
+  const h = siteHeight(site, [cx, cy]);
+  if (h > 6) c.lerp(PAL.rock, smooth(6, 16, h) * 0.45 * smooth(0.4, 0.7, fbm(x * 0.08, y * 0.08)));
+  for (const f of site.features) {
+    if (f.kind === "farm" && inPoly(x, y, f.poly)) {
+      const rows = Math.sin((x * 0.8 + y * 0.35)) > 0 ? 1 : 0.82;
+      c.copy(f.poly[0][0] % 2 < 1 ? PAL.farm : PAL.farmGreen).multiplyScalar(rows);
+    }
+    if (f.kind === "road") {
+      const d = distPath(x, y, f.path);
+      c.lerp(PAL.roadEdge, smooth(f.width / 2 + 2.5, f.width / 2, d) * 0.5);
+      c.lerp(PAL.road, smooth(f.width / 2 + 0.3, f.width / 2 - 1.2, d) * (0.85 + fbm(x * 0.4, y * 0.4) * 0.15));
+    }
+    if (f.kind === "river") {
+      const d = distPath(x, y, f.path);
+      c.lerp(PAL.mud, smooth(f.width / 2 + 4, f.width / 2 + 0.5, d) * 0.8);
+      c.lerp(PAL.bed, smooth(f.width / 2, f.width / 2 - 2, d));
+    }
+  }
+  if (!inside) c.lerp(PAL.outside, 0.35);
+  c.offsetHSL(0, 0, (hash(x * 1.3, y * 1.7) - 0.5) * 0.035);
+}
 
 function Terrain({ field, onPoint }: { field: Field; onPoint: (p: Placement | null, e: ThreeEvent<PointerEvent>) => void }) {
-  const [W, H] = field.site.size;
+  const { site } = field;
+  const [W, H] = site.size;
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(W + 40, H + 40, W + 40, H + 40);
+    const g = new THREE.PlaneGeometry(W + 160, H + 160, Math.round((W + 160) / 1.25), Math.round((H + 160) / 1.25));
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position;
-    const col: number[] = [];
-    const c = new THREE.Color(), hill = new THREE.Color("#9a9467"), outside = new THREE.Color("#5d6438");
+    const col = new Float32Array(pos.count * 3);
+    const c = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i) + W / 2, y = pos.getZ(i) + H / 2;
-      const inside = x >= 0 && y >= 0 && x <= W && y <= H;
-      const cx = Math.min(W - 0.01, Math.max(0, x)), cy = Math.min(H - 0.01, Math.max(0, y));
-      const ground = groundAt(field, cx, cy);
-      pos.setY(i, surfaceY(field.site, cx, cy) - (inside ? 0 : 0.4));
-      c.set(GROUND_COLOR[ground]);
-      const h = siteHeight(field.site, [cx, cy]);
-      if (h > 2 && ground !== "road") c.lerp(hill, Math.min(1, (h - 2) / 6) * 0.6);
-      if (!inside) c.lerp(outside, 0.5);
-      c.offsetHSL(0, 0, (hash(x * 0.7, y * 0.9) - 0.5) * 0.05);
-      col.push(c.r, c.g, c.b);
+      pos.setY(i, terrainY(site, x, y));
+      groundColor(site, field, x, y, c);
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
-    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
     return g;
-  }, [field, W, H]);
+  }, [field, site, W, H]);
   const toField = (p: THREE.Vector3): Placement => ({ x: p.x + W / 2, y: p.z + H / 2 });
   return (
     <mesh geometry={geo} receiveShadow
       onPointerMove={(e) => onPoint(toField(e.point), e)}
       onPointerDown={(e) => onPoint(toField(e.point), e)}
       onPointerLeave={(e) => onPoint(null, e)}>
-      <meshStandardMaterial vertexColors roughness={0.95} flatShading />
+      <meshStandardMaterial vertexColors roughness={0.97} />
     </mesh>
   );
 }
 
 function Water({ site }: { site: BattleSiteDef }) {
   const [W, H] = site.size;
+  const mat = useMemo(() => new THREE.MeshPhongMaterial({ color: "#1f3c44", specular: "#2a3a40", shininess: 40, transparent: true, opacity: 0.92 }), []);
+  useFrame(({ clock }) => { mat.color.setHSL(0.53, 0.37, 0.19 + Math.sin(clock.elapsedTime * 0.6) * 0.006); });
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.55, 0]}>
-      <planeGeometry args={[W + 40, H + 40]} />
-      <meshStandardMaterial color="#4d6c78" roughness={0.2} metalness={0.15} transparent opacity={0.85} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.9, 0]} material={mat} receiveShadow>
+      <planeGeometry args={[W + 160, H + 160]} />
     </mesh>
   );
 }
 
+/** Instanced scatter: one InstancedMesh per geometry, matrices and colours from `spots`. */
+function Scatter({ geo, spots, material, shadow = true }: { geo: THREE.BufferGeometry; spots: { m: THREE.Matrix4; c?: THREE.Color }[]; material: THREE.Material; shadow?: boolean }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const mesh = ref.current!;
+    spots.forEach((s, i) => { mesh.setMatrixAt(i, s.m); if (s.c) mesh.setColorAt(i, s.c); });
+    mesh.count = spots.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [spots]);
+  return <instancedMesh ref={ref} args={[geo, material, Math.max(1, spots.length)]} castShadow={shadow} receiveShadow />;
+}
+
+const place = (x: number, y: number, z: number, ry: number, s: number, sy = s) =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, sy, s));
+
 function Trees({ field }: { field: Field }) {
   const { site } = field;
   const [W, H] = site.size;
-  const refs = { trunk: useRef<THREE.InstancedMesh>(null), pine: useRef<THREE.InstancedMesh>(null), oak: useRef<THREE.InstancedMesh>(null) };
-  const spots = useMemo(() => {
-    const out: { x: number; y: number; s: number; pine: boolean; r: number }[] = [];
-    for (let y = 1.5; y < H; y += 3.2) for (let x = 1.5; x < W; x += 3.2) {
-      const jx = x + (hash(x, y) - 0.5) * 2.4, jy = y + (hash(y, x) - 0.5) * 2.4;
-      if (jx < 0 || jy < 0 || jx >= W || jy >= H || groundAt(field, jx, jy) !== "forest") continue;
-      out.push({ x: jx, y: jy, s: 0.75 + hash(jx, 3) * 0.5, pine: hash(jx, jy) < 0.5, r: hash(jy, 7) * 6 });
-    }
-    // A fringe of woods beyond the field so it does not end at a hard edge.
-    for (let i = 0; i < 260; i++) {
-      const a = hash(i, 1) * Math.PI * 2, d = 6 + hash(i, 2) * 14;
-      const x = W / 2 + Math.cos(a) * (W / 2 + d), y = H / 2 + Math.sin(a) * (H / 2 + d);
-      if (x > -1 && y > -1 && x < W + 1 && y < H + 1) continue;
-      out.push({ x, y, s: 0.8 + hash(i, 3) * 0.6, pine: hash(i, 4) < 0.6, r: hash(i, 5) * 6 });
-    }
-    return out;
-  }, [field, W, H]);
   const geos = useMemo(() => {
-    const trunk = new THREE.CylinderGeometry(0.3, 0.45, 2.2, 5); trunk.translate(0, 1.1, 0);
-    const pine = new THREE.ConeGeometry(2.1, 5.8, 6); pine.translate(0, 4.6, 0);
-    const oak = new THREE.IcosahedronGeometry(2.3, 0); oak.translate(0, 3.9, 0);
+    const trunk = new THREE.CylinderGeometry(0.25, 0.4, 3.2, 6); trunk.translate(0, 1.6, 0);
+    const pine = mergeGeometries([
+      new THREE.ConeGeometry(2.6, 4.2, 7).translate(0, 4.2, 0).toNonIndexed(),
+      new THREE.ConeGeometry(2.1, 3.6, 7).translate(0, 6.2, 0).toNonIndexed(),
+      new THREE.ConeGeometry(1.4, 3.0, 7).translate(0, 8.0, 0).toNonIndexed(),
+    ])!;
+    const oak = mergeGeometries([
+      new THREE.IcosahedronGeometry(2.6, 1).translate(0, 5.4, 0),
+      new THREE.IcosahedronGeometry(2.0, 1).translate(1.6, 4.6, 0.6),
+      new THREE.IcosahedronGeometry(1.9, 1).translate(-1.4, 4.8, -0.8),
+      new THREE.IcosahedronGeometry(1.7, 1).translate(0.2, 6.8, -0.4),
+    ])!;
     return { trunk, pine, oak };
   }, []);
-  useEffect(() => {
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
-    let ti = 0, pi = 0, oi = 0;
-    for (const t of spots) {
-      const cx = Math.min(W - 0.01, Math.max(0, t.x)), cy = Math.min(H - 0.01, Math.max(0, t.y));
-      p.set(t.x - W / 2, surfaceY(site, cx, cy) - 0.3, t.y - H / 2);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t.r);
-      s.set(t.s, t.s * (0.9 + hash(t.x, t.y) * 0.3), t.s);
-      m.compose(p, q, s);
-      refs.trunk.current!.setMatrixAt(ti++, m);
-      if (t.pine) { refs.pine.current!.setMatrixAt(pi, m); c.setHSL(0.27 + hash(t.x, 9) * 0.05, 0.32, 0.2 + hash(t.y, 9) * 0.07); refs.pine.current!.setColorAt(pi++, c); }
-      else { refs.oak.current!.setMatrixAt(oi, m); c.setHSL(0.16 + hash(t.x, 8) * 0.07, 0.38, 0.28 + hash(t.y, 8) * 0.08); refs.oak.current!.setColorAt(oi++, c); }
+  const spots = useMemo(() => {
+    const trunk: { m: THREE.Matrix4 }[] = [], pine: { m: THREE.Matrix4; c: THREE.Color }[] = [], oak: { m: THREE.Matrix4; c: THREE.Color }[] = [];
+    const add = (x: number, y: number, s: number, isPine: boolean) => {
+      const m = place(x - W / 2, terrainY(site, x, y) - 0.3, y - H / 2, hash(x, y) * 6, s, s * (0.85 + hash(y, x) * 0.35));
+      trunk.push({ m });
+      const c = new THREE.Color();
+      if (isPine) { c.setHSL(0.28 + hash(x, 9) * 0.05, 0.3, 0.18 + hash(y, 9) * 0.06); pine.push({ m, c }); }
+      else { c.setHSL(0.17 + hash(x, 8) * 0.07, 0.36, 0.24 + hash(y, 8) * 0.08); oak.push({ m, c }); }
+    };
+    for (let y = 2; y < H; y += 4.2) for (let x = 2; x < W; x += 4.2) {
+      const jx = x + (hash(x, y) - 0.5) * 3.4, jy = y + (hash(y, x) - 0.5) * 3.4;
+      if (jx < 0 || jy < 0 || jx >= W || jy >= H || groundAt(field, jx, jy) !== "forest") continue;
+      add(jx, jy, 0.8 + hash(jx, 3) * 0.55, hash(jx, jy) < 0.45);
     }
-    for (const [ref, n] of [[refs.trunk, ti], [refs.pine, pi], [refs.oak, oi]] as const) {
-      ref.current!.count = n;
-      ref.current!.instanceMatrix.needsUpdate = true;
-      if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
+    // Lone trees and hedgerows dot the open ground (looks only, the battle ignores them).
+    for (let i = 0; i < 70; i++) {
+      const x = hash(i, 11) * W, y = hash(i, 12) * H;
+      if (groundAt(field, x, y) !== "open" || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
+      add(x, y, 0.9 + hash(i, 13) * 0.4, false);
     }
-  }, [spots, site, W, H, refs.trunk, refs.pine, refs.oak]);
-  const n = spots.length;
+    // Woods beyond the field so it never ends at a hard edge.
+    for (let i = 0; i < 1400; i++) {
+      const a = hash(i, 1) * Math.PI * 2, d = 8 + hash(i, 2) * 70;
+      const x = W / 2 + Math.cos(a) * (W / 2 + d), y = H / 2 + Math.sin(a) * (H / 2 + d);
+      if (x > -2 && y > -2 && x < W + 2 && y < H + 2) continue;
+      add(x, y, 0.85 + hash(i, 3) * 0.6, hash(i, 4) < 0.55);
+    }
+    return { trunk, pine, oak };
+  }, [field, site, W, H]);
+  const mats = useMemo(() => ({
+    trunk: new THREE.MeshStandardMaterial({ color: "#4a3524", roughness: 1 }),
+    leaf: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, flatShading: true }),
+  }), []);
   return (
     <group>
-      <instancedMesh ref={refs.trunk} args={[geos.trunk, undefined, n]} castShadow><meshStandardMaterial color="#4a3524" flatShading /></instancedMesh>
-      <instancedMesh ref={refs.pine} args={[geos.pine, undefined, n]} castShadow receiveShadow><meshStandardMaterial color="#ffffff" flatShading roughness={1} /></instancedMesh>
-      <instancedMesh ref={refs.oak} args={[geos.oak, undefined, n]} castShadow receiveShadow><meshStandardMaterial color="#ffffff" flatShading roughness={1} /></instancedMesh>
+      <Scatter geo={geos.trunk} spots={spots.trunk} material={mats.trunk} />
+      <Scatter geo={geos.pine} spots={spots.pine} material={mats.leaf} />
+      <Scatter geo={geos.oak} spots={spots.oak} material={mats.leaf} />
+    </group>
+  );
+}
+
+/** Grass tufts, stones, fences around fields and rows of crops. */
+function Decor({ field }: { field: Field }) {
+  const { site } = field;
+  const [W, H] = site.size;
+  const geos = useMemo(() => {
+    // A blade is a thin leaning triangle; a tuft is five of them.
+    const blade = (rot: number, lean: number, h: number) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute([-0.05, 0, 0, 0.05, 0, 0, lean, h, 0.02], 3));
+      g.computeVertexNormals();
+      return g.rotateY(rot);
+    };
+    const tuft = mergeGeometries([blade(0, 0.1, 0.55), blade(1.2, -0.15, 0.45), blade(2.4, 0.05, 0.6), blade(3.7, 0.18, 0.4), blade(5.0, -0.08, 0.5)])!;
+    const rock = new THREE.DodecahedronGeometry(0.7, 0);
+    const post = new THREE.BoxGeometry(0.14, 1.1, 0.14).translate(0, 0.55, 0);
+    const rail = new THREE.BoxGeometry(0.06, 0.08, 1).translate(0, 0, 0.5);
+    const wheat = new THREE.ConeGeometry(0.35, 1.0, 4).translate(0, 0.5, 0);
+    return { tuft, rock, post, rail, wheat };
+  }, []);
+  const spots = useMemo(() => {
+    const tufts: { m: THREE.Matrix4; c: THREE.Color }[] = [], rocks: { m: THREE.Matrix4; c: THREE.Color }[] = [];
+    const posts: { m: THREE.Matrix4 }[] = [], rails: { m: THREE.Matrix4 }[] = [], wheat: { m: THREE.Matrix4; c: THREE.Color }[] = [];
+    const farms = site.features.filter((f) => f.kind === "farm");
+    for (let i = 0; i < 30000; i++) {
+      const x = hash(i, 21) * W, y = hash(i, 22) * H;
+      const g = groundAt(field, x, y);
+      if (g !== "open" && g !== "hill" && g !== "forest") continue;
+      if (farms.some((f) => inPoly(x, y, f.poly))) continue;
+      const c = new THREE.Color().setHSL(0.2 + hash(i, 23) * 0.06, 0.42, 0.34 + hash(i, 24) * 0.12);
+      tufts.push({ m: place(x - W / 2, terrainY(site, x, y) - 0.05, y - H / 2, hash(i, 25) * 6, 0.7 + hash(i, 26) * 0.8), c });
+    }
+    for (let i = 0; i < 160; i++) {
+      const x = hash(i, 31) * W, y = hash(i, 32) * H;
+      const g = groundAt(field, x, y);
+      if (g === "water" || g === "road" || g === "building" || g === "bridge") continue;
+      const c = new THREE.Color().setHSL(0.1, 0.05, 0.45 + hash(i, 33) * 0.15);
+      const s = 0.5 + hash(i, 34) * 1.4;
+      rocks.push({ m: place(x - W / 2, terrainY(site, x, y), y - H / 2, hash(i, 35) * 6, s, s * 0.6), c });
+    }
+    for (const f of farms) {
+      const poly = f.poly;
+      for (let k = 0; k < poly.length; k++) {
+        const a = poly[k], b = poly[(k + 1) % poly.length];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+        for (let d = 0; d < len; d += 3) {
+          const x = a[0] + ((b[0] - a[0]) * d) / len, y = a[1] + ((b[1] - a[1]) * d) / len;
+          const gy = terrainY(site, x, y);
+          posts.push({ m: place(x - W / 2, gy, y - H / 2, yaw, 1) });
+          const seg = Math.min(3, len - d);
+          for (const ry of [0.45, 0.85]) rails.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x - W / 2, gy + ry, y - H / 2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), new THREE.Vector3(1, 1, seg)) });
+        }
+      }
+      const ripe = f.poly[0][0] % 2 < 1;
+      const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+      for (let y = Math.min(...ys); y < Math.max(...ys); y += 1.6) for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.9) {
+        if (!inPoly(x, y, poly) || hash(x, y) < 0.25) continue;
+        const c = new THREE.Color(ripe ? "#c9a64a" : "#8fa043").offsetHSL(0, 0, (hash(y, x) - 0.5) * 0.08);
+        wheat.push({ m: place(x - W / 2, terrainY(site, x, y), y - H / 2, hash(x, 2) * 3, 0.9 + hash(x, y) * 0.3, 0.8 + hash(y, 3) * 0.4), c });
+      }
+    }
+    return { tufts, rocks, posts, rails, wheat };
+  }, [field, site, W, H]);
+  const mats = useMemo(() => ({
+    grass: new THREE.MeshStandardMaterial({ color: "#ffffff", side: THREE.DoubleSide, roughness: 1 }),
+    rock: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, flatShading: true }),
+    wood: new THREE.MeshStandardMaterial({ color: "#5a4430", roughness: 1 }),
+    wheat: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, flatShading: true }),
+  }), []);
+  return (
+    <group>
+      <Scatter geo={geos.tuft} spots={spots.tufts} material={mats.grass} shadow={false} />
+      <Scatter geo={geos.rock} spots={spots.rocks} material={mats.rock} />
+      <Scatter geo={geos.post} spots={spots.posts} material={mats.wood} />
+      <Scatter geo={geos.rail} spots={spots.rails} material={mats.wood} />
+      <Scatter geo={geos.wheat} spots={spots.wheat} material={mats.wheat} shadow={false} />
+    </group>
+  );
+}
+
+/** Half-timbered house: stone footing, plaster walls with dark beams, gabled roof, chimney. */
+function House({ w, d, seed }: { w: number; d: number; seed: number }) {
+  const wallH = 3.4, roofH = 2.6 + hash(seed, 1) * 0.8;
+  const roofGeo = useMemo(() => {
+    const shape = new THREE.Shape([new THREE.Vector2(-d / 2 - 0.5, 0), new THREE.Vector2(d / 2 + 0.5, 0), new THREE.Vector2(0, roofH)]);
+    const g = new THREE.ExtrudeGeometry(shape, { depth: w + 0.8, bevelEnabled: false });
+    g.translate(0, 0, -(w + 0.8) / 2);
+    g.rotateY(Math.PI / 2);
+    return g;
+  }, [w, d, roofH]);
+  const gableGeo = useMemo(() => {
+    const shape = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, roofH - 0.3)]);
+    const g = new THREE.ExtrudeGeometry(shape, { depth: w - 0.02, bevelEnabled: false });
+    g.translate(0, 0, -(w - 0.02) / 2);
+    g.rotateY(Math.PI / 2);
+    return g;
+  }, [w, d, roofH]);
+  const roof = ["#7b4a2c", "#8e5a33", "#6d5a45", "#5f4a3a"][Math.floor(hash(seed, 2) * 4)];
+  const beams: [number, number, number, number, number, number][] = [];
+  for (const side of [-1, 1]) {
+    for (let k = -2; k <= 2; k++) beams.push([(k * w) / 5, wallH / 2, side * (d / 2 + 0.03), 0.18, wallH, 0.06]);
+    beams.push([0, wallH - 0.1, side * (d / 2 + 0.03), w, 0.18, 0.06]);
+    beams.push([0, 1.4, side * (d / 2 + 0.03), w, 0.14, 0.06]);
+    for (const k of [-1.5, 1.5]) beams.push([(k * w) / 5, 2.2, side * (d / 2 + 0.06), 0.8, 0.9, 0.06]);
+  }
+  return (
+    <group>
+      <mesh position={[0, 0.35, 0]} castShadow receiveShadow><boxGeometry args={[w + 0.3, 0.7, d + 0.3]} /><meshStandardMaterial color="#8a8578" roughness={1} /></mesh>
+      <mesh position={[0, wallH / 2 + 0.3, 0]} castShadow receiveShadow><boxGeometry args={[w, wallH, d]} /><meshStandardMaterial color="#ddd1b3" roughness={0.95} /></mesh>
+      <mesh geometry={gableGeo} position={[0, wallH + 0.3, 0]} castShadow><meshStandardMaterial color="#d6c9aa" roughness={0.95} /></mesh>
+      {beams.map((b, i) => (
+        <mesh key={i} position={[b[0], b[1] + 0.3, b[2]]} castShadow>
+          <boxGeometry args={[b[3], b[4], b[5]]} />
+          <meshStandardMaterial color={i % 7 >= 5 ? "#2a2219" : "#3d2c1d"} roughness={1} />
+        </mesh>
+      ))}
+      <mesh geometry={roofGeo} position={[0, wallH + 0.3, 0]} castShadow receiveShadow><meshStandardMaterial color={roof} roughness={0.9} flatShading /></mesh>
+      <mesh position={[w * 0.28, wallH + roofH * 0.75, d * 0.12]} castShadow><boxGeometry args={[0.7, 2.2, 0.7]} /><meshStandardMaterial color="#7a746a" roughness={1} /></mesh>
+      <mesh position={[0, 1.4, d / 2 + 0.05]}><boxGeometry args={[1.0, 1.9, 0.06]} /><meshStandardMaterial color="#3a2818" /></mesh>
     </group>
   );
 }
@@ -144,33 +353,25 @@ function Buildings({ site }: { site: BattleSiteDef }) {
     <group>
       {site.features.map((f, i) => {
         if (f.kind === "building") {
-          const y = siteHeight(site, f.at);
-          const [w, d] = f.size;
+          const y = Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => terrainY(site, f.at[0] + a * f.size[0] / 2, f.at[1] + b * f.size[1] / 2)));
           return (
-            <group key={i} position={[f.at[0] - W / 2, y, f.at[1] - H / 2]} rotation={[0, -(f.rot ?? 0), 0]}>
-              <mesh position={[0, 1.6, 0]} castShadow receiveShadow>
-                <boxGeometry args={[w, 3.2, d]} />
-                <meshStandardMaterial color="#d6c9aa" flatShading />
-              </mesh>
-              <mesh position={[0, 4.4, 0]} rotation={[0, Math.PI / 4, 0]} scale={[w / Math.SQRT2 * 1.05, 1, d / Math.SQRT2 * 1.05]} castShadow>
-                <coneGeometry args={[1, 2.6, 4]} />
-                <meshStandardMaterial color={i % 2 ? "#7d4f30" : "#8f5c36"} flatShading />
-              </mesh>
+            <group key={i} position={[f.at[0] - W / 2, y - 0.2, f.at[1] - H / 2]} rotation={[0, -(f.rot ?? 0), 0]}>
+              <House w={f.size[0]} d={f.size[1]} seed={i} />
             </group>
           );
         }
         if (f.kind === "bridge") {
+          // Stone bridge along the road (east-west) with low parapets.
+          const len = f.r * 2 + 8;
           return (
             <group key={i} position={[f.at[0] - W / 2, 0, f.at[1] - H / 2]}>
-              <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
-                <boxGeometry args={[f.r * 2 + 4, 0.6, 5]} />
-                <meshStandardMaterial color="#8d7a5e" flatShading />
-              </mesh>
-              {[-2.4, 2.4].map((z) => (
-                <mesh key={z} position={[0, 0.9, z]} castShadow>
-                  <boxGeometry args={[f.r * 2 + 4, 0.8, 0.4]} />
-                  <meshStandardMaterial color="#a59c88" flatShading />
-                </mesh>
+              <mesh position={[0, 0.3, 0]} castShadow receiveShadow><boxGeometry args={[len, 0.9, 9]} /><meshStandardMaterial color="#8f8676" roughness={1} /></mesh>
+              <mesh position={[0, 0.78, 0]} receiveShadow><boxGeometry args={[len, 0.06, 7.6]} /><meshStandardMaterial color="#7f6a4e" roughness={1} /></mesh>
+              {[-4.2, 4.2].map((z) => (
+                <mesh key={z} position={[0, 1.0, z]} castShadow><boxGeometry args={[len, 0.5, 0.45]} /><meshStandardMaterial color="#a39a88" roughness={1} /></mesh>
+              ))}
+              {[-len / 4, len / 4].map((x) => (
+                <mesh key={x} position={[x, -0.8, 0]} castShadow><boxGeometry args={[2, 2, 9.2]} /><meshStandardMaterial color="#857c6d" roughness={1} /></mesh>
               ))}
             </group>
           );
@@ -215,7 +416,20 @@ export function RangeRing({ site, at, range, color, opacity }: { site: BattleSit
 
 const SIDE_COLOR = ["#2f5597", "#8c2e22"];
 
-interface FigureRec { reg: number; slot: [number, number]; rank: number; dead: boolean; x: number; z: number; yaw: number; tilt: number }
+interface Soldier {
+  reg: number;
+  slot: [number, number];
+  /** Order of falling: soldiers with rank >= men alive are dead. */
+  rank: number;
+  phase: number;
+  x: number;
+  z: number;
+  yaw: number;
+  placed: boolean;
+  /** Clock time when it fell, or -1 while alive. */
+  diedAt: number;
+  fallYaw: number;
+}
 
 /** Where regiments stand at playback time t (or at their placements before the battle). */
 function sample(frames: Frame[], t: number, i: number): number[] {
@@ -229,6 +443,13 @@ function sample(frames: Frame[], t: number, i: number): number[] {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3], k < 0.5 ? a[4] : b[4]];
 }
 
+const angleTo = (from: number, to: number, step: number) => {
+  let d = to - from;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return from + Math.max(-step, Math.min(step, d));
+};
+
 export function Regiments({ site, regs, placements, result, play, own, onGrab, onHover }: {
   site: BattleSiteDef;
   regs: ViewRegiment[];
@@ -240,65 +461,73 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
   onHover: (i: number | null) => void;
 }) {
   const [W, H] = site.size;
+  const ground = (x: number, z: number) => surfaceY(site, Math.max(0, Math.min(W - 0.01, x)), Math.max(0, Math.min(H - 0.01, z)));
   const looks = useMemo(() => regs.map((r) => lookOf(r.company)), [regs]);
   const kinds = useMemo(() => [...new Set(looks)] as Look[], [looks]);
-  const geos = useMemo(() => Object.fromEntries(kinds.map((k) => [k, figureGeometry(k)])) as Record<Look, ReturnType<typeof figureGeometry>>, [kinds]);
+  const parts = useMemo(() => Object.fromEntries(kinds.map((k) => [k, rigParts(k)])) as Record<Look, PartDef[]>, [kinds]);
   const engineGeo = useMemo(() => engineGeometry(), []);
-  const figures = useMemo(() => {
-    const out: Record<string, FigureRec[]> = {};
+  const soldiers = useMemo(() => {
+    const out = {} as Record<Look, Soldier[]>;
     regs.forEach((r, i) => {
       const slots = formation(looks[i], r.men);
-      // Who falls first: a fixed shuffle, so replays look the same.
       const order = slots.map((_, k) => k).sort((a, b) => hash(i * 31 + a, 5) - hash(i * 31 + b, 5));
-      const rank = new Array(slots.length);
+      const rank: number[] = new Array(slots.length);
       order.forEach((k, n) => (rank[k] = n));
-      slots.forEach((slot, k) => (out[looks[i]] ??= []).push({ reg: i, slot, rank: rank[k], dead: false, x: 0, z: 0, yaw: 0, tilt: hash(i, k) * 6 }));
+      slots.forEach((slot, k) => (out[looks[i]] ??= []).push({ reg: i, slot, rank: rank[k], phase: hash(i, k) * 10, x: 0, z: 0, yaw: 0, placed: false, diedAt: -1, fallYaw: (hash(k, i) - 0.5) * 1.2 }));
     });
     return out;
   }, [regs, looks]);
-  const cloth = useRef<Record<string, THREE.InstancedMesh | null>>({});
-  const gear = useRef<Record<string, THREE.InstancedMesh | null>>({});
-  const bases = useRef<THREE.InstancedMesh>(null);
+  const meshes = useRef<Record<string, (THREE.InstancedMesh | null)[]>>({});
   const flags = useRef<THREE.InstancedMesh>(null);
   const poles = useRef<THREE.InstancedMesh>(null);
   const engines = useRef<THREE.InstancedMesh>(null);
   const hits = useRef<(THREE.Mesh | null)[]>([]);
   const frames = useMemo(() => (result ? [result.start, ...result.frames] : []), [result]);
-  const lastT = useRef(-1);
+  const shotTimes = useMemo(() => {
+    const m = regs.map(() => [] as number[]);
+    for (const s of result?.shots ?? []) m[s.from].push(s.t);
+    return m;
+  }, [regs, result]);
   const engineRegs = useMemo(() => regs.map((_, i) => i).filter((i) => looks[i] === "crew"), [regs, looks]);
+  const lastT = useRef(-1);
+  const facing = useRef<number[]>([]);
 
   useEffect(() => {
-    for (const k of kinds) {
-      const c = new THREE.Color();
-      figures[k].forEach((f, n) => {
-        c.set(SIDE_COLOR[regs[f.reg].side]).offsetHSL(0, 0, (hash(n, 2) - 0.5) * 0.06);
-        cloth.current[k]!.setColorAt(n, c);
-      });
-      cloth.current[k]!.instanceColor!.needsUpdate = true;
-    }
+    const c = new THREE.Color();
+    for (const k of kinds) parts[k].forEach((p, pi) => {
+      if (p.paint !== "cloth") return;
+      const mesh = meshes.current[k]?.[pi];
+      if (!mesh) return;
+      soldiers[k].forEach((s, n) => { c.set(SIDE_COLOR[regs[s.reg].side]).offsetHSL(0, 0, (hash(n, 2) - 0.5) * 0.07); mesh.setColorAt(n, c); });
+      mesh.instanceColor!.needsUpdate = true;
+    });
     regs.forEach((r, i) => flags.current!.setColorAt(i, new THREE.Color(SIDE_COLOR[r.side]).offsetHSL(0, 0.1, 0.05)));
     flags.current!.instanceColor!.needsUpdate = true;
+    for (const k of kinds) for (const s of soldiers[k]) { s.diedAt = -1; s.placed = false; }
     lastT.current = -1;
-    for (const k of kinds) for (const f of figures[k]) f.dead = false;
-  }, [kinds, figures, regs, result]);
+  }, [kinds, parts, soldiers, regs, result]);
 
+  const pose = useMemo(() => newPose(), []);
+  const root = useMemo(() => new THREE.Matrix4(), []);
   const m = useMemo(() => new THREE.Matrix4(), []);
   const q = useMemo(() => new THREE.Quaternion(), []);
   const e = useMemo(() => new THREE.Euler(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
   const one = useMemo(() => new THREE.Vector3(1, 1, 1), []);
+  const hidden = useMemo(() => new THREE.Matrix4().makeTranslation(0, -500, 0), []);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = play.current.t;
-    if (t < lastT.current) for (const k of kinds) for (const f of figures[k]) f.dead = false;
+    if (t < lastT.current) for (const k of kinds) for (const s of soldiers[k]) { s.diedAt = -1; s.placed = false; }
+    const dTicks = Math.max(0, t - Math.max(0, lastT.current));
     lastT.current = t;
     const time = clock.elapsedTime;
-    // Regiment centres, facing, alive count and state.
     const now = regs.map((r, i) => {
       if (!result) return { x: placements[i].x, y: placements[i].y, men: r.men, state: 0 };
       const s = sample(frames, t, i);
       return { x: s[0], y: s[1], men: s[2], state: s[4] };
     });
+    // Each company faces its nearest standing enemy; a broken one turns its back.
     const face = now.map((a, i) => {
       let best = Infinity, fx = 0, fy = regs[i].side === 0 ? 1 : -1;
       now.forEach((b, j) => {
@@ -306,111 +535,135 @@ export function Regiments({ site, regs, placements, result, play, own, onGrab, o
         const d = Math.hypot(b.x - a.x, b.y - a.y);
         if (d < best) { best = d; fx = (b.x - a.x) / d; fy = (b.y - a.y) / d; }
       });
-      return Math.atan2(fx, fy);
+      const want = Math.atan2(fx, fy) + (a.state === STATE_CODE.routing ? Math.PI : 0);
+      const prev = facing.current[i] ?? want;
+      return (facing.current[i] = result ? angleTo(prev, want, delta * 2.5) : want);
     });
-    // Routing companies turn their backs: face away from the nearest enemy.
-    now.forEach((a, i) => { if (a.state === STATE_CODE.routing) face[i] = face[i] + Math.PI; });
+    const fighting = now.map((a) => a.state === STATE_CODE.fighting);
+    const action = now.map((a, i): Action => {
+      const look = looks[i];
+      if (a.state === STATE_CODE.routing) return "run";
+      if (a.state === STATE_CODE.fighting) return look === "priest" ? "bless" : "strike";
+      const shots = shotTimes[i];
+      const recent = shots.some((st) => st <= t && t - st < 8);
+      if (recent && look === "bow") return "shoot";
+      if (recent && look === "mage") return "cast";
+      if (look === "priest" && fighting.some((f, j) => f && regs[j].side === regs[i].side && Math.hypot(now[j].x - a.x, now[j].y - a.y) < 18)) return "bless";
+      if (a.state === STATE_CODE.moving) return regs[i].company.role === "cavalry" ? "run" : "walk";
+      return "idle";
+    });
     for (const k of kinds) {
-      const list = figures[k];
-      const cm = cloth.current[k]!, gm = gear.current[k]!;
-      list.forEach((f, n) => {
-        const a = now[f.reg];
-        const yaw = face[f.reg];
-        const gone = a.state === STATE_CODE.gone && !f.dead;
-        const alive = f.rank < Math.round(a.men) && a.state !== STATE_CODE.gone;
+      const list = soldiers[k];
+      const ms = meshes.current[k];
+      if (!ms) continue;
+      list.forEach((s, n) => {
+        const a = now[s.reg];
+        const yaw = face[s.reg];
+        const gone = a.state === STATE_CODE.gone;
+        const alive = s.rank < Math.round(a.men) && !gone;
         const cs = Math.cos(yaw), sn = Math.sin(yaw);
-        // Local slot: x to the right, z backwards. Right of a figure facing (sin, cos) is (cos, -sin).
-        const wx = a.x + f.slot[0] * cs - f.slot[1] * sn;
-        const wz = a.y - f.slot[0] * sn - f.slot[1] * cs;
+        let tx = a.x + s.slot[0] * cs - s.slot[1] * sn;
+        let tz = a.y - s.slot[0] * sn - s.slot[1] * cs;
+        if (alive && a.state === STATE_CODE.fighting && s.slot[1] < 1.2) {
+          // The front ranks press in and sway back and forth.
+          const push = 0.7 + Math.sin(time * 1.3 + s.phase) * 0.35;
+          tx += sn * push + Math.sin(time * 0.7 + s.phase) * 0.25;
+          tz += cs * push;
+        }
+        let act = action[s.reg];
         if (alive) {
-          f.dead = false;
-          let bob = 0, lunge = 0;
-          if (a.state === STATE_CODE.fighting) { bob = Math.abs(Math.sin(time * 9 + n)) * 0.12; lunge = Math.sin(time * 7 + n * 1.7) * 0.25; }
-          else if (a.state === STATE_CODE.moving || a.state === STATE_CODE.routing) bob = Math.abs(Math.sin(time * 8 + n)) * 0.1;
-          const x = wx + sn * lunge, z = wz + cs * lunge;
-          v.set(x - W / 2, surfaceY(site, Math.max(0, Math.min(W - 0.01, x)), Math.max(0, Math.min(H - 0.01, z))) + bob, z - H / 2);
-          q.setFromEuler(e.set(0, yaw, 0));
-          m.compose(v, q, one);
-        } else if (!gone) {
-          if (!f.dead && result) { f.dead = true; f.x = wx; f.z = wz; f.yaw = yaw + (hash(n, 9) - 0.5) * 1.5; }
-          if (!result) { v.set(0, -100, 0); m.compose(v, q.identity(), one); }
+          s.diedAt = -1;
+          const d = Math.hypot(tx - s.x, tz - s.z);
+          if (!s.placed || d > 25 || !result) { s.x = tx; s.z = tz; s.yaw = yaw; s.placed = true; }
           else {
-            v.set(f.x - W / 2, surfaceY(site, Math.max(0, Math.min(W - 0.01, f.x)), Math.max(0, Math.min(H - 0.01, f.z))) + 0.25, f.z - H / 2);
-            q.setFromEuler(e.set(-Math.PI / 2 + 0.15, f.yaw, 0, "YXZ"));
-            m.compose(v, q, one);
+            const step = Math.min(d, (regs[s.reg].company.role === "cavalry" ? 1.6 : 0.9) * dTicks + delta * 0.6);
+            if (d > 0.01) { s.x += ((tx - s.x) / d) * step; s.z += ((tz - s.z) / d) * step; }
+            // Soldiers catching up with their place walk, even when the company stands.
+            if (d > 0.6 && act === "idle") act = "walk";
+            s.yaw = angleTo(s.yaw, d > 1.5 && (act === "walk" || act === "run") ? Math.atan2(tx - s.x, tz - s.z) : yaw, delta * 5);
           }
-        } else { v.set(0, -100, 0); m.compose(v, q.identity(), one); }
-        cm.setMatrixAt(n, m);
-        gm.setMatrixAt(n, m);
+          if (act === "strike" && s.slot[1] > 2.5) act = "idle";
+          const cue = act === "shoot" ? (() => {
+            const last = shotTimes[s.reg].filter((st) => st <= t).pop() ?? 0;
+            return (((t - last) / 6 + 0.75) % 1 + 1) % 1;
+          })() : -1;
+          root.compose(v.set(s.x - W / 2, ground(s.x, s.z), s.z - H / 2), q.setFromEuler(e.set(0, s.yaw, 0)), one);
+          posePose(pose, root, { look: k, action: !result ? "idle" : act, time: time + s.phase, cue });
+        } else if (!gone || s.diedAt >= 0) {
+          if (s.diedAt < 0) {
+            if (!result || !s.placed) { for (const mesh of ms) mesh?.setMatrixAt(n, hidden); return; }
+            s.diedAt = time;
+          }
+          // Falls backwards (riders: horse topples sideways) and stays where it fell.
+          const k2 = Math.min(1, (time - s.diedAt) / 0.7);
+          const fall = (k2 * k2) * (Math.PI / 2 - 0.08);
+          q.setFromEuler(k === "cav" ? e.set(0, s.yaw + s.fallYaw, fall, "YXZ") : e.set(-fall, s.yaw + s.fallYaw, 0, "YXZ"));
+          root.compose(v.set(s.x - W / 2, ground(s.x, s.z) + k2 * 0.12, s.z - H / 2), q, one);
+          posePose(pose, root, { look: k, action: "idle", time: s.phase, cue: -1 });
+        } else { for (const mesh of ms) mesh?.setMatrixAt(n, hidden); return; }
+        parts[k].forEach((p, pi) => ms[pi]?.setMatrixAt(n, pose[p.joint]));
       });
-      cm.instanceMatrix.needsUpdate = true;
-      gm.instanceMatrix.needsUpdate = true;
+      for (const mesh of ms) if (mesh) mesh.instanceMatrix.needsUpdate = true;
     }
-    // Bases, banners, engines, hit boxes.
+    // Standards, engines and hit boxes.
     now.forEach((a, i) => {
-      const hidden = a.state === STATE_CODE.gone || a.men < 0.5;
-      const y = surfaceY(site, Math.max(0, Math.min(W - 0.01, a.x)), Math.max(0, Math.min(H - 0.01, a.y)));
-      const slots = formation(looks[i], Math.max(1, Math.round(a.men)));
-      const wide = Math.max(...slots.map((s) => Math.abs(s[0]))) * 2 + 1.4, deep = Math.max(...slots.map((s) => Math.abs(s[1]))) * 2 + 1.4;
-      q.setFromEuler(e.set(0, face[i], 0));
-      v.set(a.x - W / 2, hidden ? -100 : y + 0.08, a.y - H / 2);
-      m.compose(v, q, new THREE.Vector3(wide, 1, deep));
-      bases.current!.setMatrixAt(i, m);
+      const gone = a.state === STATE_CODE.gone || a.men < 0.5;
       const cs = Math.cos(face[i]), sn = Math.sin(face[i]);
-      const bx = a.x - (wide / 2) * cs, bz = a.y + (wide / 2) * sn;
-      v.set(bx - W / 2, hidden ? -100 : y, bz - H / 2);
+      const slots = formation(looks[i], Math.max(1, Math.round(a.men)));
+      const deep = Math.max(...slots.map((s) => Math.abs(s[1]))) + 1.2;
+      const wide = Math.max(...slots.map((s) => Math.abs(s[0]))) * 2 + 1.5;
+      const bx = a.x - sn * deep, bz = a.y - cs * deep;
+      q.setFromEuler(e.set(0, face[i], 0));
+      v.set(bx - W / 2, gone ? -500 : ground(bx, bz), bz - H / 2);
       m.compose(v, q, one);
       poles.current!.setMatrixAt(i, m);
-      const wave = Math.sin(time * 2 + i) * 0.15;
-      q.setFromEuler(e.set(0, face[i] + Math.PI / 2 + wave, 0));
+      q.setFromEuler(e.set(0, face[i] + Math.PI / 2 + Math.sin(time * 2 + i) * 0.2, 0));
       m.compose(v, q, one);
       flags.current!.setMatrixAt(i, m);
       const hit = hits.current[i];
-      if (hit) { hit.position.set(a.x - W / 2, hidden ? -100 : y + 1, a.y - H / 2); hit.rotation.y = face[i]; hit.scale.set(wide + 1, 3, deep + 1); }
+      if (hit) { hit.position.set(a.x - W / 2, gone ? -500 : ground(a.x, a.y) + 1, a.y - H / 2); hit.rotation.y = face[i]; hit.scale.set(wide + 1, 3, deep * 2 + 1); }
     });
     engineRegs.forEach((i, n) => {
       const a = now[i];
-      const hidden = a.state === STATE_CODE.gone || a.men < 0.5;
-      q.setFromEuler(e.set(0, face[i], 0));
+      const gone = a.state === STATE_CODE.gone || a.men < 0.5;
       const cs = Math.cos(face[i]), sn = Math.sin(face[i]);
-      const x = a.x + sn * 2.5, z = a.y + cs * 2.5;
-      v.set(x - W / 2, hidden ? -100 : surfaceY(site, Math.max(0, Math.min(W - 0.01, x)), Math.max(0, Math.min(H - 0.01, z))), z - H / 2);
+      const x = a.x + sn * 3, z = a.y + cs * 3;
+      q.setFromEuler(e.set(0, face[i], 0));
+      v.set(x - W / 2, gone ? -500 : ground(x, z), z - H / 2);
       m.compose(v, q, one);
       engines.current!.setMatrixAt(n, m);
     });
-    for (const r of [bases, poles, flags, engines]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
+    for (const r of [poles, flags, engines]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
   });
 
-  const baseGeo = useMemo(() => new THREE.BoxGeometry(1, 0.22, 1), []);
-  const poleGeo = useMemo(() => { const g = new THREE.CylinderGeometry(0.07, 0.07, 5.2, 5); g.translate(0, 2.6, 0); return g; }, []);
+  const poleGeo = useMemo(() => {
+    const pole = new THREE.CylinderGeometry(0.04, 0.05, 4.2, 5); pole.translate(0, 2.1, 0);
+    const tip = new THREE.ConeGeometry(0.08, 0.3, 4); tip.translate(0, 4.35, 0);
+    return mergeGeometries([pole.toNonIndexed(), tip.toNonIndexed()])!;
+  }, []);
   const flagGeo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(2.2, 1.4, 6, 1);
+    const g = new THREE.PlaneGeometry(1.5, 1.0, 8, 2);
     const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 2.6) * 0.2);
-    g.translate(1.1, 4.4, 0);
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 3.2) * 0.12);
+    g.translate(0.75, 3.6, 0);
     g.computeVertexNormals();
     return g;
   }, []);
   return (
     <group>
-      {kinds.map((k) => (
-        <group key={k}>
-          <instancedMesh ref={(el) => { cloth.current[k] = el; }} args={[geos[k].cloth, undefined, figures[k].length]} castShadow receiveShadow frustumCulled={false}>
-            <meshStandardMaterial color="#ffffff" vertexColors roughness={0.6} flatShading />
-          </instancedMesh>
-          <instancedMesh ref={(el) => { gear.current[k] = el; }} args={[geos[k].gear, undefined, figures[k].length]} castShadow frustumCulled={false}>
-            <meshStandardMaterial vertexColors roughness={0.45} metalness={0.3} flatShading />
-          </instancedMesh>
-        </group>
-      ))}
-      <instancedMesh ref={bases} args={[baseGeo, undefined, regs.length]} receiveShadow frustumCulled={false}>
-        <meshStandardMaterial color="#3a2c1e" roughness={0.8} />
-      </instancedMesh>
+      {kinds.map((k) => parts[k].map((p, pi) => (
+        <instancedMesh key={`${k}-${pi}`} ref={(el) => { (meshes.current[k] ??= [])[pi] = el; }} args={[p.geo, undefined, soldiers[k].length]}
+          castShadow receiveShadow frustumCulled={false}>
+          {p.paint === "glow"
+            ? <meshBasicMaterial color="#cfe9ff" toneMapped={false} />
+            : <meshStandardMaterial vertexColors roughness={p.paint === "cloth" ? 0.75 : 0.5} metalness={p.paint === "cloth" ? 0 : 0.25} flatShading />}
+        </instancedMesh>
+      )))}
       <instancedMesh ref={poles} args={[poleGeo, undefined, regs.length]} castShadow frustumCulled={false}>
-        <meshStandardMaterial color="#2a1d12" />
+        <meshStandardMaterial color="#3a2a18" metalness={0.2} />
       </instancedMesh>
       <instancedMesh ref={flags} args={[flagGeo, undefined, regs.length]} castShadow frustumCulled={false}>
-        <meshStandardMaterial color="#ffffff" side={THREE.DoubleSide} roughness={0.8} />
+        <meshStandardMaterial color="#ffffff" side={THREE.DoubleSide} roughness={0.85} />
       </instancedMesh>
       {engineRegs.length > 0 && (
         <instancedMesh ref={engines} args={[engineGeo, undefined, engineRegs.length]} castShadow frustumCulled={false}>
@@ -498,8 +751,10 @@ export function Missiles({ site, result, play }: { site: BattleSiteDef; result: 
 /** Strategy-style camera: wheel zooms, right drag turns, left drag on empty ground pans. */
 export function BattleCamera({ size, busy }: { size: [number, number]; busy: MutableRefObject<boolean> }) {
   const { camera, gl } = useThree();
-  const st = useRef({ tx: 0, tz: 6, dist: 125, yaw: 0, pitch: 0.95 });
+  const st = useRef({ tx: 0, tz: 10, dist: 170, yaw: 0, pitch: 0.9 });
   useEffect(() => {
+    // Dev builds: let screenshot scripts place the camera.
+    if (import.meta.env.DEV) (window as unknown as { __battleCamera: unknown }).__battleCamera = st.current;
     const el = gl.domElement;
     let mode: "pan" | "turn" | null = null, lx = 0, ly = 0;
     const down = (e: PointerEvent) => { mode = e.button === 2 ? "turn" : e.button === 0 || e.button === 1 ? "pan" : null; lx = e.clientX; ly = e.clientY; };
@@ -508,9 +763,9 @@ export function BattleCamera({ size, busy }: { size: [number, number]; busy: Mut
       const dx = e.clientX - lx, dy = e.clientY - ly;
       lx = e.clientX; ly = e.clientY;
       const s = st.current;
-      if (mode === "turn") { s.yaw -= dx * 0.005; s.pitch = Math.min(1.35, Math.max(0.45, s.pitch + dy * 0.004)); }
+      if (mode === "turn") { s.yaw -= dx * 0.005; s.pitch = Math.min(1.4, Math.max(0.25, s.pitch + dy * 0.004)); }
       else {
-        const k = s.dist / 600;
+        const k = s.dist / 700;
         const c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
         s.tx -= (dx * c + dy * sn) * k;
         s.tz -= (-dx * sn + dy * c) * k;
@@ -519,7 +774,7 @@ export function BattleCamera({ size, busy }: { size: [number, number]; busy: Mut
       }
     };
     const up = () => { mode = null; };
-    const wheel = (e: WheelEvent) => { e.preventDefault(); st.current.dist = Math.min(220, Math.max(28, st.current.dist * (1 + Math.sign(e.deltaY) * 0.1))); };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); st.current.dist = Math.min(420, Math.max(9, st.current.dist * (1 + Math.sign(e.deltaY) * 0.12))); };
     const menu = (e: Event) => e.preventDefault();
     el.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
@@ -539,6 +794,7 @@ export function BattleCamera({ size, busy }: { size: [number, number]; busy: Mut
     const c = Math.cos(s.pitch);
     camera.position.set(s.tx + Math.sin(s.yaw) * s.dist * c, s.dist * Math.sin(s.pitch), s.tz + Math.cos(s.yaw) * s.dist * c);
     camera.lookAt(s.tx, 0, s.tz);
+    // Closer in, the camera tilts toward the horizon to look along the battle line.
   });
   return null;
 }
@@ -547,21 +803,21 @@ export function SceneSetting({ site }: { site: BattleSiteDef }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   useEffect(() => {
     const l = sun.current!;
-    l.shadow.mapSize.set(2048, 2048);
-    Object.assign(l.shadow.camera, { left: -110, right: 110, top: 90, bottom: -90, near: 10, far: 400 });
+    l.shadow.mapSize.set(4096, 4096);
+    Object.assign(l.shadow.camera, { left: -210, right: 210, top: 160, bottom: -160, near: 10, far: 700 });
     l.shadow.bias = -0.0008;
     l.shadow.camera.updateProjectionMatrix();
   }, []);
   return (
     <>
-      <color attach="background" args={["#a9a89c"]} />
-      <fog attach="fog" args={["#a9a89c", 170, 340]} />
+      <color attach="background" args={["#b4b3a6"]} />
+      <fog attach="fog" args={["#b4b3a6", 260, 720]} />
       <hemisphereLight args={["#dfe4ef", "#4a3a26", 1.0]} />
-      <directionalLight ref={sun} position={[-90, 110, -70]} intensity={2.4} color="#ffd9a0" castShadow />
+      <directionalLight ref={sun} position={[-180, 220, -140]} intensity={2.4} color="#ffd9a0" castShadow />
       <Water site={site} />
       <Buildings site={site} />
     </>
   );
 }
 
-export { Terrain, Trees, Zones };
+export { Terrain, Trees, Zones, Decor };
