@@ -25,20 +25,28 @@ Ten plan określa zakres etapów, ich kolejność i kryteria odbioru. [GDD v0.1]
 
 ```
 public/data/
-  content/base.json        zasoby, tereny, typy osad, rodzaje połączeń, zasady (koszty, czasy, kalendarz)
+  content/base.json        zasoby, tereny, typy osad, budynki i dzielnice, zawody, punkty zainteresowania, anomalie, zasady
+  content/technologies.json katalog kart badań (dziedziny, poziomy, odblokowania)
   worlds/<id>.json         geografia: kontynenty, regiony, podregiony, wierzchołki, drogi, osady i obiekty mapy
-  scenarios/<id>.json      start: frakcje, kolory, stolice, własność podregionów, zapasy, ziarno losowości
+  scenarios/<id>.json      start: frakcje, kolory, stolice, własność miast, zapasy, ziarno losowości
+public/art/                ilustracje poziomów budynków, portrety przywódców i armii
 src/core/                  bez DOM – działa w workerze, testach i trybie bez grafiki
   data/types.ts            schematy danych
   data/validate.ts         walidacja z identyfikatorem rekordu i polem
-  geo/                     geometria (granice, punkty etykiet) i graf ruchu (BFS, Dijkstra)
-  sim/engine.ts            zegar, polecenia, projekty, gospodarka miesięczna, AI
+  data/migrate.ts          migracje formatu świata
+  data/research.ts         wczytanie i indeks katalogu badań
+  geo/                     geometria, drogi, graf miast (cityGraph), terytoria miast (Voronoi), pozycje oddziałów
+  sim/engine.ts            zegar, polecenia, oddziały, posterunki, budynki, dzielnice, gospodarka miesięczna, armie, AI
+  sim/pop.ts               ludność, zawody i obsada stanowisk
+  sim/research.ts          punkty i postęp badań
+  sim/leaders.ts           bohaterowie, rada, starzenie się
+  sim/vision.ts            rozpoznanie i widoczność
   sim/save.ts              zapis z wersją schematu i migracjami, hash stanu
 src/worker/                Web Worker z symulacją i klient po stronie UI
-src/game/                  aplikacja gry: mapa (R3F) i interfejs
+src/game/                  aplikacja gry: mapa (R3F) i interfejs (panel miasta, badania, przywódcy, armie, alerty, księga zasobów)
 src/editor/                edytor mapy i importer obrazka
+scripts/                   budowanie światów z obrazków Arka i świata testowego
 ```
-
 Zasady:
 
 - **Geometria współdzielona.** Podregion składa się z jednego lub kilku konturów opartych na identyfikatorach wierzchołków. Współdzielone wierzchołki zachowują wspólną granicę przy edycji.
@@ -52,7 +60,7 @@ Zasady:
 | Etap | Zakres | Status |
 | --- | --- | --- |
 | **M1. Fundament** | Czas i pauza, [mapa i ekspansja](systems/WORLD_AND_EXPANSION.md), kamera, zaznaczanie, frakcje, własność, dochód miesięczny, prosta AI, zapis, edytor z importem i świat testowy | Zakres bazowy |
-| M2. Gospodarka i osadnictwo | [Osady, ich poziomy, dzielnice i budynki, grupy ludności, zawody, produkcja i łańcuchy oraz zakładanie osad](systems/ECONOMY_AND_SETTLEMENTS.md) | W toku. Pierwsze receptury oraz odkrycia w Regionach 18 i 27 |
+| M2. Gospodarka i osadnictwo | [Osady, ich poziomy, dzielnice i budynki, grupy ludności, zawody, produkcja i łańcuchy oraz zakładanie osad](systems/ECONOMY_AND_SETTLEMENTS.md) | W toku. Działają posterunki w miastach, budynki z pięcioma poziomami, dzielnice z sektorami i parcelami, zawody, receptury oraz odkrycia w Regionach 18 i 27 |
 | M3. Wojsko | [Armie, ruch po grafie, szablony, bitwy automatyczne, zaopatrzenie i oblężenia](systems/MILITARY.md) | W toku. Działają werbunek ludzi, skład armii, przydział generałów i marsz |
 | M4. Technologie i tradycje | [Trzy dziedziny badań, 679 technologii, karty i odblokowania](systems/TECHNOLOGY.md), tradycje i dziedzictwa cywilizacyjne, dziesięć poziomów wojskowych | Działają badania gospodarcze i budowlane. Tradycje i wojskowe zastosowania w dalszym zakresie |
 | M5. Dyplomacja | Opinie, pakty, wojny, roszczenia, okupacja, traktaty pokojowe, handel między frakcjami i wasalizacja | Planowany |
@@ -84,6 +92,8 @@ Symulacja M2 zapisuje właściciela każdego miejsca i pokazuje jego część po
 
 ## M1: kryteria odbioru
 
+Kryteria opisują odbiór fundamentu z 2026-12-05. Część z nich zastąpiły późniejsze ustalenia: ekspedycję zastąpili zwiadowcy i budowniczowie na mapie, a własność dotyczy miast, a nie całych podregionów (zob. [rejestr decyzji](DECISIONS.md)).
+
 - Gra startuje w przeglądarce z danymi z `public/data`. Świat `test-start` ma 16 grywalnych podregionów, ziemie graniczne, drogi i osady.
 - Czas płynie z pauzą (Spacja) i 5 prędkościami (1–5). Kalendarz: 30 dni × 12 miesięcy, nazwy miesięcy w danych.
 - Kliknięcie podregionu otwiera panel. Ekspedycja, posterunek i rozbudowa działają według kosztów z `rules`, a powody blokady są widoczne.
@@ -99,5 +109,5 @@ Symulacja M2 zapisuje właściciela każdego miejsca i pokazuje jego część po
 
 1. Zatwierdzenie skali i zawartości pierwszego grywalnego wycinka z aneksu A.4 GDD.
 2. Kalendarz i data startu (teraz zastępcze: rok 1, nazwy miesięcy własne).
-3. Balans kosztów posterunków i ekspedycji (wartości startowe w `content/base.json`).
+3. Balans kosztów posterunków, budynków, dzielnic i oddziałów (wartości zastępcze w `content/base.json`).
 4. Warunki przejęcia miasta przez armię i los jego placówek w M3.
