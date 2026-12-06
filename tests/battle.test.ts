@@ -1,0 +1,121 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { CompanyDef, ContentDef } from "../src/core/data/types";
+import { buildField, generateSite, groundAt, type BattleSiteDef } from "../src/core/battle/field";
+import { autoDeploy, deploymentInfo, inZone, runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../src/core/battle/sim";
+
+const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
+const content = load<ContentDef>("content/base.json");
+const company = (id: string) => content.companies!.find((c) => c.id === id)!;
+const goldshire = buildField(load<BattleSiteDef>("battlesites/s_goldshire.json"));
+const plain = buildField({ id: "plain", name: "Plain", size: [160, 110], features: [] });
+
+const army = (ids: string[]) => ids.map((id) => ({ company: company(id) }));
+function setup(field = plain, a: string[], b: string[], opts: Partial<BattleSetup> = {}, edges: [Edge, Edge] = ["W", "E"]): BattleSetup {
+  return {
+    field,
+    seed: 7,
+    sides: [
+      { faction: "a", name: "A", edge: edges[0], attacker: true, companies: army(a) },
+      { faction: "b", name: "B", edge: edges[1], attacker: false, companies: army(b) },
+    ],
+    ...opts,
+  };
+}
+const HUMANS = ["footmen", "footmen", "longbow_company", "mounted_patrol", "chaplain_company"];
+
+describe("battlefield", () => {
+  it("rasterises the Goldshire site: river, bridge, ford, village", () => {
+    expect(groundAt(goldshire, 92, 30)).toBe("water");
+    expect(groundAt(goldshire, 94.5, 51)).toBe("bridge");
+    expect(groundAt(goldshire, 93, 80)).toBe("ford");
+    expect(groundAt(goldshire, 50, 46)).toBe("building");
+    expect(groundAt(goldshire, 130, 15)).toBe("forest");
+  });
+
+  it("generates a different field for every town", () => {
+    const a = JSON.stringify(generateSite("s_a", "A", "forest"));
+    const b = JSON.stringify(generateSite("s_b", "B", "forest"));
+    expect(a).not.toBe(b);
+    expect(JSON.stringify(generateSite("s_a", "A", "forest"))).toBe(a);
+  });
+});
+
+describe("deployment", () => {
+  it("keeps each army in the half it came from", () => {
+    for (const edge of ["N", "S", "E", "W"] as Edge[]) {
+      const ps = autoDeploy(goldshire, edge, HUMANS.map(company));
+      for (const p of ps) expect(inZone(goldshire, edge, p.x, p.y)).toBe(true);
+    }
+    expect(sideEdges("N", "N", 1)).toEqual(["N", "S"]);
+  });
+
+  it("ignores placements outside the zone", () => {
+    const s = setup(plain, ["footmen"], ["footmen"], { deploy: [[{ x: 150, y: 50 }]] });
+    const r = runBattle(s);
+    expect(r.start.u[0][0]).toBeLessThan(80);
+  });
+
+  it("explains bonuses and mistakes while dragging", () => {
+    const bow = company("longbow_company"), foot = company("footmen");
+    const friends = [{ p: { x: 60, y: 55 }, c: foot }];
+    const enemies = [{ p: { x: 110, y: 55 }, c: foot }];
+    const behind = deploymentInfo(plain, "W", bow, { x: 45, y: 55 }, friends, enemies);
+    expect(behind.range).toBe(46);
+    expect(behind.notes.some((n) => n.text.startsWith("Przed piechotą"))).toBe(false);
+    const ahead = deploymentInfo(plain, "W", bow, { x: 68, y: 55 }, friends, enemies);
+    expect(ahead.notes.some((n) => n.text.startsWith("Przed piechotą"))).toBe(true);
+    expect(ahead.inRange).toBe(1);
+    expect(behind.inRange).toBe(0);
+    const outside = deploymentInfo(plain, "W", bow, { x: 100, y: 55 }, friends, enemies);
+    expect(outside.ok).toBe(false);
+  });
+});
+
+describe("battle", () => {
+  it("is deterministic for the same setup and seed", () => {
+    const a = runBattle(setup(goldshire, HUMANS, HUMANS, {}, ["N", "S"]));
+    const b = runBattle(setup(goldshire, HUMANS, HUMANS, {}, ["N", "S"]));
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(a.frames.length).toBeGreaterThan(10);
+    expect(a.losses[0] + a.losses[1]).toBeGreaterThan(0);
+  });
+
+  it("the bigger army wins on open ground", () => {
+    const r = runBattle(setup(plain, ["footmen", "footmen", "footmen", "longbow_company"], ["militia", "militia"]));
+    expect(r.winner).toBe(0);
+    expect(r.losses[1]).toBeGreaterThan(r.losses[0]);
+  });
+
+  it("high ground helps the defender", () => {
+    const hill = buildField({ id: "h", name: "H", size: [160, 110], features: [{ kind: "hill", at: [118, 55], r: 40, h: 9 }] });
+    const flat = runBattle(setup(plain, ["footmen", "footmen"], ["footmen", "footmen"]));
+    const up = runBattle(setup(hill, ["footmen", "footmen"], ["footmen", "footmen"]));
+    expect(up.losses[0] - up.losses[1]).toBeGreaterThan(flat.losses[0] - flat.losses[1]);
+  });
+
+  it("archers out of range do nothing until the enemy comes", () => {
+    // Defenders' archers far back: the attackers' archers on the other side cannot reach them.
+    const deploy: [Placement[], Placement[]] = [[{ x: 20, y: 55 }], [{ x: 150, y: 55 }]];
+    const r = runBattle(setup(plain, ["longbow_company"], ["longbow_company"], { deploy }));
+    const early = r.shots.filter((s) => s.t < 40);
+    expect(early.length).toBe(0);
+  });
+
+  it("archers placed in front of their infantry start shaken and can lose the battle", () => {
+    const foe = ["footmen", "footmen", "mounted_patrol"];
+    const behind = runBattle(setup(plain, foe, ["footmen", "longbow_company"], { deploy: [undefined, [{ x: 125, y: 55 }, { x: 140, y: 55 }]] }));
+    const ahead = runBattle(setup(plain, foe, ["footmen", "longbow_company"], { deploy: [undefined, [{ x: 140, y: 55 }, { x: 100, y: 55 }]] }));
+    const morale = (r: typeof behind) => r.start.u[r.regiments.find((x) => x.side === 1 && x.company === "longbow_company")!.id][3];
+    expect(morale(ahead)).toBe(morale(behind) - 15);
+    expect(behind.winner).toBe(1);
+    expect(ahead.winner).toBe(0);
+  });
+
+  it("uses real company data for every company", () => {
+    for (const c of content.companies as CompanyDef[]) {
+      const r = runBattle(setup(plain, [c.id, c.id], ["footmen"]));
+      expect([0, 1]).toContain(r.winner);
+    }
+  });
+});
