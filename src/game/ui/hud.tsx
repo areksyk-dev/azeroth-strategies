@@ -1,3 +1,4 @@
+import { formatPower } from "../../core/battle/profiles";
 import { useState, type ReactNode } from "react";
 import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
 import { researchBag } from "../../core/data/research";
@@ -695,7 +696,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
             <img className="up-portrait" src={(unitIconTexture(u.kind, color).image as HTMLCanvasElement).toDataURL()} alt="" />}
         <div>
           <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
-          <div className="muted tiny">{u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
+          <div className="muted tiny">{u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy · moc ${formatPower(engine.armyPower(u))}` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
           <div className="tiny">{status}</div>
         </div>
       </div>

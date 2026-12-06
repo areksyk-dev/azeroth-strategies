@@ -6,6 +6,7 @@ import { regionCenter } from "../geo/geometry";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
+import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Project, type Unit } from "./state";
 
@@ -244,6 +245,13 @@ export class Engine {
 
   armiesAt(faction: Id, city: Id) {
     return this.unitsOf(faction).filter((unit) => unit.kind === "army" && unit.at === city && !unit.leg && !unit.route.length);
+  }
+
+  /** Army power (Stellaris-style single number): see armyPower in core/battle/profiles. */
+  armyPower(unit: Unit) {
+    const companies = (unit.companies ?? []).map((id) => this.companyById.get(id)).filter((c): c is NonNullable<typeof c> => !!c);
+    const general = this.unitLeader(unit);
+    return armyPower(companies.map((company) => ({ company })), general ? leaderRank(general).level : 0);
   }
 
   armyStrength(unit: Unit) {

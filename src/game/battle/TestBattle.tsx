@@ -1,0 +1,49 @@
+import { useEffect, useMemo, useState } from "react";
+import type { CompanyDef, GameData } from "../../core/data/types";
+import { buildField, generateSite, type BattleSiteDef, type Field } from "../../core/battle/field";
+import type { Engine } from "../../core/sim/engine";
+import { leaderRank } from "../../core/sim/leaders";
+import { BattleView, type BattleArmy } from "./BattleView";
+
+const SAMPLE_PLAYER = ["footmen", "footmen", "longbow_company", "mounted_patrol", "field_mages", "chaplain_company"];
+const SAMPLE_ENEMY = ["militia", "militia", "footmen", "footmen", "longbow_company", "mounted_patrol"];
+
+/** Loads a town's battlefield: the hand-made one when it exists, else one generated from its terrain. */
+export function useBattleField(data: GameData, city: string): Field | null {
+  const [site, setSite] = useState<BattleSiteDef | null>(null);
+  useEffect(() => {
+    let live = true;
+    const settlement = data.world.settlements.find((s) => s.id === city);
+    const terrain = data.world.regions.find((r) => r.id === settlement?.region)?.terrain ?? "plains";
+    fetch(`${import.meta.env.BASE_URL}data/battlesites/${city}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .catch(() => generateSite(city, settlement?.name ?? city, terrain))
+      .then((s: BattleSiteDef) => live && setSite(s));
+    return () => { live = false; };
+  }, [data, city]);
+  return useMemo(() => (site ? buildField(site) : null), [site]);
+}
+
+/**
+ * Practice battle at Goldshire: the player's first army (or a sample host) from the west
+ * attacks a Defias band holding the far bank. Opens from the Armies panel.
+ */
+export function TestBattle({ data, engine, onClose }: { data: GameData; engine: Engine; onClose: () => void }) {
+  const field = useBattleField(data, "s_goldshire");
+  const companies = data.content.companies ?? [];
+  const byId = (id: string) => companies.find((c) => c.id === id)!;
+  const me = data.scenario.factions.find((f) => f.id === engine.state.player)!;
+  const foe = data.scenario.factions.find((f) => f.id !== me.id && /bandit|defias/i.test(f.id + f.name)) ?? data.scenario.factions.find((f) => f.id !== me.id)!;
+  const army = engine.unitsOf(me.id).find((u) => u.kind === "army" && (u.companies?.length ?? 0) > 0);
+  const leader = army?.leader != null ? engine.state.factions[me.id].leaders.find((l) => l.id === army.leader) : undefined;
+  const player: BattleArmy = {
+    faction: me.id,
+    name: me.name,
+    color: me.color,
+    general: leader ? { name: leader.name, level: leaderRank(leader).level } : undefined,
+    companies: (army?.companies ?? SAMPLE_PLAYER).map(byId).filter(Boolean) as CompanyDef[],
+  };
+  const enemy: BattleArmy = { faction: foe.id, name: foe.name, color: foe.color, companies: SAMPLE_ENEMY.map(byId) };
+  if (!field) return null;
+  return <BattleView field={field} title={`Bitwa pod ${field.site.name}`} player={player} enemy={enemy} edges={["W", "E"]} playerAttacks seed={engine.state.tick + 1} onClose={onClose} />;
+}

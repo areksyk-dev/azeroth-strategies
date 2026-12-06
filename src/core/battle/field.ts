@@ -14,7 +14,9 @@ export type SiteFeature =
   | { kind: "road"; path: Vec2[]; width: number }
   | { kind: "bridge"; at: Vec2; r: number }
   | { kind: "ford"; at: Vec2; r: number }
-  | { kind: "building"; at: Vec2; size: Vec2; rot?: number; label?: string };
+  | { kind: "building"; at: Vec2; size: Vec2; rot?: number; label?: string }
+  /** Crop fields and fences: look only, the ground stays open. */
+  | { kind: "farm"; poly: Vec2[] };
 
 /** Hand-made battlefield (public/data/battlesites/<settlement id>.json). */
 export interface BattleSiteDef {
@@ -24,7 +26,9 @@ export interface BattleSiteDef {
   features: SiteFeature[];
 }
 
-export const CELL = 2;
+export const CELL = 4;
+/** Half the width of a bridge deck, metres. */
+export const BRIDGE_HALF_WIDTH = 4.5;
 
 export interface Field {
   site: BattleSiteDef;
@@ -87,7 +91,13 @@ export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
       case "hill": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r * 0.7 && g === "open") g = "hill"; break;
       case "river": if (distPath(p, f.path) < f.width / 2) g = "water"; break;
       case "road": if (distPath(p, f.path) < f.width / 2 && g !== "water") g = "road"; break;
-      case "bridge": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r) g = "bridge"; break;
+      case "bridge": {
+        // The deck follows the road over the river: as wide as the bridge, not a disc.
+        const roads = site.features.filter((r) => r.kind === "road") as { path: Vec2[] }[];
+        const onRoad = !roads.length || roads.some((r) => distPath(p, r.path) < BRIDGE_HALF_WIDTH);
+        if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r && onRoad) g = "bridge";
+        break;
+      }
       case "ford": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r && g === "water") g = "ford"; break;
       case "building": if (inBox(p, f)) g = "building"; break;
     }
@@ -130,24 +140,24 @@ function hash(x: number, y: number, seed: number) {
 export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true): BattleSiteDef {
   let seed = 0;
   for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) % 100003;
-  const W = 160, H = 110;
+  const W = 360, H = 248;
   const rnd = (() => { let i = 0; return () => hash(i++, seed % 997, seed); })();
   const features: SiteFeature[] = [];
   const forestShare = terrain === "forest" ? 6 : terrain === "marsh" ? 3 : terrain === "hills" || terrain === "mountains" ? 2 : 1;
   const hills = terrain === "hills" || terrain === "mountains" ? 4 : terrain === "plains" || terrain === "farmland" ? 1 : 2;
-  for (let i = 0; i < hills; i++) features.push({ kind: "hill", at: [20 + rnd() * (W - 40), 15 + rnd() * (H - 30)], r: 14 + rnd() * 14, h: 4 + rnd() * 6 });
+  for (let i = 0; i < hills; i++) features.push({ kind: "hill", at: [40 + rnd() * (W - 80), 30 + rnd() * (H - 60)], r: 30 + rnd() * 30, h: 6 + rnd() * 10 });
   for (let i = 0; i < forestShare; i++) {
-    const cx = 10 + rnd() * (W - 20), cy = 10 + rnd() * (H - 20), r = 8 + rnd() * 12;
+    const cx = 20 + rnd() * (W - 40), cy = 20 + rnd() * (H - 40), r = 18 + rnd() * 26;
     const poly: Vec2[] = [];
     for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2, rr = r * (0.7 + rnd() * 0.5); poly.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.8]); }
     features.push({ kind: "forest", poly });
   }
   if (rnd() < 0.45 || terrain === "marsh") {
-    const x0 = 40 + rnd() * 80;
-    const path: Vec2[] = [[x0, -2], [x0 + (rnd() - 0.5) * 40, H * 0.5], [x0 + (rnd() - 0.5) * 50, H + 2]];
-    features.push({ kind: "river", path, width: 5 + rnd() * 3 });
-    features.push({ kind: "ford", at: path[1], r: 6 });
+    const x0 = 90 + rnd() * 180;
+    const path: Vec2[] = [[x0, -2], [x0 + (rnd() - 0.5) * 90, H * 0.5], [x0 + (rnd() - 0.5) * 110, H + 2]];
+    features.push({ kind: "river", path, width: 10 + rnd() * 5 });
+    features.push({ kind: "ford", at: path[1], r: 12 });
   }
-  if (hasRoad) features.push({ kind: "road", path: [[-2, H * (0.4 + rnd() * 0.2)], [W / 2, H / 2], [W + 2, H * (0.4 + rnd() * 0.2)]], width: 4 });
+  if (hasRoad) features.push({ kind: "road", path: [[-2, H * (0.4 + rnd() * 0.2)], [W / 2, H / 2], [W + 2, H * (0.4 + rnd() * 0.2)]], width: 7 });
   return { id, name, size: [W, H], features };
 }

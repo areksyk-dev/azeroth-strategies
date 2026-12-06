@@ -16,6 +16,7 @@ import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { sandboxScenario } from "../shared/sandbox";
+import { TestBattle } from "./battle/TestBattle";
 
 const SAVE_KEY = "azs.save.quick";
 
@@ -41,6 +42,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const [mode, setMode] = useState<MapMode>("political");
   const [focus, setFocus] = useState<CameraFocus>();
   const [menu, setMenu] = useState(false);
+  const [battle, setBattle] = useState(() => location.hash === "#bitwa");
   const [toast, setToast] = useState<string | null>(notice);
   const lastSpeed = useRef(1);
   const issues = useMemo(() => validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error"), [data]);
@@ -172,7 +174,8 @@ export function App({ data: rawData }: { data: GameData }) {
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
-        onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }} />}
+        onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
+        onTestBattle={() => { setSpeed(0); setBattle(true); }} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
       <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnit={selectedUnit} onSelectUnit={focusUnit} />
       <MapModes mode={mode} onMode={setMode} />
@@ -188,6 +191,7 @@ export function App({ data: rawData }: { data: GameData }) {
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}
+      {battle && <TestBattle data={data} engine={engine} onClose={() => { setBattle(false); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
           onClose={() => setMenu(false)}

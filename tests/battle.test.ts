@@ -26,11 +26,11 @@ const HUMANS = ["footmen", "footmen", "longbow_company", "mounted_patrol", "chap
 
 describe("battlefield", () => {
   it("rasterises the Goldshire site: river, bridge, ford, village", () => {
-    expect(groundAt(goldshire, 92, 30)).toBe("water");
-    expect(groundAt(goldshire, 94.5, 51)).toBe("bridge");
-    expect(groundAt(goldshire, 93, 80)).toBe("ford");
-    expect(groundAt(goldshire, 50, 46)).toBe("building");
-    expect(groundAt(goldshire, 130, 15)).toBe("forest");
+    expect(groundAt(goldshire, 203, 60)).toBe("water");
+    expect(groundAt(goldshire, 212.6, 114.8)).toBe("bridge");
+    expect(groundAt(goldshire, 209.2, 180)).toBe("ford");
+    expect(groundAt(goldshire, 112.5, 103.5)).toBe("building");
+    expect(groundAt(goldshire, 290, 35)).toBe("forest");
   });
 
   it("generates a different field for every town", () => {
@@ -117,5 +117,20 @@ describe("battle", () => {
       const r = runBattle(setup(plain, [c.id, c.id], ["footmen"]));
       expect([0, 1]).toContain(r.winner);
     }
+  });
+});
+
+describe("army power", () => {
+  it("grows with soldiers, quality and the general, and formats like Stellaris", async () => {
+    const { armyPower, formatPower } = await import("../src/core/battle/profiles");
+    const militia = { id: "m", role: "infantry", soldiers: 20, combat: { melee: 0.7, morale: 50 } } as never;
+    const foot = { id: "f", role: "infantry", soldiers: 20 } as never;
+    expect(armyPower([{ company: foot }])).toBeGreaterThan(armyPower([{ company: militia }]));
+    expect(armyPower([{ company: foot }, { company: foot }])).toBe(2 * armyPower([{ company: foot }]));
+    expect(armyPower([{ company: foot }], 3)).toBeGreaterThan(armyPower([{ company: foot }]));
+    expect(armyPower([{ company: foot, men: 10 }])).toBeLessThan(armyPower([{ company: foot }]));
+    expect(formatPower(840)).toBe("840");
+    expect(formatPower(1200)).toBe("1.2k");
+    expect(formatPower(15400)).toBe("15k");
   });
 });
