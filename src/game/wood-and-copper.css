@@ -1,0 +1,118 @@
+/* Campaign material surfaces. The editor keeps its own shared skin. */
+.game {
+  --game-timber: url("/art/ui-chestnut-planks.jpg");
+  --game-papyrus: url("/art/ui-papyrus.jpg");
+  --copper-light: #e6ae81;
+  --copper-dark: #654031;
+  --copper-rim: linear-gradient(155deg, #f3cb9f, #a66343 27%, #42271f 55%, #c2805a 84%, #734531);
+  --timber-panel: linear-gradient(160deg, #321a1099, #160e0cd9), var(--game-timber) center top / 470px repeat;
+  --timber-trim: linear-gradient(180deg, #1d10065c, #1c100bd4), var(--game-timber) 50% 11% / 620px repeat;
+  --nail-head: radial-gradient(circle at 34% 30%, #e8c3a2 5%, #956851 25%, #54392e 44%, #261916 57%, #120c0a00 73%);
+  --rope-lay: repeating-linear-gradient(128deg, #50351f 0 1px, #a07143 1px 2px, #dbb078 2px 3px, #9b7049 3px 4px);
+  --brass-hi: #f9d9a8;
+  --gold-ring: var(--copper-rim);
+}
+
+.game :is(.frame, .wframe) {
+  background: var(--timber-panel), #25170f;
+  border-image: var(--copper-rim) 4;
+  box-shadow: 0 0 0 1px #150e0b, inset 0 0 0 1px #2b1912, inset 0 0 0 2px #ad76554d, inset 0 0 22px #1209098c, var(--shadow);
+}
+
+.game .wframe::after {
+  inset: 0;
+  background:
+    var(--nail-head) 1px 1px / 8px 8px no-repeat,
+    var(--nail-head) right 1px top 1px / 8px 8px no-repeat,
+    var(--nail-head) right 1px bottom 1px / 8px 8px no-repeat,
+    var(--nail-head) left 1px bottom 1px / 8px 8px no-repeat;
+  filter: none;
+}
+
+.game :is(.topbar, .titlebar, .city-tabs, .research-areas, .research-tools, .research-foot) {
+  background: var(--timber-trim), #2d1c15;
+  border-color: var(--copper-dark);
+}
+
+.game .titlebar {
+  box-shadow: inset 0 1px 0 #f1ba8659, 0 1px 0 #ad735a80;
+}
+
+.game :is(.topbar, .city-summary)::before, .game .titlebar::after {
+  position: absolute;
+  content: "";
+  height: 5px;
+  border-radius: 4px;
+  background: var(--rope-lay);
+  box-shadow: inset 0 1px #ffe2a37d, inset 0 -1px #3a211c, 0 1px 2px #160d0cd9;
+  pointer-events: none;
+}
+
+.game .topbar::before { inset: auto 8px -4px; }
+.game .titlebar::after { inset: auto 10px -2px; }
+.game .city-summary { position: relative; }
+.game .city-summary::before { inset: -3px 10px auto; }
+
+.game :is(.city-main, .leadership-body) {
+  background: linear-gradient(110deg, #26160d96, #1c120ce5), var(--game-timber) center top / 525px repeat, #301f17;
+}
+
+.game .city-quarter {
+  background: linear-gradient(105deg, #6d42237d, #221510d9), var(--game-timber) center 13% / 370px repeat, #3c2319;
+  border-color: #b68259;
+  box-shadow: inset 0 0 0 1px #2c1913, 0 2px 5px #140b0b80;
+}
+
+.game .parchment {
+  background:
+    linear-gradient(95deg, #b080422c, #fff4d66e 11%, #fff6dd69 86%, #ae743834),
+    var(--game-papyrus) center / 650px repeat, #eac98d;
+  box-shadow: inset 0 0 19px #74401f5e, inset 0 0 0 1px #925b3970;
+}
+
+.game :is(.city-sidebar, .research-detail) { border-left-color: #a26b4a; }
+.game :is(.city-queue, .research-detail section, .leadership-card) { border-color: #9c603b80; }
+.game .research-choice { border-color: #bd875f; }
+.game .research-choice-body { border-top-color: #966041; }
+
+.game :is(.btn, .action, .rbtn, .city-button, .research-action, .modal-actions > button):not(:disabled) {
+  color: #ffe8c8;
+  background: linear-gradient(#9b5b39dc, #643622ee 53%, #4c271bea), var(--game-timber) center 25% / 430px repeat;
+  border-color: #ad7352;
+  box-shadow: inset 0 0 0 1px #462719, inset 0 1px 0 1px #e6a78354, 0 2px 3px #1e0e0a80;
+}
+
+.game :is(.btn, .action, .rbtn, .city-button, .research-action, .modal-actions > button):not(:disabled):hover {
+  background-color: #a86e47;
+  filter: brightness(1.16);
+}
+
+.game :is(.nav-btn[aria-pressed="true"], .city-tabs button[aria-pressed="true"], .research-areas button[aria-pressed="true"]) {
+  background: linear-gradient(90deg, #aa633a80, #27181388), var(--game-timber) 40% 15% / 430px repeat;
+  border-color: var(--copper-light);
+}
+
+.game .campaign-alert {
+  border-color: #c38d68;
+  box-shadow: inset 0 0 0 1px #271915, inset 0 0 0 2px #bd81524d, 0 2px 6px #000b;
+}
+
+@media (min-width: 1251px) {
+  .game .resources { min-width: 0; gap: 1px; padding-inline: 5px; }
+  .game .res { gap: 4px; padding-inline: 3px 4px; }
+  .game .clock { flex-shrink: 0; }
+  .game .emblem-name { max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (min-width: 1021px) and (max-width: 1250px) {
+  .game { --hud-base: 96px; }
+  .game .topbar { height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: 44px 36px; }
+  .game .resources { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; overflow-y: hidden; }
+  .game .res { flex: none; }
+  .game .clock { grid-row: 1; grid-column: 2; }
+  .game .emblem { padding-left: 53px; }
+  .game .emblem-medal { width: 39px; height: 39px; top: 2px; }
+  .game .emblem-flag { width: 19px; height: 24px; }
+  .game .res .tooltip { position: fixed; top: 85px; left: 9px; }
+  .game .paused { top: 88px; }
+}

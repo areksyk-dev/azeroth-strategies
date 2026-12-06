@@ -6,6 +6,7 @@ import "./theme.css";
 import "./ui/city-panel.css";
 import "./ui/research-panel.css";
 import "./game.css";
+import "./wood-and-copper.css";
 
 const root = createRoot(document.getElementById("root")!);
 loadGameData()
