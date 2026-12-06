@@ -25,9 +25,11 @@ npm run build      # wersja statyczna w dist/
 | Spacja | pauza / wznów |
 | 1–5 | prędkość |
 | WASD / strzałki, przeciąganie myszą | przesuwanie mapy |
-| kółko myszy | zoom do kursora |
+| kółko myszy | przybliżenie do kursora, wejście do podregionu 3D przy największym zbliżeniu |
 | Home | wyśrodkuj mapę |
-| Esc | zamknij panel / menu (zapis, odczyt, edytor) |
+| Esc | powrót z podregionu 3D lub zamknięcie panelu / menu |
+
+Do widoku 3D możesz też wejść przyciskiem po wybraniu podregionu. Wrócisz na mapę świata po oddaleniu kamery, klawiszem Esc lub przyciskiem. Teren podregionu powstaje przy wejściu. Oddziały poruszają się po drogach zgodnie z trasą kampanii.
 
 ## Dane
 

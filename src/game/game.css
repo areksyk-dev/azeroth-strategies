@@ -266,3 +266,23 @@
   .mapmodes { right: 8px; bottom: 9px; }
   .lastevent { bottom: 9px; left: 8px; transform: none; }
 }
+
+.region-view-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  max-width: calc(100% - 24px);
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid #977545;
+  border-radius: 4px;
+  background: #271d15;
+  color: var(--brass-hi);
+  text-align: center;
+}
+.region-view-controls span { padding-inline: 5px; }
+.region-view-controls button { white-space: nowrap; }

@@ -1,6 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import type { Vec2 } from "../../core/data/types";
 
 export interface CameraFocus {
   x: number;
@@ -14,22 +15,32 @@ export interface CameraFocus {
  * cursor, WASD/arrows pan, Home recentres. Distance is clamped; the look-at
  * point stays inside the map.
  */
-export function CameraRig({ size, focus }: { size: [number, number]; focus?: CameraFocus }) {
+export function CameraRig({ size, focus, active = true, regional = false, onZoomIn, onZoomOut }: {
+  size: Vec2;
+  focus?: CameraFocus;
+  active?: boolean;
+  regional?: boolean;
+  onZoomIn?: (point: Vec2) => boolean;
+  onZoomOut?: () => void;
+}) {
   const { camera, gl } = useThree();
   const target = useRef(new THREE.Vector3(size[0] / 2, 0, size[1] / 2));
-  const dist = useRef(Math.max(size[0], size[1]) * 0.75);
+  const initialDistance = Math.max(...size) * (regional ? 1.65 : 0.75);
+  const dist = useRef(initialDistance);
   const goal = useRef({ x: target.current.x, z: target.current.z, d: dist.current });
   const keys = useRef(new Set<string>());
-  const minD = 120, maxD = Math.max(size[0], size[1]) * 1.4;
+  const minD = regional ? 24 : 120;
+  const maxD = Math.max(minD, Math.max(...size) * (regional ? 2 : 1.4));
 
   useEffect(() => {
     if (!focus) return;
     goal.current.x = focus.x;
     goal.current.z = focus.y;
-    goal.current.d = Math.min(goal.current.d, 520);
-  }, [focus?.n]);
+    goal.current.d = Math.min(goal.current.d, regional ? 170 : 520);
+  }, [focus?.n, regional]);
 
   useEffect(() => {
+    if (!active) return;
     const el = gl.domElement;
     let dragging = false, lastX = 0, lastY = 0;
     const ray = new THREE.Raycaster();
@@ -62,8 +73,14 @@ export function CameraRig({ size, focus }: { size: [number, number]; focus?: Cam
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       const before = groundAt(e.clientX, e.clientY);
-      const f = Math.exp(e.deltaY * 0.0012);
-      const nd = THREE.MathUtils.clamp(goal.current.d * f, minD, maxD);
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1);
+      const next = goal.current.d * Math.exp(delta * 0.0012);
+      if (before && delta < 0 && next < minD && onZoomIn?.([before.x, before.z])) return;
+      if (delta > 0 && next > maxD && goal.current.d >= maxD && onZoomOut) {
+        onZoomOut();
+        return;
+      }
+      const nd = THREE.MathUtils.clamp(next, minD, maxD);
       if (before) {
         // Zoom toward the cursor: move the target a share of the way to the point under it.
         const k = 1 - nd / goal.current.d;
@@ -76,7 +93,7 @@ export function CameraRig({ size, focus }: { size: [number, number]; focus?: Cam
       if ((e.target as HTMLElement)?.tagName === "INPUT") return;
       keys.current.add(e.key.toLowerCase());
       if (e.key === "Home") {
-        goal.current = { x: size[0] / 2, z: size[1] / 2, d: Math.max(size[0], size[1]) * 0.75 };
+        goal.current = { x: size[0] / 2, z: size[1] / 2, d: initialDistance };
       }
     };
     const ku = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
@@ -96,10 +113,12 @@ export function CameraRig({ size, focus }: { size: [number, number]; focus?: Cam
       el.removeEventListener("contextmenu", ctx);
       window.removeEventListener("keydown", kd);
       window.removeEventListener("keyup", ku);
+      keys.current.clear();
     };
-  }, [camera, gl, size[0], size[1]]);
+  }, [camera, gl, size[0], size[1], active, initialDistance, minD, maxD, onZoomIn, onZoomOut]);
 
   useFrame((_, dt) => {
+    if (!active) return;
     const k = keys.current;
     const speed = goal.current.d * 1.2 * dt;
     if (k.has("w") || k.has("arrowup")) goal.current.z -= speed;
@@ -113,12 +132,15 @@ export function CameraRig({ size, focus }: { size: [number, number]; focus?: Cam
     target.current.z += (goal.current.z - target.current.z) * s;
     dist.current += (goal.current.d - dist.current) * s;
     // Tilt grows slightly when zoomed in, CK3-like.
-    const t = (dist.current - minD) / (maxD - minD);
-    const tilt = THREE.MathUtils.lerp(0.62, 0.22, t);
+    const t = (dist.current - minD) / Math.max(1, maxD - minD);
+    const tilt = regional ? THREE.MathUtils.lerp(0.98, 0.63, t) : THREE.MathUtils.lerp(0.62, 0.22, t);
     camera.position.set(target.current.x, dist.current * Math.cos(tilt * 0.9), target.current.z + dist.current * Math.sin(tilt));
     camera.lookAt(target.current);
-    (camera as THREE.PerspectiveCamera).far = dist.current * 6;
-    camera.updateProjectionMatrix();
+    const perspective = camera as THREE.PerspectiveCamera;
+    perspective.near = regional ? 1 : 20;
+    perspective.far = Math.max(dist.current * 6, regional ? Math.max(...size) * 2 : 0);
+    perspective.updateProjectionMatrix();
+    camera.updateMatrixWorld();
   });
   return null;
 }

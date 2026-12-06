@@ -20,11 +20,20 @@ export function pointAlong(pts: Vec2[], t: number): Vec2 {
   return pts[pts.length - 1];
 }
 
-/** Where a unit is drawn: in its city, or on the road stretch it is walking. */
-export function unitPos(graph: CityGraph, world: WorldDef, u: Pick<Unit, "at" | "leg">): Vec2 {
-  const city = (id: Id) => world.settlements.find((s) => s.id === id)?.pos ?? [0, 0];
-  if (!u.leg) return city(u.at);
-  const edge = graph.neighbours(u.leg.from).find((e) => e.to === u.leg!.to);
-  const line: Vec2[] = edge ? edge.points : [city(u.leg.from), city(u.leg.to)];
-  return pointAlong(line, 1 - u.leg.daysLeft / u.leg.daysTotal);
+/** The exact road stretch used by the simulation, oriented in the direction of travel. */
+export function travelLine(graph: CityGraph, world: WorldDef, leg: Pick<NonNullable<Unit["leg"]>, "from" | "to">): Vec2[] {
+  return graph.neighbours(leg.from).find((edge) => edge.to === leg.to)?.points ??
+    [settlementPos(world, leg.from), settlementPos(world, leg.to)];
+}
+
+const settlementPos = (world: WorldDef, id: Id): Vec2 => world.settlements.find((s) => s.id === id)?.pos ?? [0, 0];
+
+export function legProgress(leg: NonNullable<Unit["leg"]>, dayFraction: number) {
+  return 1 - (leg.daysLeft - dayFraction) / leg.daysTotal;
+}
+
+/** Where a unit is drawn: in its city, or along the road at a fractional game day. */
+export function unitPos(graph: CityGraph, world: WorldDef, u: Pick<Unit, "at" | "leg">, dayFraction = 0): Vec2 {
+  if (!u.leg) return settlementPos(world, u.at);
+  return pointAlong(travelLine(graph, world, u.leg), legProgress(u.leg, dayFraction));
 }
