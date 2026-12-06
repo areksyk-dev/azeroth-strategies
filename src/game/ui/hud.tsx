@@ -7,11 +7,10 @@ import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
 import type { MapMode } from "../map/MapView";
 import { Icon } from "./Icon";
+import { ResourceLedger } from "./ResourceLedger";
 import { unitIconTexture } from "../map/meshes";
 import { ArmyPortrait, HeroPortrait } from "./Portraits";
 
-const fmt = (n: number) => (Math.abs(n) >= 10000 ? `${(n / 1000).toFixed(0)}k` : Math.abs(n) >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.floor(n)}`);
-const sign = (n: number) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "±0");
 
 export function Cost({ bag, data, have, precision }: { bag: ResourceBag; data: GameData; have?: Record<Id, number>; precision?: number }) {
   const items = Object.entries(bag).filter(([, v]) => v);
@@ -32,10 +31,7 @@ export function Cost({ bag, data, have, precision }: { bag: ResourceBag; data: G
 }
 
 export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: GameData; state: GameState; engine: Engine; speed: number; onSpeed: (s: number) => void; onMenu: () => void }) {
-  const f = state.factions[state.player];
   const fdef = data.scenario.factions.find((x) => x.id === state.player);
-  const [tip, setTip] = useState<Id | null>(null);
-  const breakdown = tip ? engine.monthlyBalance(state.player) : null;
   return (
     <header className="topbar">
       <button className="emblem" onClick={onMenu} title="Menu gry (Esc)">
@@ -44,46 +40,7 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
         </span>
         <span className="emblem-name">{fdef?.name}</span>
       </button>
-      <div className="resources">
-        {data.content.resources
-          .filter((r) => r.topBar)
-          .map((r) => {
-            const inc = f.income[r.id] ?? 0;
-            return (
-              <div key={r.id} className="res" tabIndex={0} aria-label={r.name}
-                onMouseEnter={() => setTip(r.id)} onMouseLeave={() => setTip(null)}
-                onFocus={() => setTip(r.id)} onBlur={() => setTip(null)}>
-                <span className="slot res-ico">
-                  <Icon name={r.icon} color={r.color} size={15} />
-                </span>
-                <span className="res-amount">{fmt(f.resources[r.id] ?? 0)}</span>
-                <span className={`res-inc ${inc > 0 ? "pos" : inc < 0 ? "neg" : ""}`}>{sign(inc)}</span>
-                {tip === r.id && breakdown && (
-                  <div className="tooltip">
-                    <div className="tooltip-title">{r.name}</div>
-                    {r.description && <p className="tooltip-description">{r.description}</p>}
-                    <div className="tooltip-row">
-                      <span>Zapas</span>
-                      <b>{Math.floor(f.resources[r.id] ?? 0)}</b>
-                    </div>
-                    {breakdown.lines
-                      .filter((l) => l.bag[r.id])
-                      .map((l) => (
-                        <div className="tooltip-row" key={l.label}>
-                          <span>{l.label}</span>
-                          <b className={(l.bag[r.id] ?? 0) > 0 ? "pos" : "neg"}>{sign(l.bag[r.id] ?? 0)}</b>
-                        </div>
-                      ))}
-                    <div className="tooltip-row total">
-                      <span>Bilans miesięczny</span>
-                      <b>{sign(inc)}</b>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-      </div>
+      <ResourceLedger engine={engine} />
       <div className="clock">
         <div className="date">{formatDate(state.date, data.content.rules.calendar.monthNames)}</div>
         <div className="speeds">
