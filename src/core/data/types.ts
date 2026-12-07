@@ -382,4 +382,6 @@ export interface GameData {
   world: WorldDef;
   content: ContentDef;
   scenario: ScenarioDef;
+  /** Hand-made battlefields by settlement id (public/data/battlesites). */
+  battlesites?: Record<Id, import("../battle/field").BattleSiteDef>;
 }

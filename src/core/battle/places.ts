@@ -1,4 +1,4 @@
-import type { Id, Vec2 } from "../data/types";
+import type { Id, Vec2, WorldDef } from "../data/types";
 import { generateSite, inPoly, type BattleSiteDef, type Culture, type LandmarkStyle, type SiteFeature } from "./field";
 import { walledTown, type WallPlan } from "./towns";
 
@@ -358,3 +358,17 @@ const SPECIAL: Record<Id, (p: Plan) => BattleSiteDef> = {
 
 /** A town by size only (tests and old callers): a great town or a village. */
 export const townSite = (id: Id, name: string, terrain: Id, major: boolean, look?: string) => placeSite(id, name, terrain, major ? "major_site" : "village", look);
+
+/**
+ * The battlefield of a settlement as the game uses it: the hand-made one when there is one, else
+ * planned from the map (terrain, kind of place, its zone's look). The campaign and the 3D views
+ * both use this, so a battle replays on the very field it was fought on.
+ */
+export function siteFor(data: { world: WorldDef; battlesites?: Record<Id, BattleSiteDef> }, city: Id): BattleSiteDef {
+  const settlement = data.world.settlements.find((s) => s.id === city);
+  const region = data.world.regions.find((r) => r.id === settlement?.region);
+  const look = data.world.areas?.find((a) => a.id === region?.area)?.name?.toLowerCase();
+  const hand = data.battlesites?.[city];
+  if (hand) return { ...hand, look: hand.look ?? look };
+  return placeSite(city, settlement?.name ?? city, region?.terrain ?? "plains", settlement?.kind, look);
+}

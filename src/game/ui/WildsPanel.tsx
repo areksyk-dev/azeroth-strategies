@@ -107,7 +107,7 @@ function DigCard({ engine, dungeonId, onCommand }: { engine: Engine; dungeonId: 
 }
 
 /** Event pop-ups (as in Stellaris): one at a time, the oldest first, until the player reads them. */
-export function EventPopup({ data, engine, onCommand, onFocus }: { data: GameData; engine: Engine; onCommand: (c: Command) => void; onFocus: (city: Id) => void }) {
+export function EventPopup({ data, engine, onCommand, onFocus, onBattle }: { data: GameData; engine: Engine; onCommand: (c: Command) => void; onFocus: (city: Id) => void; onBattle?: (record: number) => void }) {
   const me = engine.state.player;
   const notices = engine.state.factions[me]?.notices ?? [];
   const n = notices[0];
@@ -124,6 +124,8 @@ export function EventPopup({ data, engine, onCommand, onFocus }: { data: GameDat
         </div>
         <div className="wild-event-buttons">
           {city && <button type="button" className="btn wild-ghost" onClick={() => onFocus(city.id)}>Pokaż na mapie</button>}
+          {n.battle != null && onBattle && engine.war.state.history.some((b) => b.id === n.battle) &&
+            <button type="button" className="btn wild-ghost" onClick={() => onBattle(n.battle!)}>Zobacz bitwę</button>}
           <button type="button" className="btn" autoFocus onClick={() => onCommand({ type: "dismiss", faction: me, notice: n.id })}>{n.button ?? "Rozumiem"}</button>
         </div>
       </div>

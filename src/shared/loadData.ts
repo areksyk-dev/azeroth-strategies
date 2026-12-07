@@ -3,6 +3,7 @@ import type { ResearchDef } from "../core/data/research";
 import type { WildsDef } from "../core/data/wilds";
 import { migrateWorld } from "../core/data/migrate";
 import { ensureCities } from "../core/geo/cities";
+import type { BattleSiteDef } from "../core/battle/field";
 
 export const LOCAL_WORLD_KEY = "azs.editor.world";
 /** Scenario started when the URL names none. */
@@ -34,5 +35,8 @@ export async function loadGameData(params = new URLSearchParams(location.search)
   } else {
     world = ensureCities(migrateWorld(await json<unknown>(`worlds/${scenario.world}.json`)));
   }
-  return { world, content, scenario };
+  // Hand-made battlefields: listed in battlesites/index.json.
+  const sites = await json<string[]>("battlesites/index.json").catch(() => [] as string[]);
+  const battlesites = Object.fromEntries(await Promise.all(sites.map(async (id) => [id, await json<BattleSiteDef>(`battlesites/${id}.json`)] as const)));
+  return { world, content, scenario, battlesites };
 }

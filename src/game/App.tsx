@@ -19,6 +19,7 @@ import { EventPopup } from "./ui/WildsPanel";
 import { sandboxScenario } from "../shared/sandbox";
 import { TestBattle } from "./battle/TestBattle";
 import { TownView } from "./battle/TownView";
+import { BattlePrompt, CampaignBattle } from "./battle/CampaignBattle";
 
 const SAVE_KEY = "azs.save.quick";
 
@@ -32,6 +33,8 @@ export function App({ data: rawData }: { data: GameData }) {
 
   const client = useMemo(() => new GameClient(data), [data]);
   useEffect(() => () => client.dispose(), [client]);
+  // Dev hook for automated checks (screenshots of campaign battles).
+  useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __game?: GameClient }).__game = client; }, [client]);
   useSyncExternalStore(client.subscribe, client.getVersion);
   const state = client.state;
 
@@ -52,6 +55,8 @@ export function App({ data: rawData }: { data: GameData }) {
   /** Town opened in 3D (double click on the map, or the button under a selected town). */
   const [town, setTown] = useState<Id | null>(() => (location.hash.startsWith("#osada=") ? location.hash.slice(7) : null));
   const [toast, setToast] = useState<string | null>(notice);
+  /** A campaign battle open in the battle view: the waiting one (deploying) or one fought earlier (replay). */
+  const [fight, setFight] = useState<{ record: number; deploying: boolean } | null>(null);
   const lastSpeed = useRef(1);
   const changeRegionView = useCallback((region: Id | null) => {
     setRegional(region);
@@ -126,6 +131,12 @@ export function App({ data: rawData }: { data: GameData }) {
     if (newestNotice > lastNotice.current && client.speed > 0) setSpeed(0);
     lastNotice.current = Math.max(lastNotice.current, newestNotice);
   }, [newestNotice]);
+
+  // A battle waiting for the player pauses the game too.
+  const pendingBattle = state.war?.pending?.id;
+  useEffect(() => {
+    if (pendingBattle != null && client.speed > 0) setSpeed(0);
+  }, [pendingBattle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async (toFile: boolean) => {
     const s = await client.save();
@@ -236,7 +247,7 @@ export function App({ data: rawData }: { data: GameData }) {
           {state.log[state.log.length - 1].text}
         </button>
       )}
-      <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} />
+      {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onBattle={(record) => setFight({ record, deploying: false })} />}
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}
@@ -247,6 +258,19 @@ export function App({ data: rawData }: { data: GameData }) {
       )}
       {town && !battle && <TownView data={data} engine={engine} city={town} onBattle={(id) => setBattle(id)}
         onClose={() => { setTown(null); if (location.hash.startsWith("#osada=")) history.replaceState(null, "", location.pathname + location.search); }} />}
+      {state.war?.pending && !fight && (
+        <BattlePrompt data={data} engine={engine} record={state.war.pending}
+          onDeploy={() => setFight({ record: state.war!.pending!.id, deploying: true })}
+          onAuto={() => onCommand({ type: "fightBattle", faction: state.player })} />
+      )}
+      {fight && (() => {
+        const record = fight.deploying ? state.war?.pending : state.war?.history.find((b) => b.id === fight.record);
+        const shown = record ?? (fight.deploying ? state.war?.history.find((b) => b.id === fight.record) : undefined);
+        if (!shown) return null;
+        return <CampaignBattle key={fight.record} data={data} engine={engine} record={shown}
+          onFight={fight.deploying && record ? (deploy) => onCommand({ type: "fightBattle", faction: state.player, deploy }) : undefined}
+          onClose={() => setFight(null)} />;
+      })()}
       {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu

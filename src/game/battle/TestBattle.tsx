@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { GameData } from "../../core/data/types";
-import { buildField, type BattleSiteDef, type Field } from "../../core/battle/field";
-import { placeSite } from "../../core/battle/places";
+import { buildField, type Field } from "../../core/battle/field";
+import { siteFor } from "../../core/battle/places";
 import type { Engine } from "../../core/sim/engine";
 import { leaderRank } from "../../core/sim/leaders";
 import { BattleView, type BattleArmy } from "./BattleView";
@@ -11,21 +11,7 @@ const SAMPLE_ENEMY = ["militia", "militia", "footmen", "footmen", "longbow_compa
 
 /** Loads a town's battlefield: the hand-made one when it exists, else one generated from its terrain. */
 export function useBattleField(data: GameData, city: string): Field | null {
-  const [site, setSite] = useState<BattleSiteDef | null>(null);
-  useEffect(() => {
-    let live = true;
-    const settlement = data.world.settlements.find((s) => s.id === city);
-    const region = data.world.regions.find((r) => r.id === settlement?.region);
-    const terrain = region?.terrain ?? "plains";
-    // The land's look (golden Westfall, the burnt Steppes) follows its zone.
-    const look = data.world.areas?.find((a) => a.id === region?.area)?.name?.toLowerCase();
-    fetch(`${import.meta.env.BASE_URL}data/battlesites/${city}.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .catch(() => placeSite(city, settlement?.name ?? city, terrain, settlement?.kind, look))
-      .then((s: BattleSiteDef) => live && setSite({ ...s, look: s.look ?? look }));
-    return () => { live = false; };
-  }, [data, city]);
-  return useMemo(() => (site ? buildField(site) : null), [site]);
+  return useMemo(() => buildField(siteFor(data, city)), [data, city]);
 }
 
 /**

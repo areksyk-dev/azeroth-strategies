@@ -17,6 +17,7 @@ import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
 import { UnitBoxSelection, unitMarkerName } from "./UnitBoxSelection";
 import { MarchRoutes } from "./MarchRoutes";
+import { MarchingSquad } from "./MarchingSquad";
 import { RegionView } from "./RegionView";
 import { Woodlands } from "./Woodlands";
 import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
@@ -851,16 +852,20 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const power = unit.kind === "army" && unit.companies?.length
     ? armyPower(unit.companies.flatMap((id, slot) => {
         const definition = data.content.companies?.find((company) => company.id === id);
-        return definition ? [{ company: equippedCompany(companyProfile(definition, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear) }] : [];
+        return definition ? [{ company: equippedCompany(companyProfile(definition, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear), men: unit.companyMen?.[slot] }] : [];
       }), leader ? leaderRank(leader).level : 0)
     : 0;
   const label = useMemo(() => (power ? textTexture(`⚔ ${formatPower(power)}`, { size: 44, color: "#f3e6c4", stroke: "rgba(30,18,8,0.9)" }) : null), [power]);
   const first = useRef(true);
+  const heading = useRef<[number, number]>([0, 0]);
   useFrame((_s, dt) => {
     const g = ref.current;
     if (!g) return;
     if (unit.leg) {
-      const [x, z] = pointAlong(line, legProgress(unit.leg, dayFraction()));
+      const p = legProgress(unit.leg, dayFraction());
+      const [x, z] = pointAlong(line, p);
+      const [ax, az] = pointAlong(line, Math.min(1, p + 0.02));
+      if (ax !== x || az !== z) heading.current = [ax - x, az - z];
       g.position.set(x, H.label, z);
       first.current = false;
     } else if (first.current) {
@@ -893,6 +898,9 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
           <ringGeometry args={[size * 0.56, size * 0.7, 32]} />
           <meshBasicMaterial color="#ffe9a8" side={THREE.DoubleSide} depthTest={false} transparent />
         </mesh>
+      )}
+      {(unit.kind === "army" || unit.kind === "raiders") && (
+        <MarchingSquad companies={unit.companies?.length ?? 3} color={color} moving={() => !!unit.leg} heading={() => heading.current} />
       )}
       <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={20}>
         <planeGeometry args={[size, size]} />

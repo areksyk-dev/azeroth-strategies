@@ -1,0 +1,349 @@
+import type { EquippedKit } from "../data/armory";
+import type { CompanyDef, Id } from "../data/types";
+import { buildField, type Field } from "../battle/field";
+import { siteFor } from "../battle/places";
+import { armyPower } from "../battle/profiles";
+import { runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../battle/sim";
+import { equippedCompany } from "./armory";
+import { companyProfile } from "./companies";
+import { leaderRank } from "./leaders";
+import type { Engine } from "./engine";
+import type { GameDate, Unit } from "./state";
+
+/**
+ * Battles in the campaign. When an army or a raiding band arrives in a town where hostile
+ * armed forces stand, or an army storms a bandit camp, the two sides fight a field battle on
+ * that town's battlefield (core/battle/sim). The battle decides: losses stay in the companies,
+ * the loser retreats, a broken company is gone. A battle the player takes part in waits for the
+ * player (deploy the troops, or let it be fought at once) and stops the clock meanwhile. The
+ * record is kept so the battle can be watched again: the same setup always gives the same battle.
+ *
+ * There is no diplomacy yet: armed forces of different factions are always hostile.
+ */
+
+export interface BattleCompanyRecord {
+  id: Id;
+  level: number;
+  kit?: EquippedKit;
+  men: number;
+  /** Where it serves: the unit and its roster slot (none for a camp's garrison). */
+  unit?: number;
+  slot?: number;
+}
+
+export interface BattleSideRecord {
+  faction: Id;
+  name: string;
+  attacker: boolean;
+  edge: Edge;
+  general?: { name: string; level: number };
+  companies: BattleCompanyRecord[];
+  /** A bandit camp's garrison defends. */
+  camp?: Id;
+}
+
+export interface BattleRecord {
+  id: number;
+  city: Id;
+  date: GameDate;
+  seed: number;
+  /** The player's side is always first, so the battle view replays exactly what was fought. */
+  sides: [BattleSideRecord, BattleSideRecord];
+  /** Where the attacker came from (it falls back there if beaten). */
+  from?: Id;
+  /** The first side's placements, when it was deployed by hand. */
+  deploy?: (Placement | undefined)[];
+  winner?: 0 | 1;
+  losses?: [number, number];
+}
+
+export interface WarState {
+  pending?: BattleRecord;
+  history: BattleRecord[];
+}
+
+const HISTORY = 8;
+/** How a bandit band or a camp's garrison is made up (cycled until the strength is reached). */
+const BANDIT_ROSTER = ["militia", "militia", "longbow_company", "footmen", "militia", "mounted_patrol", "longbow_company", "footmen"];
+const MAX_BANDIT_COMPANIES = 12;
+/** Share of a company's full strength it regains each month in its own lands. */
+const REFILL = 0.25;
+
+export class WarSystem {
+  private fields = new Map<Id, Field>();
+  constructor(private engine: Engine) {}
+
+  get state(): WarState {
+    return (this.engine.state.war ??= { history: [] });
+  }
+
+  get pending() {
+    return this.engine.state.war?.pending;
+  }
+
+  // ------------------------------------------------------------- rosters
+
+  company(id: Id, level: number, kit?: EquippedKit): CompanyDef | undefined {
+    const base = this.engine.companyById.get(id);
+    return base && equippedCompany(companyProfile(base, level), kit?.gear);
+  }
+
+  /** Soldiers a company has now (full unless it has losses). */
+  men(unit: Unit, slot: number) {
+    const full = this.company(unit.companies![slot], unit.companyLevels?.[slot] ?? 1, unit.companyKits?.[slot])?.soldiers ?? 0;
+    return Math.min(full, unit.companyMen?.[slot] ?? full);
+  }
+
+  /** Bandit companies making up a given strength. */
+  banditRoster(strength: number): Id[] {
+    const out: Id[] = [];
+    const power = () => armyPower(out.map((id) => ({ company: this.engine.companyById.get(id)! })));
+    while (out.length < MAX_BANDIT_COMPANIES && (out.length === 0 || power() < strength)) out.push(BANDIT_ROSTER[out.length % BANDIT_ROSTER.length]);
+    return out.filter((id) => this.engine.companyById.has(id));
+  }
+
+  /** A raiding band gets its companies when it first needs them. */
+  armUnit(u: Unit) {
+    if (u.kind === "raiders" && !u.companies?.length) u.companies = this.banditRoster(u.raid?.strength ?? 300);
+  }
+
+  private sideOf(units: Unit[], attacker: boolean, edge: Edge): BattleSideRecord {
+    const e = this.engine;
+    const faction = units[0].faction;
+    let general: BattleSideRecord["general"];
+    const companies: BattleCompanyRecord[] = [];
+    for (const u of units) {
+      this.armUnit(u);
+      const leader = e.unitLeader(u);
+      if (leader && (!general || leaderRank(leader).level > general.level)) general = { name: leader.name, level: leaderRank(leader).level };
+      (u.companies ?? []).forEach((id, slot) => {
+        const men = this.men(u, slot);
+        if (men > 0) companies.push({ id, level: u.companyLevels?.[slot] ?? 1, kit: u.companyKits?.[slot], men, unit: u.id, slot });
+      });
+    }
+    return { faction, name: e.scenario.factions.find((f) => f.id === faction)?.name ?? faction, attacker, edge, general, companies };
+  }
+
+  // ------------------------------------------------------------- battlefield
+
+  field(city: Id): Field {
+    let f = this.fields.get(city);
+    if (!f) {
+      f = buildField(siteFor(this.engine.data, city));
+      this.fields.set(city, f);
+    }
+    return f;
+  }
+
+  /** The edge of the town's field a force comes in from: the side its road leads in from. */
+  edgeFrom(city: Id, from?: Id): Edge {
+    const a = this.engine.cityById.get(city)?.pos, b = from ? this.engine.cityById.get(from)?.pos : undefined;
+    if (!a || !b) return "W";
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "W" : "E") : (dy < 0 ? "N" : "S");
+  }
+
+  setup(rec: BattleRecord, deploy = rec.deploy): BattleSetup {
+    return {
+      field: this.field(rec.city),
+      seed: rec.seed,
+      sides: rec.sides.map((s) => ({
+        faction: s.faction, name: s.name, edge: s.edge, attacker: s.attacker, general: s.general,
+        companies: s.companies.map((c) => ({ company: this.company(c.id, c.level, c.kit)!, men: c.men })),
+      })) as BattleSetup["sides"],
+      deploy: deploy ? [deploy] : undefined,
+    };
+  }
+
+  // ------------------------------------------------------------- starting a battle
+
+  hostile(a: Unit, b: Unit) {
+    return a.faction !== b.faction && (a.kind === "army" || a.kind === "raiders") && (b.kind === "army" || b.kind === "raiders");
+  }
+
+  /** A unit has just arrived in a town (from `from`): if hostile forces stand there, they fight. True when a battle began. */
+  encounter(u: Unit, from?: Id): boolean {
+    if (u.kind !== "army" && u.kind !== "raiders") return false;
+    // One battle at a time: a waiting battle must be fought before another can start.
+    if (this.pending) return false;
+    const e = this.engine;
+    const foes = e.state.units.filter((x) => x !== u && !x.leg && x.at === u.at && this.hostile(u, x));
+    if (!foes.length) return false;
+    const enemy = foes[0].faction;
+    const attackers = [u];
+    const defenders = foes.filter((x) => x.faction === enemy);
+    return this.begin(u.at, attackers, defenders, from);
+  }
+
+  /** An army storms a bandit camp: the garrison (and the band, when home) defends it. */
+  assaultCamp(army: Unit, campFaction: Id): boolean {
+    const camp = this.engine.wilds.state.camps[campFaction];
+    if (!camp) return false;
+    const home = this.engine.state.units.filter((x) => x.faction === campFaction && x.kind === "raiders" && !x.leg && x.at === camp.city);
+    const garrison: Unit = { id: -1, faction: campFaction, kind: "raiders", name: "Obóz", at: camp.city, route: [], companies: this.banditRoster(camp.strength) };
+    return this.begin(camp.city, [army], [garrison, ...home], undefined, campFaction);
+  }
+
+  private begin(city: Id, attackers: Unit[], defenders: Unit[], from?: Id, camp?: Id): boolean {
+    const e = this.engine;
+    const [aEdge, dEdge] = sideEdges(this.edgeFrom(city, from), this.edgeFrom(city, from), 1);
+    const att = this.sideOf(attackers, true, aEdge);
+    const def = { ...this.sideOf(defenders, false, dEdge), ...(camp ? { camp } : {}) };
+    // A camp's garrison is not a real unit: keep it out of the loss bookkeeping.
+    for (const c of def.companies) if (c.unit === -1) { delete c.unit; delete c.slot; }
+    if (!att.companies.length || !def.companies.length) return false;
+    const player = e.state.player;
+    const sides: [BattleSideRecord, BattleSideRecord] = def.faction === player ? [def, att] : [att, def];
+    const rec: BattleRecord = { id: e.state.nextId++, city, date: { ...e.state.date }, seed: 1 + (e.state.tick * 7919 + city.length * 104729 + e.state.nextId) % 2147483646, sides, from };
+    if (att.faction === player || def.faction === player) {
+      this.state.pending = rec;
+      const c = e.cityById.get(city)!;
+      e.log(player, `Bitwa pod ${c.name}: ${att.name} przeciw ${def.name}.`, c.region);
+      return true;
+    }
+    this.resolve(rec);
+    return true;
+  }
+
+  // ------------------------------------------------------------- the outcome
+
+  /** The player's answer to a waiting battle: fight it now, deployed by hand or not. */
+  fight(deploy?: (Placement | undefined)[]) {
+    const rec = this.pending;
+    if (!rec) return { ok: false, reason: "Żadna bitwa nie czeka." } as const;
+    this.state.pending = undefined;
+    if (deploy?.length) rec.deploy = deploy.map((p) => (p ? { x: p.x, y: p.y } : undefined));
+    this.resolve(rec);
+    return { ok: true } as const;
+  }
+
+  resolve(rec: BattleRecord) {
+    const e = this.engine;
+    const result = runBattle(this.setup(rec));
+    rec.winner = result.winner;
+    rec.losses = result.losses;
+    const city = e.cityById.get(rec.city)!;
+    // Losses go back into the companies, side by side, in roster order.
+    const left = rec.sides.map(() => new Map<number, Map<number, number>>());
+    let r = 0;
+    rec.sides.forEach((side, s) => side.companies.forEach((c) => {
+      const reg = result.regiments[r++];
+      if (c.unit === undefined || c.slot === undefined) return;
+      const men = reg.destroyed || reg.men < 1 ? 0 : Math.round(reg.men);
+      (left[s].get(c.unit) ?? left[s].set(c.unit, new Map()).get(c.unit)!).set(c.slot, men);
+    }));
+    const units = (s: number) => [...left[s].keys()].map((id) => e.state.units.find((u) => u.id === id)).filter((u): u is Unit => !!u);
+    rec.sides.forEach((_, s) => units(s).forEach((u) => this.applyLosses(u, left[s].get(u.id)!)));
+
+    const w = result.winner, l = (1 - w) as 0 | 1;
+    const winner = rec.sides[w], loser = rec.sides[l];
+    for (const u of units(w)) { const g = e.unitLeader(u); if (g) g.xp = (g.xp ?? 0) + 10; }
+    for (const u of units(l)) { const g = e.unitLeader(u); if (g) g.xp = (g.xp ?? 0) + 3; }
+    const lines = [`Straty: ${rec.sides[0].name} ${result.losses[0]}, ${rec.sides[1].name} ${result.losses[1]}.`];
+    e.log(winner.faction, `Zwycięstwo pod ${city.name} nad ${loser.name}.`, city.region);
+    e.log(loser.faction, `Klęska pod ${city.name}: ${winner.name} wygrywa.`, city.region);
+
+    // The camp.
+    if (loser.camp) e.wilds.campFalls(winner.faction, loser.camp, units(w)[0]);
+    else if (winner.camp) {
+      const camp = e.wilds.state.camps[winner.camp];
+      const kept = result.regiments.filter((g) => g.side === w).reduce((a, g) => a + g.men, 0) / Math.max(1, result.regiments.filter((g) => g.side === w).reduce((a, g) => a + g.startMen, 0));
+      if (camp) camp.strength = Math.max(200, Math.round(camp.strength * kept));
+    }
+    // The loser falls back; a beaten band breaks up.
+    for (const u of units(l)) {
+      if (!e.state.units.includes(u)) continue;
+      if (u.kind === "raiders") {
+        e.wilds.bandBroken(u);
+        continue;
+      }
+      this.retreat(u, loser.attacker ? rec.from : undefined, rec.city);
+    }
+    // The winners go on their way; a band that won its raid plunders the town.
+    for (const u of units(w)) {
+      if (!e.state.units.includes(u)) continue;
+      if (u.kind === "raiders") {
+        u.raid && (u.raid.strength = e.armyPower(u));
+        if (u.raid && !u.raid.back && u.at === u.raid.target) e.wilds.onArrive(u);
+        else e.resumeMarch(u);
+      } else e.resumeMarch(u);
+    }
+    for (const side of rec.sides) {
+      const won = side === winner;
+      e.wilds.notify(e.state.factions[side.faction], {
+        title: won ? `Zwycięstwo pod ${city.name}` : `Klęska pod ${city.name}`,
+        text: won
+          ? `${winner.name} utrzymuje pole. ${loser.name} ${loser.camp ? "traci obóz" : loser.attacker ? "cofa się drogą, którą przyszła" : "opuszcza miasto"}.`
+          : `${winner.name} okazuje się silniejsza. Ocalali ${side.attacker ? "cofają się drogą, którą przyszli" : "opuszczają miasto"}.`,
+        lines,
+        city: rec.city,
+        button: "Rozumiem",
+        battle: rec.id,
+      });
+    }
+    this.state.history.push(rec);
+    if (this.state.history.length > HISTORY) this.state.history.splice(0, this.state.history.length - HISTORY);
+  }
+
+  /** Survivors stay in their companies; companies with no one left are struck from the roster. */
+  private applyLosses(u: Unit, men: Map<number, number>) {
+    const e = this.engine;
+    const roster = u.companies ?? [];
+    const levels = u.companyLevels, kits = u.companyKits, had = u.companyMen;
+    const remap = new Map<number, number>();
+    u.companies = [];
+    u.companyLevels = undefined;
+    u.companyKits = undefined;
+    u.companyMen = undefined;
+    roster.forEach((id, slot) => {
+      const now = men.has(slot) ? men.get(slot)! : (had?.[slot] ?? Infinity);
+      if (now <= 0) return;
+      const at = u.companies!.push(id) - 1;
+      remap.set(slot, at);
+      if ((levels?.[slot] ?? 1) > 1) (u.companyLevels ??= {})[at] = levels![slot];
+      if (kits?.[slot]) (u.companyKits ??= {})[at] = kits[slot];
+      const full = this.company(id, levels?.[slot] ?? 1, kits?.[slot])?.soldiers ?? now;
+      if (now < full) (u.companyMen ??= {})[at] = now;
+    });
+    const f = e.state.factions[u.faction];
+    if (f) f.projects = f.projects.filter((p) => {
+      if (p.kind !== "company" || p.army !== u.id || p.companySlot === undefined) return true;
+      if (!remap.has(p.companySlot)) return false;
+      p.companySlot = remap.get(p.companySlot);
+      return true;
+    });
+    if (!u.companies.length) {
+      e.state.units = e.state.units.filter((x) => x !== u);
+      const c = e.cityById.get(u.at);
+      e.log(u.faction, `${u.name} została rozbita${c ? ` pod ${c.name}` : ""}.`, c?.region);
+    }
+  }
+
+  /** A beaten army falls back: the way it came, else to a neighbouring town of its own, else anywhere away from the fight. */
+  private retreat(u: Unit, back: Id | undefined, city: Id) {
+    const e = this.engine;
+    u.route = [];
+    let to = back;
+    if (!to) {
+      const ways = e.graph.neighbours(city).map((x) => x.to).filter((id) => !e.isImpassable(id));
+      to = ways.find((id) => e.ownerOf(id) === u.faction) ?? ways[0];
+    }
+    if (to && to !== city) e.orderMove(u, to);
+  }
+
+  /** Each month, companies in their own lands fill their ranks again. */
+  monthly() {
+    const e = this.engine;
+    for (const u of e.state.units) {
+      if (u.kind !== "army" || u.leg || !u.companyMen || e.ownerOf(u.at) !== u.faction) continue;
+      for (const key of Object.keys(u.companyMen)) {
+        const slot = Number(key);
+        const full = this.company(u.companies![slot], u.companyLevels?.[slot] ?? 1, u.companyKits?.[slot])?.soldiers ?? 0;
+        const now = u.companyMen[slot] + Math.ceil(full * REFILL);
+        if (now >= full) delete u.companyMen[slot];
+        else u.companyMen[slot] = now;
+      }
+      if (!Object.keys(u.companyMen).length) u.companyMen = undefined;
+    }
+  }
+}
