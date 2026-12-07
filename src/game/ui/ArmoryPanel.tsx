@@ -10,7 +10,7 @@ import { companyCommandCost } from "../../core/sim/companies";
 import type { Command, Engine } from "../../core/sim/engine";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
-import { ArmoryModel } from "./ArmoryModel";
+import { CompanyPortrait } from "./Portraits";
 
 const icons: Record<GearSlot, string> = { weapon: "sword", ammunition: "compass", offhand: "sword", armor: "shield", ward: "crystal", potion: "flask", doctrine: "book", utility: "gear", talent: "flag" };
 const leftSlots: GearSlot[] = ["weapon", "ammunition", "offhand", "armor", "ward"];
@@ -39,7 +39,7 @@ const gearIcons = new Map(iconAtlases.flatMap(({ ids, ...atlas }) => ids.map((id
 
 export function GearIcon({ id, slot }: { id?: Id; slot: GearSlot }) {
   const atlas = id === undefined ? undefined : gearIcons.get(id);
-  if (!atlas) return <span className="gear-icon gear-icon-empty" aria-hidden="true"><Icon name={icons[slot]} size={20} /></span>;
+  if (!atlas) return <span className="gear-icon gear-icon-empty" aria-hidden="true"><Icon name={icons[slot]} size={26} /></span>;
   const x = (atlas.tile % atlas.columns) * 100 / (atlas.columns - 1);
   const y = Math.floor(atlas.tile / atlas.columns) * 100 / Math.max(1, atlas.rows - 1);
   return <span className="gear-icon" aria-hidden="true" style={{
@@ -155,7 +155,10 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
           </button>;
         })}
       </div>)}
-      <ArmoryModel company={company} equipment={gear} />
+      <figure className="armory-portrait">
+        <CompanyPortrait company={company} className="armory-portrait-image" />
+        <figcaption>{company.name}</figcaption>
+      </figure>
     </div>
 
     {openSlot && (() => {
@@ -180,11 +183,11 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
             const next = { ...previous };
             delete next[slot];
             return next;
-          })}><GearIcon slot={slot} /><span>Podstawowe</span></button>
+          })}><GearIcon slot={slot} /><span className="armory-option-text">Podstawowe</span></button>
           {options.map((option) => <button type="button" key={option.id} aria-pressed={option.id === item?.id}
             onClick={() => setGear((previous) => ({ ...previous, [slot]: { id: option.id, level: option.id === item?.id ? level : 1 } }))}>
             <GearIcon slot={slot} id={option.id} />
-            <span>{option.name}{option.school && <small>{option.school}</small>}{!completed.includes(option.unlock) && <small className="gear-bad">{techName(option.unlock)}</small>}</span>
+            <span className="armory-option-text">{option.name}{option.school && <small>{option.school}</small>}{!completed.includes(option.unlock) && <small className="gear-bad">{techName(option.unlock)}</small>}</span>
           </button>)}
         </div>
         {item && <>
