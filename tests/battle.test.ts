@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CompanyDef, ContentDef } from "../src/core/data/types";
 import { equippedCompany } from "../src/core/sim/armory";
 import { buildField, generateSite, groundAt, type BattleSiteDef } from "../src/core/battle/field";
-import { townSite } from "../src/core/battle/towns";
+import { placeSite, townSite } from "../src/core/battle/places";
 import { autoDeploy, deploymentInfo, inZone, runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../src/core/battle/sim";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -60,6 +60,26 @@ describe("battlefield", () => {
     const result = runBattle(setup(field, ["footmen", "footmen", "longbow_company", "mounted_patrol"], ["militia", "militia", "longbow_company"]));
     expect(result.frames.length).toBeGreaterThan(5);
   }, 30_000);
+
+  it("every place on the map gets a field that fits it, and each one can be fought on", () => {
+    const world = load<{ settlements: { id: string; name: string; kind?: string; region: string }[]; regions: { id: string; terrain: string; area?: string }[]; areas: { id: string; name: string }[] }>("worlds/continent-1.json");
+    for (const s of world.settlements) {
+      const region = world.regions.find((r) => r.id === s.region)!;
+      const look = world.areas.find((a) => a.id === region.area)?.name.toLowerCase();
+      const site = placeSite(s.id, s.name, region.terrain, s.kind, look);
+      const field = buildField(site);
+      for (const [edge, defends] of [["W", false], ["E", true]] as const) {
+        const ps = autoDeploy(field, edge, HUMANS.map(company), defends);
+        for (const p of ps) expect(inZone(field, edge, p.x, p.y, defends), `${s.id} ${edge}`).toBe(true);
+      }
+    }
+    const portal = placeSite("s_dark_portal", "The Dark Portal", "blasted", "major_site", "blasted lands");
+    expect(portal.features.some((f) => f.kind === "building" && f.style === "portal")).toBe(true);
+    expect(portal.features.some((f) => f.kind === "building" && !f.style)).toBe(false);
+    expect(placeSite("s_stonard", "Stonard", "marsh", "major_site").culture).toBe("orc");
+    const bay = buildField(placeSite("s_booty_bay", "Booty Bay", "jungle", "port", "stranglethorn vale"));
+    expect(groundAt(bay, 350, 124)).toBe("water");
+  }, 60_000);
 
   it("zones shape the land: lava without fords in the Burning Steppes, many fields in Westfall", () => {
     const steppes = generateSite("s_x", "X", "volcanic", true, 9, "burning steppes");
