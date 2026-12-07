@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { gearCatalogue } from "../src/core/data/armory";
+import { GearIcon } from "../src/game/ui/ArmoryPanel";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
@@ -31,10 +34,10 @@ it("gives all five levels of every company unique names and illustrations", () =
   const portraits = companies.flatMap((company) => companyLevels.map((level) =>
     renderToStaticMarkup(createElement(CompanyPortrait, { company: companyProfile(company, level) })),
   ));
-  expect(portraits).toHaveLength(105);
-  expect(new Set(portraits).size).toBe(105);
+  expect(portraits).toHaveLength(110);
+  expect(new Set(portraits).size).toBe(110);
   const names = companies.flatMap((company) => companyLevels.map((level) => companyProfile(company, level).name));
-  expect(new Set(names).size).toBe(105);
+  expect(new Set(names).size).toBe(110);
 });
 
 it("shows the illustration before the details of every recruitable company", () => {
@@ -51,5 +54,15 @@ it("shows the illustration before the details of every recruitable company", () 
     expect(body).toMatch(/^<div class="army-recruit-art">.*art\/companies-[a-z]+\.png.*<div class="army-recruit-details">/);
     expect(body).toContain(`aria-label="Werbuj ${company.name}"`);
     expect(body).toContain(`aria-label="Poziom 5 · ${company.rankNames?.[3]}"`);
+  }
+});
+
+it("assigns every item variant a separate generated icon tile backed by an asset", () => {
+  const icons = gearCatalogue.map(({ id, slot }) => renderToStaticMarkup(createElement(GearIcon, { id, slot })));
+  expect(new Set(icons).size).toBe(gearCatalogue.length);
+  for (const icon of icons) {
+    const file = icon.match(/art\/(armory-[a-z0-9-]+\.png)/)?.[1];
+    expect(file).toBeDefined();
+    expect(existsSync(new URL(`../public/art/${file}`, import.meta.url))).toBe(true);
   }
 });

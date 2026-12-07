@@ -57,6 +57,8 @@ export interface Regiment {
   /** Destroyed (all dead) rather than fled. */
   destroyed?: boolean;
   potionUsed?: boolean;
+  /** Fatal losses are excluded from normal healing. */
+  fallen: number;
 }
 
 /** Snapshot every FRAME_EVERY ticks: per regiment x, y, men, morale, state code. */
@@ -268,7 +270,7 @@ export function deploymentInfo(
     else notes.push({ text: "Żaden wróg w zasięgu: strzelcy czekają, aż wróg podejdzie", tone: "info" });
     if (exposedAt(field, edge, at, friends)) notes.push({ text: "Przed piechotą: −15 morale na starcie i +25% strat w walce wręcz", tone: "bad" });
     const nearMelee = enemies.some((e) => !isRanged(profileOf(e.c)) && Math.hypot(e.p.x - at.x, e.p.y - at.y) < TOO_CLOSE + 12);
-    if (nearMelee) notes.push({ text: "Blisko piechoty wroga: gdy podejdzie, strzały tracą 50% skuteczności", tone: "bad" });
+    if (nearMelee) notes.push({ text: `Blisko piechoty wroga: ostrzał traci ${Math.round((0.5 - (p.closeShotRelief ?? 0)) * 100)}% skuteczności`, tone: "bad" });
   }
   return info;
 }
@@ -370,7 +372,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
       regs.push({
         id: regs.length, side: s as 0 | 1, company: c.company.id, name: c.company.name, role: c.company.role, p,
         men, startMen: men, maxMen: c.company.soldiers, morale: Math.min(100, p.morale + gen * 2), x: pl.x, y: pl.y,
-        fx: f[0], fy: f[1], state: "ready", exposed: false, run: 0,
+        fx: f[0], fy: f[1], state: "ready", exposed: false, run: 0, fallen: 0,
       });
     });
   });
@@ -437,6 +439,9 @@ export function runBattle(setup: BattleSetup): BattleResult {
 
   let t = 0;
   let winner: 0 | 1 | null = null;
+  const resurrectionAttempted = [false, false];
+  const resurrectionRandom = mulberry(setup.seed ^ 0x7d31ac92);
+  const hasResurrection = regs.some((r) => r.p.resurrectionChance);
   for (t = 1; t <= MAX_TICKS; t++) {
     if (t % 4 === 1) for (const s of [0, 1] as const) {
       const foes = regs.filter((r) => r.side !== s && active(r));
@@ -511,7 +516,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
           if (groundAt(field, target.x, target.y) === "forest" && !r.p.magic) m *= 0.6;
           if (heightAt(field, r.x, r.y) - heightAt(field, target.x, target.y) > 2) m *= 1.15;
           if (td > range * 0.7) m *= 0.8;
-          if (regs.some((o) => o.side !== r.side && active(o) && isMelee(o) && Math.hypot(o.x - r.x, o.y - r.y) < TOO_CLOSE)) m *= 0.5;
+          if (regs.some((o) => o.side !== r.side && active(o) && isMelee(o) && Math.hypot(o.x - r.x, o.y - r.y) < TOO_CLOSE)) m *= 0.5 + (r.p.closeShotRelief ?? 0);
           m *= r.p.rangedVs?.[target.role] ?? 1;
           const defense = target.p.defense - Math.max(0, target.p.defense - 1) * (r.p.armorPierce ?? 0);
           const ward = (profile: CombatProfile) => 1 - ((r.p.magic ? profile.magicGuard : profile.projectileGuard) ?? 0);
@@ -561,7 +566,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
     for (const r of regs) if (active(r) && (r.p.heal || r.p.rally)) for (const o of regs) {
       if (o.side !== r.side || !active(o) || o === r || Math.hypot(o.x - r.x, o.y - r.y) > AURA) continue;
       o.morale = Math.min(100, o.morale + (r.p.rally ?? 0.12));
-      if (o.men < o.maxMen && engaged.has(o.id)) o.men = Math.min(o.maxMen, o.men + (r.p.heal ?? 0) * (r.men / r.maxMen));
+      if (o.men < o.maxMen - o.fallen && engaged.has(o.id)) o.men = Math.min(o.maxMen - o.fallen, o.men + (r.p.heal ?? 0) * (r.men / r.maxMen));
     }
 
     // Losses land at once for everyone, so turn order never decides a battle.
@@ -570,6 +575,8 @@ export function runBattle(setup: BattleSetup): BattleResult {
       const lost = Math.min(r.men, dmg[r.id]);
       if (lost > 0) {
         r.men -= lost;
+        // A fraction of casualties are fatal; the rest can still be treated.
+        r.fallen = Math.min(r.maxMen - r.men, r.fallen + lost * .35);
         r.morale -= (lost / r.maxMen) * 85 * shock[r.id];
       } else if (!engaged.has(r.id) && !shotAt.has(r.id)) r.morale = Math.min(100, r.morale + 0.05);
       if (r.men < 0.5) {
@@ -580,7 +587,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
       if (!r.potionUsed && r.state !== "routing" && (r.p.potionHeal || r.p.potionMorale) &&
         (r.men < r.maxMen * .72 || r.morale < 42)) {
         r.potionUsed = true;
-        r.men = Math.min(r.maxMen, r.men + (r.p.potionHeal ?? 0) * r.maxMen);
+        r.men = Math.min(r.maxMen - r.fallen, r.men + (r.p.potionHeal ?? 0) * r.maxMen);
         r.morale = Math.min(100, r.morale + (r.p.potionMorale ?? 0));
         say(t, r.side, `${r.name} używają mikstur`);
       }
@@ -588,6 +595,23 @@ export function runBattle(setup: BattleSetup): BattleResult {
         r.state = "routing";
         say(t, r.side, `${r.name} łamią szyki i uciekają`);
         for (const o of regs) if (o !== r && o.side === r.side && active(o) && Math.hypot(o.x - r.x, o.y - r.y) < 20) o.morale -= 6;
+      }
+    }
+    if (hasResurrection) for (const side of [0, 1] as const) {
+      if (resurrectionAttempted[side]) continue;
+      const priests = regs.filter((r) => r.side === side && active(r) && r.p.resurrectionChance)
+        .sort((a, b) => b.p.resurrectionChance! - a.p.resurrectionChance!);
+      for (const priest of priests) {
+        const ally = regs.find((r) => r !== priest && r.side === side && active(r) && r.fallen >= 1 &&
+          Math.hypot(r.x - priest.x, r.y - priest.y) <= AURA);
+        if (!ally) continue;
+        resurrectionAttempted[side] = true;
+        if (resurrectionRandom() < Math.min(.03, priest.p.resurrectionChance!)) {
+          ally.fallen -= 1;
+          ally.men += 1;
+          say(t, side, `${priest.name}: Wskrzeszenie przywraca jednego żołnierza (${ally.name}).`);
+        }
+        break;
       }
     }
     if (t % FRAME_EVERY === 0) frames.push(snap(t));

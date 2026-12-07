@@ -24,7 +24,7 @@ function PortraitTile({ atlas, index, columns, rows, className, rank }: {
   return <span aria-hidden="true" className={`leadership-portrait${className ? ` ${className}` : ""}`} style={{
     backgroundImage: `url(${import.meta.env.BASE_URL}art/${atlas}.png)`,
     backgroundSize: `${columns * 100}% ${rows * 100}%`,
-    backgroundPosition: `${(index % columns) * 100 / (columns - 1)}% ${Math.floor(index / columns) * 100 / (rows - 1)}%`,
+    backgroundPosition: `${(index % columns) * 100 / Math.max(1, columns - 1)}% ${Math.floor(index / columns) * 100 / Math.max(1, rows - 1)}%`,
   }}>{rank !== undefined && <span className="company-portrait-rank">{["I", "II", "III", "IV", "V"][rank - 1]}</span>}</span>;
 }
 
@@ -65,6 +65,8 @@ type PortrayedCompany = CompanyDef & { level?: number };
 
 export function CompanyPortrait({ company, className }: { company: PortrayedCompany; className?: string }) {
   const level = company.level ?? 1;
+  if (company.id === "field_priests") return <PortraitTile atlas="companies-priest" index={0} columns={1} rows={1}
+    className={className} rank={level} />;
   const specialization = specializationPortraits.indexOf(company.id);
   if (specialization >= 0) return <PortraitTile atlas="companies-specializations" index={specialization} columns={4} rows={3}
     className={className} rank={level} />;

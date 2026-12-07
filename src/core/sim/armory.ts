@@ -53,6 +53,9 @@ export function equippedCompany<T extends CompanyDef>(company: T, gear?: Equipme
   for (const field of ["magicGuard", "projectileGuard"] as const) {
     if (stats[field] !== undefined) stats[field] = Math.max(-.5, Math.min(.8, stats[field]));
   }
+  if (stats.closeShotRelief !== undefined) stats.closeShotRelief = Math.max(0, Math.min(.09, stats.closeShotRelief));
+  if (stats.resurrectionChance !== undefined) stats.resurrectionChance = Math.max(0, Math.min(.03, stats.resurrectionChance));
+  stats.rally = stats.rally === undefined ? undefined : Math.max(0, stats.rally);
   stats.speed = Math.max(.12, stats.speed);
   stats.defense = Math.max(.25, stats.defense);
   stats.melee = Math.max(0, stats.melee);

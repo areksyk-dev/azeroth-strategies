@@ -315,22 +315,39 @@
 .armory-toolbar { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 12px; margin-bottom: 14px; align-items: end; }
 .armory label { display: grid; gap: 4px; font-size: 13px; color: var(--armory-gold); }
 .armory :is(select,input), .company-refit select { width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--armory-edge, #8e6e42); border-radius: 3px; background: #261e19; color: #fff0d4; font: inherit; }
-.armory-workbench { display: grid; grid-template-columns: minmax(160px, .7fr) minmax(0, 2fr); gap: 14px; align-items: start; }
-.armory-preview, .armory-slot { border: 1px solid var(--armory-edge); background: linear-gradient(140deg, #33271f, #241d18); border-radius: 3px; }
-.armory-portrait { aspect-ratio: 1; overflow: hidden; border-bottom: 1px solid var(--armory-edge); }
-.armory-portrait .leadership-portrait { display: block; width: 100%; height: 100%; border: 0; }
-.armory-preview h3 { margin: 10px 12px 6px; color: var(--armory-gold); font-size: 17px; }
-.armory-preview dl { margin: 8px 12px; display: grid; gap: 6px; font-size: 13px; }
-.armory-preview dl div { display: flex; justify-content: space-between; gap: 8px; }
-.armory-preview dd { margin: 0; text-align: right; }
-.armory-load { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--armory-edge); font-size: 12px; }
-.armory-load progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: #c39354; }
-.armory-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.armory-slot { display: flex; flex-direction: column; min-height: 112px; padding: 9px 10px; gap: 6px; }
-.armory-slot h4 { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 14px; color: var(--armory-gold); }
-.armory-slot-controls { display: grid; grid-template-columns: 1fr 52px; gap: 5px; font-size: 12px; }
-.armory-modifiers { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 12px; line-height: 1.28; }
-.armory-slot small { margin-top: auto; font-size: 11px; }
+.armory-workbench { display: grid; grid-template-columns: minmax(145px, 1fr) minmax(210px, 1.8fr) minmax(145px, 1fr); grid-template-areas: "left model right"; gap: 12px; }
+.armory-rail { display: grid; grid-template-rows: repeat(4, minmax(55px, 1fr)); gap: 8px; }
+.armory-rail-0 { grid-area: left; }
+.armory-rail-1 { grid-area: right; }
+.armory-socket, .armory-options button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px; border: 1px solid #816943; border-radius: 3px; background: linear-gradient(140deg, #33271f, #241d18); color: var(--armory-gold); font: inherit; text-align: left; cursor: pointer; }
+.armory-socket:hover, .armory-options button:hover, .armory-socket[aria-expanded="true"], .armory-options button[aria-pressed="true"] { border-color: #e2bc73; background: #4a3828; }
+.armory-socket-icon { position: relative; display: flex; flex: none; }
+.gear-icon { display: inline-grid; place-items: center; width: 43px; height: 43px; flex: none; border: 1px solid #a68b5c; border-radius: 3px; overflow: hidden; background-repeat: no-repeat; background-color: #282521; }
+.gear-icon-empty { border-style: dashed; color: #b6a387; }
+.armory-socket-rank { position: absolute; right: 2px; bottom: 1px; border-radius: 2px; background: #1e1814; padding: 0 3px; font-size: 10px; }
+.armory-socket-text { display: grid; gap: 3px; min-width: 0; font-size: 12px; }
+.armory-socket-text small { font-size: 10px; line-height: 1.2; color: #d3c3a9; }
+.armory-chevron { margin-left: auto; font-size: 15px; color: #bc9e72; }
+.armory-model { grid-area: model; background: radial-gradient(ellipse at 50% 35%, #554b3d, #27241e 68%, #1c1916); border: 1px solid var(--armory-edge); border-radius: 3px; overflow: hidden; }
+.armory-model-stage { height: clamp(242px, 37vh, 380px); cursor: grab; touch-action: none; }
+.armory-model-stage:active { cursor: grabbing; }
+.armory-model-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-top: 1px solid #816943; text-align: center; background: #27221b; color: var(--armory-gold); }
+.armory-model-controls strong { font-size: 14px; }
+.armory-picker { margin-top: 10px; padding: 9px; border: 1px solid var(--armory-edge); background: #2a2119; }
+.armory-picker-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.armory-picker-heading label { display: flex; align-items: center; gap: 5px; }
+.armory-picker h4 { margin: 0; color: var(--armory-gold); }
+.armory-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 6px; }
+.armory-options button { padding: 4px; font-size: 12px; }
+.armory-options button small { display: block; font-size: 10px; margin-top: 3px; }
+.armory-modifiers { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 12px; line-height: 1.28; }
+.armory-summary { display: grid; grid-template-columns: 2.4fr 1fr; gap: 10px; margin-top: 9px; border-block: 1px solid #81694377; }
+.armory-summary dl { margin: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 6px 15px; font-size: 12px; padding: 7px 3px; }
+.armory-summary dl div { display: grid; gap: 2px; }
+.armory-summary dt { color: #cbbba0; }
+.armory-summary dd { margin: 0; }
+.armory-load { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 7px; border-left: 1px solid #81694377; font-size: 11px; }
+.armory-load progress { grid-column: 1 / -1; width: 100%; height: 7px; accent-color: #c39354; }
 .armory-unlock { color: #bfb299; }
 .armory .gear-good { color: #a9d8a1; }
 .armory .gear-bad { color: #ffb19b; }
@@ -341,13 +358,13 @@
 .company-refit { margin-block: 4px; font-size: 12px; }
 .company-refit summary { cursor: pointer; }
 .company-refit-controls { display: flex; gap: 4px; margin-top: 4px; }
-@media (max-width: 760px) {
-  .armory-workbench { grid-template-columns: 1fr; }
-  .armory-preview { display: grid; grid-template-columns: 110px 1fr; }
-  .armory-portrait { grid-row: span 2; border-bottom: 0; }
-  .armory-load { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+  .armory-workbench { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "model model" "left right"; }
+  .armory-rail { gap: 5px; }
 }
 @media (max-width: 470px) {
-  .armory-toolbar, .armory-slots { grid-template-columns: 1fr; }
+  .armory-toolbar { grid-template-columns: 1fr; }
+  .armory-summary { grid-template-columns: 1fr; }
+  .armory-load { border-left: 0; }
   .armory-footer { flex-wrap: wrap; }
 }
