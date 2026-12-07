@@ -1,3 +1,4 @@
+import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
@@ -223,6 +224,15 @@ export function validateContent(c: ContentDef): Issue[] {
       || [company.soldiers, company.days, company.barracksLevel].some((value) => !Number.isInteger(value) || value <= 0)
       || company.barracksLevel > (c.rules.buildingLevels?.length ?? 1))
       out.push({ severity: "error", file: "content", field, message: "Nieprawidłowa rola, liczebność, czas lub poziom koszar." });
+    if (company.commandCost !== undefined && (!Number.isInteger(company.commandCost) || company.commandCost < 1 || company.commandCost > BASE_ARMY_CAPACITY))
+      out.push({ severity: "error", file: "content", field: `${field}.commandCost`, message: `Koszt dowodzenia musi być całkowity, od 1 do ${BASE_ARMY_CAPACITY}.` });
+    const combat = company.combat;
+    if (combat && ([combat.brace, combat.armorPierce, combat.splash].some((value) =>
+      value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1))
+      || [combat.rally, combat.shock].some((value) => value !== undefined && (!Number.isFinite(value) || value < 0))
+      || [combat.meleeVs, combat.rangedVs].some((table) => Object.entries(table ?? {}).some(([role, factor]) =>
+        !["infantry", "ranged", "cavalry", "support", "siege"].includes(role) || !Number.isFinite(factor) || factor <= 0))))
+      out.push({ severity: "error", file: "content", field: `${field}.combat`, message: "Nieprawidłowy parametr taktyczny oddziału." });
     const ranks = company.rankNames;
     if (ranks !== undefined && (!Array.isArray(ranks) || ranks.length !== 4
       || ranks.some((name) => typeof name !== "string" || !name.trim())

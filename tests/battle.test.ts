@@ -112,6 +112,30 @@ describe("battle", () => {
     expect(ahead.winner).toBe(0);
   });
 
+  it("lets a braced pike company counter cavalry of the same command cost", () => {
+    const fight = setup(plain, ["mounted_patrol"], ["ash_pikemen"]);
+    const baseline = company("ash_pikemen");
+    const withoutCounter = structuredClone(fight);
+    withoutCounter.sides[1].companies = [{
+      company: { ...baseline, combat: { ...baseline.combat, brace: 0, meleeVs: {} } },
+    }];
+    const pikes = runBattle(fight);
+    const generic = runBattle(withoutCounter);
+    // Compare the same moment of the clash, before either cavalry regiment routs.
+    const firstClash = (result: typeof pikes) => result.frames.find((frame) => frame.t === 38)!.u;
+    expect(firstClash(pikes)[0][2]).toBeLessThan(firstClash(generic)[0][2]);
+    expect(firstClash(pikes)[1][2]).toBeGreaterThan(firstClash(generic)[1][2]);
+  });
+
+  it("makes ranged armor piercing effective against a protected regiment", () => {
+    const fight = setup(plain, ["oak_crossbowmen"], ["royal_guard"], {
+      deploy: [[{ x: 65, y: 55 }], [{ x: 95, y: 55 }]],
+    });
+    const copy = structuredClone(fight);
+    copy.sides[0].companies[0].company.combat!.armorPierce = 0;
+    expect(runBattle(fight).shots[0].hit).toBeGreaterThan(runBattle(copy).shots[0].hit);
+  });
+
   it("uses real company data for every company", () => {
     for (const c of content.companies as CompanyDef[]) {
       const r = runBattle(setup(plain, [c.id, c.id], ["footmen"]));

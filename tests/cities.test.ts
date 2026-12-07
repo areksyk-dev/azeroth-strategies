@@ -265,6 +265,35 @@ describe("human armies (M3)", () => {
     expect(builder.leg?.to).toBe(destination);
   });
 
+  it("uses weighted command points for recruiting, transfers, officer changes and upkeep", () => {
+    const data = kraina();
+    const e = Engine.newGame(data);
+    for (const faction of e.scenario.factions) faction.ai = "none";
+    const city = e.capitalCity(me)!;
+    (e.state.cities[city].buildingLevels ??= {}).barracks = 5;
+    Object.assign(e.state.factions[me].resources, { gold: 10000, manpower: 10000, alloys: 200 });
+    for (const company of ["footmen", "ash_pikemen", "royal_guard"])
+      expect(e.apply({ type: "recruitCompany", faction: me, city, company }).ok).toBe(true);
+    until(e, () => !e.trainingQueue(me, city).length);
+    const [light, heavy] = e.armiesAt(me, city);
+    expect(light.companies).toEqual(["footmen", "ash_pikemen"]);
+    expect(heavy.companies).toEqual(["royal_guard"]);
+    expect(e.armyCommandCost(light)).toBe(3);
+    expect(e.armyCommandCost(heavy)).toBe(4);
+    expect(e.militaryCapacity(me).used).toBe(7);
+    expect(e.monthlyBalance(me).lines.find((line) => line.label === "Utrzymanie armii")?.bag.gold).toBe(-7);
+    expect(e.canTransferCompanies(me, light.id, heavy.id, [0, 1]).ok).toBe(false);
+
+    const leader = { id: e.state.nextId++, name: "Dowódca", birthYear: 1, xp: 0,
+      career: "marshal" as const, trait: "drillmaster" as const };
+    e.state.factions[me].leaders.push(leader);
+    expect(e.apply({ type: "assignGeneral", faction: me, army: heavy.id, leader: leader.id }).ok).toBe(true);
+    expect(e.apply({ type: "transferCompanies", faction: me, source: light.id, target: heavy.id, slots: [0, 1] }).ok).toBe(true);
+    expect(e.canAssignGeneral(me, heavy.id, null).ok).toBe(false);
+    const restored = new Engine(data, fromSave(toSave(e.state), data).state!);
+    expect(restored.armyCommandCost(restored.armiesAt(me, city)[0])).toBe(7);
+  });
+
   it("recruits a company at a selected level and trains the saved roster slot up to level five", () => {
     const data = kraina();
     const e = Engine.newGame(data);

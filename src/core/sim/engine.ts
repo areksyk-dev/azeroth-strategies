@@ -6,7 +6,7 @@ import { regionCenter } from "../geo/geometry";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
-import { companyLevels, companyName, companyProfile } from "./companies";
+import { BASE_ARMY_CAPACITY, companyCommandCost, companyLevels, companyName, companyProfile } from "./companies";
 import { citySpecializations, landObstacle, specializationBonus, type CitySpecialization } from "./cityPolicy";
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
@@ -50,7 +50,6 @@ export interface CommandResult {
 }
 
 const MAX_LOG = 200;
-const BASE_ARMY_CAPACITY = 6;
 const BASE_MILITARY_CAPACITY = 12;
 
 const LEADER_NAMES = ["Aldric Voss", "Brenna Hale", "Corwin Ash", "Dara Finch", "Edric Thorn", "Fenna Marsh", "Garrick Lowe", "Hilda Crane", "Ivor Stone", "Jessa Reed", "Kellan Rook", "Lysa Dunn"];
@@ -287,6 +286,12 @@ export class Engine {
       (general ? leaderRank(general).level - 1 + (general.trait === "drillmaster" ? 1 : 0) : 0);
   }
 
+  armyCommandCost(army: Unit, slots?: number[]) {
+    const roster = army.companies ?? [];
+    return (slots ? slots.map((slot) => roster[slot]) : roster)
+      .reduce((total, id) => total + companyCommandCost(this.companyById.get(id)), 0);
+  }
+
   militaryCapacity(faction: Id) {
     const state = this.state.factions[faction];
     const marshal = this.councillor(faction, "marshal");
@@ -298,7 +303,7 @@ export class Engine {
     const limit = BASE_MILITARY_CAPACITY + barracks + this.research.bonus(state, "militaryCapacity") +
       (marshal ? leaderRank(marshal).level * 2 + (marshal.trait === "recruiter" ? 2 : 0) : 0);
     const used = this.unitsOf(faction).filter((unit) => unit.kind === "army")
-      .reduce((total, unit) => total + (unit.companies?.length ?? 0), 0);
+      .reduce((total, unit) => total + this.armyCommandCost(unit), 0);
     return { used, limit, surcharge: Math.max(0, used / limit - 1) };
   }
 
@@ -317,7 +322,7 @@ export class Engine {
     else if (this.state.factions[faction].projects.some((project) => project.kind === "company" && project.army === sourceId &&
       project.companySlot !== undefined && slots.includes(project.companySlot)))
       reason = "Zaznaczona kompania czeka na szkolenie lub jest w trakcie szkolenia.";
-    else if ((target?.companies?.length ?? 0) + slots.length > this.armyCapacity(faction, target && this.unitLeader(target)))
+    else if ((target ? this.armyCommandCost(target) : 0) + this.armyCommandCost(source, slots) > this.armyCapacity(faction, target && this.unitLeader(target)))
       reason = "Przeniesienie przekroczyłoby limit armii docelowej.";
     return { source, target, reason };
   }
@@ -365,7 +370,7 @@ export class Engine {
 
   /** Army power (Stellaris-style single number): see armyPower in core/battle/profiles. */
   armyPower(unit: Unit) {
-    const companies = (unit.companies ?? []).map((id) => this.companyById.get(id)).filter((c): c is NonNullable<typeof c> => !!c);
+    const companies = this.armyCompanies(unit).filter((company): company is NonNullable<typeof company> => !!company);
     const general = this.unitLeader(unit);
     return armyPower(companies.map((company) => ({ company })), general ? leaderRank(general).level : 0);
   }
@@ -398,6 +403,8 @@ export class Engine {
     const definition = this.companyById.get(companyId);
     if (!definition || !companyLevels.some((rank) => rank === level)) return { ok: false, reason: "Wybierz dostępny oddział i poziom od 1 do 5." };
     const company = companyProfile(definition, level);
+    if (companyCommandCost(company) > BASE_ARMY_CAPACITY)
+      return { ok: false, reason: "Kompania musi mieścić się w bazowym limicie dowodzenia armii." };
     const location = this.canTrainAt(faction, city, company);
     if (!location.ok) return location;
     if (target !== undefined) {
@@ -434,7 +441,7 @@ export class Engine {
       return { ok: false, reason: "Dowódcę można zmienić podczas postoju we własnej osadzie." };
     const person = this.state.factions[faction].leaders.find((item) => item.id === leader);
     if (leader !== null && (!person || leaderCareer(person) !== "marshal")) return { ok: false, reason: "Potrzebny jest generał." };
-    if (leader !== unit.leader && (unit.companies?.length ?? 0) > this.armyCapacity(faction, person))
+    if (leader !== unit.leader && this.armyCommandCost(unit) > this.armyCapacity(faction, person))
       return { ok: false, reason: "Armia przekroczyłaby limit dowodzenia po zmianie generała." };
     if (person && this.unitsOf(faction).some((item) => item.id !== army && item.leader === leader))
       return { ok: false, reason: "Ten generał dowodzi już inną armią." };
@@ -1509,7 +1516,7 @@ export class Engine {
         this.log(f.id, `Ukończono szkolenie: ${companyName(company, level - 1)} → ${companyName(company, level)} (poz. ${level}).`, city.region);
         return;
       }
-      const hasRoom = (army: Unit) => (army.companies?.length ?? 0) < this.armyCapacity(f.id, this.unitLeader(army));
+      const hasRoom = (army: Unit) => this.armyCommandCost(army) + companyCommandCost(company) <= this.armyCapacity(f.id, this.unitLeader(army));
       const receiving = target && hasRoom(target) ? target : this.armiesAt(f.id, p.city).find(hasRoom);
       this.addCompany(receiving ?? this.newArmy(f.id, p.city), company.id, level);
       this.log(f.id, `Zwerbowano oddział ${companyName(company, level)} w mieście ${city.name}.`, city.region);

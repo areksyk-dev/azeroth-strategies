@@ -18,14 +18,14 @@ const scoutPortraits: Record<string, number> = {
   "Ivor Stone": 14, "Jessa Reed": 13, "Kellan Rook": 14, "Lysa Dunn": 15,
 };
 
-function PortraitTile({ atlas, index, columns, rows, className }: {
-  atlas: string; index: number; columns: number; rows: number; className?: string;
+function PortraitTile({ atlas, index, columns, rows, className, rank }: {
+  atlas: string; index: number; columns: number; rows: number; className?: string; rank?: number;
 }) {
   return <span aria-hidden="true" className={`leadership-portrait${className ? ` ${className}` : ""}`} style={{
     backgroundImage: `url(${import.meta.env.BASE_URL}art/${atlas}.png)`,
     backgroundSize: `${columns * 100}% ${rows * 100}%`,
     backgroundPosition: `${(index % columns) * 100 / (columns - 1)}% ${Math.floor(index / columns) * 100 / (rows - 1)}%`,
-  }} />;
+  }}>{rank !== undefined && <span className="company-portrait-rank">{["I", "II", "III", "IV", "V"][rank - 1]}</span>}</span>;
 }
 
 export function HeroPortrait({ leader, candidate = leader.candidate, year, className }: {
@@ -55,12 +55,21 @@ const companyPortraits = new Map(Object.entries(companyAtlases).flatMap(([atlas,
   ids.map((id, row) => [id, { atlas, row }] as const),
 ));
 
+const specializationPortraits = [
+  "ash_pikemen", "velvet_duelists", "sunward_oathkeepers", "oak_crossbowmen",
+  "cinder_hexers", "rime_invokers", "grove_wardens", "amber_physicians",
+  "iron_lancers", "heath_bowriders", "bronze_fieldguns", "ember_mortars",
+];
+
 type PortrayedCompany = CompanyDef & { level?: number };
 
 export function CompanyPortrait({ company, className }: { company: PortrayedCompany; className?: string }) {
+  const level = company.level ?? 1;
+  const specialization = specializationPortraits.indexOf(company.id);
+  if (specialization >= 0) return <PortraitTile atlas="companies-specializations" index={specialization} columns={4} rows={3}
+    className={className} rank={level} />;
   const image = companyPortraits.get(company.id);
   if (!image) return <PortraitTile atlas="army-portraits" index={armyPortraits[company.role]} columns={2} rows={2} className={className} />;
-  const level = company.level ?? 1;
   return <PortraitTile atlas={image.atlas} index={image.row * 5 + level - 1} columns={5} rows={3} className={className} />;
 }
 

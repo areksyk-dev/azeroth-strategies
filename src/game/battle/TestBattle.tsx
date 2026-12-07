@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { CompanyDef, GameData } from "../../core/data/types";
+import type { GameData } from "../../core/data/types";
 import { buildField, generateSite, type BattleSiteDef, type Field } from "../../core/battle/field";
 import type { Engine } from "../../core/sim/engine";
 import { leaderRank } from "../../core/sim/leaders";
@@ -41,7 +41,7 @@ export function TestBattle({ data, engine, onClose }: { data: GameData; engine: 
     name: me.name,
     color: me.color,
     general: leader ? { name: leader.name, level: leaderRank(leader).level } : undefined,
-    companies: (army?.companies ?? SAMPLE_PLAYER).map(byId).filter(Boolean) as CompanyDef[],
+    companies: army ? engine.armyCompanies(army).filter((company): company is NonNullable<typeof company> => !!company) : SAMPLE_PLAYER.map(byId).filter(Boolean),
   };
   const enemy: BattleArmy = { faction: foe.id, name: foe.name, color: foe.color, companies: SAMPLE_ENEMY.map(byId) };
   if (!field) return null;
