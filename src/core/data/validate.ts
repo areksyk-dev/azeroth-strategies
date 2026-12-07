@@ -1,3 +1,4 @@
+import { gearById, gearLevels, gearRequirements } from "./armory";
 import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
@@ -227,7 +228,7 @@ export function validateContent(c: ContentDef): Issue[] {
     if (company.commandCost !== undefined && (!Number.isInteger(company.commandCost) || company.commandCost < 1 || company.commandCost > BASE_ARMY_CAPACITY))
       out.push({ severity: "error", file: "content", field: `${field}.commandCost`, message: `Koszt dowodzenia musi być całkowity, od 1 do ${BASE_ARMY_CAPACITY}.` });
     const combat = company.combat;
-    if (combat && ([combat.brace, combat.armorPierce, combat.splash].some((value) =>
+    if (combat && ([combat.brace, combat.armorPierce, combat.meleeArmorPierce, combat.magicWardPierce, combat.projectileWardPierce, combat.chill, combat.wardAura, combat.splash].some((value) =>
       value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1))
       || [combat.rally, combat.shock].some((value) => value !== undefined && (!Number.isFinite(value) || value < 0))
       || [combat.meleeVs, combat.rangedVs].some((table) => Object.entries(table ?? {}).some(([role, factor]) =>
@@ -383,6 +384,11 @@ function validateResearch(content: ContentDef): Issue[] {
         const capacity = effect.target === "armyCapacity" || effect.target === "militaryCapacity";
         if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0 || (capacity && !Number.isInteger(effect.amount)))
           err(field, "Nieprawidłowy cel lub wartość premii.");
+      }
+      if (effect.kind === "gear") {
+        const definition = gearById.get(effect.id);
+        if (!definition || !gearLevels.includes(effect.level) || gearRequirements(definition, effect.level).at(-1) !== tech.id)
+          err(field, "Equipment unlock must match the item's technology and level.");
       }
       if (effect.kind === "building" && !buildings.has(effect.id)) err(field, `Nieznany budynek „${effect.id}”.`);
       if (effect.kind === "unit" && (!effect.id || !effect.name.trim() || (content.companies && !content.companies.some((company) => company.id === effect.id))))

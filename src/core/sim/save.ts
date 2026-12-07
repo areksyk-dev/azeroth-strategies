@@ -66,6 +66,18 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
     research.initialize(f, true);
   }
   const units: GameState["units"] = (state.units ?? []).filter((u: GameState["units"][number]) => state.cities[u.at] && state.factions[u.faction]);
+  // The merged company types keep their roster slots, levels, equipment and orders.
+  const availableCompanies = new Set(data.content.companies?.map((company) => company.id));
+  const mergedCompanies: Readonly<Record<string, string>> = { chaplain_company: "field_priests", rime_invokers: "field_mages" };
+  const companyId = (id: string) => {
+    const merged = mergedCompanies[id];
+    return merged && !availableCompanies.has(id) && availableCompanies.has(merged) ? merged : id;
+  };
+  for (const unit of units) if (unit.companies) unit.companies = unit.companies.map(companyId);
+  for (const faction of Object.values<FactionState>(state.factions)) {
+    for (const project of faction.projects) if (project.company) project.company = companyId(project.company);
+    for (const template of faction.templates ?? []) template.company = companyId(template.company);
+  }
   const travelFactor = data.content.rules.unitDaysFactor ?? 1;
   const savedFactor = state.unitDaysFactor ?? 10;
   if (Number.isFinite(savedFactor) && savedFactor > 0 && savedFactor !== travelFactor) {

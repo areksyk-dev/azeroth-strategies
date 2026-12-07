@@ -1,6 +1,6 @@
 import { acceptsGear, gearById, gearLevels, gearRequirements, gearSlotIds, type Equipment, type GearSlot } from "../data/armory";
 import type { CompanyDef, Id } from "../data/types";
-import { profileOf, type CombatProfile } from "../battle/profiles";
+import { profileOf, type Role, type CombatProfile } from "../battle/profiles";
 import { companyCommandCost } from "./companies";
 import { addBag } from "./state";
 
@@ -38,21 +38,39 @@ export function checkKit(company: CompanyDef, gear: Equipment, completed: readon
 export function equippedCompany<T extends CompanyDef>(company: T, gear?: Equipment): T {
   if (!gear) return company;
   const stats = profileOf(company);
+  if (stats.roleDamage) stats.roleDamage = { ...stats.roleDamage };
   for (const slot of gearSlotIds) {
     const entry = gear[slot];
     const def = entry && gearById.get(entry.id);
     if (!def || def.slot !== slot || !entry || !gearLevels.includes(entry.level) || !acceptsGear(company, def)) continue;
+    if (def.grantsMagic) stats.magic = true;
     for (const [key, bonus] of Object.entries(def.effects)) {
       const field = key as keyof typeof def.effects;
-      stats[field] = (stats[field] ?? (field === "rally" && stats.heal ? .12 : 0)) + bonus * entry.level;
+      stats[field] = (stats[field] ?? (field === "rally" && stats.heal ? .12 : field === "shock" ? 1 : 0)) + bonus * entry.level;
+    }
+    for (const [role, bonus] of Object.entries(def.versus ?? {})) {
+      const target = role as Role;
+      const modifiers = (stats.roleDamage ??= {});
+      modifiers[target] = (modifiers[target] ?? 0) + bonus * entry.level;
     }
   }
-  for (const field of ["brace", "armorPierce", "splash", "potionHeal"] as const) {
+  for (const field of ["brace", "splash", "potionHeal"] as const) {
     if (stats[field] !== undefined) stats[field] = Math.max(0, Math.min(.95, stats[field]));
   }
   for (const field of ["magicGuard", "projectileGuard"] as const) {
     if (stats[field] !== undefined) stats[field] = Math.max(-.5, Math.min(.8, stats[field]));
   }
+  for (const [field, cap] of [
+    ["armorPierce", .85], ["meleeArmorPierce", .72], ["magicWardPierce", .65], ["projectileWardPierce", .66],
+    ["chill", .18], ["wardAura", .18],
+  ] as const) {
+    if (stats[field] !== undefined) stats[field] = Math.max(0, Math.min(cap, stats[field]));
+  }
+  for (const role of Object.keys(stats.roleDamage ?? {}) as Role[]) {
+    stats.roleDamage![role] = Math.max(-.25, Math.min(.30, stats.roleDamage![role]!));
+  }
+  stats.shock = stats.shock === undefined ? undefined : Math.max(.75, Math.min(2, stats.shock));
+  stats.ranged = Math.max(0, stats.ranged);
   if (stats.closeShotRelief !== undefined) stats.closeShotRelief = Math.max(0, Math.min(.09, stats.closeShotRelief));
   if (stats.resurrectionChance !== undefined) stats.resurrectionChance = Math.max(0, Math.min(.03, stats.resurrectionChance));
   stats.rally = stats.rally === undefined ? undefined : Math.max(0, stats.rally);

@@ -34,10 +34,10 @@ it("gives all five levels of every company unique names and illustrations", () =
   const portraits = companies.flatMap((company) => companyLevels.map((level) =>
     renderToStaticMarkup(createElement(CompanyPortrait, { company: companyProfile(company, level) })),
   ));
-  expect(portraits).toHaveLength(110);
-  expect(new Set(portraits).size).toBe(110);
+  expect(portraits).toHaveLength(100);
+  expect(new Set(portraits).size).toBe(100);
   const names = companies.flatMap((company) => companyLevels.map((level) => companyProfile(company, level).name));
-  expect(new Set(names).size).toBe(110);
+  expect(new Set(names).size).toBe(100);
 });
 
 it("shows the illustration before the details of every recruitable company", () => {

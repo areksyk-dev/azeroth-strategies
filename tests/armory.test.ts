@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { acceptsGear, gearCatalogue, gearRequirements, type Equipment } from "../src/core/data/armory";
 import type { ResearchDef } from "../src/core/data/research";
-import { profileOf } from "../src/core/battle/profiles";
+import { attackDefense, profileOf } from "../src/core/battle/profiles";
 import { equippedCompany, kitSummary } from "../src/core/sim/armory";
 import { Engine } from "../src/core/sim/engine";
 import { fromSave, toSave } from "../src/core/sim/save";
@@ -69,7 +69,7 @@ describe("company templates", () => {
     const mage = engine.companyById.get("field_mages")!;
     expect(profileOf(equippedCompany(mage, main)).closeShotRelief).toBeCloseTo(.075);
     const talent = { talent: { id: "resurrection", level: 3 } } as const;
-    expect(engine.templateCheck(player, "chaplain_company", "Talent", talent).ok).toBe(false);
+    expect(engine.templateCheck(player, "grove_wardens", "Talent", talent).ok).toBe(false);
     expect(engine.templateCheck(player, "field_priests", "Talent", talent).ok).toBe(true);
     expect(profileOf(equippedCompany(engine.companyById.get("field_priests")!, talent)).resurrectionChance).toBe(.03);
   });
@@ -105,5 +105,71 @@ describe("company templates", () => {
     expect(detached.companyKits?.[0]?.gear.weapon?.id).toBe("ash_spears");
     expect(restored.apply({ type: "deleteTemplate", faction: player, template: id }).ok).toBe(true);
     expect(detached.companyKits?.[0]?.gear.weapon?.id).toBe("ash_spears");
+  });
+
+  it("uses separate weapon and ammunition slots and requires the new research for all ranks", () => {
+    const { engine, player, faction } = campaign();
+    const kit = { weapon: { id: "field_bows", level: 1 }, ammunition: { id: "bodkin_arrows", level: 3 } } as const;
+    faction.research!.completed.push("society.military.04");
+    for (const rank of ["01", "02", "03"]) {
+      expect(engine.templateCheck(player, "longbow_company", "Armor counter", kit).ok).toBe(false);
+      faction.research!.completed.push(`engineering.countergear.${rank}`);
+    }
+    expect(engine.templateCheck(player, "longbow_company", "Armor counter", kit).ok).toBe(true);
+    expect(engine.templateCheck(player, "field_mages", "Armor counter", { ammunition: kit.ammunition }).ok).toBe(false);
+  });
+
+  it("gives armor ammunition and shield ammunition distinct advantages and disadvantages", () => {
+    const { engine } = campaign();
+    const bow = engine.companyById.get("longbow_company")!;
+    const stock = profileOf(bow);
+    const target = profileOf(engine.companyById.get("footmen")!);
+    const armored = { ...target, defense: 1.65 };
+    const pavise = { ...target, defense: 1, projectileGuard: .5 };
+    const bodkin = profileOf(equippedCompany(bow, { ammunition: { id: "bodkin_arrows", level: 3 } }));
+    const shatter = profileOf(equippedCompany(bow, { ammunition: { id: "shattering_shot", level: 3 } }));
+    const shot = (attacker: typeof stock, defender: typeof target) =>
+      attacker.ranged * attackDefense(attacker, defender, "infantry", true);
+    expect(shot(bodkin, armored)).toBeGreaterThan(shot(stock, armored));
+    expect(shot(shatter, armored)).toBeLessThan(shot(stock, armored));
+    expect(shot(shatter, pavise)).toBeGreaterThan(shot(stock, pavise));
+    expect(shot(bodkin, pavise)).toBeLessThan(shot(stock, pavise));
+  });
+
+  it("keeps magic specializations distinct and caps stacking", () => {
+    const { engine } = campaign();
+    const mage = engine.companyById.get("field_mages")!;
+    const spell = (id: string) => profileOf(equippedCompany(mage, { weapon: { id, level: 3 } }));
+    expect(spell("ember_orbs").splash).toBeGreaterThan(0);
+    expect(spell("duel_wand").chill).toBeCloseTo(.165);
+    expect(spell("duel_wand").roleDamage?.cavalry).toBeCloseTo(.27);
+    expect(spell("long_staves").magicWardPierce).toBeCloseTo(.36);
+    expect(profileOf(equippedCompany(mage, {
+      weapon: { id: "long_staves", level: 3 }, offhand: { id: "dispel_magic", level: 3 },
+    })).magicWardPierce).toBe(.65);
+    const base = profileOf(mage);
+    const wardedTarget = { ...base, defense: 1, magicGuard: .5 };
+    expect(attackDefense(spell("long_staves"), wardedTarget, "infantry", true))
+      .toBeGreaterThan(attackDefense(spell("ember_orbs"), wardedTarget, "infantry", true));
+    expect(attackDefense(spell("duel_wand"), { ...base, defense: 1 }, "cavalry", true)).toBeGreaterThan(1);
+  });
+
+  it("migrates merged units, templates and queued training in saves without discarding equipment", () => {
+    const { data, engine, player, faction, city } = campaign();
+    const gear: Equipment = { weapon: { id: "duel_wand", level: 2 } };
+    faction.templates = [{ id: 101, name: "Old frost", company: "rime_invokers", gear }];
+    faction.projects.push({ id: 102, kind: "company", city, daysLeft: 2, daysTotal: 7, company: "chaplain_company" });
+    engine.state.units.push({
+      id: 103, faction: player, name: "Old army", kind: "army", at: city, route: [],
+      companies: ["rime_invokers", "chaplain_company"], companyLevels: { 0: 3, 1: 2 },
+      companyKits: { 0: { name: "Old frost", gear } },
+    });
+    const state = fromSave(toSave(engine.state), data).state!;
+    expect(state.units.find((unit) => unit.id === 103)).toMatchObject({
+      companies: ["field_mages", "field_priests"], companyLevels: { 0: 3, 1: 2 },
+      companyKits: { 0: { name: "Old frost", gear } },
+    });
+    expect(state.factions[player].templates?.[0]).toMatchObject({ company: "field_mages", gear });
+    expect(state.factions[player].projects[0]).toMatchObject({ company: "field_priests", daysLeft: 2 });
   });
 });

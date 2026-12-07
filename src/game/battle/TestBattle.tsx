@@ -5,7 +5,7 @@ import type { Engine } from "../../core/sim/engine";
 import { leaderRank } from "../../core/sim/leaders";
 import { BattleView, type BattleArmy } from "./BattleView";
 
-const SAMPLE_PLAYER = ["footmen", "footmen", "longbow_company", "mounted_patrol", "field_mages", "chaplain_company"];
+const SAMPLE_PLAYER = ["footmen", "footmen", "longbow_company", "mounted_patrol", "field_mages", "field_priests"];
 const SAMPLE_ENEMY = ["militia", "militia", "footmen", "footmen", "longbow_company", "mounted_patrol"];
 
 /** Loads a town's battlefield: the hand-made one when it exists, else one generated from its terrain. */
