@@ -12,6 +12,7 @@ import {
   type Playback, type ViewRegiment,
 } from "./BattleScene";
 import "./battle.css";
+import { HDToggle } from "./hd";
 
 export interface BattleArmy {
   faction: Id;
@@ -248,6 +249,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
           )}
           <div className="bv-buttons">
             {!fought && <button type="button" className="btn" onClick={restart}>Rozstaw od nowa</button>}
+            <HDToggle />
             <button type="button" className="rbtn" onClick={onClose}>Zamknij</button>
           </div>
         </aside>
