@@ -1,5 +1,5 @@
-import type { Id, Vec2 } from "../data/types";
-import { generateSite, inPoly, type BattleSiteDef, type SiteFeature } from "./field";
+import type { Vec2 } from "../data/types";
+import { inPoly, type BattleSiteDef, type LandmarkStyle, type SiteFeature } from "./field";
 
 /**
  * Key towns: walled cities and keeps planned by hand on top of the terrain generator. The plan
@@ -10,7 +10,11 @@ import { generateSite, inPoly, type BattleSiteDef, type SiteFeature } from "./fi
  * from outside and has to take the gates.
  */
 
-interface WallPlan {
+export interface WallPlan {
+  /** A wooden palisade instead of stone walls. */
+  wood?: boolean;
+  /** The stronghold at the back: a stone keep (default), an orc great hut, or none. */
+  keep?: "keep" | "hut" | null;
   /** Walls as a rectangle with cut corners: x0, y0, x1, y1 (field units). */
   rect: [number, number, number, number];
   chamfer: number;
@@ -25,24 +29,7 @@ interface WallPlan {
   density: number;
 }
 
-const KEY_TOWNS: Record<Id, WallPlan> = {
-  // The capital: a great walled city filling most of the field.
-  s_stormwind: { rect: [128, 26, 344, 222], chamfer: 20, gates: ["W", "N", "S"], gx: 262, square: true, church: true, hall: true, garden: true, density: 0.93 },
-  // Border keeps: a small stone fort with a few houses inside.
-  s_stonewatch_keep: { rect: [214, 74, 322, 174], chamfer: 12, gates: ["W"], density: 0.55 },
-  s_nethergarde_keep: { rect: [214, 74, 322, 174], chamfer: 12, gates: ["W"], density: 0.45 },
-};
-
-export const isKeyTown = (id: Id) => id in KEY_TOWNS;
-
-/** The battlefield of a town: a key town's plan when it has one, else the generator's. */
-export function townSite(id: Id, name: string, terrain: Id, major: boolean, look?: string): BattleSiteDef {
-  const plan = KEY_TOWNS[id];
-  const base = { ...generateSite(id, name, terrain, true, major ? 16 : 9, look), look };
-  return plan ? walledTown(base, plan) : base;
-}
-
-function walledTown(base: BattleSiteDef, plan: WallPlan): BattleSiteDef {
+export function walledTown(base: BattleSiteDef, plan: WallPlan): BattleSiteDef {
   const [W, H] = base.size;
   const [x0, y0, x1, y1] = plan.rect;
   const ch = plan.chamfer;
@@ -71,14 +58,16 @@ function walledTown(base: BattleSiteDef, plan: WallPlan): BattleSiteDef {
   if (plan.gates.includes("N")) features.push({ kind: "road", path: [[gx + (rnd() - 0.5) * 40, -2], [gx, y0 - 20], [gx, cy]], width: 9 });
   if (plan.gates.includes("S")) features.push({ kind: "road", path: [[gx, cy], [gx, y1 + 20], [gx + (rnd() - 0.5) * 40, H + 2]], width: 9 });
   if (plan.square) features.push({ kind: "road", path: [[gx, cy], [x1 - 40, cy]], width: 10 });
-  features.push({ kind: "walls", poly, gates, width: plan.square ? 6 : 5 });
+  features.push({ kind: "walls", poly, gates, width: plan.square ? 6 : plan.wood ? 3 : 5, ...(plan.wood ? { wood: true } : {}) });
 
   // Landmarks, each with the open ground in front of it kept free.
   const keep: Vec2 = [x1 - 26, cy];
   const keepSize: Vec2 = plan.square ? [30, 34] : [24, 26];
   const sq = { x: (x0 + gx) / 2 + 10, y: cy, w: 50, h: 34 };
-  const landmarks: { at: Vec2; size: Vec2; rot: number; style: "keep" | "church" | "hall"; label: string; pad: number }[] = [
-    { at: keep, size: keepSize, rot: Math.PI / 2, style: "keep", label: "Twierdza", pad: 10 },
+  const landmarks: { at: Vec2; size: Vec2; rot: number; style: LandmarkStyle; label: string; pad: number }[] = plan.keep === null ? [] : [
+    plan.keep === "hut"
+      ? { at: keep, size: [22, 22], rot: Math.PI / 2, style: "hut", label: "Wielka chata", pad: 8 }
+      : { at: keep, size: keepSize, rot: Math.PI / 2, style: "keep", label: "Twierdza", pad: 10 },
   ];
   if (plan.church) landmarks.push({ at: [sq.x, sq.y - sq.h / 2 - 12], size: [40, 18], rot: 0, style: "church", label: "Katedra", pad: 5 });
   if (plan.hall) landmarks.push({ at: [sq.x - 2, sq.y + sq.h / 2 + 10], size: [26, 13], rot: Math.PI, style: "hall", label: "Ratusz", pad: 5 });

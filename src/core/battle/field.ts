@@ -18,11 +18,20 @@ export type SiteFeature =
   | { kind: "bridge"; at: Vec2; r: number }
   | { kind: "ford"; at: Vec2; r: number }
   /** Town walls along a closed ring, with towers; gates are gaps that the street runs through. */
-  | { kind: "walls"; poly: Vec2[]; gates: Vec2[]; width: number }
-  /** A house, or with `style` one of a great town's landmarks (drawn in stone, not from the house kit). */
-  | { kind: "building"; at: Vec2; size: Vec2; rot?: number; label?: string; style?: "keep" | "church" | "hall" }
+  | { kind: "walls"; poly: Vec2[]; gates: Vec2[]; width: number; wood?: boolean }
+  /** Open water: a lake, a bay, the sea along a coast. */
+  | { kind: "sea"; poly: Vec2[] }
+  /** A house, or with `style` a landmark (built in code, not from the house kit). */
+  | { kind: "building"; at: Vec2; size: Vec2; rot?: number; label?: string; style?: LandmarkStyle }
   /** Crop fields and fences: look only, the ground stays open. */
   | { kind: "farm"; poly: Vec2[] };
+
+export type LandmarkStyle =
+  | "keep" | "church" | "chapel" | "hall" | "portal" | "spire" | "watchtower" | "lighthouse" | "ziggurat" | "altar"
+  | "mine" | "ruin" | "grave" | "pier" | "logs" | "stones" | "brazier" | "tent" | "post" | "statue" | "hut";
+
+/** Who built a place: picks its houses (human kit, orc and ogre huts, troll huts, goblin shacks). */
+export type Culture = "human" | "orc" | "troll" | "goblin" | "dwarf";
 
 /** Hand-made battlefield (public/data/battlesites/<settlement id>.json). */
 export interface BattleSiteDef {
@@ -36,6 +45,7 @@ export interface BattleSiteDef {
   terrain?: Id;
   /** The zone it lies in (lower-case name, e.g. "westfall"): picks the look of the land. */
   look?: string;
+  culture?: Culture;
 }
 
 export const CELL = 4;
@@ -130,6 +140,7 @@ export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
         break;
       }
       case "river": if (distPath(p, f.path) < f.width / 2) g = "water"; break;
+      case "sea": if (inPoly(p, f.poly)) g = "water"; break;
       case "road": if (distPath(p, f.path) < f.width / 2 && g !== "water") g = "road"; break;
       case "bridge": {
         // The deck follows the road over the river: as wide as the bridge, not a disc.

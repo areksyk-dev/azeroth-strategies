@@ -59,13 +59,21 @@ function inPoly(x: number, y: number, poly: Vec2[]) {
 export function terrainY(site: BattleSiteDef, x: number, y: number) {
   // Hills sink to the valley floor near a river, so the water always fills its bed.
   let valley = 1;
-  for (const f of site.features) if (f.kind === "river") valley = Math.min(valley, smooth(f.width / 2 + 2, f.width / 2 + 30, distPath(x, y, f.path)));
+  for (const f of site.features) {
+    if (f.kind === "river") valley = Math.min(valley, smooth(f.width / 2 + 2, f.width / 2 + 30, distPath(x, y, f.path)));
+    if (f.kind === "sea") valley = Math.min(valley, smooth(0, 30, inPoly(x, y, f.poly) ? 0 : distToRingEdge([x, y], f.poly)));
+  }
   let h = siteHeight(site, [x, y]) * valley + (vnoise(x * 0.05, y * 0.05) - 0.5) * 0.9;
   for (const f of site.features) if (f.kind === "river") {
     const d = distPath(x, y, f.path);
     let depth = 2.4 * smooth(f.width / 2 + 3, f.width / 2 - 1.5, d);
     for (const g of site.features) if (g.kind === "ford") depth *= 0.35 + 0.65 * smooth(g.r * 0.6, g.r * 1.4, Math.hypot(x - g.at[0], y - g.at[1]));
     h -= depth;
+  }
+  // Lakes and the sea: the floor falls away from a sandy shore.
+  for (const f of site.features) if (f.kind === "sea") {
+    const d = distToRingEdge([x, y], f.poly) * (inPoly(x, y, f.poly) ? 1 : -1);
+    h -= 3.2 * smooth(-3, 10, d);
   }
   return h;
 }
@@ -86,7 +94,7 @@ const PAL = {
   grass: new THREE.Color("#6f8a3e"), grassDry: new THREE.Color("#a29a55"), grassDeep: new THREE.Color("#4f6a2e"), forest: new THREE.Color("#3f4f26"),
   road: new THREE.Color("#8a6b48"), roadEdge: new THREE.Color("#7a6a44"), mud: new THREE.Color("#5d5236"), bed: new THREE.Color("#4a4d3c"),
   rock: new THREE.Color("#8d8a7a"), snow: new THREE.Color("#eef1f4"), farm: new THREE.Color("#c2a54e"), farmGreen: new THREE.Color("#8a9a3e"), outside: new THREE.Color("#55653a"),
-  paving: new THREE.Color("#8b8a84"), ash: new THREE.Color("#4e4844"),
+  paving: new THREE.Color("#8b8a84"), sand: new THREE.Color("#c2b080"), ash: new THREE.Color("#4e4844"),
 };
 
 /** How a terrain's ground looks: rock colour, dry or burnt grass, snow line (metres). */
@@ -129,6 +137,10 @@ function groundColor(site: BattleSiteDef, field: Field, x: number, y: number, c:
       c.lerp(PAL.roadEdge, smooth(f.width / 2 + 2.5, f.width / 2, d) * 0.5);
       c.lerp(Z.embers ? PAL.ash : PAL.road, smooth(f.width / 2 + 0.3, f.width / 2 - 1.2, d) * (0.85 + fbm(x * 0.4, y * 0.4) * 0.15));
     }
+    if (f.kind === "sea") {
+      const d = distToRingEdge([x, y], f.poly) * (inPoly(x, y, f.poly) ? 1 : -1);
+      c.lerp(PAL.sand, smooth(-6, -1, d) * 0.75).lerp(PAL.bed, smooth(0, 4, d));
+    }
     if (f.kind === "river") {
       const d = distPath(x, y, f.path);
       if (f.lava && Z.embers) {
@@ -143,7 +155,11 @@ function groundColor(site: BattleSiteDef, field: Field, x: number, y: number, c:
   // Ember cracks in the burnt ground.
   if (Z.embers) c.lerp(col(Z.embers), smooth(0.485, 0.5, 0.5 - Math.abs(fbm(x * 0.07 + 3, y * 0.07) - 0.5)) * 0.35);
   // Cobbled streets and squares inside town walls.
-  if (inside && field.walled[cellAt(field, cx, cy)] && groundAt(field, cx, cy) !== "forest") c.copy(PAL.paving).multiplyScalar(0.88 + fbm(x * 0.6, y * 0.6) * 0.24);
+  // Trodden earth inside a palisade or a ring of stakes.
+  if (inside && field.walled[cellAt(field, cx, cy)] && groundAt(field, cx, cy) !== "forest") {
+    if (site.features.some((f) => f.kind === "walls" && !f.wood)) c.copy(PAL.paving).multiplyScalar(0.88 + fbm(x * 0.6, y * 0.6) * 0.24);
+    else c.lerp(PAL.road, 0.55 + fbm(x * 0.2, y * 0.2) * 0.2);
+  }
   if (!inside) c.lerp(PAL.outside, Z === ZONE_LOOKS["elwynn forest"] ? 0.35 : 0.12);
   c.offsetHSL(0, 0, (hash(x * 1.3, y * 1.7) - 0.5) * 0.035);
 }
@@ -534,7 +550,9 @@ function Buildings({ site }: { site: BattleSiteDef }) {
   // The whole village from the kit, merged by material; the simple houses stand in while it loads.
   const meshes = useMemo(() => {
     if (!village) return null;
-    const list = site.features.filter((f): f is Extract<SiteFeature, { kind: "building" }> => f.kind === "building" && !f.style);
+    // Orc, ogre and troll houses are huts, built with the landmarks; the kit builds the rest.
+    const huts = site.culture === "orc" || site.culture === "troll";
+    const list = site.features.filter((f): f is Extract<SiteFeature, { kind: "building" }> => f.kind === "building" && !f.style && !huts);
     const town = !!site.town;
     const houses = list.map((f, i) => ({
       plan: planHouse(i * 7 + site.id.length * 13 + 1, f.size[0], f.size[1], { stone: town ? 0.85 : 0.45, upper: town ? 0.85 : 0.35 }).parts,
@@ -543,7 +561,7 @@ function Buildings({ site }: { site: BattleSiteDef }) {
     // Great towns roof with blue slate; villages with red clay tiles.
     const capital = site.features.some((f) => f.kind === "walls" && f.width >= 6);
     return [
-      ...buildVillage(village, houses, town ? { roof: "#98acd8", plaster: "#f4f1ea", slate: true } : { roof: "#ffffff", plaster: "#fffaf0" }),
+      ...buildVillage(village, houses, site.culture === "goblin" ? { roof: "#b0603a", plaster: "#c9a57a" } : site.culture === "dwarf" ? { roof: "#8a8a92", plaster: "#b8b0a0", slate: true } : town ? { roof: "#98acd8", plaster: "#f4f1ea", slate: true } : { roof: "#ffffff", plaster: "#fffaf0" }),
       // Walls, towers, keep and cathedral: white stone in the capital, grey in the border keeps.
       ...buildFortress(site, village, (x, y) => terrainY(site, x, y), capital ? { stone: "#ffffff", roof: "#6f8cc8" } : { stone: "#c4beb4", roof: "#62728f" }),
     ];
@@ -554,7 +572,7 @@ function Buildings({ site }: { site: BattleSiteDef }) {
       {meshes?.map((m) => <primitive key={m.name} object={m} />)}
       {site.features.map((f, i) => {
         if (f.kind === "building") {
-          if (meshes || f.style) return null;
+          if (meshes || f.style || site.culture === "orc" || site.culture === "troll") return null;
           const y = Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => terrainY(site, f.at[0] + a * f.size[0] / 2, f.at[1] + b * f.size[1] / 2)));
           return (
             <group key={i} position={[f.at[0] - W / 2, y - 0.2, f.at[1] - H / 2]} rotation={[0, -(f.rot ?? 0), 0]}>
