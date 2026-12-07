@@ -28,7 +28,7 @@ const ROLE_NAME: Record<CompanyDef["role"], string> = { infantry: "piechota", ra
  * The player's army (side 0) comes in from `edges[0]`, the enemy from `edges[1]`.
  */
 /** Factions whose troops are drawn as hooded outlaws. */
-const OUTLAW = /bandit|defias|outlaw/i;
+export const OUTLAW = /bandit|defias|outlaw/i;
 
 export function BattleView({ field, title, player, enemy, edges, playerAttacks, seed, onClose }: {
   field: Field;

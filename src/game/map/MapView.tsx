@@ -43,6 +43,8 @@ interface Props {
   onSelectUnit?: (id: number | null) => void;
   selectedCity?: Id | null;
   onSelectCity?: (id: Id | null) => void;
+  /** Double click on a town: open its 3D view. */
+  onEnterCity?: (id: Id) => void;
   /** Right click on a city's territory. */
   onOrder?: (city: Id, at: { x: number; y: number }) => void;
   /** Right click on a unit. */
@@ -107,7 +109,7 @@ export function MapView(props: Props) {
       {region ? (
         <RegionView key={region.id} data={props.data} state={props.state} region={region} graph={graph} seen={seen}
           routes={routes} dayFraction={props.dayFraction} focus={props.focus} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
-          onSelectCity={props.onSelectCity} onOrder={props.onOrder} onContext={props.onContext} onZoomOut={zoomOut} />
+          onSelectCity={props.onSelectCity} onEnterCity={props.onEnterCity} onOrder={props.onOrder} onContext={props.onContext} onZoomOut={zoomOut} />
       ) : <>
         <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
         <Ground size={[w, h]} ocean={ocean} />
@@ -232,7 +234,7 @@ function cellColor(data: GameData, state: GameState, city: Id, regionKnown: bool
 }
 
 /** The land, drawn in cells: each city's part of its subregion (the whole subregion where it has one city). */
-function Regions({ data, state, mode, onSelect, onSelectCity, onOrder, landBorders }: Props & { landBorders: TerrainBorders }) {
+function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrder, landBorders }: Props & { landBorders: TerrainBorders }) {
   const { cells, seen, cityRegion } = useMap();
   const paper = useMemo(() => parchmentTexture("#f6eedb"), []);
   const palette = useMemo(() => terrainPaletteTexture(data.world, data.content, landBorders), [data.world, data.content, landBorders]);
@@ -294,6 +296,12 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onOrder, landBorde
           e.stopPropagation();
           onSelect(c.region);
           onSelectCity?.(c.id);
+        }}
+        onDoubleClick={(e) => {
+          const c = at(e);
+          if (!c) return;
+          e.stopPropagation();
+          onEnterCity?.(c.id);
         }}
         onContextMenu={(e) => {
           e.nativeEvent.preventDefault();

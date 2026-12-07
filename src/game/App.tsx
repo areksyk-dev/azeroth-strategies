@@ -18,6 +18,7 @@ import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { EventPopup } from "./ui/WildsPanel";
 import { sandboxScenario } from "../shared/sandbox";
 import { TestBattle } from "./battle/TestBattle";
+import { TownView } from "./battle/TownView";
 
 const SAVE_KEY = "azs.save.quick";
 
@@ -47,7 +48,9 @@ export function App({ data: rawData }: { data: GameData }) {
   const [mode, setMode] = useState<MapMode>("terrain");
   const [focus, setFocus] = useState<CameraFocus>();
   const [menu, setMenu] = useState(false);
-  const [battle, setBattle] = useState(() => location.hash === "#bitwa");
+  const [battle, setBattle] = useState<Id | null>(() => (location.hash === "#bitwa" ? "s_goldshire" : null));
+  /** Town opened in 3D (double click on the map, or the button under a selected town). */
+  const [town, setTown] = useState<Id | null>(() => (location.hash.startsWith("#osada=") ? location.hash.slice(7) : null));
   const [toast, setToast] = useState<string | null>(notice);
   const lastSpeed = useRef(1);
   const changeRegionView = useCallback((region: Id | null) => {
@@ -104,6 +107,7 @@ export function App({ data: rawData }: { data: GameData }) {
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
       else if (e.key === "Escape") {
         if (document.querySelector("[popover]:popover-open")) return;
+        if (town) return; // the town view closes itself
         if (ctx) setCtx(null);
         else if (regional && !menu && !battle) changeRegionView(null);
         else if (selectedUnits.length) setUnitSelection([]);
@@ -113,7 +117,7 @@ export function App({ data: rawData }: { data: GameData }) {
     };
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
-  }, [client, tab, selectedUnits.length, ctx, regional, menu, battle, changeRegionView]);
+  }, [client, tab, selectedUnits.length, ctx, regional, menu, battle, town, changeRegionView]);
 
   // A new event pop-up pauses the game, as in Stellaris; the player resumes after reading it.
   const lastNotice = useRef(0);
@@ -185,6 +189,7 @@ export function App({ data: rawData }: { data: GameData }) {
           setSelectedCity(id);
           if (regional && id) setTab("region");
         }}
+        onEnterCity={(id) => { setSpeed(0); setTown(id); }}
         onOrder={(id, at) => setCtx({ ...at, city: id })}
         onContext={setCtx}
         onSelect={(id) => {
@@ -202,6 +207,7 @@ export function App({ data: rawData }: { data: GameData }) {
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
+        onView3D={() => { setSpeed(0); setTown(managedCity); }}
         onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
         onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
       {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}
@@ -213,7 +219,7 @@ export function App({ data: rawData }: { data: GameData }) {
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
-        onTestBattle={() => { setSpeed(0); setBattle(true); }} />}
+        onTestBattle={() => { setSpeed(0); setBattle("s_goldshire"); }} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
       {selectedUnits.length > 1 && <div className="unit-selection-status" role="status">
         Zaznaczone oddziały: {selectedUnits.length}
@@ -234,7 +240,14 @@ export function App({ data: rawData }: { data: GameData }) {
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}
-      {battle && <TestBattle data={data} engine={engine} onClose={() => { setBattle(false); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
+      {selectedCity && !managedCity && !engine.isCrossroads(selectedCity) && !town && !battle && (
+        <button type="button" className="rbtn enter-town" onClick={() => { setSpeed(0); setTown(selectedCity); }}>
+          Wejdź do osady: {data.world.settlements.find((s) => s.id === selectedCity)?.name ?? selectedCity} (3D)
+        </button>
+      )}
+      {town && !battle && <TownView data={data} engine={engine} city={town} onBattle={(id) => setBattle(id)}
+        onClose={() => { setTown(null); if (location.hash.startsWith("#osada=")) history.replaceState(null, "", location.pathname + location.search); }} />}
+      {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
           onClose={() => setMenu(false)}

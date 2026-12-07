@@ -137,7 +137,7 @@ function hash(x: number, y: number, seed: number) {
  * A battlefield for a town without a hand-made site, from the subregion's terrain.
  * Every town gets its own layout (seeded by its id), so no two fields look alike.
  */
-export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true): BattleSiteDef {
+export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, houses = 10): BattleSiteDef {
   let seed = 0;
   for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) % 100003;
   const W = 360, H = 248;
@@ -158,6 +158,45 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true):
     features.push({ kind: "river", path, width: 10 + rnd() * 5 });
     features.push({ kind: "ford", at: path[1], r: 12 });
   }
-  if (hasRoad) features.push({ kind: "road", path: [[-2, H * (0.4 + rnd() * 0.2)], [W / 2, H / 2], [W + 2, H * (0.4 + rnd() * 0.2)]], width: 7 });
+  const road: Vec2[] = [[-2, H * (0.4 + rnd() * 0.2)], [W / 2, H / 2], [W + 2, H * (0.4 + rnd() * 0.2)]];
+  if (hasRoad) features.push({ kind: "road", path: road, width: 7 });
+  const river = features.find((f) => f.kind === "river") as { path: Vec2[]; width: number } | undefined;
+  // Where the road meets the river there is a bridge.
+  if (hasRoad && river) {
+    let best: Vec2 | null = null, bd = Infinity;
+    for (let i = 1; i < road.length; i++) for (let k = 0; k <= 60; k++) {
+      const t = k / 60, p: Vec2 = [road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t, road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t];
+      const d = distPath(p, river.path);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (best && bd < river.width) features.push({ kind: "bridge", at: best, r: river.width / 2 + 4 });
+  }
+  // The village: houses along the road near the middle, clear of the road, the river and each other.
+  const built: { at: Vec2; r: number }[] = [];
+  const near = (p: Vec2, d: number) => built.some((b) => Math.hypot(b.at[0] - p[0], b.at[1] - p[1]) < b.r + d);
+  for (let tries = 0; built.length < houses && tries < houses * 40; tries++) {
+    const spread = 40 + built.length * 6;
+    const p: Vec2 = [W / 2 + (rnd() - 0.5) * 2 * spread, H / 2 + (rnd() - 0.5) * 1.4 * spread];
+    const dRoad = hasRoad ? distPath(p, road) : 99;
+    if (dRoad < 10 || dRoad > 40) continue;
+    if (river && distPath(p, river.path) < river.width / 2 + 10) continue;
+    if (features.some((f) => f.kind === "forest" && inPoly(p, f.poly))) continue;
+    const w = 8 + rnd() * 5, d = 6 + rnd() * 2.5;
+    if (near(p, Math.max(w, d) * 0.6 + 4)) continue;
+    // Houses face the road: their long side runs along it.
+    const seg = road[p[0] < W / 2 ? 0 : 1], seg2 = road[p[0] < W / 2 ? 1 : 2];
+    const rot = -Math.atan2(seg2[1] - seg[1], seg2[0] - seg[0]) + (rnd() - 0.5) * 0.25;
+    features.push({ kind: "building", at: p, size: [w, d], rot });
+    built.push({ at: p, r: Math.max(w, d) * 0.6 });
+  }
+  // Fields around the village on open farmland.
+  if (terrain === "plains" || terrain === "farmland" || terrain === "hills") for (let i = 0; i < 2; i++) {
+    const cx = W / 2 + (rnd() < 0.5 ? -1 : 1) * (70 + rnd() * 60), cy = H / 2 + (rnd() < 0.5 ? -1 : 1) * (40 + rnd() * 30);
+    const fw = 30 + rnd() * 25, fh = 20 + rnd() * 18;
+    const poly: Vec2[] = [[cx - fw, cy - fh], [cx + fw, cy - fh], [cx + fw, cy + fh], [cx - fw, cy + fh]];
+    if (river && poly.some((q) => distPath(q, river.path) < river.width)) continue;
+    if (hasRoad && poly.some((q) => distPath(q, road) < 8)) continue;
+    features.push({ kind: "farm", poly });
+  }
   return { id, name, size: [W, H], features };
 }

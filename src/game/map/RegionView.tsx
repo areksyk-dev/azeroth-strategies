@@ -29,6 +29,8 @@ interface Props {
   focus?: CameraFocus;
   selectedUnits: number[];
   onSelectCity?: (id: Id) => void;
+  /** Double click on a town: open its own 3D view. */
+  onEnterCity?: (id: Id) => void;
   onOrder?: (city: Id, at: { x: number; y: number }) => void;
   onSelectUnit?: (id: number | null) => void;
   onContext?: (menu: MapMenu) => void;
@@ -44,7 +46,7 @@ function roadHeight(site: RegionLandscape["site"], x: number, z: number) {
   return Math.max(-0.65, surfaceY(site, x, z)) + 0.18;
 }
 
-function RegionalScene({ data, state, region, landscape, graph, seen, routes, dayFraction, focus, selectedUnits, onSelectCity, onSelectUnit, onOrder, onContext, onZoomOut }: Props & { landscape: RegionLandscape }) {
+function RegionalScene({ data, state, region, landscape, graph, seen, routes, dayFraction, focus, selectedUnits, onSelectCity, onEnterCity, onSelectUnit, onOrder, onContext, onZoomOut }: Props & { landscape: RegionLandscape }) {
   const { site, local, rings, roads, cities, wet } = landscape;
   const [width, depth] = site.size;
   const localRoutes = useMemo(() => routes.flatMap((route) => {
@@ -104,6 +106,10 @@ function RegionalScene({ data, state, region, landscape, graph, seen, routes, da
               if (event.delta > 6) return;
               event.stopPropagation();
               onSelectCity?.(city.id);
+            }}
+            onDoubleClick={(event) => {
+              event.stopPropagation();
+              onEnterCity?.(city.id);
             }}
             onContextMenu={(event) => {
               event.stopPropagation();

@@ -51,7 +51,10 @@ function inPoly(x: number, y: number, poly: Vec2[]) {
 
 /** Bare terrain height, rounded off at the river banks (no steps). */
 export function terrainY(site: BattleSiteDef, x: number, y: number) {
-  let h = siteHeight(site, [x, y]) + (vnoise(x * 0.05, y * 0.05) - 0.5) * 0.9;
+  // Hills sink to the valley floor near a river, so the water always fills its bed.
+  let valley = 1;
+  for (const f of site.features) if (f.kind === "river") valley = Math.min(valley, smooth(f.width / 2 + 2, f.width / 2 + 30, distPath(x, y, f.path)));
+  let h = siteHeight(site, [x, y]) * valley + (vnoise(x * 0.05, y * 0.05) - 0.5) * 0.9;
   for (const f of site.features) if (f.kind === "river") {
     const d = distPath(x, y, f.path);
     let depth = 2.4 * smooth(f.width / 2 + 3, f.width / 2 - 1.5, d);
