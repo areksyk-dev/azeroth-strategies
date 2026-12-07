@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { GameData } from "../../core/data/types";
-import { buildField, generateSite, type BattleSiteDef, type Field } from "../../core/battle/field";
+import { buildField, type BattleSiteDef, type Field } from "../../core/battle/field";
+import { townSite } from "../../core/battle/towns";
 import type { Engine } from "../../core/sim/engine";
 import { leaderRank } from "../../core/sim/leaders";
 import { BattleView, type BattleArmy } from "./BattleView";
@@ -14,11 +15,14 @@ export function useBattleField(data: GameData, city: string): Field | null {
   useEffect(() => {
     let live = true;
     const settlement = data.world.settlements.find((s) => s.id === city);
-    const terrain = data.world.regions.find((r) => r.id === settlement?.region)?.terrain ?? "plains";
+    const region = data.world.regions.find((r) => r.id === settlement?.region);
+    const terrain = region?.terrain ?? "plains";
+    // The land's look (golden Westfall, the burnt Steppes) follows its zone.
+    const look = data.world.areas?.find((a) => a.id === region?.area)?.name?.toLowerCase();
     fetch(`${import.meta.env.BASE_URL}data/battlesites/${city}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .catch(() => generateSite(city, settlement?.name ?? city, terrain, true, data.content.settlementKinds.find((k) => k.id === settlement?.kind)?.major ? 16 : 9))
-      .then((s: BattleSiteDef) => live && setSite(s));
+      .catch(() => townSite(city, settlement?.name ?? city, terrain, !!data.content.settlementKinds.find((k) => k.id === settlement?.kind)?.major, look))
+      .then((s: BattleSiteDef) => live && setSite({ ...s, look: s.look ?? look }));
     return () => { live = false; };
   }, [data, city]);
   return useMemo(() => (site ? buildField(site) : null), [site]);

@@ -118,8 +118,11 @@ export function depthOf(field: Field, edge: Edge, x: number, y: number) {
   return ((x - f.cx) * f.d[0] + (y - f.cy) * f.d[1]) / f.half;
 }
 
-export function inZone(field: Field, edge: Edge, x: number, y: number) {
-  return depthOf(field, edge, x, y) >= NEUTRAL && passable(field, x, y);
+/** Inside a town's walls only its defender may deploy; outside, each side keeps to its own half. */
+export function inZone(field: Field, edge: Edge, x: number, y: number, defends = false) {
+  if (!passable(field, x, y)) return false;
+  if (field.walled[cellAt(field, x, y)]) return defends;
+  return depthOf(field, edge, x, y) >= NEUTRAL;
 }
 
 /** The deployment zone as a rectangle (for drawing). */
@@ -134,10 +137,10 @@ export function zoneRect(field: Field, edge: Edge): { x0: number; y0: number; x1
   }
 }
 
-function nearestFree(field: Field, edge: Edge, x: number, y: number, taken: Placement[]): Placement {
-  const ok = (px: number, py: number) => inZone(field, edge, px, py) && taken.every((t) => Math.hypot(t.x - px, t.y - py) >= SPACING + 2);
+function nearestFree(field: Field, edge: Edge, x: number, y: number, taken: Placement[], defends: boolean): Placement {
+  const ok = (px: number, py: number) => inZone(field, edge, px, py, defends) && taken.every((t) => Math.hypot(t.x - px, t.y - py) >= SPACING + 2);
   if (ok(x, y)) return { x, y };
-  for (let r = CELL; r < 80; r += CELL) for (let k = 0; k < 16; k++) {
+  for (let r = CELL; r < 160; r += CELL) for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2;
     const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
     if (ok(px, py)) return { x: px, y: py };
@@ -149,7 +152,7 @@ function nearestFree(field: Field, edge: Edge, x: number, y: number, taken: Plac
  * Default formation: infantry line in front, archers behind (on the highest ground near their
  * slot), cavalry on the wings, priests and mages in the second line, engines at the back.
  */
-export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[]): Placement[] {
+export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[], defends = false): Placement[] {
   const f = frame(field, edge);
   const at = (depth: number, lat: number): [number, number] => {
     const dist = (NEUTRAL + depth) * f.half;
@@ -176,10 +179,10 @@ export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[]): P
         let best = heightAt(field, x, y);
         for (let dx = -10; dx <= 10; dx += CELL) for (let dy = -10; dy <= 10; dy += CELL) {
           const h = heightAt(field, x + dx, y + dy);
-          if (h > best + 0.5 && inZone(field, edge, x + dx, y + dy)) { best = h; x += dx; y += dy; }
+          if (h > best + 0.5 && inZone(field, edge, x + dx, y + dy, defends)) { best = h; x += dx; y += dy; }
         }
       }
-      const p = nearestFree(field, edge, x, y, taken);
+      const p = nearestFree(field, edge, x, y, taken, defends);
       out[id] = p;
       taken.push(p);
     });
@@ -191,7 +194,7 @@ export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[]): P
     const sideSign = k % 2 === 0 ? -1 : 1;
     const lat = sideSign * (lineHalf + 10 + Math.floor(k / 2) * 12);
     const [x, y] = at(depthUnits(14), lat);
-    const p = nearestFree(field, edge, x, y, taken);
+    const p = nearestFree(field, edge, x, y, taken, defends);
     out[id] = p;
     taken.push(p);
   });
@@ -238,12 +241,16 @@ export function deploymentInfo(
   at: Placement,
   friends: { p: Placement; c: CompanyDef }[],
   enemies: { p: Placement; c: CompanyDef }[],
+  defends = false,
 ): DeployInfo {
   const p = profileOf(company);
   const ground = groundAt(field, at.x, at.y);
   const notes: DeployNote[] = [];
-  const zone = depthOf(field, edge, at.x, at.y) >= NEUTRAL;
-  if (!zone) notes.push({ text: "Poza strefą rozstawienia: tylko połowa, z której przyszła armia", tone: "bad" });
+  const walled = !!field.walled[cellAt(field, at.x, at.y)];
+  const zone = walled ? defends : depthOf(field, edge, at.x, at.y) >= NEUTRAL;
+  if (walled && !defends) notes.push({ text: "Za murami miasta: tu staje tylko obrońca", tone: "bad" });
+  else if (!zone) notes.push({ text: "Poza strefą rozstawienia: tylko połowa, z której przyszła armia", tone: "bad" });
+  if (walled && defends) notes.push({ text: "Za murami: −40% strat od strzał z zewnątrz", tone: "good" });
   if (MOVE_COST[ground] === Infinity) notes.push({ text: `Nie można stanąć: ${GROUND_NAME[ground]}`, tone: "bad" });
   const ok = zone && MOVE_COST[ground] < Infinity;
   const ranged = isRanged(p);
@@ -348,11 +355,11 @@ const isMelee = (r: Regiment) => !isRanged(r.p) && r.role !== "support";
 export function placements(setup: BattleSetup): [Placement[], Placement[]] {
   return [0, 1].map((s) => {
     const side = setup.sides[s];
-    const auto = autoDeploy(setup.field, side.edge, side.companies.map((c) => c.company));
+    const auto = autoDeploy(setup.field, side.edge, side.companies.map((c) => c.company), !side.attacker);
     const given = setup.deploy?.[s] ?? [];
     return auto.map((a, i) => {
       const g = given[i];
-      return g && inZone(setup.field, side.edge, g.x, g.y) ? g : a;
+      return g && inZone(setup.field, side.edge, g.x, g.y, !side.attacker) ? g : a;
     });
   }) as [Placement[], Placement[]];
 }
@@ -525,7 +532,9 @@ export function runBattle(setup: BattleSetup): BattleResult {
           if (td > range * 0.7) m *= 0.8;
           if (regs.some((o) => o.side !== r.side && active(o) && isMelee(o) && Math.hypot(o.x - r.x, o.y - r.y) < TOO_CLOSE)) m *= 0.5 + (r.p.closeShotRelief ?? 0);
           const against = (enemy: Regiment) => {
-            const cover = groundAt(field, enemy.x, enemy.y) === "forest" && !r.p.magic ? .6 : 1;
+            // Woods shield from arrows, and so do town walls from shots fired from outside them.
+            const walls = field.walled[cellAt(field, enemy.x, enemy.y)] && !field.walled[cellAt(field, r.x, r.y)];
+            const cover = (groundAt(field, enemy.x, enemy.y) === "forest" || walls) && !r.p.magic ? .6 : 1;
             return cover * attackDefense(r.p, enemy.p, enemy.role, true, auraAt(enemy));
           };
           const hit = m * (0.85 + rnd() * 0.3) * against(target);

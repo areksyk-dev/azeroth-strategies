@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CompanyDef, ContentDef } from "../src/core/data/types";
 import { equippedCompany } from "../src/core/sim/armory";
 import { buildField, generateSite, groundAt, type BattleSiteDef } from "../src/core/battle/field";
+import { townSite } from "../src/core/battle/towns";
 import { autoDeploy, deploymentInfo, inZone, runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../src/core/battle/sim";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -39,6 +40,33 @@ describe("battlefield", () => {
     const b = JSON.stringify(generateSite("s_b", "B", "forest"));
     expect(a).not.toBe(b);
     expect(JSON.stringify(generateSite("s_a", "A", "forest"))).toBe(a);
+  });
+
+  it("Stormwind is walled: the defender holds the streets, the attacker must come through the gates", () => {
+    const site = townSite("s_stormwind", "Stormwind", "plains", true, "elwynn forest");
+    const field = buildField(site);
+    expect(site.features.some((f) => f.kind === "walls")).toBe(true);
+    expect(site.features.filter((f) => f.kind === "building").length).toBeGreaterThan(60);
+    expect(groundAt(field, 128, 60)).toBe("wall");
+    expect(groundAt(field, 128, 124)).toBe("road"); // the west gate
+    const attackers = autoDeploy(field, "W", HUMANS.map(company), false);
+    for (const p of attackers) expect(field.walled[Math.floor(p.y / 4) * field.cols + Math.floor(p.x / 4)]).toBe(0);
+    const defenders = autoDeploy(field, "E", HUMANS.map(company), true);
+    for (const p of defenders) expect(inZone(field, "E", p.x, p.y, true)).toBe(true);
+    expect(defenders.some((p) => field.walled[Math.floor(p.y / 4) * field.cols + Math.floor(p.x / 4)])).toBe(true);
+    expect(inZone(field, "W", 200, 124, false)).toBe(false);
+    const info = deploymentInfo(field, "W", company("footmen"), { x: 200, y: 124 }, [], [], false);
+    expect(info.ok).toBe(false);
+    const result = runBattle(setup(field, ["footmen", "footmen", "longbow_company", "mounted_patrol"], ["militia", "militia", "longbow_company"]));
+    expect(result.frames.length).toBeGreaterThan(5);
+  }, 30_000);
+
+  it("zones shape the land: lava without fords in the Burning Steppes, many fields in Westfall", () => {
+    const steppes = generateSite("s_x", "X", "volcanic", true, 9, "burning steppes");
+    expect(steppes.features.some((f) => f.kind === "river" && f.lava)).toBe(true);
+    expect(steppes.features.some((f) => f.kind === "ford" || f.kind === "forest" || f.kind === "farm")).toBe(false);
+    const farms = (look?: string) => [..."abcdefgh"].reduce((n, k) => n + generateSite(`s_${k}`, k, "plains", true, 9, look).features.filter((f) => f.kind === "farm").length, 0);
+    expect(farms("westfall")).toBeGreaterThan(farms());
   });
 
   it("mountain lands get rocky ridges that nobody deploys on", () => {
