@@ -1,3 +1,4 @@
+import { gearCatalogue } from "../../core/data/armory";
 import { useMemo, useState, type CSSProperties } from "react";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchEffect, type ResearchField, type TechnologyDef } from "../../core/data/research";
 import type { GameData, Id } from "../../core/data/types";
@@ -26,6 +27,15 @@ function describeEffect(effect: ResearchEffect, data: GameData): string {
     : "tempo badań · " + (RESEARCH_FIELDS[id as ResearchField]?.name ?? id));
   if (type === "armyCapacity" || type === "militaryCapacity") return `+${effect.amount} pkt · ${label}`;
   return "+" + Math.round(effect.amount * 100) + "% · " + label;
+}
+
+function technologyEffects(tech: TechnologyDef, data: GameData) {
+  const labels = tech.effects.map((effect) => describeEffect(effect, data));
+  for (const gear of gearCatalogue) {
+    if (gear.unlock === tech.id) labels.push(`Zbrojownia · ${gear.name} I`);
+    for (const [index, id] of gear.upgrades.entries()) if (id === tech.id) labels.push(`Zbrojownia · ${gear.name} ${index ? "III" : "II"}`);
+  }
+  return labels;
 }
 
 const amount = (n: number) => n.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
@@ -67,7 +77,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
   const known = technologies.filter((tech) => completed.has(tech.id)).length;
   const term = query.trim().toLocaleLowerCase("en");
   const matches = term || onlyChoices ? new Set(visibleTechnologies.filter((tech) => (!onlyChoices || offered.has(tech.id))
-    && [tech.name, tech.branch, ...tech.effects.map((effect) => describeEffect(effect, data))]
+    && [tech.name, tech.branch, ...technologyEffects(tech, data)]
       .some((label) => label.toLocaleLowerCase("en").includes(term))).map((tech) => tech.id)) : undefined;
 
   function status(id: Id): NodeStatus {
@@ -115,7 +125,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
         </div>
         <section>
           <h4>Efekty</h4>
-          <ul>{tech.effects.map((effect, index) => <li key={index}>{describeEffect(effect, data)}</li>)}</ul>
+          <ul>{technologyEffects(tech, data).map((label, index) => <li key={index}>{label}</li>)}</ul>
         </section>
         {(tech.tier > 1 || !!tech.requires?.length || !!tech.requiresAny?.length || tech.discoveryOnly) && (
           <section>
@@ -143,7 +153,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
         <div className="research-choice-body parchment">
           <p>{tech.branch} · Poziom {researchTiers[tech.tier - 1]}</p>
           <h4>{tech.name}</h4>
-          <ul>{tech.effects.map((effect, index) => <li key={index}>{describeEffect(effect, data)}</li>)}</ul>
+          <ul>{technologyEffects(tech, data).map((label, index) => <li key={index}>{label}</li>)}</ul>
           <div className="research-detail-cost">
             <Icon name={field.icon} size={17} color={field.color} />
             <span>{researching || progress > 0 ? amount(progress) + " / " : ""}{tech.cost} pkt</span>

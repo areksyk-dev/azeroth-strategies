@@ -32,6 +32,10 @@ export interface CombatProfile {
   splash?: number;
   /** Multiplier for morale lost to this unit's ranged attacks. */
   shock?: number;
+  magicGuard?: number;
+  projectileGuard?: number;
+  potionHeal?: number;
+  potionMorale?: number;
 }
 
 export type Role = CompanyDef["role"];
@@ -56,7 +60,7 @@ export const isRanged = (p: CombatProfile) => p.ranged > 0 && p.range > 0;
  */
 export function soldierPower(p: CombatProfile) {
   const hit = p.melee * (1 + p.charge * 0.25) + (isRanged(p) ? p.ranged * 1.3 : 0) + (p.heal ?? 0) * 40 + (p.rally ?? 0) * 4 + (p.splash ?? 0) * p.ranged;
-  return hit * (0.6 + 0.4 * p.defense) * (0.5 + p.morale / 100) * 10;
+  return hit * (0.6 + 0.4 * p.defense + 0.12 * ((p.magicGuard ?? 0) + (p.projectileGuard ?? 0)) + (p.potionHeal ?? 0)) * (0.5 + p.morale / 100) * 10;
 }
 
 /** Army power, the single number shown on armies (like fleet power in Stellaris). */

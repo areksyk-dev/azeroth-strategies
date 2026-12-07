@@ -411,7 +411,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: 
     <div className="project">
       <div className="project-top">
         <button className="link" onClick={onFocus}>
-          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel})` : ""}: {name}
+          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : ""}: {name}
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">

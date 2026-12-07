@@ -1,7 +1,8 @@
 import { armyPower, formatPower } from "../../core/battle/profiles";
+import { equippedCompany } from "../../core/sim/armory";
 import { companyProfile } from "../../core/sim/companies";
 import { leaderRank } from "../../core/sim/leaders";
-import { legProgress, pointAlong, travelLine } from "../../core/geo/unitPos";
+import { legProgress, pointAlong, remainingRoute, travelLine } from "../../core/geo/unitPos";
 import { WildMarkers } from "./WildMarkers";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
@@ -15,6 +16,7 @@ import { distToSegment, edgeOwners, isSite, pointInRing, pointInRegion, regionLa
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
 import { UnitBoxSelection, unitMarkerName } from "./UnitBoxSelection";
+import { MarchRoutes } from "./MarchRoutes";
 import { RegionView } from "./RegionView";
 import { Woodlands } from "./Woodlands";
 import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
@@ -63,6 +65,7 @@ const useMap = () => useContext(MapCtx)!;
 // units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
 // Roads lie on top of every border and every river (bridges and fords cross them).
 const H = { ground: -6, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, road: 5, select: 6.5, label: 9 };
+const worldRouteHeight = () => H.road + 1.1;
 const SEA_COLOR = "#7d9d97";
 const SEA_TEXTURE_SCALE = 360;
 
@@ -77,6 +80,11 @@ export function MapView(props: Props) {
   const seen = useMemo(() => seenCities(graph, props.state, props.state.player), [graph, props.state]);
   const ctx = useMemo(() => ({ graph, seen, cells, cityRegion }), [graph, seen, cells, cityRegion]);
   const region = props.data.world.regions.find((entry) => entry.id === props.regional);
+  const routes = useMemo(() => props.state.units.flatMap((unit) => {
+    if (unit.faction !== props.state.player || !props.selectedUnits.includes(unit.id)) return [];
+    const path = remainingRoute(graph, props.data.world, unit, props.dayFraction());
+    return path.length >= 2 ? [{ unit: unit.id, paths: [path], destination: path.at(-1) }] : [];
+  }), [graph, props.data.world, props.state, props.selectedUnits, props.dayFraction]);
   const selectedRegion = props.data.world.regions.find((entry) => entry.id === props.selected);
   const { onRegionView } = props;
   const zoomIn = useCallback((point: Vec2) => {
@@ -98,7 +106,7 @@ export function MapView(props: Props) {
       <CameraRig size={[w, h]} focus={props.focus} active={!region} onZoomIn={zoomIn} />
       {region ? (
         <RegionView key={region.id} data={props.data} state={props.state} region={region} graph={graph} seen={seen}
-          dayFraction={props.dayFraction} focus={props.focus} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
+          routes={routes} dayFraction={props.dayFraction} focus={props.focus} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
           onSelectCity={props.onSelectCity} onOrder={props.onOrder} onContext={props.onContext} onZoomOut={zoomOut} />
       ) : <>
         <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
@@ -112,6 +120,7 @@ export function MapView(props: Props) {
         <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
         {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
         <Roads data={props.data} mode={props.mode} />
+        <MarchRoutes routes={routes} height={worldRouteHeight} />
         {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
         {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
         <Settlements data={props.data} state={props.state} />
@@ -834,7 +843,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const power = unit.kind === "army" && unit.companies?.length
     ? armyPower(unit.companies.flatMap((id, slot) => {
         const definition = data.content.companies?.find((company) => company.id === id);
-        return definition ? [{ company: companyProfile(definition, unit.companyLevels?.[slot] ?? 1) }] : [];
+        return definition ? [{ company: equippedCompany(companyProfile(definition, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear) }] : [];
       }), leader ? leaderRank(leader).level : 0)
     : 0;
   const label = useMemo(() => (power ? textTexture(`⚔ ${formatPower(power)}`, { size: 44, color: "#f3e6c4", stroke: "rgba(30,18,8,0.9)" }) : null), [power]);

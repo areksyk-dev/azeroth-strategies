@@ -1,3 +1,5 @@
+import type { Equipment, EquippedKit } from "../data/armory";
+import { checkKit, copyEquipment, equippedCompany, kitSummary } from "./armory";
 import type { BuildingDef, BuildingLevelDef, CompanyDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type ResearchField } from "../data/research";
 import { CityGraph } from "../geo/cityGraph";
@@ -35,7 +37,10 @@ export type Command =
   | { type: "transferCompanies"; faction: Id; source: number; target: number | null; slots: number[] }
   | { type: "scout"; faction: Id; leader?: number }
   | { type: "builder"; faction: Id }
-  | { type: "recruitCompany"; faction: Id; city: Id; company: Id; army?: number; level?: number }
+  | { type: "recruitCompany"; faction: Id; city: Id; company: Id; army?: number; level?: number; template?: number }
+  | { type: "saveTemplate"; faction: Id; template?: number; company: Id; name: string; gear: Equipment }
+  | { type: "deleteTemplate"; faction: Id; template: number }
+  | { type: "refitCompany"; faction: Id; army: number; slot: number; template: number | null }
   | { type: "trainCompany"; faction: Id; army: number; slot: number }
   | { type: "assignGeneral"; faction: Id; army: number; leader: number | null }
   | { type: "hire"; faction: Id; candidate?: string; govern?: Id }
@@ -288,8 +293,10 @@ export class Engine {
 
   armyCommandCost(army: Unit, slots?: number[]) {
     const roster = army.companies ?? [];
-    return (slots ? slots.map((slot) => roster[slot]) : roster)
-      .reduce((total, id) => total + companyCommandCost(this.companyById.get(id)), 0);
+    return (slots ?? roster.map((_, slot) => slot)).reduce((total, slot) => {
+      const equipment = army.companyKits?.[slot];
+      return total + companyCommandCost(this.companyById.get(roster[slot])) + (equipment ? kitSummary(equipment.gear).extraCommand : 0);
+    }, 0);
   }
 
   militaryCapacity(faction: Id) {
@@ -339,9 +346,10 @@ export class Engine {
     return army;
   }
 
-  private addCompany(army: Unit, company: Id, level: number) {
+  private addCompany(army: Unit, company: Id, level: number, kit?: EquippedKit) {
     const slot = (army.companies ??= []).push(company) - 1;
     if (level > 1) (army.companyLevels ??= {})[slot] = level;
+    if (kit) (army.companyKits ??= {})[slot] = kit;
   }
 
   private transferCompanies(faction: Id, sourceId: number, targetId: number | null, slots: number[]): CommandResult {
@@ -351,13 +359,15 @@ export class Engine {
     const target = transfer.target ?? this.newArmy(faction, source.at);
     const roster = source.companies!;
     const levels = source.companyLevels;
+    const kits = source.companyKits;
     const remap = new Map<number, number>();
     source.companies = [];
     source.companyLevels = undefined;
+    source.companyKits = undefined;
     roster.forEach((company, slot) => {
       const moving = slots.includes(slot);
       if (!moving) remap.set(slot, source.companies!.length);
-      this.addCompany(moving ? target : source, company, levels?.[slot] ?? 1);
+      this.addCompany(moving ? target : source, company, levels?.[slot] ?? 1, kits?.[slot]);
     });
     for (const project of this.state.factions[faction].projects) {
       if (project.kind !== "company" || project.army !== source.id) continue;
@@ -382,7 +392,7 @@ export class Engine {
   armyCompanies(unit: Unit) {
     return (unit.companies ?? []).map((id, slot) => {
       const company = this.companyById.get(id);
-      return company && companyProfile(company, unit.companyLevels?.[slot] ?? 1);
+      return company && equippedCompany(companyProfile(company, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear);
     });
   }
 
@@ -399,11 +409,69 @@ export class Engine {
     return { ok: true };
   }
 
-  canRecruitCompany(faction: Id, city: Id, companyId: Id, target?: number, level = 1): CommandResult {
+  templateCheck(faction: Id, companyId: Id, name: string, gear: Equipment, template?: number): CommandResult {
+    const company = this.companyById.get(companyId);
+    const state = this.state.factions[faction];
+    if (!company || !state) return { ok: false, reason: "Nieznany typ kompanii." };
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 48)
+      return { ok: false, reason: "Nazwa szablonu powinna mieć od 1 do 48 znaków." };
+    if (template !== undefined && !state.templates?.some((entry) => entry.id === template && entry.company === companyId))
+      return { ok: false, reason: "Nie znaleziono szablonu tego typu kompanii." };
+    if (state.templates?.some((entry) => entry.id !== template && entry.company === companyId &&
+      entry.name.toLocaleLowerCase("pl") === name.trim().toLocaleLowerCase("pl")))
+      return { ok: false, reason: "Ten typ kompanii ma już szablon o tej nazwie." };
+    const reason = checkKit(company, gear, state.research?.completed ?? [], (id) => this.research.byId.get(id)?.name ?? id);
+    return reason ? { ok: false, reason } : { ok: true };
+  }
+
+  private kitForTemplate(faction: Id, company: Id, template?: number) {
+    return this.state.factions[faction]?.templates?.find((entry) => entry.company === company && entry.id === template);
+  }
+
+  recruitmentProfile(faction: Id, company: CompanyDef, level: number, template?: number) {
+    const profile = companyProfile(company, level);
+    const kit = this.kitForTemplate(faction, company.id, template);
+    if (!kit) return profile;
+    const { cost, load } = kitSummary(kit.gear);
+    addBag(profile.cost, cost);
+    return { ...equippedCompany(profile, kit.gear), days: profile.days + load };
+  }
+
+  refitCompanyCheck(faction: Id, armyId: number, slot: number, template: number | null): CommandResult & { cost?: ResourceBag } {
+    const unit = this.unitsOf(faction).find((entry) => entry.id === armyId && entry.kind === "army");
+    const definition = unit && this.companyById.get(unit.companies?.[slot] ?? "");
+    if (!unit || !definition || !this.armiesAt(faction, unit.at).includes(unit) || this.ownerOf(unit.at) !== faction)
+      return { ok: false, reason: "Przezbrojenie wymaga postoju we własnej osadzie." };
+    const city = this.state.cities[unit.at];
+    if (!city.buildings.includes("armory") || city.suspendedBuildings?.includes("armory"))
+      return { ok: false, reason: "Potrzebna jest czynna zbrojownia w osadzie." };
+    const kit = template === null ? undefined : this.kitForTemplate(faction, definition.id, template);
+    if (template !== null && !kit) return { ok: false, reason: "Brak szablonu dla tej kompanii." };
+    const previous = unit.companyKits?.[slot]?.gear;
+    if (kit) {
+      const check = this.templateCheck(faction, definition.id, kit.name, kit.gear, kit.id);
+      if (!check.ok) return check;
+    }
+    const { cost, extraCommand } = kitSummary(kit?.gear ?? {}, previous);
+    const used = this.armyCommandCost(unit);
+    const next = used - kitSummary(previous ?? {}).extraCommand + extraCommand;
+    if (next > used && next > this.armyCapacity(faction, this.unitLeader(unit)))
+      return { ok: false, reason: "Zestaw przekracza limit dowodzenia armii.", cost };
+    if (!canAfford(this.state.factions[faction].resources, cost)) return { ok: false, reason: "Brak surowców do przezbrojenia.", cost };
+    return { ok: true, cost };
+  }
+
+  canRecruitCompany(faction: Id, city: Id, companyId: Id, target?: number, level = 1, template?: number): CommandResult {
     const definition = this.companyById.get(companyId);
     if (!definition || !companyLevels.some((rank) => rank === level)) return { ok: false, reason: "Wybierz dostępny oddział i poziom od 1 do 5." };
-    const company = companyProfile(definition, level);
-    if (companyCommandCost(company) > BASE_ARMY_CAPACITY)
+    const kit = this.kitForTemplate(faction, companyId, template);
+    if (template !== undefined && !kit) return { ok: false, reason: "Brak szablonu dla tej kompanii." };
+    if (kit) {
+      const check = this.templateCheck(faction, companyId, kit.name, kit.gear, kit.id);
+      if (!check.ok) return check;
+    }
+    const company = this.recruitmentProfile(faction, definition, level, template);
+    if (companyCommandCost(company) + (kit ? kitSummary(kit.gear).extraCommand : 0) > BASE_ARMY_CAPACITY)
       return { ok: false, reason: "Kompania musi mieścić się w bazowym limicie dowodzenia armii." };
     const location = this.canTrainAt(faction, city, company);
     if (!location.ok) return location;
@@ -1333,13 +1401,40 @@ export class Engine {
         this.addProject(f, "scout", home, this.trainingDays(home, "scout"), { leader: this.freeLeader(cmd.faction, cmd.leader)!.id });
         return { ok: true };
       }
+      case "saveTemplate": {
+        const check = this.templateCheck(cmd.faction, cmd.company, cmd.name, cmd.gear, cmd.template);
+        if (!check.ok) return check;
+        const templates = f.templates ??= [];
+        const updated = { id: cmd.template ?? this.state.nextId++, company: cmd.company, name: cmd.name.trim(), gear: copyEquipment(cmd.gear) };
+        const index = templates.findIndex((entry) => entry.id === cmd.template);
+        if (index >= 0) templates[index] = updated;
+        else templates.push(updated);
+        return check;
+      }
+      case "deleteTemplate": {
+        if (!f.templates?.some((entry) => entry.id === cmd.template)) return { ok: false, reason: "Nie znaleziono szablonu." };
+        f.templates = f.templates.filter((entry) => entry.id !== cmd.template);
+        return { ok: true };
+      }
+      case "refitCompany": {
+        const check = this.refitCompanyCheck(cmd.faction, cmd.army, cmd.slot, cmd.template);
+        if (!check.ok) return check;
+        const unit = this.state.units.find((entry) => entry.id === cmd.army)!;
+        const kit = cmd.template === null ? undefined : this.kitForTemplate(cmd.faction, unit.companies![cmd.slot], cmd.template);
+        if (kit) (unit.companyKits ??= {})[cmd.slot] = { name: kit.name, gear: copyEquipment(kit.gear) };
+        else if (unit.companyKits) delete unit.companyKits[cmd.slot];
+        addBag(f.resources, check.cost ?? {}, -1);
+        return check;
+      }
       case "recruitCompany": {
         const level = cmd.level ?? 1;
-        const check = this.canRecruitCompany(cmd.faction, cmd.city, cmd.company, cmd.army, level);
+        const check = this.canRecruitCompany(cmd.faction, cmd.city, cmd.company, cmd.army, level, cmd.template);
         if (!check.ok) return check;
-        const company = companyProfile(this.companyById.get(cmd.company)!, level);
+        const company = this.recruitmentProfile(cmd.faction, this.companyById.get(cmd.company)!, level, cmd.template);
+        const template = this.kitForTemplate(cmd.faction, cmd.company, cmd.template);
+        const kit = template && { name: template.name, gear: copyEquipment(template.gear) };
         addBag(f.resources, company.cost, -1);
-        this.addProject(f, "company", cmd.city, this.companyDays(cmd.faction, cmd.city, company), { company: cmd.company, army: cmd.army, level });
+        this.addProject(f, "company", cmd.city, this.companyDays(cmd.faction, cmd.city, company), { company: cmd.company, army: cmd.army, level, kit });
         return check;
       }
       case "trainCompany": {
@@ -1516,9 +1611,10 @@ export class Engine {
         this.log(f.id, `Ukończono szkolenie: ${companyName(company, level - 1)} → ${companyName(company, level)} (poz. ${level}).`, city.region);
         return;
       }
-      const hasRoom = (army: Unit) => this.armyCommandCost(army) + companyCommandCost(company) <= this.armyCapacity(f.id, this.unitLeader(army));
+      const points = companyCommandCost(company) + (p.kit ? kitSummary(p.kit.gear).extraCommand : 0);
+      const hasRoom = (army: Unit) => this.armyCommandCost(army) + points <= this.armyCapacity(f.id, this.unitLeader(army));
       const receiving = target && hasRoom(target) ? target : this.armiesAt(f.id, p.city).find(hasRoom);
-      this.addCompany(receiving ?? this.newArmy(f.id, p.city), company.id, level);
+      this.addCompany(receiving ?? this.newArmy(f.id, p.city), company.id, level, p.kit);
       this.log(f.id, `Zwerbowano oddział ${companyName(company, level)} w mieście ${city.name}.`, city.region);
     } else if (p.kind === "outpost") {
       if (cs.owner) {
