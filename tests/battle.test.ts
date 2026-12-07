@@ -40,6 +40,18 @@ describe("battlefield", () => {
     expect(a).not.toBe(b);
     expect(JSON.stringify(generateSite("s_a", "A", "forest"))).toBe(a);
   });
+
+  it("mountain lands get rocky ridges that nobody deploys on", () => {
+    for (const terrain of ["peaks", "volcanic", "redridge"]) {
+      const site = generateSite(`s_${terrain}`, terrain, terrain);
+      expect(site.features.some((f) => f.kind === "ridge")).toBe(true);
+      const field = buildField(site);
+      if (terrain !== "redridge") expect(field.ground.includes("rock")).toBe(true);
+      for (const edge of ["W", "E"] as const) for (const p of autoDeploy(field, edge, HUMANS.map(company))) expect(groundAt(field, p.x, p.y)).not.toBe("rock");
+      if (terrain === "peaks") expect(runBattle(setup(field, HUMANS, HUMANS)).frames.length).toBeGreaterThan(5);
+    }
+    expect(generateSite("s_plain", "P", "plains").features.some((f) => f.kind === "ridge")).toBe(false);
+  }, 30_000);
 });
 
 describe("deployment", () => {

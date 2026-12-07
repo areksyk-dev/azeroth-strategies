@@ -5,11 +5,13 @@ import type { Id, Vec2 } from "../data/types";
  * the simulation reads it for movement, cover and height; the 3D view draws the same features.
  * Coordinates are field units, x to the east, y to the south (y = 0 is the north edge).
  */
-export type Ground = "open" | "road" | "forest" | "hill" | "ford" | "bridge" | "water" | "building";
+export type Ground = "open" | "road" | "forest" | "hill" | "ford" | "bridge" | "water" | "building" | "rock";
 
 export type SiteFeature =
   | { kind: "forest"; poly: Vec2[] }
   | { kind: "hill"; at: Vec2; r: number; h: number }
+  /** A mountain ridge along a line: slopes count as hill, the rocky crest cannot be crossed. */
+  | { kind: "ridge"; path: Vec2[]; width: number; h: number }
   | { kind: "river"; path: Vec2[]; width: number }
   | { kind: "road"; path: Vec2[]; width: number }
   | { kind: "bridge"; at: Vec2; r: number }
@@ -26,6 +28,8 @@ export interface BattleSiteDef {
   features: SiteFeature[];
   /** A great town (stone houses, slate roofs) rather than a village. */
   town?: boolean;
+  /** The subregion's terrain, for the look of the ground (rock colour, grass). */
+  terrain?: Id;
 }
 
 export const CELL = 4;
@@ -42,11 +46,11 @@ export interface Field {
 
 /** Movement cost per cell. Infinity = impassable. */
 export const MOVE_COST: Record<Ground, number> = {
-  open: 1, road: 0.8, forest: 1.7, hill: 1.3, ford: 2.6, bridge: 1, water: Infinity, building: Infinity,
+  open: 1, road: 0.8, forest: 1.7, hill: 1.3, ford: 2.6, bridge: 1, water: Infinity, building: Infinity, rock: Infinity,
 };
 
 export const GROUND_NAME: Record<Ground, string> = {
-  open: "otwarty teren", road: "droga", forest: "las", hill: "wzgórze", ford: "bród", bridge: "most", water: "rzeka", building: "zabudowa",
+  open: "otwarty teren", road: "droga", forest: "las", hill: "wzgórze", ford: "bród", bridge: "most", water: "rzeka", building: "zabudowa", rock: "skały",
 };
 
 const distSeg = (p: Vec2, a: Vec2, b: Vec2) => {
@@ -77,11 +81,22 @@ const inBox = (p: Vec2, f: { at: Vec2; size: Vec2; rot?: number }) => {
 /** Height of the ground at a point (smooth hills). Used for the line of sight bonus and by the 3D view. */
 export function siteHeight(site: BattleSiteDef, p: Vec2): number {
   let h = 0;
-  for (const f of site.features) if (f.kind === "hill") {
-    const d = Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) / f.r;
-    if (d < 1) h += f.h * (0.5 + 0.5 * Math.cos(Math.PI * d));
+  for (const f of site.features) {
+    if (f.kind === "hill") {
+      const d = Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) / f.r;
+      if (d < 1) h += f.h * (0.5 + 0.5 * Math.cos(Math.PI * d));
+    } else if (f.kind === "ridge") h = Math.max(h, ridgeHeight(f, p));
   }
   return h;
+}
+
+/** A ridge: a bell across it, peaks and saddles along it, crags on the crest. */
+function ridgeHeight(f: { path: Vec2[]; width: number; h: number }, p: Vec2) {
+  const d = distPath(p, f.path) / (f.width / 2);
+  if (d >= 1) return 0;
+  const along = 0.72 + 0.28 * Math.sin(p[0] * 0.031 + p[1] * 0.017) * Math.sin(p[0] * 0.013 + 1.7);
+  const crag = 1 + 0.12 * Math.sin(p[0] * 0.21 + p[1] * 0.13) * Math.sin(p[1] * 0.19 - p[0] * 0.07) * (1 - d);
+  return f.h * along * crag * (0.5 + 0.5 * Math.cos(Math.PI * d)) ** 1.25;
 }
 
 /** Ground type at a point; later features win (a bridge over a river, a road through a forest). */
@@ -91,6 +106,13 @@ export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
     switch (f.kind) {
       case "forest": if (inPoly(p, f.poly)) g = "forest"; break;
       case "hill": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r * 0.7 && g === "open") g = "hill"; break;
+      case "ridge": {
+        // The steep crest of a high ridge is rock; its flanks are hillside.
+        const d = distPath(p, f.path) / (f.width / 2);
+        if (d < 0.42 && f.h >= 18) g = "rock";
+        else if (d < 0.8 && (g === "open" || g === "forest")) g = g === "forest" ? "forest" : "hill";
+        break;
+      }
       case "river": if (distPath(p, f.path) < f.width / 2) g = "water"; break;
       case "road": if (distPath(p, f.path) < f.width / 2 && g !== "water") g = "road"; break;
       case "bridge": {
@@ -146,13 +168,30 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
   const rnd = (() => { let i = 0; return () => hash(i++, seed % 997, seed); })();
   const features: SiteFeature[] = [];
   const forestShare = terrain === "forest" ? 6 : terrain === "marsh" ? 3 : terrain === "hills" || terrain === "mountains" ? 2 : 1;
-  const hills = terrain === "hills" || terrain === "mountains" ? 4 : terrain === "plains" || terrain === "farmland" ? 1 : 2;
-  for (let i = 0; i < hills; i++) features.push({ kind: "hill", at: [40 + rnd() * (W - 80), 30 + rnd() * (H - 60)], r: 30 + rnd() * 30, h: 6 + rnd() * 10 });
+  // Relief by terrain: mountain lands get ridges along the north and south edges (the armies meet
+  // in the valley between them), hill lands one lower ridge and many rolling hills.
+  const mountains = terrain === "peaks" || terrain === "mountains" || terrain === "volcanic";
+  const highland = terrain === "hills" || terrain === "redridge" || terrain === "barren" || terrain === "blasted";
+  const hills = mountains ? 3 : highland ? 6 : terrain === "plains" || terrain === "farmland" ? 1 : 2;
+  for (let i = 0; i < hills; i++) {
+    const big = highland && i < 2;
+    features.push({ kind: "hill", at: [40 + rnd() * (W - 80), 30 + rnd() * (H - 60)], r: (big ? 40 : 22) + rnd() * 30, h: (big ? 10 : 5) + rnd() * (big ? 12 : 9) });
+  }
   for (let i = 0; i < forestShare; i++) {
     const cx = 20 + rnd() * (W - 40), cy = 20 + rnd() * (H - 40), r = 18 + rnd() * 26;
     const poly: Vec2[] = [];
     for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2, rr = r * (0.7 + rnd() * 0.5); poly.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.8]); }
     features.push({ kind: "forest", poly });
+  }
+  const ridges: { path: Vec2[]; width: number; h: number }[] = [];
+  const edges = mountains ? [0, 1] : highland ? [rnd() < 0.5 ? 0 : 1] : [];
+  for (const e of edges) {
+    const y0 = e === 0 ? 4 + rnd() * 14 : H - 4 - rnd() * 14;
+    const path: Vec2[] = [];
+    for (let k = 0; k <= 6; k++) path.push([-140 + k * ((W + 280) / 6), y0 + (rnd() - 0.5) * 30]);
+    const r = { path, width: (mountains ? 70 : 56) + rnd() * 20, h: mountains ? 34 + rnd() * 22 : 18 + rnd() * 9 };
+    ridges.push(r);
+    features.push({ kind: "ridge", ...r });
   }
   if (rnd() < 0.45 || terrain === "marsh") {
     const x0 = 90 + rnd() * 180;
@@ -183,6 +222,7 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     if (dRoad < 10 || dRoad > 40) continue;
     if (river && distPath(p, river.path) < river.width / 2 + 10) continue;
     if (features.some((f) => f.kind === "forest" && inPoly(p, f.poly))) continue;
+    if (ridges.some((r) => distPath(p, r.path) < r.width * 0.45)) continue;
     const w = 8 + rnd() * 5, d = 6 + rnd() * 2.5;
     if (near(p, Math.max(w, d) * 0.6 + 4)) continue;
     // Houses face the road: their long side runs along it.
@@ -198,7 +238,8 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     const poly: Vec2[] = [[cx - fw, cy - fh], [cx + fw, cy - fh], [cx + fw, cy + fh], [cx - fw, cy + fh]];
     if (river && poly.some((q) => distPath(q, river.path) < river.width)) continue;
     if (hasRoad && poly.some((q) => distPath(q, road) < 8)) continue;
+    if (ridges.some((r) => poly.some((q) => distPath(q, r.path) < r.width * 0.55))) continue;
     features.push({ kind: "farm", poly });
   }
-  return { id, name, size: [W, H], features, town: houses >= 16 };
+  return { id, name, size: [W, H], features, town: houses >= 16, terrain };
 }
