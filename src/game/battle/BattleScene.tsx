@@ -7,8 +7,10 @@ import type { Vec2 } from "../../core/data/types";
 import { distToRingEdge } from "../../core/geo/geometry";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { kitMesh, kitModel, loadKit, setFrame, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
-import { engineGeometry, formation, formationSpacing, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
+import { MOUNTED, kitMesh, kitModel, loadKit, setFrame, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
+import { cavModel, loadCav, type Cav } from "./cavalry";
+import { engineAhead, engineGap, engineKind, engineModel, engineMotion, enginesPerCompany, type EngineKind } from "./engines";
+import { formation, formationSpacing, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
 
 /** One company on the field, as the view needs it. */
 export interface ViewRegiment { side: 0 | 1; company: CompanyDef; men: number; /** Drawn as outlaws (hooded cut-throats) rather than a realm's troops. */ outlaw?: boolean }
@@ -485,7 +487,18 @@ const angleTo = (from: number, to: number, step: number) => {
 };
 
 /** Which baked clip shows a company's action. */
-function kitClip(act: Action, variant: Variant, cue: number): Clip {
+function kitClip(act: Action, variant: Variant, cue: number, k: number): Clip | string {
+  if (MOUNTED.has(variant)) {
+    if (act === "walk" || act === "run") return "walk";
+    if (act === "strike") return "strike";
+    if (act === "shoot") return cue >= 0 && cue < 0.5 ? "shoot" : "aim";
+    return "idle";
+  }
+  if (variant === "crew") {
+    if (act === "shoot") return k % 3 === 0 ? "work" : k % 3 === 1 ? "fix" : "idle";
+    if (act === "walk" || act === "run") return act;
+    return act === "strike" ? "strike" : "idle";
+  }
   switch (act) {
     case "walk": return "walk";
     case "run": return "run";
@@ -514,16 +527,24 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
   const ground = (x: number, z: number) => surfaceY(site, Math.max(0, Math.min(W - 0.01, x)), Math.max(0, Math.min(H - 0.01, z)));
   const looks = useMemo(() => regs.map((r) => lookOf(r.company)), [regs]);
   const [kit, setKit] = useState<Kit | null>(null);
-  useEffect(() => { let live = true; loadKit().then((k) => live && setKit(k)).catch((err) => console.warn("soldier models", err)); return () => { live = false; }; }, []);
+  const [cav, setCav] = useState<Cav | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadKit().then((k) => {
+      if (!live) return;
+      setKit(k);
+      return loadCav(k).then((c) => live && setCav(c));
+    }).catch((err) => console.warn("soldier models", err));
+    return () => { live = false; };
+  }, []);
   /** Each company is drawn by a group: an animated model in its army colour, or the limb rig. */
   const groupOf = useMemo(() => regs.map((r, i) => {
     const v = kit ? variantOf(r.company, looks[i], !!r.outlaw) : null;
-    return v ? `${v}:${r.side}` : looks[i];
-  }), [regs, looks, kit]);
+    return v && (cav || !MOUNTED.has(v)) ? `${v}:${r.side}` : looks[i];
+  }), [regs, looks, kit, cav]);
   const kinds = useMemo(() => [...new Set(groupOf)], [groupOf]);
   const rigKinds = useMemo(() => kinds.filter((k) => !k.includes(":")) as Look[], [kinds]);
   const parts = useMemo(() => Object.fromEntries(rigKinds.map((k) => [k, rigParts(k)])) as Record<Look, PartDef[]>, [rigKinds]);
-  const engineGeo = useMemo(() => engineGeometry(), []);
   const soldiers = useMemo(() => {
     const out = {} as Record<string, Soldier[]>;
     regs.forEach((r, i) => {
@@ -539,15 +560,15 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
     if (!kit) return {} as Record<string, { model: KitModel; mesh: THREE.InstancedMesh; anim: THREE.InstancedBufferAttribute; variant: Variant }>;
     return Object.fromEntries(kinds.filter((k) => k.includes(":")).map((k) => {
       const [variant, side] = k.split(":") as [Variant, string];
-      const model = kitModel(kit, variant, SIDE_COLOR[+side]);
+      const model = MOUNTED.has(variant) ? cavModel(kit, cav!, variant, SIDE_COLOR[+side]) : kitModel(kit, variant, SIDE_COLOR[+side]);
       return [k, { model, variant, ...kitMesh(model, soldiers[k].length) }];
     }));
-  }, [kit, kinds, soldiers]);
+  }, [kit, cav, kinds, soldiers]);
   useEffect(() => () => { for (const g of Object.values(kitGroups)) { g.mesh.geometry.dispose(); (g.mesh.material as THREE.Material).dispose(); g.mesh.dispose(); } }, [kitGroups]);
   const meshes = useRef<Record<string, (THREE.InstancedMesh | null)[]>>({});
   const flags = useRef<THREE.InstancedMesh>(null);
   const poles = useRef<THREE.InstancedMesh>(null);
-  const engines = useRef<THREE.InstancedMesh>(null);
+  const engineMeshes = useRef<Record<string, { base: THREE.InstancedMesh | null; arm: THREE.InstancedMesh | null }>>({});
   const hits = useRef<(THREE.Mesh | null)[]>([]);
   const frames = useMemo(() => (result ? [result.start, ...result.frames] : []), [result]);
   const shotTimes = useMemo(() => {
@@ -555,7 +576,17 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
     for (const s of result?.shots ?? []) m[s.from].push(s.t);
     return m;
   }, [regs, result]);
-  const engineRegs = useMemo(() => regs.map((_, i) => i).filter((i) => looks[i] === "crew"), [regs, looks]);
+  /** Every engine on the field: its company, its kind and its place in the company's battery. */
+  const engineList = useMemo(() => {
+    const list: { reg: number; kind: EngineKind; slot: number; of: number }[] = [];
+    regs.forEach((r, i) => {
+      if (looks[i] !== "crew") return;
+      const kind = engineKind(r.company), of = enginesPerCompany(kind);
+      for (let slot = 0; slot < of; slot++) list.push({ reg: i, kind, slot, of });
+    });
+    return list;
+  }, [regs, looks]);
+  const engineKinds = useMemo(() => [...new Set(engineList.map((e) => e.kind))].map((kind) => ({ kind, model: engineModel(kind), items: engineList.filter((e) => e.kind === kind) })), [engineList]);
   const lastT = useRef(-1);
   const facing = useRef<number[]>([]);
   const narrow = useRef<number[]>([]);
@@ -707,9 +738,10 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
           if (kg) {
             root.compose(v.set(s.x - W / 2, ground(s.x, s.z), s.z - H / 2), q.setFromEuler(e.set(0, s.yaw, 0)), scl.set(s.size, s.size, s.size));
             kg.mesh.setMatrixAt(n, root);
-            const clip = kitClip(!result ? "idle" : act, kg.variant, cue);
+            const clip = kitClip(!result ? "idle" : act, kg.variant, cue, s.k);
             const len = kg.model.clips[clip].seconds;
-            setFrame(kg.model, kg.anim, n, clip, cue >= 0 ? cue * len : (time + s.phase) * s.pace);
+            const fast = act === "run" && MOUNTED.has(kg.variant) ? 1.7 : 1;
+            setFrame(kg.model, kg.anim, n, clip, cue >= 0 ? cue * len : (time + s.phase) * s.pace * fast);
             return;
           }
           root.compose(v.set(s.x - W / 2, ground(s.x, s.z), s.z - H / 2), q.setFromEuler(e.set(0, s.yaw, 0)), one);
@@ -755,17 +787,33 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
       const hit = hits.current[i];
       if (hit) { hit.position.set(a.x - W / 2, gone ? -500 : ground(a.x, a.y) + 1, a.y - H / 2); hit.rotation.y = face[i]; hit.scale.set(wide + 1, 3, deep * 2 + 1); }
     });
-    engineRegs.forEach((i, n) => {
-      const a = now[i];
-      const gone = a.state === STATE_CODE.gone || a.men < 0.5;
-      const cs = Math.cos(face[i]), sn = Math.sin(face[i]);
-      const x = a.x + sn * 3, z = a.y + cs * 3;
-      q.setFromEuler(e.set(0, face[i], 0));
-      v.set(x - W / 2, gone ? -500 : ground(x, z), z - H / 2);
-      m.compose(v, q, one);
-      engines.current!.setMatrixAt(n, m);
-    });
-    for (const r of [poles, flags, engines]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
+    for (const { kind, model, items } of engineKinds) {
+      const em = engineMeshes.current[kind];
+      const base = em?.base;
+      if (!em || !base) continue;
+      items.forEach((it, n) => {
+        const a = now[it.reg];
+        const gone = a.state === STATE_CODE.gone || a.men < 0.5;
+        const cs = Math.cos(face[it.reg]), sn = Math.sin(face[it.reg]);
+        const last = shotTimes[it.reg].filter((st) => st <= t).pop();
+        // Each engine of a battery looses a moment after the one before.
+        const k = result && last !== undefined && t - last < 10 ? Math.min(1, (t - last - it.slot * 0.6) / 5) : -1;
+        const { arm, recoil } = engineMotion(kind, k < 0 && result && last !== undefined && t - last < 10 ? 1 : k, model);
+        const off = (it.slot - (it.of - 1) / 2) * engineGap(kind), ahead = engineAhead(kind) - recoil;
+        const x = a.x + sn * ahead + cs * off, z = a.y + cs * ahead - sn * off;
+        q.setFromEuler(e.set(0, face[it.reg], 0));
+        v.set(x - W / 2, gone ? -500 : ground(x, z), z - H / 2);
+        m.compose(v, q, one);
+        base.setMatrixAt(n, m);
+        if (em.arm && model.arm) {
+          const [px, py, pz] = model.arm.pivot;
+          em.arm.setMatrixAt(n, root.copy(m).multiply(new THREE.Matrix4().makeTranslation(px, py, pz)).multiply(new THREE.Matrix4().makeRotationX(arm)));
+        }
+      });
+      base.instanceMatrix.needsUpdate = true;
+      if (em.arm) em.arm.instanceMatrix.needsUpdate = true;
+    }
+    for (const r of [poles, flags]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
   });
 
   const poleGeo = useMemo(() => {
@@ -798,11 +846,18 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
       <instancedMesh ref={flags} args={[flagGeo, undefined, regs.length]} castShadow frustumCulled={false}>
         <meshStandardMaterial color="#ffffff" side={THREE.DoubleSide} roughness={0.85} />
       </instancedMesh>
-      {engineRegs.length > 0 && (
-        <instancedMesh ref={engines} args={[engineGeo, undefined, engineRegs.length]} castShadow frustumCulled={false}>
-          <meshStandardMaterial vertexColors flatShading />
-        </instancedMesh>
-      )}
+      {engineKinds.map(({ kind, model, items }) => (
+        <group key={kind}>
+          <instancedMesh ref={(el) => { (engineMeshes.current[kind] ??= { base: null, arm: null }).base = el; }} args={[model.base, undefined, items.length]} castShadow receiveShadow frustumCulled={false}>
+            <meshStandardMaterial vertexColors flatShading roughness={0.8} metalness={0.15} />
+          </instancedMesh>
+          {model.arm && (
+            <instancedMesh ref={(el) => { (engineMeshes.current[kind] ??= { base: null, arm: null }).arm = el; }} args={[model.arm.geo, undefined, items.length]} castShadow frustumCulled={false}>
+              <meshStandardMaterial vertexColors flatShading roughness={0.8} metalness={0.15} />
+            </instancedMesh>
+          )}
+        </group>
+      ))}
       {regs.map((r, i) => (
         <mesh key={i} ref={(el) => { hits.current[i] = el; }} visible={false}
           onPointerDown={(ev) => { if (r.side === own && !result) { ev.stopPropagation(); onGrab(i); } }}

@@ -35,16 +35,19 @@ export function TestBattle({ data, engine, city = "s_goldshire", onClose }: { da
   const me = data.scenario.factions.find((f) => f.id === engine.state.player)!;
   const foe = data.scenario.factions.find((f) => f.id !== me.id && /bandit|defias/i.test(f.id + f.name)) ?? data.scenario.factions.find((f) => f.id !== me.id)!;
   const armies = engine.unitsOf(me.id).filter((u) => u.kind === "army" && (u.companies?.length ?? 0) > 0);
-  const army = armies.find((u) => u.at === city) ?? armies[0];
+  // For testing: ?gracz=a,b&wrog=c,d in the address picks both sides' companies.
+  const ask = new URLSearchParams(location.search);
+  const pick = (k: string) => ask.get(k)?.split(",").map(byId).filter(Boolean);
+  const army = pick("gracz") ? undefined : armies.find((u) => u.at === city) ?? armies[0];
   const leader = army?.leader != null ? engine.state.factions[me.id].leaders.find((l) => l.id === army.leader) : undefined;
   const player: BattleArmy = {
     faction: me.id,
     name: me.name,
     color: me.color,
     general: leader ? { name: leader.name, level: leaderRank(leader).level } : undefined,
-    companies: army ? engine.armyCompanies(army).filter((company): company is NonNullable<typeof company> => !!company) : SAMPLE_PLAYER.map(byId).filter(Boolean),
+    companies: army ? engine.armyCompanies(army).filter((company): company is NonNullable<typeof company> => !!company) : pick("gracz") ?? SAMPLE_PLAYER.map(byId).filter(Boolean),
   };
-  const enemy: BattleArmy = { faction: foe.id, name: foe.name, color: foe.color, companies: SAMPLE_ENEMY.map(byId) };
+  const enemy: BattleArmy = { faction: foe.id, name: foe.name, color: foe.color, companies: pick("wrog") ?? SAMPLE_ENEMY.map(byId) };
   if (!field) return null;
   return <BattleView field={field} title={`Bitwa pod ${field.site.name}`} player={player} enemy={enemy} edges={["W", "E"]} playerAttacks seed={engine.state.tick + 1} onClose={onClose} />;
 }
