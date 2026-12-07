@@ -24,6 +24,8 @@ export interface BattleSiteDef {
   name: string;
   size: Vec2;
   features: SiteFeature[];
+  /** A great town (stone houses, slate roofs) rather than a village. */
+  town?: boolean;
 }
 
 export const CELL = 4;
@@ -198,5 +200,5 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     if (hasRoad && poly.some((q) => distPath(q, road) < 8)) continue;
     features.push({ kind: "farm", poly });
   }
-  return { id, name, size: [W, H], features };
+  return { id, name, size: [W, H], features, town: houses >= 16 };
 }
