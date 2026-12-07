@@ -2,13 +2,15 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import type { CompanyDef } from "../../core/data/types";
-import { MOVE_COST, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field } from "../../core/battle/field";
+import { MOVE_COST, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field, type SiteFeature } from "../../core/battle/field";
 import type { Vec2 } from "../../core/data/types";
 import { distToRingEdge } from "../../core/geo/geometry";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MOUNTED, kitMesh, kitModel, loadKit, setFrame, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
 import { cavModel, loadCav, type Cav } from "./cavalry";
+import { buildVillage, loadVillage, planHouse, type VillageKit } from "./village";
+import { NATURE, loadNature, type NatureKit } from "./nature";
 import { engineAhead, engineGap, engineKind, engineModel, engineMotion, enginesPerCompany, type EngineKind } from "./engines";
 import { formation, formationSpacing, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
 
@@ -205,10 +207,24 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
     ])!;
     return { trunk, pine, oak };
   }, []);
+  const [nature, setNature] = useState<NatureKit | null>(null);
+  useEffect(() => { let live = true; loadNature().then((k) => live && setNature(k)).catch((err) => console.warn("nature kit", err)); return () => { live = false; }; }, []);
   const spots = useMemo(() => {
     const trunk: { m: THREE.Matrix4 }[] = [], pine: { m: THREE.Matrix4; c: THREE.Color }[] = [], oak: { m: THREE.Matrix4; c: THREE.Color }[] = [];
-    const add = (x: number, y: number, s: number, isPine: boolean) => {
+    /** With the nature kit: spots by model. */
+    const models = new Map<string, { m: THREE.Matrix4; c: THREE.Color }[]>();
+    const pick = (list: readonly string[], k: number) => list[Math.min(list.length - 1, Math.floor(k * list.length))];
+    const add = (x: number, y: number, s: number, isPine: boolean, lone = false) => {
       if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) return;
+      if (nature) {
+        const k = hash(x * 1.3, y * 0.7);
+        const name = isPine ? pick(NATURE.pine, k) : lone && k < 0.3 ? pick(NATURE.birch, k / 0.3) : pick(NATURE.broadleaf, k);
+        const sc = s * (isPine ? 2.6 : 2.4);
+        const m = place(x - W / 2, terrainY(site, x, y) - 0.2, y - H / 2, hash(x, y) * 6, sc, sc * (0.9 + hash(y, x) * 0.25));
+        const c = new THREE.Color().setHSL(0.2 + hash(x, 5) * 0.08, 0.25, 0.86 + hash(y, 5) * 0.14);
+        (models.get(name) ?? models.set(name, []).get(name)!).push({ m, c });
+        return;
+      }
       const m = place(x - W / 2, terrainY(site, x, y) - 0.3, y - H / 2, hash(x, y) * 6, s, s * (0.85 + hash(y, x) * 0.35));
       trunk.push({ m });
       const c = new THREE.Color();
@@ -224,7 +240,19 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
     for (let i = 0; i < 70; i++) {
       const x = hash(i, 11) * W, y = hash(i, 12) * H;
       if (groundAt(field, x, y) !== "open" || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
-      add(x, y, 0.9 + hash(i, 13) * 0.4, false);
+      add(x, y, 0.9 + hash(i, 13) * 0.4, false, true);
+    }
+    // Bushes and mossy rocks along forest edges and by the lone trees.
+    for (let i = 0; nature && i < 260; i++) {
+      const x = hash(i, 21) * W, y = hash(i, 22) * H;
+      const g = siteGround(site, [x, y]);
+      if (g === "water" || g === "ford" || g === "road" || g === "building" || g === "bridge" || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
+      if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) continue;
+      const k = hash(i, 23);
+      const name = k < 0.6 ? pick(NATURE.bush, k / 0.6) : pick(NATURE.rock, (k - 0.6) / 0.4);
+      const sc = k < 0.6 ? 1.3 + hash(i, 24) * 0.8 : 0.9 + hash(i, 24) * 0.7;
+      const c = new THREE.Color().setHSL(0.1, 0.1, 0.85 + hash(i, 25) * 0.15);
+      (models.get(name) ?? models.set(name, []).get(name)!).push({ m: place(x - W / 2, terrainY(site, x, y) - 0.1, y - H / 2, hash(i, 26) * 6, sc), c });
     }
     // Woods beyond the field so it never ends at a hard edge.
     for (let i = 0; !boundary && i < 1400; i++) {
@@ -233,16 +261,22 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
       if (x > -2 && y > -2 && x < W + 2 && y < H + 2) continue;
       add(x, y, 0.85 + hash(i, 3) * 0.6, hash(i, 4) < 0.55);
     }
-    return { trunk, pine, oak };
-  }, [field, site, W, H, boundary]);
+    return { trunk, pine, oak, models };
+  }, [field, site, W, H, boundary, nature]);
   const mats = useMemo(() => ({
     trunk: new THREE.MeshStandardMaterial({ color: "#4a3524", roughness: 1 }),
     leaf: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, flatShading: true }),
+    kit: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }),
   }), []);
   useEffect(() => () => {
     Object.values(geos).forEach((geometry) => geometry.dispose());
     Object.values(mats).forEach((material) => material.dispose());
   }, [geos, mats]);
+  if (nature) return (
+    <group>
+      {[...spots.models].map(([name, list]) => nature.get(name) && <Scatter key={name} geo={nature.get(name)!} spots={list} material={mats.kit} />)}
+    </group>
+  );
   return (
     <group>
       <Scatter geo={geos.trunk} spots={spots.trunk} material={mats.trunk} />
@@ -377,10 +411,29 @@ function House({ w, d, seed }: { w: number; d: number; seed: number }) {
 
 function Buildings({ site }: { site: BattleSiteDef }) {
   const [W, H] = site.size;
+  const [village, setVillage] = useState<VillageKit | null>(null);
+  useEffect(() => { let live = true; loadVillage().then((v) => live && setVillage(v)).catch((err) => console.warn("village kit", err)); return () => { live = false; }; }, []);
+  /** Ground under a house: its lowest corner, so no wall floats. */
+  const footing = (f: { at: [number, number]; size: [number, number] }) => Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => terrainY(site, f.at[0] + a * f.size[0] / 2, f.at[1] + b * f.size[1] / 2)));
+  // The whole village from the kit, merged by material; the simple houses stand in while it loads.
+  const meshes = useMemo(() => {
+    if (!village) return null;
+    const list = site.features.filter((f): f is Extract<SiteFeature, { kind: "building" }> => f.kind === "building");
+    const town = !!site.town;
+    const houses = list.map((f, i) => ({
+      plan: planHouse(i * 7 + site.id.length * 13 + 1, f.size[0], f.size[1], { stone: town ? 0.85 : 0.45, upper: town ? 0.85 : 0.35 }).parts,
+      at: new THREE.Matrix4().compose(new THREE.Vector3(f.at[0] - W / 2, footing(f) - 0.15, f.at[1] - H / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(f.rot ?? 0)), new THREE.Vector3(1, 1, 1)),
+    }));
+    // Great towns roof with blue slate; villages with red clay tiles.
+    return buildVillage(village, houses, town ? { roof: "#7f95bf", plaster: "#f4f1ea", slate: true } : { roof: "#ffffff", plaster: "#fffaf0" });
+  }, [village, site]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => meshes?.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }), [meshes]);
   return (
     <group>
+      {meshes?.map((m) => <primitive key={m.name} object={m} />)}
       {site.features.map((f, i) => {
         if (f.kind === "building") {
+          if (meshes) return null;
           const y = Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => terrainY(site, f.at[0] + a * f.size[0] / 2, f.at[1] + b * f.size[1] / 2)));
           return (
             <group key={i} position={[f.at[0] - W / 2, y - 0.2, f.at[1] - H / 2]} rotation={[0, -(f.rot ?? 0), 0]}>
