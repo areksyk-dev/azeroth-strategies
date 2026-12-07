@@ -2,7 +2,7 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import type { CompanyDef } from "../../core/data/types";
-import { MOVE_COST, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field, type SiteFeature } from "../../core/battle/field";
+import { MOVE_COST, cellAt, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field, type SiteFeature } from "../../core/battle/field";
 import type { Vec2 } from "../../core/data/types";
 import { distToRingEdge } from "../../core/geo/geometry";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
@@ -10,7 +10,9 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { MOUNTED, kitMesh, kitModel, loadKit, setFrame, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
 import { cavModel, loadCav, type Cav } from "./cavalry";
 import { buildVillage, loadVillage, planHouse, type VillageKit } from "./village";
+import { buildFortress } from "./fortress";
 import { NATURE, loadNature, type NatureKit } from "./nature";
+import { ZONE_LOOKS, col, repaintLeaves, zoneLook } from "./looks";
 import { engineAhead, engineGap, engineKind, engineModel, engineMotion, enginesPerCompany, type EngineKind } from "./engines";
 import { formation, formationSpacing, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
 
@@ -84,6 +86,7 @@ const PAL = {
   grass: new THREE.Color("#6f8a3e"), grassDry: new THREE.Color("#a29a55"), grassDeep: new THREE.Color("#4f6a2e"), forest: new THREE.Color("#3f4f26"),
   road: new THREE.Color("#8a6b48"), roadEdge: new THREE.Color("#7a6a44"), mud: new THREE.Color("#5d5236"), bed: new THREE.Color("#4a4d3c"),
   rock: new THREE.Color("#8d8a7a"), snow: new THREE.Color("#eef1f4"), farm: new THREE.Color("#c2a54e"), farmGreen: new THREE.Color("#8a9a3e"), outside: new THREE.Color("#55653a"),
+  paving: new THREE.Color("#8b8a84"), ash: new THREE.Color("#4e4844"),
 };
 
 /** How a terrain's ground looks: rock colour, dry or burnt grass, snow line (metres). */
@@ -99,13 +102,15 @@ const TERRAIN_LOOK: Record<string, { rock: THREE.Color; dry?: THREE.Color; dryAm
 
 /** Ground colour at a point: meadow patches, dirt roads with soft verges, muddy banks, crop fields. */
 function groundColor(site: BattleSiteDef, field: Field, x: number, y: number, c: THREE.Color) {
+  const Z = zoneLook(site);
   const n = fbm(x * 0.03, y * 0.03);
-  c.copy(PAL.grass).lerp(PAL.grassDry, smooth(0.45, 0.75, n)).lerp(PAL.grassDeep, smooth(0.5, 0.2, fbm(x * 0.02 + 7, y * 0.02 + 3)) * 0.8);
+  c.copy(col(Z.grass)).lerp(col(Z.grassDry), smooth(0.45, 0.75, n)).lerp(col(Z.grassDeep), smooth(0.5, 0.2, fbm(x * 0.02 + 7, y * 0.02 + 3)) * 0.8);
   const inside = x >= 0 && y >= 0 && x <= site.size[0] && y <= site.size[1];
   const cx = Math.min(site.size[0] - 0.01, Math.max(0, x)), cy = Math.min(site.size[1] - 0.01, Math.max(0, y));
-  if (groundAt(field, cx, cy) === "forest") c.lerp(PAL.forest, 0.75);
+  if (groundAt(field, cx, cy) === "forest") c.lerp(col(Z.forest), 0.75);
   const look = TERRAIN_LOOK[site.terrain ?? ""] ?? TERRAIN_LOOK.default;
-  if (look.dry) c.lerp(look.dry, look.dryAmount);
+  // The terrain's dry grass only where the zone has no palette of its own.
+  if (look.dry && Z === ZONE_LOOKS["elwynn forest"]) c.lerp(look.dry, look.dryAmount);
   const h = siteHeight(site, [x, y]);
   if (h > 6) c.lerp(look.rock, smooth(6, 16, h) * 0.45 * smooth(0.4, 0.7, fbm(x * 0.08, y * 0.08)));
   if (h > 10) {
@@ -122,15 +127,24 @@ function groundColor(site: BattleSiteDef, field: Field, x: number, y: number, c:
     if (f.kind === "road") {
       const d = distPath(x, y, f.path);
       c.lerp(PAL.roadEdge, smooth(f.width / 2 + 2.5, f.width / 2, d) * 0.5);
-      c.lerp(PAL.road, smooth(f.width / 2 + 0.3, f.width / 2 - 1.2, d) * (0.85 + fbm(x * 0.4, y * 0.4) * 0.15));
+      c.lerp(Z.embers ? PAL.ash : PAL.road, smooth(f.width / 2 + 0.3, f.width / 2 - 1.2, d) * (0.85 + fbm(x * 0.4, y * 0.4) * 0.15));
     }
     if (f.kind === "river") {
       const d = distPath(x, y, f.path);
+      if (f.lava && Z.embers) {
+        // Crusted black banks glowing red at the edge of the flow.
+        c.lerp(col(Z.embers), smooth(f.width / 2 + 3.5, f.width / 2, d) * 0.85);
+        continue;
+      }
       c.lerp(PAL.mud, smooth(f.width / 2 + 4, f.width / 2 + 0.5, d) * 0.8);
       c.lerp(PAL.bed, smooth(f.width / 2, f.width / 2 - 2, d));
     }
   }
-  if (!inside) c.lerp(PAL.outside, 0.35);
+  // Ember cracks in the burnt ground.
+  if (Z.embers) c.lerp(col(Z.embers), smooth(0.485, 0.5, 0.5 - Math.abs(fbm(x * 0.07 + 3, y * 0.07) - 0.5)) * 0.35);
+  // Cobbled streets and squares inside town walls.
+  if (inside && field.walled[cellAt(field, cx, cy)] && groundAt(field, cx, cy) !== "forest") c.copy(PAL.paving).multiplyScalar(0.88 + fbm(x * 0.6, y * 0.6) * 0.24);
+  if (!inside) c.lerp(PAL.outside, Z === ZONE_LOOKS["elwynn forest"] ? 0.35 : 0.12);
   c.offsetHSL(0, 0, (hash(x * 1.3, y * 1.7) - 0.5) * 0.035);
 }
 
@@ -181,14 +195,56 @@ function Terrain({ field, onPoint, boundary, tint }: {
 
 function Water({ site }: { site: BattleSiteDef }) {
   const [W, H] = site.size;
-  const mat = useMemo(() => new THREE.MeshPhongMaterial({ color: "#1f3c44", specular: "#2a3a40", shininess: 40, transparent: true, opacity: 0.92 }), []);
+  const water = zoneLook(site).water;
+  const mat = useMemo(() => water.lava
+    ? new THREE.MeshStandardMaterial({ color: "#ffffff", map: lavaTexture(), emissive: "#ffffff", emissiveMap: lavaTexture(), emissiveIntensity: 0.9, roughness: 0.7 })
+    : new THREE.MeshPhongMaterial({ color: water.color, specular: "#2a3a40", shininess: 40, transparent: true, opacity: 0.92 }), [water]);
   useEffect(() => () => mat.dispose(), [mat]);
-  useFrame(({ clock }) => { mat.color.setHSL(0.53, 0.37, 0.19 + Math.sin(clock.elapsedTime * 0.6) * 0.006); });
+  const base = useMemo(() => { const hsl = { h: 0, s: 0, l: 0 }; new THREE.Color(water.color).getHSL(hsl); return hsl; }, [water]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    // Water shimmers; lava throbs.
+    if (water.lava) {
+      (mat as THREE.MeshStandardMaterial).emissiveIntensity = 1.1 + Math.sin(t * 1.3) * 0.15 + Math.sin(t * 3.1) * 0.06;
+      // The crust drifts slowly downstream.
+      lavaTexture().offset.set(t * 0.004, t * 0.002);
+    }
+    else (mat as THREE.MeshPhongMaterial).color.setHSL(base.h, base.s, base.l + Math.sin(t * 0.6) * 0.006);
+  });
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.9, 0]} material={mat} receiveShadow>
       <planeGeometry args={[W + 160, H + 160]} />
     </mesh>
   );
+}
+
+let lavaTex: THREE.CanvasTexture | null = null;
+/** Molten rock: black crust plates floating on glowing orange cracks (tiles every 12 m). */
+function lavaTexture() {
+  if (lavaTex) return lavaTex;
+  const N = 256, canvas = document.createElement("canvas");
+  canvas.width = canvas.height = N;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(N, N);
+  const hot = new THREE.Color("#ffb03a"), mid = new THREE.Color("#e8440c"), crust = new THREE.Color("#1a0a06"), c = new THREE.Color();
+  // Tileable noise: sample on a torus so the edges meet.
+  const tile = (x: number, y: number, f: number) => {
+    const a = (x / N) * Math.PI * 2, b = (y / N) * Math.PI * 2;
+    return vnoise(Math.cos(a) * f + 40, Math.sin(a) * f + Math.cos(b) * f * 0.7) * 0.5 + vnoise(Math.sin(b) * f + 9, Math.cos(b) * f + Math.sin(a) * f * 0.7) * 0.5;
+  };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const n = tile(x, y, 3) * 0.65 + tile(x, y, 9) * 0.35;
+    const vein = 1 - Math.min(1, Math.abs(n - 0.5) * 9);
+    c.copy(crust).lerp(mid, smooth(0.25, 0.7, vein)).lerp(hot, smooth(0.75, 1, vein));
+    const i = (y * N + x) * 4;
+    img.data[i] = c.r * 255; img.data[i + 1] = c.g * 255; img.data[i + 2] = c.b * 255; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  lavaTex = new THREE.CanvasTexture(canvas);
+  lavaTex.colorSpace = THREE.SRGBColorSpace;
+  lavaTex.wrapS = lavaTex.wrapT = THREE.RepeatWrapping;
+  lavaTex.repeat.set(40, 34);
+  return lavaTex;
 }
 
 /** Instanced scatter: one InstancedMesh per geometry, matrices and colours from `spots`. */
@@ -232,17 +288,27 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
     const trunk: { m: THREE.Matrix4 }[] = [], pine: { m: THREE.Matrix4; c: THREE.Color }[] = [], oak: { m: THREE.Matrix4; c: THREE.Color }[] = [];
     /** With the nature kit: spots by model. */
     const models = new Map<string, { m: THREE.Matrix4; c: THREE.Color }[]>();
-    /** Scorched and blighted lands grow dead trees. */
-    const burnt = ["volcanic", "blasted", "barren", "tainted"].includes(site.terrain ?? "");
+    const Z = zoneLook(site);
+    const T = Z.trees;
     const pick = (list: readonly string[], k: number) => list[Math.min(list.length - 1, Math.floor(k * list.length))];
     const add = (x: number, y: number, s: number, isPine: boolean, lone = false) => {
       if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) return;
+      // No trees in town streets: only in a walled garden.
+      if (x >= 0 && y >= 0 && x < W && y < H && field.walled[cellAt(field, x, y)] && groundAt(field, x, y) !== "forest") return;
       if (nature) {
-        const k = hash(x * 1.3, y * 0.7);
-        const name = burnt && (!isPine || k < 0.5) ? pick(NATURE.dead, hash(y, x * 0.9)) : isPine ? pick(NATURE.pine, k) : lone && k < 0.3 ? pick(NATURE.birch, k / 0.3) : pick(NATURE.broadleaf, k);
-        const sc = s * (isPine ? 2.6 : 2.4);
+        const k = hash(x * 1.3, y * 0.7), roll = hash(y * 0.9, x * 1.1);
+        // The zone's mix of trees, by weight; a slot meant for a pine stays one where pines grow.
+        const total = T.broadleaf + T.pine + T.birch + T.dead;
+        if (!total) return;
+        let r = roll * total;
+        const kindOf = isPine && T.pine > 0 && roll > T.dead / total ? "pine"
+          : (r -= T.dead) < 0 ? "dead" : (r -= T.pine) < 0 ? "pine" : (r -= T.birch) < 0 ? "birch" : "broadleaf";
+        const dead = kindOf === "dead";
+        const name = pick(NATURE[kindOf === "birch" && !lone ? "broadleaf" : kindOf], k);
+        const sc = s * (name.startsWith("Pine") ? 2.6 : 2.4);
         const m = place(x - W / 2, terrainY(site, x, y) - 0.2, y - H / 2, hash(x, y) * 6, sc, sc * (0.9 + hash(y, x) * 0.25));
-        const c = new THREE.Color().setHSL(0.2 + hash(x, 5) * 0.08, 0.25, 0.86 + hash(y, 5) * 0.14);
+        // Charred black trunks in the burnt lands.
+        const c = dead && Z.embers ? new THREE.Color().setHSL(0.05, 0.1, 0.22 + hash(y, 5) * 0.1) : new THREE.Color().setHSL(0.2 + hash(x, 5) * 0.08, 0.25, 0.86 + hash(y, 5) * 0.14);
         (models.get(name) ?? models.set(name, []).get(name)!).push({ m, c });
         return;
       }
@@ -258,7 +324,7 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
       add(jx, jy, 0.8 + hash(jx, 3) * 0.55, hash(jx, jy) < 0.45);
     }
     // Lone trees and hedgerows dot the open ground (looks only, the battle ignores them).
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < Z.lone; i++) {
       const x = hash(i, 11) * W, y = hash(i, 12) * H;
       if (groundAt(field, x, y) !== "open" || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
       add(x, y, 0.9 + hash(i, 13) * 0.4, false, true);
@@ -278,21 +344,21 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
       const x = hash(i, 41) * W, y = hash(i, 42) * H;
       if (siteGround(site, [x, y]) !== "rock" || hash(i, 43) < 0.55) continue;
       const k = hash(i, 44);
-      const c = new THREE.Color().setHSL(0.08, 0.08, 0.75 + hash(i, 45) * 0.2);
+      const c = col(Z.stone).clone().multiplyScalar(0.85 + hash(i, 45) * 0.3);
       const name = pick(NATURE.rock, k);
       (models.get(name) ?? models.set(name, []).get(name)!).push({ m: place(x - W / 2, terrainY(site, x, y) - 0.4, y - H / 2, hash(i, 46) * 6, 3 + k * 4), c });
     }
     // Bushes and mossy rocks along forest edges and by the lone trees.
-    for (let i = 0; nature && i < 260; i++) {
+    for (let i = 0; nature && i < 260 * Math.max(1, Z.bushes); i++) {
       const x = hash(i, 21) * W, y = hash(i, 22) * H;
       const g = siteGround(site, [x, y]);
-      if (g === "water" || g === "ford" || g === "road" || g === "building" || g === "bridge" || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
+      if (g === "water" || g === "ford" || g === "road" || g === "building" || g === "bridge" || g === "wall" || field.walled[cellAt(field, x, y)] || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
       if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) continue;
       const k = hash(i, 23);
-      if (burnt && k < 0.6 && hash(i, 27) < 0.7) continue;
+      if (k < 0.6 && hash(i, 27) > Z.bushes) continue;
       const name = k < 0.6 ? pick(NATURE.bush, k / 0.6) : pick(NATURE.rock, (k - 0.6) / 0.4);
       const sc = k < 0.6 ? 1.3 + hash(i, 24) * 0.8 : 0.9 + hash(i, 24) * 0.7;
-      const c = new THREE.Color().setHSL(0.1, 0.1, 0.85 + hash(i, 25) * 0.15);
+      const c = k < 0.6 ? new THREE.Color().setHSL(0.1, 0.1, 0.85 + hash(i, 25) * 0.15) : col(Z.stone).clone().multiplyScalar(1.1 + hash(i, 25) * 0.2);
       (models.get(name) ?? models.set(name, []).get(name)!).push({ m: place(x - W / 2, terrainY(site, x, y) - 0.1, y - H / 2, hash(i, 26) * 6, sc), c });
     }
     // Woods beyond the field so it never ends at a hard edge.
@@ -313,9 +379,16 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
     Object.values(geos).forEach((geometry) => geometry.dispose());
     Object.values(mats).forEach((material) => material.dispose());
   }, [geos, mats]);
+  // The zone's leaf colours (autumn Redridge, dark Duskwood...), one hue per model.
+  const leaves = zoneLook(site).leaves;
+  const leafy = (name: string, geo: THREE.BufferGeometry) => {
+    if (!leaves) return geo;
+    const i = [...NATURE.broadleaf, ...NATURE.birch, ...NATURE.pine, ...NATURE.bush].indexOf(name as never);
+    return i < 0 ? geo : repaintLeaves(geo, leaves.h[i % leaves.h.length], leaves.s, leaves.l);
+  };
   if (nature) return (
     <group>
-      {[...spots.models].map(([name, list]) => nature.get(name) && <Scatter key={name} geo={nature.get(name)!} spots={list} material={mats.kit} />)}
+      {[...spots.models].map(([name, list]) => nature.get(name) && <Scatter key={name} geo={leafy(name, nature.get(name)!)} spots={list} material={mats.kit} />)}
     </group>
   );
   return (
@@ -350,19 +423,21 @@ function Decor({ field }: { field: Field }) {
     const tufts: { m: THREE.Matrix4; c: THREE.Color }[] = [], rocks: { m: THREE.Matrix4; c: THREE.Color }[] = [];
     const posts: { m: THREE.Matrix4 }[] = [], rails: { m: THREE.Matrix4 }[] = [], wheat: { m: THREE.Matrix4; c: THREE.Color }[] = [];
     const farms = site.features.filter((f) => f.kind === "farm");
-    for (let i = 0; i < 30000; i++) {
+    const Z = zoneLook(site);
+    for (let i = 0; i < 30000 * Z.tufts; i++) {
       const x = hash(i, 21) * W, y = hash(i, 22) * H;
       const g = groundAt(field, x, y);
       if (g !== "open" && g !== "hill" && g !== "forest") continue;
+      if (field.walled[cellAt(field, x, y)] && g !== "forest") continue;
       if (farms.some((f) => inPoly(x, y, f.poly))) continue;
-      const c = new THREE.Color().setHSL(0.2 + hash(i, 23) * 0.06, 0.42, 0.34 + hash(i, 24) * 0.12);
+      const c = new THREE.Color().setHSL(Z.tuft[0] + hash(i, 23) * 0.06, Z.tuft[1], Z.tuft[2] + hash(i, 24) * 0.12);
       tufts.push({ m: place(x - W / 2, terrainY(site, x, y) - 0.05, y - H / 2, hash(i, 25) * 6, 0.7 + hash(i, 26) * 0.8), c });
     }
     for (let i = 0; i < 160; i++) {
       const x = hash(i, 31) * W, y = hash(i, 32) * H;
       const g = groundAt(field, x, y);
-      if (g === "water" || g === "road" || g === "building" || g === "bridge") continue;
-      const c = new THREE.Color().setHSL(0.1, 0.05, 0.45 + hash(i, 33) * 0.15);
+      if (g === "water" || g === "road" || g === "building" || g === "bridge" || g === "wall" || field.walled[cellAt(field, x, y)]) continue;
+      const c = col(Z.stone).clone().multiplyScalar(0.6 + hash(i, 33) * 0.2);
       const s = 0.5 + hash(i, 34) * 1.4;
       rocks.push({ m: place(x - W / 2, terrainY(site, x, y), y - H / 2, hash(i, 35) * 6, s, s * 0.6), c });
     }
@@ -459,14 +534,19 @@ function Buildings({ site }: { site: BattleSiteDef }) {
   // The whole village from the kit, merged by material; the simple houses stand in while it loads.
   const meshes = useMemo(() => {
     if (!village) return null;
-    const list = site.features.filter((f): f is Extract<SiteFeature, { kind: "building" }> => f.kind === "building");
+    const list = site.features.filter((f): f is Extract<SiteFeature, { kind: "building" }> => f.kind === "building" && !f.style);
     const town = !!site.town;
     const houses = list.map((f, i) => ({
       plan: planHouse(i * 7 + site.id.length * 13 + 1, f.size[0], f.size[1], { stone: town ? 0.85 : 0.45, upper: town ? 0.85 : 0.35 }).parts,
       at: new THREE.Matrix4().compose(new THREE.Vector3(f.at[0] - W / 2, footing(f) - 0.15, f.at[1] - H / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(f.rot ?? 0)), new THREE.Vector3(1, 1, 1)),
     }));
     // Great towns roof with blue slate; villages with red clay tiles.
-    return buildVillage(village, houses, town ? { roof: "#7f95bf", plaster: "#f4f1ea", slate: true } : { roof: "#ffffff", plaster: "#fffaf0" });
+    const capital = site.features.some((f) => f.kind === "walls" && f.width >= 6);
+    return [
+      ...buildVillage(village, houses, town ? { roof: "#98acd8", plaster: "#f4f1ea", slate: true } : { roof: "#ffffff", plaster: "#fffaf0" }),
+      // Walls, towers, keep and cathedral: white stone in the capital, grey in the border keeps.
+      ...buildFortress(site, village, (x, y) => terrainY(site, x, y), capital ? { stone: "#ffffff", roof: "#6f8cc8" } : { stone: "#c4beb4", roof: "#62728f" }),
+    ];
   }, [village, site]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => meshes?.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }), [meshes]);
   return (
@@ -474,7 +554,7 @@ function Buildings({ site }: { site: BattleSiteDef }) {
       {meshes?.map((m) => <primitive key={m.name} object={m} />)}
       {site.features.map((f, i) => {
         if (f.kind === "building") {
-          if (meshes) return null;
+          if (meshes || f.style) return null;
           const y = Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => terrainY(site, f.at[0] + a * f.size[0] / 2, f.at[1] + b * f.size[1] / 2)));
           return (
             <group key={i} position={[f.at[0] - W / 2, y - 0.2, f.at[1] - H / 2]} rotation={[0, -(f.rot ?? 0), 0]}>
@@ -1083,6 +1163,7 @@ export function BattleCamera({ size, busy }: { size: [number, number]; busy: Mut
 
 export function SceneSetting({ site }: { site: BattleSiteDef }) {
   const sun = useRef<THREE.DirectionalLight>(null);
+  const Z = zoneLook(site);
   useEffect(() => {
     const l = sun.current!;
     l.shadow.mapSize.set(4096, 4096);
@@ -1092,10 +1173,10 @@ export function SceneSetting({ site }: { site: BattleSiteDef }) {
   }, []);
   return (
     <>
-      <color attach="background" args={["#b4b3a6"]} />
-      <fog attach="fog" args={["#b4b3a6", 260, 720]} />
-      <hemisphereLight args={["#dfe4ef", "#4a3a26", 1.0]} />
-      <directionalLight ref={sun} position={[-180, 220, -140]} intensity={2.4} color="#ffd9a0" castShadow />
+      <color attach="background" args={[Z.sky]} />
+      <fog attach="fog" args={[Z.sky, Z.fog[0], Z.fog[1]]} />
+      <hemisphereLight args={[Z.hemi[0], Z.hemi[1], Z.hemi[2]]} />
+      <directionalLight ref={sun} position={[-180, 220, -140]} intensity={Z.sun[1]} color={Z.sun[0]} castShadow />
       <Water site={site} />
       <Buildings site={site} />
     </>

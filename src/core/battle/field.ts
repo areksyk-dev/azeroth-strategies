@@ -5,18 +5,22 @@ import type { Id, Vec2 } from "../data/types";
  * the simulation reads it for movement, cover and height; the 3D view draws the same features.
  * Coordinates are field units, x to the east, y to the south (y = 0 is the north edge).
  */
-export type Ground = "open" | "road" | "forest" | "hill" | "ford" | "bridge" | "water" | "building" | "rock";
+export type Ground = "open" | "road" | "forest" | "hill" | "ford" | "bridge" | "water" | "building" | "rock" | "wall";
 
 export type SiteFeature =
   | { kind: "forest"; poly: Vec2[] }
   | { kind: "hill"; at: Vec2; r: number; h: number }
   /** A mountain ridge along a line: slopes count as hill, the rocky crest cannot be crossed. */
   | { kind: "ridge"; path: Vec2[]; width: number; h: number }
-  | { kind: "river"; path: Vec2[]; width: number }
+  /** A river, or with `lava` a flow of molten rock (crossed the same way: by bridge only). */
+  | { kind: "river"; path: Vec2[]; width: number; lava?: boolean }
   | { kind: "road"; path: Vec2[]; width: number }
   | { kind: "bridge"; at: Vec2; r: number }
   | { kind: "ford"; at: Vec2; r: number }
-  | { kind: "building"; at: Vec2; size: Vec2; rot?: number; label?: string }
+  /** Town walls along a closed ring, with towers; gates are gaps that the street runs through. */
+  | { kind: "walls"; poly: Vec2[]; gates: Vec2[]; width: number }
+  /** A house, or with `style` one of a great town's landmarks (drawn in stone, not from the house kit). */
+  | { kind: "building"; at: Vec2; size: Vec2; rot?: number; label?: string; style?: "keep" | "church" | "hall" }
   /** Crop fields and fences: look only, the ground stays open. */
   | { kind: "farm"; poly: Vec2[] };
 
@@ -30,9 +34,13 @@ export interface BattleSiteDef {
   town?: boolean;
   /** The subregion's terrain, for the look of the ground (rock colour, grass). */
   terrain?: Id;
+  /** The zone it lies in (lower-case name, e.g. "westfall"): picks the look of the land. */
+  look?: string;
 }
 
 export const CELL = 4;
+/** Half the width of a gate in a town wall, metres. */
+export const GATE_HALF_WIDTH = 7;
 /** Half the width of a bridge deck, metres. */
 export const BRIDGE_HALF_WIDTH = 4.5;
 
@@ -42,15 +50,17 @@ export interface Field {
   rows: number;
   ground: Ground[];
   height: Float32Array;
+  /** 1 for cells inside a town's walls: only the town's defender may deploy there. */
+  walled: Uint8Array;
 }
 
 /** Movement cost per cell. Infinity = impassable. */
 export const MOVE_COST: Record<Ground, number> = {
-  open: 1, road: 0.8, forest: 1.7, hill: 1.3, ford: 2.6, bridge: 1, water: Infinity, building: Infinity, rock: Infinity,
+  open: 1, road: 0.8, forest: 1.7, hill: 1.3, ford: 2.6, bridge: 1, water: Infinity, building: Infinity, rock: Infinity, wall: Infinity,
 };
 
 export const GROUND_NAME: Record<Ground, string> = {
-  open: "otwarty teren", road: "droga", forest: "las", hill: "wzgórze", ford: "bród", bridge: "most", water: "rzeka", building: "zabudowa", rock: "skały",
+  open: "otwarty teren", road: "droga", forest: "las", hill: "wzgórze", ford: "bród", bridge: "most", water: "rzeka", building: "zabudowa", rock: "skały", wall: "mury",
 };
 
 const distSeg = (p: Vec2, a: Vec2, b: Vec2) => {
@@ -63,7 +73,8 @@ const distPath = (p: Vec2, path: Vec2[]) => {
   for (let i = 1; i < path.length; i++) d = Math.min(d, distSeg(p, path[i - 1], path[i]));
   return d;
 };
-const inPoly = (p: Vec2, poly: Vec2[]) => {
+const distRing = (p: Vec2, poly: Vec2[]) => distPath(p, [...poly, poly[0]]);
+export const inPoly = (p: Vec2, poly: Vec2[]) => {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i], [xj, yj] = poly[j];
@@ -99,6 +110,11 @@ function ridgeHeight(f: { path: Vec2[]; width: number; h: number }, p: Vec2) {
   return f.h * along * crag * (0.5 + 0.5 * Math.cos(Math.PI * d)) ** 1.25;
 }
 
+/** Is a point inside a town's walls? */
+export function insideWalls(site: BattleSiteDef, p: Vec2) {
+  return site.features.some((f) => f.kind === "walls" && inPoly(p, f.poly) && distRing(p, f.poly) >= f.width / 2);
+}
+
 /** Ground type at a point; later features win (a bridge over a river, a road through a forest). */
 export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
   let g: Ground = "open";
@@ -123,6 +139,10 @@ export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
         break;
       }
       case "ford": if (Math.hypot(p[0] - f.at[0], p[1] - f.at[1]) < f.r && g === "water") g = "ford"; break;
+      case "walls": {
+        if (distRing(p, f.poly) < f.width / 2) g = f.gates.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < GATE_HALF_WIDTH) ? "road" : "wall";
+        break;
+      }
       case "building": if (inBox(p, f)) g = "building"; break;
     }
   }
@@ -133,12 +153,14 @@ export function buildField(site: BattleSiteDef): Field {
   const cols = Math.ceil(site.size[0] / CELL), rows = Math.ceil(site.size[1] / CELL);
   const ground: Ground[] = new Array(cols * rows);
   const height = new Float32Array(cols * rows);
+  const walled = new Uint8Array(cols * rows);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const p: Vec2 = [(c + 0.5) * CELL, (r + 0.5) * CELL];
     ground[r * cols + c] = siteGround(site, p);
     height[r * cols + c] = siteHeight(site, p);
+    walled[r * cols + c] = insideWalls(site, p) ? 1 : 0;
   }
-  return { site, cols, rows, ground, height };
+  return { site, cols, rows, ground, height, walled };
 }
 
 export const cellAt = (f: Field, x: number, y: number) => {
@@ -161,13 +183,17 @@ function hash(x: number, y: number, seed: number) {
  * A battlefield for a town without a hand-made site, from the subregion's terrain.
  * Every town gets its own layout (seeded by its id), so no two fields look alike.
  */
-export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, houses = 10): BattleSiteDef {
+export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, houses = 10, look?: string): BattleSiteDef {
   let seed = 0;
   for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) % 100003;
   const W = 360, H = 248;
   const rnd = (() => { let i = 0; return () => hash(i++, seed % 997, seed); })();
   const features: SiteFeature[] = [];
-  const forestShare = terrain === "forest" ? 6 : terrain === "marsh" ? 3 : terrain === "hills" || terrain === "mountains" ? 2 : 1;
+  // The zone shapes the land too: open golden plains in Westfall, no woods in the burnt and blasted lands, jungle in Stranglethorn.
+  const zone = look ?? "";
+  const bare = zone === "burning steppes" || zone === "blasted lands" || zone === "deadwind pass" || terrain === "volcanic";
+  const lava = zone === "burning steppes" || terrain === "volcanic";
+  const forestShare = bare ? 0 : zone === "westfall" ? 1 : terrain === "forest" || terrain === "jungle" ? 6 : terrain === "marsh" ? 3 : terrain === "hills" || terrain === "mountains" ? 2 : 1;
   // Relief by terrain: mountain lands get ridges along the north and south edges (the armies meet
   // in the valley between them), hill lands one lower ridge and many rolling hills.
   const mountains = terrain === "peaks" || terrain === "mountains" || terrain === "volcanic";
@@ -193,15 +219,30 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     ridges.push(r);
     features.push({ kind: "ridge", ...r });
   }
-  if (rnd() < 0.45 || terrain === "marsh") {
+  if (rnd() < (lava ? 0.75 : 0.45) || terrain === "marsh") {
     const x0 = 90 + rnd() * 180;
     const path: Vec2[] = [[x0, -2], [x0 + (rnd() - 0.5) * 90, H * 0.5], [x0 + (rnd() - 0.5) * 110, H + 2]];
-    features.push({ kind: "river", path, width: 10 + rnd() * 5 });
-    features.push({ kind: "ford", at: path[1], r: 12 });
+    features.push({ kind: "river", path, width: (lava ? 8 : 10) + rnd() * 5, lava });
+    // Lava has no ford: only the bridge crosses it.
+    if (!lava) features.push({ kind: "ford", at: path[1], r: 12 });
+  }
+  // Pools: black water in the swamps, lava in the burning lands. Short, wide "rivers" that nobody wades.
+  const pools = lava ? 3 : terrain === "marsh" ? 5 : 0;
+  for (let i = 0; i < pools; i++) {
+    const at: Vec2 = [30 + rnd() * (W - 60), 24 + rnd() * (H - 48)];
+    if (Math.abs(at[0] - W / 2) < 40 && Math.abs(at[1] - H / 2) < 30) continue;
+    // A crooked pool: a short bent line, so its shore is not a neat capsule.
+    const a = rnd() * Math.PI, len = 6 + rnd() * 10;
+    const path: Vec2[] = [];
+    for (let k = -1.5; k <= 1.5; k++) {
+      const b = a + (rnd() - 0.5) * 1.6;
+      path.push([at[0] + Math.cos(b) * len * k * 0.7 + (rnd() - 0.5) * 6, at[1] + Math.sin(b) * len * k * 0.7 + (rnd() - 0.5) * 6]);
+    }
+    features.push({ kind: "river", path, width: 7 + rnd() * 8, lava });
   }
   const road: Vec2[] = [[-2, H * (0.4 + rnd() * 0.2)], [W / 2, H / 2], [W + 2, H * (0.4 + rnd() * 0.2)]];
   if (hasRoad) features.push({ kind: "road", path: road, width: 7 });
-  const river = features.find((f) => f.kind === "river") as { path: Vec2[]; width: number } | undefined;
+  const river = features.find((f) => f.kind === "river" && f.path[0][1] < 0) as { path: Vec2[]; width: number } | undefined;
   // Where the road meets the river there is a bridge.
   if (hasRoad && river) {
     let best: Vec2 | null = null, bd = Infinity;
@@ -223,7 +264,7 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     const p: Vec2 = [W / 2 + (rnd() - 0.5) * 2 * spread, H / 2 + (rnd() - 0.5) * 1.4 * spread];
     const dRoad = hasRoad ? distPath(p, road) : 99;
     if (dRoad < 10 || dRoad > 40) continue;
-    if (river && distPath(p, river.path) < river.width / 2 + 10) continue;
+    if (features.some((f) => f.kind === "river" && distPath(p, f.path) < f.width / 2 + 10)) continue;
     if (features.some((f) => f.kind === "forest" && inPoly(p, f.poly))) continue;
     if (ridges.some((r) => distPath(p, r.path) < r.width * 0.45)) continue;
     const w = 8 + rnd() * 5, d = 6 + rnd() * 2.5;
@@ -237,7 +278,8 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     built.push({ at: p, r: Math.max(w, d) * 0.6 });
   }
   // Fields around the village on open farmland.
-  if (terrain === "plains" || terrain === "farmland" || terrain === "hills") for (let i = 0; i < 2; i++) {
+  const farms = bare ? 0 : zone === "westfall" ? 5 : terrain === "plains" || terrain === "farmland" || terrain === "hills" ? 2 : 0;
+  for (let i = 0; i < farms; i++) {
     const cx = W / 2 + (rnd() < 0.5 ? -1 : 1) * (70 + rnd() * 60), cy = H / 2 + (rnd() < 0.5 ? -1 : 1) * (40 + rnd() * 30);
     const fw = 30 + rnd() * 25, fh = 20 + rnd() * 18;
     const poly: Vec2[] = [[cx - fw, cy - fh], [cx + fw, cy - fh], [cx + fw, cy + fh], [cx - fw, cy + fh]];
@@ -245,7 +287,8 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     if (hasRoad && poly.some((q) => distPath(q, road) < 8)) continue;
     if (ridges.some((r) => poly.some((q) => distPath(q, r.path) < r.width * 0.55))) continue;
     if (!level([[cx, cy], ...poly], 4)) continue;
+    if (features.some((f) => f.kind === "farm" && Math.abs(f.poly[0][0] + f.poly[2][0] - 2 * cx) < f.poly[2][0] - f.poly[0][0] + 2 * fw && Math.abs(f.poly[0][1] + f.poly[2][1] - 2 * cy) < f.poly[2][1] - f.poly[0][1] + 2 * fh)) continue;
     features.push({ kind: "farm", poly });
   }
-  return { id, name, size: [W, H], features, town: houses >= 16, terrain };
+  return { id, name, size: [W, H], features, town: houses >= 16, terrain, ...(look ? { look } : {}) };
 }

@@ -179,7 +179,7 @@ export function buildVillage(kit: VillageKit, houses: { plan: Placed[]; at: THRE
 
 const greyCache = new WeakMap<THREE.Texture, THREE.Texture>();
 /** A grey copy of a texture (its luminance), so a tint gives it any colour. */
-function greyscale(tex: THREE.Texture): THREE.Texture {
+export function greyscale(tex: THREE.Texture): THREE.Texture {
   const hit = greyCache.get(tex);
   if (hit) return hit;
   const img = tex.image as CanvasImageSource & { width: number; height: number };

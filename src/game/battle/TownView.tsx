@@ -46,12 +46,14 @@ export function TownView({ data, engine, city, onClose, onBattle }: {
       const mine = armies.filter((a) => (a.unit.faction === state.player) === (side === 0));
       const companies = mine.flatMap((a) => a.companies);
       if (!companies.length) continue;
-      const places = autoDeploy(field, side === 0 ? "W" : "E", companies);
+      // The town's owner holds the streets inside its walls.
+      const defends = mine.some((a) => a.unit.faction === state.cities[city]?.owner);
+      const places = autoDeploy(field, side === 0 ? "W" : "E", companies, defends);
       mine.forEach((a) => a.companies.forEach((company) => regs.push({ side, company, men: company.soldiers, outlaw: OUTLAW.test(a.unit.faction) })));
       placements.push(...places);
     }
     return { regs, placements };
-  }, [field, armies, state.player]);
+  }, [field, armies, state.player, state.cities, city]);
 
   const play = useRef<Playback>({ t: 0, playing: false, speed: 1 });
   const busy = useRef(false);

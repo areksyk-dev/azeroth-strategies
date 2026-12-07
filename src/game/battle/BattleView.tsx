@@ -45,8 +45,8 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
     ...player.companies.map((company) => ({ side: 0 as const, company, men: company.soldiers, outlaw: OUTLAW.test(player.faction) })),
     ...enemy.companies.map((company) => ({ side: 1 as const, company, men: company.soldiers, outlaw: OUTLAW.test(enemy.faction) })),
   ], [player, enemy]);
-  const enemyPlaces = useMemo(() => autoDeploy(field, edges[1], enemy.companies), [field, edges, enemy]);
-  const [places, setPlaces] = useState<Placement[]>(() => autoDeploy(field, edges[0], player.companies));
+  const enemyPlaces = useMemo(() => autoDeploy(field, edges[1], enemy.companies, playerAttacks), [field, edges, enemy]);
+  const [places, setPlaces] = useState<Placement[]>(() => autoDeploy(field, edges[0], player.companies, !playerAttacks));
   const [result, setResult] = useState<BattleResult | null>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
@@ -60,7 +60,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
   const info = (i: number, at: Placement): DeployInfo => {
     const friends = player.companies.map((c, k) => ({ p: places[k], c })).filter((_, k) => k !== i);
     const enemies = enemy.companies.map((c, k) => ({ p: enemyPlaces[k], c }));
-    return deploymentInfo(field, edges[0], player.companies[i], at, friends, enemies);
+    return deploymentInfo(field, edges[0], player.companies[i], at, friends, enemies, !playerAttacks);
   };
 
   // Advance the replay.
@@ -213,7 +213,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
             })}
           </ul>
           <div className="bv-buttons">
-            <button type="button" className="btn" onClick={() => setPlaces(autoDeploy(field, edges[0], player.companies))}>Formacja domyślna</button>
+            <button type="button" className="btn" onClick={() => setPlaces(autoDeploy(field, edges[0], player.companies, !playerAttacks))}>Formacja domyślna</button>
             <button type="button" className="rbtn" onClick={start}>Rozpocznij bitwę</button>
           </div>
           <button type="button" className="btn bv-close" onClick={onClose}>Wycofaj się</button>
