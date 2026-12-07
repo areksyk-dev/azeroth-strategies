@@ -144,17 +144,6 @@ export function rigParts(look: Look): PartDef[] {
   return parts;
 }
 
-/** A ballista for an engine crew: one per company. */
-export function engineGeometry() {
-  return merge(
-    at(paint(new THREE.BoxGeometry(0.4, 0.4, 3.0), C.wood), 0, 0.95, 0.2),
-    at(paint(new THREE.BoxGeometry(2.8, 0.16, 0.2), C.wood), 0, 1.25, 1.3),
-    at(paint(new THREE.CylinderGeometry(0.4, 0.4, 0.15, 10), C.horseDark), -0.9, 0.4, -0.8, 0, 0, Math.PI / 2),
-    at(paint(new THREE.CylinderGeometry(0.4, 0.4, 0.15, 10), C.horseDark), 0.9, 0.4, -0.8, 0, 0, Math.PI / 2),
-    at(paint(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 4), C.steel), 0, 1.4, 1.0, Math.PI / 2),
-  );
-}
-
 /** What a soldier is doing this frame. */
 export type Action = "idle" | "walk" | "run" | "strike" | "shoot" | "cast" | "bless";
 
