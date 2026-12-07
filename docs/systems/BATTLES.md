@@ -48,7 +48,19 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 - Bitwa kończy się, gdy jednej stronie nie zostanie żaden walczący oddział (sami kapłani nie utrzymają pola). Gdy atakujący nie przełamią obrony w 900 taktach (6 dni), wycofują się.
 - 150 taktów to jeden dzień gry.
 
+## Bitwy w kampanii
+
+`src/core/sim/war.ts`:
+
+- Gdy armia albo banda dociera do miasta, w którym stoją wrogie siły, dochodzi do bitwy. Dyplomacji jeszcze nie ma, więc siły zbrojne różnych frakcji są zawsze wrogie. Bitwą jest też szturm na obóz bandytów (załoga obozu i banda, gdy jest w domu).
+- Atakujący wchodzi na pole od strony drogi, którą przyszedł; obrońca staje naprzeciw. Pole to `siteFor()`: ręczne z `battlesites/`, inaczej plan miejsca.
+- Bitwa z udziałem gracza czeka na niego i zatrzymuje czas: „Rozstaw wojska” (rozstawienie w widoku bitwy) albo „Rozstrzygnij od razu”. Bitwy bez gracza liczą się od razu.
+- Straty zostają w kompaniach (`Unit.companyMen`); kompania bez ludzi znika z armii, armia bez kompanii przestaje istnieć. Przegrany cofa się drogą, którą przyszedł, albo do sąsiedniego miasta; rozbita banda się rozpada. Generał zwycięzcy zyskuje doświadczenie.
+- W swoich ziemiach kompanie odzyskują co miesiąc 25% pełnego stanu.
+- Raport po bitwie ma przycisk „Zobacz bitwę”: ostatnie 8 bitew da się odtworzyć dokładnie, bo ta sama konfiguracja zawsze daje tę samą bitwę.
+- Na mapie świata armie i bandy maszerują jako kolumna figurek za sztandarem.
+
 ## Kolejne kroki
 
 1. Scena 3D Goldshire: rozstawianie przeciąganiem z podpowiedziami i zasięgiem, odtwarzanie bitwy (salwy, szarże, padające figurki).
-2. Bitwy w kampanii: wykrycie spotkania armii w mieście, kierunek wejścia z drogi, straty zapisane w armii, odwrót, raport; armie widoczne jako figurki maszerujące po drogach.
+2. Nowy widok bitew 2D z lotu ptaka i symulacja na poziomie figurek z rozkazami w trakcie bitwy (projekt: https://claude.ai/artifact/D9RNxaHMWg3xxe3pTLekyP).
