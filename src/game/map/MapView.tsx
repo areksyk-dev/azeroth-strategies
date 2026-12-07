@@ -13,6 +13,7 @@ import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
 import { distToSegment, edgeOwners, isSite, pointInRing, pointInRegion, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
+import { UnitBoxSelection, unitMarkerName } from "./UnitBoxSelection";
 import { RegionView } from "./RegionView";
 import { Woodlands } from "./Woodlands";
 import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
@@ -34,7 +35,8 @@ interface Props {
   regional: Id | null;
   onRegionView: (region: Id | null) => void;
   dayFraction: () => number;
-  selectedUnit?: number | null;
+  selectedUnits: number[];
+  onBoxSelectUnits: (ids: number[]) => void;
   onSelectUnit?: (id: number | null) => void;
   selectedCity?: Id | null;
   onSelectCity?: (id: Id | null) => void;
@@ -65,6 +67,7 @@ const SEA_TEXTURE_SCALE = 360;
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
+  const box = useRef<HTMLDivElement>(null);
   const ocean = props.data.world.id === "continent-1";
   const landBorders = useMemo(() => dryTerrainBorders(props.data.world), [props.data.world]);
   const graph = useMemo(() => new CityGraph(props.data.world, props.data.content), [props.data.world, props.data.content]);
@@ -90,10 +93,11 @@ export function MapView(props: Props) {
       onPointerMissed={() => { if (!region) props.onSelect(null); }}
       style={{ position: "absolute", inset: 0 }}
     >
+      <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
       <CameraRig size={[w, h]} focus={props.focus} active={!region} onZoomIn={zoomIn} />
       {region ? (
         <RegionView key={region.id} data={props.data} state={props.state} region={region} graph={graph} seen={seen}
-          dayFraction={props.dayFraction} focus={props.focus} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit}
+          dayFraction={props.dayFraction} focus={props.focus} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
           onSelectCity={props.onSelectCity} onOrder={props.onOrder} onContext={props.onContext} onZoomOut={zoomOut} />
       ) : <>
         <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
@@ -112,13 +116,14 @@ export function MapView(props: Props) {
         <Settlements data={props.data} state={props.state} />
         <Outposts data={props.data} state={props.state} />
         <WildMarkers data={props.data} state={props.state} seen={seen} />
-        <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
+        <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
         <Labels data={props.data} state={props.state} />
         <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
         <SettlementYields data={props.data} state={props.state} />
         <AreaLabels data={props.data} terrain={props.mode === "terrain"} />
       </>}
     </Canvas>
+    <div ref={box} className="unit-selection-box" aria-hidden="true" />
     {(region || selectedRegion) && (
       <div className="region-view-controls">
         {region ? <>
@@ -799,7 +804,7 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
 }
 
 /** Campaign parties follow their road polylines between simulation ticks. */
-function UnitMarkers({ data, state, dayFraction, selectedUnit, onSelectUnit, onContext }: { data: GameData; state: GameState; dayFraction: () => number; selectedUnit: number | null; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, onContext }: { data: GameData; state: GameState; dayFraction: () => number; selectedUnits: number[]; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const { seen: known } = useMap();
   const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at) || (u.leg && (known.has(u.leg.from) || known.has(u.leg.to))));
   return (
@@ -808,7 +813,7 @@ function UnitMarkers({ data, state, dayFraction, selectedUnit, onSelectUnit, onC
         // Idle parties standing in the same town are lined up side by side.
         const mates = u.leg ? [u] : shown.filter((o) => !o.leg && o.at === u.at);
         const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 34;
-        return <UnitMarker key={u.id} data={data} state={state} unit={u} slot={slot} dayFraction={dayFraction} selected={u.id === selectedUnit} onSelect={onSelectUnit} onContext={onContext} />;
+        return <UnitMarker key={u.id} data={data} state={state} unit={u} slot={slot} dayFraction={dayFraction} selected={selectedUnits.includes(u.id)} onSelect={onSelectUnit} onContext={onContext} />;
       })}
     </group>
   );
@@ -850,6 +855,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   return (
     <group
       ref={ref}
+      name={unitMarkerName(unit.id)}
       onClick={(e) => {
         if (e.delta > 6) return;
         e.stopPropagation();

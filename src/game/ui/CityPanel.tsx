@@ -419,7 +419,9 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
               </div>
               <progress aria-label={`Postęp: ${name}`} max={project.daysTotal} value={project.daysTotal - project.daysLeft} />
               <small>{project.waitingForBuilder ? "Czeka na budowniczych" : builder && (builder.leg || builder.at !== city)
-                ? "Budowniczowie w drodze" : `Pozostało ${project.daysLeft} dni`}</small>
+                ? "Budowniczowie w drodze" : engine.isProjectQueued(player, project) ? "W kolejce"
+                : project.kind === "company" && engine.state.cities[city].suspendedBuildings?.includes("barracks") ? "Wstrzymano · koszary zawieszone"
+                : `Pozostało ${project.daysLeft} dni`}</small>
             </div>;
           }) : <p className="muted">Brak zleceń.</p>}
           {nextLevel && upgrade && !projects.some((project) => project.kind === "upgrade") && (

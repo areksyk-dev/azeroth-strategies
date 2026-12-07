@@ -331,7 +331,7 @@ function validateResearch(content: ContentDef): Issue[] {
   const byId = new Map(data.technologies.map((technology) => [technology.id, technology]));
   const buildings = new Set(content.buildings.map((building) => building.id));
   const resources = new Set(content.resources.map((resource) => resource.id));
-  const targets = new Set(["housing", "growth", "construction", "training", "claim",
+  const targets = new Set(["housing", "growth", "construction", "training", "claim", "armyCapacity", "militaryCapacity",
     ...RESEARCH_AREAS.map((field) => `research:${field}`), ...[...resources].map((id) => `yield:${id}`),
     ...content.buildings.filter((building) => building.resource || building.recipe || building.district?.output || data.buildings[building.id])
       .map((building) => `output:${building.id}`)]);
@@ -369,8 +369,11 @@ function validateResearch(content: ContentDef): Issue[] {
     }
     if (tech.discoveryOnly && !data.sites.some((site) => site.unlock === tech.id)) err(field, "Brak źródła odkrycia tej technologii.");
     for (const effect of tech.effects) {
-      if (effect.kind === "bonus" && (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0))
-        err(field, "Nieprawidłowy cel lub wartość premii.");
+      if (effect.kind === "bonus") {
+        const capacity = effect.target === "armyCapacity" || effect.target === "militaryCapacity";
+        if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0 || (capacity && !Number.isInteger(effect.amount)))
+          err(field, "Nieprawidłowy cel lub wartość premii.");
+      }
       if (effect.kind === "building" && !buildings.has(effect.id)) err(field, `Nieznany budynek „${effect.id}”.`);
       if (effect.kind === "unit" && (!effect.id || !effect.name.trim() || (content.companies && !content.companies.some((company) => company.id === effect.id))))
         err(field, "Nieznany oddział lub brak jego nazwy.");

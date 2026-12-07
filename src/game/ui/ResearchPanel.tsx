@@ -10,6 +10,8 @@ const bonusLabels: Record<string, string> = {
   growth: "tempo wzrostu ludności",
   construction: "tempo budowy",
   training: "tempo werbunku",
+  armyCapacity: "limit kompanii w armii",
+  militaryCapacity: "limit kompanii frakcji",
   claim: "wydajność zakładania posterunków",
 };
 
@@ -22,6 +24,7 @@ function describeEffect(effect: ResearchEffect, data: GameData): string {
     : type === "yield"
     ? "produkcja · " + (data.content.resources.find((r) => r.id === id)?.name ?? id)
     : "tempo badań · " + (RESEARCH_FIELDS[id as ResearchField]?.name ?? id));
+  if (type === "armyCapacity" || type === "militaryCapacity") return `+${effect.amount} · ${label}`;
   return "+" + Math.round(effect.amount * 100) + "% · " + label;
 }
 

@@ -9,7 +9,7 @@ export const RESEARCH_FIELDS = {
 export type ResearchField = keyof typeof RESEARCH_FIELDS;
 export const RESEARCH_AREAS = Object.keys(RESEARCH_FIELDS) as ResearchField[];
 export type ResearchPoints = Partial<Record<ResearchField, number>>;
-export type BonusTarget = "housing" | "growth" | "construction" | "training" | "claim"
+export type BonusTarget = "housing" | "growth" | "construction" | "training" | "claim" | "armyCapacity" | "militaryCapacity"
   | `yield:${Id}` | `output:${Id}` | `research:${ResearchField}`;
 export type ResearchEffect =
   | { kind: "bonus"; target: BonusTarget; amount: number }

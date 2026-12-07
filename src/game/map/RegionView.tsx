@@ -10,6 +10,7 @@ import { buildRegionSite } from "../../core/geo/regionSite";
 import { legProgress, pointAlong, travelLine } from "../../core/geo/unitPos";
 import type { GameState, Unit, UnitKind } from "../../core/sim/state";
 import { Terrain, Trees, Water, surfaceY } from "../battle/BattleScene";
+import { unitMarkerName } from "./UnitBoxSelection";
 import { CameraRig, type CameraFocus } from "./CameraRig";
 import type { MapMenu } from "./MapView";
 import { geometryFrom, ribbon, textTexture } from "./meshes";
@@ -24,7 +25,7 @@ interface Props {
   seen: Set<Id>;
   dayFraction: () => number;
   focus?: CameraFocus;
-  selectedUnit: number | null;
+  selectedUnits: number[];
   onSelectCity?: (id: Id) => void;
   onOrder?: (city: Id, at: { x: number; y: number }) => void;
   onSelectUnit?: (id: number | null) => void;
@@ -41,7 +42,7 @@ function roadHeight(site: RegionLandscape["site"], x: number, z: number) {
   return Math.max(-0.65, surfaceY(site, x, z)) + 0.18;
 }
 
-function RegionalScene({ data, state, region, landscape, graph, seen, dayFraction, focus, selectedUnit, onSelectCity, onSelectUnit, onOrder, onContext, onZoomOut }: Props & { landscape: RegionLandscape }) {
+function RegionalScene({ data, state, region, landscape, graph, seen, dayFraction, focus, selectedUnits, onSelectCity, onSelectUnit, onOrder, onContext, onZoomOut }: Props & { landscape: RegionLandscape }) {
   const { site, local, rings, roads, cities, wet } = landscape;
   const [width, depth] = site.size;
   const entryFocus = useRef(focus?.n);
@@ -117,7 +118,7 @@ function RegionalScene({ data, state, region, landscape, graph, seen, dayFractio
         return (
           <TravelParty key={unit.id} unit={unit} landscape={landscape} data={data} graph={graph}
             at={city?.pos} color={colors.get(unit.faction) ?? "#b98c65"} dayFraction={dayFraction}
-            selected={selectedUnit === unit.id} onSelect={onSelectUnit} onContext={onContext} />
+            selected={selectedUnits.includes(unit.id)} onSelect={onSelectUnit} onContext={onContext} />
         );
       })}
       {monsters.map((monster, index) => {
@@ -186,7 +187,7 @@ function TravelParty({ unit, landscape, data, graph, at, dayFraction, color, sel
   });
   const slots = unit.kind === "army" ? [-3.6, 0, 3.6] : unit.kind === "raiders" ? [-1.9, 1.9] : [0];
   return (
-    <group ref={group} name={`unit-${unit.id}`} visible={false}
+    <group ref={group} name={unitMarkerName(unit.id)} visible={false}
       onClick={(event) => {
         if (!group.current?.visible || event.delta > 6) return;
         event.stopPropagation();
