@@ -13,6 +13,10 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 - Każde miasto ma własne pole bitwy: prostokąt 160 × 110 jednostek z terenem (las, wzgórza, rzeka, bród, most, droga, zabudowa).
 - Kluczowe miasta mają pole przygotowane ręcznie w `public/data/battlesites/<id osady>.json` (pierwsze: Goldshire). Pozostałe dostają pole wygenerowane z terenu podregionu, inne dla każdego miasta (`generateSite`).
 - Siatka ruchu ma komórki 2 × 2. Rzeka i budynki są nieprzechodnie, bród jest bardzo wolny, las wolny, droga szybsza.
+- Góry i wyżyny (`peaks`, `mountains`, `volcanic`, `hills`, `redridge`...) dostają grzbiety: skalista grań jest nieprzechodnia, zbocza liczą się jako wzgórze.
+- Miasta-twierdze (`src/core/battle/towns.ts`: Stormwind, Stonewatch Keep, Nethergarde Keep) mają mury z wieżami. Mury są nieprzechodnie, przejść można tylko bramami. Za murami rozstawia się tylko obrońca miasta, a jego oddziały za murami tracą 40% mniej od strzał oddanych spoza murów (magia ignoruje tę osłonę).
+- Lawa (Burning Steppes, tereny wulkaniczne) działa jak rzeka bez brodu: przejście tylko mostem.
+- Wygląd pola (trawa, drzewa, światło, niebo, woda lub lawa) zależy od strefy, w której leży miasto (`src/game/battle/looks.ts`). Wygląd nie zmienia wyniku.
 
 ## Rozstawienie (opcjonalne)
 
