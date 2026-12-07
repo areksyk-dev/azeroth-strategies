@@ -147,6 +147,18 @@ describe("battle", () => {
     expect(uses.map((event) => event.side)).toEqual([0]);
   });
 
+  it("resurrects one soldier at most even when several priests have the talent", () => {
+    const priest = equippedCompany(company("field_priests"), { talent: { id: "resurrection", level: 1 } });
+    const fight = setup(plain, ["footmen", "field_priests", "field_priests"], ["footmen", "footmen"], { seed: 28 });
+    fight.sides[0].companies[1].company = priest;
+    fight.sides[0].companies[2].company = priest;
+    const raised = (seed: number) => runBattle({ ...fight, seed }).log.filter((row) => row.text.includes("Wskrzeszenie przywraca jednego żołnierza"));
+    const success = raised(28);
+    expect(success).toHaveLength(1);
+    expect(success[0].text).toContain("(Footmen)");
+    expect(raised(7)).toHaveLength(0);
+  });
+
   it("uses real company data for every company", () => {
     for (const c of content.companies as CompanyDef[]) {
       const r = runBattle(setup(plain, [c.id, c.id], ["footmen"]));

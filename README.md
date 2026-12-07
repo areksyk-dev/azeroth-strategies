@@ -43,9 +43,9 @@ Technologie i generał zwiększają limit dowodzenia. Koszary, technologie i mar
 
 ### Zbrojownia
 
-W panelu **Armie → Zbrojownia** wybierz typ kompanii i zapisz nazwany szablon. Sześć gniazd obejmuje uzbrojenie, zbroję, osłonę, miksturę, doktrynę i wyposażenie polowe. Technologie odblokowują elementy i ich poziomy I–III. Panel porównuje statystyki z wyposażeniem podstawowym oraz pokazuje udźwig i koszt.
+W panelu **Armie → Zbrojownia** wybierz typ kompanii i zapisz nazwany szablon. Osiem gniazd wokół obracanego modelu kompanii obejmuje broń główną, wyposażenie dodatkowe, zbroję, osłonę, miksturę, doktrynę, wyposażenie polowe i talent. Kliknięcie gniazda otwiera listę zgodnych przedmiotów. Mag może nosić kostur albo różdżkę oraz sztylet ograniczający karę za ostrzał pod presją. Piechota może założyć ochronę przedramienia, uzdrowiciel kadzielnicę, a załoga maszyny celownik. Każdy przedmiot ma własną ikonę. Technologie odblokowują elementy i ich poziomy I–III. Panel porównuje statystyki z wyposażeniem podstawowym oraz pokazuje udźwig i koszt.
 
-W **Werbunku** wybierz szablon przed dodaniem kompanii do kolejki. Koszt wyposażenia dolicza się do werbunku, a każdy punkt obciążenia wydłuża jego bazowy czas o dzień. Zestaw powyżej 8 punktów obciążenia zajmuje dodatkowy punkt dowodzenia. Zmiany w szablonie dotyczą przyszłych zleceń. Gotową kompanię możesz przezbroić w **Armiach w polu**, gdy stacjonuje we własnej osadzie z czynną zbrojownią. Mikstura działa raz na bitwę po spadku liczebności lub morale.
+W **Werbunku** wybierz szablon przed dodaniem kompanii do kolejki. Koszt wyposażenia dolicza się do werbunku, a każdy punkt obciążenia wydłuża jego bazowy czas o dzień. Zestaw powyżej 8 punktów obciążenia zajmuje dodatkowy punkt dowodzenia. Zmiany w szablonie dotyczą przyszłych zleceń. Gotową kompanię możesz przezbroić w **Armiach w polu**, gdy stacjonuje we własnej osadzie z czynną zbrojownią. Mikstura działa raz na bitwę po spadku liczebności lub morale. Kapłani Polowi leczą rannych, a talent Wskrzeszenie pozwala im wykonać jedną próbę na stronę na bitwę z szansą 1–3% na przywrócenie jednego poległego w pobliskiej, wciąż walczącej kompanii.
 
 ## Dane
 

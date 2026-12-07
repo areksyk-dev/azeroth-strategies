@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  acceptsGear, gearById, gearCatalogue, gearLevels, gearRequirements, gearSlotIds, gearSlots,
+  acceptsGear, gearById, gearCatalogue, gearLevels, gearRequirements, gearSlotLabel,
   type CompanyTemplate, type Equipment, type GearLevel, type GearSlot,
 } from "../../core/data/armory";
 import type { CompanyDef, GameData, Id } from "../../core/data/types";
@@ -10,9 +10,39 @@ import { companyCommandCost } from "../../core/sim/companies";
 import type { Command, Engine } from "../../core/sim/engine";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
-import { CompanyPortrait } from "./Portraits";
+import { ArmoryModel } from "./ArmoryModel";
 
-const icons: Record<GearSlot, string> = { weapon: "sword", armor: "shield", ward: "crystal", potion: "flask", doctrine: "book", utility: "gear" };
+const icons: Record<GearSlot, string> = { weapon: "sword", offhand: "sword", armor: "shield", ward: "crystal", potion: "flask", doctrine: "book", utility: "gear", talent: "flag" };
+const leftSlots: GearSlot[] = ["weapon", "offhand", "armor", "ward"];
+const rightSlots: GearSlot[] = ["potion", "doctrine", "utility", "talent"];
+const iconAtlases = [
+  { name: "armory-items-1", columns: 4, rows: 3, ids: [
+    "hooked_pikes", "ash_spears", "guard_blades", "war_hammers", "cavalry_lances", "rider_sabres",
+    "long_staves", "ember_orbs", "piercing_shots", "field_bows", "scatter_charges", "healers_crooks",
+  ] },
+  { name: "armory-items-2", columns: 4, rows: 3, ids: [
+    "mercy_icons", "quilted_robe", "sigil_robes", "riveted_mail", "field_plate", "ward_runes",
+    "folding_shields", "brace_buckles", "red_draught", "resolve_draught", "mixed_draught", "hold_line",
+  ] },
+  { name: "armory-items-3", columns: 4, rows: 3, ids: [
+    "fast_advance", "patient_aim", "light_kit", "veteran_banner", "spare_fittings", "parrying_dagger",
+    "duel_wand", "arm_buckler", "mercy_censer", "resurrection", "prayer_of_healing", "range_dial",
+  ] },
+  { name: "armory-talents", columns: 2, rows: 1, ids: ["iron_resolve", "quick_footwork"] },
+  { name: "armory-specialists", columns: 2, rows: 2, ids: ["astral_silk", "ranger_leathers", "ready_quiver", "life_charm"] },
+];
+const gearIcons = new Map(iconAtlases.flatMap(({ ids, ...atlas }) => ids.map((id, tile) => [id, { ...atlas, tile }] as const)));
+
+export function GearIcon({ id, slot }: { id?: Id; slot: GearSlot }) {
+  const atlas = id === undefined ? undefined : gearIcons.get(id);
+  if (!atlas) return <span className="gear-icon gear-icon-empty" aria-hidden="true"><Icon name={icons[slot]} size={20} /></span>;
+  const x = (atlas.tile % atlas.columns) * 100 / (atlas.columns - 1);
+  const y = Math.floor(atlas.tile / atlas.columns) * 100 / Math.max(1, atlas.rows - 1);
+  return <span className="gear-icon" aria-hidden="true" style={{
+    backgroundImage: `url(${import.meta.env.BASE_URL}art/${atlas.name}.png)`,
+    backgroundSize: `${atlas.columns * 100}% ${atlas.rows * 100}%`, backgroundPosition: `${x}% ${y}%`,
+  }} />;
+}
 const ranks = ["", "I", "II", "III"];
 const statLabels = {
   melee: "Walka wręcz", ranged: "Obrażenia dystansowe", range: "Zasięg", defense: "Pancerz", morale: "Morale",
@@ -20,8 +50,9 @@ const statLabels = {
   brace: "Tłumienie szarży", armorPierce: "Przebicie pancerza", splash: "Ostrzał obszarowy", shock: "Nacisk na morale",
   magicGuard: "Osłona magiczna", projectileGuard: "Osłona przed pociskami",
   potionHeal: "Mikstura · odzysk liczebności", potionMorale: "Mikstura · odzysk morale",
+  closeShotRelief: "Odzysk skuteczności pod presją", resurrectionChance: "Szansa na wskrzeszenie",
 };
-const percentages = new Set(["charge", "brace", "armorPierce", "splash", "shock", "magicGuard", "projectileGuard", "potionHeal"]);
+const percentages = new Set(["charge", "brace", "armorPierce", "splash", "shock", "magicGuard", "projectileGuard", "potionHeal", "closeShotRelief", "resurrectionChance"]);
 const format = (n: number) => n.toLocaleString("pl-PL", { maximumFractionDigits: 3 });
 const signed = (n: number) => (n > 0 ? "+" : "−") + format(Math.abs(n));
 
@@ -34,6 +65,7 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
   const [name, setName] = useState("");
   const [gear, setGear] = useState<Equipment>({});
   const [submitted, setSubmitted] = useState<string>();
+  const [openSlot, setOpenSlot] = useState<GearSlot>();
   const company = engine.companyById.get(companyId);
   const completed = faction.research?.completed ?? [];
   const templates = faction.templates?.filter((item) => item.company === companyId) ?? [];
@@ -52,6 +84,7 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
     setTemplateId(template?.id);
     setName(template?.name ?? "");
     setGear(template?.gear ?? {});
+    setOpenSlot(undefined);
     setSubmitted(undefined);
   };
   const { cost, load, extraCommand } = kitSummary(gear);
@@ -84,66 +117,81 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
     </div>
 
     <div className="armory-workbench">
-      <aside className="armory-preview">
-        <div className="armory-portrait"><CompanyPortrait company={company} /></div>
-        <h3>{company.name}</h3>
-        <dl>{mainStats.map(({ label, value, start }) => <div key={label}>
-          <dt>{label}</dt><dd>{label === "Moc szacowana" ? formatPower(value) : format(value)}
-            {Math.abs(value - start) > .0001 && <span className={value > start ? "gear-good" : "gear-bad"}> {signed(value - start)}</span>}
-          </dd>
-        </div>)}</dl>
-        <div className="armory-load">
-          <span>Udźwig</span><strong className={load > budget ? "gear-bad" : ""}>{load} / {budget}</strong>
-          <progress aria-label="Udźwig wyposażenia" max={budget} value={load} />
-          <span>Punkty dowodzenia</span><strong>{companyCommandCost(company) + extraCommand}{extraCommand > 0 && " (+1 za zestaw)"}</strong>
-        </div>
-      </aside>
-
-      <div className="armory-slots">
-        {gearSlotIds.map((slot) => {
-          const selection = gear[slot];
-          const item = selection && gearById.get(selection.id);
-          const level = selection?.level ?? 1;
-          const missing = item && gearRequirements(item, level).find((id) => !completed.includes(id));
-          const options = gearCatalogue.filter((entry) => entry.slot === slot && acceptsGear(company, entry));
-          return <section className="armory-slot" key={slot}>
-            <h4><Icon name={icons[slot]} size={16} />{gearSlots[slot]}</h4>
-            <div className="armory-slot-controls">
-              <select aria-label={gearSlots[slot]} value={item?.id ?? ""} onChange={(event) => {
-                const id = event.currentTarget.value;
-                setGear((previous) => {
-                  const next = { ...previous };
-                  if (id) next[slot] = { id, level: 1 };
-                  else delete next[slot];
-                  return next;
-                });
-              }}>
-                <option value="">Wyposażenie podstawowe</option>
-                {options.map((option) => <option key={option.id} value={option.id}>
-                  {option.name}{completed.includes(option.unlock) ? "" : ` · ${techName(option.unlock)}`}
-                </option>)}
-              </select>
-              <select aria-label={`Poziom · ${gearSlots[slot]}`} value={level} disabled={!item} onChange={(event) => {
-                const nextLevel = Number(event.currentTarget.value) as GearLevel;
-                if (item) setGear((previous) => ({ ...previous, [slot]: { id: item.id, level: nextLevel } }));
-              }}>
-                {gearLevels.map((rank) => <option key={rank} value={rank}>{ranks[rank]}</option>)}
-              </select>
-            </div>
-            {item ? <>
-              <div className="armory-modifiers">{Object.entries(item.effects).map(([field, amount]) => {
-                const percent = percentages.has(field);
-                return <span key={field} className={amount > 0 ? "gear-good" : "gear-bad"}>
-                  {statLabels[field as keyof typeof statLabels]} {signed(amount * level * (percent ? 100 : 1))}{percent && "%"}
-                </span>;
-              })}</div>
-              <small className={missing ? "gear-bad" : "armory-unlock"}>
-                {missing ? `Wymaga · ${techName(missing)}` : `Odblokowano · ${gearRequirements(item, level).map(techName).at(-1)}`}
-                {slot === "potion" && " · Raz na bitwę"}
-              </small>
-            </> : <small>Wybierz element, aby sprawdzić jego parametry i wymagania.</small>}
-          </section>;
+      {[leftSlots, rightSlots].map((rail, index) => <div className={`armory-rail armory-rail-${index}`} key={index}>
+        {rail.map((slot) => {
+          const choice = gear[slot];
+          const item = choice && gearById.get(choice.id);
+          const title = gearSlotLabel(company, slot);
+          const locked = item && choice && gearRequirements(item, choice.level).some((id) => !completed.includes(id));
+          return <button type="button" className="armory-socket" key={slot} aria-label={title} aria-expanded={openSlot === slot}
+            aria-controls="armory-gear-picker" onClick={() => setOpenSlot(openSlot === slot ? undefined : slot)}>
+            <span className="armory-socket-icon">
+              <GearIcon id={item?.id} slot={slot} />
+              {choice && <span className="armory-socket-rank">{ranks[choice.level]}</span>}
+            </span>
+            <span className="armory-socket-text"><strong>{title}</strong><small className={locked ? "gear-bad" : ""}>{item?.name ?? "Podstawowe"}</small></span>
+            <span aria-hidden="true" className="armory-chevron">⌄</span>
+          </button>;
         })}
+      </div>)}
+      <ArmoryModel company={company} equipment={gear} />
+    </div>
+
+    {openSlot && (() => {
+      const slot = openSlot;
+      const selection = gear[slot];
+      const item = selection && gearById.get(selection.id);
+      const level = selection?.level ?? 1;
+      const missing = item && gearRequirements(item, level).find((id) => !completed.includes(id));
+      const options = gearCatalogue.filter((entry) => entry.slot === slot && acceptsGear(company, entry));
+      return <section id="armory-gear-picker" className="armory-picker" aria-label={`Wybór · ${gearSlotLabel(company, slot)}`}>
+        <div className="armory-picker-heading">
+          <h4>{gearSlotLabel(company, slot)}</h4>
+          <label>Poziom<select aria-label={`Poziom · ${gearSlotLabel(company, slot)}`} value={level} disabled={!item} onChange={(event) => {
+            const nextLevel = Number(event.currentTarget.value) as GearLevel;
+            if (item) setGear((previous) => ({ ...previous, [slot]: { id: item.id, level: nextLevel } }));
+          }}>
+            {gearLevels.map((rank) => <option key={rank} value={rank}>{ranks[rank]}</option>)}
+          </select></label>
+        </div>
+        <div className="armory-options">
+          <button type="button" aria-pressed={!item} onClick={() => setGear((previous) => {
+            const next = { ...previous };
+            delete next[slot];
+            return next;
+          })}><GearIcon slot={slot} /><span>Podstawowe</span></button>
+          {options.map((option) => <button type="button" key={option.id} aria-pressed={option.id === item?.id}
+            onClick={() => setGear((previous) => ({ ...previous, [slot]: { id: option.id, level: option.id === item?.id ? level : 1 } }))}>
+            <GearIcon slot={slot} id={option.id} />
+            <span>{option.name}{!completed.includes(option.unlock) && <small className="gear-bad">{techName(option.unlock)}</small>}</span>
+          </button>)}
+        </div>
+        {item && <>
+          <div className="armory-modifiers">{Object.entries(item.effects).map(([field, amount]) => {
+            const percent = percentages.has(field);
+            return <span key={field} className={amount > 0 ? "gear-good" : "gear-bad"}>
+              {statLabels[field as keyof typeof statLabels]} {signed(amount * level * (percent ? 100 : 1))}{percent && "%"}
+            </span>;
+          })}</div>
+          <small className={missing ? "gear-bad" : "armory-unlock"}>
+            {missing ? `Wymaga · ${techName(missing)}` : `Odblokowano · ${gearRequirements(item, level).map(techName).at(-1)}`}
+            {slot === "potion" && " · Raz na bitwę"}
+            {item.id === "resurrection" && " · Jedna próba na stronę na bitwę, przywraca jednego żołnierza"}
+          </small>
+        </>}
+      </section>;
+    })()}
+
+    <div className="armory-summary">
+      <dl>{mainStats.map(({ label, value, start }) => <div key={label}>
+        <dt>{label}</dt><dd>{label === "Moc szacowana" ? formatPower(value) : format(value)}
+          {Math.abs(value - start) > .0001 && <span className={value > start ? "gear-good" : "gear-bad"}> {signed(value - start)}</span>}
+        </dd>
+      </div>)}</dl>
+      <div className="armory-load">
+        <span>Udźwig</span><strong className={load > budget ? "gear-bad" : ""}>{load} / {budget}</strong>
+        <progress aria-label="Udźwig wyposażenia" max={budget} value={load} />
+        <span>Punkty dowodzenia</span><strong>{companyCommandCost(company) + extraCommand}{extraCommand > 0 && " (+1 za zestaw)"}</strong>
       </div>
     </div>
 

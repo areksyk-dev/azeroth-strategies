@@ -60,6 +60,20 @@ describe("company templates", () => {
     expect(profileOf(equippedCompany(base, pikemen)).speed).toBeLessThan(profileOf(base).speed);
   });
 
+  it("keeps offhand equipment and talents role-specific and caps ranged relief and resurrection", () => {
+    const { engine, player, enableEquipment } = campaign();
+    enableEquipment();
+    const main = { weapon: { id: "duel_wand", level: 2 }, offhand: { id: "parrying_dagger", level: 3 } } as const;
+    expect(engine.templateCheck(player, "field_mages", "Pojedynek", main).ok).toBe(true);
+    expect(engine.templateCheck(player, "ash_pikemen", "Pojedynek", main).ok).toBe(false);
+    const mage = engine.companyById.get("field_mages")!;
+    expect(profileOf(equippedCompany(mage, main)).closeShotRelief).toBeCloseTo(.075);
+    const talent = { talent: { id: "resurrection", level: 3 } } as const;
+    expect(engine.templateCheck(player, "chaplain_company", "Talent", talent).ok).toBe(false);
+    expect(engine.templateCheck(player, "field_priests", "Talent", talent).ok).toBe(true);
+    expect(profileOf(equippedCompany(engine.companyById.get("field_priests")!, talent)).resurrectionChance).toBe(.03);
+  });
+
   it("charges for the chosen template, persists a snapshot through edits and transfers, and allows refitting", () => {
     const { data, engine, player, faction, city, enableEquipment } = campaign();
     enableEquipment();

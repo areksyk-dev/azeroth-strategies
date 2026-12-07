@@ -36,6 +36,10 @@ export interface CombatProfile {
   projectileGuard?: number;
   potionHeal?: number;
   potionMorale?: number;
+  /** Fraction of ranged effectiveness recovered under close pressure. */
+  closeShotRelief?: number;
+  /** One resurrection roll per side, once at least one nearby soldier has fallen. */
+  resurrectionChance?: number;
 }
 
 export type Role = CompanyDef["role"];
