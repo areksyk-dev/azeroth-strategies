@@ -18,8 +18,10 @@ function schedule() {
   if (!engine || speed <= 0) return;
   const ms = engine.content.rules.speedsMs[speed - 1] ?? 200;
   timer = setTimeout(() => {
+    const tick = engine!.state.tick;
     engine!.step();
-    snapshot();
+    // A battle waiting for the player holds the clock: nothing changed, nothing to send.
+    if (engine!.state.tick !== tick) snapshot();
     schedule();
   }, ms);
 }

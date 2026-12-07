@@ -13,6 +13,8 @@ import { citySpecializations, landObstacle, specializationBonus, type CitySpecia
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { WildsSystem, type WildsCommand } from "./wilds";
+import { WarSystem } from "./war";
+import type { Placement } from "../battle/sim";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Leader, type Project, type Unit } from "./state";
 
 /** Player and AI orders. Both go through exactly the same checks. */
@@ -46,6 +48,7 @@ export type Command =
   | { type: "hire"; faction: Id; candidate?: string; govern?: Id }
   | { type: "appoint"; faction: Id; seat: CouncilSeat; leader: number | null }
   | { type: "stop"; faction: Id; unit: number }
+  | { type: "fightBattle"; faction: Id; deploy?: (Placement | undefined)[] }
   | { type: "cancel"; faction: Id; project: number }
   | WildsCommand;
 
@@ -162,11 +165,15 @@ export class Engine {
   readonly companyById: ReadonlyMap<Id, CompanyDef>;
   /** Monsters, events, dungeons and bandit camps. */
   readonly wilds: WildsSystem;
+  /** Battles in the campaign. */
+  readonly war: WarSystem;
+  readonly data: GameData;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
   state: GameState;
 
   constructor(data: GameData, state: GameState) {
+    this.data = data;
     this.world = data.world;
     this.content = data.content;
     this.scenario = data.scenario;
@@ -182,6 +189,7 @@ export class Engine {
       this.pointsByCity.set(point.city, points);
     }
     this.wilds = new WildsSystem(this);
+    this.war = new WarSystem(this);
     if (!state.wilds) this.wilds.initialize();
   }
 
@@ -346,10 +354,11 @@ export class Engine {
     return army;
   }
 
-  private addCompany(army: Unit, company: Id, level: number, kit?: EquippedKit) {
+  private addCompany(army: Unit, company: Id, level: number, kit?: EquippedKit, men?: number) {
     const slot = (army.companies ??= []).push(company) - 1;
     if (level > 1) (army.companyLevels ??= {})[slot] = level;
     if (kit) (army.companyKits ??= {})[slot] = kit;
+    if (men !== undefined) (army.companyMen ??= {})[slot] = men;
   }
 
   private transferCompanies(faction: Id, sourceId: number, targetId: number | null, slots: number[]): CommandResult {
@@ -360,14 +369,16 @@ export class Engine {
     const roster = source.companies!;
     const levels = source.companyLevels;
     const kits = source.companyKits;
+    const men = source.companyMen;
     const remap = new Map<number, number>();
     source.companies = [];
     source.companyLevels = undefined;
     source.companyKits = undefined;
+    source.companyMen = undefined;
     roster.forEach((company, slot) => {
       const moving = slots.includes(slot);
       if (!moving) remap.set(slot, source.companies!.length);
-      this.addCompany(moving ? target : source, company, levels?.[slot] ?? 1, kits?.[slot]);
+      this.addCompany(moving ? target : source, company, levels?.[slot] ?? 1, kits?.[slot], men?.[slot]);
     });
     for (const project of this.state.factions[faction].projects) {
       if (project.kind !== "company" || project.army !== source.id) continue;
@@ -380,13 +391,15 @@ export class Engine {
 
   /** Army power (Stellaris-style single number): see armyPower in core/battle/profiles. */
   armyPower(unit: Unit) {
-    const companies = this.armyCompanies(unit).filter((company): company is NonNullable<typeof company> => !!company);
     const general = this.unitLeader(unit);
-    return armyPower(companies.map((company) => ({ company })), general ? leaderRank(general).level : 0);
+    return armyPower((unit.companies ?? []).flatMap((_, slot) => {
+      const company = this.armyCompanies(unit)[slot];
+      return company ? [{ company, men: this.war.men(unit, slot) }] : [];
+    }), general ? leaderRank(general).level : 0);
   }
 
   armyStrength(unit: Unit) {
-    return this.armyCompanies(unit).reduce((total, company) => total + (company?.soldiers ?? 0), 0);
+    return (unit.companies ?? []).reduce((total, _, slot) => total + this.war.men(unit, slot), 0);
   }
 
   armyCompanies(unit: Unit) {
@@ -957,6 +970,7 @@ export class Engine {
   canMove(faction: Id, unitId: number, city: Id): CommandResult {
     const u = this.state.units.find((x) => x.id === unitId);
     if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twój oddział." };
+    if (this.state.war?.pending) return { ok: false, reason: "Najpierw rozstrzygnij bitwę." };
     if (u.kind === "army" && this.state.factions[faction].projects.some((p) => p.kind === "company" && p.army === u.id && p.companySlot !== undefined))
       return { ok: false, reason: "Armia szkoli oddział w koszarach." };
     if (!this.cityById.has(city)) return { ok: false, reason: "Nieznane miejsce." };
@@ -990,6 +1004,11 @@ export class Engine {
     const from = u.leg ? u.leg.to : u.at;
     const path = from === city ? { cities: [from] } : this.graph.path(from, city)!;
     u.route = path.cities.slice(1);
+    if (!u.leg) this.startLeg(u);
+  }
+
+  /** After a halt (a battle), a unit goes on along its route. */
+  resumeMarch(u: Unit) {
     if (!u.leg) this.startLeg(u);
   }
 
@@ -1034,8 +1053,10 @@ export class Engine {
       if (!u.leg) continue;
       u.leg.daysLeft--;
       if (u.leg.daysLeft > 0) continue;
+      const from = u.leg.from;
       u.at = u.leg.to;
       u.leg = undefined;
+      if (this.war.encounter(u, from)) continue;
       if (u.kind === "scout") this.survey(u);
       if (u.kind === "raiders" && this.wilds.onArrive(u)) continue;
       this.startLeg(u);
@@ -1262,6 +1283,11 @@ export class Engine {
         if (!r.ok) return r;
         this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.city);
         return r;
+      }
+      case "fightBattle": {
+        const rec = this.war.pending;
+        if (!rec || !rec.sides.some((s) => s.faction === cmd.faction)) return { ok: false, reason: "Żadna bitwa nie czeka." };
+        return this.war.fight(rec.sides[0].faction === cmd.faction ? cmd.deploy : undefined);
       }
       case "stop": {
         const u = this.state.units.find((x) => x.id === cmd.unit);
@@ -1528,6 +1554,8 @@ export class Engine {
   /** Advance one game day. Order: units → projects → month rollover (economy, AI). */
   step(): void {
     const s = this.state;
+    // A battle waiting for the player holds the clock.
+    if (s.war?.pending) return;
     s.tick++;
     this.moveUnits();
     this.wilds.daily();
@@ -1677,6 +1705,7 @@ export class Engine {
       }
     }
     this.wilds.monthly();
+    this.war.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 

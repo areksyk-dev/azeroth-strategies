@@ -19,6 +19,8 @@ export interface BattleArmy {
   color: string;
   general?: { name: string; level: number };
   companies: CompanyDef[];
+  /** Soldiers in each company now, when some took losses earlier. */
+  men?: number[];
 }
 
 const ROLE_NAME: Record<CompanyDef["role"], string> = { infantry: "piechota", ranged: "strzelcy", cavalry: "jazda", support: "wsparcie", siege: "machiny" };
@@ -30,7 +32,7 @@ const ROLE_NAME: Record<CompanyDef["role"], string> = { infantry: "piechota", ra
 /** Factions whose troops are drawn as hooded outlaws. */
 export const OUTLAW = /bandit|defias|outlaw/i;
 
-export function BattleView({ field, title, player, enemy, edges, playerAttacks, seed, onClose }: {
+export function BattleView({ field, title, player, enemy, edges, playerAttacks, seed, onClose, onFight, replay }: {
   field: Field;
   title: string;
   player: BattleArmy;
@@ -39,15 +41,23 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
   playerAttacks: boolean;
   seed: number;
   onClose: () => void;
+  /** A campaign battle: the deployment is sent to the campaign when the battle starts, and it cannot be fought again. */
+  onFight?: (deploy: Placement[]) => void;
+  /** Watching a battle already fought: these were the player's placements. */
+  replay?: (Placement | undefined)[];
 }) {
   const own = 0 as const;
   const regs: ViewRegiment[] = useMemo(() => [
-    ...player.companies.map((company) => ({ side: 0 as const, company, men: company.soldiers, outlaw: OUTLAW.test(player.faction) })),
-    ...enemy.companies.map((company) => ({ side: 1 as const, company, men: company.soldiers, outlaw: OUTLAW.test(enemy.faction) })),
+    ...player.companies.map((company, i) => ({ side: 0 as const, company, men: player.men?.[i] ?? company.soldiers, outlaw: OUTLAW.test(player.faction) })),
+    ...enemy.companies.map((company, i) => ({ side: 1 as const, company, men: enemy.men?.[i] ?? company.soldiers, outlaw: OUTLAW.test(enemy.faction) })),
   ], [player, enemy]);
   const enemyPlaces = useMemo(() => autoDeploy(field, edges[1], enemy.companies, playerAttacks), [field, edges, enemy]);
-  const [places, setPlaces] = useState<Placement[]>(() => autoDeploy(field, edges[0], player.companies, !playerAttacks));
+  const [places, setPlaces] = useState<Placement[]>(() => {
+    const auto = autoDeploy(field, edges[0], player.companies, !playerAttacks);
+    return replay ? auto.map((a, i) => replay[i] ?? a) : auto;
+  });
   const [result, setResult] = useState<BattleResult | null>(null);
+  const fought = !!onFight || !!replay;
   const [drag, setDrag] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [preview, setPreview] = useState<{ p: Placement; info: DeployInfo } | null>(null);
@@ -99,18 +109,21 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
   };
 
   const start = () => {
+    onFight?.(places);
     const r = runBattle({
       field,
       seed,
       sides: [
-        { faction: player.faction, name: player.name, edge: edges[0], attacker: playerAttacks, general: player.general, companies: player.companies.map((company) => ({ company })) },
-        { faction: enemy.faction, name: enemy.name, edge: edges[1], attacker: !playerAttacks, general: enemy.general, companies: enemy.companies.map((company) => ({ company })) },
+        { faction: player.faction, name: player.name, edge: edges[0], attacker: playerAttacks, general: player.general, companies: player.companies.map((company, i) => ({ company, men: player.men?.[i] })) },
+        { faction: enemy.faction, name: enemy.name, edge: edges[1], attacker: !playerAttacks, general: enemy.general, companies: enemy.companies.map((company, i) => ({ company, men: enemy.men?.[i] })) },
       ],
       deploy: [places, enemyPlaces],
     });
     play.current = { t: 0, playing: true, speed: play.current.speed };
     setResult(r);
   };
+  // A replay starts at once.
+  useEffect(() => { if (replay) start(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const restart = () => { play.current = { t: 0, playing: false, speed: play.current.speed }; setResult(null); };
   const setSpeed = (s: number) => { play.current.speed = s; };
   const toggle = () => {
@@ -206,7 +219,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
               const notes = info(i, places[i]).notes.filter((x) => x.tone !== "info");
               return (
                 <li key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
-                  <span>{c.name}</span> <span className="muted tiny">{ROLE_NAME[c.role]} · {c.soldiers}</span>
+                  <span>{c.name}</span> <span className="muted tiny">{ROLE_NAME[c.role]} · {player.men?.[i] ?? c.soldiers}</span>
                   {notes.length > 0 && <span className={notes.some((x) => x.tone === "bad") ? "neg tiny" : "pos tiny"}> {notes.some((x) => x.tone === "bad") ? "▲" : "●"}</span>}
                 </li>
               );
@@ -216,7 +229,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
             <button type="button" className="btn" onClick={() => setPlaces(autoDeploy(field, edges[0], player.companies, !playerAttacks))}>Formacja domyślna</button>
             <button type="button" className="rbtn" onClick={start}>Rozpocznij bitwę</button>
           </div>
-          <button type="button" className="btn bv-close" onClick={onClose}>Wycofaj się</button>
+          {!onFight && <button type="button" className="btn bv-close" onClick={onClose}>Wycofaj się</button>}
         </aside>
       ) : (
         <aside className="bv-panel wframe right">
@@ -234,7 +247,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
             </p>
           )}
           <div className="bv-buttons">
-            <button type="button" className="btn" onClick={restart}>Rozstaw od nowa</button>
+            {!fought && <button type="button" className="btn" onClick={restart}>Rozstaw od nowa</button>}
             <button type="button" className="rbtn" onClick={onClose}>Zamknij</button>
           </div>
         </aside>
