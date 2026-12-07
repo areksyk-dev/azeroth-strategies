@@ -50,6 +50,7 @@ export const NATURE = {
   broadleaf: ["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5"],
   pine: ["PineTree_1", "PineTree_2", "PineTree_3", "PineTree_4", "PineTree_5"],
   birch: ["BirchTree_1", "BirchTree_2", "BirchTree_3"],
+  dead: ["CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3", "Willow_Dead_1"],
   bush: ["Bush_1", "Bush_2", "BushBerries_1"],
   rock: ["Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3"],
   wood: ["TreeStump_Moss", "WoodLog_Moss"],

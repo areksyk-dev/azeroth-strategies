@@ -11,6 +11,7 @@ export const MODELS = [
   "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5",
   "PineTree_1", "PineTree_2", "PineTree_3", "PineTree_4", "PineTree_5",
   "BirchTree_1", "BirchTree_2", "BirchTree_3",
+  "CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3", "Willow_Dead_1",
   "Bush_1", "Bush_2", "BushBerries_1", "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3", "TreeStump_Moss", "WoodLog_Moss",
 ];
 const [src, out] = process.argv.slice(2);

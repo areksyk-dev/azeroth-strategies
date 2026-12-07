@@ -83,7 +83,18 @@ const fbm = (x: number, y: number) => vnoise(x, y) * 0.5 + vnoise(x * 2.1, y * 2
 const PAL = {
   grass: new THREE.Color("#6f8a3e"), grassDry: new THREE.Color("#a29a55"), grassDeep: new THREE.Color("#4f6a2e"), forest: new THREE.Color("#3f4f26"),
   road: new THREE.Color("#8a6b48"), roadEdge: new THREE.Color("#7a6a44"), mud: new THREE.Color("#5d5236"), bed: new THREE.Color("#4a4d3c"),
-  rock: new THREE.Color("#8d8a7a"), farm: new THREE.Color("#c2a54e"), farmGreen: new THREE.Color("#8a9a3e"), outside: new THREE.Color("#55653a"),
+  rock: new THREE.Color("#8d8a7a"), snow: new THREE.Color("#eef1f4"), farm: new THREE.Color("#c2a54e"), farmGreen: new THREE.Color("#8a9a3e"), outside: new THREE.Color("#55653a"),
+};
+
+/** How a terrain's ground looks: rock colour, dry or burnt grass, snow line (metres). */
+const TERRAIN_LOOK: Record<string, { rock: THREE.Color; dry?: THREE.Color; dryAmount: number; snow?: number }> = {
+  default: { rock: new THREE.Color("#8d8a7a"), dryAmount: 0 },
+  peaks: { rock: new THREE.Color("#8a8984"), dryAmount: 0, snow: 36 },
+  mountains: { rock: new THREE.Color("#8a8984"), dryAmount: 0, snow: 40 },
+  redridge: { rock: new THREE.Color("#9a5a3c"), dry: new THREE.Color("#a08a4e"), dryAmount: 0.3 },
+  barren: { rock: new THREE.Color("#94704c"), dry: new THREE.Color("#a98f5c"), dryAmount: 0.55 },
+  blasted: { rock: new THREE.Color("#8a4a32"), dry: new THREE.Color("#9a6a44"), dryAmount: 0.7 },
+  volcanic: { rock: new THREE.Color("#3b3532"), dry: new THREE.Color("#5a4a3a"), dryAmount: 0.75 },
 };
 
 /** Ground colour at a point: meadow patches, dirt roads with soft verges, muddy banks, crop fields. */
@@ -93,8 +104,16 @@ function groundColor(site: BattleSiteDef, field: Field, x: number, y: number, c:
   const inside = x >= 0 && y >= 0 && x <= site.size[0] && y <= site.size[1];
   const cx = Math.min(site.size[0] - 0.01, Math.max(0, x)), cy = Math.min(site.size[1] - 0.01, Math.max(0, y));
   if (groundAt(field, cx, cy) === "forest") c.lerp(PAL.forest, 0.75);
-  const h = siteHeight(site, [cx, cy]);
-  if (h > 6) c.lerp(PAL.rock, smooth(6, 16, h) * 0.45 * smooth(0.4, 0.7, fbm(x * 0.08, y * 0.08)));
+  const look = TERRAIN_LOOK[site.terrain ?? ""] ?? TERRAIN_LOOK.default;
+  if (look.dry) c.lerp(look.dry, look.dryAmount);
+  const h = siteHeight(site, [x, y]);
+  if (h > 6) c.lerp(look.rock, smooth(6, 16, h) * 0.45 * smooth(0.4, 0.7, fbm(x * 0.08, y * 0.08)));
+  if (h > 10) {
+    // Bare rock on steep mountain sides, snow on the high peaks.
+    const slope = Math.hypot(siteHeight(site, [x + 1.5, y]) - siteHeight(site, [x - 1.5, y]), siteHeight(site, [x, y + 1.5]) - siteHeight(site, [x, y - 1.5])) / 3;
+    c.lerp(look.rock, smooth(0.35, 0.8, slope) * smooth(10, 18, h) * (0.75 + fbm(x * 0.12, y * 0.12) * 0.25));
+    if (look.snow) c.lerp(PAL.snow, smooth(look.snow, look.snow + 8, h + (fbm(x * 0.07, y * 0.07) - 0.5) * 10) * (1 - smooth(0.9, 1.4, slope) * 0.6));
+  }
   for (const f of site.features) {
     if (f.kind === "farm" && inPoly(x, y, f.poly)) {
       const rows = Math.sin((x * 0.8 + y * 0.35)) > 0 ? 1 : 0.82;
@@ -213,12 +232,14 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
     const trunk: { m: THREE.Matrix4 }[] = [], pine: { m: THREE.Matrix4; c: THREE.Color }[] = [], oak: { m: THREE.Matrix4; c: THREE.Color }[] = [];
     /** With the nature kit: spots by model. */
     const models = new Map<string, { m: THREE.Matrix4; c: THREE.Color }[]>();
+    /** Scorched and blighted lands grow dead trees. */
+    const burnt = ["volcanic", "blasted", "barren", "tainted"].includes(site.terrain ?? "");
     const pick = (list: readonly string[], k: number) => list[Math.min(list.length - 1, Math.floor(k * list.length))];
     const add = (x: number, y: number, s: number, isPine: boolean, lone = false) => {
       if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) return;
       if (nature) {
         const k = hash(x * 1.3, y * 0.7);
-        const name = isPine ? pick(NATURE.pine, k) : lone && k < 0.3 ? pick(NATURE.birch, k / 0.3) : pick(NATURE.broadleaf, k);
+        const name = burnt && (!isPine || k < 0.5) ? pick(NATURE.dead, hash(y, x * 0.9)) : isPine ? pick(NATURE.pine, k) : lone && k < 0.3 ? pick(NATURE.birch, k / 0.3) : pick(NATURE.broadleaf, k);
         const sc = s * (isPine ? 2.6 : 2.4);
         const m = place(x - W / 2, terrainY(site, x, y) - 0.2, y - H / 2, hash(x, y) * 6, sc, sc * (0.9 + hash(y, x) * 0.25));
         const c = new THREE.Color().setHSL(0.2 + hash(x, 5) * 0.08, 0.25, 0.86 + hash(y, 5) * 0.14);
@@ -242,6 +263,25 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
       if (groundAt(field, x, y) !== "open" || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
       add(x, y, 0.9 + hash(i, 13) * 0.4, false, true);
     }
+    // Mountain flanks: pines climb the slopes, boulders lie on the crags.
+    for (let i = 0; site.features.some((f) => f.kind === "ridge") && i < 900; i++) {
+      const x = -60 + hash(i, 31) * (W + 120), y = -60 + hash(i, 32) * (H + 120);
+      const h = siteHeight(site, [x, y]);
+      if (h < 5 || h > 30 + hash(i, 33) * 10) continue;
+      const inside = x >= 0 && y >= 0 && x < W && y < H;
+      const g = inside ? siteGround(site, [x, y]) : "hill";
+      if (g === "rock" || g === "water" || g === "road" || g === "building") continue;
+      if (hash(x * 0.05, y * 0.05) < 0.45) continue;
+      add(x, y, 0.75 + hash(i, 34) * 0.4, true);
+    }
+    for (let i = 0; nature && i < 500; i++) {
+      const x = hash(i, 41) * W, y = hash(i, 42) * H;
+      if (siteGround(site, [x, y]) !== "rock" || hash(i, 43) < 0.55) continue;
+      const k = hash(i, 44);
+      const c = new THREE.Color().setHSL(0.08, 0.08, 0.75 + hash(i, 45) * 0.2);
+      const name = pick(NATURE.rock, k);
+      (models.get(name) ?? models.set(name, []).get(name)!).push({ m: place(x - W / 2, terrainY(site, x, y) - 0.4, y - H / 2, hash(i, 46) * 6, 3 + k * 4), c });
+    }
     // Bushes and mossy rocks along forest edges and by the lone trees.
     for (let i = 0; nature && i < 260; i++) {
       const x = hash(i, 21) * W, y = hash(i, 22) * H;
@@ -249,6 +289,7 @@ function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
       if (g === "water" || g === "ford" || g === "road" || g === "building" || g === "bridge" || site.features.some((f) => f.kind === "farm" && inPoly(x, y, f.poly))) continue;
       if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) continue;
       const k = hash(i, 23);
+      if (burnt && k < 0.6 && hash(i, 27) < 0.7) continue;
       const name = k < 0.6 ? pick(NATURE.bush, k / 0.6) : pick(NATURE.rock, (k - 0.6) / 0.4);
       const sc = k < 0.6 ? 1.3 + hash(i, 24) * 0.8 : 0.9 + hash(i, 24) * 0.7;
       const c = new THREE.Color().setHSL(0.1, 0.1, 0.85 + hash(i, 25) * 0.15);
