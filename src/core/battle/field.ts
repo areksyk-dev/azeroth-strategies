@@ -214,6 +214,9 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
   }
   // The village: houses along the road near the middle, clear of the road, the river and each other.
   const built: { at: Vec2; r: number }[] = [];
+  // Houses and fields want level ground: not more than a metre and a half of fall across a house, four across a field.
+  const relief = { features } as BattleSiteDef;
+  const level = (pts: Vec2[], fall = 1.5) => { const hs = pts.map((q) => siteHeight(relief, q)); return Math.max(...hs) - Math.min(...hs) < fall; };
   const near = (p: Vec2, d: number) => built.some((b) => Math.hypot(b.at[0] - p[0], b.at[1] - p[1]) < b.r + d);
   for (let tries = 0; built.length < houses && tries < houses * 40; tries++) {
     const spread = 40 + built.length * 6;
@@ -225,6 +228,8 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     if (ridges.some((r) => distPath(p, r.path) < r.width * 0.45)) continue;
     const w = 8 + rnd() * 5, d = 6 + rnd() * 2.5;
     if (near(p, Math.max(w, d) * 0.6 + 4)) continue;
+    const e = Math.max(w, d) * 0.6;
+    if (!level([p, [p[0] - e, p[1] - e], [p[0] + e, p[1] - e], [p[0] - e, p[1] + e], [p[0] + e, p[1] + e]])) continue;
     // Houses face the road: their long side runs along it.
     const seg = road[p[0] < W / 2 ? 0 : 1], seg2 = road[p[0] < W / 2 ? 1 : 2];
     const rot = -Math.atan2(seg2[1] - seg[1], seg2[0] - seg[0]) + (rnd() - 0.5) * 0.25;
@@ -239,6 +244,7 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
     if (river && poly.some((q) => distPath(q, river.path) < river.width)) continue;
     if (hasRoad && poly.some((q) => distPath(q, road) < 8)) continue;
     if (ridges.some((r) => poly.some((q) => distPath(q, r.path) < r.width * 0.55))) continue;
+    if (!level([[cx, cy], ...poly], 4)) continue;
     features.push({ kind: "farm", poly });
   }
   return { id, name, size: [W, H], features, town: houses >= 16, terrain };
