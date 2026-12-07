@@ -17,7 +17,7 @@ export function useBattleField(data: GameData, city: string): Field | null {
     const terrain = data.world.regions.find((r) => r.id === settlement?.region)?.terrain ?? "plains";
     fetch(`${import.meta.env.BASE_URL}data/battlesites/${city}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .catch(() => generateSite(city, settlement?.name ?? city, terrain))
+      .catch(() => generateSite(city, settlement?.name ?? city, terrain, true, data.content.settlementKinds.find((k) => k.id === settlement?.kind)?.major ? 16 : 9))
       .then((s: BattleSiteDef) => live && setSite(s));
     return () => { live = false; };
   }, [data, city]);
@@ -25,16 +25,17 @@ export function useBattleField(data: GameData, city: string): Field | null {
 }
 
 /**
- * Practice battle at Goldshire: the player's first army (or a sample host) from the west
+ * Practice battle in a town (Goldshire by default): the player's first army (or a sample host) from the west
  * attacks a Defias band holding the far bank. Opens from the Armies panel.
  */
-export function TestBattle({ data, engine, onClose }: { data: GameData; engine: Engine; onClose: () => void }) {
-  const field = useBattleField(data, "s_goldshire");
+export function TestBattle({ data, engine, city = "s_goldshire", onClose }: { data: GameData; engine: Engine; city?: string; onClose: () => void }) {
+  const field = useBattleField(data, city);
   const companies = data.content.companies ?? [];
   const byId = (id: string) => companies.find((c) => c.id === id)!;
   const me = data.scenario.factions.find((f) => f.id === engine.state.player)!;
   const foe = data.scenario.factions.find((f) => f.id !== me.id && /bandit|defias/i.test(f.id + f.name)) ?? data.scenario.factions.find((f) => f.id !== me.id)!;
-  const army = engine.unitsOf(me.id).find((u) => u.kind === "army" && (u.companies?.length ?? 0) > 0);
+  const armies = engine.unitsOf(me.id).filter((u) => u.kind === "army" && (u.companies?.length ?? 0) > 0);
+  const army = armies.find((u) => u.at === city) ?? armies[0];
   const leader = army?.leader != null ? engine.state.factions[me.id].leaders.find((l) => l.id === army.leader) : undefined;
   const player: BattleArmy = {
     faction: me.id,

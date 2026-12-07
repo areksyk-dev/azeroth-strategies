@@ -47,7 +47,7 @@ function CityArt({ scene }: { scene: string }) {
   return <div className={`city-art city-art-${scene}`} aria-hidden="true"><div /></div>;
 }
 
-export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, onOpenArmies, onOpenTechnology }: {
+export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, onOpenArmies, onOpenTechnology, onView3D }: {
   data: GameData;
   engine: Engine;
   city: Id;
@@ -56,6 +56,8 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   onRegion: () => void;
   onOpenArmies: () => void;
   onOpenTechnology: (technology: TechnologyDef) => void;
+  /** Opens the town in 3D (its battlefield, with the armies standing there). */
+  onView3D?: () => void;
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("construction");
   const [selection, setSelection] = useState<{ district: Id | null; building?: Id }>({ district: null });
@@ -248,6 +250,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
         <button type="button" className="city-icon-button city-close" onClick={onClose} aria-label="Zamknij zarządzanie miastem"><Icon name="close" /></button>
         <div className="city-banner-content">
           <button type="button" className="city-back" onClick={onRegion}>← {region?.name ?? "Podregion"}</button>
+          {onView3D && <button type="button" className="city-back city-view3d" onClick={onView3D}>Widok 3D osady ›</button>}
           <h2>{place.name}</h2>
           <p>{kind?.name} · {level?.name} {state.level}{!engine.isCrossroads(city) && ` · ${specialization.name}`}</p>
         </div>
