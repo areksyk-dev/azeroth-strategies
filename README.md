@@ -26,10 +26,18 @@ npm run build      # wersja statyczna w dist/
 | 1–5 | prędkość |
 | WASD / strzałki, przeciąganie myszą | przesuwanie mapy |
 | kółko myszy | przybliżenie do kursora, wejście do podregionu 3D przy największym zbliżeniu |
+| Shift + przeciągnięcie lewym przyciskiem | zaznacz własne oddziały w prostokącie |
+| prawy przycisk na celu | otwórz rozkazy dla zaznaczenia |
 | Home | wyśrodkuj mapę |
 | Esc | powrót z podregionu 3D lub zamknięcie panelu / menu |
 
 Do widoku 3D możesz też wejść przyciskiem po wybraniu podregionu. Wrócisz na mapę świata po oddaleniu kamery, klawiszem Esc lub przyciskiem. Teren podregionu powstaje przy wejściu. Oddziały poruszają się po drogach zgodnie z trasą kampanii.
+
+## Armie
+
+Koszary realizują po jednym zleceniu na miasto. Miasta pracują równolegle. Gotowe kompanie uzupełniają armie stacjonujące w mieście, według dostępnych miejsc. W razie braku miejsca powstaje nowa armia. Bazowy limit dowodzenia to 6 kompanii, a limit wojskowy frakcji to 12 kompanii przed premiami. W panelu **Armie w polu** wybierz kompanie i przenieś je do innej armii w tej samej osadzie albo wydziel nową.
+
+Technologie i generał zwiększają limit dowodzenia. Koszary, technologie i marszałek w radzie podnoszą limit frakcji. Każda kompania kosztuje 1 złoto miesięcznie, a przekroczenie limitu frakcji o dany procent podnosi o ten procent koszt utrzymania wszystkich kompanii.
 
 ## Dane
 
