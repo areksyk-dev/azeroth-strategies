@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CompanyDef, ContentDef } from "../src/core/data/types";
+import { equippedCompany } from "../src/core/sim/armory";
 import { buildField, generateSite, groundAt, type BattleSiteDef } from "../src/core/battle/field";
 import { autoDeploy, deploymentInfo, inZone, runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../src/core/battle/sim";
 
@@ -110,6 +111,40 @@ describe("battle", () => {
     expect(morale(ahead)).toBe(morale(behind) - 15);
     expect(behind.winner).toBe(1);
     expect(ahead.winner).toBe(0);
+  });
+
+  it("lets a braced pike company counter cavalry of the same command cost", () => {
+    const fight = setup(plain, ["mounted_patrol"], ["ash_pikemen"]);
+    const baseline = company("ash_pikemen");
+    const withoutCounter = structuredClone(fight);
+    withoutCounter.sides[1].companies = [{
+      company: { ...baseline, combat: { ...baseline.combat, brace: 0, meleeVs: {} } },
+    }];
+    const pikes = runBattle(fight);
+    const generic = runBattle(withoutCounter);
+    // Compare the same moment of the clash, before either cavalry regiment routs.
+    const firstClash = (result: typeof pikes) => result.frames.find((frame) => frame.t === 38)!.u;
+    expect(firstClash(pikes)[0][2]).toBeLessThan(firstClash(generic)[0][2]);
+    expect(firstClash(pikes)[1][2]).toBeGreaterThan(firstClash(generic)[1][2]);
+  });
+
+  it("makes ranged armor piercing effective against a protected regiment", () => {
+    const fight = setup(plain, ["oak_crossbowmen"], ["royal_guard"], {
+      deploy: [[{ x: 65, y: 55 }], [{ x: 95, y: 55 }]],
+    });
+    const copy = structuredClone(fight);
+    copy.sides[0].companies[0].company.combat!.armorPierce = 0;
+    expect(runBattle(fight).shots[0].hit).toBeGreaterThan(runBattle(copy).shots[0].hit);
+  });
+
+  it("uses the assigned potion once when the company drops below the battle threshold", () => {
+    const fight = setup(plain, ["footmen"], ["footmen"]);
+    fight.sides[0].companies[0].company = equippedCompany(company("footmen"), {
+      potion: { id: "red_draught", level: 2 },
+    });
+    const result = runBattle(fight);
+    const uses = result.log.filter((event) => event.text.includes("używają mikstur"));
+    expect(uses.map((event) => event.side)).toEqual([0]);
   });
 
   it("uses real company data for every company", () => {

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { CompanyDef } from "../../core/data/types";
 import { MOVE_COST, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field } from "../../core/battle/field";
 import type { Vec2 } from "../../core/data/types";
+import { distToRingEdge } from "../../core/geo/geometry";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { kitMesh, kitModel, loadKit, setFrame, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
@@ -110,31 +111,46 @@ function groundColor(site: BattleSiteDef, field: Field, x: number, y: number, c:
   c.offsetHSL(0, 0, (hash(x * 1.3, y * 1.7) - 0.5) * 0.035);
 }
 
-function Terrain({ field, onPoint }: { field: Field; onPoint: (p: Placement | null, e: ThreeEvent<PointerEvent>) => void }) {
+function Terrain({ field, onPoint, boundary, tint }: {
+  field: Field;
+  onPoint?: (p: Placement | null, e: ThreeEvent<PointerEvent>) => void;
+  boundary?: Vec2[][];
+  tint?: string;
+}) {
   const { site } = field;
   const [W, H] = site.size;
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(W + 160, H + 160, Math.round((W + 160) / 1.25), Math.round((H + 160) / 1.25));
+    const padding = boundary ? 42 : 160;
+    const step = boundary ? 2.5 : 1.25;
+    const g = new THREE.PlaneGeometry(W + padding, H + padding, Math.round((W + padding) / step), Math.round((H + padding) / step));
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position;
     const col = new Float32Array(pos.count * 3);
     const c = new THREE.Color();
+    const shade = tint ? new THREE.Color(tint) : null;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i) + W / 2, y = pos.getZ(i) + H / 2;
       pos.setY(i, terrainY(site, x, y));
       groundColor(site, field, x, y, c);
+      if (shade) c.lerp(shade, 0.52);
+      if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) {
+        const distance = Math.min(...boundary.map((ring) => distToRingEdge([x, y], ring)));
+        const edge = smooth(0, 7, distance);
+        c.lerp(PAL.outside, 0.65 * edge).multiplyScalar(1 - 0.48 * edge);
+      }
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
     return g;
-  }, [field, site, W, H]);
+  }, [field, site, W, H, boundary, tint]);
+  useEffect(() => () => geo.dispose(), [geo]);
   const toField = (p: THREE.Vector3): Placement => ({ x: p.x + W / 2, y: p.z + H / 2 });
   return (
     <mesh geometry={geo} receiveShadow
-      onPointerMove={(e) => onPoint(toField(e.point), e)}
-      onPointerDown={(e) => onPoint(toField(e.point), e)}
-      onPointerLeave={(e) => onPoint(null, e)}>
+      onPointerMove={onPoint && ((e) => onPoint(toField(e.point), e))}
+      onPointerDown={onPoint && ((e) => onPoint(toField(e.point), e))}
+      onPointerLeave={onPoint && ((e) => onPoint(null, e))}>
       <meshStandardMaterial vertexColors roughness={0.97} />
     </mesh>
   );
@@ -143,6 +159,7 @@ function Terrain({ field, onPoint }: { field: Field; onPoint: (p: Placement | nu
 function Water({ site }: { site: BattleSiteDef }) {
   const [W, H] = site.size;
   const mat = useMemo(() => new THREE.MeshPhongMaterial({ color: "#1f3c44", specular: "#2a3a40", shininess: 40, transparent: true, opacity: 0.92 }), []);
+  useEffect(() => () => mat.dispose(), [mat]);
   useFrame(({ clock }) => { mat.color.setHSL(0.53, 0.37, 0.19 + Math.sin(clock.elapsedTime * 0.6) * 0.006); });
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.9, 0]} material={mat} receiveShadow>
@@ -168,7 +185,7 @@ function Scatter({ geo, spots, material, shadow = true }: { geo: THREE.BufferGeo
 const place = (x: number, y: number, z: number, ry: number, s: number, sy = s) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, sy, s));
 
-function Trees({ field }: { field: Field }) {
+function Trees({ field, boundary }: { field: Field; boundary?: Vec2[][] }) {
   const { site } = field;
   const [W, H] = site.size;
   const geos = useMemo(() => {
@@ -189,6 +206,7 @@ function Trees({ field }: { field: Field }) {
   const spots = useMemo(() => {
     const trunk: { m: THREE.Matrix4 }[] = [], pine: { m: THREE.Matrix4; c: THREE.Color }[] = [], oak: { m: THREE.Matrix4; c: THREE.Color }[] = [];
     const add = (x: number, y: number, s: number, isPine: boolean) => {
+      if (boundary && !boundary.some((ring) => inPoly(x, y, ring))) return;
       const m = place(x - W / 2, terrainY(site, x, y) - 0.3, y - H / 2, hash(x, y) * 6, s, s * (0.85 + hash(y, x) * 0.35));
       trunk.push({ m });
       const c = new THREE.Color();
@@ -207,18 +225,22 @@ function Trees({ field }: { field: Field }) {
       add(x, y, 0.9 + hash(i, 13) * 0.4, false);
     }
     // Woods beyond the field so it never ends at a hard edge.
-    for (let i = 0; i < 1400; i++) {
+    for (let i = 0; !boundary && i < 1400; i++) {
       const a = hash(i, 1) * Math.PI * 2, d = 8 + hash(i, 2) * 70;
       const x = W / 2 + Math.cos(a) * (W / 2 + d), y = H / 2 + Math.sin(a) * (H / 2 + d);
       if (x > -2 && y > -2 && x < W + 2 && y < H + 2) continue;
       add(x, y, 0.85 + hash(i, 3) * 0.6, hash(i, 4) < 0.55);
     }
     return { trunk, pine, oak };
-  }, [field, site, W, H]);
+  }, [field, site, W, H, boundary]);
   const mats = useMemo(() => ({
     trunk: new THREE.MeshStandardMaterial({ color: "#4a3524", roughness: 1 }),
     leaf: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, flatShading: true }),
   }), []);
+  useEffect(() => () => {
+    Object.values(geos).forEach((geometry) => geometry.dispose());
+    Object.values(mats).forEach((material) => material.dispose());
+  }, [geos, mats]);
   return (
     <group>
       <Scatter geo={geos.trunk} spots={spots.trunk} material={mats.trunk} />
@@ -931,4 +953,4 @@ export function SceneSetting({ site }: { site: BattleSiteDef }) {
   );
 }
 
-export { Terrain, Trees, Zones, Decor };
+export { Terrain, Trees, Zones, Decor, Water };

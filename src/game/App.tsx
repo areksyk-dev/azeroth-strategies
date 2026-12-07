@@ -1,10 +1,10 @@
 import { unitPos } from "../core/geo/unitPos";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { GameData, Id } from "../core/data/types";
 import { validateAll, validateScenario } from "../core/data/validate";
 import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
-import { regionLabelPoint } from "../core/geo/geometry";
+import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
 import { MapView, type MapMenu, type MapMode } from "./map/MapView";
 import type { CameraFocus } from "./map/CameraRig";
@@ -35,9 +35,13 @@ export function App({ data: rawData }: { data: GameData }) {
   useSyncExternalStore(client.subscribe, client.getVersion);
   const state = client.state;
 
+  const [regional, setRegional] = useState<Id | null>(null);
   const [selected, setSelected] = useState<Id | null>(null);
   const [selectedCity, setSelectedCity] = useState<Id | null>(null);
-  const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
+  const [unitSelection, setUnitSelection] = useState<number[]>([]);
+  const selectedUnits = unitSelection.filter((id) => state.units.some((unit) => unit.id === id));
+  const selectedUnit = selectedUnits.length === 1 ? selectedUnits[0] : null;
+  const setSelectedUnit = (id: number | null) => setUnitSelection(id === null ? [] : [id]);
   const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
@@ -49,6 +53,15 @@ export function App({ data: rawData }: { data: GameData }) {
   const [town, setTown] = useState<Id | null>(() => (location.hash.startsWith("#osada=") ? location.hash.slice(7) : null));
   const [toast, setToast] = useState<string | null>(notice);
   const lastSpeed = useRef(1);
+  const changeRegionView = useCallback((region: Id | null) => {
+    setRegional(region);
+    setCtx(null);
+    if (region) {
+      setSelected(region);
+      setSelectedCity(null);
+      setTab(null);
+    }
+  }, []);
   const issues = useMemo(() => validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error"), [data]);
 
   const say = (t: string) => {
@@ -59,6 +72,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const focusCity = (id: Id) => {
     const c = data.world.settlements.find((x) => x.id === id);
     if (!c) return;
+    if (regional !== c.region) setRegional(null);
     setSelected(c.region);
     setSelectedCity(id);
     setTab("region");
@@ -67,6 +81,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const focusRegion = (id: Id) => {
     const r = data.world.regions.find((x) => x.id === id);
     if (!r) return;
+    if (regional !== id) setRegional(null);
     const p = regionLabelPoint(data.world, r);
     setSelected(id);
     setSelectedCity(null);
@@ -92,14 +107,17 @@ export function App({ data: rawData }: { data: GameData }) {
       } else if (/^[1-5]$/.test(e.key)) setSpeed(Number(e.key));
       else if (e.key === "Escape") {
         if (document.querySelector("[popover]:popover-open")) return;
-        if (selectedUnit != null) setSelectedUnit(null);
+        if (town) return; // the town view closes itself
+        if (ctx) setCtx(null);
+        else if (regional && !menu && !battle) changeRegionView(null);
+        else if (selectedUnits.length) setUnitSelection([]);
         else if (tab) setTab(null);
         else setMenu((m) => !m);
       }
     };
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
-  }, [client, tab, selectedUnit]);
+  }, [client, tab, selectedUnits.length, ctx, regional, menu, battle, town, changeRegionView]);
 
   // A new event pop-up pauses the game, as in Stellaris; the player resumes after reading it.
   const lastNotice = useRef(0);
@@ -136,7 +154,10 @@ export function App({ data: rawData }: { data: GameData }) {
     setSelectedUnit(id);
     const unit = state.units.find((item) => item.id === id);
     if (!unit) return;
-    const [x, y] = unitPos(engine.graph, data.world, unit);
+    const point = unitPos(engine.graph, data.world, unit, client.dayFraction());
+    const [x, y] = point;
+    const viewed = data.world.regions.find((region) => region.id === regional);
+    if (viewed && !pointInRegion(data.world, viewed, point)) setRegional(null);
     setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
   const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
@@ -157,10 +178,17 @@ export function App({ data: rawData }: { data: GameData }) {
         mode={mode}
         selected={selected}
         focus={focus}
-        selectedUnit={selectedUnit}
+        regional={regional}
+        onRegionView={changeRegionView}
+        dayFraction={client.dayFraction}
+        selectedUnits={selectedUnits}
+        onBoxSelectUnits={setUnitSelection}
         onSelectUnit={setSelectedUnit}
         selectedCity={selectedCity}
-        onSelectCity={setSelectedCity}
+        onSelectCity={(id) => {
+          setSelectedCity(id);
+          if (regional && id) setTab("region");
+        }}
         onEnterCity={(id) => { setSpeed(0); setTown(id); }}
         onOrder={(id, at) => setCtx({ ...at, city: id })}
         onContext={setCtx}
@@ -193,10 +221,14 @@ export function App({ data: rawData }: { data: GameData }) {
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
         onTestBattle={() => { setSpeed(0); setBattle("s_goldshire"); }} />}
       {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
-      <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnit={selectedUnit} onSelectUnit={focusUnit} />
-      <MapModes mode={mode} onMode={setMode} />
+      {selectedUnits.length > 1 && <div className="unit-selection-status" role="status">
+        Zaznaczone oddziały: {selectedUnits.length}
+        <button type="button" className="btn" onClick={() => setUnitSelection([])}>Odznacz</button>
+      </div>}
+      <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnits={selectedUnits} onSelectUnit={focusUnit} />
+      {!regional && <MapModes mode={mode} onMode={setMode} />}
       {ctx && (
-        <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
+        <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} selectedUnits={selectedUnits} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
       )}
       {state.log.length > 0 && (
         <button type="button" className="lastevent" onClick={() => setTab("chronicle")}>

@@ -135,7 +135,7 @@ describe("human armies (M3)", () => {
     expect(e.canRecruitCompany("f_bandits", city, "footmen").ok).toBe(false);
     expect(e.apply({ type: "recruitCompany", faction: me, city, company: "footmen" }).ok).toBe(true);
     expect(faction.resources.manpower).toBe(30);
-    expect(e.canRecruitCompany(me, city, "footmen").ok).toBe(false);
+    expect(e.canRecruitCompany(me, city, "footmen").ok).toBe(true);
     until(e, () => e.armiesAt(me, city).length === 1);
     const [army] = e.armiesAt(me, city);
     expect(e.armyStrength(army)).toBe(20);
@@ -179,6 +179,119 @@ describe("human armies (M3)", () => {
     until(e, () => e.armiesAt(me, city).length > 0);
     expect(e.armiesAt(me, city)[0].id).not.toBe(army.id);
     expect(e.armyStrength(army)).toBe(20);
+  });
+
+  it("keeps FIFO queues per city across a save and starts a second army when the first is full", () => {
+    const data = kraina();
+    const e = Engine.newGame(data);
+    for (const f of e.scenario.factions) f.ai = "none";
+    const city = e.capitalCity(me)!;
+    const second = e.graph.neighbours(city)[0].to;
+    e.state.cities[second] = { owner: me, level: 2, pop: 10, buildings: ["barracks"] };
+    Object.assign(e.state.factions[me].resources, { gold: 10000, manpower: 10000 });
+    for (let i = 0; i < 7; i++) expect(e.apply({ type: "recruitCompany", faction: me, city, company: "footmen" }).ok).toBe(true);
+    expect(e.apply({ type: "recruitCompany", faction: me, city: second, company: "footmen" }).ok).toBe(true);
+    const loaded = new Engine(data, fromSave(toSave(e.state), data).state!);
+    const [first, waiting] = loaded.trainingQueue(me, city);
+    const [parallel] = loaded.trainingQueue(me, second);
+    loaded.step();
+    expect(first.daysLeft).toBe(first.daysTotal - 1);
+    expect(waiting.daysLeft).toBe(waiting.daysTotal);
+    expect(parallel.daysLeft).toBe(parallel.daysTotal - 1);
+    expect(loaded.isProjectQueued(me, waiting)).toBe(true);
+    loaded.run(first.daysTotal - 1);
+    expect(waiting.daysLeft).toBe(waiting.daysTotal);
+    until(loaded, () => !loaded.trainingQueue(me, city).length);
+    expect(loaded.armiesAt(me, city).map((army) => army.companies?.length)).toEqual([6, 1]);
+    expect(loaded.armiesAt(me, second)).toHaveLength(1);
+  });
+
+  it("preserves ranks and queued training slots while splitting and merging armies", () => {
+    const e = Engine.newGame(kraina());
+    const city = e.capitalCity(me)!;
+    (e.state.cities[city].buildingLevels ??= {}).barracks = 5;
+    Object.assign(e.state.factions[me].resources, { gold: 10000, manpower: 10000 });
+    const source = { id: e.state.nextId++, faction: me, kind: "army" as const, name: "Armia", at: city,
+      route: [], companies: ["footmen", "footmen", "footmen"], companyLevels: { 0: 2, 1: 3, 2: 4 } };
+    e.state.units.push(source);
+    expect(e.apply({ type: "trainCompany", faction: me, army: source.id, slot: 2 }).ok).toBe(true);
+    const split = { type: "transferCompanies", faction: me, source: source.id, target: null, slots: [0, 1] } as const;
+    expect(e.apply({ ...split, slots: [2] }).ok).toBe(false);
+    expect(e.apply({ ...split, slots: [...split.slots] }).ok).toBe(true);
+    const detached = e.armiesAt(me, city).find((unit) => unit !== source)!;
+    expect(detached.companyLevels).toEqual({ 0: 2, 1: 3 });
+    expect(source.companyLevels).toEqual({ 0: 4 });
+    expect(e.trainingQueue(me, city)[0].companySlot).toBe(0);
+    expect(e.apply({ ...split, source: detached.id, target: source.id, slots: [0, 1] }).ok).toBe(true);
+    expect(e.armiesAt(me, city)).toEqual([source]);
+    until(e, () => source.companyLevels[0] === 5);
+    expect(source.companyLevels).toEqual({ 0: 5, 1: 2, 2: 3 });
+  });
+
+  it("raises command and faction limits and charges the excess in the monthly budget", () => {
+    const data = kraina();
+    data.content.research = load<ResearchDef>("content/technologies.json");
+    const e = Engine.newGame(data);
+    const city = e.capitalCity(me)!;
+    const faction = e.state.factions[me];
+    const officer = { id: e.state.nextId++, name: "Generał", birthYear: 1, xp: 30,
+      career: "marshal" as const, trait: "drillmaster" as const };
+    faction.leaders.push(officer);
+    const base = e.militaryCapacity(me).limit;
+    for (let i = 0; i < 4; i++) e.state.units.push({ id: e.state.nextId++, faction: me, kind: "army",
+      name: `Armia ${i}`, at: city, route: [], companies: Array(6).fill("footmen") });
+    expect(e.militaryCapacity(me).used).toBe(24);
+    expect(e.monthlyBalance(me).lines.find((line) => line.label === "Przekroczenie limitu wojskowego")?.bag.gold)
+      .toBeCloseTo(-24 * (24 / base - 1));
+    expect(e.armyCapacity(me, officer)).toBe(9);
+    faction.research!.completed.push("society.military.05", "society.military.08");
+    expect(e.apply({ type: "appoint", faction: me, seat: "marshal", leader: officer.id }).ok).toBe(true);
+    expect(e.armyCapacity(me, officer)).toBe(11);
+    expect(e.militaryCapacity(me)).toMatchObject({ limit: base + 12, surcharge: 0 });
+    expect(e.canTransferCompanies(me, e.armiesAt(me, city)[0].id, e.armiesAt(me, city)[1].id, [0, 1, 2]).ok).toBe(false);
+  });
+
+  it("issues one group movement order and rejects a mixed-faction selection atomically", () => {
+    const e = Engine.newGame(kraina());
+    const city = e.capitalCity(me)!;
+    const destination = e.graph.neighbours(city)[0].to;
+    const [scout, builder] = e.unitsOf(me);
+    const rival = e.state.units.find((unit) => unit.faction !== me)!;
+    const order = { type: "moveGroup", faction: me, city: destination } as const;
+    expect(e.apply({ ...order, units: [scout.id, rival.id] }).ok).toBe(false);
+    expect(scout.leg).toBeUndefined();
+    expect(e.apply({ ...order, units: [scout.id, builder.id, scout.id] }).ok).toBe(true);
+    expect(scout.leg?.to).toBe(destination);
+    expect(builder.leg?.to).toBe(destination);
+  });
+
+  it("uses weighted command points for recruiting, transfers, officer changes and upkeep", () => {
+    const data = kraina();
+    const e = Engine.newGame(data);
+    for (const faction of e.scenario.factions) faction.ai = "none";
+    const city = e.capitalCity(me)!;
+    (e.state.cities[city].buildingLevels ??= {}).barracks = 5;
+    Object.assign(e.state.factions[me].resources, { gold: 10000, manpower: 10000, alloys: 200 });
+    for (const company of ["footmen", "ash_pikemen", "royal_guard"])
+      expect(e.apply({ type: "recruitCompany", faction: me, city, company }).ok).toBe(true);
+    until(e, () => !e.trainingQueue(me, city).length);
+    const [light, heavy] = e.armiesAt(me, city);
+    expect(light.companies).toEqual(["footmen", "ash_pikemen"]);
+    expect(heavy.companies).toEqual(["royal_guard"]);
+    expect(e.armyCommandCost(light)).toBe(3);
+    expect(e.armyCommandCost(heavy)).toBe(4);
+    expect(e.militaryCapacity(me).used).toBe(7);
+    expect(e.monthlyBalance(me).lines.find((line) => line.label === "Utrzymanie armii")?.bag.gold).toBe(-7);
+    expect(e.canTransferCompanies(me, light.id, heavy.id, [0, 1]).ok).toBe(false);
+
+    const leader = { id: e.state.nextId++, name: "Dowódca", birthYear: 1, xp: 0,
+      career: "marshal" as const, trait: "drillmaster" as const };
+    e.state.factions[me].leaders.push(leader);
+    expect(e.apply({ type: "assignGeneral", faction: me, army: heavy.id, leader: leader.id }).ok).toBe(true);
+    expect(e.apply({ type: "transferCompanies", faction: me, source: light.id, target: heavy.id, slots: [0, 1] }).ok).toBe(true);
+    expect(e.canAssignGeneral(me, heavy.id, null).ok).toBe(false);
+    const restored = new Engine(data, fromSave(toSave(e.state), data).state!);
+    expect(restored.armyCommandCost(restored.armiesAt(me, city)[0])).toBe(7);
   });
 
   it("recruits a company at a selected level and trains the saved roster slot up to level five", () => {

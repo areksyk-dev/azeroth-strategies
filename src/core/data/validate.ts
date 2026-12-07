@@ -1,3 +1,4 @@
+import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
@@ -223,6 +224,15 @@ export function validateContent(c: ContentDef): Issue[] {
       || [company.soldiers, company.days, company.barracksLevel].some((value) => !Number.isInteger(value) || value <= 0)
       || company.barracksLevel > (c.rules.buildingLevels?.length ?? 1))
       out.push({ severity: "error", file: "content", field, message: "Nieprawidłowa rola, liczebność, czas lub poziom koszar." });
+    if (company.commandCost !== undefined && (!Number.isInteger(company.commandCost) || company.commandCost < 1 || company.commandCost > BASE_ARMY_CAPACITY))
+      out.push({ severity: "error", file: "content", field: `${field}.commandCost`, message: `Koszt dowodzenia musi być całkowity, od 1 do ${BASE_ARMY_CAPACITY}.` });
+    const combat = company.combat;
+    if (combat && ([combat.brace, combat.armorPierce, combat.splash].some((value) =>
+      value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1))
+      || [combat.rally, combat.shock].some((value) => value !== undefined && (!Number.isFinite(value) || value < 0))
+      || [combat.meleeVs, combat.rangedVs].some((table) => Object.entries(table ?? {}).some(([role, factor]) =>
+        !["infantry", "ranged", "cavalry", "support", "siege"].includes(role) || !Number.isFinite(factor) || factor <= 0))))
+      out.push({ severity: "error", file: "content", field: `${field}.combat`, message: "Nieprawidłowy parametr taktyczny oddziału." });
     const ranks = company.rankNames;
     if (ranks !== undefined && (!Array.isArray(ranks) || ranks.length !== 4
       || ranks.some((name) => typeof name !== "string" || !name.trim())
@@ -232,6 +242,9 @@ export function validateContent(c: ContentDef): Issue[] {
   const terrainIds = new Set(c.terrains.map((terrain) => terrain.id));
   const occupations = c.occupations ?? [];
   const occupationIds = new Set(occupations.map((occupation) => occupation.id));
+  const retiredDistricts = c.buildings.flatMap((building) => building.district?.replaces ?? []);
+  if (dupes(retiredDistricts).length || retiredDistricts.some((id) => !id || localBuildingIds.has(id)))
+    out.push({ severity: "error", file: "content", field: "buildings", message: "Scalane dzielnice wymagają unikalnych, wycofanych identyfikatorów." });
   for (const id of dupes(occupations.map((occupation) => occupation.id)))
     out.push({ severity: "error", file: "content", field: "occupations", message: `Zdublowany zawód „${id}”.` });
   for (const b of c.buildings) {
@@ -243,6 +256,13 @@ export function validateContent(c: ContentDef): Issue[] {
     if (b.district) {
       const field = `buildings.${b.id}.district`;
       if (b.district.output) checkAmounts(`${field}.output`, b.district.output);
+      const allowedTerrain = (terrain: Id) => terrainIds.has(terrain) && (b.district?.terrains?.includes(terrain) ?? true);
+      if (Object.entries(b.district.outputTerrains ?? {}).some(([resource, terrains]) =>
+        b.district?.output?.[resource] == null || !terrains?.length || terrains.some((terrain) => !allowedTerrain(terrain))))
+        out.push({ severity: "error", file: "content", field: `${field}.outputTerrains`, message: "Wskaż dozwolony teren dla produkowanego surowca." });
+      if (Object.entries(b.district.occupationByTerrain ?? {}).some(([terrain, occupation]) =>
+        !allowedTerrain(terrain) || !occupation || !occupationIds.has(occupation) || b.jobs === 0))
+        out.push({ severity: "error", file: "content", field: `${field}.occupationByTerrain`, message: "Wskaż dozwolony teren i istniejący zawód." });
       if (b.resource || b.trains || b.recipe || (!b.housing && !b.district.output) || b.district.terrains?.some((terrain) => !terrainIds.has(terrain)))
         out.push({ severity: "error", file: "content", field, message: "Dzielnica wymaga efektu oraz prawidłowych typów terenu." });
       if ([b.district.buildingSlots, b.district.maxSectors].some((value) => value != null && (!Number.isInteger(value) || value <= 0))
@@ -321,7 +341,7 @@ function validateResearch(content: ContentDef): Issue[] {
   const byId = new Map(data.technologies.map((technology) => [technology.id, technology]));
   const buildings = new Set(content.buildings.map((building) => building.id));
   const resources = new Set(content.resources.map((resource) => resource.id));
-  const targets = new Set(["housing", "growth", "construction", "training", "claim",
+  const targets = new Set(["housing", "growth", "construction", "training", "claim", "armyCapacity", "militaryCapacity",
     ...RESEARCH_AREAS.map((field) => `research:${field}`), ...[...resources].map((id) => `yield:${id}`),
     ...content.buildings.filter((building) => building.resource || building.recipe || building.district?.output || data.buildings[building.id])
       .map((building) => `output:${building.id}`)]);
@@ -359,8 +379,11 @@ function validateResearch(content: ContentDef): Issue[] {
     }
     if (tech.discoveryOnly && !data.sites.some((site) => site.unlock === tech.id)) err(field, "Brak źródła odkrycia tej technologii.");
     for (const effect of tech.effects) {
-      if (effect.kind === "bonus" && (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0))
-        err(field, "Nieprawidłowy cel lub wartość premii.");
+      if (effect.kind === "bonus") {
+        const capacity = effect.target === "armyCapacity" || effect.target === "militaryCapacity";
+        if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0 || (capacity && !Number.isInteger(effect.amount)))
+          err(field, "Nieprawidłowy cel lub wartość premii.");
+      }
       if (effect.kind === "building" && !buildings.has(effect.id)) err(field, `Nieznany budynek „${effect.id}”.`);
       if (effect.kind === "unit" && (!effect.id || !effect.name.trim() || (content.companies && !content.companies.some((company) => company.id === effect.id))))
         err(field, "Nieznany oddział lub brak jego nazwy.");

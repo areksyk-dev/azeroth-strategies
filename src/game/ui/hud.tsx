@@ -374,7 +374,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
             <Cost bag={data.content.rules.survey.cost} data={data} have={have} /> · po drodze
           </ActionButton>
         )}
-        {projects.filter((p) => p.kind !== "building").map((p) => <ProjectRow key={p.id} p={p} data={data} onCancel={() => onCommand({ type: "cancel", faction: me, project: p.id })} />)}
+        {projects.filter((p) => p.kind !== "building").map((p) => <ProjectRow key={p.id} p={p} data={data} queued={engine.isProjectQueued(me, p)} paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes("barracks")} onCancel={() => onCommand({ type: "cancel", faction: me, project: p.id })} />)}
         {known && surveyed && !cs.owner && (
           <ActionButton label={crossroads ? "Zajmij skrzyżowanie" : `Załóż posterunek: ${def.name}`} result={engine.canClaim(me, city)} onClick={() => onCommand({ type: "claim", faction: me, city })}>
             <Cost bag={engine.outpostCost(me, city)} data={data} have={have} /> · {data.content.rules.outpost.days} dni
@@ -402,7 +402,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
 
 const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek", clearLand: "Przygotowanie terenu" };
 
-export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean }) {
+export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean; paused?: boolean }) {
   const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
   const company = data.content.companies?.find((item) => item.id === p.company);
   const companyLevel = p.level ?? 1;
@@ -411,7 +411,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
     <div className="project">
       <div className="project-top">
         <button className="link" onClick={onFocus}>
-          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel})` : ""}: {name}
+          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : ""}: {name}
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">
@@ -422,15 +422,14 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued }: { p: Project;
       <div className="bar">
         <div style={{ width: `${pct}%` }} />
       </div>
-      <div className="muted tiny">{p.waitingForBuilder ? "czeka na budowniczych" : queued ? "w kolejce" : `${p.daysLeft} dni`}</div>
+      <div className="muted tiny">{p.waitingForBuilder ? "czeka na budowniczych" : queued ? "w kolejce" : paused ? "wstrzymano · koszary zawieszone" : `${p.daysLeft} dni`}</div>
     </div>
   );
 }
 
-export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes, selectedUnit, onSelectUnit }: { data: GameData; state: GameState; engine: Engine; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onOpenHeroes: () => void; selectedUnit: number | null; onSelectUnit: (id: number | null) => void }) {
+export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes, selectedUnits, onSelectUnit }: { data: GameData; state: GameState; engine: Engine; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onOpenHeroes: () => void; selectedUnits: number[]; onSelectUnit: (id: number | null) => void }) {
   const me = state.factions[state.player];
   const owned = Object.keys(state.cities).filter((c) => state.cities[c].owner === state.player);
-  const slots = data.content.rules.maxParallelProjects;
   const myUnits = state.units.filter((u) => u.faction === state.player);
   const [open, setOpen] = useState<Record<string, boolean>>({ units: true, territory: true, projects: true, rivals: true });
   const Section = ({ id, title, count, children }: { id: string; title: string; count: number; children: ReactNode }) => (
@@ -452,13 +451,13 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
           const destination = u.route.at(-1) ?? u.leg?.to;
           const where = data.world.settlements.find((c) => c.id === (destination ?? u.at))?.name ?? "";
           return (
-            <button key={u.id} className={"ol-row" + (u.id === selectedUnit ? " sel" : "")} onClick={() => onSelectUnit(u.id === selectedUnit ? null : u.id)}>
+            <button key={u.id} className={"ol-row" + (selectedUnits.includes(u.id) ? " sel" : "")} onClick={() => onSelectUnit(selectedUnits.length === 1 && selectedUnits[0] === u.id ? null : u.id)}>
               <span>{u.name}</span>
               <span className="muted tiny">{destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`}</span>
             </button>
           );
         })}
-        {selectedUnit != null && <p className="muted tiny">Prawy przycisk myszy na mapie wyśle oddział w drogę. Esc odznacza.</p>}
+        <p className="muted tiny">Shift + przeciągnij na mapie, aby zaznaczyć oddziały. Prawy przycisk na celu otwiera rozkazy.</p>
         {(() => {
           const rules = data.content.rules;
           const cost = (bag: ResourceBag) => Object.entries(bag).map(([k, v]) => `${v} ${data.content.resources.find((r) => r.id === k)?.name ?? k}`).join(", ");
@@ -489,9 +488,10 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
       </Section>
       <Section id="projects" title="Projekty" count={me.projects.length}>
         {me.projects.length === 0 && <div className="muted tiny pad">Brak aktywnych projektów. Wybierz miasto na mapie.</div>}
-        {me.projects.map((p, i) => (
+        {me.projects.map((p) => (
           <ProjectRow key={p.id} p={p} data={data}
-            queued={p.builder === undefined && me.projects.slice(0, i).filter((project) => project.builder === undefined && !project.waitingForBuilder).length >= slots}
+            queued={engine.isProjectQueued(me.id, p)}
+            paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes("barracks")}
             onFocus={() => onFocus(p.city)} onCancel={() => onCommand({ type: "cancel", faction: state.player, project: p.id })} />
         ))}
       </Section>
@@ -591,12 +591,13 @@ export function ChroniclePanel({ data, state, onClose, onFocus }: { data: GameDa
 }
 
 /** Right-click menu (as in Stellaris): the orders available for a region or a unit, with the reason when one is blocked. */
-export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand, onOpenCity, onSelectUnit, onClose }: {
+export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedUnits, onCommand, onOpenCity, onSelectUnit, onClose }: {
   data: GameData;
   state: GameState;
   engine: Engine;
   menu: { x: number; y: number; city?: Id; unit?: number };
   selectedUnit: number | null;
+  selectedUnits: number[];
   onCommand: (c: Parameters<Engine["apply"]>[0]) => void;
   onOpenCity: (id: Id) => void;
   onSelectUnit: (id: number | null) => void;
@@ -633,7 +634,13 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, onCommand
       if (b.recipe) return "placówka produkcyjna";
       return b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych";
     };
-    if (sel) {
+    if (selectedUnits.length > 1) {
+      items.push({
+        label: `Wyślij tutaj zaznaczone oddziały (${selectedUnits.length})`,
+        result: engine.canMoveGroup(me, selectedUnits, id),
+        run: () => onCommand({ type: "moveGroup", faction: me, units: selectedUnits, city: id }),
+      });
+    } else if (sel) {
       items.push({ label: "Idź tutaj", result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
       if (sel.kind === "scout") {
         items.unshift({ label: "Zbadaj", sub: "rozpoznanie złóż i anomalii", result: known ? engine.canSurvey(me, id, sel.id) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: sel.id }) });

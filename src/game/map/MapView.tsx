@@ -1,6 +1,8 @@
 import { armyPower, formatPower } from "../../core/battle/profiles";
+import { equippedCompany } from "../../core/sim/armory";
+import { companyProfile } from "../../core/sim/companies";
 import { leaderRank } from "../../core/sim/leaders";
-import { unitPos } from "../../core/geo/unitPos";
+import { legProgress, pointAlong, remainingRoute, travelLine } from "../../core/geo/unitPos";
 import { WildMarkers } from "./WildMarkers";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
@@ -8,11 +10,14 @@ import { seenCities } from "../../core/sim/vision";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { CompanyDef, GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
+import type { GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
-import { distToSegment, edgeOwners, isSite, pointInRing, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
+import { distToSegment, edgeOwners, isSite, pointInRing, pointInRegion, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
 import { CameraRig, type CameraFocus } from "./CameraRig";
+import { UnitBoxSelection, unitMarkerName } from "./UnitBoxSelection";
+import { MarchRoutes } from "./MarchRoutes";
+import { RegionView } from "./RegionView";
 import { Woodlands } from "./Woodlands";
 import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
 import { HILL_GLYPHS, MOUNTAIN_GLYPHS, RELIEF_GLYPHS, SCREE_GLYPHS, reliefTexture } from "./relief";
@@ -30,7 +35,11 @@ interface Props {
   selected: Id | null;
   onSelect: (id: Id | null) => void;
   focus?: CameraFocus;
-  selectedUnit?: number | null;
+  regional: Id | null;
+  onRegionView: (region: Id | null) => void;
+  dayFraction: () => number;
+  selectedUnits: number[];
+  onBoxSelectUnits: (ids: number[]) => void;
   onSelectUnit?: (id: number | null) => void;
   selectedCity?: Id | null;
   onSelectCity?: (id: Id | null) => void;
@@ -58,11 +67,13 @@ const useMap = () => useContext(MapCtx)!;
 // units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
 // Roads lie on top of every border and every river (bridges and fords cross them).
 const H = { ground: -6, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, road: 5, select: 6.5, label: 9 };
+const worldRouteHeight = () => H.road + 1.1;
 const SEA_COLOR = "#7d9d97";
 const SEA_TEXTURE_SCALE = 360;
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
+  const box = useRef<HTMLDivElement>(null);
   const ocean = props.data.world.id === "continent-1";
   const landBorders = useMemo(() => dryTerrainBorders(props.data.world), [props.data.world]);
   const graph = useMemo(() => new CityGraph(props.data.world, props.data.content), [props.data.world, props.data.content]);
@@ -70,37 +81,71 @@ export function MapView(props: Props) {
   const cityRegion = useMemo(() => new Map(props.data.world.settlements.map((c) => [c.id, c.region])), [props.data.world]);
   const seen = useMemo(() => seenCities(graph, props.state, props.state.player), [graph, props.state]);
   const ctx = useMemo(() => ({ graph, seen, cells, cityRegion }), [graph, seen, cells, cityRegion]);
+  const region = props.data.world.regions.find((entry) => entry.id === props.regional);
+  const routes = useMemo(() => props.state.units.flatMap((unit) => {
+    if (unit.faction !== props.state.player || !props.selectedUnits.includes(unit.id)) return [];
+    const path = remainingRoute(graph, props.data.world, unit, props.dayFraction());
+    return path.length >= 2 ? [{ unit: unit.id, paths: [path], destination: path.at(-1) }] : [];
+  }), [graph, props.data.world, props.state, props.selectedUnits, props.dayFraction]);
+  const selectedRegion = props.data.world.regions.find((entry) => entry.id === props.selected);
+  const { onRegionView } = props;
+  const zoomIn = useCallback((point: Vec2) => {
+    const target = props.data.world.regions.find((entry) => pointInRegion(props.data.world, entry, point));
+    if (!target) return false;
+    onRegionView(target.id);
+    return true;
+  }, [props.data.world, onRegionView]);
+  const zoomOut = useCallback(() => onRegionView(null), [onRegionView]);
   return (
     <MapCtx.Provider value={ctx}>
     <Canvas
       camera={{ fov: 38, near: 20, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
       gl={{ antialias: true, logarithmicDepthBuffer: true }}
-      onPointerMissed={() => props.onSelect(null)}
+      onPointerMissed={() => { if (!region) props.onSelect(null); }}
       style={{ position: "absolute", inset: 0 }}
     >
-      <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
-      <CameraRig size={[w, h]} focus={props.focus} />
-      <Ground size={[w, h]} ocean={ocean} />
-      <Regions {...props} landBorders={landBorders} />
-      <Features data={props.data} ocean={ocean} />
-      <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />
-      {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
-      {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
-      <Sketches data={props.data} />
-      <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
-      {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
-      <Roads data={props.data} mode={props.mode} />
-      {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
-      {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
-      <Settlements data={props.data} state={props.state} />
-      <Outposts data={props.data} state={props.state} />
-      <WildMarkers data={props.data} state={props.state} seen={seen} />
-      <UnitMarkers data={props.data} state={props.state} selectedUnit={props.selectedUnit ?? null} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
-      <Labels data={props.data} state={props.state} />
-      <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
-      <SettlementYields data={props.data} state={props.state} />
-      <AreaLabels data={props.data} terrain={props.mode === "terrain"} />
+      <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
+      <CameraRig size={[w, h]} focus={props.focus} active={!region} onZoomIn={zoomIn} />
+      {region ? (
+        <RegionView key={region.id} data={props.data} state={props.state} region={region} graph={graph} seen={seen}
+          routes={routes} dayFraction={props.dayFraction} focus={props.focus} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
+          onSelectCity={props.onSelectCity} onEnterCity={props.onEnterCity} onOrder={props.onOrder} onContext={props.onContext} onZoomOut={zoomOut} />
+      ) : <>
+        <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
+        <Ground size={[w, h]} ocean={ocean} />
+        <Regions {...props} landBorders={landBorders} />
+        <Features data={props.data} ocean={ocean} />
+        <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />
+        {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
+        {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
+        <Sketches data={props.data} />
+        <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
+        {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
+        <Roads data={props.data} mode={props.mode} />
+        <MarchRoutes routes={routes} height={worldRouteHeight} />
+        {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
+        {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
+        <Settlements data={props.data} state={props.state} />
+        <Outposts data={props.data} state={props.state} />
+        <WildMarkers data={props.data} state={props.state} seen={seen} />
+        <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
+        <Labels data={props.data} state={props.state} />
+        <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
+        <SettlementYields data={props.data} state={props.state} />
+        <AreaLabels data={props.data} terrain={props.mode === "terrain"} />
+      </>}
     </Canvas>
+    <div ref={box} className="unit-selection-box" aria-hidden="true" />
+    {(region || selectedRegion) && (
+      <div className="region-view-controls">
+        {region ? <>
+          <span>{region.name}</span>
+          <button type="button" className="btn" onClick={zoomOut}>Wróć na mapę świata</button>
+        </> : (
+          <button type="button" className="btn" onClick={() => onRegionView(selectedRegion!.id)}>Wejdź do podregionu 3D</button>
+        )}
+      </div>
+    )}
     </MapCtx.Provider>
   );
 }
@@ -776,8 +821,8 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
   );
 }
 
-/** Scout parties walking the roads. They glide towards their position, which only changes once a day. */
-function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { data: GameData; state: GameState; selectedUnit: number | null; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+/** Campaign parties follow their road polylines between simulation ticks. */
+function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, onContext }: { data: GameData; state: GameState; dayFraction: () => number; selectedUnits: number[]; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const { seen: known } = useMap();
   const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at) || (u.leg && (known.has(u.leg.from) || known.has(u.leg.to))));
   return (
@@ -786,30 +831,39 @@ function UnitMarkers({ data, state, selectedUnit, onSelectUnit, onContext }: { d
         // Idle parties standing in the same town are lined up side by side.
         const mates = u.leg ? [u] : shown.filter((o) => !o.leg && o.at === u.at);
         const slot = (mates.indexOf(u) - (mates.length - 1) / 2) * 34;
-        return <UnitMarker key={u.id} data={data} state={state} unit={u} slot={slot} selected={u.id === selectedUnit} onSelect={onSelectUnit} onContext={onContext} />;
+        return <UnitMarker key={u.id} data={data} state={state} unit={u} slot={slot} dayFraction={dayFraction} selected={selectedUnits.includes(u.id)} onSelect={onSelectUnit} onContext={onContext} />;
       })}
     </group>
   );
 }
 
-function UnitMarker({ data, state, unit, slot, selected, onSelect, onContext }: { data: GameData; state: GameState; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, onContext }: { data: GameData; state: GameState; dayFraction: () => number; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
-  const pos = unitPos(graph, data.world, unit);
-  const target: [number, number] = [pos[0] + slot, pos[1] + (unit.leg ? 0 : 18)];
+  const from = unit.leg?.from, to = unit.leg?.to;
+  const line = useMemo(() => from && to ? travelLine(graph, data.world, { from, to }) : [], [graph, data.world, from, to]);
+  const parked = data.world.settlements.find((city) => city.id === unit.at)?.pos ?? [0, 0];
+  const target: Vec2 = [parked[0] + slot, parked[1] + 18];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
   const tex = useMemo(() => unitIconTexture(unit.kind, color), [unit.kind, color]);
   // Army power under the icon, like fleet power in Stellaris.
   const leader = unit.leader != null ? state.factions[unit.faction]?.leaders.find((l) => l.id === unit.leader) : undefined;
   const power = unit.kind === "army" && unit.companies?.length
-    ? armyPower(unit.companies.map((id) => data.content.companies?.find((c) => c.id === id)).filter((c): c is CompanyDef => !!c).map((company) => ({ company })), leader ? leaderRank(leader).level : 0)
+    ? armyPower(unit.companies.flatMap((id, slot) => {
+        const definition = data.content.companies?.find((company) => company.id === id);
+        return definition ? [{ company: equippedCompany(companyProfile(definition, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear) }] : [];
+      }), leader ? leaderRank(leader).level : 0)
     : 0;
   const label = useMemo(() => (power ? textTexture(`⚔ ${formatPower(power)}`, { size: 44, color: "#f3e6c4", stroke: "rgba(30,18,8,0.9)" }) : null), [power]);
   const first = useRef(true);
   useFrame((_s, dt) => {
     const g = ref.current;
     if (!g) return;
-    if (first.current) {
+    if (unit.leg) {
+      const [x, z] = pointAlong(line, legProgress(unit.leg, dayFraction()));
+      g.position.set(x, H.label, z);
+      first.current = false;
+    } else if (first.current) {
       g.position.set(target[0], H.label, target[1]);
       first.current = false;
     } else {
@@ -822,6 +876,7 @@ function UnitMarker({ data, state, unit, slot, selected, onSelect, onContext }: 
   return (
     <group
       ref={ref}
+      name={unitMarkerName(unit.id)}
       onClick={(e) => {
         if (e.delta > 6) return;
         e.stopPropagation();

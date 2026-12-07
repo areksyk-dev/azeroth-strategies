@@ -1,6 +1,10 @@
 import type { CompanyDef } from "../data/types";
 
+export const BASE_ARMY_CAPACITY = 6;
+
 export const companyLevels = [1, 2, 3, 4, 5] as const;
+
+export const companyCommandCost = (company: CompanyDef | undefined) => company?.commandCost ?? 1;
 
 export function companyName(company: CompanyDef, level: number) {
   return company.rankNames?.[level - 2] ?? company.name;

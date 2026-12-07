@@ -289,7 +289,17 @@ export interface BuildingDef {
   /** Basic structures unlocked by a completed district. */
   requiresDistrict?: Id;
   /** Districts reserve a slot and may provide local, staffed production. */
-  district?: { terrains?: Id[]; output?: ResourceBag; buildingSlots?: number; accepts?: Id[]; maxSectors?: number; /** Retired district ids merged into this one (old saves). */ replaces?: Id[] };
+  district?: {
+    terrains?: Id[];
+    output?: ResourceBag;
+    outputTerrains?: Partial<Record<Id, Id[]>>;
+    occupationByTerrain?: Partial<Record<Id, Id>>;
+    buildingSlots?: number;
+    accepts?: Id[];
+    maxSectors?: number;
+    /** Retired district ids merged into this one (old saves). */
+    replaces?: Id[];
+  };
   /** Monthly inputs and outputs at full staffing. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
@@ -332,6 +342,9 @@ export interface CompanyDef {
   /** Names for levels 2–5. Level 1 uses name. */
   rankNames?: [string, string, string, string];
   role: "infantry" | "ranged" | "cavalry" | "support" | "siege";
+  /** Capacity points used by this company at every training level. Older content defaults to 1. */
+  commandCost?: number;
+  tactics?: { strength: string; weakness: string };
   soldiers: number;
   barracksLevel: number;
   days: number;
