@@ -6,11 +6,12 @@ import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
 import { pointInRing } from "../../core/geo/geometry";
 import { polylineLength } from "../../core/geo/roads";
-import { buildRegionSite } from "../../core/geo/regionSite";
+import { buildRegionSite, clipRegionPath } from "../../core/geo/regionSite";
 import { legProgress, pointAlong, travelLine } from "../../core/geo/unitPos";
 import type { GameState, Unit, UnitKind } from "../../core/sim/state";
 import { Terrain, Trees, Water, surfaceY } from "../battle/BattleScene";
 import { unitMarkerName } from "./UnitBoxSelection";
+import { MarchRoutes, type MarchRoute } from "./MarchRoutes";
 import { CameraRig, type CameraFocus } from "./CameraRig";
 import type { MapMenu } from "./MapView";
 import { geometryFrom, ribbon, textTexture } from "./meshes";
@@ -23,6 +24,7 @@ interface Props {
   region: RegionDef;
   graph: CityGraph;
   seen: Set<Id>;
+  routes: MarchRoute[];
   dayFraction: () => number;
   focus?: CameraFocus;
   selectedUnits: number[];
@@ -42,9 +44,15 @@ function roadHeight(site: RegionLandscape["site"], x: number, z: number) {
   return Math.max(-0.65, surfaceY(site, x, z)) + 0.18;
 }
 
-function RegionalScene({ data, state, region, landscape, graph, seen, dayFraction, focus, selectedUnits, onSelectCity, onSelectUnit, onOrder, onContext, onZoomOut }: Props & { landscape: RegionLandscape }) {
+function RegionalScene({ data, state, region, landscape, graph, seen, routes, dayFraction, focus, selectedUnits, onSelectCity, onSelectUnit, onOrder, onContext, onZoomOut }: Props & { landscape: RegionLandscape }) {
   const { site, local, rings, roads, cities, wet } = landscape;
   const [width, depth] = site.size;
+  const localRoutes = useMemo(() => routes.flatMap((route) => {
+    const paths = route.paths.flatMap((path) => clipRegionPath(path.map(local), rings));
+    const end = route.destination && local(route.destination);
+    return paths.length ? [{ unit: route.unit, paths, destination: end && rings.some((ring) => pointInRing(end, ring)) ? end : undefined }] : [];
+  }), [routes, local, rings]);
+  const routeHeight = useMemo(() => (x: number, z: number) => roadHeight(site, x, z) + 0.45, [site]);
   const entryFocus = useRef(focus?.n);
   const localFocus = focus && focus.n !== entryFocus.current ? local([focus.x, focus.y]) : undefined;
   const field = useMemo(() => buildField(site), [site]);
@@ -85,6 +93,7 @@ function RegionalScene({ data, state, region, landscape, graph, seen, dayFractio
           <meshStandardMaterial color={color} side={THREE.DoubleSide} />
         </mesh>
       ))}
+      <MarchRoutes routes={localRoutes} height={routeHeight} regional />
       {cities.filter((city) => !city.id.startsWith("s_auto_") || state.cities[city.id]?.owner).map((city) => {
         const [x, z] = city.pos;
         const owner = state.cities[city.id]?.owner;

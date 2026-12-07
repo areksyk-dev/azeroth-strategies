@@ -37,3 +37,25 @@ export function unitPos(graph: CityGraph, world: WorldDef, u: Pick<Unit, "at" | 
   if (!u.leg) return settlementPos(world, u.at);
   return pointAlong(travelLine(graph, world, u.leg), legProgress(u.leg, dayFraction));
 }
+
+/** Road geometry for the untraveled part of the current order, including all queued legs. */
+export function remainingRoute(graph: CityGraph, world: WorldDef, unit: Pick<Unit, "at" | "leg" | "route">, dayFraction = 0): Vec2[] {
+  const path: Vec2[] = [];
+  if (unit.leg) {
+    const line = travelLine(graph, world, unit.leg);
+    const progress = Math.max(0, Math.min(1, legProgress(unit.leg, dayFraction)));
+    path.push(pointAlong(line, progress));
+    const passed = polylineLength(line) * progress;
+    let distance = 0;
+    for (let i = 1; i < line.length; i++) {
+      distance += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+      if (distance > passed) path.push(line[i]);
+    }
+  }
+  let from = unit.leg?.to ?? unit.at;
+  for (const to of unit.route) {
+    path.push(...travelLine(graph, world, { from, to }));
+    from = to;
+  }
+  return path.filter((point, index) => !index || point[0] !== path[index - 1][0] || point[1] !== path[index - 1][1]);
+}

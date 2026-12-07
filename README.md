@@ -33,11 +33,19 @@ npm run build      # wersja statyczna w dist/
 
 Do widoku 3D możesz też wejść przyciskiem po wybraniu podregionu. Wrócisz na mapę świata po oddaleniu kamery, klawiszem Esc lub przyciskiem. Teren podregionu powstaje przy wejściu. Oddziały poruszają się po drogach zgodnie z trasą kampanii.
 
+Zaznaczony oddział z rozkazem marszu pokazuje drogę do celu wraz ze strzałkami. Widok podregionu pokazuje fragment tej samej trasy w swoich granicach.
+
 ## Armie
 
 Koszary realizują po jednym zleceniu na miasto. Miasta pracują równolegle. Gotowe kompanie uzupełniają armie stacjonujące w mieście, według dostępnych miejsc. W razie braku miejsca powstaje nowa armia. Bazowy limit dowodzenia to 6 punktów, a limit wojskowy frakcji to 12 przed premiami. Podstawowe kompanie zajmują 1 punkt, a specjalistyczne 2–4 zależnie od typu. Szkolenie na poziomy 1–5 zmienia liczebność oraz koszt werbunku, z zachowaniem kosztu dowodzenia typu. W panelu **Armie w polu** wybierz kompanie i przenieś je do innej armii w tej samej osadzie albo wydziel nową.
 
 Technologie i generał zwiększają limit dowodzenia. Koszary, technologie i marszałek w radzie podnoszą limit frakcji. Utrzymanie kosztuje bazowo 1 złoto miesięcznie za punkt. Przekroczenie limitu frakcji o dany procent podnosi o ten procent koszt utrzymania całego wojska. Karty werbunku pokazują moc, atut, słabość i koszt dowodzenia każdego typu.
+
+### Zbrojownia
+
+W panelu **Armie → Zbrojownia** wybierz typ kompanii i zapisz nazwany szablon. Sześć gniazd obejmuje uzbrojenie, zbroję, osłonę, miksturę, doktrynę i wyposażenie polowe. Technologie odblokowują elementy i ich poziomy I–III. Panel porównuje statystyki z wyposażeniem podstawowym oraz pokazuje udźwig i koszt.
+
+W **Werbunku** wybierz szablon przed dodaniem kompanii do kolejki. Koszt wyposażenia dolicza się do werbunku, a każdy punkt obciążenia wydłuża jego bazowy czas o dzień. Zestaw powyżej 8 punktów obciążenia zajmuje dodatkowy punkt dowodzenia. Zmiany w szablonie dotyczą przyszłych zleceń. Gotową kompanię możesz przezbroić w **Armiach w polu**, gdy stacjonuje we własnej osadzie z czynną zbrojownią. Mikstura działa raz na bitwę po spadku liczebności lub morale.
 
 ## Dane
 

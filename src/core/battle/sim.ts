@@ -56,6 +56,7 @@ export interface Regiment {
   run: number;
   /** Destroyed (all dead) rather than fled. */
   destroyed?: boolean;
+  potionUsed?: boolean;
 }
 
 /** Snapshot every FRAME_EVERY ticks: per regiment x, y, men, morale, state code. */
@@ -513,7 +514,8 @@ export function runBattle(setup: BattleSetup): BattleResult {
           if (regs.some((o) => o.side !== r.side && active(o) && isMelee(o) && Math.hypot(o.x - r.x, o.y - r.y) < TOO_CLOSE)) m *= 0.5;
           m *= r.p.rangedVs?.[target.role] ?? 1;
           const defense = target.p.defense - Math.max(0, target.p.defense - 1) * (r.p.armorPierce ?? 0);
-          const hit = (m * (0.85 + rnd() * 0.3)) / defense;
+          const ward = (profile: CombatProfile) => 1 - ((r.p.magic ? profile.magicGuard : profile.projectileGuard) ?? 0);
+          const hit = (m * (0.85 + rnd() * 0.3)) / defense * ward(target.p);
           dmg[target.id] += hit;
           shock[target.id] = Math.max(shock[target.id], r.p.shock ?? 1);
           shotAt.add(target.id);
@@ -522,7 +524,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
             nearby.sort((a, b) => Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b.x - target.x, b.y - target.y));
             for (const other of nearby.slice(0, 2)) {
               const cover = groundAt(field, other.x, other.y) === "forest" && !r.p.magic ? 0.6 : 1;
-              dmg[other.id] += m * r.p.splash * cover / other.p.defense;
+              dmg[other.id] += m * r.p.splash * cover / other.p.defense * ward(other.p);
               shotAt.add(other.id);
             }
           }
@@ -574,6 +576,13 @@ export function runBattle(setup: BattleSetup): BattleResult {
         r.men = 0; r.state = "gone"; r.destroyed = true;
         say(t, r.side, `${r.name} zostali rozbici do ostatniego żołnierza`);
         continue;
+      }
+      if (!r.potionUsed && r.state !== "routing" && (r.p.potionHeal || r.p.potionMorale) &&
+        (r.men < r.maxMen * .72 || r.morale < 42)) {
+        r.potionUsed = true;
+        r.men = Math.min(r.maxMen, r.men + (r.p.potionHeal ?? 0) * r.maxMen);
+        r.morale = Math.min(100, r.morale + (r.p.potionMorale ?? 0));
+        say(t, r.side, `${r.name} używają mikstur`);
       }
       if (r.state !== "routing" && r.morale <= ROUT_AT) {
         r.state = "routing";

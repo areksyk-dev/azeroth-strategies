@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CompanyDef, ContentDef } from "../src/core/data/types";
+import { equippedCompany } from "../src/core/sim/armory";
 import { buildField, generateSite, groundAt, type BattleSiteDef } from "../src/core/battle/field";
 import { autoDeploy, deploymentInfo, inZone, runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../src/core/battle/sim";
 
@@ -134,6 +135,16 @@ describe("battle", () => {
     const copy = structuredClone(fight);
     copy.sides[0].companies[0].company.combat!.armorPierce = 0;
     expect(runBattle(fight).shots[0].hit).toBeGreaterThan(runBattle(copy).shots[0].hit);
+  });
+
+  it("uses the assigned potion once when the company drops below the battle threshold", () => {
+    const fight = setup(plain, ["footmen"], ["footmen"]);
+    fight.sides[0].companies[0].company = equippedCompany(company("footmen"), {
+      potion: { id: "red_draught", level: 2 },
+    });
+    const result = runBattle(fight);
+    const uses = result.log.filter((event) => event.text.includes("używają mikstur"));
+    expect(uses.map((event) => event.side)).toEqual([0]);
   });
 
   it("uses real company data for every company", () => {

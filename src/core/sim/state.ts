@@ -1,3 +1,4 @@
+import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
 import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
@@ -36,6 +37,7 @@ export interface Project {
   company?: Id;
   army?: number;
   companySlot?: number;
+  kit?: EquippedKit;
 }
 
 export type UnitKind = "scout" | "builder" | "army" | "raiders";
@@ -51,6 +53,7 @@ export interface Unit {
   companies?: Id[];
   /** Company levels keyed by roster slot. Missing entries start at level 1. */
   companyLevels?: Record<number, number>;
+  companyKits?: Record<number, EquippedKit>;
   /** The city it stands in (or has just left, while on a leg). */
   at: Id;
   /** Cities still to visit after `at` (or after the end of the current leg). */
@@ -75,6 +78,7 @@ export interface FactionState {
   /** Preferred occupation in each subregion. Missing means balanced staffing. */
   workPriorities?: Record<Id, Id>;
   research?: ResearchState;
+  templates?: CompanyTemplate[];
   /** Event bonuses running out after some months. */
   modifiers?: ActiveModifier[];
   /** Dungeons this faction has found, by dungeon id. */
