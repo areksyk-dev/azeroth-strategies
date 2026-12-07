@@ -13,6 +13,7 @@ import { buildVillage, loadVillage, planHouse, type VillageKit } from "./village
 import { buildFortress } from "./fortress";
 import { NATURE, loadNature, type NatureKit } from "./nature";
 import { ZONE_LOOKS, col, repaintLeaves, zoneLook } from "./looks";
+import { HDEffects, HDSky, groundDetail, useHD } from "./hd";
 import { engineAhead, engineGap, engineKind, engineModel, engineMotion, enginesPerCompany, type EngineKind } from "./engines";
 import { formation, formationSpacing, lookOf, newPose, posePose, rigParts, type Action, type Look, type PartDef } from "./figures";
 
@@ -199,12 +200,24 @@ function Terrain({ field, onPoint, boundary, tint }: {
   }, [field, site, W, H, boundary, tint]);
   useEffect(() => () => geo.dispose(), [geo]);
   const toField = (p: THREE.Vector3): Placement => ({ x: p.x + W / 2, y: p.z + H / 2 });
+  const hd = useHD();
+  const mat = useMemo(() => {
+    if (!hd) return null;
+    const d = groundDetail();
+    const pad = boundary ? 42 : 160;
+    const rep = new THREE.Vector2((W + pad) / 9, (H + pad) / 9);
+    const map = d.map.clone(), normal = d.normal.clone();
+    map.repeat.copy(rep); normal.repeat.copy(rep);
+    map.needsUpdate = normal.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map, normalMap: normal, normalScale: new THREE.Vector2(0.9, 0.9) });
+  }, [hd, W, H, boundary]);
+  useEffect(() => () => mat?.dispose(), [mat]);
   return (
-    <mesh geometry={geo} receiveShadow
+    <mesh geometry={geo} receiveShadow {...(mat ? { material: mat } : {})}
       onPointerMove={onPoint && ((e) => onPoint(toField(e.point), e))}
       onPointerDown={onPoint && ((e) => onPoint(toField(e.point), e))}
       onPointerLeave={onPoint && ((e) => onPoint(null, e))}>
-      <meshStandardMaterial vertexColors roughness={0.97} />
+      {!mat && <meshStandardMaterial vertexColors roughness={0.97} />}
     </mesh>
   );
 }
@@ -1182,18 +1195,23 @@ export function BattleCamera({ size, busy }: { size: [number, number]; busy: Mut
 export function SceneSetting({ site }: { site: BattleSiteDef }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const Z = zoneLook(site);
+  const hd = useHD();
   useEffect(() => {
     const l = sun.current!;
     l.shadow.mapSize.set(4096, 4096);
     Object.assign(l.shadow.camera, { left: -210, right: 210, top: 160, bottom: -160, near: 10, far: 700 });
     l.shadow.bias = -0.0008;
+    l.shadow.normalBias = hd ? 0.4 : 0;
+    l.shadow.radius = hd ? 3 : 1;
     l.shadow.camera.updateProjectionMatrix();
-  }, []);
+  }, [hd]);
   return (
     <>
       <color attach="background" args={[Z.sky]} />
       <fog attach="fog" args={[Z.sky, Z.fog[0], Z.fog[1]]} />
-      <hemisphereLight args={[Z.hemi[0], Z.hemi[1], Z.hemi[2]]} />
+      <hemisphereLight args={[Z.hemi[0], Z.hemi[1], Z.hemi[2] * (hd ? 0.85 : 1)]} />
+      {hd && <HDSky Z={Z} />}
+      {hd && <HDEffects lava={!!Z.water.lava || site.features.some((f) => f.kind === "building" && f.style === "portal")} />}
       <directionalLight ref={sun} position={[-180, 220, -140]} intensity={Z.sun[1]} color={Z.sun[0]} castShadow />
       <Water site={site} />
       <Buildings site={site} />

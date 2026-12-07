@@ -9,6 +9,7 @@ import { BattleCamera, Decor, Regiments, SceneSetting, Terrain, Trees, type Play
 import { OUTLAW } from "./BattleView";
 import { useBattleField } from "./TestBattle";
 import "./battle.css";
+import { HDToggle } from "./hd";
 
 /**
  * A town seen up close, like entering a system in Stellaris: its own 3D field (hand-made or
@@ -96,6 +97,7 @@ export function TownView({ data, engine, city, onClose, onBattle }: {
         <p className="muted tiny">Kółko myszy: przybliżenie. Prawy przycisk: obrót. Lewy: przesuwanie.</p>
         <div className="bv-buttons">
           <button type="button" className="btn" onClick={() => onBattle(city)}>{hostile ? "Bitwa tutaj" : "Bitwa próbna tutaj"}</button>
+          <HDToggle />
           <button type="button" className="rbtn" onClick={onClose}>Wróć do mapy</button>
         </div>
       </aside>
