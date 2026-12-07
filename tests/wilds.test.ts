@@ -33,7 +33,7 @@ function army(e: Engine, faction: string, city: string, companies: string[]) {
 }
 
 describe("wilds content", () => {
-  it("validates and covers every subregion of Regions 18 and 27 with 1–3 rare monsters", () => {
+  it("validates and covers every subregion of the named regions with 1–3 rare monsters", () => {
     const d = data();
     expect(validateContent(d.content).filter((i) => i.severity === "error")).toEqual([]);
     expect(validateScenario(d.scenario, d.world, d.content)).toEqual([]);
@@ -42,8 +42,9 @@ describe("wilds content", () => {
     const cityRegion = new Map(d.world.settlements.map((s) => [s.id, s.region]));
     const wild = d.content.wilds!;
     for (const m of wild.monsters) expect(cityRegion.has(m.city), m.id).toBe(true);
-    // Only Regions 18 and 27 are populated so far; newer regions (Duskwood, Redridge…) get monsters later.
-    const covered = new Set(d.world.regions.filter((r) => r.area === "a_region_18" || r.area === "a_region_27").map((r) => r.id));
+    // Elwynn, Westfall and the seven regions added after them (Duskwood, Redridge, Burning Steppes…).
+    const areas = new Set(["a_region_18", "a_region_27", "a_region_22", "a_region_26", "a_region_17", "a_region_30_ii", "a_region_28_ii", "a_region_25", "a_region_28_iii"]);
+    const covered = new Set(d.world.regions.filter((r) => areas.has(r.area ?? "")).map((r) => r.id));
     const named = new Set(d.world.settlements.filter((s) => !s.id.startsWith("s_auto_") && covered.has(s.region)).map((s) => s.region));
     expect(named.size).toBeGreaterThan(0);
     for (const region of named) {

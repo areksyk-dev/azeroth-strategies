@@ -33,7 +33,7 @@ export interface WildEventDef {
 }
 
 /** What a monster looks like on the map: the glyph of its icon. */
-export type MonsterKind = "beast" | "humanoid" | "undead" | "construct" | "aquatic" | "elemental" | "spider";
+export type MonsterKind = "beast" | "humanoid" | "undead" | "construct" | "aquatic" | "elemental" | "spider" | "dragonkin" | "demon";
 
 export interface MonsterDef {
   id: Id;

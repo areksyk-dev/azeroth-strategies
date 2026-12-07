@@ -80,7 +80,8 @@ describe("battle", () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     expect(a.frames.length).toBeGreaterThan(10);
     expect(a.losses[0] + a.losses[1]).toBeGreaterThan(0);
-  });
+    // Two full battles: about 5 s when the whole suite runs in parallel, so the default 5 s limit is too tight.
+  }, 20_000);
 
   it("the bigger army wins on open ground", () => {
     const r = runBattle(setup(plain, ["footmen", "footmen", "footmen", "longbow_company"], ["militia", "militia"]));
