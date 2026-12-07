@@ -35,9 +35,9 @@ Do widoku 3D możesz też wejść przyciskiem po wybraniu podregionu. Wrócisz n
 
 ## Armie
 
-Koszary realizują po jednym zleceniu na miasto. Miasta pracują równolegle. Gotowe kompanie uzupełniają armie stacjonujące w mieście, według dostępnych miejsc. W razie braku miejsca powstaje nowa armia. Bazowy limit dowodzenia to 6 kompanii, a limit wojskowy frakcji to 12 kompanii przed premiami. W panelu **Armie w polu** wybierz kompanie i przenieś je do innej armii w tej samej osadzie albo wydziel nową.
+Koszary realizują po jednym zleceniu na miasto. Miasta pracują równolegle. Gotowe kompanie uzupełniają armie stacjonujące w mieście, według dostępnych miejsc. W razie braku miejsca powstaje nowa armia. Bazowy limit dowodzenia to 6 punktów, a limit wojskowy frakcji to 12 przed premiami. Podstawowe kompanie zajmują 1 punkt, a specjalistyczne 2–4 zależnie od typu. Szkolenie na poziomy 1–5 zmienia liczebność oraz koszt werbunku, z zachowaniem kosztu dowodzenia typu. W panelu **Armie w polu** wybierz kompanie i przenieś je do innej armii w tej samej osadzie albo wydziel nową.
 
-Technologie i generał zwiększają limit dowodzenia. Koszary, technologie i marszałek w radzie podnoszą limit frakcji. Każda kompania kosztuje 1 złoto miesięcznie, a przekroczenie limitu frakcji o dany procent podnosi o ten procent koszt utrzymania wszystkich kompanii.
+Technologie i generał zwiększają limit dowodzenia. Koszary, technologie i marszałek w radzie podnoszą limit frakcji. Utrzymanie kosztuje bazowo 1 złoto miesięcznie za punkt. Przekroczenie limitu frakcji o dany procent podnosi o ten procent koszt utrzymania całego wojska. Karty werbunku pokazują moc, atut, słabość i koszt dowodzenia każdego typu.
 
 ## Dane
 

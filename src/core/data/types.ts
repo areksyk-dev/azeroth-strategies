@@ -342,6 +342,9 @@ export interface CompanyDef {
   /** Names for levels 2–5. Level 1 uses name. */
   rankNames?: [string, string, string, string];
   role: "infantry" | "ranged" | "cavalry" | "support" | "siege";
+  /** Capacity points used by this company at every training level. Older content defaults to 1. */
+  commandCost?: number;
+  tactics?: { strength: string; weakness: string };
   soldiers: number;
   barracksLevel: number;
   days: number;

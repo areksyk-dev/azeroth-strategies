@@ -1,4 +1,5 @@
 import { armyPower, formatPower } from "../../core/battle/profiles";
+import { companyProfile } from "../../core/sim/companies";
 import { leaderRank } from "../../core/sim/leaders";
 import { legProgress, pointAlong, travelLine } from "../../core/geo/unitPos";
 import { WildMarkers } from "./WildMarkers";
@@ -8,7 +9,7 @@ import { seenCities } from "../../core/sim/vision";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { CompanyDef, GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
+import type { GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
 import { distToSegment, edgeOwners, isSite, pointInRing, pointInRegion, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
@@ -831,7 +832,10 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   // Army power under the icon, like fleet power in Stellaris.
   const leader = unit.leader != null ? state.factions[unit.faction]?.leaders.find((l) => l.id === unit.leader) : undefined;
   const power = unit.kind === "army" && unit.companies?.length
-    ? armyPower(unit.companies.map((id) => data.content.companies?.find((c) => c.id === id)).filter((c): c is CompanyDef => !!c).map((company) => ({ company })), leader ? leaderRank(leader).level : 0)
+    ? armyPower(unit.companies.flatMap((id, slot) => {
+        const definition = data.content.companies?.find((company) => company.id === id);
+        return definition ? [{ company: companyProfile(definition, unit.companyLevels?.[slot] ?? 1) }] : [];
+      }), leader ? leaderRank(leader).level : 0)
     : 0;
   const label = useMemo(() => (power ? textTexture(`⚔ ${formatPower(power)}`, { size: 44, color: "#f3e6c4", stroke: "rgba(30,18,8,0.9)" }) : null), [power]);
   const first = useRef(true);
