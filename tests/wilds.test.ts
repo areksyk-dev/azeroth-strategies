@@ -8,6 +8,7 @@ import { validateContent, validateScenario } from "../src/core/data/validate";
 import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
 import type { ResearchDef } from "../src/core/data/research";
 import { DIG_PHASES, type WildsDef } from "../src/core/data/wilds";
+import type { Unit } from "../src/core/sim/state";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const data = (world = "continent-1"): GameData => {
@@ -184,5 +185,52 @@ describe("dungeons", () => {
     army(e, me, dungeon.city, Array(6).fill("royal_guard"));
     until(e, () => dig.stage === 4);
     expect(e.wilds.currentStage(me, dungeon)).toBeUndefined();
+  });
+});
+
+describe("computer realms in the wilds", () => {
+  const ai = "f_hills";
+
+  it("slay monsters their armies can beat and hunt the ones near their lands", () => {
+    const e = Engine.newGame(data());
+    const own = e.owned(ai);
+    const m = e.wilds.monsters.find((x) => own.includes(x.city) || (e.ownerOf(x.city) === null && e.graph.neighbours(x.city).some((n) => own.includes(n.to))))!;
+    expect(m).toBeTruthy();
+    // A weak army does nothing.
+    const home = e.graph.neighbours(m.city)[0].to;
+    const a: Unit = army(e, ai, home, ["militia"]);
+    expect(e.wilds.aiTurn(ai) && a.route.length > 0).toBe(false);
+    // A strong one marches there, then slays it.
+    a.companies = Array(4).fill("royal_guard");
+    expect(e.wilds.aiTurn(ai)).toBe(true);
+    expect(a.route.at(-1) ?? a.leg?.to).toBe(m.city);
+    until(e, () => e.state.wilds!.slain.includes(m.id) || (!a.leg && !a.route.length && a.at === m.city));
+    for (let i = 0; i < 5 && !e.state.wilds!.slain.includes(m.id); i++) e.wilds.aiTurn(ai);
+    expect(e.state.wilds!.slain).toContain(m.id);
+  });
+
+  it("keep their dig sites going with scouts, and send an army to raid stages", () => {
+    const e = Engine.newGame(data());
+    const f = e.state.factions[ai];
+    const d = e.wilds.dungeonAt("s_stonefield_farm")!;
+    const first = (phase: number) => d.stages.find((s) => s.phase === phase && !s.raid)!.id;
+    f.digs = { [d.id]: { plan: [first(1), first(2), first(3), d.stages.find((s) => s.raid)!.id], stage: 0, progress: 0 } };
+    const scout = e.unitsOf(ai).find((u) => u.kind === "scout") ?? { id: e.state.nextId++, faction: ai, kind: "scout" as const, name: "Zwiadowcy", at: e.owned(ai)[0], route: [] };
+    if (!e.state.units.includes(scout)) e.state.units.push(scout);
+    if (scout.leader === undefined && f.leaders[0]) scout.leader = f.leaders[0].id;
+    let ordered = false;
+    for (let i = 0; i < 3000 && f.digs[d.id].stage < 3; i++) {
+      if (e.wilds.aiTurn(ai)) ordered = true;
+      e.step();
+    }
+    expect(ordered).toBe(true);
+    expect(f.digs[d.id].stage).toBe(3);
+    // Only this dig site (the scouts may have found others on the way).
+    for (const id of Object.keys(f.digs)) if (id !== d.id) delete f.digs[id];
+    const a: Unit = army(e, ai, e.owned(ai)[0], Array(6).fill("royal_guard"));
+    expect(e.wilds.aiTurn(ai)).toBe(true);
+    expect(a.route.at(-1) ?? a.leg?.to).toBe(d.city);
+    for (let i = 0; i < 3000 && f.digs[d.id].stage < 4; i++) e.step();
+    expect(f.digs[d.id].stage).toBe(4);
   });
 });

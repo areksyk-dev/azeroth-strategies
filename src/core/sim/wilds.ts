@@ -16,6 +16,8 @@ export type WildsCommand =
   | { type: "dismiss"; faction: Id; notice: number };
 
 const MAX_NOTICES = 12;
+/** Computer realms send an army after a monster or to a raid stage only this many days away. */
+const AI_HUNT_DAYS = 120;
 
 /**
  * Monsters, events, dungeons and nomadic bandits. Pure logic over GameState.wilds and
@@ -215,6 +217,70 @@ export class WildsSystem {
         return { ok: true };
       }
     }
+  }
+
+  // ------------------------------------------------------------- AI
+
+  /**
+   * A computer realm's turn in the wilds: keep its dig sites going (scouts on scout stages,
+   * an army on raid stages), slay monsters its armies can beat and send an idle army after
+   * the nearest such monster near its lands. Gives at most one order; true when it did.
+   */
+  aiTurn(fid: Id): boolean {
+    const e = this.engine;
+    const f = e.state.factions[fid];
+    if (!f) return false;
+    for (const d of this.dungeons) {
+      const dig = f.digs?.[d.id];
+      const stage = dig && this.currentStage(fid, d);
+      if (!dig || !stage || this.working(fid, d, dig, stage)) continue;
+      if (stage.raid) {
+        if (this.aiSendArmy(fid, d.city, stage.raid)) return true;
+        continue;
+      }
+      const assigned = e.state.units.find((u) => u.id === dig.unit && u.faction === fid);
+      if (assigned && (assigned.leg || assigned.route.length) && (assigned.leg?.to === d.city || assigned.route.at(-1) === d.city)) continue; // on the way
+      // A scout already working another dig site stays there.
+      const busy = this.diggers(fid);
+      if (dig.unit !== undefined) busy.delete(dig.unit);
+      const scout = e.unitsOf(fid).find((u) => u.kind === "scout" && !busy.has(u.id) && e.pickScout(fid, d.city, u.id));
+      if (scout && this.canExcavate(fid, d.id, scout.id).ok && e.apply({ type: "excavate", faction: fid, dungeon: d.id, unit: scout.id }).ok) return true;
+    }
+    const live = this.monsters.filter((m) => !this.state.slain.includes(m.id));
+    for (const m of live) if (this.canSlay(fid, m.id).ok && e.apply({ type: "slay", faction: fid, monster: m.id }).ok) return true;
+    // Hunt: monsters in its own towns or in free towns next to them, hostile ones first.
+    const own = new Set(e.owned(fid));
+    const near = (city: Id) => own.has(city) || (e.ownerOf(city) === null && e.graph.neighbours(city).some((n) => own.has(n.to)));
+    const prey = live.filter((m) => near(m.city)).sort((a, b) => Number(b.hostile) - Number(a.hostile) || a.strength - b.strength || a.id.localeCompare(b.id));
+    for (const m of prey) if (this.aiSendArmy(fid, m.city, m.strength)) return true;
+    return false;
+  }
+
+  /** Scout parties working a dig site (raid stages need an army, so their scouts are free). */
+  diggers(fid: Id): Set<number> {
+    const out = new Set<number>();
+    for (const d of this.dungeons) {
+      const dig = this.engine.state.factions[fid]?.digs?.[d.id];
+      const stage = this.currentStage(fid, d);
+      if (dig?.unit !== undefined && stage && !stage.raid) out.add(dig.unit);
+    }
+    return out;
+  }
+
+  /** Sends the nearest idle army of at least this power to the city. */
+  private aiSendArmy(fid: Id, city: Id, power: number): boolean {
+    const e = this.engine;
+    // Already there or on the way.
+    if (e.unitsOf(fid).some((u) => u.kind === "army" && (u.leg?.to === city || u.route.at(-1) === city))) return false;
+    let best: Unit | undefined, bestDays = Infinity;
+    for (const u of e.unitsOf(fid)) {
+      if (u.kind !== "army" || u.leg || u.route.length || u.at === city || e.armyPower(u) < power) continue;
+      const days = e.graph.path(u.at, city)?.days ?? Infinity;
+      if (days < bestDays) { best = u; bestDays = days; }
+    }
+    if (!best || bestDays > AI_HUNT_DAYS) return false;
+    e.orderMove(best, city);
+    return true;
   }
 
   // ------------------------------------------------------------- hooks
