@@ -4,7 +4,7 @@ import {
   type CompanyTemplate, type Equipment, type GearLevel, type GearSlot,
 } from "../../core/data/armory";
 import type { CompanyDef, GameData, Id } from "../../core/data/types";
-import { armyPower, formatPower, profileOf } from "../../core/battle/profiles";
+import { armyPower, attackDefense, formatPower, isRanged, profileOf, type CombatProfile, type Role } from "../../core/battle/profiles";
 import { equippedCompany, kitBudget, kitSummary } from "../../core/sim/armory";
 import { companyCommandCost } from "../../core/sim/companies";
 import type { Command, Engine } from "../../core/sim/engine";
@@ -12,8 +12,8 @@ import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import { ArmoryModel } from "./ArmoryModel";
 
-const icons: Record<GearSlot, string> = { weapon: "sword", offhand: "sword", armor: "shield", ward: "crystal", potion: "flask", doctrine: "book", utility: "gear", talent: "flag" };
-const leftSlots: GearSlot[] = ["weapon", "offhand", "armor", "ward"];
+const icons: Record<GearSlot, string> = { weapon: "sword", ammunition: "compass", offhand: "sword", armor: "shield", ward: "crystal", potion: "flask", doctrine: "book", utility: "gear", talent: "flag" };
+const leftSlots: GearSlot[] = ["weapon", "ammunition", "offhand", "armor", "ward"];
 const rightSlots: GearSlot[] = ["potion", "doctrine", "utility", "talent"];
 const iconAtlases = [
   { name: "armory-items-1", columns: 4, rows: 3, ids: [
@@ -30,6 +30,10 @@ const iconAtlases = [
   ] },
   { name: "armory-talents", columns: 2, rows: 1, ids: ["iron_resolve", "quick_footwork"] },
   { name: "armory-specialists", columns: 2, rows: 2, ids: ["astral_silk", "ranger_leathers", "ready_quiver", "life_charm"] },
+  { name: "armory-countermeasures", columns: 2, rows: 2, ids: ["sunder_armor", "dispel_magic", "shattering_shot", "hunters_mark"] },
+  { name: "armory-archery", columns: 2, rows: 2, ids: ["yew_longbow", "bodkin_arrows", "explosive_shot", "barbed_shot"] },
+  { name: "armory-spellcraft", columns: 2, rows: 2, ids: ["shadow_bolt", "entangling_roots", "power_word_shield", "incinerate"] },
+  { name: "armory-specializations", columns: 2, rows: 2, ids: ["demon_skin", "moonfire", "rejuvenation", "mind_blast"] },
 ];
 const gearIcons = new Map(iconAtlases.flatMap(({ ids, ...atlas }) => ids.map((id, tile) => [id, { ...atlas, tile }] as const)));
 
@@ -48,11 +52,24 @@ const statLabels = {
   melee: "Walka wręcz", ranged: "Obrażenia dystansowe", range: "Zasięg", defense: "Pancerz", morale: "Morale",
   speed: "Tempo w bitwie", charge: "Premia szarży", heal: "Leczenie", rally: "Podnoszenie morale",
   brace: "Tłumienie szarży", armorPierce: "Przebicie pancerza", splash: "Ostrzał obszarowy", shock: "Nacisk na morale",
+  meleeArmorPierce: "Przebicie pancerza w zwarciu", magicWardPierce: "Przebicie osłony magicznej",
+  projectileWardPierce: "Przebicie osłony przed pociskami", chill: "Spowolnienie celu", wardAura: "Osłona pobliskich sojuszników",
   magicGuard: "Osłona magiczna", projectileGuard: "Osłona przed pociskami",
   potionHeal: "Mikstura · odzysk liczebności", potionMorale: "Mikstura · odzysk morale",
   closeShotRelief: "Odzysk skuteczności pod presją", resurrectionChance: "Szansa na wskrzeszenie",
 };
-const percentages = new Set(["charge", "brace", "armorPierce", "splash", "shock", "magicGuard", "projectileGuard", "potionHeal", "closeShotRelief", "resurrectionChance"]);
+const percentages = new Set(["charge", "brace", "armorPierce", "splash", "shock", "magicGuard", "projectileGuard", "potionHeal", "closeShotRelief", "resurrectionChance", "meleeArmorPierce", "magicWardPierce", "projectileWardPierce", "chill", "wardAura"]);
+const roleLabels: Record<Role, string> = { infantry: "piechota", cavalry: "jazda", ranged: "strzelcy", support: "wsparcie", siege: "załogi" };
+const targetExamples: { label: string; role: Role; profile: Partial<CombatProfile> }[] = [
+  { label: "Lekka piechota", role: "infantry", profile: { defense: 1 } },
+  { label: "Ciężki pancerz", role: "infantry", profile: { defense: 1.65 } },
+  { label: "Osłona magiczna", role: "infantry", profile: { defense: 1, magicGuard: .5 } },
+  { label: "Osłona przed pociskami", role: "infantry", profile: { defense: 1, projectileGuard: .5 } },
+  { label: "Jazda", role: "cavalry", profile: { defense: 1 } },
+  { label: "Strzelcy", role: "ranged", profile: { defense: 1 } },
+  { label: "Wsparcie", role: "support", profile: { defense: 1 } },
+  { label: "Załogi", role: "siege", profile: { defense: 1 } },
+];
 const format = (n: number) => n.toLocaleString("pl-PL", { maximumFractionDigits: 3 });
 const signed = (n: number) => (n > 0 ? "+" : "−") + format(Math.abs(n));
 
@@ -93,6 +110,10 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
   const base = profileOf(company);
   const modified = equippedCompany(company, gear);
   const combat = profileOf(modified);
+  const compatible = gearCatalogue.filter((item) => acceptsGear(company, item));
+  const ranged = isRanged(combat);
+  const attack = ranged ? combat.ranged : combat.melee;
+  const baseline = ranged ? base.ranged : base.melee;
   const mainStats = [
     { label: "Moc szacowana", value: armyPower([{ company: modified }]), start: armyPower([{ company }]) },
     { label: "Pancerz", value: combat.defense, start: base.defense },
@@ -118,7 +139,7 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
 
     <div className="armory-workbench">
       {[leftSlots, rightSlots].map((rail, index) => <div className={`armory-rail armory-rail-${index}`} key={index}>
-        {rail.map((slot) => {
+        {rail.filter((slot) => compatible.some((item) => item.slot === slot)).map((slot) => {
           const choice = gear[slot];
           const item = choice && gearById.get(choice.id);
           const title = gearSlotLabel(company, slot);
@@ -143,7 +164,7 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
       const item = selection && gearById.get(selection.id);
       const level = selection?.level ?? 1;
       const missing = item && gearRequirements(item, level).find((id) => !completed.includes(id));
-      const options = gearCatalogue.filter((entry) => entry.slot === slot && acceptsGear(company, entry));
+      const options = compatible.filter((entry) => entry.slot === slot);
       return <section id="armory-gear-picker" className="armory-picker" aria-label={`Wybór · ${gearSlotLabel(company, slot)}`}>
         <div className="armory-picker-heading">
           <h4>{gearSlotLabel(company, slot)}</h4>
@@ -163,16 +184,22 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
           {options.map((option) => <button type="button" key={option.id} aria-pressed={option.id === item?.id}
             onClick={() => setGear((previous) => ({ ...previous, [slot]: { id: option.id, level: option.id === item?.id ? level : 1 } }))}>
             <GearIcon slot={slot} id={option.id} />
-            <span>{option.name}{!completed.includes(option.unlock) && <small className="gear-bad">{techName(option.unlock)}</small>}</span>
+            <span>{option.name}{option.school && <small>{option.school}</small>}{!completed.includes(option.unlock) && <small className="gear-bad">{techName(option.unlock)}</small>}</span>
           </button>)}
         </div>
         {item && <>
-          <div className="armory-modifiers">{Object.entries(item.effects).map(([field, amount]) => {
+          <div className="armory-modifiers">
+          {item.school && <strong>{item.school}</strong>}
+          {Object.entries(item.effects).map(([field, amount]) => {
             const percent = percentages.has(field);
             return <span key={field} className={amount > 0 ? "gear-good" : "gear-bad"}>
               {statLabels[field as keyof typeof statLabels]} {signed(amount * level * (percent ? 100 : 1))}{percent && "%"}
             </span>;
-          })}</div>
+          })}
+          {Object.entries(item.versus ?? {}).map(([role, damage]) => <span key={role} className={damage > 0 ? "gear-good" : "gear-bad"}>
+            {roleLabels[role as Role]} {signed(damage * level * 100)}%
+          </span>)}
+          </div>
           <small className={missing ? "gear-bad" : "armory-unlock"}>
             {missing ? `Wymaga · ${techName(missing)}` : `Odblokowano · ${gearRequirements(item, level).map(techName).at(-1)}`}
             {slot === "potion" && " · Raz na bitwę"}
@@ -194,6 +221,20 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
         <span>Punkty dowodzenia</span><strong>{companyCommandCost(company) + extraCommand}{extraCommand > 0 && " (+1 za zestaw)"}</strong>
       </div>
     </div>
+
+    <details className="armory-matchups">
+      <summary>Porównaj kontry · {ranged ? "ostrzał" : "walka wręcz"}</summary>
+      <dl>{targetExamples.map(({ label, role, profile }) => {
+        const enemy = { ...base, magicGuard: 0, projectileGuard: 0, ...profile };
+        const before = baseline * attackDefense(base, enemy, role, ranged);
+        const after = attack * attackDefense(combat, enemy, role, ranged);
+        const delta = before > 0 ? Math.round((after / before - 1) * 100) : 0;
+        return <div key={label}><dt>{label}</dt><dd>{format(after)}
+          {delta !== 0 && <span className={delta > 0 ? "gear-good" : "gear-bad"}> {signed(delta)}%</span>}
+        </dd></div>;
+      })}</dl>
+      <small>Obrażenia na jednostkę przeciw przykładowym celom, bez terenu, szarży i obrażeń obszarowych.</small>
+    </details>
 
     <footer className="armory-footer">
       <div><strong>Dopłata przy werbunku</strong> {Object.keys(cost).length ? <Cost bag={cost} data={data} /> : "Brak"}

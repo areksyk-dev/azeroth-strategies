@@ -46,16 +46,16 @@ describe("research", () => {
     expect(game.monthlyBalance(faction).cities[city].unity).toBe(baselineUnity + 5);
   });
 
-  it("loads all 680 reachable cards and draws deterministic hands for all three fields", () => {
+  it("loads all 695 reachable cards and draws deterministic hands for all three fields", () => {
     const data = dataFor("continent-1");
     const catalogue = data.content.research!.technologies;
     expect(validateAll(data.world, data.content, data.scenario).filter((issue) => issue.severity === "error")).toEqual([]);
-    expect(catalogue).toHaveLength(680);
+    expect(catalogue).toHaveLength(695);
     expect(new Set(catalogue.map((tech) => tech.name)).size).toBe(catalogue.length);
     const game = Engine.newGame(data);
     expect(stateHash(game.state)).toBe(stateHash(Engine.newGame(data).state));
     const faction = game.state.factions[game.state.player];
-    const sizes = { magic: 168, engineering: 200, society: 312 };
+    const sizes = { magic: 177, engineering: 203, society: 315 };
     for (const field of RESEARCH_AREAS) {
       expect(catalogue.filter((tech) => tech.field === field)).toHaveLength(sizes[field]);
       expect(game.research.options(faction, field)).toHaveLength(3);
@@ -78,7 +78,7 @@ describe("research", () => {
     game.run(game.content.rules.calendar.daysPerMonth);
     const restored = new Engine(data, fromSave(toSave(game.state), data).state!);
     expect(restored.state.factions[faction.id].research).toEqual(faction.research);
-    expect(restored.research.byId.size).toBe(680);
+    expect(restored.research.byId.size).toBe(695);
   });
 
   it("runs three projects together, pauses one, and resumes the same progress after load", () => {

@@ -1,6 +1,6 @@
 import type { CompanyDef, Id } from "../data/types";
 import { CELL, GROUND_NAME, MOVE_COST, cellAt, groundAt, heightAt, passable, type Field, type Ground } from "./field";
-import { isRanged, profileOf, type CombatProfile, type Role } from "./profiles";
+import { attackDefense, isRanged, profileOf, type CombatProfile, type Role } from "./profiles";
 
 /**
  * Field battle between two armies in one town: a small real-time simulation on the town's
@@ -59,6 +59,7 @@ export interface Regiment {
   potionUsed?: boolean;
   /** Fatal losses are excluded from normal healing. */
   fallen: number;
+  chilled?: { until: number; amount: number };
 }
 
 /** Snapshot every FRAME_EVERY ticks: per regiment x, y, men, morale, state code. */
@@ -392,9 +393,11 @@ export function runBattle(setup: BattleSetup): BattleResult {
   const softFields: (Float64Array | null)[] = [null, null];
   const say = (t: number, side: 0 | 1 | null, text: string) => log.push({ t, side, text });
 
+  let t = 0;
+  const movementSpeed = (r: Regiment) => r.p.speed * (r.chilled && r.chilled.until >= t ? 1 - r.chilled.amount : 1);
   const step = (r: Regiment, dist: Float64Array | null, toward?: Regiment) => {
     const cost = MOVE_COST[groundAt(field, r.x, r.y)];
-    const speed = r.p.speed / Math.min(cost, 3);
+    const speed = movementSpeed(r) / Math.min(cost, 3);
     const targets: [number, number][] = [];
     if (toward && Math.hypot(toward.x - r.x, toward.y - r.y) < 16) targets.push([toward.x, toward.y]);
     if (dist) {
@@ -437,7 +440,6 @@ export function runBattle(setup: BattleSetup): BattleResult {
     return distanceField(field, src);
   });
 
-  let t = 0;
   let winner: 0 | 1 | null = null;
   const resurrectionAttempted = [false, false];
   const resurrectionRandom = mulberry(setup.seed ^ 0x7d31ac92);
@@ -450,6 +452,11 @@ export function runBattle(setup: BattleSetup): BattleResult {
       softFields[s] = soft.length ? distanceField(field, soft.map((r) => cellAt(field, r.x, r.y))) : null;
     }
     const dmg = new Float64Array(regs.length);
+    const chills = new Map<number, number>();
+    const wardAuras = regs.filter((r) => active(r) && r.p.wardAura);
+    const auraAt = (target: Regiment) => wardAuras.reduce((strongest, ally) =>
+      ally !== target && ally.side === target.side && Math.hypot(ally.x - target.x, ally.y - target.y) <= AURA
+        ? Math.max(strongest, ally.p.wardAura ?? 0) : strongest, 0);
     const shock = new Float64Array(regs.length).fill(1);
     const engaged = new Set<number>();
     const shotAt = new Set<number>();
@@ -479,7 +486,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         r.state = "fighting";
         let m = r.men * r.p.melee * K_MELEE * generalBonus[r.side];
         const ga = groundAt(field, r.x, r.y), gt = groundAt(field, near.x, near.y);
-        m *= r.p.meleeVs?.[near.role] ?? 1;
+
         if (r.run >= 5) {
           let charge = r.p.charge * (1 - (near.p.brace ?? 0));
           if (ga === "forest" || gt === "forest") charge *= 0.3;
@@ -497,7 +504,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         const cos = vx * near.fx + vy * near.fy;
         if (cos < -0.3) { m *= 1.7; shock[near.id] = Math.max(shock[near.id], 1.6); }
         else if (cos < 0.4) { m *= 1.3; shock[near.id] = Math.max(shock[near.id], 1.25); }
-        dmg[near.id] += (m * (0.9 + rnd() * 0.2)) / (near.p.defense * (gt === "forest" ? 1.15 : 1));
+        dmg[near.id] += m * (0.9 + rnd() * 0.2) * attackDefense(r.p, near.p, near.role, false) / (gt === "forest" ? 1.15 : 1);
         r.run = 0;
         continue;
       }
@@ -513,14 +520,16 @@ export function runBattle(setup: BattleSetup): BattleResult {
           r.run = 0;
           r.fx = (target.x - r.x) / td; r.fy = (target.y - r.y) / td;
           let m = r.men * r.p.ranged * K_RANGED * generalBonus[r.side];
-          if (groundAt(field, target.x, target.y) === "forest" && !r.p.magic) m *= 0.6;
+
           if (heightAt(field, r.x, r.y) - heightAt(field, target.x, target.y) > 2) m *= 1.15;
           if (td > range * 0.7) m *= 0.8;
           if (regs.some((o) => o.side !== r.side && active(o) && isMelee(o) && Math.hypot(o.x - r.x, o.y - r.y) < TOO_CLOSE)) m *= 0.5 + (r.p.closeShotRelief ?? 0);
-          m *= r.p.rangedVs?.[target.role] ?? 1;
-          const defense = target.p.defense - Math.max(0, target.p.defense - 1) * (r.p.armorPierce ?? 0);
-          const ward = (profile: CombatProfile) => 1 - ((r.p.magic ? profile.magicGuard : profile.projectileGuard) ?? 0);
-          const hit = (m * (0.85 + rnd() * 0.3)) / defense * ward(target.p);
+          const against = (enemy: Regiment) => {
+            const cover = groundAt(field, enemy.x, enemy.y) === "forest" && !r.p.magic ? .6 : 1;
+            return cover * attackDefense(r.p, enemy.p, enemy.role, true, auraAt(enemy));
+          };
+          const hit = m * (0.85 + rnd() * 0.3) * against(target);
+          if (r.p.chill) chills.set(target.id, Math.max(r.p.chill, chills.get(target.id) ?? 0));
           dmg[target.id] += hit;
           shock[target.id] = Math.max(shock[target.id], r.p.shock ?? 1);
           shotAt.add(target.id);
@@ -528,8 +537,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
             const nearby = regs.filter((o) => o !== target && o.side === target.side && active(o) && Math.hypot(o.x - target.x, o.y - target.y) < 14);
             nearby.sort((a, b) => Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b.x - target.x, b.y - target.y));
             for (const other of nearby.slice(0, 2)) {
-              const cover = groundAt(field, other.x, other.y) === "forest" && !r.p.magic ? 0.6 : 1;
-              dmg[other.id] += m * r.p.splash * cover / other.p.defense * ward(other.p);
+              dmg[other.id] += m * r.p.splash * against(other);
               shotAt.add(other.id);
             }
           }
@@ -549,7 +557,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         const gx = cx + back[0] * 14, gy = cy + back[1] * 14;
         const d = Math.hypot(gx - r.x, gy - r.y);
         if (d > 3) {
-          const nx = r.x + ((gx - r.x) / d) * r.p.speed, ny = r.y + ((gy - r.y) / d) * r.p.speed;
+          const nx = r.x + ((gx - r.x) / d) * movementSpeed(r), ny = r.y + ((gy - r.y) / d) * movementSpeed(r);
           if (passable(field, nx, ny)) { r.x = nx; r.y = ny; r.state = "moving"; } else r.state = "ready";
         } else r.state = "ready";
         continue;
@@ -560,6 +568,12 @@ export function runBattle(setup: BattleSetup): BattleResult {
       if (holding) { r.state = "ready"; r.run = 0; continue; }
       const dist = r.role === "cavalry" && softFields[r.side] ? softFields[r.side] : fields[r.side];
       if (step(r, dist, near)) { r.state = "moving"; r.run++; } else { r.state = "ready"; r.run = 0; }
+    }
+
+    for (const [id, amount] of chills) {
+      const current = regs[id].chilled;
+      if (!current || current.until < t || current.amount <= amount)
+        regs[id].chilled = { until: t + 10, amount };
     }
 
     // Priests: mend wounds and steady nerves of friends nearby.
@@ -609,7 +623,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         if (resurrectionRandom() < Math.min(.03, priest.p.resurrectionChance!)) {
           ally.fallen -= 1;
           ally.men += 1;
-          say(t, side, `${priest.name}: Wskrzeszenie przywraca jednego żołnierza (${ally.name}).`);
+          say(t, side, `${priest.name}: Resurrection przywraca jednego żołnierza (${ally.name}).`);
         }
         break;
       }

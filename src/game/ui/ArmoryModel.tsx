@@ -13,7 +13,6 @@ const silhouettes: Record<string, Silhouette> = {
   longbow_company: ["#4c6235", "#c89d6a", "bow"],
   mounted_patrol: ["#9a4936", "#b4ac90", "lance"],
   field_mages: ["#614a91", "#abbaff", "staff"],
-  chaplain_company: ["#c2af79", "#e7bb67", "staff"],
   bolt_thrower_crew: ["#786648", "#7d8c93", "tool"],
   trebuchet_company: ["#995c3a", "#ab8562", "tool"],
   royal_guard: ["#416d90", "#e4bd5f", "hammer"],
@@ -22,7 +21,6 @@ const silhouettes: Record<string, Silhouette> = {
   sunward_oathkeepers: ["#dbdac4", "#dcb969", "sword"],
   oak_crossbowmen: ["#6e563c", "#b1a585", "crossbow"],
   cinder_hexers: ["#533552", "#82f697", "orb"],
-  rime_invokers: ["#6ca8c5", "#9be9ff", "wand"],
   grove_wardens: ["#517143", "#a4db80", "staff"],
   amber_physicians: ["#925b2d", "#ebb268", "orb"],
   iron_lancers: ["#333d7f", "#e6ce85", "lance"],
@@ -33,7 +31,7 @@ const silhouettes: Record<string, Silhouette> = {
 };
 const weaponAppearances: Partial<Record<string, Weapon>> = {
   hooked_pikes: "pike", ash_spears: "pike", guard_blades: "sword", war_hammers: "hammer",
-  cavalry_lances: "lance", rider_sabres: "rapier", long_staves: "staff", ember_orbs: "orb", duel_wand: "wand",
+  cavalry_lances: "lance", rider_sabres: "rapier", long_staves: "staff", ember_orbs: "orb", duel_wand: "wand", shadow_bolt: "orb", incinerate: "staff", yew_longbow: "bow",
   piercing_shots: "crossbow", field_bows: "bow", scatter_charges: "tool", healers_crooks: "staff", mercy_icons: "orb",
 };
 

@@ -1,8 +1,9 @@
-import type { CombatProfile } from "../battle/profiles";
+import type { CombatProfile, Role } from "../battle/profiles";
 import type { CompanyDef, Id, ResourceBag } from "./types";
 
 export const gearSlots = {
   weapon: "Broń główna",
+  ammunition: "Amunicja",
   offhand: "Broń dodatkowa",
   armor: "Zbroja",
   ward: "Osłona",
@@ -18,7 +19,7 @@ export type GearLevel = typeof gearLevels[number];
 export type Equipment = Partial<Record<GearSlot, { id: Id; level: GearLevel }>>;
 export interface EquippedKit { name: string; gear: Equipment }
 export interface CompanyTemplate extends EquippedKit { id: number; company: Id }
-type Style = "pike" | "melee" | "rider" | "bow" | "magic" | "healer" | "siege";
+type Style = "pike" | "melee" | "rider" | "bow" | "magic" | "warlock" | "healer" | "siege";
 type NumericStat = { [K in keyof CombatProfile]-?: NonNullable<CombatProfile[K]> extends number ? K : never }[keyof CombatProfile];
 type GearStats = Partial<Record<NumericStat, number>>;
 export interface GearDef {
@@ -27,6 +28,9 @@ export interface GearDef {
   name: string;
   style?: Style[];
   company?: Id;
+  versus?: Partial<Record<Role, number>>;
+  grantsMagic?: boolean;
+  school?: string;
   unlock: Id;
   upgrades: [Id, Id];
   load: number;
@@ -47,73 +51,112 @@ const cloth: [Id, Id] = ["engineering.textiles.05", "engineering.textiles.09"];
 const supply: [Id, Id] = ["society.supply_offices.05", "society.supply_offices.09"];
 
 export const gearCatalogue: GearDef[] = [
-  gear("hooked_pikes", "weapon", "Piki hakowe", "society.military.02", tactics, 2, { gold: 8, wood: 3 }, { melee: .14, brace: .07, speed: -.02 }, ["pike"]),
-  gear("ash_spears", "weapon", "Krótkie włócznie jesionowe", "engineering.metallurgy.01", smithing, 1, { gold: 8, wood: 4 }, { melee: .08, speed: .04, brace: -.05 }, ["pike"]),
-  gear("guard_blades", "weapon", "Miecze straży", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 }, { melee: .14, defense: .05 }, ["melee"]),
-  gear("war_hammers", "weapon", "Młoty bojowe", "engineering.metallurgy.03", smithing, 2, { gold: 12, alloys: 4 }, { melee: .22, charge: .10, speed: -.05 }, ["melee"]),
-  gear("cavalry_lances", "weapon", "Lance turniejowe", "society.military.05", ["society.military.07", "society.military.10"], 2, { gold: 10, wood: 5, ore: 3 }, { charge: .21, melee: .09, speed: -.03 }, ["rider"]),
-  gear("rider_sabres", "weapon", "Szable jeździeckie", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 }, { melee: .14, speed: .035, charge: -.06 }, ["rider"]),
-  gear("long_staves", "weapon", "Kostury ogniskujące", "magic.arcana.01", focus, 1, { gold: 8, mana: 4 }, { range: 3, ranged: .14, defense: -.05 }, ["magic"]),
-  gear("ember_orbs", "weapon", "Kule żarowe", "magic.battle.03", ["magic.battle.05", "magic.battle.09"], 2, { gold: 12, mana: 6 }, { ranged: .24, splash: .09, range: -2 }, ["magic"]),
-  gear("piercing_shots", "weapon", "Amunicja przebijająca", "engineering.metallurgy.01", smithing, 2, { gold: 9, ore: 3 }, { ranged: .12, armorPierce: .12, range: -2 }, ["bow", "siege"]),
-  gear("field_bows", "weapon", "Łuki refleksyjne", "society.military.04", tactics, 1, { gold: 7, wood: 5 }, { range: 4, ranged: .11, melee: -.04 }, ["bow"]),
-  gear("scatter_charges", "weapon", "Ładunki rozpryskowe", "engineering.siege.01", artillery, 2, { gold: 12, alloys: 5 }, { splash: .11, ranged: .13, range: -3 }, ["siege"]),
-  gear("healers_crooks", "weapon", "Pastorały uzdrowicieli", "magic.arcana.01", focus, 1, { gold: 8, mana: 4 }, { heal: .023, defense: -.05 }, ["healer"]),
-  gear("mercy_icons", "weapon", "Relikwiarze otuchy", "magic.wards.01", wards, 2, { gold: 12, unity: 3 }, { rally: .06, morale: 4, heal: -.008 }, ["healer"]),
+  { ...gear("hooked_pikes", "weapon", "Hooked Pike", "society.military.02", tactics, 2, { gold: 8, wood: 3 }, { melee: .10, brace: .07, speed: -.02 }, ["pike"]), versus: { cavalry: .04 } },
+  gear("ash_spears", "weapon", "Ashwood Spear", "engineering.metallurgy.01", smithing, 1, { gold: 8, wood: 4 }, { melee: .08, speed: .04, brace: -.05 }, ["pike"]),
+  gear("guard_blades", "weapon", "Guard Sword", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 }, { melee: .14, defense: .05 }, ["melee"]),
+  gear("war_hammers", "weapon", "War Hammer", "engineering.metallurgy.03", smithing, 2, { gold: 12, alloys: 4 }, { melee: .14, meleeArmorPierce: .09, speed: -.05 }, ["melee"]),
+  gear("cavalry_lances", "weapon", "Tournament Lance", "society.military.05", ["society.military.07", "society.military.10"], 2, { gold: 10, wood: 5, ore: 3 }, { charge: .21, melee: .09, speed: -.03 }, ["rider"]),
+  gear("rider_sabres", "weapon", "Cavalry Saber", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 }, { melee: .14, speed: .035, charge: -.06 }, ["rider"]),
+  { ...gear("long_staves", "weapon", "Arcane Focus Staff", "magic.arcana.01", focus, 1, { gold: 8, mana: 4 }, { range: 2, ranged: .06, magicWardPierce: .12, defense: -.05 }, ["magic", "warlock"]), school: "Arcane" },
+  { ...gear("ember_orbs", "weapon", "Fireball Orb", "magic.battle.03", ["magic.battle.05", "magic.battle.09"], 2, { gold: 12, mana: 6 }, { ranged: .11, splash: .13, range: -2 }, ["magic", "warlock"]), school: "Fire" },
+  gear("piercing_shots", "weapon", "Armor-Piercing Crossbow", "engineering.metallurgy.01", smithing, 2, { gold: 9, ore: 3 }, { ranged: .055, armorPierce: .09, range: -2, speed: -.025 }, ["bow", "siege"]),
+  gear("field_bows", "weapon", "Reflex Bow", "society.military.04", tactics, 1, { gold: 7, wood: 5 }, { range: 4, ranged: .11, melee: -.04 }, ["bow"]),
+  gear("scatter_charges", "weapon", "Scattershot Cannon", "engineering.siege.01", artillery, 2, { gold: 12, alloys: 5 }, { splash: .11, ranged: .13, range: -3 }, ["siege"]),
+  gear("healers_crooks", "weapon", "Healer’s Crook", "magic.arcana.01", focus, 1, { gold: 8, mana: 4 }, { heal: .023, defense: -.05 }, ["healer"]),
+  gear("mercy_icons", "weapon", "Reliquary of Mercy", "magic.wards.01", wards, 2, { gold: 12, unity: 3 }, { rally: .06, morale: 4, heal: -.008 }, ["healer"]),
 
-  gear("quilted_robe", "armor", "Przeszywanica", "engineering.textiles.01", cloth, 1, { gold: 6, goods: 3 }, { defense: .08, speed: .02 }),
-  gear("sigil_robes", "armor", "Szaty z runicznym splotem", "magic.wards.01", wards, 1, { gold: 9, mana: 4 }, { defense: .1, magicGuard: .09, speed: -.02 }, ["magic", "healer"]),
-  gear("riveted_mail", "armor", "Nitowana kolczuga", "engineering.metallurgy.01", smithing, 2, { gold: 8, ore: 4 }, { defense: .18, speed: -.04 }, ["pike", "melee", "rider", "bow", "siege"]),
-  gear("field_plate", "armor", "Płyty polowe", "engineering.metallurgy.03", smithing, 3, { gold: 13, alloys: 5 }, { defense: .25, speed: -.07, magicGuard: -.04 }, ["pike", "melee", "rider", "siege"]),
+  gear("quilted_robe", "armor", "Quilted Gambeson", "engineering.textiles.01", cloth, 1, { gold: 6, goods: 3 }, { defense: .08, speed: .02 }),
+  gear("sigil_robes", "armor", "Runewoven Robes", "magic.wards.01", wards, 1, { gold: 9, mana: 4 }, { defense: .1, magicGuard: .09, speed: -.02 }, ["magic", "healer"]),
+  gear("riveted_mail", "armor", "Riveted Mail", "engineering.metallurgy.01", smithing, 2, { gold: 8, ore: 4 }, { defense: .18, speed: -.04 }, ["pike", "melee", "rider", "bow", "siege"]),
+  gear("field_plate", "armor", "Field Plate", "engineering.metallurgy.03", smithing, 3, { gold: 13, alloys: 5 }, { defense: .25, speed: -.07, magicGuard: -.04 }, ["pike", "melee", "rider", "siege"]),
 
-  gear("ward_runes", "ward", "Runy odpychania", "magic.wards.01", wards, 1, { gold: 8, mana: 4 }, { magicGuard: .14, morale: 2 }),
-  gear("folding_shields", "ward", "Pawęże polowe", "engineering.siege.01", artillery, 2, { gold: 8, wood: 5 }, { projectileGuard: .13, speed: -.035 }),
-  gear("brace_buckles", "ward", "Wzmocnienia przeciw szarży", "society.military.02", tactics, 1, { gold: 7, ore: 3 }, { brace: .08, speed: -.015 }, ["pike", "melee", "rider", "siege"]),
+  gear("ward_runes", "ward", "Rune Ward", "magic.wards.01", wards, 1, { gold: 8, mana: 4 }, { magicGuard: .14, morale: 2 }),
+  gear("folding_shields", "ward", "Folding Pavise", "engineering.siege.01", artillery, 2, { gold: 8, wood: 5 }, { projectileGuard: .13, speed: -.035 }),
+  gear("brace_buckles", "ward", "Bracing Buckles", "society.military.02", tactics, 1, { gold: 7, ore: 3 }, { brace: .08, speed: -.015 }, ["pike", "melee", "rider", "siege"]),
 
-  gear("red_draught", "potion", "Eliksir odnowy", "magic.alchemy.01", alchemy, 1, { gold: 5, goods: 4 }, { potionHeal: .045 }),
-  gear("resolve_draught", "potion", "Napar żelaznej woli", "magic.alchemy.02", alchemy, 1, { gold: 6, goods: 3 }, { potionMorale: 6 }),
-  gear("mixed_draught", "potion", "Żywica bojowa", "magic.alchemy.03", alchemy, 2, { gold: 8, goods: 5, mana: 2 }, { potionHeal: .032, potionMorale: 4 }),
+  gear("red_draught", "potion", "Healing Potion", "magic.alchemy.01", alchemy, 1, { gold: 5, goods: 4 }, { potionHeal: .045 }),
+  gear("resolve_draught", "potion", "Iron Will Potion", "magic.alchemy.02", alchemy, 1, { gold: 6, goods: 3 }, { potionMorale: 6 }),
+  gear("mixed_draught", "potion", "Battle Resin", "magic.alchemy.03", alchemy, 2, { gold: 8, goods: 5, mana: 2 }, { potionHeal: .032, potionMorale: 4 }),
 
-  gear("hold_line", "doctrine", "Usztywniony szyk", "society.military.02", tactics, 1, { gold: 6, influence: 2 }, { brace: .06, morale: 5, speed: -.025 }),
-  gear("fast_advance", "doctrine", "Natarcie z marszu", "society.military.03", tactics, 1, { gold: 6, food: 3 }, { charge: .12, speed: .045, morale: -2 }),
-  gear("patient_aim", "doctrine", "Celowanie z osłony", "society.military.04", tactics, 1, { gold: 6, influence: 2 }, { range: 3, ranged: .06, speed: -.025 }, ["bow", "magic", "siege"]),
+  gear("hold_line", "doctrine", "Hold the Line", "society.military.02", tactics, 1, { gold: 6, influence: 2 }, { brace: .06, morale: 5, speed: -.025 }),
+  { ...gear("fast_advance", "doctrine", "Rapid Advance", "society.military.03", tactics, 1, { gold: 6, food: 3 },
+    { charge: .12, speed: .045, morale: -2 }), versus: { support: .04, siege: .04 } },
+  { ...gear("patient_aim", "doctrine", "Aimed Shot", "society.military.04", tactics, 1, { gold: 6, influence: 2 },
+    { range: 3, ranged: .02, speed: -.025 }, ["bow", "magic", "siege"]), versus: { ranged: .045, siege: .045 } },
 
-  gear("light_kit", "utility", "Lekkie rzemienie i juk", "society.supply_offices.01", supply, 1, { gold: 5, goods: 3 }, { speed: .055, defense: -.03 }),
-  gear("veteran_banner", "utility", "Sztandar drużyny", "society.military.02", tactics, 1, { gold: 7, unity: 3 }, { morale: 5, rally: .018 }),
-  gear("spare_fittings", "utility", "Zapasowe okucia", "engineering.siege.02", artillery, 1, { gold: 6, wood: 4 }, { defense: .09, speed: -.02 }),
+  gear("light_kit", "utility", "Light Saddlebags", "society.supply_offices.01", supply, 1, { gold: 5, goods: 3 }, { speed: .055, defense: -.03 }),
+  gear("veteran_banner", "utility", "Veteran Banner", "society.military.02", tactics, 1, { gold: 7, unity: 3 }, { morale: 5, rally: .018 }),
+  gear("spare_fittings", "utility", "Spare Fittings", "engineering.siege.02", artillery, 1, { gold: 6, wood: 4 }, { defense: .09, speed: -.02 }),
 
-  gear("parrying_dagger", "offhand", "Sztylet do parowania", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 },
+  gear("parrying_dagger", "offhand", "Parrying Dagger", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 },
     { closeShotRelief: .025, melee: .035, range: -.5 }, ["magic", "bow"]),
-  gear("duel_wand", "weapon", "Różdżka pojedynkowa", "magic.arcana.03", focus, 1, { gold: 10, mana: 5 },
-    { ranged: .19, range: -2, speed: .025 }, ["magic"]),
-  gear("arm_buckler", "offhand", "Puklerz na przedramieniu", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 },
+  { ...gear("duel_wand", "weapon", "Frostbolt Wand", "magic.arcana.03", focus, 1, { gold: 10, mana: 5 },
+    { ranged: -.055, range: 1, chill: .055 }, ["magic", "warlock"]), versus: { cavalry: .09 }, school: "Frost" },
+  gear("arm_buckler", "offhand", "Arm Buckler", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 3 },
     { defense: .055, speed: -.018 }, ["pike", "melee", "rider"]),
-  gear("mercy_censer", "offhand", "Kadzielnica polowa", "magic.wards.01", wards, 1, { gold: 8, unity: 3 },
+  gear("mercy_censer", "offhand", "Field Censer", "magic.wards.01", wards, 1, { gold: 8, unity: 3 },
     { heal: .009, speed: -.02 }, ["healer"]),
-  { ...gear("resurrection", "talent", "Wskrzeszenie", "magic.wards.06", ["magic.wards.08", "magic.wards.10"], 2, { gold: 13, unity: 6, mana: 4 },
-    { resurrectionChance: .01, heal: -.006 }, ["healer"]), company: "field_priests" },
-  gear("prayer_of_healing", "talent", "Modlitwa uzdrowienia", "magic.wards.04", wards, 2, { gold: 9, mana: 5 },
-    { heal: .019, rally: -.018 }, ["healer"]),
-  gear("range_dial", "offhand", "Celownik załogi", "engineering.siege.02", artillery, 1, { gold: 8, alloys: 2 },
+  { ...gear("resurrection", "talent", "Resurrection", "magic.wards.06", ["magic.wards.08", "magic.wards.10"], 2, { gold: 13, unity: 6, mana: 4 },
+    { resurrectionChance: .01, heal: -.006 }, ["healer"]), company: "field_priests", school: "Holy" },
+  { ...gear("prayer_of_healing", "talent", "Prayer of Healing", "magic.wards.04", wards, 2, { gold: 9, mana: 5 },
+    { heal: .019, rally: -.018 }, ["healer"]), school: "Holy" },
+  gear("range_dial", "offhand", "Range Dial", "engineering.siege.02", artillery, 1, { gold: 8, alloys: 2 },
     { range: 2, ranged: .055, speed: -.015 }, ["siege"]),
-  gear("iron_resolve", "talent", "Żelazna dyscyplina", "society.military.02", tactics, 1, { gold: 8, unity: 3 },
+  gear("iron_resolve", "talent", "Iron Discipline", "society.military.02", tactics, 1, { gold: 8, unity: 3 },
     { morale: 4, speed: -.018 }),
-  gear("quick_footwork", "talent", "Lekki krok", "society.military.03", tactics, 1, { gold: 8, goods: 3 },
+  gear("quick_footwork", "talent", "Fleet Footwork", "society.military.03", tactics, 1, { gold: 8, goods: 3 },
     { speed: .03, defense: -.05 }),
-  gear("astral_silk", "armor", "Szata z astralnego jedwabiu", "engineering.textiles.03", cloth, 2, { gold: 11, goods: 6, mana: 3 },
+  gear("astral_silk", "armor", "Astral Silk Robes", "engineering.textiles.03", cloth, 2, { gold: 11, goods: 6, mana: 3 },
     { speed: .035, magicGuard: .05, projectileGuard: -.06 }, ["magic", "healer"]),
-  gear("ranger_leathers", "armor", "Skórzany kaftan tropiciela", "engineering.textiles.02", cloth, 1, { gold: 7, goods: 4 },
+  gear("ranger_leathers", "armor", "Ranger Leathers", "engineering.textiles.02", cloth, 1, { gold: 7, goods: 4 },
     { defense: .105, speed: .015, magicGuard: -.03 }, ["bow", "rider", "melee"]),
-  gear("ready_quiver", "offhand", "Kołczan podręczny", "society.military.04", tactics, 1, { gold: 7, wood: 3 },
+  gear("ready_quiver", "offhand", "Ready Quiver", "society.military.04", tactics, 1, { gold: 7, wood: 3 },
     { ranged: .065, melee: -.025, speed: -.01 }, ["bow"]),
-  gear("life_charm", "offhand", "Amulet żywotności", "magic.alchemy.03", alchemy, 1, { gold: 9, mana: 3 },
+  gear("life_charm", "offhand", "Lifebloom Charm", "magic.alchemy.03", alchemy, 1, { gold: 9, mana: 3 },
     { heal: .013, rally: -.008 }, ["healer"]),
+  gear("sunder_armor", "doctrine", "Sunder Armor", "engineering.countergear.01", ["engineering.countergear.02", "engineering.countergear.03"],
+    2, { gold: 12, alloys: 5 }, { meleeArmorPierce: .22, melee: -.065, speed: -.025 }, ["pike", "melee", "rider"]),
+  gear("dispel_magic", "offhand", "Dispel Magic", "magic.counterspell.01", ["magic.counterspell.02", "magic.counterspell.03"],
+    2, { gold: 10, mana: 8 }, { magicWardPierce: .18, ranged: -.07, range: -1 }, ["magic", "warlock"]),
+  gear("shattering_shot", "ammunition", "Shattering Shot", "engineering.countergear.01", ["engineering.countergear.02", "engineering.countergear.03"],
+    2, { gold: 8, alloys: 4 }, { projectileWardPierce: .22, armorPierce: -.15, ranged: -.065 }, ["bow", "siege"]),
+  { ...gear("hunters_mark", "doctrine", "Hunter’s Mark", "society.hunting.01", ["society.hunting.02", "society.hunting.03"],
+    2, { gold: 10, wood: 4 }, { ranged: -.035, speed: -.02 }, ["bow"]), versus: { cavalry: .12 } },
+
+  gear("yew_longbow", "weapon", "Yew Longbow", "society.hunting.01", ["society.hunting.02", "society.hunting.03"],
+    2, { gold: 10, wood: 9 }, { range: 6, ranged: -.055, speed: -.035 }, ["bow"]),
+  gear("bodkin_arrows", "ammunition", "Bodkin Arrows", "engineering.countergear.01", ["engineering.countergear.02", "engineering.countergear.03"],
+    2, { gold: 8, ore: 5 }, { armorPierce: .24, ranged: -.06, range: -1 }, ["bow"]),
+  { ...gear("explosive_shot", "ammunition", "Explosive Shot", "society.hunting.01", ["society.hunting.02", "society.hunting.03"],
+    2, { gold: 9, goods: 4, wood: 3 }, { splash: .065, ranged: -.065, range: -2 }, ["bow"]), versus: { infantry: .025 } },
+  { ...gear("barbed_shot", "ammunition", "Barbed Shot", "society.hunting.01", ["society.hunting.02", "society.hunting.03"],
+    1, { gold: 8, wood: 3, ore: 3 }, { armorPierce: -.08, ranged: -.025 }, ["bow"]), versus: { cavalry: .075 } },
+
+  { ...gear("shadow_bolt", "weapon", "Shadow Bolt Focus", "magic.shadowcraft.01", ["magic.shadowcraft.02", "magic.shadowcraft.03"],
+    2, { gold: 10, mana: 7 }, { shock: .11, ranged: -.035, range: 1 }, ["warlock"]), versus: { support: .085 }, school: "Affliction" },
+  { ...gear("entangling_roots", "doctrine", "Entangling Roots", "magic.naturecraft.01", ["magic.naturecraft.02", "magic.naturecraft.03"],
+    2, { gold: 10, mana: 7 }, { ranged: .16, range: 8, chill: .062, heal: -.006 }, ["healer"]), company: "grove_wardens", grantsMagic: true, versus: { cavalry: .07 }, school: "Balance" },
+  { ...gear("power_word_shield", "offhand", "Power Word: Shield", "magic.counterspell.01", ["magic.counterspell.02", "magic.counterspell.03"],
+    2, { gold: 12, mana: 7, unity: 3 }, { wardAura: .06, heal: -.013, speed: -.02 }, ["healer"]), company: "field_priests", school: "Discipline" },
+  { ...gear("incinerate", "weapon", "Incinerate Scepter", "magic.shadowcraft.01", ["magic.shadowcraft.02", "magic.shadowcraft.03"],
+    2, { gold: 12, mana: 9 }, { armorPierce: .14, ranged: .065, range: -2, shock: -.12 }, ["warlock"]), versus: { infantry: .035 }, school: "Destruction" },
+  { ...gear("demon_skin", "ward", "Demon Skin", "magic.shadowcraft.01", ["magic.shadowcraft.02", "magic.shadowcraft.03"],
+    2, { gold: 9, mana: 7 }, { defense: .12, magicGuard: .04, speed: -.035 }, ["warlock"]), school: "Demonology" },
+  { ...gear("moonfire", "doctrine", "Moonfire", "magic.naturecraft.01", ["magic.naturecraft.02", "magic.naturecraft.03"],
+    2, { gold: 11, mana: 7 }, { ranged: .24, range: 8, splash: .045, heal: -.01 }, ["healer"]),
+    company: "grove_wardens", grantsMagic: true, versus: { infantry: .04 }, school: "Balance" },
+  { ...gear("rejuvenation", "weapon", "Rejuvenation", "magic.naturecraft.01", ["magic.naturecraft.02", "magic.naturecraft.03"],
+    2, { gold: 8, mana: 8 }, { heal: .022, rally: .02, defense: -.05 }, ["healer"]), company: "grove_wardens", school: "Restoration" },
+  { ...gear("mind_blast", "doctrine", "Mind Blast", "magic.shadowcraft.01", ["magic.shadowcraft.02", "magic.shadowcraft.03"],
+    2, { gold: 10, mana: 8 }, { ranged: .20, range: 8, shock: .11, heal: -.018 }, ["healer"]),
+    company: "field_priests", grantsMagic: true, versus: { support: .05 }, school: "Shadow" },
 ];
 
 export const gearById = new Map(gearCatalogue.map((item) => [item.id, item]));
 export function gearStyle(company: CompanyDef): Style {
   if (company.id === "ash_pikemen") return "pike";
   if (company.role === "siege") return "siege";
+  if (company.id === "cinder_hexers") return "warlock";
   if (company.combat?.magic) return "magic";
   if (company.combat?.heal || company.combat?.rally) return "healer";
   if (company.role === "ranged" || company.combat?.ranged) return "bow";
@@ -121,7 +164,8 @@ export function gearStyle(company: CompanyDef): Style {
 }
 
 export function acceptsGear(company: CompanyDef, definition: GearDef) {
-  return (!definition.company || definition.company === company.id) && (!definition.style || definition.style.includes(gearStyle(company)));
+  return (!definition.company || definition.company === company.id) && (!definition.style || definition.style.includes(gearStyle(company)) ||
+    (gearStyle(company) === "warlock" && definition.style.includes("magic") && definition.slot !== "weapon"));
 }
 
 export function gearRequirements(definition: GearDef, level: GearLevel) {

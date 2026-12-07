@@ -1,3 +1,4 @@
+import type { GearLevel } from "./armory";
 import type { Id, ResourceBag } from "./types";
 
 export const RESEARCH_FIELDS = {
@@ -14,7 +15,8 @@ export type BonusTarget = "housing" | "growth" | "construction" | "training" | "
 export type ResearchEffect =
   | { kind: "bonus"; target: BonusTarget; amount: number }
   | { kind: "building"; id: Id }
-  | { kind: "unit"; id: Id; name: string };
+  | { kind: "unit"; id: Id; name: string }
+  | { kind: "gear"; id: Id; level: GearLevel };
 
 export interface TechnologyDef {
   id: Id;

@@ -28,6 +28,15 @@ export interface CombatProfile {
   brace?: number;
   /** Fraction of armor above the baseline ignored by shots. */
   armorPierce?: number;
+  meleeArmorPierce?: number;
+  magicWardPierce?: number;
+  projectileWardPierce?: number;
+  /** Additional matchup modifiers from equipment. */
+  roleDamage?: Partial<Record<Role, number>>;
+  /** Temporary movement penalty inflicted by a ranged hit. */
+  chill?: number;
+  /** Protection from magic and missiles provided to nearby allies. */
+  wardAura?: number;
   /** Fraction of ranged damage dealt to at most two nearby enemy formations. */
   splash?: number;
   /** Multiplier for morale lost to this unit's ranged attacks. */
@@ -57,6 +66,18 @@ export function profileOf(company: CompanyDef): CombatProfile {
 }
 
 export const isRanged = (p: CombatProfile) => p.ranged > 0 && p.range > 0;
+
+/** Damage multiplier against the defender, before terrain, range and charge. */
+export function attackDefense(attacker: CombatProfile, defender: CombatProfile, role: Role, ranged: boolean, aura = 0) {
+  const match = (ranged ? attacker.rangedVs : attacker.meleeVs)?.[role] ?? 1;
+  const armorPierce = (ranged ? attacker.armorPierce : attacker.meleeArmorPierce) ?? 0;
+  const armor = defender.defense - Math.max(0, defender.defense - 1) * armorPierce;
+  const guard = (attacker.magic ? defender.magicGuard : defender.projectileGuard) ?? 0;
+  const wardPierce = (attacker.magic ? attacker.magicWardPierce : attacker.projectileWardPierce) ?? 0;
+  const protectedBy = Math.min(.8, guard + aura);
+  const ward = ranged ? 1 - protectedBy + Math.max(0, protectedBy) * wardPierce : 1;
+  return match * (1 + (attacker.roleDamage?.[role] ?? 0)) * ward / armor;
+}
 
 /**
  * Fighting worth of one soldier of a company, folded from its combat profile:

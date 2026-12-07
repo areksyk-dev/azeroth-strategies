@@ -31,6 +31,7 @@ export class ResearchSystem {
     this.byId = new Map(data?.technologies.map((tech) => [tech.id, tech]));
     for (const tech of this.byId.values()) {
       for (const effect of tech.effects) {
+        if (effect.kind === "gear") continue;
         const index = effect.kind === "building" ? this.gates : effect.kind === "unit" ? this.companyGates : this.improvements;
         if (effect.kind === "bonus" && !effect.target.startsWith("output:")) continue;
         const id = effect.kind === "bonus" ? effect.target.slice("output:".length) : effect.id;

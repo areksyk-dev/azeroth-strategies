@@ -23,7 +23,7 @@ function setup(field = plain, a: string[], b: string[], opts: Partial<BattleSetu
     ...opts,
   };
 }
-const HUMANS = ["footmen", "footmen", "longbow_company", "mounted_patrol", "chaplain_company"];
+const HUMANS = ["footmen", "footmen", "longbow_company", "mounted_patrol", "field_priests"];
 
 describe("battlefield", () => {
   it("rasterises the Goldshire site: river, bridge, ford, village", () => {
@@ -152,11 +152,36 @@ describe("battle", () => {
     const fight = setup(plain, ["footmen", "field_priests", "field_priests"], ["footmen", "footmen"], { seed: 28 });
     fight.sides[0].companies[1].company = priest;
     fight.sides[0].companies[2].company = priest;
-    const raised = (seed: number) => runBattle({ ...fight, seed }).log.filter((row) => row.text.includes("Wskrzeszenie przywraca jednego żołnierza"));
+    const raised = (seed: number) => runBattle({ ...fight, seed }).log.filter((row) => row.text.includes("Resurrection przywraca jednego żołnierza"));
     const success = raised(28);
     expect(success).toHaveLength(1);
     expect(success[0].text).toContain("(Footmen)");
     expect(raised(7)).toHaveLength(0);
+  });
+
+  it("slows a cavalry charge after a Frostbolt hit", () => {
+    const fight = setup(plain, ["field_mages"], ["mounted_patrol"], {
+      deploy: [[{ x: 65, y: 55 }], [{ x: 95, y: 55 }]],
+    });
+    const frost = equippedCompany(company("field_mages"), { weapon: { id: "duel_wand", level: 3 } });
+    fight.sides[0].companies[0].company = frost;
+    const comparison = structuredClone(fight);
+    comparison.sides[0].companies[0].company.combat!.chill = 0;
+    const cavalryX = (result: ReturnType<typeof runBattle>) => result.frames.find((frame) => frame.t === 10)!.u[1][0];
+    expect(cavalryX(runBattle(fight))).toBeGreaterThan(cavalryX(runBattle(comparison)));
+  });
+
+  it("applies a priest ward to a nearby ally in a battle", () => {
+    const fight = setup(plain, ["field_mages"], ["footmen", "field_priests"], {
+      deploy: [[{ x: 65, y: 55 }], [{ x: 94, y: 55 }, { x: 105, y: 55 }]],
+    });
+    const warded = structuredClone(fight);
+    warded.sides[1].companies[1].company = equippedCompany(company("field_priests"), {
+      offhand: { id: "power_word_shield", level: 3 },
+    });
+    const openingDamage = (battle: BattleSetup) => runBattle(battle).shots
+      .filter((shot) => shot.t <= 18 && shot.from === 0 && shot.to === 1).reduce((sum, shot) => sum + shot.hit, 0);
+    expect(openingDamage(warded)).toBeLessThan(openingDamage(fight));
   });
 
   it("uses real company data for every company", () => {

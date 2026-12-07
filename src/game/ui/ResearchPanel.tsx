@@ -1,4 +1,4 @@
-import { gearCatalogue } from "../../core/data/armory";
+import { gearById, gearCatalogue } from "../../core/data/armory";
 import { useMemo, useState, type CSSProperties } from "react";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchEffect, type ResearchField, type TechnologyDef } from "../../core/data/research";
 import type { GameData, Id } from "../../core/data/types";
@@ -19,6 +19,7 @@ const bonusLabels: Record<string, string> = {
 function describeEffect(effect: ResearchEffect, data: GameData): string {
   if (effect.kind === "building") return "Odblokowanie · " + (data.content.buildings.find((b) => b.id === effect.id)?.name ?? effect.id);
   if (effect.kind === "unit") return "Odblokowanie werbunku · " + effect.name;
+  if (effect.kind === "gear") return `Zbrojownia · ${gearById.get(effect.id)?.name ?? effect.id} ${["", "I", "II", "III"][effect.level]}`;
   const [type, id] = effect.target.split(":");
   const label = bonusLabels[type] ?? (type === "output"
     ? "wydajność · " + (data.content.buildings.find((building) => building.id === id)?.name ?? id)
@@ -35,7 +36,7 @@ function technologyEffects(tech: TechnologyDef, data: GameData) {
     if (gear.unlock === tech.id) labels.push(`Zbrojownia · ${gear.name} I`);
     for (const [index, id] of gear.upgrades.entries()) if (id === tech.id) labels.push(`Zbrojownia · ${gear.name} ${index ? "III" : "II"}`);
   }
-  return labels;
+  return [...new Set(labels)];
 }
 
 const amount = (n: number) => n.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
