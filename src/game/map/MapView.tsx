@@ -3,6 +3,7 @@ import { equippedCompany } from "../../core/sim/armory";
 import { companyProfile } from "../../core/sim/companies";
 import { leaderRank } from "../../core/sim/leaders";
 import { legProgress, pointAlong, remainingRoute, travelLine } from "../../core/geo/unitPos";
+import { unitBadgeTexture } from "./unitBadges";
 import { WildMarkers } from "./WildMarkers";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
@@ -20,7 +21,7 @@ import { MarchRoutes } from "./MarchRoutes";
 import { MarchingSquad } from "./MarchingSquad";
 import { LocationView } from "../location/LocationView";
 import { Woodlands } from "./Woodlands";
-import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
+import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, yieldsTexture } from "./meshes";
 import { HILL_GLYPHS, MOUNTAIN_GLYPHS, RELIEF_GLYPHS, SCREE_GLYPHS, reliefTexture } from "./relief";
 import { DuskwoodMist } from "./DuskwoodMist";
 import { AtlasRegionLabels } from "./AtlasRegionLabels";
@@ -866,7 +867,6 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const parked = data.world.settlements.find((city) => city.id === unit.at)?.pos ?? [0, 0];
   const target: Vec2 = [parked[0] + slot, parked[1] + 18];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
-  const tex = useMemo(() => unitIconTexture(unit.kind, color), [unit.kind, color]);
   // Army power under the icon, like fleet power in Stellaris.
   const leader = unit.leader != null ? state.factions[unit.faction]?.leaders.find((l) => l.id === unit.leader) : undefined;
   const power = unit.kind === "army" && unit.companies?.length
@@ -875,7 +875,10 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
         return definition ? [{ company: equippedCompany(companyProfile(definition, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear), men: unit.companyMen?.[slot] }] : [];
       }), leader ? leaderRank(leader).level : 0)
     : 0;
-  const label = useMemo(() => (power ? textTexture(`⚔ ${formatPower(power)}`, { size: 44, color: "#f3e6c4", stroke: "rgba(30,18,8,0.9)" }) : null), [power]);
+  // The badge: same glossy style as the wild monsters, strength in a pill underneath.
+  const shownPower = unit.kind === "raiders" ? unit.raid?.strength ?? 0 : power;
+  const pill = shownPower ? formatPower(shownPower) : undefined;
+  const badge = useMemo(() => unitBadgeTexture(unit.kind, color, pill), [unit.kind, color, pill]);
   const first = useRef(true);
   const heading = useRef<[number, number]>([0, 0]);
   useFrame((_s, dt) => {
@@ -922,16 +925,10 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
       {(unit.kind === "army" || unit.kind === "raiders") && (
         <MarchingSquad companies={unit.companies?.length ?? 3} color={color} moving={() => !!unit.leg} heading={() => heading.current} />
       )}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={20}>
-        <planeGeometry args={[size, size]} />
-        <meshBasicMaterial map={tex} transparent depthTest={false} depthWrite={false} />
+      <mesh position={[0, 0, (size / badge.aspect - size) / 2]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={20}>
+        <planeGeometry args={[size, size / badge.aspect]} />
+        <meshBasicMaterial map={badge.tex} transparent depthTest={false} depthWrite={false} />
       </mesh>
-      {label && (
-        <mesh position={[0, 0, size * 0.72]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={21}>
-          <planeGeometry args={[11 * label.aspect, 11]} />
-          <meshBasicMaterial map={label.tex} transparent depthTest={false} depthWrite={false} />
-        </mesh>
-      )}
     </group>
   );
 }
