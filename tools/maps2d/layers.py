@@ -5,6 +5,7 @@ Input: the painting (Arek's image, 1536 x 1024) and the plan's meta.json (where 
 the world map and where each road leaves it). Output, into public/maps2d/<place>/:
   map.webp     the painting itself
   canopy.webp  only the tree crowns (transparent elsewhere): drawn ABOVE soldiers, so they hide under trees
+  crowns.webp  the same crowns one by one in an atlas (place.json crowns: atlas frame + map position), each sways alone
   water.webp   only the water (transparent elsewhere), for ripples
   walk.png     quarter-size ground map: 0 blocked (houses, rock, water), 85 road, 170 open, 255 woods
   place.json   view, centre, and for every road end the path a column walks from the edge to the centre
@@ -20,7 +21,9 @@ import sys
 
 import cv2
 import numpy as np
+from skimage.feature import peak_local_max
 from skimage.graph import route_through_array
+from skimage.segmentation import watershed
 
 
 def classify(img):
@@ -49,6 +52,80 @@ def classify(img):
     green = (h >= 24) & (h <= 55) & (s > 60)
     canopy = clean((green | (v < 60)) & ((cv2.blur(v, (15, 15)) < 92) | (sd > 24)) & ~road & ~water & ~roof, 9, 7, 250)
     return road, water, roof, canopy
+
+
+def crowns_atlas(img, canopy, out):
+    """Split the canopy into single tree crowns, and each crown into branches (wedges round its centre),
+    and pack the pieces into one atlas: crowns sway as a whole and every branch bends on its own."""
+    dist = cv2.distanceTransform(canopy.astype(np.uint8), cv2.DIST_L2, 5)
+    peaks = peak_local_max(dist, min_distance=9, threshold_abs=4, labels=canopy.astype(np.uint8))
+    markers = np.zeros(canopy.shape, np.int32)
+    for i, (y, x) in enumerate(peaks, 1):
+        markers[y, x] = i
+    labels = watershed(-dist, markers, mask=canopy)
+    alpha = (cv2.GaussianBlur(canopy.astype(np.float32), (3, 3), 0) * 255).astype(np.uint8)
+    pieces = []
+    rng = np.random.default_rng(3)
+    for i in range(1, len(peaks) + 1):
+        ys, xs = np.nonzero(labels == i)
+        if len(xs) < 60:
+            continue
+        cy, cx = peaks[i - 1]
+        # Branches: cut the crown into wedges round its centre; each wedge bends on its own.
+        n = int(np.clip(len(xs) / 900, 2, 7))
+        start = rng.uniform(0, 2 * np.pi)
+        ang = (np.arctan2(ys - cy, xs - cx) - start) % (2 * np.pi)
+        wedge = (ang / (2 * np.pi) * n).astype(int)
+        for k in range(n):
+            sel = wedge == k
+            if sel.sum() < 20:
+                continue
+            bx, by = xs[sel], ys[sel]
+            x0, x1, y0, y1 = max(bx.min() - 2, 0), min(bx.max() + 3, canopy.shape[1]), max(by.min() - 2, 0), min(by.max() + 3, canopy.shape[0])
+            m = np.zeros((y1 - y0, x1 - x0), np.uint8)
+            m[by - y0, bx - x0] = 1
+            m = cv2.dilate(m, np.ones((3, 3), np.uint8)) > 0  # overlap a little: no seams
+            rgba = np.dstack([img[y0:y1, x0:x1], np.where(m, alpha[y0:y1, x0:x1], 0)])
+            pieces.append((int(x0), int(y0), rgba, float(dist[cy, cx]), i, [int(cx), int(cy)]))
+    # Shelf packing, tallest first.
+    pieces.sort(key=lambda p: -p[2].shape[0])
+    W = 2048
+    x = y = shelf = 0
+    placed = []
+    for px, py, rgba, r, crown, pivot in pieces:
+        h, w = rgba.shape[:2]
+        if x + w + 2 > W:
+            x, y, shelf = 0, y + shelf + 2, 0
+        placed.append((x, y, px, py, rgba, r, crown, pivot))
+        x += w + 2
+        shelf = max(shelf, h)
+    H = y + shelf + 2
+    atlas = np.zeros((H, W, 4), np.uint8)
+    frames = []
+    for ax, ay, px, py, rgba, r, crown, pivot in placed:
+        h, w = rgba.shape[:2]
+        atlas[ay:ay + h, ax:ax + w] = rgba
+        frames.append({"a": [ax, ay, w, h], "at": [px, py], "r": round(r, 1), "c": crown, "p": pivot})
+    cv2.imwrite(f"{out}/crowns.webp", atlas, [cv2.IMWRITE_WEBP_QUALITY, 86])
+    return frames
+
+
+def chimneys(img, roof, limit=16):
+    """White chimney caps on roofs: small pale squares at a roof's edge. One per cluster, a handful in all."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(int)
+    white = ((hsv[..., 2] > 160) & (hsv[..., 1] < 60)).astype(np.uint8)
+    white = cv2.morphologyEx(white, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    near_roof = cv2.dilate(roof.astype(np.uint8), np.ones((7, 7), np.uint8))
+    n, _, st, cen = cv2.connectedComponentsWithStats(white)
+    pts = []
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        c = (int(cen[i][0]), int(cen[i][1]))
+        if 8 <= a <= 160 and w <= 16 and h <= 16 and near_roof[c[1], c[0]] and all(np.hypot(c[0] - p[0], c[1] - p[1]) > 30 for p in pts):
+            pts.append(c)
+    rng = np.random.default_rng(7)
+    rng.shuffle(pts)
+    return [list(p) for p in pts[:limit]]
 
 
 def main(src, meta_path, out):
@@ -101,7 +178,18 @@ def main(src, meta_path, out):
     walk[road] = 85
     walk[blocked] = 0
     cv2.imwrite(f"{out}/walk.png", cv2.resize(walk, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST))
-    place = {"place": meta["place"], "region": meta["region"], "view": meta["view"], "px": [W, H], "centre": centre, "routes": routes}
+    crowns = crowns_atlas(img, canopy, out)
+    # Effects: chimney smoke found on the roofs, plus hand-placed ones (fx.json next to the painting:
+    # {"smoke": [[x, y]], "fire": [[x, y]], "fountain": [[x, y]]}, picture pixels).
+    smoke = [p for p in chimneys(img, roof, 40) if np.hypot(p[0] - centre[0], p[1] - centre[1]) < W * 0.28][:16]
+    fx = {"smoke": smoke, "fire": [], "fountain": []}
+    try:
+        extra = json.load(open(src.rsplit("/", 1)[0] + "/fx.json"))
+        for k, v in extra.items():
+            fx[k] = fx.get(k, []) + v
+    except FileNotFoundError:
+        pass
+    place = {"place": meta["place"], "region": meta["region"], "view": meta["view"], "px": [W, H], "centre": centre, "routes": routes, "crowns": crowns, "fx": fx}
     json.dump(place, open(f"{out}/place.json", "w"), indent=1)
     # The game opens only places listed in maps2d/index.json.
     index_path = f"{out}/../index.json"
@@ -111,7 +199,7 @@ def main(src, meta_path, out):
         index = []
     if meta["place"] not in index:
         json.dump(sorted(index + [meta["place"]]), open(index_path, "w"))
-    print(f"{meta['place']}: {len(routes)} routes, road {road.mean():.0%}, canopy {canopy.mean():.0%}, roofs {roof.mean():.0%}, water {water.mean():.0%}")
+    print(f"{meta['place']}: {len(routes)} routes, {len(crowns)} crowns, {len(fx['smoke'])} chimneys, road {road.mean():.0%}, canopy {canopy.mean():.0%}, roofs {roof.mean():.0%}, water {water.mean():.0%}")
 
 
 if __name__ == "__main__":

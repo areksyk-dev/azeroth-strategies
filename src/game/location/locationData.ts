@@ -23,6 +23,11 @@ export interface LocationData {
   water?: string;
   /** Ground map: 0 blocked, 85 road, 170 open, 255 woods. */
   walk?: string;
+  /** Tree branches: frame in the crowns atlas [x, y, w, h], top-left on the map, crown size (radius). */
+  crowns?: { a: [number, number, number, number]; at: Vec2; r: number; /** crown id and the centre its branches pivot on */ c?: number; p?: Vec2 }[];
+  crownsAtlas?: string;
+  /** Effects in picture pixels: chimney smoke, camp fires, fountains. */
+  fx?: { smoke?: Vec2[]; fire?: Vec2[]; fountain?: Vec2[] };
   painted: boolean;
   /** Release object URLs made for a drawn plan. */
   dispose?: () => void;
@@ -34,9 +39,10 @@ export async function loadLocation(data: GameData, place: Id): Promise<LocationD
   try {
     const res = await fetch(`${base()}${place}/place.json`);
     if (res.ok && res.headers.get("content-type")?.includes("json")) {
-      const p = await res.json() as { view: LocationData["view"]; px: LocationData["px"]; centre: Vec2; routes: LocationRoute[] };
+      const p = await res.json() as Pick<LocationData, "view" | "px" | "centre" | "routes" | "crowns" | "fx">;
       const dir = `${base()}${place}/`;
-      return { place, view: p.view, px: p.px, centre: p.centre, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`, painted: true };
+      return { place, view: p.view, px: p.px, centre: p.centre, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`,
+        crowns: p.crowns, crownsAtlas: p.crowns ? `${dir}crowns.webp` : undefined, fx: p.fx, painted: true };
     }
   } catch { /* no painting: draw the plan */ }
   return drawnLocation(data, place);

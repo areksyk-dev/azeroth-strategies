@@ -7,7 +7,7 @@
  * stay visible as faint outlines), fireflies, fog, rain or snow. Signposts at the road ends lead to
  * the neighbouring places. PixiJS 8 draws it; the simulation is untouched.
  */
-import { Application, Container, DisplacementFilter, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
+import { Application, Container, DisplacementFilter, Graphics, Rectangle, Sprite, Texture, TilingSprite } from "pixi.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
@@ -92,7 +92,9 @@ function LocationScene(props: Live) {
       started = true;
       el.appendChild(app.canvas);
       const [pw, ph] = loc.px;
-      const [mapTex, canopyTex, waterTex, walk] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null]);
+      const [mapTex, canopyTex, waterTex, walk, crownsTex, waterPx] = await Promise.all([
+        texture(loc.map), loc.canopy && !loc.crowns ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null,
+        loc.walk ? pixels(loc.walk) : null, loc.crowns && loc.crownsAtlas ? texture(loc.crownsAtlas) : null, loc.water ? pixels(loc.water) : null]);
       /** Under tree crowns? (walk map: 255 = woods) */
       const underTrees = (x: number, y: number) => {
         if (!walk) return false;
@@ -104,32 +106,66 @@ function LocationScene(props: Live) {
       // --- World (picture pixels) ---
       const world = new Container();
       app.stage.addChild(world);
-      const noise = new Sprite(noiseTexture(256, 24));
-      noise.scale.set(10);
-      world.addChild(noise); // displacement map for wind and water; hidden under the picture
-      const noise2 = new Sprite(noiseTexture(256, 12));
-      noise2.scale.set(6);
+      // Displacement map for the water's ripples; hidden under the picture.
+      const noise2 = new Sprite(noiseTexture(256, 40));
+      noise2.scale.set(4);
       world.addChild(noise2);
       const base = new Sprite(mapTex);
       base.width = pw; base.height = ph;
       world.addChild(base);
+      // Water: the water cut out of the painting, rippled; glints twinkle on it.
+      const glints: Vec2[] = [];
       if (waterTex) {
-        // Only the water, cut out of the painting: rippled by a drifting displacement map.
         const water = new Sprite(waterTex);
         water.width = pw; water.height = ph;
         water.filters = [new DisplacementFilter({ sprite: noise2, scale: 7 })];
         water.filterArea = app.screen; // filter only what is on screen (zoomed in, the sprite is huge)
         world.addChild(water);
+        if (waterPx) for (let k = 0; k < 4000 && glints.length < 170; k++) {
+          const x = Math.floor(Math.random() * waterPx.width), y = Math.floor(Math.random() * waterPx.height);
+          if (waterPx.data[(y * waterPx.width + x) * 4 + 3] > 240) glints.push([(x / waterPx.width) * pw, (y / waterPx.height) * ph]);
+        }
       }
+      const sparkle = new Graphics();
+      sparkle.blendMode = "add";
+      world.addChild(sparkle);
       const units = new Graphics();
       world.addChild(units);
-      if (canopyTex) {
+      // Trees: every crown is its own sprite and sways alone as gusts of wind cross the map.
+      // Every branch (a wedge of a crown) is its own sprite pivoting on the crown's centre.
+      const crowns: { s: Sprite; x: number; y: number; r: number; ph: number; bph: number; reach: number; crown: number }[] = [];
+      if (crownsTex && loc.crowns) {
+        const layer = new Container();
+        world.addChild(layer);
+        const crownPhase = new Map<number, number>();
+        for (const c of loc.crowns) {
+          const [ax, ay, w, h] = c.a;
+          const sp = new Sprite(new Texture({ source: crownsTex.source, frame: new Rectangle(ax, ay, w, h) }));
+          const [px, py] = c.p ?? [c.at[0] + w / 2, c.at[1] + h / 2];
+          sp.anchor.set((px - c.at[0]) / w, (py - c.at[1]) / h);
+          sp.position.set(px, py);
+          layer.addChild(sp);
+          const far = Math.max(Math.hypot(c.at[0] - px, c.at[1] - py), Math.hypot(c.at[0] + w - px, c.at[1] - py), Math.hypot(c.at[0] - px, c.at[1] + h - py), Math.hypot(c.at[0] + w - px, c.at[1] + h - py));
+          if (!crownPhase.has(c.c ?? 0)) crownPhase.set(c.c ?? 0, Math.random() * Math.PI * 2);
+          crowns.push({ s: sp, x: px, y: py, r: c.r, ph: crownPhase.get(c.c ?? 0)!, bph: Math.random() * Math.PI * 2, reach: Math.max(8, far), crown: c.c ?? 0 });
+        }
+      } else if (canopyTex) {
         const canopy = new Sprite(canopyTex);
         canopy.width = pw; canopy.height = ph;
-        canopy.filters = [new DisplacementFilter({ sprite: noise, scale: 4 })];
-        canopy.filterArea = app.screen;
         world.addChild(canopy);
       }
+      // Smoke from chimneys and camp fires, fires' glow, the fountain's ripples.
+      const smokeTex = puffTexture();
+      const smokeLayer = new Container();
+      const fxGlow = new Graphics();
+      fxGlow.blendMode = "add";
+      const fountain = new Graphics();
+      world.addChild(fountain, smokeLayer, fxGlow);
+      const sources = [
+        ...(loc.fx?.smoke ?? []).map((p) => ({ p, fire: false, next: Math.random() * 2 })),
+        ...(loc.fx?.fire ?? []).map((p) => ({ p, fire: true, next: 0 })),
+      ];
+      const puffs: { s: Sprite; age: number; life: number; vx: number; vy: number; grow: number }[] = [];
       const ghosts = new Graphics();
       ghosts.alpha = 0.55;
       world.addChild(ghosts);
@@ -232,14 +268,93 @@ function LocationScene(props: Live) {
 
       // --- Every frame ---
       let time = 0;
+      let lastPinned: number | undefined;
       app.ticker.add((tk) => {
         const P = live.current;
-        time += tk.deltaMS / 1000;
+        // Dev hook for recording smooth clips: window.__locTime pins the animation clock.
+        const pinned = import.meta.env.DEV ? (window as unknown as { __locTime?: number }).__locTime : undefined;
+        let step: number;
+        if (pinned !== undefined) {
+          step = lastPinned === undefined ? 0 : Math.max(0, pinned - lastPinned);
+          lastPinned = pinned;
+          time = pinned;
+        } else {
+          step = tk.deltaMS / 1000;
+          lastPinned = undefined;
+          time += step;
+        }
         clamp();
         world.scale.set(cam.s);
         world.position.set(cam.x, cam.y);
-        noise.position.set(Math.sin(time * 0.35) * 90 - 400, Math.cos(time * 0.27) * 70 - 400);
-        noise2.position.set(-300 + time * 9 % 600, -300 + Math.sin(time * 0.4) * 40);
+        const dt = Math.min(0.1, step);
+        noise2.position.set(500 + Math.sin(time * 0.16) * 110, Math.cos(time * 0.13) * 90 - 60);
+
+        // Wind: a steady breeze from the west with gusts rolling across the map.
+        const wx = 0.92, wy = 0.38;
+        const gustiness = 0.55 + 0.45 * Math.sin(time * 0.31) * Math.sin(time * 0.13 + 1);
+        for (const c of crowns) {
+          // The whole tree leans with the gust...
+          const wave = 0.5 + 0.5 * Math.sin((c.x * wx + c.y * wy) * 0.007 - time * 1.4);
+          const g = wave * gustiness;
+          const lean = Math.min(1.6, 0.5 + c.r * 0.04) * (g + Math.sin(time * 1.7 + c.ph) * 0.25);
+          // ...and each branch bends on its own rhythm, more in a strong gust; tips move at most ~2.5 px.
+          const bend = Math.sin(time * (2.1 + (c.bph % 1)) + c.bph) * (0.35 + g * 0.65) + g * 0.4;
+          c.s.position.set(c.x + wx * lean, c.y + wy * lean);
+          c.s.rotation = bend * Math.min(0.03, 2.5 / c.reach);
+        }
+
+        // Water glints.
+        sparkle.clear();
+        for (let k = 0; k < glints.length; k++) {
+          const a = Math.max(0, Math.sin(time * 1.3 + k * 2.39) - 0.75) * 4;
+          if (a <= 0) continue;
+          const [gx, gy] = glints[k];
+          sparkle.ellipse(gx + Math.sin(time + k) * 2, gy, 3.2, 1.1).fill({ color: 0xfff6d8, alpha: 0.32 * a });
+        }
+
+        // Smoke and fires.
+        for (const src of sources) {
+          src.next -= dt;
+          if (src.next > 0) continue;
+          src.next = src.fire ? 0.18 + Math.random() * 0.1 : 0.45 + Math.random() * 0.35;
+          const sp = new Sprite(smokeTex);
+          sp.anchor.set(0.5);
+          sp.position.set(src.p[0] + (Math.random() - 0.5) * 2, src.p[1] + (Math.random() - 0.5) * 2);
+          sp.tint = src.fire ? 0x9a948c : 0xc8c4be;
+          smokeLayer.addChild(sp);
+          puffs.push({ s: sp, age: 0, life: 3.5 + Math.random() * 2, vx: wx * (5 + Math.random() * 3), vy: wy * (5 + Math.random() * 3) - 1.5, grow: src.fire ? 1.3 : 1 });
+        }
+        for (let k = puffs.length - 1; k >= 0; k--) {
+          const f = puffs[k];
+          f.age += dt;
+          const t = f.age / f.life;
+          if (t >= 1) { f.s.destroy(); puffs.splice(k, 1); continue; }
+          f.s.x += (f.vx * (0.4 + t) + Math.sin(time * 2 + k) * 1.5) * dt;
+          f.s.y += f.vy * (0.4 + t) * dt;
+          f.s.scale.set((0.12 + t * 0.5) * f.grow);
+          f.s.alpha = Math.min(1, t * 6) * (1 - t) * 0.75;
+        }
+        fxGlow.clear();
+        for (const [x, y] of loc.fx?.fire ?? []) {
+          const fl = 0.75 + 0.25 * Math.sin(time * 13) * Math.sin(time * 7.3 + 1);
+          fxGlow.circle(x, y, 22 * fl).fill({ color: 0xff8a2a, alpha: 0.16 });
+          fxGlow.circle(x, y, 9 * fl).fill({ color: 0xffb347, alpha: 0.45 });
+          fxGlow.circle(x + Math.sin(time * 9) * 1.5, y, 3.5 * fl).fill({ color: 0xfff0b0, alpha: 0.8 });
+        }
+        fountain.clear();
+        for (const [x, y] of loc.fx?.fountain ?? []) {
+          for (let k = 0; k < 3; k++) {
+            const t = (time * 0.6 + k / 3) % 1;
+            fountain.circle(x, y, 4 + t * 15).stroke({ width: 1.2, color: 0xe8f4ff, alpha: 0.55 * (1 - t) });
+          }
+          for (let k = 0; k < 10; k++) {
+            // Droplets thrown out by the jet and falling back into the basin.
+            const t = (time * 1.7 + k * 0.613) % 1, a = k * 2.4;
+            const d = 1.5 + t * 7;
+            fountain.circle(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.8).fill({ color: 0xffffff, alpha: 0.6 * (1 - t) });
+          }
+          fountain.circle(x, y, 2.4 + Math.sin(time * 11) * 0.5).fill({ color: 0xffffff, alpha: 0.75 });
+        }
 
         // Soldiers.
         units.clear();
@@ -313,8 +428,7 @@ function LocationScene(props: Live) {
         if (w === "snow") tint.rect(0, 0, W, H).fill({ color: 0xe8f0ff, alpha: 0.12 });
         sky.clear();
         if (w === "rain" || w === "snow") {
-          const dt = tk.deltaMS / 1000;
-          for (const d of drops) {
+            for (const d of drops) {
             if (w === "rain") { d.y += d.v * dt * 1.6; d.x += d.v * dt * 0.25; }
             else { d.y += d.v * dt * 0.09; d.x += Math.sin(time + d.v * 9) * dt * 0.02; }
             if (d.y > 1) { d.y -= 1; d.x = Math.random(); }
@@ -441,6 +555,20 @@ function noiseTexture(size: number, cells: number): Texture {
   bc.imageSmoothingQuality = "high";
   bc.drawImage(small, 0, 0, size, size);
   return Texture.from(big);
+}
+
+/** A soft round puff of smoke. */
+function puffTexture(): Texture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,255,255,0.9)");
+  grad.addColorStop(0.5, "rgba(255,255,255,0.45)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return Texture.from(c);
 }
 
 /** Soft white blotches for drifting fog (tileable enough when scrolled slowly). */
