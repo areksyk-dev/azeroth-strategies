@@ -1,5 +1,6 @@
 import type { CompanyDef, Id } from "../data/types";
 import { CELL, GROUND_NAME, MOVE_COST, cellAt, groundAt, heightAt, passable, type Field, type Ground } from "./field";
+import { walkable } from "./paths";
 import { attackDefense, isRanged, profileOf, type CombatProfile, type Role } from "./profiles";
 
 /**
@@ -120,7 +121,7 @@ export function depthOf(field: Field, edge: Edge, x: number, y: number) {
 
 /** Inside a town's walls only its defender may deploy; outside, each side keeps to its own half. */
 export function inZone(field: Field, edge: Edge, x: number, y: number, defends = false) {
-  if (!passable(field, x, y)) return false;
+  if (!passable(field, x, y) || !walkable(field, x, y)) return false;
   if (field.walled[cellAt(field, x, y)]) return defends;
   return depthOf(field, edge, x, y) >= NEUTRAL;
 }
@@ -295,9 +296,30 @@ function mulberry(seed: number) {
   };
 }
 
+/** Extra cost of walking right next to a house, a rock face, a wall or the water: companies keep to the middle of a street or a pass. */
+const WALL_HUG = 1.35;
+const hugs = new WeakMap<Field, Float32Array>();
+function wallHug(field: Field): Float32Array {
+  let h = hugs.get(field);
+  if (h) return h;
+  h = new Float32Array(field.cols * field.rows).fill(1);
+  for (let r = 0; r < field.rows; r++) for (let c = 0; c < field.cols; c++) {
+    let near = false;
+    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nc = c + dx, nr = r + dy;
+      if (nc < 0 || nr < 0 || nc >= field.cols || nr >= field.rows) continue;
+      if (MOVE_COST[field.ground[nr * field.cols + nc]] === Infinity) { near = true; break; }
+    }
+    if (near) h[r * field.cols + c] = WALL_HUG;
+  }
+  hugs.set(field, h);
+  return h;
+}
+
 /** Cheapest walking cost from every cell to the nearest source cell (Dijkstra, 8 neighbours). */
 function distanceField(field: Field, sources: number[]): Float64Array {
   const n = field.cols * field.rows;
+  const hug = wallHug(field);
   const dist = new Float64Array(n).fill(Infinity);
   const heap: number[] = [];
   const hd: number[] = [];
@@ -341,7 +363,9 @@ function distanceField(field: Field, sources: number[]): Float64Array {
       const j = nr * field.cols + nc;
       const cost = MOVE_COST[field.ground[j]];
       if (cost === Infinity) continue;
-      const nd = d + cost * (dx && dy ? 1.414 : 1);
+      // No squeezing diagonally between two houses (or a house and the river).
+      if (dx && dy && (MOVE_COST[field.ground[r * field.cols + nc]] === Infinity || MOVE_COST[field.ground[nr * field.cols + c]] === Infinity)) continue;
+      const nd = d + cost * hug[j] * (dx && dy ? 1.414 : 1);
       if (nd < dist[j]) { dist[j] = nd; push(j, nd); }
     }
   }
@@ -421,6 +445,8 @@ export function runBattle(setup: BattleSetup): BattleResult {
     }
     const free = (nx: number, ny: number) => {
       if (!passable(field, nx, ny)) return false;
+      // Not under the eaves of a house nor on a river bank's edge (exact ground, not the 4 m grid).
+      if (!walkable(field, nx, ny) && walkable(field, r.x, r.y)) return false;
       // Friends block the way: a bridge or a gap between woods only lets so many through at once.
       if (r.state !== "routing" && regs.some((o) => o !== r && alive(o) && o.side === r.side && o.state !== "routing" && Math.hypot(o.x - nx, o.y - ny) < SPACING && Math.hypot(o.x - nx, o.y - ny) < Math.hypot(o.x - r.x, o.y - r.y))) return false;
       return !regs.some((o) => o.side !== r.side && active(o) && Math.hypot(o.x - nx, o.y - ny) < CONTACT - 1.5);
@@ -567,7 +593,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         const d = Math.hypot(gx - r.x, gy - r.y);
         if (d > 3) {
           const nx = r.x + ((gx - r.x) / d) * movementSpeed(r), ny = r.y + ((gy - r.y) / d) * movementSpeed(r);
-          if (passable(field, nx, ny)) { r.x = nx; r.y = ny; r.state = "moving"; } else r.state = "ready";
+          if (passable(field, nx, ny) && walkable(field, nx, ny)) { r.x = nx; r.y = ny; r.state = "moving"; } else r.state = "ready";
         } else r.state = "ready";
         continue;
       }

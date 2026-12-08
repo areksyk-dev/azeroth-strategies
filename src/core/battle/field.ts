@@ -10,8 +10,11 @@ export type Ground = "open" | "road" | "forest" | "hill" | "ford" | "bridge" | "
 export type SiteFeature =
   | { kind: "forest"; poly: Vec2[] }
   | { kind: "hill"; at: Vec2; r: number; h: number }
-  /** A mountain ridge along a line: slopes count as hill, the rocky crest cannot be crossed. */
-  | { kind: "ridge"; path: Vec2[]; width: number; h: number }
+  /**
+   * A mountain ridge along a line: slopes count as hill, the rocky crest cannot be crossed except
+   * through its passes (saddles where the crest drops low enough to walk over).
+   */
+  | { kind: "ridge"; path: Vec2[]; width: number; h: number; passes?: Vec2[] }
   /** A river, or with `lava` a flow of molten rock (crossed the same way: by bridge only). */
   | { kind: "river"; path: Vec2[]; width: number; lava?: boolean }
   | { kind: "road"; path: Vec2[]; width: number }
@@ -92,12 +95,18 @@ export const inPoly = (p: Vec2, poly: Vec2[]) => {
   }
   return inside;
 };
-const inBox = (p: Vec2, f: { at: Vec2; size: Vec2; rot?: number }) => {
+const inBox = (p: Vec2, f: { at: Vec2; size: Vec2; rot?: number }, margin = 0) => {
   const c = Math.cos(-(f.rot ?? 0)), s = Math.sin(-(f.rot ?? 0));
   const dx = p[0] - f.at[0], dy = p[1] - f.at[1];
   const lx = dx * c - dy * s, ly = dx * s + dy * c;
-  return Math.abs(lx) <= f.size[0] / 2 && Math.abs(ly) <= f.size[1] / 2;
+  return Math.abs(lx) <= f.size[0] / 2 + margin && Math.abs(ly) <= f.size[1] / 2 + margin;
 };
+
+/**
+ * A cell counts as built over when a house (with its eaves) comes within this many metres of the
+ * cell's middle: companies then go round the house, between the houses, instead of brushing its walls.
+ */
+export const CELL_HOUSE_MARGIN = 1;
 
 /** Height of the ground at a point (smooth hills). Used for the line of sight bonus and by the 3D view. */
 export function siteHeight(site: BattleSiteDef, p: Vec2): number {
@@ -111,13 +120,42 @@ export function siteHeight(site: BattleSiteDef, p: Vec2): number {
   return h;
 }
 
-/** A ridge: a bell across it, peaks and saddles along it, crags on the crest. */
-function ridgeHeight(f: { path: Vec2[]; width: number; h: number }, p: Vec2) {
+/** The point of a line nearest to p. */
+const nearestOnPath = (p: Vec2, path: Vec2[]): Vec2 => {
+  let best: Vec2 = path[0], bd = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+    const q: Vec2 = [a[0] + t * dx, a[1] + t * dy];
+    const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (d < bd) { bd = d; best = q; }
+  }
+  return best;
+};
+
+/** How deep in a pass a point lies: 1 in its middle, 0 outside it. A pass cuts right across the ridge. */
+export function inPass(f: { path: Vec2[]; width: number; passes?: Vec2[] }, p: Vec2) {
+  if (!f.passes?.length) return 0;
+  const on = nearestOnPath(p, f.path);
+  let k = 0;
+  for (const q of f.passes) {
+    const d = Math.hypot(on[0] - q[0], on[1] - q[1]) / passRadius(f);
+    if (d < 1) k = Math.max(k, 0.5 + 0.5 * Math.cos(Math.PI * d));
+  }
+  return k;
+}
+/** Half the width of a pass, metres: wide enough for a company in column, not for a battle line. */
+const passRadius = (f: { width: number }) => Math.max(14, f.width * 0.32);
+
+/** A ridge: a bell across it, peaks and saddles along it, crags on the crest; a pass is a deep saddle. */
+function ridgeHeight(f: { path: Vec2[]; width: number; h: number; passes?: Vec2[] }, p: Vec2) {
   const d = distPath(p, f.path) / (f.width / 2);
   if (d >= 1) return 0;
   const along = 0.72 + 0.28 * Math.sin(p[0] * 0.031 + p[1] * 0.017) * Math.sin(p[0] * 0.013 + 1.7);
   const crag = 1 + 0.12 * Math.sin(p[0] * 0.21 + p[1] * 0.13) * Math.sin(p[1] * 0.19 - p[0] * 0.07) * (1 - d);
-  return f.h * along * crag * (0.5 + 0.5 * Math.cos(Math.PI * d)) ** 1.25;
+  const saddle = 1 - 0.72 * inPass(f, p);
+  return f.h * along * crag * saddle * (0.5 + 0.5 * Math.cos(Math.PI * d)) ** 1.25;
 }
 
 /** Is a point inside a town's walls? */
@@ -135,7 +173,8 @@ export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
       case "ridge": {
         // The steep crest of a high ridge is rock; its flanks are hillside.
         const d = distPath(p, f.path) / (f.width / 2);
-        if (d < 0.42 && f.h >= 18) g = "rock";
+        // Through a pass the crest is only a steep slope: armies cross it there and nowhere else.
+        if (d < 0.42 && f.h >= 18 && inPass(f, p) < 0.35) g = "rock";
         else if (d < 0.8 && (g === "open" || g === "forest")) g = g === "forest" ? "forest" : "hill";
         break;
       }
@@ -165,9 +204,11 @@ export function buildField(site: BattleSiteDef): Field {
   const ground: Ground[] = new Array(cols * rows);
   const height = new Float32Array(cols * rows);
   const walled = new Uint8Array(cols * rows);
+  const buildings = site.features.filter((f): f is Extract<SiteFeature, { kind: "building" }> => f.kind === "building");
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const p: Vec2 = [(c + 0.5) * CELL, (r + 0.5) * CELL];
-    ground[r * cols + c] = siteGround(site, p);
+    const g = siteGround(site, p);
+    ground[r * cols + c] = MOVE_COST[g] < Infinity && buildings.some((f) => inBox(p, f, CELL_HOUSE_MARGIN)) ? "building" : g;
     height[r * cols + c] = siteHeight(site, p);
     walled[r * cols + c] = insideWalls(site, p) ? 1 : 0;
   }
@@ -253,6 +294,34 @@ export function generateSite(id: Id, name: string, terrain: Id, hasRoad = true, 
   }
   const road: Vec2[] = [[-2, H * (0.4 + rnd() * 0.2)], [W / 2, H / 2], [W + 2, H * (0.4 + rnd() * 0.2)]];
   if (hasRoad) features.push({ kind: "road", path: road, width: 7 });
+  // In the mountains a spur often runs down from one of the edge ridges across the valley: the road
+  // crosses it by a pass, and the way round lies beyond the spur's foot.
+  if (mountains && ridges.length && rnd() < 0.6) {
+    const north = ridges[0].path[0][1] < H / 2;
+    const x0 = W * (0.36 + rnd() * 0.28), lean = (rnd() - 0.5) * 40;
+    const foot = H * (0.6 + rnd() * 0.08);
+    const path: Vec2[] = north ? [[x0 - lean, -30], [x0, H * 0.3], [x0 + lean * 0.5, foot]] : [[x0 - lean, H + 30], [x0, H * 0.7], [x0 + lean * 0.5, H - foot]];
+    // The pass lies where the road meets the spur (or halfway along it where there is no road).
+    const along = (y: number): Vec2 => {
+      for (let i = 1; i < path.length; i++) {
+        const [a, b] = [path[i - 1], path[i]];
+        if ((y - a[1]) * (y - b[1]) <= 0) { const t = (y - a[1]) / (b[1] - a[1] || 1); return [a[0] + (b[0] - a[0]) * t, y]; }
+      }
+      return path[1];
+    };
+    let pass = along(H * (north ? 0.3 : 0.7));
+    if (hasRoad) {
+      let bd = Infinity;
+      for (let i = 1; i < road.length; i++) for (let k = 0; k <= 60; k++) {
+        const t = k / 60, q: Vec2 = [road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t, road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t];
+        const d = distPath(q, path);
+        if (d < bd) { bd = d; pass = q; }
+      }
+    }
+    const spur = { path, width: 44 + rnd() * 10, h: 26 + rnd() * 12, passes: [pass] };
+    ridges.push(spur);
+    features.push({ kind: "ridge", ...spur });
+  }
   const river = features.find((f) => f.kind === "river" && f.path[0][1] < 0) as { path: Vec2[]; width: number } | undefined;
   // Where the road meets the river there is a bridge.
   if (hasRoad && river) {
