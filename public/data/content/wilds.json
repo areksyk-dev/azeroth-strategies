@@ -402,6 +402,253 @@
    ]
   },
   {
+   "id": "ev_worgen_curse",
+   "title": "Zdjęta klątwa",
+   "text": "Bestia padła, a nad ranem w jej legowisku leży nagi, wychudzony człowiek. Nie pamięta, kim był. Kapłani z Darkshire spisują każde jego słowo.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "unity": 20,
+      "research_magic": 25
+     }
+    }
+   ],
+   "button": "Oddać kapłanom"
+  },
+  {
+   "id": "ev_orc_warchest",
+   "title": "Skrzynia wojenna",
+   "text": "Orkowie z Czarnej Skały wozili żołd i łupy w okutej skrzyni. Teraz skrzynia stoi w namiocie twojego kwatermistrza.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 70,
+      "alloys": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_captives_freed",
+   "title": "Uwolnieni jeńcy",
+   "text": "W zagrodach za obozem siedzieli jeńcy: górnicy, drwale i kilku żołnierzy. Wielu z nich chce od razu zaciągnąć się pod twój sztandar.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "manpower": 20,
+      "unity": 10
+     }
+    }
+   ],
+   "button": "Witajcie w domu"
+  },
+  {
+   "id": "ev_orc_forge",
+   "title": "Kuźnia w skale",
+   "text": "Za obozem kowale wykuli w zboczu kuźnię nad żyłą rudy. Wystarczy ją przejąć i rozpalić na nowo.",
+   "effects": [
+    {
+     "kind": "deposit",
+     "bag": {
+      "ore": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_dragon_scales",
+   "title": "Smocze łuski",
+   "text": "Zrzucone łuski są twardsze od stali i ciepłe w dotyku. Płatnerze i magowie kłócą się, kto dostanie więcej.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "alloys": 20,
+      "research_magic": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_dragon_eggs",
+   "title": "Gniazdo jaj",
+   "text": "W gnieździe leżą jaja, jeszcze ciepłe. Magowie zabierają je do badań i każą trzymać to w tajemnicy.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_magic": 45
+     }
+    }
+   ],
+   "button": "Pod klucz"
+  },
+  {
+   "id": "ev_dragon_hoard",
+   "title": "Smoczy skarb",
+   "text": "Pod stosem popiołu leży skarb zebrany przez lata napadów: monety trzech królestw, puchary i zbroje poległych rycerzy.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 120
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_ogre_tribute",
+   "title": "Danina ogrów",
+   "text": "Ogry ściągały daninę z całej okolicy. Wozy z ich składów wracają teraz do wiosek, a część trafia do skarbca.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 60,
+      "food": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_ogre_mercs",
+   "title": "Najemni ogrzy",
+   "text": "Kilku ogrów z pobitego klanu proponuje służbę za mięso i złoto. Są głupi, ale silni jak woły.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Ogrzy najemnicy",
+     "income": {
+      "manpower": 3
+     },
+     "months": 12
+    }
+   ],
+   "button": "Przyjąć na żołd"
+  },
+  {
+   "id": "ev_troll_idols",
+   "title": "Złote bożki",
+   "text": "Ołtarz trolli zdobią złote figurki bożków. Kapłani każą je przetopić, kupcy wolą sprzedać w całości.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 70,
+      "influence": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_troll_voodoo",
+   "title": "Księga wudu",
+   "text": "Wśród kości i masek leży księga znaków trolli. Magowie z Dalaranu zapłaciliby za nią fortunę, ale zostanie w królestwie.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_magic": 40,
+      "mana": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_raptor_hide",
+   "title": "Skóry raptorów",
+   "text": "Pancerne skóry raptorów robią furorę u płatnerzy w porcie. Myśliwi z drużyny mają co opowiadać.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "goods": 20,
+      "gold": 20
+     }
+    },
+    {
+     "kind": "xp",
+     "amount": 10
+    }
+   ]
+  },
+  {
+   "id": "ev_demon_shards",
+   "title": "Odłamki skażenia",
+   "text": "Ciało demona rozsypuje się w zielone kryształy. Magowie zbierają je ostrożnie, w ołowianych skrzynkach.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "mana": 30,
+      "research_magic": 25
+     }
+    }
+   ],
+   "button": "Ostrożnie"
+  },
+  {
+   "id": "ev_demon_sealed",
+   "title": "Zamknięta szczelina",
+   "text": "Demon przyszedł przez małą szczelinę w świecie. Magowie z Nethergarde zamykają ją na dobre i obiecują pilnować okolicy.",
+   "effects": [
+    {
+     "kind": "modifier",
+     "name": "Czuwanie magów",
+     "income": {
+      "unity": 2
+     },
+     "months": 24
+    }
+   ]
+  },
+  {
+   "id": "ev_karazhan_echoes",
+   "title": "Echa wieży",
+   "text": "Odkąd duch zniknął, z wieży dochodzą tylko echa dawnych uczt. Uczeni spisują w nich zaklęcia, których nikt nie zna.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "research_magic": 50,
+      "research_society": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_arena_purse",
+   "title": "Sakiewka z areny",
+   "text": "Mistrz areny trzymał przy sobie wygrane z całego sezonu. Wieść o jego porażce niesie się po całej dżungli.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 90,
+      "influence": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "ev_pirate_cache",
+   "title": "Skrytka korsarzy",
+   "text": "W jaskini nad wodą korsarze ukryli beczki rumu, jedwab i skrzynię monet. Mapa skarbu była prawdziwa.",
+   "effects": [
+    {
+     "kind": "resources",
+     "bag": {
+      "gold": 100,
+      "goods": 10
+     }
+    }
+   ],
+   "button": "Rum dla załogi"
+  },
+  {
    "id": "ev_bandit_ledger",
    "title": "Księga Bractwa",
    "text": "W namiocie przywódcy leży księga rozliczeń: kto płacił bandytom, kto ich ukrywał i kto kupował łupy. Teraz ten wstyd ma swoją cenę.",
@@ -799,6 +1046,740 @@
    "events": [
     "ev_beast_pelts",
     "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_gravewatch",
+   "name": "Gravewatch Ghoul",
+   "kind": "undead",
+   "city": "s_raven_cemetery",
+   "hostile": true,
+   "strength": 720,
+   "description": "Ghul, który nocami rozkopuje groby na wzgórzu. Mieszkańcy Raven Hill już nie chowają tam zmarłych.",
+   "events": [
+    "ev_undead_rest",
+    "ev_undead_relic",
+    "ev_undead_wards"
+   ]
+  },
+  {
+   "id": "m_mourncrow",
+   "name": "Mourncrow",
+   "kind": "beast",
+   "city": "s_willow_orchard",
+   "hostile": false,
+   "strength": 480,
+   "description": "Ogromny kruk, który siada na wierzbach w sadzie. Ludzie mówią, że przylatuje, zanim ktoś umrze.",
+   "events": [
+    "ev_beast_herbs",
+    "ev_wild_tale"
+   ]
+  },
+  {
+   "id": "m_greymaw",
+   "name": "Greymaw the Moonhowler",
+   "kind": "beast",
+   "city": "s_mistwood",
+   "hostile": true,
+   "strength": 840,
+   "description": "Wilkołak z mglistych lasów. Jego wycie słychać aż w Darkshire, a straż nie wychodzi po zmroku za palisadę.",
+   "events": [
+    "ev_worgen_curse",
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_fen_matriarch",
+   "name": "Fenweb Matriarch",
+   "kind": "spider",
+   "city": "s_fen_farm",
+   "hostile": true,
+   "strength": 660,
+   "description": "Pajęczyca, która opanowała opuszczoną farmę. Jej sieci zasnuwają cały sad.",
+   "events": [
+    "ev_spider_silk",
+    "ev_spider_venom"
+   ]
+  },
+  {
+   "id": "m_dreamwatcher",
+   "name": "Verdant Dreamwatcher",
+   "kind": "dragonkin",
+   "city": "s_twilight_grove",
+   "hostile": false,
+   "strength": 1080,
+   "description": "Zielony smok, który drzemie wśród dębów gaju. Pilnuje czegoś, o czym nie chce rozmawiać.",
+   "events": [
+    "ev_dragon_scales",
+    "ev_dragon_eggs",
+    "ev_elemental_mana"
+   ]
+  },
+  {
+   "id": "m_briarhide",
+   "name": "Briarhide Ogre",
+   "kind": "humanoid",
+   "city": "s_ash_quarry",
+   "hostile": true,
+   "strength": 720,
+   "description": "Ogr, który zajął kamieniołom i każe płacić sobie za każdy wóz kamienia.",
+   "events": [
+    "ev_ogre_tribute",
+    "ev_ogre_mercs"
+   ]
+  },
+  {
+   "id": "m_stitched",
+   "name": "The Stitched Brute",
+   "kind": "construct",
+   "city": "s_briar_farm",
+   "hostile": true,
+   "strength": 960,
+   "description": "Pozszywany z trupów olbrzym, uciekinier z pracowni szalonego nekromanty. Chodzi po polach i szuka swojego twórcy.",
+   "events": [
+    "ev_golem_parts",
+    "ev_undead_rest",
+    "ev_golem_harvest"
+   ]
+  },
+  {
+   "id": "m_ashpelt",
+   "name": "Ashpelt Alpha",
+   "kind": "beast",
+   "city": "s_ironbark_ruins",
+   "hostile": true,
+   "strength": 600,
+   "description": "Przywódca stada szarych wilków. Atakuje wozy z drewnem w drodze z grani.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_hollow_woodcutter",
+   "name": "Hollow Woodcutter",
+   "kind": "undead",
+   "city": "s_ashen_ridge",
+   "hostile": false,
+   "strength": 540,
+   "description": "Duch drwala, który wciąż rąbie drzewa w nocy. Nikomu nie robi krzywdy, ale nikt nie chce z nim pracować.",
+   "events": [
+    "ev_undead_relic",
+    "ev_wild_tale"
+   ]
+  },
+  {
+   "id": "m_shadeclaw",
+   "name": "Shadeclaw Gnoll Chief",
+   "kind": "humanoid",
+   "city": "s_lakeshire_crossroads",
+   "hostile": true,
+   "strength": 600,
+   "description": "Wódz gnolli z gór, który zasadza się na kupców na rozstaju pod Lakeshire.",
+   "events": [
+    "ev_gnoll_hoard",
+    "ev_gnoll_farmers",
+    "ev_gnoll_banner"
+   ]
+  },
+  {
+   "id": "m_everstill_snapjaw",
+   "name": "Everstill Snapjaw",
+   "kind": "aquatic",
+   "city": "s_everstill_landing",
+   "hostile": false,
+   "strength": 480,
+   "description": "Stary krokodyl z jeziora, długi jak łódź. Rybacy płyną szerokim łukiem wokół jego wysepki.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_fishery"
+   ]
+  },
+  {
+   "id": "m_redrock_ravager",
+   "name": "Redrock Ravager",
+   "kind": "beast",
+   "city": "s_highland_trailhead",
+   "hostile": true,
+   "strength": 540,
+   "description": "Dzik wielkości wołu, który zrywa szlaki na wyżyny i tratuje każdego, kto się nawinie.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_blackrock_outrider",
+   "name": "Blackrock Outrider",
+   "kind": "humanoid",
+   "city": "s_redridge_east_crossroads",
+   "hostile": true,
+   "strength": 780,
+   "description": "Ork zwiadowca Czarnej Skały na wilku. Jego oddział pali wioski na wschód od Stonewatch.",
+   "events": [
+    "ev_orc_warchest",
+    "ev_captives_freed"
+   ]
+  },
+  {
+   "id": "m_ilgalar_shade",
+   "name": "Ilgalar's Bound Shade",
+   "kind": "elemental",
+   "city": "s_ilgalar_tower",
+   "hostile": false,
+   "strength": 720,
+   "description": "Związany czarem duch, którego dawny mag zostawił w wieży. Nie wychodzi poza mury.",
+   "events": [
+    "ev_elemental_crystals",
+    "ev_elemental_mana",
+    "ev_undead_wards"
+   ]
+  },
+  {
+   "id": "m_render_warlord",
+   "name": "Render's Valley Warlord",
+   "kind": "humanoid",
+   "city": "s_renders_valley",
+   "hostile": true,
+   "strength": 900,
+   "description": "Wódz orków, który rozbił obóz w dolinie i stamtąd najeżdża Redridge.",
+   "events": [
+    "ev_orc_warchest",
+    "ev_orc_forge",
+    "ev_gnoll_banner"
+   ]
+  },
+  {
+   "id": "m_cliffscale",
+   "name": "Cliffscale Tarantula",
+   "kind": "spider",
+   "city": "s_northwatch_camp",
+   "hostile": true,
+   "strength": 540,
+   "description": "Tarantula wielka jak tarcza, która zamieszkała w ruinach obozu na grani.",
+   "events": [
+    "ev_spider_silk",
+    "ev_spider_venom"
+   ]
+  },
+  {
+   "id": "m_cindrex",
+   "name": "Brood Matron Cindrex",
+   "kind": "dragonkin",
+   "city": "s_whelping_downs",
+   "hostile": true,
+   "strength": 1440,
+   "description": "Czarna smoczyca, która wysiaduje jaja na gorących wzgórzach. Jej młode palą każdą karawanę.",
+   "events": [
+    "ev_dragon_eggs",
+    "ev_dragon_scales",
+    "ev_dragon_hoard"
+   ]
+  },
+  {
+   "id": "m_altar_firecaller",
+   "name": "Altar Firecaller",
+   "kind": "humanoid",
+   "city": "s_blackrock_altar",
+   "hostile": true,
+   "strength": 1200,
+   "description": "Orkowy szaman, który przy ołtarzu burz przywołuje ogień z wnętrza ziemi.",
+   "events": [
+    "ev_orc_warchest",
+    "ev_elemental_crystals"
+   ]
+  },
+  {
+   "id": "m_black_tooth",
+   "name": "Black Tooth Warboss",
+   "kind": "humanoid",
+   "city": "s_black_tooth_hovel",
+   "hostile": true,
+   "strength": 1560,
+   "description": "Wódz klanu Czarnej Skały, który trzyma w zagrodach jeńców z Redridge.",
+   "events": [
+    "ev_orc_warchest",
+    "ev_captives_freed",
+    "ev_orc_forge"
+   ]
+  },
+  {
+   "id": "m_molten_hound",
+   "name": "Molten Hound",
+   "kind": "elemental",
+   "city": "s_blackrock_crossroads",
+   "hostile": false,
+   "strength": 1080,
+   "description": "Ognisty ogar, który uciekł z głębin góry. Krąży po rozstaju i zostawia ślady w roztopionej skale.",
+   "events": [
+    "ev_elemental_mana",
+    "ev_elemental_crystals"
+   ]
+  },
+  {
+   "id": "m_thaurissan_revenant",
+   "name": "Ember Revenant of Thaurissan",
+   "kind": "undead",
+   "city": "s_thaurissan_ruins",
+   "hostile": true,
+   "strength": 1320,
+   "description": "Duch krasnoludzkiego czarownika, który przywołał ogień zniszczenia. Wciąż chodzi po ruinach swojego miasta.",
+   "events": [
+    "ev_undead_relic",
+    "ev_elemental_crystals",
+    "ev_undead_wards"
+   ]
+  },
+  {
+   "id": "m_scorchscale",
+   "name": "Scorchscale Basilisk",
+   "kind": "beast",
+   "city": "s_slither_rock",
+   "hostile": false,
+   "strength": 960,
+   "description": "Bazyliszek, który wygrzewa się na gorących skałach. Jego wzrok zmienia owce w kamień.",
+   "events": [
+    "ev_beast_herbs",
+    "ev_beast_pelts"
+   ]
+  },
+  {
+   "id": "m_dreadmaul_ogremage",
+   "name": "Dreadmaul Ogre-Mage",
+   "kind": "humanoid",
+   "city": "s_dreadmaul_rock",
+   "hostile": true,
+   "strength": 1200,
+   "description": "Dwugłowy ogr mag, który rządzi kopalnią i oboma głowami naraz wydaje rozkazy.",
+   "events": [
+    "ev_ogre_tribute",
+    "ev_ogre_mercs",
+    "ev_elemental_crystals"
+   ]
+  },
+  {
+   "id": "m_ashwing",
+   "name": "Ashwing Drake",
+   "kind": "dragonkin",
+   "city": "s_ember_crossroads",
+   "hostile": true,
+   "strength": 1080,
+   "description": "Młody czarny smok, który poluje na wozy jadące do Morgan's Vigil.",
+   "events": [
+    "ev_dragon_scales",
+    "ev_dragon_eggs"
+   ]
+  },
+  {
+   "id": "m_gorlash",
+   "name": "Stormcaller Gorlash",
+   "kind": "humanoid",
+   "city": "s_altar_of_storms",
+   "hostile": true,
+   "strength": 1320,
+   "description": "Ogr szaman, który przy ołtarzu burz składa ofiary demonom.",
+   "events": [
+    "ev_ogre_tribute",
+    "ev_demon_shards",
+    "ev_ogre_mercs"
+   ]
+  },
+  {
+   "id": "m_venomlash",
+   "name": "Venomlash Scorpid",
+   "kind": "spider",
+   "city": "s_dreadmaul_crossroads",
+   "hostile": false,
+   "strength": 960,
+   "description": "Skorpion wielki jak wóz, który zakopuje się w czerwonym piasku przy drodze.",
+   "events": [
+    "ev_spider_venom",
+    "ev_beast_herbs"
+   ]
+  },
+  {
+   "id": "m_ashen_felhound",
+   "name": "Ashen Felhound",
+   "kind": "demon",
+   "city": "s_nethergarde_crossroads",
+   "hostile": true,
+   "strength": 1200,
+   "description": "Ogar spaczenia, który wyżera magię z każdego, kogo złapie. Magowie z Nethergarde boją się go bardziej niż orków.",
+   "events": [
+    "ev_demon_shards",
+    "ev_demon_sealed"
+   ]
+  },
+  {
+   "id": "m_portal_doomguard",
+   "name": "Portalwatch Doomguard",
+   "kind": "demon",
+   "city": "s_portal_crossroads",
+   "hostile": true,
+   "strength": 2160,
+   "description": "Skrzydlaty demon, który przeszedł przez Mroczny Portal i pilnuje drogi do niego.",
+   "events": [
+    "ev_demon_sealed",
+    "ev_demon_shards",
+    "ev_orc_forge"
+   ]
+  },
+  {
+   "id": "m_redstone_basilisk",
+   "name": "Redstone Basilisk",
+   "kind": "beast",
+   "city": "s_dreadmaul_post",
+   "hostile": false,
+   "strength": 1080,
+   "description": "Bazyliszek o czerwonej łusce, który żywi się kamieniami nasyconymi skażeniem.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_herbs"
+   ]
+  },
+  {
+   "id": "m_bloodrock_boar",
+   "name": "Bloodrock Boar",
+   "kind": "beast",
+   "city": "s_red_reaches",
+   "hostile": true,
+   "strength": 1080,
+   "description": "Dzik z Czerwonych Pustkowi, zmieniony przez skażenie w coś większego i wściekłego.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_ashroot",
+   "name": "Ashroot Corruptor",
+   "kind": "demon",
+   "city": "s_tainted_grove",
+   "hostile": true,
+   "strength": 1440,
+   "description": "Demon, który zatruwa korzenie ostatniego lasu na Spalonych Ziemiach.",
+   "events": [
+    "ev_demon_shards",
+    "ev_demon_sealed",
+    "ev_beast_herbs"
+   ]
+  },
+  {
+   "id": "m_tainted_tidecrawler",
+   "name": "Tainted Tidecrawler",
+   "kind": "aquatic",
+   "city": "s_surwich",
+   "hostile": false,
+   "strength": 840,
+   "description": "Krab, którego skorupa świeci na zielono od zatrutej wody przy Surwich.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_charts"
+   ]
+  },
+  {
+   "id": "m_carrion_lord",
+   "name": "Deadwind Carrion Lord",
+   "kind": "beast",
+   "city": "s_deadwind_watch",
+   "hostile": true,
+   "strength": 1440,
+   "description": "Sęp wielki jak koń, który krąży nad przełęczą i spada na samotnych podróżnych.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_vice_brute",
+   "name": "Vice Ogre Brute",
+   "kind": "humanoid",
+   "city": "s_the_vice",
+   "hostile": true,
+   "strength": 1560,
+   "description": "Ogr z klanu przełęczy, który zamknął wąwóz i bierze myto od każdego.",
+   "events": [
+    "ev_ogre_tribute",
+    "ev_ogre_mercs"
+   ]
+  },
+  {
+   "id": "m_restless_sentinel",
+   "name": "Restless Sentinel",
+   "kind": "undead",
+   "city": "s_eastwatch_cairn",
+   "hostile": false,
+   "strength": 1200,
+   "description": "Duch strażnika, który wciąż pełni wartę przy kopcu. Salutuje każdemu żołnierzowi.",
+   "events": [
+    "ev_undead_rest",
+    "ev_undead_relic"
+   ]
+  },
+  {
+   "id": "m_spectral_stablemaster",
+   "name": "Spectral Stablemaster",
+   "kind": "undead",
+   "city": "s_karazhan_gate",
+   "hostile": true,
+   "strength": 1800,
+   "description": "Duch koniuszego wieży z widmowym koniem. Nie wpuszcza nikogo bez zaproszenia.",
+   "events": [
+    "ev_karazhan_echoes",
+    "ev_undead_wards",
+    "ev_undead_relic"
+   ]
+  },
+  {
+   "id": "m_arcane_anomaly",
+   "name": "Arcane Anomaly",
+   "kind": "elemental",
+   "city": "s_riven_quarry",
+   "hostile": false,
+   "strength": 1320,
+   "description": "Wir czystej magii, który wyrwał się z wieży i krąży nad kamieniołomem.",
+   "events": [
+    "ev_elemental_mana",
+    "ev_karazhan_echoes"
+   ]
+  },
+  {
+   "id": "m_mirefang",
+   "name": "Mirefang Crocolisk",
+   "kind": "beast",
+   "city": "s_splinterspear_junction",
+   "hostile": true,
+   "strength": 960,
+   "description": "Krokodyl bagienny, który czyha pod rzęsą przy rozstaju i wciąga konie pod wodę.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_herbs"
+   ]
+  },
+  {
+   "id": "m_fen_lurker",
+   "name": "Fen Lurker",
+   "kind": "aquatic",
+   "city": "s_reedflood_crossroads",
+   "hostile": false,
+   "strength": 900,
+   "description": "Coś dużego żyje w zalanych trzcinach. Nikt go nie widział w całości.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_fishery"
+   ]
+  },
+  {
+   "id": "m_sorrowmurk_tidelord",
+   "name": "Sorrowmurk Tidelord",
+   "kind": "aquatic",
+   "city": "s_sorrowmurk",
+   "hostile": true,
+   "strength": 1200,
+   "description": "Naga, która zajęła zatopione ruiny i z nich napada na rybaków z Bogpaddle.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_charts",
+    "ev_elemental_crystals"
+   ]
+  },
+  {
+   "id": "m_shade_priest",
+   "name": "Atal'ai Shade-Priest",
+   "kind": "humanoid",
+   "city": "s_atal_hakkar",
+   "hostile": true,
+   "strength": 1440,
+   "description": "Troll kapłan, który w zatopionej świątyni wzywa krwawego boga.",
+   "events": [
+    "ev_troll_voodoo",
+    "ev_troll_idols",
+    "ev_undead_wards"
+   ]
+  },
+  {
+   "id": "m_dreamscale",
+   "name": "Dreamscale Drake",
+   "kind": "dragonkin",
+   "city": "s_reedstrand_crossing",
+   "hostile": false,
+   "strength": 1320,
+   "description": "Zielony smok, który pilnuje świątyni, by nikt nie obudził tego, co w niej śpi.",
+   "events": [
+    "ev_dragon_scales",
+    "ev_dragon_eggs"
+   ]
+  },
+  {
+   "id": "m_reedshell",
+   "name": "Reedshell Snapper",
+   "kind": "aquatic",
+   "city": "s_misty_reed_post",
+   "hostile": false,
+   "strength": 900,
+   "description": "Żółw bagienny, stary jak sam posterunek. Na jego skorupie rosną trzciny.",
+   "events": [
+    "ev_murloc_fishery",
+    "ev_beast_herbs"
+   ]
+  },
+  {
+   "id": "m_bloodscalp",
+   "name": "Bloodscalp Headhunter",
+   "kind": "humanoid",
+   "city": "s_nazferiti_crossroads",
+   "hostile": true,
+   "strength": 1080,
+   "description": "Troll łowca głów, który zostawia przy drodze czaszki jako ostrzeżenie.",
+   "events": [
+    "ev_troll_idols",
+    "ev_troll_voodoo"
+   ]
+  },
+  {
+   "id": "m_kurzen_captain",
+   "name": "Kurzen Deserter Captain",
+   "kind": "humanoid",
+   "city": "s_kurzen_watch",
+   "hostile": true,
+   "strength": 1200,
+   "description": "Zbuntowany kapitan, który z resztą swojego oddziału trzyma jeńców w dżungli.",
+   "events": [
+    "ev_captives_freed",
+    "ev_wild_tale"
+   ]
+  },
+  {
+   "id": "m_silverback",
+   "name": "Kingly Silverback",
+   "kind": "beast",
+   "city": "s_jungle_survey",
+   "hostile": false,
+   "strength": 960,
+   "description": "Wielki goryl, król tej części dżungli. Nie lubi ludzi, ale też ich nie szuka.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_moshogg",
+   "name": "Mosh'Ogg Brute-Lord",
+   "kind": "humanoid",
+   "city": "s_moshogg",
+   "hostile": true,
+   "strength": 1440,
+   "description": "Wódz ogrów z kopca Mosh'Ogg. Ma więcej blizn niż zębów.",
+   "events": [
+    "ev_ogre_tribute",
+    "ev_ogre_mercs"
+   ]
+  },
+  {
+   "id": "m_panther_matron",
+   "name": "Shadowmaw Panther",
+   "kind": "beast",
+   "city": "s_northern_crossroads",
+   "hostile": false,
+   "strength": 900,
+   "description": "Czarna pantera, która poluje na raptory przy rozstaju. Zwiadowcy widzą tylko jej oczy.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_raptor_hide"
+   ]
+  },
+  {
+   "id": "m_bloodseer",
+   "name": "Gurubashi Bloodseer",
+   "kind": "humanoid",
+   "city": "s_zul_gate",
+   "hostile": true,
+   "strength": 1680,
+   "description": "Troll wieszcz, który przy bramie Zul'Gurub odprawia krwawe obrzędy.",
+   "events": [
+    "ev_troll_voodoo",
+    "ev_troll_idols",
+    "ev_undead_wards"
+   ]
+  },
+  {
+   "id": "m_arena_champion",
+   "name": "Arena Champion Gor'zuk",
+   "kind": "humanoid",
+   "city": "s_arena_crossroads",
+   "hostile": true,
+   "strength": 1320,
+   "description": "Ogr mistrz areny, który wyzywa każdego przechodnia na pojedynek.",
+   "events": [
+    "ev_arena_purse",
+    "ev_ogre_mercs"
+   ]
+  },
+  {
+   "id": "m_ironjaw",
+   "name": "Old Ironjaw",
+   "kind": "beast",
+   "city": "s_gurubashi_arena",
+   "hostile": false,
+   "strength": 1080,
+   "description": "Stary bazyliszek, którego dawno temu wystawiano na arenie. Zamieszkał w jej ruinach.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_raptor_hide"
+   ]
+  },
+  {
+   "id": "m_bloodsail_corsair",
+   "name": "Bloodsail Corsair",
+   "kind": "humanoid",
+   "city": "s_tidewatch",
+   "hostile": true,
+   "strength": 1200,
+   "description": "Kapitan korsarzy, który z urwiska wypatruje statków płynących do Booty Bay.",
+   "events": [
+    "ev_pirate_cache",
+    "ev_murloc_charts"
+   ]
+  },
+  {
+   "id": "m_razorclaw",
+   "name": "Razorclaw Raptor Alpha",
+   "kind": "beast",
+   "city": "s_verdant_ford",
+   "hostile": true,
+   "strength": 1080,
+   "description": "Przywódca stada raptorów, który poluje przy brodzie na wozy i ludzi.",
+   "events": [
+    "ev_raptor_hide",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_reef_siren",
+   "name": "Reefscale Siren",
+   "kind": "aquatic",
+   "city": "s_vile_reef",
+   "hostile": true,
+   "strength": 1320,
+   "description": "Naga, która śpiewem zwabia statki na rafę i grabi wraki.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_pirate_cache",
+    "ev_elemental_crystals"
+   ]
+  },
+  {
+   "id": "m_shore_crawler",
+   "name": "Southwatch Shore Crawler",
+   "kind": "aquatic",
+   "city": "s_southwatch",
+   "hostile": false,
+   "strength": 900,
+   "description": "Wielki krab, który zajął plażę przy przystani. Rybacy łowią obok niego, z szacunkiem.",
+   "events": [
+    "ev_murloc_fishery",
+    "ev_murloc_pearls"
    ]
   }
  ],
