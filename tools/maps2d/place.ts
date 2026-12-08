@@ -41,7 +41,6 @@ const LANDMARKS: Record<string, Landmark[]> = {
 const HOUSES: Record<string, number> = { capital: 60, major_site: 26, village: 22, port: 18, temple: 5, watchtower: 3, farm: 4, lumber: 5, mine: 4, quarry: 3, ruins: 6, crossroads: 2 };
 
 const ROAD_PX: Record<string, number> = { highway: 30, road: 22, track: 12, pass: 20, bridge: 26, ford: 26, sea: 0 };
-const ROAD_WORD: Record<string, string> = { highway: "main road", road: "dirt road", track: "footpath", pass: "mountain pass road", bridge: "road", ford: "road" };
 const GROUND: Record<string, string> = {
   plains: "#9cc46e", forest: "#9cc46e", hills: "#aab86e", farmland: "#d9c86e", redridge: "#c08458", volcanic: "#4a4040",
   marsh: "#7a8a5a", barren: "#a39d90", blasted: "#c0684a", tainted: "#6a5a48", jungle: "#4f9a50",
@@ -241,21 +240,10 @@ export function placePlan(world: WorldDef, place: SettlementDef): PlacePlan {
   };
   const zone = area?.name ?? "";
   const prompt = [
-    `Create a highly detailed top-down map of "${place.name}" in ${zone}, for a fantasy strategy game. Soldiers will march along its roads and fight between its houses.`,
-    ``,
-    `STYLE: realistic hand-painted fantasy map seen straight from above (orthographic, no horizon, no tilt), like a detailed tabletop battle map: every roof tile, tree crown, fence, garden bed, barrel, cart and rock drawn by hand, soft natural light and shadows. If a style reference image is attached, match its style exactly.`,
-    ``,
-    `LAYOUT: the attached plan is a simple drawing of this exact place. Keep everything where the plan has it. The ROAD ENDS matter most: every road must leave the picture at exactly the same edge point as in the plan, because the game connects them to the neighbouring maps. Inside the picture the roads may bend naturally around houses, hills and trees, but each edge point must stay connected by road to the village centre. Do not remove or merge roads; you may add small paths and alleys between houses.`,
-    `Plan legend: pale wide line = main cobbled or packed road; tan line = dirt road; dark green = woodland (dense trees seen from above); light ground = open meadow or yards; blue = water; grey with peak marks = mountains or cliffs (impassable); dashed brown line = a ridge or escarpment; yellow striped patch = crop field; purple striped patch = vineyard; small dark green circles = single trees and bushes; olive striped patches = vegetable gardens behind houses; thin tan lines = footpaths from doors to the street; brown rectangles = buildings (paint each as a roof seen from above, same place, size and direction; the darker labelled ones are landmarks); grey circle = paved square with a fountain; coloured strips = market stalls. Red text at the edges only says where each road leads: do not paint it.`,
-    ``,
-    `THE LAND (${zone}): ${ZONES[zone.toLowerCase()] ?? ""}`,
-    `THIS PLACE: ${PLACES[place.id] ?? place.kind}`,
-    ...((LANDMARKS[place.id] ?? []).length ? [``, `LANDMARKS (make each recognisable at its labelled spot): ${(LANDMARKS[place.id] ?? []).map((l) => l.label).join(", ")}.`] : []),
-    ``,
-    `ROADS leaving the picture: ${exits.map((e) => `a ${ROAD_WORD[e.kind] ?? "road"} to ${e.to} at the ${where(e.at)} edge`).join("; ")}.`,
-    ``,
-    `Fill the rest with fitting detail: gardens, fences, woodpiles, wells, carts, hay, rocks, bushes and paths. Keep the roads and the space between houses clear and walkable.`,
-    `Do NOT draw: text, labels, names, a compass, a legend, a frame or border, people or soldiers. Full-bleed image, landscape 3:2.`,
+    `Top-down painted fantasy map of "${place.name}" in ${zone}, in the style of the first image (if attached). ${(ZONES[zone.toLowerCase()] ?? "").replace(/\.$/, "")}.`,
+    `${PLACES[place.id] ?? place.kind}`,
+    `Use the plan image only as a loose guide for the layout; paint it freely and naturally. One rule: roads must leave the picture at the same edge points as in the plan (${exits.map((e) => `${where(e.at)} edge`).join(", ")}) and all connect to the village.`,
+    `No text, labels, frame or people. Camera straight down, 3:2.`,
   ].join("\n");
 
   return { id: place.id, svg, prompt, meta: { place: place.id, region: region.id, view: [x0, y0, W, H], px: PX, exits } };
