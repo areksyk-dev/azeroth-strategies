@@ -4,8 +4,9 @@
  *
  * Sprites: public/maps2d/people/<kind>.webp, made by tools/maps2d/people.mjs from Arek's sheets:
  * a 4×4 grid, rows = standing, walking towards the camera, working, running away with arms up.
- * The sheets have only "towards the camera" and "away" poses, so figures stay upright and are
- * mirrored to the side they go.
+ * The painting is seen from almost straight above, so a walker is turned (gradually) to face where
+ * it goes, and turns back to face the viewer when it stops (Arek 2026-12-08: mirrored upright figures
+ * "walked sideways and jumped"). The drawn position eases after the logical one, so nobody jumps.
  *
  * Who does what:
  * - walkers stroll the ways in (place.json routes) between the centre and the edge of the village,
@@ -43,7 +44,7 @@ const CELL_TO_PERSON = 0.85 / 0.65;
 /** How near a hostile column must come before people run (picture pixels). */
 const DANGER = 280;
 
-type Mode = "walk" | "pause" | "work" | "flee" | "hidden";
+type Mode = "walk" | "pause" | "work" | "flee" | "hidden" | "return";
 
 interface Person {
   kind: PersonKind;
@@ -59,6 +60,11 @@ interface Person {
   /** Where it hides when in danger. */
   shelter?: Vec2;
   heading: number;
+  /** Where it is drawn and which way it faces: both follow the logic smoothly (no jumps, no snapping turns). */
+  shown: Vec2;
+  face: number;
+  /** Coming back out of hiding: the house it left and where it goes. */
+  back?: Vec2;
 }
 
 export async function loadPeople(base: string): Promise<Map<PersonKind, Texture[][]> | null> {
@@ -124,7 +130,7 @@ export class Villagers {
     // Children are drawn smaller on the sheet already; one scale for everyone.
     sprite.scale.set((SIZE * CELL_TO_PERSON) / cell);
     this.layer.addChild(sprite);
-    const p: Person = { kind, sprite, mode: "pause", at: [0, 0], wait: 0, speed: kind === "boy" ? 16 : 9 + Math.random() * 4, phase: Math.random() * 10, heading: Math.PI / 2 };
+    const p: Person = { kind, sprite, mode: "pause", at: [0, 0], wait: 0, speed: kind === "boy" ? 16 : 9 + Math.random() * 4, phase: Math.random() * 10, heading: Math.PI / 2, shown: [0, 0], face: Math.PI / 2 };
     this.people.push(p);
     return p;
   }
@@ -150,10 +156,11 @@ export class Villagers {
       }
       // Calm again for a while: come out, one by one.
       if (p.mode === "hidden" && this.calm > 4 + p.phase) {
-        p.mode = p.spot ? "work" : "pause";
-        p.wait = 1;
-        if (!p.spot && p.track != null) p.at = this.onTrack(p);
-        else if (p.spot) p.at = [...p.spot.at] as Vec2;
+        // Out of the house door and back, on foot, to where it was.
+        p.mode = "return";
+        p.back = !p.spot && p.track != null ? this.onTrack(p) : [...(p.spot ?? { at: p.at }).at] as Vec2;
+        p.at = [...p.shelter!] as Vec2;
+        p.shown = [...p.at] as Vec2;
       }
       let row = STAND, frame = 0, moving = false;
       switch (p.mode) {
@@ -168,6 +175,16 @@ export class Villagers {
           p.at = [p.at[0] + (dx / d) * step, p.at[1] + (dy / d) * step];
           p.heading = Math.atan2(dy, dx);
           row = FLEE; frame = Math.floor(time * 10 + p.phase) % 4; moving = true;
+          break;
+        }
+        case "return": {
+          const to = p.back!;
+          const dx = to[0] - p.at[0], dy = to[1] - p.at[1], d = Math.hypot(dx, dy);
+          if (d < 1) { p.mode = p.spot ? "work" : "pause"; p.wait = 1 + Math.random() * 2; break; }
+          const step = Math.min(d, p.speed * dt);
+          p.at = [p.at[0] + (dx / d) * step, p.at[1] + (dy / d) * step];
+          p.heading = Math.atan2(dy, dx);
+          row = WALK; frame = Math.floor(time * 7 + p.phase) % 4; moving = true;
           break;
         }
         case "pause":
@@ -214,17 +231,23 @@ export class Villagers {
         }
       }
       const s = p.sprite;
+      // First frame, or out of a house: start where it is.
+      if (!s.visible || Math.hypot(p.shown[0] - p.at[0], p.shown[1] - p.at[1]) > 25) p.shown = [...p.at] as Vec2;
       s.visible = true;
       s.texture = frames[row][frame];
-      s.position.set(p.at[0], p.at[1]);
-      // The sheets show walking towards the camera and running away from it, upright. Turning the
-      // figure to its heading made it look like lying on the ground, so it stays upright: mirrored
-      // to the side it goes, leaning a little into the turn.
-      const sx = Math.cos(p.heading);
-      const k = Math.abs(s.scale.y);
-      s.scale.x = moving && sx < -0.2 ? -k : k;
-      s.rotation = moving ? Math.max(-0.25, Math.min(0.25, -sx * 0.25 * (row === FLEE ? -1 : 1))) : 0;
-      this.shadows.ellipse(p.at[0] + 1, p.at[1] + SIZE * 0.35, SIZE * 0.32, SIZE * 0.16).fill({ color: 0x000000, alpha: 0.22 });
+      // Drawn position eases after the logical one: corners of the street and changes of step are smooth.
+      const ease = Math.min(1, dt * 7);
+      p.shown = [p.shown[0] + (p.at[0] - p.shown[0]) * ease, p.shown[1] + (p.at[1] - p.shown[1]) * ease];
+      s.position.set(p.shown[0], p.shown[1]);
+      // Seen from above, a walker faces where it goes (the sheet's walk faces down the picture, the run
+      // faces up); standing, it turns back to face the viewer. Turning is gradual, at most ~200°/s.
+      const want = moving ? p.heading : Math.PI / 2;
+      let turn = Math.atan2(Math.sin(want - p.face), Math.cos(want - p.face));
+      turn = Math.max(-3.5 * dt, Math.min(3.5 * dt, turn));
+      p.face += turn;
+      s.scale.x = Math.abs(s.scale.y);
+      s.rotation = p.face - Math.PI / 2 + (row === FLEE ? Math.PI : 0);
+      this.shadows.ellipse(p.shown[0] + 1, p.shown[1] + SIZE * 0.2, SIZE * 0.32, SIZE * 0.16).fill({ color: 0x000000, alpha: 0.22 });
     }
   }
 
