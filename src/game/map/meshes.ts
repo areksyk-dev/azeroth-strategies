@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { unitBadgeCanvas } from "./unitBadges";
 import { ICON_PATHS, LINE_ONLY, STROKED } from "../ui/Icon";
 import type { Vec2 } from "../../core/data/types";
 
@@ -492,66 +493,8 @@ export function unitIconTexture(kind: "scout" | "builder" | "army" | "raiders", 
   const key = `${kind}:${color}`;
   const hit = unitIcons.get(key);
   if (hit) return hit;
-  const S = 256, c = document.createElement("canvas");
-  c.width = c.height = S;
-  const ctx = c.getContext("2d")!;
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  const ink = "#2e2014", cream = "#f2e4bd", gold = "#d8b04a";
-  // Shadow, gold rim, faction ring, parchment centre.
-  ctx.fillStyle = "rgba(30,18,6,0.35)";
-  ctx.beginPath(); ctx.arc(S / 2 + 6, S / 2 + 9, 112, 0, 7); ctx.fill();
-  ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(S / 2, S / 2, 114, 0, 7); ctx.fill();
-  ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(S / 2, S / 2, 106, 0, 7); ctx.fill();
-  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(S / 2, S / 2, 94, 0, 7); ctx.fill();
-  ctx.fillStyle = cream; ctx.beginPath(); ctx.arc(S / 2, S / 2, 74, 0, 7); ctx.fill();
-  ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(S / 2, S / 2, 74, 0, 7); ctx.stroke();
-  const line = (pts: [number, number][], w: number, col = ink) => {
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
-    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.stroke();
-  };
-  const poly = (pts: [number, number][], fill: string) => {
-    ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-    ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.stroke();
-  };
-  ctx.save();
-  ctx.translate(S / 2, S / 2);
-  if (kind === "scout") {
-    // A spyglass pointing up and to the right: three brass tubes and lens rings.
-    ctx.rotate(-Math.PI / 4);
-    poly([[-52, -10], [-8, -15], [-8, 15], [-52, 10]], "#8a5a2b");
-    poly([[-8, -19], [28, -23], [28, 23], [-8, 19]], "#c9973c");
-    poly([[28, -27], [54, -30], [54, 30], [28, 27]], "#8a5a2b");
-    line([[54, -30], [54, 30]], 8, ink);
-    line([[-8, -17], [-8, 17]], 5); line([[28, -25], [28, 25]], 5);
-    ctx.fillStyle = "#9fd0e8"; ctx.beginPath(); ctx.ellipse(55, 0, 6, 24, 0, 0, 7); ctx.fill();
-  } else if (kind === "raiders") {
-    // A bandit band: two crossed daggers over a red bandana.
-    poly([[-50, -12], [50, -12], [40, 14], [-40, 14]], "#9b1c1c");
-    for (const dir of [1, -1]) {
-      ctx.save();
-      ctx.rotate(dir * Math.PI / 4);
-      poly([[-6, -56], [6, -56], [5, 14], [-5, 14]], "#cfd3d8");
-      line([[-20, 14], [20, 14]], 10, ink);
-      line([[0, 16], [0, 44]], 11, ink); line([[0, 16], [0, 44]], 5, "#6b3f1f");
-      ctx.restore();
-    }
-  } else if (kind === "army") {
-    poly([[-44, -47], [44, -47], [39, 18], [0, 54], [-39, 18]], color);
-    line([[0, -30], [0, 30]], 10, cream);
-    line([[-22, -9], [22, -9]], 8, cream);
-  } else {
-    // A hammer crossed with a trowel.
-    ctx.rotate(Math.PI / 4);
-    line([[0, -50], [0, 52]], 13, ink); line([[0, -50], [0, 52]], 7, "#8a5a2b");
-    poly([[-30, -58], [30, -58], [30, -34], [-30, -34]], "#9aa0a8");
-    ctx.rotate(-Math.PI / 2);
-    line([[0, 0], [0, 50]], 12, ink); line([[0, 0], [0, 50]], 6, "#8a5a2b");
-    poly([[0, -52], [16, -26], [0, -2], [-16, -26]], "#c4c8cc");
-  }
-  ctx.restore();
-  const t = new THREE.CanvasTexture(c);
+  // The same glossy badge as on the map, without the strength pill.
+  const t = new THREE.CanvasTexture(unitBadgeCanvas(kind, color));
   t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
   unitIcons.set(key, t);

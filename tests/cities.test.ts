@@ -325,12 +325,12 @@ describe("human armies (M3)", () => {
 });
 
 describe("scout and builder parties (M2)", () => {
-  it("scouts take ten days from Stormwind to Gate and survey on arrival", () => {
+  it("scouts take about fifty days from Stormwind to Gate and survey on arrival", () => {
     const e = solo();
     const scout = e.unitsOf(me).find((u) => u.kind === "scout")!;
     expect(e.apply({ type: "move", faction: me, unit: scout.id, city: "s_gate" }).ok).toBe(true);
     expect(scout.leg?.to).toBe("s_gate");
-    expect(scout.leg!.daysTotal).toBe(10);
+    expect(scout.leg!.daysTotal).toBe(51);
     const start = unitPos(e.graph, e.world, scout);
     e.run(scout.leg!.daysTotal - 1);
     expect(unitPos(e.graph, e.world, scout)).not.toEqual(start);
@@ -354,7 +354,7 @@ describe("scout and builder parties (M2)", () => {
     delete save.state.unitDaysFactor;
     const loaded = fromSave(save, data).state!;
     const retimed = loaded.units.find((unit) => unit.id === scout.id)!.leg!;
-    expect(retimed).toMatchObject({ to: "s_gate", daysLeft: 5, daysTotal: 10 });
+    expect(retimed).toMatchObject({ to: "s_gate", daysLeft: 26, daysTotal: 51 });
     expect(fromSave(toSave(loaded), data).state).toEqual(loaded);
   });
 

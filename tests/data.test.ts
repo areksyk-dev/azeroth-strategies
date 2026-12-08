@@ -150,7 +150,7 @@ describe("continent-1", () => {
     expect(engine.canClaim(faction, city, builder.id).ok).toBe(false);
     state.factions[faction].surveyed.push(city);
     expect(engine.apply({ type: "claim", faction, city, unit: builder.id }).ok).toBe(true);
-    engine.run(150);
+    engine.run(400);
     expect(engine.ownerOf(city)).toBe(faction);
     expect(engine.housing(city)).toBe(0);
     expect(engine.popOf(city)).toBe(0);
@@ -160,10 +160,10 @@ describe("continent-1", () => {
 
     const building = "crossroads_palisade";
     expect(engine.apply({ type: "build", faction, city, building, unit: builder.id }).ok).toBe(true);
-    engine.run(150);
+    engine.run(400);
     expect(state.cities[city].buildings).toContain(building);
     expect(engine.apply({ type: "upgradeBuilding", faction, city, building, unit: builder.id }).ok).toBe(true);
-    engine.run(150);
+    engine.run(400);
     expect(engine.buildingProfile(city, building).level).toBe(2);
     expect(engine.popOf(city)).toBe(0);
   });

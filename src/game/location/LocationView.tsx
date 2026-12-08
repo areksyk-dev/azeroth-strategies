@@ -38,7 +38,7 @@ interface Props {
 }
 
 /** How many figures a unit shows on the location map. */
-const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: 2, builder: 3 };
+const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: 4, builder: 5 };
 const SPACING = 11;
 /** Figure size in picture pixels: larger than true scale, so single soldiers read at a glance. */
 const FIG = 1.7;
@@ -283,7 +283,7 @@ function LocationScene(props: Live) {
             const bob = Math.sin(time * 9 + k * 1.7) * 0.5;
             figure(units, x, y + bob, dir, color, unit.kind);
             if (mine && underTrees(x, y)) ghosts.circle(x, y, 2.8 * FIG).stroke({ width: 1.2, color: selected ? 0xfff0a1 : 0xffffff });
-            if (k === 0) banner(units, x, y, color);
+            if (k === 0 && (unit.kind === "army" || unit.kind === "raiders")) banner(units, x, y, color);
             sx += x; sy += y;
           }
           const c: Vec2 = [sx / n, sy / n];
@@ -390,6 +390,13 @@ function LocationScene(props: Live) {
 function figure(g: Graphics, x: number, y: number, dir: number, color: string, kind: string) {
   const c = Math.cos(dir) * FIG, s = Math.sin(dir) * FIG;
   const f = FIG;
+  if (kind === "scout" || kind === "builder") {
+    // Placeholder until sprite sheets come: a dot in the faction colour, its centre green (scouts) or ochre (builders).
+    g.circle(x + 0.8 * f, y + 1.2 * f, 3 * f).fill({ color: 0x000000, alpha: 0.3 });
+    g.circle(x, y, 3 * f).fill({ color }).stroke({ width: 1.2, color: 0x1a120a });
+    g.circle(x, y, 1.4 * f).fill({ color: kind === "scout" ? 0x7fd08a : 0xf0b85a });
+    return;
+  }
   g.ellipse(x + 1.2 * f, y + 1.6 * f, 3.4 * f, 2.6 * f).fill({ color: 0x000000, alpha: 0.3 });
   // Shoulders across the heading, head, and a spear or tool held forward.
   g.ellipse(x, y, 3.1 * f, 3.1 * f).fill({ color: kind === "raiders" ? 0x6d4438 : color }).stroke({ width: 1, color: 0x1a120a });
