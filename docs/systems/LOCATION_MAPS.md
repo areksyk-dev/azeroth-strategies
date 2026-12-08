@@ -31,8 +31,11 @@ the player's own soldiers under trees, chimney and camp smoke, fireflies (Duskwo
 snow (buttons; Duskwood starts in fog).
 
 Effects (`effects.ts`, Arek 2026-12-08: the first wind, random displacement noise, "looked like on
-LSD"): the canopy sways in patches about one crown wide, slowly and by about a pixel, with gusts
-rolling across the map in one wind direction and a small leaf flutter on top. Water: wavelets moving
+LSD"; then "every tree should have its branches animated separately"): `treeMap.ts` finds single
+crowns in the canopy layer when the map opens (distance to the canopy edge, its peaks are trunks,
+every pixel joins the nearest trunk; about 0.25 s for 1536 x 1024). Each tree leans a little with the
+gusts, its crown is split into 5 to 7 boughs round the trunk swinging at their own pace (tips most,
+trunk not at all), gusts roll across the map in one wind direction, and the leaves flutter a little. Water: wavelets moving
 with the wind, two crossing swells, lighter crests and small twinkling glints. Both are GLSL filters
 working in picture pixels (they get the camera), so zooming does not change the motion. Smoke drifts
 with the same wind.

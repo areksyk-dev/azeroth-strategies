@@ -10,6 +10,7 @@
  */
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
+import { treeMap } from "./treeMap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
@@ -129,7 +130,9 @@ function LocationScene(props: Live) {
         // Tree crowns swaying in the wind, crown by crown (effects.ts).
         const canopy = new Sprite(canopyTex);
         canopy.width = pw; canopy.height = ph;
-        const f = windFilter();
+        // Single trees found in the crowns (same size as the picture), so each sways on its own.
+        const f = windFilter(treeMap(await pixels(loc.canopy!)), [pw, ph]);
+        if (destroyed) return;
         shaders.push(f);
         canopy.filters = [f];
         canopy.filterArea = app.screen;

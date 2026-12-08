@@ -3,9 +3,11 @@
  * camp fires and fountains.
  *
  * Arek (2026-12-08): the first wind ("random displacement noise drifting over the crowns") looked
- * like everything was melting. Here the crowns sway as whole patches of about one tree, slowly, a
- * pixel or so, with gusts rolling across the map in the wind direction; the leaves only flutter a
- * little on top of that. The water gets ripples, rolling bands and glints instead of a faint wobble.
+ * like everything was melting; then: "every tree should have its branches animated separately".
+ * treeMap.ts finds the single crowns in the canopy layer; here each tree leans a little with the
+ * gusts and its crown is split into 5 to 7 boughs round the trunk, each swinging at its own pace,
+ * tips most, the trunk not at all. Gusts roll across the map in one wind direction; the leaves only
+ * flutter a little on top. The water gets ripples, rolling bands and glints instead of a faint wobble.
  *
  * Both filters work in picture pixels (the shader gets the camera), so the motion does not change
  * when the player zooms. Point effects come from public/maps2d/<place>/fx.json, placed by hand on
@@ -57,28 +59,58 @@ in vec2 vTextureCoord;
 in vec2 vWorld;
 out vec4 finalColor;
 uniform sampler2D uTexture;
+uniform sampler2D uTrees;
 uniform vec4 uInputSize;
 uniform vec3 uCam;
 uniform float uTime;
 uniform vec2 uWind;
+uniform vec2 uPx;
 ${NOISE}
 void main(void) {
   vec2 w = vWorld;
-  // Gusts: broad bands rolling across the map with the wind.
-  float along = dot(w, uWind);
-  float gust = 0.5 + 0.5 * sin(along * 0.007 - uTime * 0.8);
-  gust = 0.35 + 0.65 * gust * (0.6 + 0.4 * vnoise(w * 0.003 + uTime * 0.04));
-  // Every patch about one crown wide sways as a whole, at its own pace.
-  float phase = vnoise(w / 24.0) * 6.2831;
-  float pace = 1.3 + vnoise(w / 40.0 + 7.0) * 0.6;
-  float sway = sin(uTime * pace + phase);
-  // Leaves: a small flutter on top, stronger in a gust.
-  float flutter = (vnoise(w / 4.0 + vec2(uTime * 1.2, 0.0)) - 0.5) * 0.5 * gust;
+  float t = uTime;
   vec2 side = vec2(-uWind.y, uWind.x);
-  vec2 off = uWind * (sway * 0.9 + 0.5) * gust + side * sway * 0.2 + vec2(flutter, flutter * 0.6);
+  // Gusts: broad bands rolling across the map with the wind.
+  float gust = 0.5 + 0.5 * sin(dot(w, uWind) * 0.007 - t * 0.8);
+  gust = 0.35 + 0.65 * gust * (0.6 + 0.4 * vnoise(w * 0.003 + t * 0.04));
+  // Which tree this pixel belongs to (treeMap): the way to its trunk and its crown radius.
+  vec4 tr = texture(uTrees, w / uPx);
+  float radius = tr.b * 255.0;
+  vec2 off;
+  float light;
+  if (radius > 0.5) {
+    vec2 fromTrunk = -(tr.rg * 255.0 - 128.0);
+    vec2 trunk = floor(w) - fromTrunk;
+    float d = clamp(length(fromTrunk) / radius, 0.0, 1.3);
+    // The whole tree leans with the gust, a little, at its own pace.
+    float treePh = hash(trunk) * 6.2831;
+    float lean = sin(t * (0.9 + hash(trunk + 5.3) * 0.4) + treePh);
+    // Branches: the crown split into 5 to 7 boughs round the trunk, each swinging on its own;
+    // neighbouring boughs blend so the crown does not tear. Tips move most, the trunk not at all.
+    float nb = 5.0 + floor(hash(trunk + 9.1) * 3.0);
+    float a = (atan(fromTrunk.y, fromTrunk.x) / 6.2831 + 0.5) * nb + hash(trunk + 2.7) * nb;
+    float b0 = mod(floor(a), nb), b1 = mod(b0 + 1.0, nb);
+    float k = smoothstep(0.15, 0.85, fract(a));
+    float sw0 = sin(t * (1.5 + hash(trunk + b0) * 1.1) + hash(trunk + b0 + 0.5) * 6.2831);
+    float sw1 = sin(t * (1.5 + hash(trunk + b1) * 1.1) + hash(trunk + b1 + 0.5) * 6.2831);
+    float bough = mix(sw0, sw1, k);
+    vec2 dir = length(fromTrunk) > 0.01 ? normalize(fromTrunk) : uWind;
+    vec2 across = vec2(-dir.y, dir.x);
+    off = uWind * (lean * 0.45 + 0.35) * gust * d
+        + (across * 0.8 + uWind * 0.5) * bough * (0.5 + gust) * d * d * 1.5;
+    light = bough * d * 0.05;
+  } else {
+    // Outside any crown found: gentle sway of the patch.
+    float sway = sin(t * 1.3 + vnoise(w / 24.0) * 6.2831);
+    off = uWind * (sway * 0.6 + 0.3) * gust;
+    light = 0.0;
+  }
+  // Leaves: a small flutter on top, stronger in a gust.
+  float flutter = (vnoise(w / 3.5 + vec2(t * 1.4, 0.0)) - 0.5) * 0.45 * gust;
+  off += vec2(flutter, flutter * 0.6);
   vec4 c = texture(uTexture, vTextureCoord - off * uCam.z * uInputSize.zw);
   // Leaves turning in the wind catch the light.
-  c.rgb *= 1.0 + sway * gust * 0.05 + flutter * 0.08;
+  c.rgb *= 1.0 + light + flutter * 0.08;
   finalColor = c;
 }`;
 
@@ -114,7 +146,7 @@ void main(void) {
 
 /** A shader effect that moves with the picture (picture pixels, not screen pixels). */
 export class PictureFilter extends Filter {
-  constructor(fragment: string, name: string) {
+  constructor(fragment: string, name: string, extra: { trees?: Texture; px?: Vec2 } = {}) {
     super({
       glProgram: GlProgram.from({ vertex: VERTEX, fragment, name }),
       resources: {
@@ -122,7 +154,9 @@ export class PictureFilter extends Filter {
           uCam: { value: new Float32Array([0, 0, 1]), type: "vec3<f32>" },
           uTime: { value: 0, type: "f32" },
           uWind: { value: new Float32Array(WIND), type: "vec2<f32>" },
+          uPx: { value: new Float32Array(extra.px ?? [1, 1]), type: "vec2<f32>" },
         }),
+        ...(extra.trees ? { uTrees: extra.trees.source } : {}),
       },
     });
   }
@@ -134,7 +168,8 @@ export class PictureFilter extends Filter {
   }
 }
 
-export const windFilter = () => new PictureFilter(WIND_FRAG, "location-wind");
+/** Wind in the tree crowns; `trees` is the crown map from treeMap.ts, `px` the picture size. */
+export const windFilter = (trees: Texture, px: Vec2) => new PictureFilter(WIND_FRAG, "location-wind", { trees, px });
 export const waterFilter = () => new PictureFilter(WATER_FRAG, "location-water");
 
 interface Puff { s: Sprite; age: number; life: number; vx: number; vy: number; grow: number; peak: number; spin: number }
