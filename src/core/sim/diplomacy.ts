@@ -4,6 +4,9 @@ import DEFAULT_DIPLOMACY from "../../../public/data/content/diplomacy.json";
 import type { CommandResult, Engine } from "./engine";
 import { addBag, canAfford, type GameDate } from "./state";
 import type { BattleRecord } from "./war";
+import { FederationSystem, type Federation, type FedAct } from "./federations";
+import { EspionageSystem, type Operation } from "./espionage";
+import { CouncilSystem, type CouncilAct, type CouncilState } from "./council";
 
 /**
  * Diplomacy (docs/systems/DIPLOMACY.md). Every faction sees every other through a set of
@@ -52,6 +55,10 @@ export interface RelationState {
   cooldowns?: Record<string, number>;
   /** Wrongs B did to A: each a casus belli for A, for some months. */
   grievances?: { cb: Id; monthsLeft: number }[];
+  /** A's spy network inside B (0–100). */
+  network?: number;
+  /** A sees everything about B for these months (a successful reconnaissance). */
+  exposed?: number;
 }
 
 export type EnvoyTask = "improve" | "smear" | "spy";
@@ -68,6 +75,8 @@ export interface Pact {
   noticeBy?: Id;
   /** Imposed by a peace deal. */
   forced?: boolean;
+  /** A vassal being folded into its overlord: months left. */
+  integrating?: number;
 }
 
 export interface WarState {
@@ -95,7 +104,7 @@ export interface PeaceTerm {
   city?: Id;
 }
 
-export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum";
+export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum" | "fedFound" | "fedVote" | "councilJoin" | "councilVote";
 
 export interface Proposal {
   id: number;
@@ -107,6 +116,11 @@ export interface Proposal {
   terms?: PeaceTerm[];
   gold?: number;
   city?: Id;
+  /** The proposer would be the subject (a request for protection). */
+  inverse?: boolean;
+  /** Federation: a name for a new one, or the one we are invited to. */
+  name?: string;
+  federation?: number;
   monthsLeft: number;
   date: GameDate;
 }
@@ -130,10 +144,15 @@ export interface DiplomacyState {
   tributes: { from: Id; to: Id; share: number; monthsLeft: number }[];
   /** Months until each racketeer sends its next demand. */
   racket?: Record<Id, number>;
+  federations?: Federation[];
+  council?: CouncilState;
+  operations?: Operation[];
+  /** Bands paid to raid someone: band → target faction. */
+  hired?: Record<Id, Id>;
 }
 
 export type DiplomacyAct =
-  | { kind: "propose"; target: Id; treaty: TreatyKind; favors?: number }
+  | { kind: "propose"; target: Id; treaty: TreatyKind; favors?: number; inverse?: boolean }
   | { kind: "break"; pact: number; mode: "notice" | "now" }
   | { kind: "withdrawNotice"; pact: number }
   | { kind: "action"; target: Id; action: OneSidedAction; gold?: number; city?: Id }
@@ -141,7 +160,15 @@ export type DiplomacyAct =
   | { kind: "declareWar"; target: Id; cb: Id; goal: Id; targets?: Id[] }
   | { kind: "peace"; war: number; terms: PeaceTerm[] }
   | { kind: "leaveWar"; war: number }
-  | { kind: "answer"; proposal: number; accept: boolean };
+  | { kind: "answer"; proposal: number; accept: boolean }
+  | { kind: "integrate"; subject: Id }
+  | { kind: "operation"; target: Id; op: Id; third?: Id }
+  | { kind: "hireRaiders"; band: Id; against: Id }
+  | { kind: "mediate"; war: number }
+  | ({ kind: "federation" } & FedAct)
+  | ({ kind: "council" } & CouncilAct);
+
+export const SUBJECT_KINDS: readonly TreatyKind[] = ["vassal", "protectorate", "tributary"];
 
 export interface Line {
   label: string;
@@ -177,8 +204,14 @@ const NO_PROFILE: ProfileDef = { name: "", bloc: "neutral", desc: "", ethos: {},
 
 export class DiplomacySystem {
   readonly def: DiplomacyDef;
-  constructor(private engine: Engine) {
+  readonly fed: FederationSystem;
+  readonly spy: EspionageSystem;
+  readonly council: CouncilSystem;
+  constructor(readonly engine: Engine) {
     this.def = engine.content.diplomacy ?? (DEFAULT_DIPLOMACY as unknown as DiplomacyDef);
+    this.fed = new FederationSystem(this);
+    this.spy = new EspionageSystem(this);
+    this.council = new CouncilSystem(this);
   }
 
   get state(): DiplomacyState {
@@ -186,6 +219,7 @@ export class DiplomacySystem {
     if (!s.diplomacy) {
       s.diplomacy = { relations: {}, pacts: [], wars: [], truces: [], claims: {}, reputation: {}, infamy: {}, proposals: [], tributes: [] };
       for (const fid of s.factionOrder) s.diplomacy.reputation[fid] = this.def.rules.reputationStart;
+      this.fed.initialize();
     }
     return s.diplomacy;
   }
@@ -217,11 +251,11 @@ export class DiplomacySystem {
     return this.traits(f).map((t) => this.def.traits[t]?.effects).filter((x): x is TraitEffects => !!x);
   }
 
-  private traitMul(f: Id, k: "reputationLossMul" | "trustGainMul" | "tradeMul" | "infamyMul" | "ethosWeight") {
+  traitMul(f: Id, k: "reputationLossMul" | "trustGainMul" | "tradeMul" | "infamyMul" | "ethosWeight") {
     return this.effects(f).reduce((m, e) => m * (e[k] ?? 1), 1);
   }
 
-  private traitAdd(f: Id, k: "trustCapAdd") {
+  traitAdd(f: Id, k: "trustCapAdd") {
     return this.effects(f).reduce((m, e) => m + (e[k] ?? 0), 0);
   }
 
@@ -312,13 +346,13 @@ export class DiplomacySystem {
     return this.engine.state.diplomacy?.infamy[f] ?? 0;
   }
 
-  private changeReputation(f: Id, delta: number) {
+  changeReputation(f: Id, delta: number) {
     const s = this.state;
     const now = s.reputation[f] ?? this.def.rules.reputationStart;
     s.reputation[f] = clamp(now + delta, 0, delta > 0 ? Math.max(now, this.def.rules.reputationMax) : 100);
   }
 
-  private changeInfamy(f: Id, delta: number) {
+  changeInfamy(f: Id, delta: number) {
     const s = this.state;
     if (delta > 0) delta *= this.traitMul(f, "infamyMul");
     s.infamy[f] = clamp((s.infamy[f] ?? 0) + delta, 0, 100);
@@ -326,7 +360,7 @@ export class DiplomacySystem {
 
   // ------------------------------------------------------------------- treaties
 
-  private between(p: Pact, a: Id, b: Id) {
+  between(p: Pact, a: Id, b: Id) {
     return (p.a === a && p.b === b) || (p.a === b && p.b === a);
   }
 
@@ -354,11 +388,75 @@ export class DiplomacySystem {
   /** May armies of A cross B's lands. */
   hasAccess(a: Id, b: Id) {
     if (a === b) return true;
-    return this.atWar(a, b) || this.has(a, b, "militaryAccess") || this.has(a, b, "alliance") || !!this.pact(a, b, "vassal") || !!this.pact(a, b, "protectorate");
+    return this.atWar(a, b) || this.has(a, b, "militaryAccess") || this.has(a, b, "alliance") || !!this.pact(a, b, "vassal") || !!this.pact(a, b, "protectorate")
+      || this.fed.together(a, b, 2) || this.council.commonDefense(a, b);
   }
 
   allies(f: Id) {
     return this.pactsOf(f).filter((p) => p.kind === "alliance").map((p) => this.partner(p, f));
+  }
+
+  // ------------------------------------------------------------------- subjects
+
+  subjectPact(f: Id) {
+    return (this.engine.state.diplomacy?.pacts ?? []).find((p) => p.b === f && SUBJECT_KINDS.includes(p.kind));
+  }
+
+  overlordOf(f: Id) {
+    return this.subjectPact(f)?.a;
+  }
+
+  subjectsOf(f: Id) {
+    return (this.engine.state.diplomacy?.pacts ?? []).filter((p) => p.a === f && SUBJECT_KINDS.includes(p.kind)).map((p) => p.b);
+  }
+
+  subjectTerms(kind: TreatyKind) {
+    return this.def.subjects[kind as "vassal"];
+  }
+
+  /** How loyal a subject is to its overlord. Low loyalty: it may rise (a hook for the AI). */
+  loyaltyLines(f: Id): Line[] {
+    const p = this.subjectPact(f);
+    if (!p) return [];
+    const terms = this.subjectTerms(p.kind);
+    const lines: Line[] = [{ label: `Podstawa: ${this.def.treaties[p.kind].name}`, value: terms.loyaltyBase }];
+    const push = (label: string, value: number) => { if (Math.round(value)) lines.push({ label, value: Math.round(value) }); };
+    push("Opinia o seniorze", this.opinion(f, p.a) / 5);
+    const ratio = this.power(p.a) / Math.max(1, this.power(f));
+    push(`Przewaga seniora (×${round(ratio)})`, clamp((ratio - 1) * 5, -20, 20));
+    if (terms.tributeShare) push("Ciężar daniny", -terms.tributeShare * 60);
+    push("Lata pod opieką", Math.min(15, this.monthsSince(p.since) / 12));
+    const losing = this.wars().some((w) => this.sideOf(w, p.a) && this.scoreFor(w, p.a) < -20);
+    if (losing) push("Senior przegrywa wojnę", -10);
+    return lines;
+  }
+
+  loyalty(f: Id) {
+    return clamp(this.loyaltyLines(f).reduce((s, l) => s + l.value, 0), 0, 100);
+  }
+
+  canIntegrate(f: Id, subject: Id): CommandResult {
+    const p = this.pact(f, subject, "vassal", true);
+    const r = this.def.rules;
+    if (!p) return { ok: false, reason: "Wcielić można tylko własnego wasala." };
+    if (p.integrating !== undefined) return { ok: false, reason: "Wcielanie już trwa." };
+    const months = this.monthsSince(p.since);
+    if (months < r.integrateAfterMonths) return { ok: false, reason: `Za wcześnie: wasalstwo trwa ${months} z ${r.integrateAfterMonths} mies.` };
+    if (this.loyalty(subject) < r.integrateLoyalty) return { ok: false, reason: `Za mała lojalność (${Math.round(this.loyalty(subject))} z ${r.integrateLoyalty}).` };
+    if (!canAfford(this.engine.state.factions[f].resources, r.integrateCost)) return { ok: false, reason: "Brak wpływów." };
+    return { ok: true };
+  }
+
+  /** The vassal becomes part of the overlord: its towns, troops and people. */
+  private absorb(overlord: Id, subject: Id) {
+    const e = this.engine;
+    for (const c of e.owned(subject)) this.transferCity(c, overlord, true);
+    for (const u of e.state.units) if (u.faction === subject) { u.faction = overlord; delete u.leader; }
+    const s = this.state;
+    s.pacts = s.pacts.filter((p) => p.a !== subject && p.b !== subject);
+    for (const w of s.wars) { w.attackers = w.attackers.filter((x) => x !== subject); w.defenders = w.defenders.filter((x) => x !== subject); }
+    e.log(overlord, `${this.name(subject)} zostaje wcielona do naszego państwa.`);
+    e.log(subject, `Zostaliśmy wcieleni do ${this.name(overlord)}.`);
   }
 
   /** Those bound to come when f is attacked. */
@@ -368,10 +466,11 @@ export class DiplomacySystem {
       if (p.kind === "alliance" || p.kind === "defensivePact") out.add(this.partner(p, f));
       if ((p.kind === "guarantee" || p.kind === "protectorate" || p.kind === "vassal") && p.b === f) out.add(p.a);
     }
+    for (const m of this.fed.of(f)?.members ?? []) if (m !== f) out.add(m);
     return [...out];
   }
 
-  private signPact(kind: TreatyKind, a: Id, b: Id, forced = false) {
+  signPact(kind: TreatyKind, a: Id, b: Id, forced = false) {
     const s = this.state;
     if (this.pact(a, b, kind, this.def.treaties[kind].shape === "directed")) return;
     s.pacts.push({ id: this.engine.state.nextId++, kind, a, b, since: { ...this.engine.state.date }, ...(forced ? { forced } : {}) });
@@ -380,7 +479,7 @@ export class DiplomacySystem {
     for (const [x, y] of [[a, b], [b, a]]) this.rel(x, y).trust = clamp(this.trust(x, y) + 2, 0, MAX_TRUST);
   }
 
-  private dropPact(p: Pact) {
+  dropPact(p: Pact) {
     const s = this.state;
     s.pacts = s.pacts.filter((x) => x !== p);
     // Treaties that rest on it go with it.
@@ -392,7 +491,7 @@ export class DiplomacySystem {
 
   // ------------------------------------------------------------------- opinion
 
-  private matches(f: Id, pattern: Id) {
+  matches(f: Id, pattern: Id) {
     if (pattern === "*") return true;
     if (pattern.startsWith("bloc:")) return this.bloc(f) === pattern.slice(5);
     return this.profileId(f) === pattern;
@@ -427,6 +526,8 @@ export class DiplomacySystem {
       if (hit) push(o.reason, o.value);
     }
     for (const p of this.pactsBetween(a, b)) push(this.def.treaties[p.kind]?.name ?? p.kind, this.def.treaties[p.kind]?.opinion ?? 0);
+    if (this.fed.together(a, b)) push(`Federacja: ${this.fed.of(a)!.name}`, this.def.modifiers.federationBrother?.value ?? 30);
+    for (const l of this.council.opinionLines(a, b)) push(l.label, l.value);
     const r = this.peek(a, b);
     const mods = new Map<string, number>();
     for (const m of r?.mods ?? []) {
@@ -509,7 +610,11 @@ export class DiplomacySystem {
     if (this.has(a, b, "intelSharing")) lines.push({ label: "Wymiana informacji", value: i.intelSharing });
     if (this.has(a, b, "alliance")) lines.push({ label: "Sojusz", value: i.alliance });
     if (this.atWar(a, b)) lines.push({ label: "Wojna (jeńcy, zwiad)", value: i.war });
-    if (this.peek(a, b)?.envoy === "spy") lines.push({ label: "Sieć informatorów", value: 25 });
+    const net = this.peek(a, b)?.network ?? 0;
+    if (net >= 1) lines.push({ label: `Sieć informatorów (${Math.round(net)})`, value: Math.round(net / 4) });
+    if (this.peek(a, b)?.envoy === "spy") lines.push({ label: "Dyplomata-szpieg na dworze", value: 10 });
+    if (this.peek(a, b)?.exposed) lines.push({ label: `Rozpoznanie (${this.peek(a, b)!.exposed} mies.)`, value: 50 });
+    if (this.fed.together(a, b, 3)) lines.push({ label: "Federacja: wspólne mapy", value: 15 });
     return lines;
   }
 
@@ -680,7 +785,7 @@ export class DiplomacySystem {
     return w[side][0];
   }
 
-  private monthsSince(d: GameDate) {
+  monthsSince(d: GameDate) {
     const now = this.engine.state.date;
     const per = this.engine.content.rules.calendar.monthsPerYear;
     return (now.year - d.year) * per + (now.month - d.month);
@@ -700,6 +805,9 @@ export class DiplomacySystem {
     if (this.peek(a, b)?.rival) out.push("rivalry");
     if (this.hasTrait(b, "totalWar")) out.push("plague");
     if (this.hasTrait(b, "outlaw")) out.push("outlaws");
+    if (this.overlordOf(a) === b) out.push("independence");
+    if (!this.overlordOf(b) && !this.subjectsOf(a).includes(b) && this.power(b) * 1.5 < this.power(a) && !this.nomadic(b)) out.push("subjugation");
+    if (this.council.sanctioned(a, b)) out.push("councilSanctions");
     for (const w of this.wars()) {
       const side = this.sideOf(w, b);
       if (side !== "attackers") continue;
@@ -718,8 +826,10 @@ export class DiplomacySystem {
   }
 
   /** Would `to` accept treaty `kind` from `from`? Every reason with its weight. */
-  evaluateTreaty(from: Id, to: Id, kind: TreatyKind, favors = 0): Evaluation {
+  /** With `inverse`, `from` asks to be the receiving side of a directed treaty (to be protected, guaranteed). */
+  evaluateTreaty(from: Id, to: Id, kind: TreatyKind, favors = 0, inverse = false): Evaluation {
     const t = this.def.treaties[kind];
+    if (t.subject) return this.evaluateSubject(from, to, kind, favors, inverse);
     const lines: Line[] = [];
     const push = (label: string, value: number) => { if (Math.round(value)) lines.push({ label, value: Math.round(value) }); };
     if (this.hasTrait(to, "noDiplomacy")) push("Nie rozmawia z żywymi", -BIG);
@@ -830,16 +940,65 @@ export class DiplomacySystem {
 
   // ------------------------------------------------------------------- checks
 
-  canPropose(f: Id, target: Id, kind: TreatyKind): CommandResult {
+  /** Would `to` accept a subject treaty: to become our subject, or (inverse) to take us under its wing. */
+  evaluateSubject(from: Id, to: Id, kind: TreatyKind, favors = 0, inverse = false): Evaluation {
+    const t = this.def.treaties[kind];
+    const lines: Line[] = [];
+    const push = (label: string, value: number) => { if (Math.round(value)) lines.push({ label, value: Math.round(value) }); };
+    if (this.hasTrait(to, "noDiplomacy")) push("Nie rozmawia z żywymi", -BIG);
+    const op = this.opinion(to, from);
+    push(`Opinia o nas (${Math.round(op)})`, op / 4);
+    if (inverse) {
+      push("Nowy podopieczny", 10);
+      const foes = this.contacts(from).filter((x) => x !== to && this.atWar(from, x));
+      if (foes.length) push("Wciągnie nas w swoje wojny", -15 * foes.length);
+      if (this.bloc(to) === this.bloc(from)) push("Ten sam blok", 15);
+      push(`Nasza reputacja (${Math.round(this.reputation(from))})`, (this.reputation(from) - 50) / 2);
+    } else {
+      push(`Utrata wolności: ${t.name}`, t.acceptBase);
+      push("Strach przed nami", this.fear(to, from));
+      const ratio = this.power(from) / Math.max(1, this.power(to));
+      push(`Nasza przewaga (×${round(ratio)})`, clamp((ratio - 2) * 15, -40, 45));
+      const threat = this.commonThreat(to, from);
+      if (threat && kind === "protectorate") push("Szukają opiekuna", threat / 2);
+      if (this.traits(to).includes("honor_bound") || this.traits(to).includes("stubborn") || this.traits(to).includes("isolationist")) push("Duma", -30);
+      if (this.subjectsOf(to).length) push("Sami mają wasali", -30);
+      if (this.fed.of(to)) push("Należą do federacji", -40);
+    }
+    const tr = this.trust(to, from);
+    if (tr < t.minTrust) push(`Za małe zaufanie (${Math.round(tr)} z ${t.minTrust})`, (tr - t.minTrust) * 1.5);
+    if (favors) push(`Przysługi (${favors})`, favors * this.def.rules.favorAccept);
+    const score = Math.round(lines.reduce((s, l) => s + l.value, 0));
+    return { score, lines, accept: score >= 0 };
+  }
+
+  /** Who gives and who receives a treaty proposed by f (directed treaties; inverse = f receives). */
+  sides(f: Id, target: Id, kind: TreatyKind, inverse = false): [Id, Id] {
+    return this.def.treaties[kind].shape === "directed" && inverse ? [target, f] : [f, target];
+  }
+
+  canPropose(f: Id, target: Id, kind: TreatyKind, inverse = false): CommandResult {
     const t = this.def.treaties[kind];
     if (!t) return { ok: false, reason: "Nieznany układ." };
-    if (t.subject) return { ok: false, reason: "Układy lenne przyjdą w kolejnym etapie." };
+    if (inverse && t.shape !== "directed") return { ok: false, reason: "Tego układu nie da się odwrócić." };
     if (f === target || !this.engine.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
+    const lord = this.overlordOf(f);
+    if (lord && lord !== target && !this.subjectTerms(this.subjectPact(f)!.kind).ownTreaties) return { ok: false, reason: `Polityką zagraniczną kieruje nasz senior: ${this.name(lord)}.` };
+    const theirLord = this.overlordOf(target);
+    if (theirLord && theirLord !== f && !this.subjectTerms(this.subjectPact(target)!.kind).ownTreaties) return { ok: false, reason: `Ich polityką kieruje ${this.name(theirLord)}.` };
+    if (t.subject) {
+      const [lordSide, subjectSide] = this.sides(f, target, kind, inverse);
+      if (this.overlordOf(subjectSide)) return { ok: false, reason: "Ta strona ma już seniora." };
+      if (this.overlordOf(lordSide)) return { ok: false, reason: "Podległy nie może mieć własnych wasali." };
+      if (this.subjectsOf(subjectSide).length) return { ok: false, reason: "Kto ma wasali, sam wasalem nie zostanie." };
+      if (this.nomadic(subjectSide)) return { ok: false, reason: "Koczownicy nie składają hołdu." };
+    }
     if (!this.contact(f, target)) return { ok: false, reason: "Nie nawiązaliśmy jeszcze kontaktu." };
     if (this.hasTrait(target, "noDiplomacy") || this.hasTrait(f, "noDiplomacy")) return { ok: false, reason: "Plaga nie prowadzi rozmów." };
     if (this.atWar(f, target)) return { ok: false, reason: "Jesteśmy w stanie wojny." };
     const directed = t.shape === "directed";
-    if (this.pact(f, target, kind, directed)) return { ok: false, reason: "Ten układ już obowiązuje." };
+    const [ga, gb] = this.sides(f, target, kind, inverse);
+    if (this.pact(ga, gb, kind, directed)) return { ok: false, reason: "Ten układ już obowiązuje." };
     for (const r of t.requires ?? []) if (!this.has(f, target, r)) return { ok: false, reason: `Najpierw potrzebny układ: ${this.def.treaties[r].name}.` };
     if ((this.peek(f, target)?.rival || this.peek(target, f)?.rival) && kind !== "embassy") return { ok: false, reason: "Rywale nie zawierają takich układów." };
     if (kind === "tradeAgreement" && (this.peek(f, target)?.embargo || this.peek(target, f)?.embargo)) return { ok: false, reason: "Obowiązuje embargo." };
@@ -851,6 +1010,10 @@ export class DiplomacySystem {
   canBreak(f: Id, pactId: number, mode: "notice" | "now"): CommandResult {
     const p = this.engine.state.diplomacy?.pacts.find((x) => x.id === pactId);
     if (!p || (p.a !== f && p.b !== f)) return { ok: false, reason: "Nie ma takiego układu." };
+    const t = this.def.treaties[p.kind];
+    // A subject without a notice period can only rise: "now" is a war of independence.
+    if (t.subject && p.b === f && mode === "notice" && !t.noticeMonths) return { ok: false, reason: "Wasal nie wypowiada hołdu: może ogłosić niepodległość (wojna)." };
+    if (t.subject && p.b === f && mode === "now" && this.atWar(f, p.a)) return { ok: false, reason: "Wojna o niepodległość już trwa." };
     if (mode === "notice" && p.endsIn !== undefined) return { ok: false, reason: "Układ już wypowiedziano." };
     return { ok: true };
   }
@@ -915,6 +1078,10 @@ export class DiplomacySystem {
     if (this.atWar(f, target)) return { ok: false, reason: "Już jesteśmy w stanie wojny." };
     if (!this.contact(f, target)) return { ok: false, reason: "Nie nawiązaliśmy jeszcze kontaktu." };
     if (this.hasTrait(f, "noDiplomacy")) return { ok: true };
+    const lord = this.overlordOf(f);
+    if (lord && cb !== "independence" && !this.subjectTerms(this.subjectPact(f)!.kind).ownTreaties) return { ok: false, reason: `Wojny wypowiada nasz senior: ${this.name(lord)}.` };
+    if (this.fed.together(f, target)) return { ok: false, reason: "Członkowie federacji nie walczą ze sobą: najpierw ją opuść." };
+    if (this.subjectsOf(f).includes(target)) return { ok: false, reason: "To nasz podległy: możemy go uwolnić albo wcielić." };
     const cbs = this.casusBelli(f, target);
     if (!cbs.includes(cb)) return { ok: false, reason: "Nie mamy takiego powodu do wojny." };
     const def = this.def.casusBelli[cb];
@@ -984,7 +1151,7 @@ export class DiplomacySystem {
 
   apply(f: Id, act: DiplomacyAct): CommandResult & { evaluation?: Evaluation } {
     switch (act.kind) {
-      case "propose": return this.propose(f, act.target, act.treaty, act.favors ?? 0);
+      case "propose": return this.propose(f, act.target, act.treaty, act.favors ?? 0, act.inverse);
       case "break": return this.breakPact(f, act.pact, act.mode);
       case "withdrawNotice": {
         const p = this.state.pacts.find((x) => x.id === act.pact);
@@ -999,16 +1166,29 @@ export class DiplomacySystem {
       case "peace": return this.offerPeace(f, act.war, act.terms);
       case "leaveWar": return this.leaveWar(f, act.war);
       case "answer": return this.answer(f, act.proposal, act.accept);
+      case "integrate": {
+        const r = this.canIntegrate(f, act.subject);
+        if (!r.ok) return r;
+        addBag(this.engine.state.factions[f].resources, this.def.rules.integrateCost, -1);
+        this.pact(f, act.subject, "vassal", true)!.integrating = this.def.rules.integrateMonths;
+        this.notify(act.subject, "Wcielenie", `${this.name(f)} zaczyna wcielać nas do swojego państwa (${this.def.rules.integrateMonths} mies.).`, []);
+        return { ok: true, reason: `Wcielanie: ${this.def.rules.integrateMonths} mies.` };
+      }
+      case "operation": return this.spy.start(f, act.target, act.op, act.third);
+      case "hireRaiders": return this.hireRaiders(f, act.band, act.against);
+      case "mediate": return this.mediate(f, act.war);
+      case "federation": return this.fed.apply(f, act);
+      case "council": return this.council.apply(f, act);
     }
     return { ok: false, reason: "Nieznane działanie." };
   }
 
-  private isPlayer(f: Id) {
+  isPlayer(f: Id) {
     return f === this.engine.state.player;
   }
 
   /** A proposal to the player waits in the panel; anyone else answers by the acceptance rule. */
-  private ask(p: Omit<Proposal, "id" | "monthsLeft" | "date">): Proposal {
+  ask(p: Omit<Proposal, "id" | "monthsLeft" | "date">): Proposal {
     const full: Proposal = { ...p, id: this.engine.state.nextId++, monthsLeft: this.def.rules.proposalMonths, date: { ...this.engine.state.date } };
     this.state.proposals.push(full);
     const title: Record<ProposalKind, string> = {
@@ -1018,30 +1198,37 @@ export class DiplomacySystem {
       protection: `${this.name(p.from)} żąda haraczu`,
       tribute: `${this.name(p.from)} żąda daniny`,
       ultimatum: `${this.name(p.from)} stawia ultimatum`,
+      fedFound: `${this.name(p.from)} zaprasza nas do federacji`,
+      fedVote: `Głosowanie w federacji`,
+      councilJoin: `${this.name(p.from)} zwołuje Radę Azeroth`,
+      councilVote: `Głosowanie w Radzie Azeroth`,
     };
     this.notify(p.to, title[p.kind], "Odpowiedz w panelu Dyplomacji, zanim minie termin.", [`Termin: ${full.monthsLeft} mies.`]);
     return full;
   }
 
-  propose(f: Id, target: Id, kind: TreatyKind, favors = 0): CommandResult & { evaluation?: Evaluation } {
-    const r = this.canPropose(f, target, kind);
+  propose(f: Id, target: Id, kind: TreatyKind, favors = 0, inverse = false): CommandResult & { evaluation?: Evaluation } {
+    const r = this.canPropose(f, target, kind, inverse);
     if (!r.ok) return r;
     favors = clamp(Math.floor(favors), 0, this.favors(f, target));
     if (this.isPlayer(target)) {
-      this.ask({ kind: "treaty", from: f, to: target, treaty: kind });
+      this.ask({ kind: "treaty", from: f, to: target, treaty: kind, ...(inverse ? { inverse } : {}) });
       return { ok: true };
     }
-    const ev = this.evaluateTreaty(f, target, kind, favors);
+    const ev = this.evaluateTreaty(f, target, kind, favors, inverse);
     if (!ev.accept) return { ok: false, reason: `${this.name(target)} odmawia (${ev.score}).`, evaluation: ev };
-    this.conclude(f, target, kind, favors);
+    this.conclude(f, target, kind, favors, inverse);
     return { ok: true, evaluation: ev, reason: `${this.name(target)} przyjmuje: ${this.def.treaties[kind].name}.` };
   }
 
-  private conclude(f: Id, target: Id, kind: TreatyKind, favors = 0) {
+  private conclude(f: Id, target: Id, kind: TreatyKind, favors = 0, inverse = false) {
     const t = this.def.treaties[kind];
     addBag(this.engine.state.factions[f].resources, t.cost, -1);
     if (favors) this.rel(f, target).favors = this.favors(f, target) - favors;
-    this.signPact(kind, f, target);
+    const [a, b] = this.sides(f, target, kind, inverse);
+    this.signPact(kind, a, b);
+    // A new subject leaves the treaties its overlord would now hold for it.
+    if (t.subject && !this.subjectTerms(kind).ownTreaties) for (const p of this.pactsOf(b)) if (p.a !== a && p.b !== a && p.kind !== "embassy") this.dropPact(p);
     this.engine.log(f, `${t.name}: zawarto z ${this.name(target)}.`);
     this.engine.log(target, `${t.name}: zawarto z ${this.name(f)}.`);
   }
@@ -1052,6 +1239,21 @@ export class DiplomacySystem {
     const p = this.state.pacts.find((x) => x.id === pactId)!;
     const t = this.def.treaties[p.kind];
     const other = this.partner(p, f);
+    if (t.subject && p.a === f) {
+      // The overlord sets the subject free: no betrayal, gratitude instead.
+      this.dropPact(p);
+      this.addMod(other, f, "released");
+      this.engine.log(f, `Uwolniliśmy ${this.name(other)} spod naszej zwierzchności.`);
+      this.notify(other, "Wolność", `${this.name(f)} zwalnia nas z ${t.name.toLowerCase()}.`, []);
+      return { ok: true };
+    }
+    if (t.subject && mode === "now") {
+      // The subject rises: a war of independence; the bond holds until the peace says otherwise.
+      this.startWar(f, other, "independence", "independence");
+      this.addMod(other, f, "rebelled");
+      this.notify(other, `Bunt: ${this.name(f)}`, `${this.name(f)} ogłasza niepodległość. Wojna!`, []);
+      return { ok: true };
+    }
     if (mode === "notice" && t.noticeMonths > 0) {
       p.endsIn = t.noticeMonths;
       p.noticeBy = f;
@@ -1074,7 +1276,7 @@ export class DiplomacySystem {
   }
 
   /** The price of breaking one's word. */
-  private betray(f: Id, other: Id, t: Pick<TreatyDef, "betrayal">) {
+  betray(f: Id, other: Id, t: Pick<TreatyDef, "betrayal">) {
     const b = t.betrayal;
     this.rel(other, f).trust = Math.max(0, this.trust(other, f) - b.trust);
     if (b.opinion) this.addMod(other, f, "betrayed", b.opinion);
@@ -1232,7 +1434,8 @@ export class DiplomacySystem {
       this.changeInfamy(f, 15);
       this.state.truces = this.state.truces.filter((t) => t !== truce);
     }
-    this.changeInfamy(f, def.infamy);
+    // Under the Council's protection of civilians, naked aggression on a member costs double.
+    this.changeInfamy(f, def.infamy * (cb === "none" && this.council.member(target) ? this.council.civiliansFactor(target) : 1));
     if (def.reputation) this.changeReputation(f, -def.reputation * this.traitMul(f, "reputationLossMul"));
     if (def.worldOpinion) for (const x of this.contacts(f)) if (x !== target) this.addMod(x, f, "aggressor");
     this.addMod(target, f, "aggressor", cb === "none" ? undefined : -10);
@@ -1243,9 +1446,20 @@ export class DiplomacySystem {
     const w = this.startWar(f, target, cb, goal, goalTargets);
     this.notify(target, `Wojna: ${this.name(f)}`, `${this.name(f)} wypowiada nam wojnę. Powód: ${def.name}. Cel: ${this.def.warGoals[goal]?.name ?? goal}.`, (r.breaks ?? []).map((p) => `Zerwany układ: ${this.def.treaties[p.kind].name}`));
     // Defenders' allies come: pacts bind them. The attacker's allies are called and may refuse.
-    for (const d of this.defenders(target)) if (d !== f && !this.sideOf(w, d)) this.join(w, d, "defenders", true);
+    for (const d of this.defenders(target)) if (d !== f && !this.sideOf(w, d) && !this.fed.together(d, f)) this.join(w, d, "defenders", true);
+    // The attacker's federation follows by its war law; allies are called and may refuse.
+    for (const m of this.fed.warCall(w, f, false)) if (m !== target && !this.sideOf(w, m)) this.join(w, m, "attackers", true);
     for (const a of this.allies(f)) if (a !== target && !this.sideOf(w, a)) this.callToArms(f, a, w);
+    this.pullSubjects(w);
     return { ok: true };
+  }
+
+  /** Vassals follow their overlords into war. */
+  pullSubjects(w: WarState) {
+    for (const side of ["attackers", "defenders"] as const) for (const f of [...w[side]]) for (const sub of this.subjectsOf(f)) {
+      const p = this.subjectPact(sub)!;
+      if (this.subjectTerms(p.kind).followsWars && !this.sideOf(w, sub)) this.join(w, sub, side, true);
+    }
   }
 
   /** Opens a war with no checks and no price: for declareWar, scripted events and the future AI's tests. */
@@ -1273,7 +1487,7 @@ export class DiplomacySystem {
   }
 
   /** A joins a war on a side. Defensive joining dissolves treaties with the enemy without blame. */
-  private join(w: WarState, f: Id, side: "attackers" | "defenders", bound: boolean) {
+  join(w: WarState, f: Id, side: "attackers" | "defenders", bound: boolean) {
     if (this.sideOf(w, f)) return;
     const enemies = side === "attackers" ? w.defenders : w.attackers;
     for (const x of enemies) for (const p of this.pactsBetween(f, x)) {
@@ -1284,6 +1498,7 @@ export class DiplomacySystem {
     w[side].push(f);
     w.exhaustion[f] = 0;
     if (!bound) this.changeReputation(f, 2);
+    for (const sub of this.subjectsOf(f)) if (this.subjectTerms(this.subjectPact(sub)!.kind).followsWars && !this.sideOf(w, sub)) this.join(w, sub, side, true);
     const leader = w[side][0];
     this.addMod(leader, f, "honouredCall");
     this.rel(leader, f).favors = this.favors(leader, f) + this.def.rules.callToArmsFavors;
@@ -1291,7 +1506,7 @@ export class DiplomacySystem {
     this.engine.log(leader, `${this.name(f)} staje u naszego boku.`);
   }
 
-  private callToArms(caller: Id, ally: Id, w: WarState) {
+  callToArms(caller: Id, ally: Id, w: WarState) {
     if (this.isPlayer(ally)) {
       this.ask({ kind: "callToArms", from: caller, to: ally, war: w.id });
       return;
@@ -1373,6 +1588,18 @@ export class DiplomacySystem {
           for (const p of [...this.pactsOf(giver)]) if ((p.kind === "alliance" || p.kind === "defensivePact") && !takerSide.includes(this.partner(p, giver))) this.dropPact(p);
           lines.push("Sojusze zerwane");
           break;
+        case "vassalize":
+          if (!this.overlordOf(giver) && !this.subjectsOf(giver).length) {
+            for (const p of [...this.pactsOf(giver)]) if (p.a !== taker && p.b !== taker && p.kind !== "embassy" && !this.def.treaties[p.kind].subject) this.dropPact(p);
+            this.signPact("vassal", taker, giver, true);
+            lines.push(`${this.name(giver)} zostaje wasalem ${this.name(taker)}`);
+          }
+          break;
+        case "independence": {
+          const sp = this.subjectPact(taker);
+          if (sp && sp.a === giver) { this.dropPact(sp); lines.push(`${this.name(taker)} odzyskuje niepodległość`); }
+          break;
+        }
         case "forcedAccess":
           this.signPact("militaryAccess", giver, taker, true);
           lines.push("Przymusowy dostęp wojskowy");
@@ -1418,7 +1645,7 @@ export class DiplomacySystem {
   }
 
   /** A town changes hands by diplomacy (a peace deal, an ultimatum). */
-  private transferCity(city: Id, to: Id, returned = false, loser?: Id) {
+  transferCity(city: Id, to: Id, returned = false, loser?: Id) {
     const e = this.engine;
     const cs = e.state.cities[city];
     if (!cs) return;
@@ -1449,7 +1676,7 @@ export class DiplomacySystem {
     switch (p.kind) {
       case "treaty":
         if (!accept) { e.log(p.from, `${this.name(p.to)} odrzuca naszą propozycję.`); return; }
-        if (this.canPropose(p.from, p.to, p.treaty!).ok) this.conclude(p.from, p.to, p.treaty!);
+        if (this.canPropose(p.from, p.to, p.treaty!, p.inverse).ok) this.conclude(p.from, p.to, p.treaty!, 0, p.inverse);
         return;
       case "peace": {
         const w = this.wars().find((x) => x.id === p.war);
@@ -1474,7 +1701,111 @@ export class DiplomacySystem {
       case "ultimatum":
         this.resolveDemand(p.from, p.to, "ultimatum", accept, undefined, p.city);
         return;
+      case "fedFound": {
+        if (!accept) { e.log(p.from, `${this.name(p.to)} nie przystępuje do federacji.`); return; }
+        const x = p.federation ? this.fed.all().find((y) => y.id === p.federation) : undefined;
+        if (x) this.fed.admit(x, p.to);
+        else if (this.fed.canFound(p.from, p.to).ok) this.fed.create(p.from, p.to, p.name);
+        return;
+      }
+      case "fedVote": {
+        const x = this.fed.of(p.to);
+        if (x?.vote && x.vote.votes[p.to] === undefined) { x.vote.votes[p.to] = accept; this.fed.tally(x); }
+        return;
+      }
+      case "councilJoin": {
+        const c = this.council.state;
+        if (accept && c && !c.members.includes(p.to)) c.members.push(p.to);
+        return;
+      }
+      case "councilVote": {
+        const c = this.council.state;
+        if (c?.vote && c.vote.votes[p.to] === undefined) { c.vote.votes[p.to] = accept; this.council.tally(); }
+        return;
+      }
     }
+  }
+
+  // ------------------------------------------------------------------- mercenaries and mediation
+
+  canHireRaiders(f: Id, band: Id, against: Id): CommandResult {
+    if (!this.hasTrait(band, "racketeer") || !this.engine.state.wilds?.camps[band]) return { ok: false, reason: "Ta frakcja nie wynajmuje band." };
+    if (!this.contact(f, band)) return { ok: false, reason: "Nie znamy ich obozu." };
+    if (against === f || against === band || !this.engine.state.factions[against]) return { ok: false, reason: "Wskaż cel." };
+    if (this.engine.state.diplomacy?.hired?.[band]) return { ok: false, reason: "Banda ma już zlecenie." };
+    if (!this.engine.wilds.raidTargets(band).some((c) => this.engine.ownerOf(c) === against)) return { ok: false, reason: `Miasta ${this.name(against)} są poza zasięgiem band.` };
+    if ((this.engine.state.factions[f].resources.gold ?? 0) < this.def.rules.mercenaryGold) return { ok: false, reason: `Brak złota (${this.def.rules.mercenaryGold}).` };
+    return { ok: true };
+  }
+
+  hireRaiders(f: Id, band: Id, against: Id): CommandResult {
+    const r = this.canHireRaiders(f, band, against);
+    if (!r.ok) return r;
+    const e = this.engine;
+    const gold = this.def.rules.mercenaryGold;
+    e.state.factions[f].resources.gold -= gold;
+    e.state.factions[band].resources.gold = (e.state.factions[band].resources.gold ?? 0) + gold;
+    (this.state.hired ??= {})[band] = against;
+    const camp = e.state.wilds!.camps[band];
+    camp.nextRaid = Math.min(camp.nextRaid, 1);
+    // One in four: the hire leaks out.
+    if ((e.state.tick + f.length * 3 + against.length) % 4 === 0) {
+      this.addMod(against, f, "hiredBandits");
+      this.addGrievance(against, f, "espionage", 60);
+      this.notify(against, `${this.name(f)} nasyła bandytów`, `Schwytany bandyta zeznał, kto zapłacił za napad. Mamy powód do wojny.`, []);
+    }
+    return { ok: true, reason: `${this.name(band)} bierze złoto. Następny napad uderzy w ${this.name(against)}.` };
+  }
+
+  /** The band's paid target, used once by the wilds when it picks the next raid. */
+  takeHire(band: Id): Id | undefined {
+    const h = this.engine.state.diplomacy?.hired;
+    const t = h?.[band];
+    if (t) delete h![band];
+    return t;
+  }
+
+  /** A third party offers its good offices: both leaders weigh a white peace, the mediator's word helps. */
+  mediationLines(f: Id, w: WarState): { a: Evaluation; d: Evaluation } {
+    const extra = (receiver: Id): Line[] => {
+      const l: Line[] = [{ label: `Słowo mediatora (${this.name(f)})`, value: Math.round(this.opinion(receiver, f) / 4 + (this.traits(f).includes("mediator") ? 15 : 0)) }];
+      return l;
+    };
+    const mk = (proposer: Id, receiver: Id): Evaluation => {
+      const base = this.evaluatePeace(proposer, w, []);
+      const lines = [...base.lines, ...extra(receiver)];
+      const score = Math.round(lines.reduce((s, l) => s + l.value, 0));
+      return { score, lines, accept: score >= 0 };
+    };
+    return { a: mk(w.defenders[0], w.attackers[0]), d: mk(w.attackers[0], w.defenders[0]) };
+  }
+
+  canMediate(f: Id, warId: number): CommandResult {
+    const w = this.wars().find((x) => x.id === warId);
+    if (!w) return { ok: false, reason: "Nie ma takiej wojny." };
+    if (this.sideOf(w, f)) return { ok: false, reason: "Nie można pośredniczyć we własnej wojnie." };
+    if (this.def.warGoals[w.goal]?.total) return { ok: false, reason: "Wojny totalnej nie da się zakończyć rozmowami." };
+    for (const l of [w.attackers[0], w.defenders[0]]) if (!this.has(f, l, "embassy")) return { ok: false, reason: `Potrzebna ambasada u ${this.name(l)}.` };
+    if ((this.engine.state.factions[f].resources.influence ?? 0) < 30) return { ok: false, reason: "Brak wpływów (30)." };
+    return { ok: true };
+  }
+
+  mediate(f: Id, warId: number): CommandResult {
+    const r = this.canMediate(f, warId);
+    if (!r.ok) return r;
+    const w = this.wars().find((x) => x.id === warId)!;
+    this.engine.state.factions[f].resources.influence -= 30;
+    const ev = this.mediationLines(f, w);
+    const human = [w.attackers[0], w.defenders[0]].find((x) => this.isPlayer(x));
+    if (human) {
+      this.ask({ kind: "peace", from: this.otherLeader(w, human), to: human, war: w.id, terms: [] });
+      return { ok: true, reason: "Pośrednik przekazał propozycję białego pokoju." };
+    }
+    if (!ev.a.accept || !ev.d.accept) return { ok: false, reason: `Strony nie chcą pokoju (${ev.a.score} / ${ev.d.score}).` };
+    this.makePeace(w, w.attackers[0], []);
+    for (const l of [w.attackers[0], w.defenders[0]]) this.addMod(l, f, "mediatedPeace");
+    this.changeReputation(f, this.def.rules.mediationReputation);
+    return { ok: true, reason: "Pokój wynegocjowany." };
   }
 
   // ------------------------------------------------------------------- hooks from battles and occupation
@@ -1531,7 +1862,7 @@ export class DiplomacySystem {
       const other = this.partner(p, f);
       if (t.shape === "mutual" || p.a === f) addBag(upkeep, t.upkeep, -1);
       if (p.kind === "tradeAgreement") {
-        const scale = Math.min(3, 1 + e.owned(other).length / 4) * this.traitMul(f, "tradeMul");
+        const scale = Math.min(3, 1 + e.owned(other).length / 4) * this.traitMul(f, "tradeMul") * (1 + this.council.tradeBonus(f));
         addBag(trade, r.tradeIncome, scale);
       }
       if (p.kind === "researchAgreement") {
@@ -1539,6 +1870,17 @@ export class DiplomacySystem {
         for (const id of Object.keys(inc)) if (id.startsWith("research") && inc[id] > 0) research[id] = (research[id] ?? 0) + inc[id] * r.researchShare;
       }
       if (p.kind === "migrationPact") addBag(migration, { unity: 1 });
+      if (this.def.treaties[p.kind].subject) {
+        const terms = this.subjectTerms(p.kind);
+        const sub = p.b, lord = p.a;
+        const g = Math.round(Math.max(0, e.state.factions[sub]?.income.gold ?? 0) * terms.tributeShare * 10) / 10;
+        if (g) lines.push({ label: sub === f ? `Danina lenna dla ${this.name(lord)}` : `Danina lenna od ${this.name(sub)}`, bag: { gold: sub === f ? -g : g } });
+        if (terms.researchShare && sub === f) {
+          const share: Record<Id, number> = {};
+          for (const [k, v] of Object.entries(e.state.factions[lord]?.income ?? {})) if (k.startsWith("research") && v > 0) share[k] = Math.round(v * terms.researchShare * 10) / 10;
+          if (Object.keys(share).length) lines.push({ label: `Wiedza opiekuna: ${this.name(lord)}`, bag: share });
+        }
+      }
       if (p.kind === "protection") {
         const gold = this.protectionGold(p.a);
         lines.push({ label: p.a === f ? `Haracz dla ${this.name(p.b)}` : `Haracz od ${this.name(p.a)}`, bag: { gold: p.a === f ? -gold : gold } });
@@ -1548,6 +1890,7 @@ export class DiplomacySystem {
     if (Object.keys(trade).length) lines.push({ label: "Umowy handlowe", bag: trade });
     if (Object.keys(research).length) lines.push({ label: "Wspólne badania", bag: research });
     if (Object.keys(migration).length) lines.push({ label: "Pakty migracyjne", bag: migration });
+    lines.push(...this.fed.incomeLines(f), ...this.council.incomeLines(f));
     const rivals = this.others(f).filter((b) => this.peek(f, b)?.rival).length;
     if (rivals) lines.push({ label: "Rywalizacja", bag: { influence: rivals } });
     for (const t of s.tributes) {
@@ -1571,12 +1914,7 @@ export class DiplomacySystem {
   // ------------------------------------------------------------------- the month
 
   monthly() {
-    const s = this.engine.state.diplomacy;
-    if (!s) {
-      // Nothing has happened yet, but bands still come for protection money.
-      this.racketMonth();
-      return;
-    }
+    const s = this.state;
     const r = this.def.rules;
     const e = this.engine;
     // Notice periods run out.
@@ -1638,7 +1976,9 @@ export class DiplomacySystem {
     for (const w of [...s.wars]) {
       for (const f of [...w.attackers, ...w.defenders]) {
         const occupied = Object.entries(w.occupied).filter(([c, o]) => o === f && e.ownerOf(c) !== f).length;
-        w.exhaustion[f] = Math.min(100, (w.exhaustion[f] ?? 0) + r.exhaustionPerMonth + occupied * r.exhaustionPerOccupied);
+        // Under the Council's protection of civilians an occupier tires as well.
+        const held = this.council.civiliansFactor(f) > 1 ? Object.entries(w.occupied).filter(([c, o]) => o !== f && e.ownerOf(c) === f).length : 0;
+        w.exhaustion[f] = Math.min(100, (w.exhaustion[f] ?? 0) + r.exhaustionPerMonth + (occupied + held) * r.exhaustionPerOccupied);
       }
       w.attackers = w.attackers.filter((f) => this.alive(f));
       w.defenders = w.defenders.filter((f) => this.alive(f));
@@ -1652,6 +1992,15 @@ export class DiplomacySystem {
       s.proposals = s.proposals.filter((x) => x !== p);
       this.settle(p, false);
     }
+    // Vassals being folded in.
+    for (const p of [...s.pacts]) {
+      if (p.integrating === undefined) continue;
+      if (this.loyalty(p.b) < 40) { p.integrating = undefined; e.log(p.a, `Wcielanie ${this.name(p.b)} wstrzymane: lojalność za niska.`); continue; }
+      if (--p.integrating <= 0) this.absorb(p.a, p.b);
+    }
+    this.fed.monthly();
+    this.spy.monthly();
+    this.council.monthly();
     this.racketMonth();
   }
 
@@ -1697,7 +2046,7 @@ export class DiplomacySystem {
     }
   }
 
-  private notify(f: Id, title: string, text: string, lines: string[]) {
+  notify(f: Id, title: string, text: string, lines: string[]) {
     const fs = this.engine.state.factions[f];
     if (fs) this.engine.wilds.notify(fs, { title, text, lines, button: "Rozumiem" });
   }

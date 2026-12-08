@@ -89,14 +89,32 @@ Stare urazy (`lore`), m.in.: Przymierze ↔ Horda −35, wszyscy ↔ Plaga −15
 
 **Defias i haracz**: co 6 miesięcy obóz z cechą Haracz żąda opłaty od frakcji, która ma najwięcej miast w zasięgu jego napadów. Zgoda: układ „Haracz za spokój” (4 złota + 1 za każde 2 miasta miesięcznie), bandy omijają jej miasta, armie przestają walczyć. Atak na obóz płatnika to zerwanie układu (zdrada). Gracz dostaje żądanie jako propozycję (2 mies. na odpowiedź, milczenie to odmowa).
 
-## Etap 2 (w przygotowaniu)
+## Etap 2: podległość, federacje, wywiad, Rada
 
-- **Podległość**: wasal, protektorat, trybutariusz (dane układów już są w JSON, `subject: true`): danina, polityka zagraniczna seniora, integracja po latach, wojna o niepodległość, cel wojny „Wasalizacja”, warunek pokoju.
-- **Bloki jako federacje**: Przymierze i Horda z przywódcą (High King / Warchief), członkami, centralizacją, prawami, głosowaniem, wspólnym budżetem i armiami ekspedycyjnymi; opuszczenie, wykluczenie, dążenie do zjednoczenia (GDD 18.1).
-- **Szpiegostwo**: sieci wywiadowcze z punktami, operacje (kradzież technologii, sabotaż, destabilizacja, podżeganie do buntu, dezinformacja, wykrywanie agentów), szczególne zdolności Forsaken, Defias, Cult of the Damned (GDD 20).
-- **Rada Azeroth**: powoływana w trakcie kampanii, uchwały (zakaz nekromancji, sankcje, wspólna obrona przed Plagą, ochrona ludności…), głos wg gospodarki, wojska, populacji i prestiżu (GDD 18.2).
-- **Mediacja** (Kirin Tor, Theramore, Cenarion Circle): pośrednictwo w pokoju między innymi; **najemnicy** Defias/Bloodsail przeciw rywalom.
-- Mapa: tryb „Dyplomatyczny” (kolor wg postawy, linie układów).
+Kod: `src/core/sim/diplomacy.ts` (podległość, najemnicy, mediacja), `federations.ts`, `espionage.ts`, `council.ts`. Liczby w `diplomacy.json` (`subjects`, `federationLevels`, `operations`, `resolutions`, `rules`).
+
+**Podległość** (układy `vassal`, `protectorate`, `tributary`, senior pierwszy):
+- Wasal: 15% złota dla seniora, idzie na jego wojny, nie zawiera własnych układów. Protektorat: dostaje 20% badań seniora, senior go broni. Trybutariusz: 25% złota, ale własna polityka.
+- Słabszy może sam poprosić o opiekę („Poproś o protektorat/gwarancję”), silniejszy może zażądać podległości; ocena patrzy na siłę, strach, zaufanie i dumę (cecha Uparci, Duma tajemna).
+- **Lojalność** (miernik z rozbiciem): baza rodzaju układu, opinia o seniorze (podżeganie wrogich szpiegów ją psuje), przewaga siły seniora, ciężar daniny, lata pod opieką, senior przegrywający wojnę.
+- Zawsze da się wyjść: senior może poddanego **uwolnić** (wypowiedzenie), poddany może ogłosić **wojnę o niepodległość** (zerwanie natychmiast = powód wojny „Niepodległość”).
+- **Integracja**: po 10 latach podległości i przy lojalności ≥ 60 senior może wchłonąć wasala (150 wpływów, 2 lata); miasta przechodzą do niego.
+- Wojna: cel „Wasalizacja”, warunek pokoju „Wasalizacja” i „Niepodległość”.
+
+**Federacje** (GDD 18.1): Przymierze (Stormwind, następca = najsilniejszy, wojna większością głosów) i Horda (Orgrimmar stały wódz, wojnę ogłasza wódz) powstają od razu, gdy w grze są co najmniej dwie ich frakcje. Inne federacje zakłada się z sojusznikiem (100 wpływów).
+- Pięć poziomów centralizacji: Konfederacja → Liga → Przymierze → Unia → Wspólnota. Każdy poziom daje więcej (prawo przejścia armii, wspólna obrona, budżet 2–10% dochodu członków dla przywódcy) i więcej kosztuje.
+- Głosowania (3 mies.): przyjęcie członka, wykluczenie, centralizacja, zmiana praw (sukcesja, głosowanie o wojnie). Głos ważony siłą, członkowie głosują wg opinii o wnioskodawcy, ideologii i osobowości.
+- **Spójność** federacji (miernik) zależy od centralizacji, wzajemnej opinii członków i wspólnych wojen; spada, gdy członkowie odchodzą. Wyjście: honorowe (wypowiedzenie) albo natychmiastowe (zdrada).
+
+**Szpiegostwo** (GDD 20): dyplomata z zadaniem „Sieć informatorów” buduje sieć u celu (+3/mies., bez niego −1/mies.). Kontrwywiad celu to straż dworu, jego wolni dyplomaci i cecha Sieć cieni (Stormwind/SI:7, Undercity, Defias, Kult). Operacje: Rozpoznanie (pełny wywiad na rok), Kradzież wiedzy, Sabotaż, Destabilizacja, Podżeganie (wasale celu się burzą), Fałszywe dowody (trzecia strona myśli gorzej o celu). Szansa sukcesu i wykrycia jest pokazana linia po linii; wpadka daje ofierze powód do wojny „Odwet za szpiegów”.
+
+**Rada Azeroth** (GDD 18.2): zwołuje ją dwór z ambasadami na co najmniej 2 innych dworach (120 wpływów); każdy może przystąpić lub odejść. Głos ważony gospodarką, siłą, ludnością i reputacją. Uchwały (4 mies. głosowania): Zakaz nekromancji, Wspólna obrona przed Plagą, Karta handlowa, Ochrona ludności, Sankcje (wskazana frakcja; daje powód do wojny), Ograniczenie groźnej magii, Uznanie państwa. Głos przeciw komuś zostawia urazę.
+
+**Mediacja**: każdy, kto ma ambasady u obu przywódców cudzej wojny, może za 30 wpływów zaproponować biały pokój; strony doliczają słowo mediatora (ich opinia o nim, +15 z cechą Mediator: Kirin Tor, Theramore, Cenarion Circle). Udana mediacja daje reputację i dobrą opinię obu stron.
+
+**Najemnicy**: za 120 złota obóz bandytów (Defias, Bloodsail) w kolejnych napadach wybiera wskazanego rywala. Raz na cztery zlecenia schwytany bandyta wydaje zleceniodawcę: ofiara dostaje urazę i powód do wojny.
+
+Dalej (etap 3): tryb mapy „Dyplomatyczny” (kolor wg postawy, linie układów) i decyzje AI na gotowych hakach.
 
 ## Haki dla AI (bez decyzji)
 

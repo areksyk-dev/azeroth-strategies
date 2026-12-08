@@ -42,6 +42,10 @@ export interface TraitEffects {
   outlaw?: boolean;
   /** Opinion it has of others by what they are. */
   opinionOf?: { bloc?: Id; trait?: Id; tag?: Id; atWarWithTrait?: Id; value: number; reason: string }[];
+  /** Covert operations succeed this many times more often. */
+  opsMul?: number;
+  /** Its agents are caught this many times as often. */
+  detectMul?: number;
 }
 
 export interface TraitDef {
@@ -75,6 +79,47 @@ export interface BlocDef {
   color: string;
   /** Blocs that stand against this one. */
   opposes?: Id[];
+  /** A bloc that is a federation from the start when two of its members are in play. */
+  federation?: { name: string; succession: Succession; warVote: WarVote; centralization: number; leaderTag?: Id };
+}
+
+export type Succession = "strongest" | "rotation" | "fixed";
+export type WarVote = "leader" | "majority" | "unanimous";
+
+export interface SubjectTermsDef {
+  /** Share of the subject's gold income paid to the overlord. */
+  tributeShare: number;
+  /** Share of the overlord's research the subject gets. */
+  researchShare: number;
+  /** The subject joins the overlord's wars. */
+  followsWars: boolean;
+  /** The subject keeps its own foreign policy. */
+  ownTreaties: boolean;
+  loyaltyBase: number;
+}
+
+export interface OperationDef {
+  name: string;
+  desc: string;
+  cost: ResourceBag;
+  /** Spy network needed in the target. */
+  network: number;
+  months: number;
+  difficulty: number;
+  /** Base chance to be caught. */
+  detection: number;
+}
+
+export interface ResolutionDef {
+  name: string;
+  desc: string;
+  effect: "opinion" | "commonDefense" | "trade" | "civilians" | "sanctions" | "magic" | "recognize";
+  /** For "opinion": "trait:<id>" whose holders it is about. */
+  target?: string;
+  needsTarget?: boolean;
+  value: number;
+  /** How factions lean: "trait:<id>", "bloc:<id>" or "*" → weight. */
+  prefer: Record<string, number>;
 }
 
 export interface LoreRelationDef {
@@ -202,6 +247,21 @@ export interface DiplomacyRules {
   callToArmsFavors: number;
   intel: { base: number; neighbour: number; embassy: number; intelSharing: number; alliance: number; war: number };
   intelLevels: { opinion: number; economy: number; treaties: number; armies: number };
+  integrateAfterMonths: number;
+  integrateLoyalty: number;
+  integrateMonths: number;
+  integrateCost: ResourceBag;
+  federationFoundCost: ResourceBag;
+  federationVoteMonths: number;
+  federationBudgetShare: number[];
+  federationCentralizeCost: ResourceBag;
+  councilFoundCost: ResourceBag;
+  councilMinMembers: number;
+  councilVoteMonths: number;
+  networkGrowth: number;
+  networkDecay: number;
+  mercenaryGold: number;
+  mediationReputation: number;
 }
 
 export interface DiplomacyDef {
@@ -217,4 +277,9 @@ export interface DiplomacyDef {
   casusBelli: Record<Id, CasusBelliDef>;
   warGoals: Record<Id, WarGoalDef>;
   peaceTerms: Record<Id, PeaceTermDef>;
+  subjects: Record<"vassal" | "protectorate" | "tributary", SubjectTermsDef>;
+  federationLevels: { level: number; name: string; desc: string }[];
+  federationLaws: { succession: Record<Succession, string>; warVote: Record<WarVote, string> };
+  operations: Record<Id, OperationDef>;
+  resolutions: Record<Id, ResolutionDef>;
 }
