@@ -127,20 +127,20 @@ ${NOISE}
 void main(void) {
   vec2 w = vWorld;
   float t = uTime;
-  // Wavelets moving with the wind, and two slow swells crossing each other.
-  vec2 drift = uWind * t * 6.0;
+  // Wavelets moving with the wind, and two slow swells crossing each other. Kept gentle (Arek 2026-12-08: "a bit more delicate").
+  vec2 drift = uWind * t * 4.0;
   float n1 = vnoise((w - drift) / 11.0);
   float n2 = vnoise((w - drift * 0.7) / 7.0 + 31.0);
   float swell = 0.5 * sin(dot(w, vec2(0.09, 0.035)) - t * 1.4) + 0.5 * sin(dot(w, vec2(-0.03, 0.08)) - t * 1.0);
-  vec2 off = vec2(n1 - 0.5, n2 - 0.5) * 2.6 + vec2(swell * 0.7, swell * 0.45);
+  vec2 off = vec2(n1 - 0.5, n2 - 0.5) * 1.6 + vec2(swell * 0.4, swell * 0.25);
   vec4 c = texture(uTexture, vTextureCoord - off * uCam.z * uInputSize.zw);
   // Lighter crests, darker troughs.
-  c.rgb *= 0.93 + 0.12 * (swell * 0.5 + 0.5) + (n1 - 0.5) * 0.08;
+  c.rgb *= 0.96 + 0.06 * (swell * 0.5 + 0.5) + (n1 - 0.5) * 0.04;
   // Sun glints sparkling on the crests.
   // Small and soft, only where a bright patch of the surface and a crest meet, twinkling.
   float g = vnoise((w - drift * 1.3) / 1.6) * vnoise((w + drift) / 2.3 + 17.0) * vnoise(w / 30.0 + t * 0.1);
   float glint = smoothstep(0.22, 0.4, g) * (0.5 + 0.5 * sin(t * 4.0 + n1 * 20.0));
-  c.rgb += vec3(0.9, 0.97, 1.0) * glint * 0.28 * c.a;
+  c.rgb += vec3(0.9, 0.97, 1.0) * glint * 0.16 * c.a;
   finalColor = c;
 }`;
 
