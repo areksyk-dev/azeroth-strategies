@@ -13,6 +13,7 @@ import { GameMenu } from "./ui/GameMenu";
 import { CityPanel } from "./ui/CityPanel";
 import { ResearchPanel } from "./ui/ResearchPanel";
 import { LeadershipPanel } from "./ui/LeadershipPanel";
+import { DiplomacyPanel } from "./ui/DiplomacyPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { EventPopup } from "./ui/WildsPanel";
@@ -96,6 +97,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const onCommand = async (c: Command) => {
     const r = await client.command(c);
     if (!r.ok) say(r.reason ?? "Nie można wykonać polecenia.");
+    else if (c.type === "diplomacy" && r.reason) say(r.reason);
   };
   const setSpeed = (s: number) => {
     if (s > 0) lastSpeed.current = s;
@@ -227,6 +229,7 @@ export function App({ data: rawData }: { data: GameData }) {
         onCommand={onCommand} onClose={() => setTab(alertPanel?.target.type === "research" && alertPanel.target.technology ? "region" : null)} />}
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
+      {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}

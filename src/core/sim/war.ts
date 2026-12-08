@@ -18,7 +18,8 @@ import type { GameDate, Unit } from "./state";
  * player (deploy the troops, or let it be fought at once) and stops the clock meanwhile. The
  * record is kept so the battle can be watched again: the same setup always gives the same battle.
  *
- * There is no diplomacy yet: armed forces of different factions are always hostile.
+ * Who fights whom is diplomacy's call (core/sim/diplomacy.ts): factions at war, and nomadic
+ * bands against everyone who does not pay them off. Battles and taken towns count in the war.
  */
 
 export interface BattleCompanyRecord {
@@ -170,7 +171,8 @@ export class WarSystem {
   // ------------------------------------------------------------- starting a battle
 
   hostile(a: Unit, b: Unit) {
-    return a.faction !== b.faction && (a.kind === "army" || a.kind === "raiders") && (b.kind === "army" || b.kind === "raiders");
+    return a.faction !== b.faction && (a.kind === "army" || a.kind === "raiders") && (b.kind === "army" || b.kind === "raiders")
+      && this.engine.diplomacy.hostile(a.faction, b.faction);
   }
 
   /** A unit has just arrived in a town (from `from`): if hostile forces stand there, they fight. True when a battle began. */
@@ -191,6 +193,7 @@ export class WarSystem {
   assaultCamp(army: Unit, campFaction: Id): boolean {
     const camp = this.engine.wilds.state.camps[campFaction];
     if (!camp) return false;
+    this.engine.diplomacy.onHostileAct(army.faction, campFaction);
     const home = this.engine.state.units.filter((x) => x.faction === campFaction && x.kind === "raiders" && !x.leg && x.at === camp.city);
     const garrison: Unit = { id: -1, faction: campFaction, kind: "raiders", name: "Obóz", at: camp.city, route: [], companies: this.banditRoster(camp.strength) };
     return this.begin(camp.city, [army], [garrison, ...home], undefined, campFaction);
@@ -234,6 +237,7 @@ export class WarSystem {
     const result = runBattle(this.setup(rec));
     rec.winner = result.winner;
     rec.losses = result.losses;
+    e.diplomacy.onBattle(rec);
     const city = e.cityById.get(rec.city)!;
     // Losses go back into the companies, side by side, in roster order.
     const left = rec.sides.map(() => new Map<number, Map<number, number>>());
@@ -356,9 +360,10 @@ export class WarSystem {
     return this.state.occupations?.find((o) => o.unit === unit);
   }
 
-  /** Armed forces of another faction standing in the town (they must be beaten first). */
+  /** Hostile armed forces standing in the town (they must be beaten first). */
   private defendersOf(city: Id, faction: Id) {
-    return this.engine.state.units.filter((x) => x.at === city && !x.leg && x.faction !== faction && (x.kind === "army" || x.kind === "raiders"));
+    return this.engine.state.units.filter((x) => x.at === city && !x.leg && x.faction !== faction && (x.kind === "army" || x.kind === "raiders")
+      && this.engine.diplomacy.hostile(faction, x.faction));
   }
 
   canOccupy(faction: Id, unitId: number): { ok: boolean; reason?: string } {
@@ -370,6 +375,7 @@ export class WarSystem {
     const owner = e.ownerOf(u.at);
     if (!owner) return { ok: false, reason: "To miejsce nie ma właściciela: zajmują je budowniczowie." };
     if (owner === faction) return { ok: false, reason: "To już Twoje miasto." };
+    if (!e.diplomacy.atWar(faction, owner)) return { ok: false, reason: `Nie jesteśmy w stanie wojny z ${e.diplomacy.name(owner)}: wypowiedz wojnę w panelu Dyplomacji.` };
     if (this.occupation(u.id)) return { ok: false, reason: "Armia już zajmuje to miasto." };
     if (this.defendersOf(u.at, faction).length) return { ok: false, reason: "W mieście stoją wrogie oddziały: najpierw trzeba je pobić." };
     return { ok: true };
@@ -398,6 +404,8 @@ export class WarSystem {
       const u = e.state.units.find((x) => x.id === o.unit);
       // Gone, beaten, marched off, or the town changed hands meanwhile: it is over.
       if (!u || u.leg || u.route.length || u.at !== o.city || e.ownerOf(o.city) === u.faction || !e.ownerOf(o.city)) return false;
+      // Peace was made meanwhile.
+      if (!e.diplomacy.atWar(u.faction, e.ownerOf(o.city)!)) return false;
       // Hostile troops in the town hold it up until the battle is fought.
       if (this.defendersOf(o.city, u.faction).length) return true;
       if (--o.daysLeft > 0) return true;
@@ -416,6 +424,7 @@ export class WarSystem {
     const old = cs.owner;
     cs.owner = u.faction;
     delete cs.governor;
+    e.diplomacy.onCapture(city, u.faction, old);
     const of = old ? e.state.factions[old] : undefined;
     if (of) of.projects = of.projects.filter((p) => p.city !== city);
     const g = e.unitLeader(u);

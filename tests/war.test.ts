@@ -22,6 +22,9 @@ function game() {
   const e = Engine.newGame(data());
   for (const f of e.scenario.factions) if (f.id !== me) f.ai = "none";
   e.state.wilds!.camps = {}; // no raids in the way
+  // Everyone is at war with the player and with each other, so armies fight on sight.
+  const ids = e.state.factionOrder.filter((f) => !e.diplomacy.nomadic(f));
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) e.diplomacy.startWar(ids[i], ids[j]);
   return e;
 }
 function army(e: Engine, faction: string, city: string, companies: string[]): Unit {
