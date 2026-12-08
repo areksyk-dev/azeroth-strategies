@@ -102,18 +102,25 @@ export function MapView(props: Props) {
   const settlementsById = useMemo(() => new Map(props.data.world.settlements.map((s) => [s.id, s])), [props.data.world]);
   const place = region && (picked && settlementsById.get(picked)?.region === region.id ? picked
     : (props.data.world.settlements.find((s) => s.region === region.id && s.role === "center") ?? props.data.world.settlements.find((s) => s.region === region.id))?.id);
+  // Places that have a painted 2D map (public/maps2d/index.json). Only those can be entered for now.
+  const [painted, setPainted] = useState<Set<Id>>(new Set());
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}maps2d/index.json`).then((r) => r.json()).then((ids: Id[]) => setPainted(new Set(ids))).catch(() => {});
+  }, []);
+  const centreOf = useCallback((regionId: Id) => (props.data.world.settlements.find((s) => s.region === regionId && s.role === "center")
+    ?? props.data.world.settlements.find((s) => s.region === regionId))?.id, [props.data.world]);
   const goToPlace = useCallback((id: Id) => {
     const s = settlementsById.get(id);
-    if (!s) return;
+    if (!s || !painted.has(id)) return;
     setPicked(id);
     if (s.region !== props.regional) onRegionView(s.region);
-  }, [settlementsById, props.regional, onRegionView]);
+  }, [settlementsById, props.regional, onRegionView, painted]);
   return (
     <MapCtx.Provider value={ctx}>
-    {region && place ? (
+    {region && place && painted.has(place) ? (
       <LocationView key={region.id} data={props.data} state={props.state} region={region} place={place} graph={graph} seen={seen}
         dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
-        onPlace={goToPlace} onSelectCity={props.onSelectCity} onEnterCity={props.onEnterCity} onOrder={props.onOrder}
+        painted={painted} onPlace={goToPlace} onSelectCity={props.onSelectCity} onOrder={props.onOrder}
         onContext={props.onContext} onZoomOut={zoomOut} />
     ) : (
     <Canvas
@@ -127,7 +134,7 @@ export function MapView(props: Props) {
         <>
           <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
           <Ground size={[w, h]} ocean={ocean} />
-          <Regions {...props} landBorders={landBorders} />
+          <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} />
           <Features data={props.data} ocean={ocean} />
           <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />
           {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
@@ -151,15 +158,14 @@ export function MapView(props: Props) {
       </Canvas>
     )}
     <div ref={box} className="unit-selection-box" aria-hidden="true" />
-    {(region || selectedRegion) && (
+    {region && place && painted.has(place) ? (
       <div className="region-view-controls">
-        {region ? <>
-          <span>{region.name}</span>
-          <button type="button" className="btn" onClick={zoomOut}>Wróć na mapę świata</button>
-        </> : (
-          <button type="button" className="btn" onClick={() => onRegionView(selectedRegion!.id)}>Wejdź do podregionu</button>
-        )}
+        <span>{region.name}</span>
+        <button type="button" className="btn" onClick={zoomOut}>Wróć na mapę świata</button>
       </div>
+    ) : selectedRegion && (
+      <RegionBar data={props.data} state={props.state} region={selectedRegion} canEnter={painted.has(centreOf(selectedRegion.id) ?? "")}
+        onEnter={() => { setPicked(null); onRegionView(selectedRegion.id); }} />
     )}
     </MapCtx.Provider>
   );
@@ -1115,5 +1121,27 @@ function AreaLabels({ data, terrain }: { data: GameData; terrain: boolean }) {
         </mesh>
       ))}
     </group>
+  );
+}
+
+/** The short card of a selected subregion, glued to the bottom edge: what it is, who holds it, and the way in. */
+function RegionBar({ data, state, region, canEnter, onEnter }: { data: GameData; state: GameState; region: { id: Id; name: string; area?: Id; terrain: Id }; canEnter: boolean; onEnter: () => void }) {
+  const area = data.world.areas?.find((a) => a.id === region.area)?.name;
+  const places = data.world.settlements.filter((s) => s.region === region.id && !s.id.startsWith("s_auto_") && s.kind !== "crossroads");
+  const owners = [...new Set(places.map((s) => state.cities[s.id]?.owner).filter(Boolean))] as Id[];
+  const factions = owners.map((id) => data.scenario.factions.find((f) => f.id === id)).filter(Boolean);
+  const terrain = data.content.terrains.find((t) => t.id === region.terrain)?.name ?? region.terrain;
+  return (
+    <div className="region-bar">
+      <div className="region-bar-text">
+        <strong>{region.name}</strong>
+        <small>{[area, terrain].filter(Boolean).join(" · ")}</small>
+        <small>{places.map((s) => s.name).join(", ")}</small>
+        <small>{factions.length ? factions.map((f) => <span key={f!.id}><span className="chip" style={{ background: f!.color }} /> {f!.name} </span>) : "Ziemia niczyja"}</small>
+      </div>
+      <button type="button" className="rbtn" disabled={!canEnter} onClick={onEnter} title={canEnter ? undefined : "Ta kraina nie ma jeszcze mapy 2D"}>
+        {canEnter ? "Wejdź do podregionu" : "Mapa 2D wkrótce"}
+      </button>
+    </div>
   );
 }

@@ -2,12 +2,15 @@
  * The 2D location map: what opens when the player enters a subregion (replaces the old 3D scene).
  *
  * One place up close, painted (Arek's image cut into layers by tools/maps2d/layers.py) or, until it
- * has a painting, its drawn plan. Layers, bottom to top: the picture, rippling water, soldiers walking
- * the traced roads, the tree crowns swaying in the wind (soldiers hide under them; the player's own
- * stay visible as faint outlines), fireflies, fog, rain or snow. Signposts at the road ends lead to
+ * has a painting, its drawn plan. Layers, bottom to top: the picture, rippling water, fire glow and
+ * fountains, soldiers walking the traced roads, the tree crowns swaying in the wind (soldiers hide
+ * under them; the player's own stay visible as faint outlines), chimney smoke, fireflies, fog, rain
+ * or snow. Wind, water, smoke and fire are in effects.ts. Signposts at the road ends lead to
  * the neighbouring places. PixiJS 8 draws it; the simulation is untouched.
  */
-import { Application, Container, DisplacementFilter, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
+import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
+import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
+import { treeMap } from "./treeMap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
@@ -28,9 +31,10 @@ interface Props {
   seen: Set<Id>;
   dayFraction: () => number;
   selectedUnits: number[];
+  /** Places that have a painted map: road signs lead only there. */
+  painted: Set<Id>;
   onPlace: (id: Id) => void;
   onSelectCity?: (id: Id) => void;
-  onEnterCity?: (id: Id) => void;
   onOrder?: (city: Id, at: { x: number; y: number }) => void;
   onSelectUnit?: (id: number | null) => void;
   onContext?: (menu: MapMenu) => void;
@@ -86,12 +90,13 @@ function LocationScene(props: Live) {
     let destroyed = false, started = false;
     const cleanups: (() => void)[] = [];
     (async () => {
-      await app.init({ resizeTo: el, background: "#1b140d", antialias: true, autoDensity: true, resolution: Math.min(2, window.devicePixelRatio || 1) });
+      // WebGL: the wind and water shaders are written in GLSL.
+      await app.init({ preference: "webgl", resizeTo: el, background: "#1b140d", antialias: true, autoDensity: true, resolution: Math.min(2, window.devicePixelRatio || 1) });
       if (destroyed) { app.destroy(true); return; }
       started = true;
       el.appendChild(app.canvas);
       const [pw, ph] = loc.px;
-      const [mapTex, canopyTex, waterTex, walk] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null]);
+      const [mapTex, canopyTex, waterTex, walk, fx] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null, loc.fx ? placeFx(loc.fx) : {}]);
       /** Under tree crowns? (walk map: 255 = woods) */
       const underTrees = (x: number, y: number) => {
         if (!walk) return false;
@@ -103,32 +108,37 @@ function LocationScene(props: Live) {
       // --- World (picture pixels) ---
       const world = new Container();
       app.stage.addChild(world);
-      const noise = new Sprite(noiseTexture(256, 24));
-      noise.scale.set(10);
-      world.addChild(noise); // displacement map for wind and water; hidden under the picture
-      const noise2 = new Sprite(noiseTexture(256, 12));
-      noise2.scale.set(6);
-      world.addChild(noise2);
       const base = new Sprite(mapTex);
       base.width = pw; base.height = ph;
       world.addChild(base);
+      const shaders = [] as ReturnType<typeof windFilter>[];
       if (waterTex) {
-        // Only the water, cut out of the painting: rippled by a drifting displacement map.
+        // Only the water, cut out of the painting: ripples, swells and glints (effects.ts).
         const water = new Sprite(waterTex);
         water.width = pw; water.height = ph;
-        water.filters = [new DisplacementFilter({ sprite: noise2, scale: 7 })];
+        const f = waterFilter();
+        shaders.push(f);
+        water.filters = [f];
         water.filterArea = app.screen; // filter only what is on screen (zoomed in, the sprite is huge)
         world.addChild(water);
       }
+      const points = new PointEffects(fx);
+      world.addChild(points.under);
       const units = new Graphics();
       world.addChild(units);
       if (canopyTex) {
+        // Tree crowns swaying in the wind, crown by crown (effects.ts).
         const canopy = new Sprite(canopyTex);
         canopy.width = pw; canopy.height = ph;
-        canopy.filters = [new DisplacementFilter({ sprite: noise, scale: 4 })];
+        // Single trees found in the crowns (same size as the picture), so each sways on its own.
+        const f = windFilter(treeMap(await pixels(loc.canopy!)), [pw, ph]);
+        if (destroyed) return;
+        shaders.push(f);
+        canopy.filters = [f];
         canopy.filterArea = app.screen;
         world.addChild(canopy);
       }
+      world.addChild(points.over);
       const ghosts = new Graphics();
       ghosts.alpha = 0.55;
       world.addChild(ghosts);
@@ -210,7 +220,6 @@ function LocationScene(props: Live) {
         else if (nearCentre(p)) P.onSelectCity?.(loc.place);
         else P.onSelectUnit?.(null);
       };
-      const onDbl = (e: MouseEvent) => { if (nearCentre(toWorld(e.clientX, e.clientY))) live.current.onEnterCity?.(loc.place); };
       const onCtx = (e: MouseEvent) => {
         e.preventDefault();
         const u = unitAt(toWorld(e.clientX, e.clientY)), P = live.current;
@@ -221,14 +230,12 @@ function LocationScene(props: Live) {
       el.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
-      el.addEventListener("dblclick", onDbl);
       el.addEventListener("contextmenu", onCtx);
       cleanups.push(() => {
         el.removeEventListener("wheel", onWheel);
         el.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
-        el.removeEventListener("dblclick", onDbl);
         el.removeEventListener("contextmenu", onCtx);
       });
 
@@ -240,8 +247,8 @@ function LocationScene(props: Live) {
         clamp();
         world.scale.set(cam.s);
         world.position.set(cam.x, cam.y);
-        noise.position.set(Math.sin(time * 0.35) * 90 - 400, Math.cos(time * 0.27) * 70 - 400);
-        noise2.position.set(-300 + time * 9 % 600, -300 + Math.sin(time * 0.4) * 40);
+        for (const f of shaders) f.update(time, cam);
+        points.update(time, tk.deltaMS / 1000);
 
         // Soldiers.
         units.clear();
@@ -374,7 +381,8 @@ function LocationScene(props: Live) {
           {monsters.map((m) => <span key={m.id} className={`location-monster${m.hostile ? " hostile" : ""}`}>{m.hostile ? "☠" : "◆"} {m.name}</span>)}
         </div>
         {loc.routes.map((r, i) => loc.routes.findIndex((x) => x.toId === r.toId) === i && (
-          <button key={i} type="button" className="location-sign" title={`Idź do: ${r.to}`}
+          <button key={i} type="button" className={`location-sign${props.painted.has(r.toId) ? "" : " unpainted"}`}
+            title={props.painted.has(r.toId) ? `Idź do: ${r.to}` : `${r.to}: mapa 2D wkrótce (prawy klik: wyślij oddział)`}
             ref={(n) => { if (n) labels.current.set(String(i), n); else labels.current.delete(String(i)); }}
             onClick={() => props.onPlace(r.toId)}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); props.onOrder?.(r.toId, { x: e.clientX, y: e.clientY }); }}>
@@ -423,25 +431,13 @@ async function texture(url: string): Promise<Texture> {
   return Texture.from(img);
 }
 
-/** Smooth random noise in red and green, for displacement (wind, ripples). */
-function noiseTexture(size: number, cells: number): Texture {
-  const small = document.createElement("canvas");
-  small.width = small.height = cells;
-  const sc = small.getContext("2d")!;
-  const im = sc.createImageData(cells, cells);
-  for (let i = 0; i < cells * cells; i++) {
-    im.data[i * 4] = Math.random() * 255;
-    im.data[i * 4 + 1] = Math.random() * 255;
-    im.data[i * 4 + 2] = 128;
-    im.data[i * 4 + 3] = 255;
-  }
-  sc.putImageData(im, 0, 0);
-  const big = document.createElement("canvas");
-  big.width = big.height = size;
-  const bc = big.getContext("2d")!;
-  bc.imageSmoothingQuality = "high";
-  bc.drawImage(small, 0, 0, size, size);
-  return Texture.from(big);
+/** The place's chimneys, fires and fountains; none if it has no fx.json yet. */
+async function placeFx(url: string): Promise<PlaceFx> {
+  try {
+    const res = await fetch(url);
+    if (res.ok && res.headers.get("content-type")?.includes("json")) return await res.json() as PlaceFx;
+  } catch { /* no effects */ }
+  return {};
 }
 
 /** Soft white blotches for drifting fog (tileable enough when scrolled slowly). */

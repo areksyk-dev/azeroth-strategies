@@ -270,7 +270,7 @@
 .region-view-controls {
   position: absolute;
   left: 50%;
-  bottom: 62px;
+  bottom: 0;
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
@@ -374,3 +374,14 @@
 .armory-matchups dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 6px; margin: 8px 0; font-size: 12px; }
 .armory-matchups dt { color: #cbbba0; }
 .armory-matchups dd { margin: 0; }
+
+/* Selected subregion: a short card glued to the bottom edge, centred. */
+.region-bar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 14px;
+  width: min(560px, calc(100% - 24px)); padding: 8px 14px 10px; border: 1px solid #977545; border-bottom: 0; border-radius: 6px 6px 0 0;
+  background: linear-gradient(#33261a, #1f170f); box-shadow: 0 -2px 10px #0009, inset 0 1px 0 #d4a73c55; color: var(--brass-hi); }
+.region-bar-text { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+.region-bar-text strong { font-size: 17px; color: #fff1cd; text-shadow: var(--tshadow); }
+.region-bar-text small { font-size: 12px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.region-bar .rbtn { flex: 0 0 auto; width: auto; min-width: 190px; white-space: nowrap; }
+.region-bar .rbtn:disabled { filter: grayscale(.8); opacity: .6; cursor: default; }
+.game:has(.region-bar) .lastevent { bottom: 104px; }

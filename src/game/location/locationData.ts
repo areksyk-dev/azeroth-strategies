@@ -2,7 +2,8 @@
  * What a 2D location map is made of, loaded for one place.
  *
  * A painted place has public/maps2d/<place>/ (made by tools/maps2d/layers.py from Arek's painting):
- * map.webp, canopy.webp (tree crowns, drawn above soldiers), water.webp (only the water), walk.png and place.json with
+ * map.webp, canopy.webp (tree crowns, drawn above soldiers), water.webp (only the water), walk.png, fx.json (chimneys,
+ * fires and fountains, placed by hand on the painting; see effects.ts) and place.json with
  * the ways in from every road end to the centre, traced along the painted roads. Every other place
  * shows its drawn plan (core/geo/placePlan.ts), with the ways in along the world map's roads.
  */
@@ -23,6 +24,8 @@ export interface LocationData {
   water?: string;
   /** Ground map: 0 blocked, 85 road, 170 open, 255 woods. */
   walk?: string;
+  /** Hand-placed chimneys, fires and fountains (fx.json, optional). */
+  fx?: string;
   painted: boolean;
   /** Release object URLs made for a drawn plan. */
   dispose?: () => void;
@@ -36,7 +39,7 @@ export async function loadLocation(data: GameData, place: Id): Promise<LocationD
     if (res.ok && res.headers.get("content-type")?.includes("json")) {
       const p = await res.json() as { view: LocationData["view"]; px: LocationData["px"]; centre: Vec2; routes: LocationRoute[] };
       const dir = `${base()}${place}/`;
-      return { place, view: p.view, px: p.px, centre: p.centre, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`, painted: true };
+      return { place, view: p.view, px: p.px, centre: p.centre, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`, fx: `${dir}fx.json`, painted: true };
     }
   } catch { /* no painting: draw the plan */ }
   return drawnLocation(data, place);
