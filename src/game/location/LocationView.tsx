@@ -11,6 +11,7 @@
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
+import { loadPeople, Villagers } from "./people";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
@@ -96,7 +97,7 @@ function LocationScene(props: Live) {
       started = true;
       el.appendChild(app.canvas);
       const [pw, ph] = loc.px;
-      const [mapTex, canopyTex, waterTex, walk, fx] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null, loc.fx ? placeFx(loc.fx) : {}]);
+      const [mapTex, canopyTex, waterTex, walk, fx] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null, loc.fx ? placeFx(loc.fx) : ({} as PlaceFx)]);
       /** Under tree crowns? (walk map: 255 = woods) */
       const underTrees = (x: number, y: number) => {
         if (!walk) return false;
@@ -124,6 +125,11 @@ function LocationScene(props: Live) {
       }
       const points = new PointEffects(fx);
       world.addChild(points.under);
+      // Villagers (people.ts): only on painted places that list them in fx.json.
+      const sheets = fx.people ? await loadPeople(`${import.meta.env.BASE_URL}maps2d/`) : null;
+      if (destroyed) return;
+      const villagers = sheets ? new Villagers(sheets, tracks, fx.people!, fx.chimneys ?? [], loc.centre) : null;
+      if (villagers) world.addChild(villagers.layer);
       const units = new Graphics();
       world.addChild(units);
       if (canopyTex) {
@@ -257,6 +263,8 @@ function LocationScene(props: Live) {
         const colors = new Map(P.data.scenario.factions.map((f) => [f.id, f.color]));
         const day = P.dayFraction();
         const parked: Unit[] = [];
+        const threats: Vec2[] = [];
+        const placeOwner = P.state.cities[loc.place]?.owner;
         for (const unit of P.state.units) {
           if (unit.faction !== P.state.player && !P.seen.has(unit.at) && !(unit.leg && (P.seen.has(unit.leg.from) || P.seen.has(unit.leg.to)))) continue;
           const at = placeUnit(unit, loc, P.graph, P.data, day);
@@ -295,8 +303,12 @@ function LocationScene(props: Live) {
           }
           const c: Vec2 = [sx / n, sy / n];
           hits.push({ id: unit.id, p: c });
+          // Villagers run from fighting men who are not their lord's (in a place nobody holds:
+          // from everyone but the player's).
+          if ((unit.kind === "army" || unit.kind === "raiders") && unit.faction !== placeOwner && (placeOwner || unit.faction !== P.state.player)) threats.push(c);
           if (selected) ghosts.ellipse(c[0], c[1], 26, 18).stroke({ width: 2, color: 0xfff0a1, alpha: 0.9 });
         }
+        villagers?.update(time, tk.deltaMS / 1000, threats);
 
         // Fireflies.
         glow.clear();

@@ -20,6 +20,21 @@ The simulation does not change: the view only shows where units are on their leg
    `{ "chimneys": [[x, y], ...], "fires": [[x, y, size], ...], "fountains": [[x, y, basin radius], ...] }`.
    A fire of size ≥ 0.8 is a camp fire (glow, embers, smoke); smaller is a glow only (a forge).
    About a third of the chimneys stay cold, chosen at random each time.
+   `"people": { "walkers": 12, "work": [{ "kind": "farmer", "at": [x, y], "r": 14 }, ...] }` adds
+   villagers (`people.ts`): walkers stroll the ways in near the centre, workers stay at their spot
+   (radius `r`). Kinds: farmer, peasant_woman, townsman, baker, merchant, boy.
+
+## Villagers (Arek 2026-12-08)
+
+Sprites: `public/maps2d/people/<kind>.webp`, made from Arek's sheets with
+`node tools/maps2d/people.mjs <sheet> public/maps2d/people/<kind>.webp 96` (headless Chrome removes
+the green screen, cuts the 4×4 grid, centres every row, one scale for all sheets so a child stays
+smaller). Sheet rows: standing, walking towards the camera, working, running away with arms up.
+Figures stay upright (turning them to their heading made them look lying down) and are mirrored to
+the side they go. When a hostile column (army or raiders not of the place's owner; in a place nobody
+holds, anyone's but the player's) comes within 280 px, everyone runs to the nearest house away from
+it and hides; they come out a few seconds after it is gone. New kind: add the sheet, the name to
+`PEOPLE_KINDS`, and use it in fx.json.
 
 Places without a painting show their drawn plan (`src/core/geo/placePlan.ts`) with the world map's roads.
 

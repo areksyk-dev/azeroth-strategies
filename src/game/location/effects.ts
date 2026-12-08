@@ -15,6 +15,7 @@
  */
 import { Container, Filter, GlProgram, Graphics, Sprite, Texture, UniformGroup } from "pixi.js";
 import type { Vec2 } from "../../core/data/types";
+import type { PeopleFx } from "./people";
 
 /** The wind blows towards east-south-east, the same for trees and smoke. */
 export const WIND: Vec2 = (() => { const l = Math.hypot(1, 0.35); return [1 / l, 0.35 / l]; })();
@@ -27,6 +28,8 @@ export interface PlaceFx {
   fires?: [number, number, number][];
   /** Fountains: [x, y, basin radius]. */
   fountains?: [number, number, number][];
+  /** Villagers (people.ts). */
+  people?: PeopleFx;
 }
 
 const VERTEX = `in vec2 aPosition;
