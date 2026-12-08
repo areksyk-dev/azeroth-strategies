@@ -39,7 +39,8 @@ export function App({ data: rawData }: { data: GameData }) {
   useSyncExternalStore(client.subscribe, client.getVersion);
   const state = client.state;
 
-  const [regional, setRegional] = useState<Id | null>(null);
+  /** Subregion opened as its 2D location map (#podregion=<id> opens one straight away). */
+  const [regional, setRegional] = useState<Id | null>(() => (location.hash.startsWith("#podregion=") ? location.hash.slice(11) : null));
   const [selected, setSelected] = useState<Id | null>(null);
   const [selectedCity, setSelectedCity] = useState<Id | null>(null);
   const [unitSelection, setUnitSelection] = useState<number[]>([]);

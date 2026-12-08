@@ -1,0 +1,70 @@
+{
+ "place": "s_goldshire",
+ "region": "r_goldshire",
+ "view": [
+  2193.8,
+  7111.633333333333,
+  200,
+  133.33333333333334
+ ],
+ "px": [
+  1536,
+  1024
+ ],
+ "exits": [
+  {
+   "to": "Westbrook Garrison",
+   "toId": "s_westbrook_garrison",
+   "kind": "highway",
+   "at": [
+    2214.78,
+    7245.12
+   ]
+  },
+  {
+   "to": "Stormwind",
+   "toId": "s_stormwind",
+   "kind": "highway",
+   "at": [
+    2260.3,
+    7111.36
+   ]
+  },
+  {
+   "to": "Maclure Vineyards",
+   "toId": "s_maclure_vineyards",
+   "kind": "road",
+   "at": [
+    2308.88,
+    7244.98
+   ]
+  },
+  {
+   "to": "Northshire",
+   "toId": "s_northshire",
+   "kind": "highway",
+   "at": [
+    2357.9,
+    7111.55
+   ]
+  },
+  {
+   "to": "Stonefield Farm",
+   "toId": "s_stonefield_farm",
+   "kind": "road",
+   "at": [
+    2193.7400000000002,
+    7187.2
+   ]
+  },
+  {
+   "to": "Tower of Azora",
+   "toId": "s_tower_of_azora",
+   "kind": "highway",
+   "at": [
+    2393.83,
+    7211.39
+   ]
+  }
+ ]
+}
