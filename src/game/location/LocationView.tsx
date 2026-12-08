@@ -11,7 +11,7 @@
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
-import { drawVillagers, villagerCount, Villagers } from "./villagers";
+import { drawVillagers, FolkSprites, villagerCount, Villagers } from "./villagers";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
@@ -128,6 +128,9 @@ function LocationScene(props: Live) {
       // Townsfolk walk under the crowns too, so they go in below the canopy.
       const folkLayer = new Graphics();
       world.addChild(folkLayer);
+      const folkSprites = loc.painted ? await FolkSprites.load(`${import.meta.env.BASE_URL}maps2d/folk/`) : null;
+      if (destroyed) return;
+      if (folkSprites) world.addChild(folkSprites.layer);
       const folk = loc.painted ? new Villagers({
         px: loc.px, centre: loc.centre, paths: loc.routes.map((r) => r.path), walk: walk ?? undefined,
         gather: ((fx as PlaceFx).fountains ?? []).map(([x, y, r]) => [x, y + r * 0.2] as Vec2),
@@ -264,7 +267,10 @@ function LocationScene(props: Live) {
           const alarm = P.state.units.some((u) => (u.kind === "army" || u.kind === "raiders") && u.faction !== owner && placeUnit(u, loc, P.graph, P.data, P.dayFraction()) != null);
           folk.update(Math.min(0.1, tk.deltaMS / 1000), time, alarm);
           folkLayer.clear();
-          drawVillagers(folkLayer, folk.people, time, FIG);
+          if (folkSprites) {
+            folkSprites.draw(folkLayer, folk.people, time);
+            drawVillagers(folkLayer, folk.people.filter((v) => !folkSprites.has(v.kind)), time, FIG);
+          } else drawVillagers(folkLayer, folk.people, time, FIG);
         }
 
         // Soldiers.

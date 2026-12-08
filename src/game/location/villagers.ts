@@ -12,7 +12,7 @@
  * Drawn as simple figures for now; Arek is making sprite sheets (assets/MIESZKANCY.md), which will
  * replace drawVillagers() without changing the logic.
  */
-import type { Graphics } from "pixi.js";
+import { Container, Rectangle, Sprite, Texture, type Graphics } from "pixi.js";
 import type { Vec2 } from "../../core/data/types";
 import { Track } from "./locationData";
 
@@ -41,7 +41,22 @@ export interface Villager {
   phase: number;
   /** Walking back to work after hiding. */
   back: boolean;
+  /** Which sprite sheet (public/maps2d/folk/<kind>.webp). */
+  kind: string;
+  /** Sheet row now: 0 idle, 1 walk, 2 work, 3 running away. */
+  act: number;
 }
+
+/** Sprite sheets per role; a walker of a kind with a working row it can walk in (a crate) uses it. */
+const KINDS: Record<Role, string[]> = {
+  walker: ["mieszczanin", "kupiec", "piekarka", "chlopka", "mieszczanin"],
+  field: ["rolnik", "chlopka", "rolnik"],
+  idler: ["piekarka", "chlopiec", "mieszczanin", "chlopiec"],
+};
+/** Kinds whose work row is walking with a load. */
+const CARRY = new Set(["mieszczanin"]);
+/** Kinds whose work row is done standing (talking, playing): idlers use it. */
+const IDLE_WORK = new Set(["piekarka", "chlopiec"]);
 
 export interface VillageGround {
   px: [number, number];
@@ -94,6 +109,7 @@ export class Villagers {
         role, color: CLOTHES[Math.floor(r() * CLOTHES.length)], p: [...g.centre] as Vec2, dir: r() * Math.PI * 2,
         shown: 1, moving: false, work: 0, d: 0, target: 0, side: (r() - 0.5) * 8, wait: r() * 3,
         anchor: g.centre, home: g.centre, phase: r() * 10, back: false,
+        kind: KINDS[role][i % KINDS[role].length], act: 0,
       };
       if (role === "walker") {
         v.track = Math.floor(r() * this.tracks.length);
@@ -145,16 +161,21 @@ export class Villagers {
       if (v.back) {
         const goal = v.role === "walker" ? this.tracks[v.track!].at(v.d).p : v.anchor;
         if (walkTo(v, goal, 14 * dt) < 1.5) v.back = false;
+        v.act = 1;
         continue;
       }
       if (v.role === "walker") this.stroll(v, dt);
       else if (v.role === "field") this.toil(v, dt, time);
       else this.loiter(v, dt, time);
+      v.act = v.moving ? (v.role === "walker" && CARRY.has(v.kind) && v.phase > 5 ? 2 : 1)
+        : v.role === "field" ? 2
+        : v.role === "idler" && IDLE_WORK.has(v.kind) && Math.sin(time * 0.15 + v.phase) > 0 ? 2 : 0;
     }
   }
 
   private flee(v: Villager, dt: number) {
     v.work = 0;
+    v.act = 3;
     if (v.shown <= 0) return;
     const dx = v.home[0] - v.p[0], dy = v.home[1] - v.p[1], l = Math.hypot(dx, dy);
     if (l < 3) { v.shown = Math.max(0, v.shown - dt * 3); v.moving = false; return; }
@@ -215,6 +236,70 @@ export class Villagers {
       // Turn now and then, as if talking to someone else.
       v.dir += Math.sin(time * 0.7 + v.phase) * 0.004;
     }
+  }
+}
+
+/** One sprite sheet cut by tools/maps2d/sprites.py: 4 x 4 cells, rows idle / walk / work / run. */
+export interface FolkSheet { cell: [number, number]; anchor: [number, number]; height: number }
+
+/** Height of a standing person on the painted map, picture pixels. */
+const PERSON = 12;
+/** Kinds smaller than a grown-up. */
+const SIZE: Record<string, number> = { chlopiec: 0.68 };
+/** Frames per second of each row. */
+const FPS = [2.5, 8, 4, 10];
+
+/** Townsfolk drawn from Arek's sprite sheets; kinds without a sheet fall back to stand-in figures. */
+export class FolkSprites {
+  readonly layer = new Container();
+  private readonly frames = new Map<string, { tex: Texture[]; sheet: FolkSheet }>();
+  private readonly sprites: Sprite[] = [];
+
+  static async load(base: string): Promise<FolkSprites | null> {
+    try {
+      const res = await fetch(`${base}folk.json`);
+      if (!res.ok || !res.headers.get("content-type")?.includes("json")) return null;
+      const meta = await res.json() as Record<string, FolkSheet>;
+      const out = new FolkSprites();
+      await Promise.all(Object.entries(meta).map(async ([kind, sheet]) => {
+        const img = new Image();
+        img.src = `${base}${kind}.webp`;
+        await img.decode();
+        const src = Texture.from(img).source;
+        const [w, h] = sheet.cell;
+        const tex: Texture[] = [];
+        for (let i = 0; i < 16; i++) tex.push(new Texture({ source: src, frame: new Rectangle((i % 4) * w, Math.floor(i / 4) * h, w, h) }));
+        out.frames.set(kind, { tex, sheet });
+      }));
+      out.layer.sortableChildren = true;
+      return out;
+    } catch {
+      return null;
+    }
+  }
+
+  has(kind: string) { return this.frames.has(kind); }
+
+  /** Place and animate a sprite per person; shadows go into g (below). */
+  draw(g: Graphics, people: readonly Villager[], time: number) {
+    while (this.sprites.length < people.length) { const s = new Sprite(); this.sprites.push(s); this.layer.addChild(s); }
+    people.forEach((v, i) => {
+      const s = this.sprites[i], f = this.frames.get(v.kind);
+      if (!f || v.shown <= 0) { s.visible = false; return; }
+      const { tex, sheet } = f;
+      const k = (PERSON * (SIZE[v.kind] ?? 1)) / sheet.height;
+      const frame = Math.floor(time * FPS[v.act] + v.phase * 3) % 4;
+      s.texture = tex[v.act * 4 + frame];
+      s.visible = true;
+      s.anchor.set(sheet.anchor[0] / sheet.cell[0], sheet.anchor[1] / sheet.cell[1]);
+      // The sheets face the camera; mirror for walking left.
+      const left = v.moving && Math.cos(v.dir) < -0.2;
+      s.scale.set(left ? -k : k, k);
+      s.position.set(v.p[0], v.p[1]);
+      s.alpha = v.shown;
+      s.zIndex = v.p[1];
+      g.ellipse(v.p[0] + 1.5, v.p[1] - 0.5, 3.6, 1.6).fill({ color: 0x000000, alpha: 0.3 * v.shown });
+    });
   }
 }
 

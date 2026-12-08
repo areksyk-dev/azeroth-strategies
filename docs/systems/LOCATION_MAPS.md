@@ -41,3 +41,16 @@ working in picture pixels (they get the camera), so zooming does not change the 
 with the same wind.
 Wheel zooms; zooming out past the full picture returns to the world map. `#podregion=<region id>`
 opens a subregion straight away.
+
+## Townsfolk
+
+`src/game/location/villagers.ts`: while no foreign army is in a painted place, 8–30 people (by the
+place's kind and population) stroll the traced roads, work the open ground round the village and
+loiter at fountains; when an army comes they run to the nearest house and come back ~4 s after it
+leaves. Look only: the sim does not know them.
+
+Sprites: Arek's 4 x 4 sheets on #00FF00 (rows idle / walk / work / running away, prompts in the
+project's `maps2d/assety/MIESZKANCY.md`), cut with
+`python3 tools/maps2d/sprites.py public/maps2d/folk <kind>=<sheet>` into `public/maps2d/folk/<kind>.webp`
+plus `folk.json` (cell, feet anchor). Which kinds each role uses: `KINDS` in villagers.ts. A kind
+without a sheet is drawn as a simple stand-in figure.

@@ -1,0 +1,68 @@
+{
+ "chlopiec": {
+  "anchor": [
+   38,
+   123
+  ],
+  "cell": [
+   91,
+   125
+  ],
+  "height": 96
+ },
+ "chlopka": {
+  "anchor": [
+   36,
+   117
+  ],
+  "cell": [
+   75,
+   119
+  ],
+  "height": 96
+ },
+ "kupiec": {
+  "anchor": [
+   38,
+   141
+  ],
+  "cell": [
+   85,
+   143
+  ],
+  "height": 96
+ },
+ "mieszczanin": {
+  "anchor": [
+   44,
+   123
+  ],
+  "cell": [
+   89,
+   125
+  ],
+  "height": 96
+ },
+ "piekarka": {
+  "anchor": [
+   42,
+   110
+  ],
+  "cell": [
+   87,
+   112
+  ],
+  "height": 96
+ },
+ "rolnik": {
+  "anchor": [
+   45,
+   125
+  ],
+  "cell": [
+   96,
+   127
+  ],
+  "height": 96
+ }
+}
