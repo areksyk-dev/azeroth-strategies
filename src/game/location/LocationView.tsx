@@ -11,6 +11,7 @@
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
+import { drawVillagers, villagerCount, Villagers } from "./villagers";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
@@ -124,6 +125,13 @@ function LocationScene(props: Live) {
       }
       const points = new PointEffects(fx);
       world.addChild(points.under);
+      // Townsfolk walk under the crowns too, so they go in below the canopy.
+      const folkLayer = new Graphics();
+      world.addChild(folkLayer);
+      const folk = loc.painted ? new Villagers({
+        px: loc.px, centre: loc.centre, paths: loc.routes.map((r) => r.path), walk: walk ?? undefined,
+        gather: ((fx as PlaceFx).fountains ?? []).map(([x, y, r]) => [x, y + r * 0.2] as Vec2),
+      }, villagerCount(live.current.data.world.settlements.find((x) => x.id === loc.place)?.kind, live.current.state.cities[loc.place]?.pop), hashId(loc.place)) : null;
       const units = new Graphics();
       world.addChild(units);
       if (canopyTex) {
@@ -249,6 +257,15 @@ function LocationScene(props: Live) {
         world.position.set(cam.x, cam.y);
         for (const f of shaders) f.update(time, cam);
         points.update(time, tk.deltaMS / 1000);
+
+        // Townsfolk: out while no foreign army is in the place.
+        if (folk) {
+          const owner = P.state.cities[loc.place]?.owner;
+          const alarm = P.state.units.some((u) => (u.kind === "army" || u.kind === "raiders") && u.faction !== owner && placeUnit(u, loc, P.graph, P.data, P.dayFraction()) != null);
+          folk.update(Math.min(0.1, tk.deltaMS / 1000), time, alarm);
+          folkLayer.clear();
+          drawVillagers(folkLayer, folk.people, time, FIG);
+        }
 
         // Soldiers.
         units.clear();
@@ -409,6 +426,13 @@ function figure(g: Graphics, x: number, y: number, dir: number, color: string, k
 function banner(g: Graphics, x: number, y: number, color: string) {
   g.moveTo(x, y).lineTo(x, y - 16).stroke({ width: 1.4, color: 0x2a1a0a });
   g.poly([x, y - 16, x + 10, y - 13.5, x, y - 10]).fill({ color }).stroke({ width: 0.8, color: 0x1a120a });
+}
+
+/** A stable number from an id (so a place always gets the same townsfolk). */
+function hashId(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return h >>> 0;
 }
 
 /** An image's pixels (for the walk map). */
