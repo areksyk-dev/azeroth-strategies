@@ -19,10 +19,10 @@ import { PLACES, ZONES } from "./lore";
 /** Picture size: 3:2 like Arek's reference images. */
 export const PX: [number, number] = [1536, 1024];
 /** World units the picture spans across. A village fills the middle, its roads run out to the edges. */
-const SPAN = 200;
+const SPAN = 280;
 
 /** A building of the plan: centre and size in world units, rotation in radians. */
-interface Building { at: Vec2; size: [number, number]; rot: number; label?: string; kind: "landmark" | "house" | "square" | "tents" | "yard"; door?: Vec2; garden?: { at: Vec2; size: [number, number] } }
+interface Building { at: Vec2; size: [number, number]; rot: number; label?: string; kind: "landmark" | "house" | "square" | "tents" | "yard" | "glade"; door?: Vec2; garden?: { at: Vec2; size: [number, number] } }
 
 /** Hand-written landmarks of key places: name, footprint (world units), where from the centre (bearing in degrees, 0 = north), how far. */
 type Landmark = { label: string; size: [number, number]; bearing: number; dist: number; kind?: Building["kind"] };
@@ -37,6 +37,29 @@ const LANDMARKS: Record<string, Landmark[]> = {
     { label: "Chapel", size: [9, 13], bearing: 140, dist: 24 },
   ],
 };
+/** Side spots by zone: what the countryside round a place holds. */
+const SIDE: Record<string, string[]> = {
+  "elwynn forest": ["Farmstead with wheat field", "Woodcutter's camp", "Sheep pasture", "Hunter's lodge", "Pond with a fishing hut", "Old standing stones"],
+  westfall: ["Abandoned farm", "Windmill", "Haystacks and a barn", "Scarecrow field", "Dry well", "Bandit camp"],
+  duskwood: ["Abandoned cottage", "Old graveyard", "Woodcutter's camp", "Spider-webbed glade", "Hunter's lodge", "Ruined watchpost"],
+  "redridge mountains": ["Farmstead", "Lumber mill", "Fishing hut", "Rocky outcrop", "Hunter's lodge", "Watch fire"],
+  default: ["Farmstead", "Woodcutter's camp", "Hunter's lodge", "Glade", "Pond", "Old ruins"],
+};
+/** A side spot on the plan: a clearing with a small sign of what it is. */
+function gladeSvg(label: string, [x, y]: Vec2, r: number, u: number, rnd: () => number): string {
+  const l = label.toLowerCase(), o: string[] = [];
+  const hut = (dx: number, dy: number, w = 6, h = 4.5) => o.push(`<rect x="${x + dx - w / 2}" y="${y + dy - h / 2}" width="${w}" height="${h}" fill="#9a6a42" stroke="#2a1608" stroke-width="${3 * u}" transform="rotate(${(rnd() - 0.5) * 40} ${x + dx} ${y + dy})"/>`);
+  if (/field|farm|scarecrow|hay/.test(l)) { o.push(`<rect x="${x - r * 0.7}" y="${y}" width="${r * 1.4}" height="${r * 0.6}" fill="url(#crop)" stroke="#7a5a32" stroke-width="${2 * u}"/>`); hut(-r * 0.3, -r * 0.35); }
+  else if (/pond|fishing/.test(l)) { o.push(`<ellipse cx="${x + r * 0.15}" cy="${y + r * 0.2}" rx="${r * 0.55}" ry="${r * 0.4}" fill="#3f86c0" stroke="#2a5a80" stroke-width="${2 * u}"/>`); hut(-r * 0.55, -r * 0.4, 4, 3.5); }
+  else if (/stones|ruin|graveyard/.test(l)) for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; o.push(`<rect x="${x + Math.cos(a) * r * 0.5 - 1}" y="${y + Math.sin(a) * r * 0.5 - 1.5}" width="2" height="3" fill="#9a9a90" stroke="#3a3a36" stroke-width="${2 * u}"/>`); }
+  else if (/sheep|pasture/.test(l)) { o.push(`<circle cx="${x}" cy="${y}" r="${r * 0.65}" fill="none" stroke="#7a5a32" stroke-width="${3 * u}" stroke-dasharray="${6 * u} ${3 * u}"/>`); for (let k = 0; k < 6; k++) o.push(`<circle cx="${x + (rnd() - 0.5) * r}" cy="${y + (rnd() - 0.5) * r}" r="0.9" fill="#fff"/>`); }
+  else if (/woodcutter|lumber/.test(l)) { hut(-r * 0.3, -r * 0.2); for (let k = 0; k < 4; k++) o.push(`<rect x="${x + r * 0.1}" y="${y + k * 1.6}" width="${r * 0.5}" height="1.1" fill="#7a5030" stroke="#3a2010" stroke-width="${1.5 * u}"/>`); }
+  else if (/windmill/.test(l)) { o.push(`<circle cx="${x}" cy="${y}" r="2.6" fill="#9a6a42" stroke="#2a1608" stroke-width="${3 * u}"/><path d="M${x - 6},${y - 6}L${x + 6},${y + 6}M${x + 6},${y - 6}L${x - 6},${y + 6}" stroke="#5a3a20" stroke-width="${6 * u}"/>`); }
+  else if (/camp|fire/.test(l)) { for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2; o.push(`<path d="M${x + Math.cos(a) * r * 0.45 - 2.5},${y + Math.sin(a) * r * 0.45 + 2}l2.5,-4l2.5,4z" fill="#d8c8a0" stroke="#4a3a20" stroke-width="${2 * u}"/>`); } o.push(`<circle cx="${x}" cy="${y}" r="1.2" fill="#e0602a"/>`); }
+  else hut(0, 0);
+  return o.join("");
+}
+
 /** How many plain houses a place of this kind gets. */
 const HOUSES: Record<string, number> = { capital: 60, major_site: 26, village: 22, port: 18, temple: 5, watchtower: 3, farm: 4, lumber: 5, mine: 4, quarry: 3, ruins: 6, crossroads: 2 };
 
@@ -143,7 +166,8 @@ export function placePlan(world: WorldDef, place: SettlementDef): PlacePlan {
     if (spot) placed.push({ at: spot, size: lm.size, rot: roadAngle(spot, roadLines), label: lm.label, kind: lm.kind ?? "landmark" });
   }
   const houses = HOUSES[place.kind] ?? 6;
-  const reach = place.kind === "capital" ? 90 : place.kind === "village" || place.kind === "major_site" ? 55 : 28;
+  // The settlement keeps to the middle, at most about a fifth of the picture (Arek): the rest is woods, glades and side spots.
+  const reach = place.kind === "capital" ? 70 : place.kind === "village" || place.kind === "major_site" ? 46 : 26;
   for (let n = 0, tries = 0; n < houses && tries < 6000; tries++) {
     // Houses cling to the roads: pick a road point near the centre and step to one side.
     const l = roadLines[Math.floor(rnd() * roadLines.length)];
@@ -166,6 +190,18 @@ export function placePlan(world: WorldDef, place: SettlementDef): PlacePlan {
     n++;
   }
 
+  // Side spots out in the countryside, so the land round the settlement is never empty.
+  const sideKinds = SIDE[(area?.name ?? "").toLowerCase()] ?? SIDE.default;
+  const glades: { at: Vec2; r: number; label: string }[] = [];
+  for (let k = 0, i = 0; k < 3000 && glades.length < 6; k++) {
+    const p: Vec2 = [x0 + 16 + rnd() * (W - 32), y0 + 16 + rnd() * (H - 32)];
+    const r = 10 + rnd() * 5;
+    if (Math.hypot(p[0] - cx, p[1] - cy) < reach + r + 14 || glades.some((g) => Math.hypot(g.at[0] - p[0], g.at[1] - p[1]) < g.r + r + 18) || !clear(p, r - 3)) continue;
+    const label = sideKinds[i++ % sideKinds.length];
+    glades.push({ at: p, r, label });
+    placed.push({ at: p, size: [r * 2, r * 2], rot: 0, label, kind: "glade" });
+  }
+
   // Draw. Ground, woods outside a clearing round the place and along the roads, water, fields, roads, buildings.
   const ground = GROUND[region.terrain] ?? "#9cc46e";
   const woods = WOODS[region.terrain];
@@ -176,7 +212,7 @@ export function placePlan(world: WorldDef, place: SettlementDef): PlacePlan {
     out.push(`<g fill="${ground}" stroke="${ground}" stroke-linecap="round" stroke-linejoin="round">`);
     out.push(`<circle cx="${cx}" cy="${cy}" r="${reach * 0.95}"/>`);
     for (const l of roadLines) out.push(`<polyline points="${pts(l)}" fill="none" stroke-width="${24}"/>`);
-    for (const b of placed) out.push(`<circle cx="${b.at[0]}" cy="${b.at[1]}" r="${Math.max(...b.size) * 0.9}"/>`);
+    for (const b of placed) out.push(`<circle cx="${b.at[0]}" cy="${b.at[1]}" r="${b.kind === "glade" ? b.size[0] / 2 : Math.max(...b.size) * 0.9}"/>`);
     out.push(`</g>`);
   }
   for (const s of world.sketches ?? []) {
@@ -212,11 +248,12 @@ export function placePlan(world: WorldDef, place: SettlementDef): PlacePlan {
   for (const b of placed) {
     const [w, h] = b.size;
     const t = `translate(${b.at[0]} ${b.at[1]}) rotate(${(b.rot * 180) / Math.PI})`;
-    if (b.kind === "square") out.push(`<circle cx="${b.at[0]}" cy="${b.at[1]}" r="${w / 2}" fill="#c9c0ad" stroke="#5a4a3a" stroke-width="${3 * u}"/><circle cx="${b.at[0]}" cy="${b.at[1]}" r="${w / 9}" fill="#3f86c0" stroke="#5a4a3a" stroke-width="${2 * u}"/>`);
+    if (b.kind === "glade") out.push(gladeSvg(b.label ?? "", b.at, b.size[0] / 2, u, rnd));
+    else if (b.kind === "square") out.push(`<circle cx="${b.at[0]}" cy="${b.at[1]}" r="${w / 2}" fill="#c9c0ad" stroke="#5a4a3a" stroke-width="${3 * u}"/><circle cx="${b.at[0]}" cy="${b.at[1]}" r="${w / 9}" fill="#3f86c0" stroke="#5a4a3a" stroke-width="${2 * u}"/>`);
     else if (b.kind === "yard") out.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="url(#garden)" stroke="#6a5030" stroke-width="${2 * u}" transform="${t}"/>`);
     else if (b.kind === "tents") for (let k = 0; k < 3; k++) out.push(`<rect x="${-w / 2 + (k * w) / 3 + 0.4}" y="${-h / 2}" width="${w / 3 - 0.8}" height="${h}" fill="${["#c0453a", "#e8dcc0", "#3a6ab0"][k]}" stroke="#3a2a1a" stroke-width="${2 * u}" transform="${t}"/>`);
     else out.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="${b.kind === "landmark" ? "#7a4a2a" : "#9a6a42"}" stroke="#2a1608" stroke-width="${3 * u}" transform="${t}"/><line x1="${-w / 2}" y1="0" x2="${w / 2}" y2="0" stroke="#2a1608" stroke-width="${2 * u}" transform="${t}"/>`);
-    if (b.label) labels.push(`<text x="${b.at[0]}" y="${b.at[1] - Math.max(w, h) / 2 - 6 * u}" font-size="${17 * u}" text-anchor="middle" font-family="sans-serif" font-weight="bold" fill="#111" stroke="#fff" stroke-width="${4 * u}" paint-order="stroke">${esc(b.label)}</text>`);
+    if (b.label) labels.push(`<text x="${Math.min(x0 + W - 90 * u, Math.max(x0 + 90 * u, b.at[0]))}" y="${Math.max(y0 + 20 * u, b.at[1] - Math.max(w, h) / 2 - 6 * u)}" font-size="${17 * u}" text-anchor="middle" font-family="sans-serif" font-weight="bold" fill="#111" stroke="#fff" stroke-width="${4 * u}" paint-order="stroke">${esc(b.label)}</text>`);
   }
   for (const e of exits) {
     const fx = (e.at[0] - x0) / W, fy = (e.at[1] - y0) / H;
