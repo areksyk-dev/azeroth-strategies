@@ -9,5 +9,19 @@
  ],
  "fountains": [
   [776, 527, 9]
- ]
+ ],
+ "people": {
+  "walkers": 12,
+  "work": [
+   { "kind": "farmer", "at": [1012, 672], "r": 14 },
+   { "kind": "farmer", "at": [1048, 690], "r": 12 },
+   { "kind": "farmer", "at": [860, 785], "r": 18 },
+   { "kind": "peasant_woman", "at": [905, 800], "r": 16 },
+   { "kind": "peasant_woman", "at": [562, 352], "r": 8 },
+   { "kind": "merchant", "at": [818, 470], "r": 6 },
+   { "kind": "baker", "at": [748, 500], "r": 5 },
+   { "kind": "boy", "at": [792, 548], "r": 14 },
+   { "kind": "townsman", "at": [640, 470], "r": 10 }
+  ]
+ }
 }
