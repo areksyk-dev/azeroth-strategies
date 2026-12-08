@@ -303,8 +303,12 @@ export class WildsSystem {
     if (--camp.nextRaid > 0) return;
     const rules = this.def?.bandits;
     camp.nextRaid = rules?.raidEveryMonths ?? 4;
-    const targets = this.raidTargets(fid);
+    let targets = this.raidTargets(fid);
     if (!targets.length) return;
+    // Paid to strike someone: their towns first.
+    const hired = e.diplomacy.takeHire(fid);
+    const paid = hired ? targets.filter((c) => e.ownerOf(c) === hired) : [];
+    if (paid.length) targets = paid;
     // Richer towns tempt more: weight by outpost level.
     const total = targets.reduce((a, c) => a + e.state.cities[c].level, 0);
     let roll = nextRandom(e.state) * total;

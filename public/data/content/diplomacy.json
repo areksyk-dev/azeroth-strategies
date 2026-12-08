@@ -48,7 +48,37 @@
    "economy": 40,
    "treaties": 30,
    "armies": 55
-  }
+  },
+  "integrateAfterMonths": 120,
+  "integrateLoyalty": 60,
+  "integrateMonths": 24,
+  "integrateCost": {
+   "influence": 150
+  },
+  "federationFoundCost": {
+   "influence": 100
+  },
+  "federationVoteMonths": 3,
+  "federationBudgetShare": [
+   0,
+   0.02,
+   0.04,
+   0.06,
+   0.08,
+   0.1
+  ],
+  "federationCentralizeCost": {
+   "influence": 80
+  },
+  "councilFoundCost": {
+   "influence": 120
+  },
+  "councilMinMembers": 3,
+  "councilVoteMonths": 4,
+  "networkGrowth": 3,
+  "networkDecay": 1,
+  "mercenaryGold": 120,
+  "mediationReputation": 3
  },
  "ethos": [
   {
@@ -95,7 +125,14 @@
    "color": "#2f5fa8",
    "opposes": [
     "horde"
-   ]
+   ],
+   "federation": {
+    "name": "Przymierze",
+    "succession": "strongest",
+    "warVote": "majority",
+    "centralization": 2,
+    "leaderTag": "stormwind"
+   }
   },
   "horde": {
    "name": "Horda",
@@ -103,7 +140,14 @@
    "color": "#a8322f",
    "opposes": [
     "alliance"
-   ]
+   ],
+   "federation": {
+    "name": "Horda",
+    "succession": "fixed",
+    "warVote": "leader",
+    "centralization": 3,
+    "leaderTag": "orgrimmar"
+   }
   },
   "neutral": {
    "name": "Neutralni",
@@ -318,6 +362,14 @@
      "researchAgreement": 10
     }
    }
+  },
+  "shadow_network": {
+   "name": "Sieć cieni",
+   "desc": "Mistrzowie wywiadu (SI:7, Royal Apothecary, Bractwo). Operacje udają się częściej i rzadziej wychodzą na jaw.",
+   "effects": {
+    "opsMul": 1.3,
+    "detectMul": 0.6
+   }
   }
  },
  "profiles": {
@@ -332,7 +384,8 @@
     "spirituality": 1
    },
    "traits": [
-    "light_faithful"
+    "light_faithful",
+    "shadow_network"
    ],
    "ai": {
     "aggression": 0.5,
@@ -591,7 +644,8 @@
     "nature": -2
    },
    "traits": [
-    "forsaken"
+    "forsaken",
+    "shadow_network"
    ],
    "ai": {
     "aggression": 0.6,
@@ -910,7 +964,8 @@
     "spirituality": -2
    },
    "traits": [
-    "undead_horde"
+    "undead_horde",
+    "shadow_network"
    ],
    "ai": {
     "aggression": 0.8,
@@ -975,7 +1030,8 @@
    },
    "traits": [
     "racketeer",
-    "outlaw"
+    "outlaw",
+    "shadow_network"
    ],
    "ai": {
     "aggression": 0.7,
@@ -1482,6 +1538,70 @@
   "historicFriend": {
    "name": "Stara przyjaźń",
    "value": 0
+  },
+  "released": {
+   "name": "Dali nam wolność",
+   "value": 40,
+   "months": 120
+  },
+  "rebelled": {
+   "name": "Zbuntowali się",
+   "value": -50,
+   "months": 120
+  },
+  "federationBrother": {
+   "name": "Członek federacji",
+   "value": 30
+  },
+  "leftFederation": {
+   "name": "Opuścili federację",
+   "value": -30,
+   "months": 60,
+   "stack": 2
+  },
+  "expelledUs": {
+   "name": "Wykluczyli nas",
+   "value": -50,
+   "months": 120
+  },
+  "caughtSpying": {
+   "name": "Przyłapani szpiedzy",
+   "value": -40,
+   "months": 60,
+   "stack": 3
+  },
+  "framed": {
+   "name": "Sfingowane dowody",
+   "value": -30,
+   "months": 36,
+   "stack": 2
+  },
+  "mediatedPeace": {
+   "name": "Wynegocjowali nam pokój",
+   "value": 25,
+   "months": 60
+  },
+  "councilSanctioned": {
+   "name": "Sankcje Rady",
+   "value": -20
+  },
+  "votedAgainstUs": {
+   "name": "Głosowali przeciw nam",
+   "value": -10,
+   "months": 24,
+   "stack": 3
+  },
+  "hiredBandits": {
+   "name": "Nasłali na nas bandytów",
+   "value": -40,
+   "months": 60,
+   "stack": 2
+  },
+  "incited": {
+   "name": "Podburzeni przez obcych",
+   "value": -15,
+   "months": 24,
+   "stack": 3
   }
  },
  "treaties": {
@@ -2059,6 +2179,56 @@
    "infamy": 30,
    "reputation": 15,
    "worldOpinion": -40
+  },
+  "subjugation": {
+   "name": "Podporządkowanie",
+   "desc": "Słabszy sąsiad powinien uznać naszą zwierzchność.",
+   "goals": [
+    "subjugation",
+    "humiliation"
+   ],
+   "cost": {
+    "influence": 40
+   },
+   "infamy": 15,
+   "reputation": 0
+  },
+  "independence": {
+   "name": "Wojna o niepodległość",
+   "desc": "Zrzucamy jarzmo seniora.",
+   "goals": [
+    "independence"
+   ],
+   "cost": {},
+   "infamy": 0,
+   "reputation": 0
+  },
+  "espionage": {
+   "name": "Odwet za szpiegów",
+   "desc": "Przyłapaliśmy ich agentów na naszej ziemi.",
+   "goals": [
+    "humiliation",
+    "reparations"
+   ],
+   "cost": {
+    "influence": 15
+   },
+   "infamy": 4,
+   "reputation": 0
+  },
+  "councilSanctions": {
+   "name": "Wyrok Rady",
+   "desc": "Rada Azeroth obłożyła ich sankcjami.",
+   "goals": [
+    "humiliation",
+    "reparations",
+    "conquest"
+   ],
+   "cost": {
+    "influence": 10
+   },
+   "infamy": 2,
+   "reputation": 0
   }
  },
  "warGoals": {
@@ -2087,6 +2257,16 @@
    "desc": "Bez pokoju: do zagłady jednej ze stron.",
    "score": 0,
    "total": true
+  },
+  "subjugation": {
+   "name": "Podporządkowanie",
+   "desc": "Przegrany zostaje naszym wasalem.",
+   "score": 40
+  },
+  "independence": {
+   "name": "Niepodległość",
+   "desc": "Zwycięstwo zrywa więź z seniorem.",
+   "score": 20
   }
  },
  "peaceTerms": {
@@ -2134,6 +2314,227 @@
    "name": "Zwrot okupowanych miast",
    "desc": "Okupowane miasta wracają do właścicieli.",
    "cost": 0
+  },
+  "vassalize": {
+   "name": "Wasalstwo",
+   "desc": "Przegrany zostaje wasalem zwycięzcy.",
+   "cost": 40
+  },
+  "independence": {
+   "name": "Niepodległość",
+   "desc": "Senior uwalnia podległego.",
+   "cost": 20
+  }
+ },
+ "subjects": {
+  "vassal": {
+   "tributeShare": 0.15,
+   "researchShare": 0,
+   "followsWars": true,
+   "ownTreaties": false,
+   "loyaltyBase": 45
+  },
+  "protectorate": {
+   "tributeShare": 0,
+   "researchShare": 0.2,
+   "followsWars": false,
+   "ownTreaties": false,
+   "loyaltyBase": 60
+  },
+  "tributary": {
+   "tributeShare": 0.25,
+   "researchShare": 0,
+   "followsWars": false,
+   "ownTreaties": true,
+   "loyaltyBase": 35
+  }
+ },
+ "federationLevels": [
+  {
+   "level": 1,
+   "name": "Konfederacja",
+   "desc": "Wzajemna obrona, +30 opinii między członkami."
+  },
+  {
+   "level": 2,
+   "name": "Liga",
+   "desc": "Dostęp wojskowy dla wszystkich członków, zaufanie rośnie szybciej."
+  },
+  {
+   "level": 3,
+   "name": "Przymierze",
+   "desc": "Wspólne mapy: członkowie znają rozpoznane miejsca innych."
+  },
+  {
+   "level": 4,
+   "name": "Unia",
+   "desc": "Wspólna nauka: 5% badań wszystkich członków dla każdego."
+  },
+  {
+   "level": 5,
+   "name": "Wspólnota",
+   "desc": "Wspólne wojny: wojny zaczepne członków wciągają całą federację."
+  }
+ ],
+ "federationLaws": {
+  "succession": {
+   "strongest": "Najsilniejszy członek",
+   "rotation": "Rotacja co 10 lat",
+   "fixed": "Stały przywódca"
+  },
+  "warVote": {
+   "leader": "Decyduje przywódca",
+   "majority": "Większość głosów",
+   "unanimous": "Jednomyślność"
+  }
+ },
+ "operations": {
+  "gatherIntel": {
+   "name": "Rozpoznanie",
+   "desc": "Przez rok widzimy wszystko o celu.",
+   "cost": {
+    "gold": 20
+   },
+   "network": 10,
+   "months": 2,
+   "difficulty": 0,
+   "detection": 0.1
+  },
+  "stealTech": {
+   "name": "Kradzież wiedzy",
+   "desc": "Agenci kopiują prace uczonych: zyskujemy sześć miesięcy ich badań (30%).",
+   "cost": {
+    "gold": 40,
+    "influence": 10
+   },
+   "network": 40,
+   "months": 4,
+   "difficulty": 20,
+   "detection": 0.3
+  },
+  "sabotage": {
+   "name": "Sabotaż",
+   "desc": "Pożary w składach: cel traci 20% drewna, kamienia, rudy i materiałów.",
+   "cost": {
+    "gold": 35
+   },
+   "network": 30,
+   "months": 3,
+   "difficulty": 15,
+   "detection": 0.35
+  },
+  "destabilize": {
+   "name": "Destabilizacja",
+   "desc": "Plotki i zamieszki: cel traci Jedność i reputację.",
+   "cost": {
+    "gold": 30,
+    "influence": 10
+   },
+   "network": 35,
+   "months": 4,
+   "difficulty": 15,
+   "detection": 0.3
+  },
+  "incite": {
+   "name": "Podżeganie",
+   "desc": "Wasale celu tracą lojalność, a jego wojny męczą go bardziej.",
+   "cost": {
+    "gold": 40,
+    "influence": 15
+   },
+   "network": 50,
+   "months": 5,
+   "difficulty": 25,
+   "detection": 0.35
+  },
+  "frame": {
+   "name": "Fałszywe dowody",
+   "desc": "Podrzucamy dowody: wybrana trzecia strona myśli o celu gorzej.",
+   "cost": {
+    "gold": 50,
+    "influence": 20
+   },
+   "network": 55,
+   "months": 5,
+   "difficulty": 30,
+   "detection": 0.4
+  }
+ },
+ "resolutions": {
+  "banNecromancy": {
+   "name": "Zakaz nekromancji",
+   "desc": "Nekromancja wyjęta spod prawa. Nieumarli członkowie tracą opinię wszystkich; łamiący dają powód do wojny.",
+   "effect": "opinion",
+   "target": "trait:forsaken",
+   "value": -20,
+   "prefer": {
+    "trait:forsaken": -80,
+    "trait:light_faithful": 40,
+    "trait:crusader": 40,
+    "trait:zealot": 60
+   }
+  },
+  "commonDefense": {
+   "name": "Wspólna obrona przed Plagą",
+   "desc": "Członkowie stają razem przeciw Pladze: +20 opinii między sobą, dostęp wojskowy wszędzie.",
+   "effect": "commonDefense",
+   "value": 20,
+   "prefer": {
+    "trait:crusader": 50,
+    "*": 15
+   }
+  },
+  "tradeCharter": {
+   "name": "Karta handlowa",
+   "desc": "Umowy handlowe członków dają o połowę więcej.",
+   "effect": "trade",
+   "value": 0.5,
+   "prefer": {
+    "trait:mercantile": 50,
+    "*": 10
+   }
+  },
+  "protectCivilians": {
+   "name": "Ochrona ludności",
+   "desc": "Okupant płaci: okupacja męczy go podwójnie, a napaść bez powodu na członka kosztuje dwa razy więcej postrachu.",
+   "effect": "civilians",
+   "value": 2,
+   "prefer": {
+    "trait:mediator": 40,
+    "*": 5,
+    "trait:outlaw": -60
+   }
+  },
+  "sanctions": {
+   "name": "Sankcje",
+   "desc": "Wskazana frakcja: embargo wszystkich członków, −20 opinii, powód do wojny „Wyrok Rady”.",
+   "effect": "sanctions",
+   "needsTarget": true,
+   "value": -20,
+   "prefer": {
+    "*": 0
+   }
+  },
+  "magicLimits": {
+   "name": "Ograniczenie groźnej magii",
+   "desc": "Członkowie produkują 20% mniej many, ale zyskują 1 Jedność miesięcznie.",
+   "effect": "magic",
+   "value": 0.2,
+   "prefer": {
+    "trait:arcane_pride": -50,
+    "trait:guardians_of_nature": 30,
+    "*": 0
+   }
+  },
+  "recognize": {
+   "name": "Uznanie państwa",
+   "desc": "Wskazana frakcja zyskuje +25 opinii członków i +10 reputacji.",
+   "effect": "recognize",
+   "needsTarget": true,
+   "value": 25,
+   "prefer": {
+    "*": 0
+   }
   }
  }
 }
