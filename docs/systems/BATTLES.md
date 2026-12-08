@@ -17,6 +17,12 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 - Miasta-twierdze (`src/core/battle/towns.ts`: Stormwind, Stonewatch Keep, Nethergarde Keep, Blackrock Stronghold; Stonard z drewnianą palisadą) mają mury z wieżami. Mury są nieprzechodnie, przejść można tylko bramami. Za murami rozstawia się tylko obrońca miasta, a jego oddziały za murami tracą 40% mniej od strzał oddanych spoza murów (magia ignoruje tę osłonę).
 - Każde miejsce na mapie dostaje pole pasujące do siebie (`src/core/battle/places.ts`): plan według rodzaju osady (farma, tartak, kamieniołom, kopalnia, świątynia, strażnica, rozdroże, ruiny, port z pomostami) oraz ręczne plany miejsc kluczowych (Dark Portal, Karazhan, Blackrock Mountain, Gurubashi Arena, Zul'Gurub, Atal'Hakkar, Booty Bay, Westfall Lighthouse, Lakeshire i inne). Kultura osady (ludzie, orkowie, trolle, gobliny, krasnoludy) wybiera chaty, mury i barwy.
 - Lawa (Burning Steppes, tereny wulkaniczne) działa jak rzeka bez brodu: przejście tylko mostem.
+- Grzbiet może mieć przełęcze (`passes`): tam grań obniża się do stromego zbocza i tylko tamtędy da się ją przejść. W górach pole często dostaje odnogę grzbietu w poprzek doliny z przełęczą na drodze; obejście jest za jej podnóżem.
+- Przeszkody i drogi omijania (`src/core/battle/paths.ts`) leżą w logice, nie w widoku, więc obecny widok 3D i przyszły widok 2D korzystają z tego samego:
+  - mapa przejścia co 1 m: domy z marginesem 0,8 m (okapy), rzeki, lawa, skały, mury;
+  - `clearLine` mówi, czy da się przejść prosto, a `wayToward`/`walkStep` wyznaczają najkrótsze obejście: między domami, przez przełęcz, po moście;
+  - komórka siatki bitwy przy domie (do 1 m od ściany) liczy się jako zabudowa, a ruch tuż przy przeszkodzie kosztuje więcej, więc kompanie idą środkiem ulicy i przełęczy, nie po ścianach; po skosie nie przeciskają się między dwoma domami;
+  - w odtwarzaniu każdy żołnierz idzie na swoje miejsce w szyku tylko po wolnym terenie, a miejsce w szyku za domem przesuwa się bliżej sztandaru.
 - Wygląd pola (trawa, drzewa, światło, niebo, woda lub lawa) zależy od strefy, w której leży miasto (`src/game/battle/looks.ts`). Wygląd nie zmienia wyniku.
 
 ## Rozstawienie (opcjonalne)
@@ -59,6 +65,7 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 - W swoich ziemiach kompanie odzyskują co miesiąc 25% pełnego stanu.
 - Raport po bitwie ma przycisk „Zobacz bitwę”: ostatnie 8 bitew da się odtworzyć dokładnie, bo ta sama konfiguracja zawsze daje tę samą bitwę.
 - Na mapie świata armie i bandy maszerują jako kolumna figurek za sztandarem.
+- Zajęcie miasta: armia stojąca we wrogim mieście, w którym nie ma już wrogich oddziałów, dostaje rozkaz „Zajmij miasto”. Trwa to 6 + 3 × poziom posterunku dni (dwa razy dłużej za murami). Wymarsz, rozbicie armii albo zmiana właściciela przerywa zajmowanie; wrogie oddziały w mieście je wstrzymują do czasu bitwy. Po zajęciu miasto z budynkami i ludźmi przechodzi na zdobywcę, gubernator odchodzi, a budowy dawnego właściciela w tym mieście przepadają. Liczby są wstępne, do strojenia.
 
 ## Kolejne kroki
 

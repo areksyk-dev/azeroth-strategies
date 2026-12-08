@@ -2,9 +2,10 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import type { CompanyDef } from "../../core/data/types";
-import { MOVE_COST, cellAt, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field, type SiteFeature } from "../../core/battle/field";
+import { cellAt, groundAt, siteGround, siteHeight, type BattleSiteDef, type Field, type SiteFeature } from "../../core/battle/field";
 import type { Vec2 } from "../../core/data/types";
 import { distToRingEdge } from "../../core/geo/geometry";
+import { clearLine, nearestWalkable, walkStep, walkable } from "../../core/battle/paths";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Frame, type Placement, type Shot } from "../../core/battle/sim";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MOUNTED, kitMesh, kitModel, loadKit, setFrame, variantOf, type Clip, type Kit, type KitModel, type Variant } from "./kit";
@@ -728,7 +729,6 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
   const site = field.site;
   const [W, H] = site.size;
   /** Exact ground (the 4 m grid is too coarse at a bridge's edge). */
-  const dry = (x: number, z: number) => x >= 0 && z >= 0 && x < W && z < H && MOVE_COST[siteGround(site, [x, z])] < Infinity;
   const ground = (x: number, z: number) => surfaceY(site, Math.max(0, Math.min(W - 0.01, x)), Math.max(0, Math.min(H - 0.01, z)));
   const looks = useMemo(() => regs.map((r) => lookOf(r.company)), [regs]);
   const [kit, setKit] = useState<Kit | null>(null);
@@ -872,7 +872,7 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
             let d = 0;
             while (d < full / 2 + 1) {
               const x = cx + cs * dir * (d + 0.5), z = cz - sn * dir * (d + 0.5);
-              if (x < 0 || z < 0 || x >= W || z >= H || MOVE_COST[groundAt(field, x, z)] === Infinity) break;
+              if (!walkable(field, x, z)) break;
               d += 0.5;
             }
             return d;
@@ -902,12 +902,15 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
         const slot: [number, number] = [slotOf[0] + s.jx * (narrowed ? 0.3 : 1), slotOf[1] + s.jz];
         let tx = a.x + slot[0] * cs - slot[1] * sn;
         let tz = a.y - slot[0] * sn - slot[1] * cs;
-        // Nobody stands in the river or inside a house: squeeze towards the standard instead.
-        if (alive && !dry(tx, tz)) {
-          for (const f of [0.7, 0.45, 0.2, 0]) {
+        // Nobody stands in the river, on rock or inside a house, nor on the far side of one from his
+        // standard: squeeze towards the standard instead.
+        if (alive && !clearLine(field, a.x, a.y, tx, tz)) {
+          let placed = false;
+          for (const f of [0.7, 0.45, 0.2]) {
             const x = a.x + slot[0] * f * cs - slot[1] * Math.max(f, 0.5) * sn, z = a.y - slot[0] * f * sn - slot[1] * Math.max(f, 0.5) * cs;
-            if (dry(x, z)) { tx = x; tz = z; break; }
+            if (clearLine(field, a.x, a.y, x, z)) { tx = x; tz = z; placed = true; break; }
           }
+          if (!placed) [tx, tz] = nearestWalkable(field, a.x, a.y, 6) ?? [a.x, a.y];
         }
         if (alive && a.state === STATE_CODE.fighting && slot[1] < 1.2) {
           // The front ranks press in and sway back and forth.
@@ -922,14 +925,10 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
           if (!s.placed || d > 25 || !result) { s.x = tx; s.z = tz; s.yaw = yaw; s.placed = true; }
           else {
             const step = Math.min(d, (regs[s.reg].company.role === "cavalry" ? 1.6 : 0.9) * s.pace * dTicks + delta * 0.6);
-            if (d > 0.01) {
-              let nx = s.x + ((tx - s.x) / d) * step, nz = s.z + ((tz - s.z) / d) * step;
-              // A straight line to the slot may cross water: then follow the standard, whose path is dry.
-              if (!dry(nx, nz)) {
-                const dc = Math.hypot(a.x - s.x, a.y - s.z) || 1;
-                nx = s.x + ((a.x - s.x) / dc) * step; nz = s.z + ((a.y - s.z) / dc) * step;
-              }
-              s.x = nx; s.z = nz;
+            if (d > 0.01 && step > 0) {
+              // Straight to his place when nothing is in the way, else round the houses, rocks and
+              // water along the shortest walk (core/battle/paths): never through them.
+              [s.x, s.z] = walkStep(field, s.x, s.z, tx, tz, step);
             }
             // Soldiers catching up with their place walk, even when the company stands.
             if (d > 0.6 && act === "idle") act = "walk";
@@ -1005,7 +1004,9 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
         const k = result && last !== undefined && t - last < 10 ? Math.min(1, (t - last - it.slot * 0.6) / 5) : -1;
         const { arm, recoil } = engineMotion(kind, k < 0 && result && last !== undefined && t - last < 10 ? 1 : k, model);
         const off = (it.slot - (it.of - 1) / 2) * engineGap(kind), ahead = engineAhead(kind) - recoil;
-        const x = a.x + sn * ahead + cs * off, z = a.y + cs * ahead - sn * off;
+        let x = a.x + sn * ahead + cs * off, z = a.y + cs * ahead - sn * off;
+        // An engine never stands in a house or the river: it keeps to the battery's own ground.
+        if (!clearLine(field, a.x, a.y, x, z)) [x, z] = nearestWalkable(field, a.x, a.y, 6) ?? [a.x, a.y];
         q.setFromEuler(e.set(0, face[it.reg], 0));
         v.set(x - W / 2, gone ? -500 : ground(x, z), z - H / 2);
         m.compose(v, q, one);

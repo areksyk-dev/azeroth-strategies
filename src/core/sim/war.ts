@@ -57,12 +57,24 @@ export interface BattleRecord {
   losses?: [number, number];
 }
 
+/** An army taking over a hostile town: it must stand there, unbeaten, for the given days. */
+export interface Occupation {
+  unit: number;
+  city: Id;
+  daysLeft: number;
+  daysTotal: number;
+}
+
 export interface WarState {
   pending?: BattleRecord;
   history: BattleRecord[];
+  occupations?: Occupation[];
 }
 
 const HISTORY = 8;
+/** Days to take over a town: a base, more for every outpost level, doubled behind walls. */
+const OCCUPY_BASE_DAYS = 6;
+const OCCUPY_DAYS_PER_LEVEL = 3;
 /** How a bandit band or a camp's garrison is made up (cycled until the strength is reached). */
 const BANDIT_ROSTER = ["militia", "militia", "longbow_company", "footmen", "militia", "mounted_patrol", "longbow_company", "footmen"];
 const MAX_BANDIT_COMPANIES = 12;
@@ -329,6 +341,100 @@ export class WarSystem {
       to = ways.find((id) => e.ownerOf(id) === u.faction) ?? ways[0];
     }
     if (to && to !== city) e.orderMove(u, to);
+  }
+
+  // ------------------------------------------------------------- taking a town
+
+  /** Days an army needs to take a town over. */
+  occupyDays(city: Id) {
+    const level = Math.max(1, this.engine.state.cities[city]?.level ?? 1);
+    const walled = this.field(city).site.features.some((f) => f.kind === "walls");
+    return (OCCUPY_BASE_DAYS + OCCUPY_DAYS_PER_LEVEL * level) * (walled ? 2 : 1);
+  }
+
+  occupation(unit: number) {
+    return this.state.occupations?.find((o) => o.unit === unit);
+  }
+
+  /** Armed forces of another faction standing in the town (they must be beaten first). */
+  private defendersOf(city: Id, faction: Id) {
+    return this.engine.state.units.filter((x) => x.at === city && !x.leg && x.faction !== faction && (x.kind === "army" || x.kind === "raiders"));
+  }
+
+  canOccupy(faction: Id, unitId: number): { ok: boolean; reason?: string } {
+    const e = this.engine;
+    const u = e.state.units.find((x) => x.id === unitId);
+    if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twoja armia." };
+    if (u.kind !== "army") return { ok: false, reason: "Miasto zajmuje tylko armia." };
+    if (u.leg || u.route.length) return { ok: false, reason: "Armia musi stać w mieście." };
+    const owner = e.ownerOf(u.at);
+    if (!owner) return { ok: false, reason: "To miejsce nie ma właściciela: zajmują je budowniczowie." };
+    if (owner === faction) return { ok: false, reason: "To już Twoje miasto." };
+    if (this.occupation(u.id)) return { ok: false, reason: "Armia już zajmuje to miasto." };
+    if (this.defendersOf(u.at, faction).length) return { ok: false, reason: "W mieście stoją wrogie oddziały: najpierw trzeba je pobić." };
+    return { ok: true };
+  }
+
+  occupy(faction: Id, unitId: number) {
+    const r = this.canOccupy(faction, unitId);
+    if (!r.ok) return r;
+    const e = this.engine;
+    const u = e.state.units.find((x) => x.id === unitId)!;
+    const days = this.occupyDays(u.at);
+    (this.state.occupations ??= []).push({ unit: u.id, city: u.at, daysLeft: days, daysTotal: days });
+    const c = e.cityById.get(u.at)!;
+    e.log(faction, `${u.name} zajmuje ${c.name} (${days} dni).`, c.region);
+    const owner = e.ownerOf(u.at)!;
+    e.log(owner, `${u.name} (${e.scenario.factions.find((f) => f.id === faction)?.name ?? faction}) zajmuje ${c.name}.`, c.region);
+    return r;
+  }
+
+  /** Each day: occupations go on while the army stands in the town and nobody fights it there. */
+  daily() {
+    const list = this.state.occupations;
+    if (!list?.length) return;
+    const e = this.engine;
+    this.state.occupations = list.filter((o) => {
+      const u = e.state.units.find((x) => x.id === o.unit);
+      // Gone, beaten, marched off, or the town changed hands meanwhile: it is over.
+      if (!u || u.leg || u.route.length || u.at !== o.city || e.ownerOf(o.city) === u.faction || !e.ownerOf(o.city)) return false;
+      // Hostile troops in the town hold it up until the battle is fought.
+      if (this.defendersOf(o.city, u.faction).length) return true;
+      if (--o.daysLeft > 0) return true;
+      this.capture(o.city, u);
+      return false;
+    });
+    if (!this.state.occupations.length) this.state.occupations = undefined;
+  }
+
+  /** The town changes hands: buildings and people stay; the old owner's work there stops. */
+  capture(city: Id, u: Unit) {
+    const e = this.engine;
+    const cs = e.state.cities[city];
+    const c = e.cityById.get(city);
+    if (!cs || !c) return;
+    const old = cs.owner;
+    cs.owner = u.faction;
+    delete cs.governor;
+    const of = old ? e.state.factions[old] : undefined;
+    if (of) of.projects = of.projects.filter((p) => p.city !== city);
+    const g = e.unitLeader(u);
+    if (g) g.xp = (g.xp ?? 0) + 8;
+    const name = (f: Id | null) => e.scenario.factions.find((x) => x.id === f)?.name ?? f ?? "";
+    e.log(u.faction, `${c.name} należy teraz do nas: ${u.name} zajęła miasto.`, c.region);
+    if (old) e.log(old, `Utraciliśmy ${c.name}: miasto zajęła ${name(u.faction)}.`, c.region);
+    for (const [f, won] of [[u.faction, true], [old, false]] as const) {
+      const fs = f ? e.state.factions[f] : undefined;
+      if (fs) e.wilds.notify(fs, {
+        title: won ? `Zajęto ${c.name}` : `Utracono ${c.name}`,
+        text: won
+          ? `${u.name} wkracza na rynek ${c.name}. Mieszkańcy i budynki zostają; miasto płaci teraz nam.`
+          : `${name(u.faction)} zajmuje ${c.name}. Budowy, które tam prowadziliśmy, przepadły.`,
+        lines: [`Dawny właściciel: ${name(old)}.`],
+        city,
+        button: "Rozumiem",
+      });
+    }
   }
 
   /** Each month, companies in their own lands fill their ranks again. */

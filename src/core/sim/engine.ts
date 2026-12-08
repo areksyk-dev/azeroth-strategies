@@ -49,6 +49,7 @@ export type Command =
   | { type: "appoint"; faction: Id; seat: CouncilSeat; leader: number | null }
   | { type: "stop"; faction: Id; unit: number }
   | { type: "fightBattle"; faction: Id; deploy?: (Placement | undefined)[] }
+  | { type: "occupy"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number }
   | WildsCommand;
 
@@ -1289,6 +1290,8 @@ export class Engine {
         if (!rec || !rec.sides.some((s) => s.faction === cmd.faction)) return { ok: false, reason: "Żadna bitwa nie czeka." };
         return this.war.fight(rec.sides[0].faction === cmd.faction ? cmd.deploy : undefined);
       }
+      case "occupy":
+        return this.war.occupy(cmd.faction, cmd.unit);
       case "stop": {
         const u = this.state.units.find((x) => x.id === cmd.unit);
         if (!u || u.faction !== cmd.faction) return { ok: false, reason: "To nie jest Twój oddział." };
@@ -1558,6 +1561,7 @@ export class Engine {
     if (s.war?.pending) return;
     s.tick++;
     this.moveUnits();
+    this.war.daily();
     this.wilds.daily();
     for (const fid of s.factionOrder) this.progressProjects(s.factions[fid]);
     const cal = this.content.rules.calendar;

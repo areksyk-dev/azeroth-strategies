@@ -102,4 +102,40 @@ describe("battles in the campaign", () => {
     const start = runBattle(e.war.setup(fought)).start.u.slice(0, 2).map((u) => [u[0], u[1]]);
     expect(start).not.toEqual(auto);
   });
+
+  it("an army takes a hostile town over by standing in it unopposed; a defending army must be beaten first", () => {
+    const e = game();
+    const town = e.owned("f_hills")[0];
+    expect(town).toBeDefined();
+    const mine = army(e, me, town, ["royal_guard", "footmen"]);
+    const guard = army(e, "f_hills", town, ["militia"]);
+    // Hostile troops in the town: no takeover yet.
+    expect(e.war.canOccupy(me, mine.id).ok).toBe(false);
+    e.state.units = e.state.units.filter((u) => u !== guard);
+    expect(e.apply({ type: "occupy", faction: me, unit: mine.id }).ok).toBe(true);
+    const days = e.war.occupyDays(town);
+    expect(e.war.occupation(mine.id)!.daysTotal).toBe(days);
+    for (let i = 0; i < days - 1; i++) e.step();
+    expect(e.ownerOf(town)).toBe("f_hills");
+    e.step();
+    expect(e.ownerOf(town)).toBe(me);
+    expect(e.war.occupation(mine.id)).toBeUndefined();
+    expect(e.state.factions[me].notices?.some((n) => n.title.includes("Zajęto"))).toBe(true);
+    // Saved and loaded, the town stays taken.
+    const back = fromSave(JSON.parse(JSON.stringify(toSave(e.state))), data());
+    expect("state" in back && back.state?.cities[town].owner).toBe(me);
+  });
+
+  it("marching off breaks the takeover off", () => {
+    const e = game();
+    const town = e.owned("f_hills")[0];
+    const mine = army(e, me, town, ["footmen"]);
+    expect(e.apply({ type: "occupy", faction: me, unit: mine.id }).ok).toBe(true);
+    e.step();
+    const away = e.graph.neighbours(town).map((x) => x.to).find((id) => e.canMove(me, mine.id, id).ok)!;
+    expect(e.apply({ type: "move", faction: me, unit: mine.id, city: away }).ok).toBe(true);
+    for (let i = 0; i < 60; i++) e.step();
+    expect(e.ownerOf(town)).toBe("f_hills");
+    expect(e.war.occupation(mine.id)).toBeUndefined();
+  });
 });
