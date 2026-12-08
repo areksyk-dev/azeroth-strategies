@@ -90,6 +90,12 @@ Każdy podregion Elwynn Forest, Westfall, Duskwood, Redridge, Burning Steppes, B
 | Reefscale Siren | The Vile Reef | tak | 1320 | Perły z jeziora, Skrytka korsarzy, Kryształy pyłowe |
 | Southwatch Shore Crawler | Southwatch Landing | nie | 900 | Wolne łowiska, Perły z jeziora |
 
+## Królestwa komputera
+Co miesiąc, obok budowania i zajmowania miast, królestwo komputera wydaje jeden rozkaz w dziczy:
+- wysyła wolnych zwiadowców na swoje wykopaliska (zwiadowcy pracujący w jednym lochu nie są zabierani do innego ani na rozpoznanie), a na etap rajdowy najbliższą armię o wystarczającej mocy,
+- zabija potwora, przy którym stoi jego dość silna armia,
+- wysyła najbliższą wolną armię (do 120 dni drogi) na potwora w swoim mieście albo w wolnym mieście obok swoich ziem, najpierw na wrogie, od najsłabszego.
+
 ## Wydarzenia
 Okno wydarzenia (jak w Stellaris) pauzuje grę. Rozpoznanie miejsca przez zwiadowców ma 25% szans na wydarzenie z puli zwiadu (obok dotychczasowych anomalii).
 

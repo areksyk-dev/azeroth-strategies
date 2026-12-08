@@ -1780,6 +1780,8 @@ export class Engine {
     const rules = this.content.rules;
     const own = this.owned(fid);
     if (!own.length) return;
+    // The wilds (monsters, dig sites) take their own order, alongside the building below.
+    this.wilds.aiTurn(fid);
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;
@@ -1804,7 +1806,13 @@ export class Engine {
       return void this.apply({ type: "claim", faction: fid, city: best });
     }
     const surveyable = frontier.filter((c) => this.canSurvey(fid, c).ok);
-    if (surveyable.length) this.apply({ type: "survey", faction: fid, city: surveyable[Math.floor(nextRandom(this.state) * surveyable.length)] });
+    if (surveyable.length) {
+      const city = surveyable[Math.floor(nextRandom(this.state) * surveyable.length)];
+      // Scouts working a dig site stay at it.
+      const digging = this.wilds.diggers(fid);
+      const scout = this.unitsOf(fid).find((u) => u.kind === "scout" && !digging.has(u.id) && this.pickScout(fid, city, u.id));
+      if (scout) this.apply({ type: "survey", faction: fid, city, unit: scout.id });
+    }
     void rules;
   }
 
