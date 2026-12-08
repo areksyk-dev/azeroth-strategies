@@ -18,7 +18,7 @@ import { CameraRig, type CameraFocus } from "./CameraRig";
 import { UnitBoxSelection, unitMarkerName } from "./UnitBoxSelection";
 import { MarchRoutes } from "./MarchRoutes";
 import { MarchingSquad } from "./MarchingSquad";
-import { RegionView } from "./RegionView";
+import { LocationView } from "../location/LocationView";
 import { Woodlands } from "./Woodlands";
 import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, unitIconTexture, yieldsTexture } from "./meshes";
 import { HILL_GLYPHS, MOUNTAIN_GLYPHS, RELIEF_GLYPHS, SCREE_GLYPHS, reliefTexture } from "./relief";
@@ -97,45 +97,59 @@ export function MapView(props: Props) {
     return true;
   }, [props.data.world, onRegionView]);
   const zoomOut = useCallback(() => onRegionView(null), [onRegionView]);
+  // The place shown when inside a subregion: its main town, or one reached by a road sign.
+  const [picked, setPicked] = useState<Id | null>(null);
+  const settlementsById = useMemo(() => new Map(props.data.world.settlements.map((s) => [s.id, s])), [props.data.world]);
+  const place = region && (picked && settlementsById.get(picked)?.region === region.id ? picked
+    : (props.data.world.settlements.find((s) => s.region === region.id && s.role === "center") ?? props.data.world.settlements.find((s) => s.region === region.id))?.id);
+  const goToPlace = useCallback((id: Id) => {
+    const s = settlementsById.get(id);
+    if (!s) return;
+    setPicked(id);
+    if (s.region !== props.regional) onRegionView(s.region);
+  }, [settlementsById, props.regional, onRegionView]);
   return (
     <MapCtx.Provider value={ctx}>
+    {region && place ? (
+      <LocationView key={region.id} data={props.data} state={props.state} region={region} place={place} graph={graph} seen={seen}
+        dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
+        onPlace={goToPlace} onSelectCity={props.onSelectCity} onEnterCity={props.onEnterCity} onOrder={props.onOrder}
+        onContext={props.onContext} onZoomOut={zoomOut} />
+    ) : (
     <Canvas
-      camera={{ fov: 38, near: 20, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
-      gl={{ antialias: true, logarithmicDepthBuffer: true }}
-      onPointerMissed={() => { if (!region) props.onSelect(null); }}
-      style={{ position: "absolute", inset: 0 }}
-    >
-      <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
-      <CameraRig size={[w, h]} focus={props.focus} active={!region} onZoomIn={zoomIn} />
-      {region ? (
-        <RegionView key={region.id} data={props.data} state={props.state} region={region} graph={graph} seen={seen}
-          routes={routes} dayFraction={props.dayFraction} focus={props.focus} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
-          onSelectCity={props.onSelectCity} onEnterCity={props.onEnterCity} onOrder={props.onOrder} onContext={props.onContext} onZoomOut={zoomOut} />
-      ) : <>
-        <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
-        <Ground size={[w, h]} ocean={ocean} />
-        <Regions {...props} landBorders={landBorders} />
-        <Features data={props.data} ocean={ocean} />
-        <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />
-        {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
-        {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
-        <Sketches data={props.data} />
-        <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
-        {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
-        <Roads data={props.data} mode={props.mode} />
-        <MarchRoutes routes={routes} height={worldRouteHeight} />
-        {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
-        {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
-        <Settlements data={props.data} state={props.state} />
-        <Outposts data={props.data} state={props.state} />
-        <WildMarkers data={props.data} state={props.state} seen={seen} />
-        <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
-        <Labels data={props.data} state={props.state} />
-        <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
-        <SettlementYields data={props.data} state={props.state} />
-        <AreaLabels data={props.data} terrain={props.mode === "terrain"} />
-      </>}
-    </Canvas>
+        camera={{ fov: 38, near: 20, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
+        gl={{ antialias: true, logarithmicDepthBuffer: true }}
+        onPointerMissed={() => props.onSelect(null)}
+        style={{ position: "absolute", inset: 0 }}
+      >
+        <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
+        <CameraRig size={[w, h]} focus={props.focus} active onZoomIn={zoomIn} />
+        <>
+          <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
+          <Ground size={[w, h]} ocean={ocean} />
+          <Regions {...props} landBorders={landBorders} />
+          <Features data={props.data} ocean={ocean} />
+          <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />
+          {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
+          {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
+          <Sketches data={props.data} />
+          <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
+          {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
+          <Roads data={props.data} mode={props.mode} />
+          <MarchRoutes routes={routes} height={worldRouteHeight} />
+          {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
+          {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
+          <Settlements data={props.data} state={props.state} />
+          <Outposts data={props.data} state={props.state} />
+          <WildMarkers data={props.data} state={props.state} seen={seen} />
+          <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
+          <Labels data={props.data} state={props.state} />
+          <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
+          <SettlementYields data={props.data} state={props.state} />
+          <AreaLabels data={props.data} terrain={props.mode === "terrain"} />
+        </>
+      </Canvas>
+    )}
     <div ref={box} className="unit-selection-box" aria-hidden="true" />
     {(region || selectedRegion) && (
       <div className="region-view-controls">
@@ -143,7 +157,7 @@ export function MapView(props: Props) {
           <span>{region.name}</span>
           <button type="button" className="btn" onClick={zoomOut}>Wróć na mapę świata</button>
         </> : (
-          <button type="button" className="btn" onClick={() => onRegionView(selectedRegion!.id)}>Wejdź do podregionu 3D</button>
+          <button type="button" className="btn" onClick={() => onRegionView(selectedRegion!.id)}>Wejdź do podregionu</button>
         )}
       </div>
     )}
