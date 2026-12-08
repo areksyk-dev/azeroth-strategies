@@ -1,4 +1,5 @@
 import type { WarState } from "./war";
+import type { DiplomacyState } from "./diplomacy";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
@@ -192,6 +193,8 @@ export interface GameState {
   wilds?: WildsState;
   /** Battles: the one waiting for the player, and the last few fought. */
   war?: WarState;
+  /** Relations, treaties, claims, wars and peace. Created on first use. */
+  diplomacy?: DiplomacyState;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {

@@ -14,6 +14,7 @@ import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { WarSystem } from "./war";
+import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
 import type { Placement } from "../battle/sim";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Leader, type Project, type Unit } from "./state";
 
@@ -51,6 +52,7 @@ export type Command =
   | { type: "fightBattle"; faction: Id; deploy?: (Placement | undefined)[] }
   | { type: "occupy"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number }
+  | { type: "diplomacy"; faction: Id; act: DiplomacyAct }
   | WildsCommand;
 
 export interface CommandResult {
@@ -168,6 +170,8 @@ export class Engine {
   readonly wilds: WildsSystem;
   /** Battles in the campaign. */
   readonly war: WarSystem;
+  /** Relations, treaties, claims, wars and peace (docs/systems/DIPLOMACY.md). */
+  readonly diplomacy: DiplomacySystem;
   readonly data: GameData;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
@@ -191,6 +195,7 @@ export class Engine {
     }
     this.wilds = new WildsSystem(this);
     this.war = new WarSystem(this);
+    this.diplomacy = new DiplomacySystem(this);
     if (!state.wilds) this.wilds.initialize();
   }
 
@@ -979,7 +984,14 @@ export class Engine {
     const from = u.leg ? u.leg.to : u.at;
     if (!u.leg && u.at === city) return { ok: false, reason: "Oddział już tam jest." };
     if (u.leg && (city === u.leg.to || city === u.leg.from)) return { ok: true };
-    if (from !== city && !this.graph.path(from, city)) return { ok: false, reason: "Żadna droga tam nie prowadzi." };
+    const path = from === city ? undefined : this.graph.path(from, city);
+    if (from !== city && !path) return { ok: false, reason: "Żadna droga tam nie prowadzi." };
+    // Armies cross foreign lands only at war, with military access, or as allies.
+    if (u.kind === "army") for (const c of path?.cities.slice(1) ?? [city]) {
+      const owner = this.ownerOf(c);
+      if (owner && !this.diplomacy.hasAccess(faction, owner))
+        return { ok: false, reason: `Droga wiedzie przez ${this.cityById.get(c)?.name ?? c}: brak dostępu wojskowego do ziem ${this.diplomacy.name(owner)}.` };
+    }
     return { ok: true };
   }
 
@@ -1221,6 +1233,7 @@ export class Engine {
       bag: { gold: -military.used * military.surcharge },
     });
     lines.push(...this.wilds.incomeLines(faction));
+    lines.push(...this.diplomacy.incomeLines(faction));
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     if (recipes.length) {
@@ -1292,6 +1305,11 @@ export class Engine {
       }
       case "occupy":
         return this.war.occupy(cmd.faction, cmd.unit);
+      case "diplomacy": {
+        const r = this.diplomacy.apply(cmd.faction, cmd.act);
+        f.income = this.monthlyBalance(cmd.faction).total;
+        return r;
+      }
       case "stop": {
         const u = this.state.units.find((x) => x.id === cmd.unit);
         if (!u || u.faction !== cmd.faction) return { ok: false, reason: "To nie jest Twój oddział." };
@@ -1710,6 +1728,7 @@ export class Engine {
     }
     this.wilds.monthly();
     this.war.monthly();
+    this.diplomacy.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 

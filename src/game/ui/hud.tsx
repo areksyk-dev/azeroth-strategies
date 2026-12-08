@@ -69,7 +69,7 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "armies", name: "Armie", icon: "sword", ready: true },
   { id: "fleets", name: "Floty", icon: "ship", ready: false },
   { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
-  { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: false },
+  { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: true },
   { id: "politics", name: "Polityka", icon: "people", ready: true },
   { id: "trade", name: "Handel", icon: "crate", ready: false },
   { id: "espionage", name: "Szpiegostwo", icon: "eye", ready: false },

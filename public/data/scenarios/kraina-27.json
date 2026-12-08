@@ -13,6 +13,7 @@
   "factions": [
     {
       "id": "f_crown",
+      "profile": "stormwind",
       "name": "Królestwo Stormwind",
       "adjective": "Stormwind",
       "color": "#2f5fa8",
@@ -39,6 +40,7 @@
     },
     {
       "id": "f_coast",
+      "profile": "coastmen",
       "name": "Coastmen",
       "adjective": "coastal",
       "color": "#8a2f2f",

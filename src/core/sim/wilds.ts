@@ -332,7 +332,7 @@ export class WildsSystem {
       if (d >= range) continue;
       for (const edge of e.graph.neighbours(queue[i])) if (!dist.has(edge.to)) (dist.set(edge.to, d + 1), queue.push(edge.to));
     }
-    return queue.filter((c) => c !== camp.city && e.ownerOf(c) && e.ownerOf(c) !== fid && !e.isImpassable(c)).sort();
+    return queue.filter((c) => c !== camp.city && e.ownerOf(c) && e.ownerOf(c) !== fid && !e.isImpassable(c) && !e.diplomacy.spared(fid, c)).sort();
   }
 
   /** A raiding band reached a town: the target, or home with the loot. Returns true when the unit is gone. */
