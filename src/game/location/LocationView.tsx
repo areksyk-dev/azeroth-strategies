@@ -28,9 +28,10 @@ interface Props {
   seen: Set<Id>;
   dayFraction: () => number;
   selectedUnits: number[];
+  /** Places that have a painted map: road signs lead only there. */
+  painted: Set<Id>;
   onPlace: (id: Id) => void;
   onSelectCity?: (id: Id) => void;
-  onEnterCity?: (id: Id) => void;
   onOrder?: (city: Id, at: { x: number; y: number }) => void;
   onSelectUnit?: (id: number | null) => void;
   onContext?: (menu: MapMenu) => void;
@@ -210,7 +211,6 @@ function LocationScene(props: Live) {
         else if (nearCentre(p)) P.onSelectCity?.(loc.place);
         else P.onSelectUnit?.(null);
       };
-      const onDbl = (e: MouseEvent) => { if (nearCentre(toWorld(e.clientX, e.clientY))) live.current.onEnterCity?.(loc.place); };
       const onCtx = (e: MouseEvent) => {
         e.preventDefault();
         const u = unitAt(toWorld(e.clientX, e.clientY)), P = live.current;
@@ -221,14 +221,12 @@ function LocationScene(props: Live) {
       el.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
-      el.addEventListener("dblclick", onDbl);
       el.addEventListener("contextmenu", onCtx);
       cleanups.push(() => {
         el.removeEventListener("wheel", onWheel);
         el.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
-        el.removeEventListener("dblclick", onDbl);
         el.removeEventListener("contextmenu", onCtx);
       });
 
@@ -374,7 +372,8 @@ function LocationScene(props: Live) {
           {monsters.map((m) => <span key={m.id} className={`location-monster${m.hostile ? " hostile" : ""}`}>{m.hostile ? "☠" : "◆"} {m.name}</span>)}
         </div>
         {loc.routes.map((r, i) => loc.routes.findIndex((x) => x.toId === r.toId) === i && (
-          <button key={i} type="button" className="location-sign" title={`Idź do: ${r.to}`}
+          <button key={i} type="button" className={`location-sign${props.painted.has(r.toId) ? "" : " unpainted"}`}
+            title={props.painted.has(r.toId) ? `Idź do: ${r.to}` : `${r.to}: mapa 2D wkrótce (prawy klik: wyślij oddział)`}
             ref={(n) => { if (n) labels.current.set(String(i), n); else labels.current.delete(String(i)); }}
             onClick={() => props.onPlace(r.toId)}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); props.onOrder?.(r.toId, { x: e.clientX, y: e.clientY }); }}>

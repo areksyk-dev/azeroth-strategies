@@ -103,6 +103,14 @@ def main(src, meta_path, out):
     cv2.imwrite(f"{out}/walk.png", cv2.resize(walk, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST))
     place = {"place": meta["place"], "region": meta["region"], "view": meta["view"], "px": [W, H], "centre": centre, "routes": routes}
     json.dump(place, open(f"{out}/place.json", "w"), indent=1)
+    # The game opens only places listed in maps2d/index.json.
+    index_path = f"{out}/../index.json"
+    try:
+        index = json.load(open(index_path))
+    except FileNotFoundError:
+        index = []
+    if meta["place"] not in index:
+        json.dump(sorted(index + [meta["place"]]), open(index_path, "w"))
     print(f"{meta['place']}: {len(routes)} routes, road {road.mean():.0%}, canopy {canopy.mean():.0%}, roofs {roof.mean():.0%}, water {water.mean():.0%}")
 
 

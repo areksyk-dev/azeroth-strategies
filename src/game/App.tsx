@@ -203,7 +203,6 @@ export function App({ data: rawData }: { data: GameData }) {
           setSelectedCity(id);
           if (regional && id) setTab("region");
         }}
-        onEnterCity={(id) => { setSpeed(0); setTown(id); }}
         onOrder={(id, at) => setCtx({ ...at, city: id })}
         onContext={setCtx}
         onSelect={(id) => {
@@ -221,7 +220,6 @@ export function App({ data: rawData }: { data: GameData }) {
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onView3D={() => { setSpeed(0); setTown(managedCity); }}
         onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
         onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
       {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}
@@ -255,11 +253,6 @@ export function App({ data: rawData }: { data: GameData }) {
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}
-      {selectedCity && !managedCity && !engine.isCrossroads(selectedCity) && !town && !battle && (
-        <button type="button" className="rbtn enter-town" onClick={() => { setSpeed(0); setTown(selectedCity); }}>
-          Wejdź do osady: {data.world.settlements.find((s) => s.id === selectedCity)?.name ?? selectedCity} (3D)
-        </button>
-      )}
       {town && !battle && <TownView data={data} engine={engine} city={town} onBattle={(id) => setBattle(id)}
         onClose={() => { setTown(null); if (location.hash.startsWith("#osada=")) history.replaceState(null, "", location.pathname + location.search); }} />}
       {state.war?.pending && !fight && (
