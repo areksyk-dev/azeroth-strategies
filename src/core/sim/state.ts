@@ -1,3 +1,5 @@
+import type { WarState } from "./war";
+import type { DiplomacyState } from "./diplomacy";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
@@ -54,6 +56,8 @@ export interface Unit {
   /** Company levels keyed by roster slot. Missing entries start at level 1. */
   companyLevels?: Record<number, number>;
   companyKits?: Record<number, EquippedKit>;
+  /** Soldiers left in companies that took losses, keyed by roster slot. Missing entries are at full strength. */
+  companyMen?: Record<number, number>;
   /** The city it stands in (or has just left, while on a leg). */
   at: Id;
   /** Cities still to visit after `at` (or after the end of the current leg). */
@@ -113,6 +117,8 @@ export interface WildNotice {
   lines: string[];
   button?: string;
   city?: Id;
+  /** A battle report: the battle can be watched again. */
+  battle?: number;
 }
 
 /** The wilds' shared state: slain monsters, bandit camps, plundered towns, deposits found by events. */
@@ -185,6 +191,10 @@ export interface GameState {
   units: Unit[];
   log: LogEntry[];
   wilds?: WildsState;
+  /** Battles: the one waiting for the player, and the last few fought. */
+  war?: WarState;
+  /** Relations, treaties, claims, wars and peace. Created on first use. */
+  diplomacy?: DiplomacyState;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {

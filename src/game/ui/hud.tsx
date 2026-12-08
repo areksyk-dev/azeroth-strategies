@@ -69,7 +69,7 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "armies", name: "Armie", icon: "sword", ready: true },
   { id: "fleets", name: "Floty", icon: "ship", ready: false },
   { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
-  { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: false },
+  { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: true },
   { id: "politics", name: "Polityka", icon: "people", ready: true },
   { id: "trade", name: "Handel", icon: "crate", ready: false },
   { id: "espionage", name: "Szpiegostwo", icon: "eye", ready: false },
@@ -700,7 +700,8 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   const here = data.world.settlements.find((c) => c.id === u.at);
   const dest = data.world.settlements.find((c) => c.id === (u.route.at(-1) ?? u.leg?.to));
   const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
-  const status = dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${here?.name}`;
+  const occ = engine.war.occupation(u.id);
+  const status = dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`;
   const cs = state.cities[u.at];
   const standing = !u.leg && !u.route.length;
   type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };
@@ -718,6 +719,9 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
           acts.push({ label: `Zbuduj: ${b.name}`, sub: crossroads ? "fortyfikacje" : b.trains ? (b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych") : "na złożu", res, run: () => onCommand({ type: "build", faction: me, city: u.at, building: b.id }) });
         }
       }
+    }
+    if (u.kind === "army" && standing && cs?.owner && cs.owner !== me && !engine.war.occupation(u.id)) {
+      acts.push({ label: `Zajmij miasto: ${here?.name ?? ""}`, sub: `${engine.war.occupyDays(u.at)} dni postoju, bez wrogich oddziałów w mieście`, res: engine.war.canOccupy(me, u.id), run: () => onCommand({ type: "occupy", faction: me, unit: u.id }) });
     }
     acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
     const home = engine.homeCity(me);

@@ -98,22 +98,36 @@ describe("nomadic bandits", () => {
     expect(e.state.wilds!.camps.f_bandits.raiders).toBeGreaterThan(e.content.wilds!.bandits.raiderStrength);
   });
 
-  it("a garrison strong enough repels the band; an army storms the camp", () => {
+  it("an army in the town fights the band; an army storms the camp in battle", () => {
     const e = quiet(Engine.newGame(data()));
     const camp = e.state.wilds!.camps.f_bandits;
     camp.nextRaid = 1;
     until(e, () => e.unitsOf("f_bandits").some((u) => u.kind === "raiders"), 40);
     const band = e.unitsOf("f_bandits").find((u) => u.kind === "raiders")!;
     const owner = e.ownerOf(band.raid!.target)!;
-    army(e, owner, band.raid!.target, ["royal_guard", "royal_guard"]);
-    until(e, () => !e.state.units.includes(band));
+    army(e, owner, band.raid!.target, ["royal_guard", "royal_guard", "royal_guard"]);
+    // A battle with the player waits for the player and holds the clock.
+    until(e, () => !e.state.units.includes(band) || !!e.war.pending);
+    if (e.war.pending) {
+      const tick = e.state.tick;
+      e.step();
+      expect(e.state.tick).toBe(tick);
+      expect(e.apply({ type: "fightBattle", faction: owner }).ok).toBe(true);
+    }
+    expect(e.state.units.includes(band)).toBe(false);
     expect(e.state.wilds!.plundered[band.raid!.target]).toBeUndefined();
+    const fought = e.war.state.history.at(-1)!;
+    expect(fought.sides[fought.winner!].faction).toBe(owner);
 
+    // A weak army may storm the camp, but the battle goes against it.
     const weak = army(e, me, camp.city, ["militia"]);
-    expect(e.apply({ type: "assault", faction: me, camp: "f_bandits", unit: weak.id }).ok).toBe(false);
-    weak.companies = Array(6).fill("royal_guard");
-    const gold = e.state.factions[me].resources.gold;
     expect(e.apply({ type: "assault", faction: me, camp: "f_bandits", unit: weak.id }).ok).toBe(true);
+    expect(e.apply({ type: "fightBattle", faction: me }).ok).toBe(true);
+    expect(e.state.wilds!.camps.f_bandits).toBeTruthy();
+    const strong = army(e, me, camp.city, Array(6).fill("royal_guard"));
+    const gold = e.state.factions[me].resources.gold;
+    expect(e.apply({ type: "assault", faction: me, camp: "f_bandits", unit: strong.id }).ok).toBe(true);
+    expect(e.apply({ type: "fightBattle", faction: me }).ok).toBe(true);
     expect(e.state.wilds!.camps.f_bandits).toBeUndefined();
     expect(e.state.factions[me].resources.gold).toBeGreaterThan(gold);
     expect(e.state.factions[me].notices?.some((n) => n.title === "Księga Bractwa")).toBe(true);

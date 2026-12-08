@@ -13,6 +13,17 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 - Każde miasto ma własne pole bitwy: prostokąt 160 × 110 jednostek z terenem (las, wzgórza, rzeka, bród, most, droga, zabudowa).
 - Kluczowe miasta mają pole przygotowane ręcznie w `public/data/battlesites/<id osady>.json` (pierwsze: Goldshire). Pozostałe dostają pole wygenerowane z terenu podregionu, inne dla każdego miasta (`generateSite`).
 - Siatka ruchu ma komórki 2 × 2. Rzeka i budynki są nieprzechodnie, bród jest bardzo wolny, las wolny, droga szybsza.
+- Góry i wyżyny (`peaks`, `mountains`, `volcanic`, `hills`, `redridge`...) dostają grzbiety: skalista grań jest nieprzechodnia, zbocza liczą się jako wzgórze.
+- Miasta-twierdze (`src/core/battle/towns.ts`: Stormwind, Stonewatch Keep, Nethergarde Keep, Blackrock Stronghold; Stonard z drewnianą palisadą) mają mury z wieżami. Mury są nieprzechodnie, przejść można tylko bramami. Za murami rozstawia się tylko obrońca miasta, a jego oddziały za murami tracą 40% mniej od strzał oddanych spoza murów (magia ignoruje tę osłonę).
+- Każde miejsce na mapie dostaje pole pasujące do siebie (`src/core/battle/places.ts`): plan według rodzaju osady (farma, tartak, kamieniołom, kopalnia, świątynia, strażnica, rozdroże, ruiny, port z pomostami) oraz ręczne plany miejsc kluczowych (Dark Portal, Karazhan, Blackrock Mountain, Gurubashi Arena, Zul'Gurub, Atal'Hakkar, Booty Bay, Westfall Lighthouse, Lakeshire i inne). Kultura osady (ludzie, orkowie, trolle, gobliny, krasnoludy) wybiera chaty, mury i barwy.
+- Lawa (Burning Steppes, tereny wulkaniczne) działa jak rzeka bez brodu: przejście tylko mostem.
+- Grzbiet może mieć przełęcze (`passes`): tam grań obniża się do stromego zbocza i tylko tamtędy da się ją przejść. W górach pole często dostaje odnogę grzbietu w poprzek doliny z przełęczą na drodze; obejście jest za jej podnóżem.
+- Przeszkody i drogi omijania (`src/core/battle/paths.ts`) leżą w logice, nie w widoku, więc obecny widok 3D i przyszły widok 2D korzystają z tego samego:
+  - mapa przejścia co 1 m: domy z marginesem 0,8 m (okapy), rzeki, lawa, skały, mury;
+  - `clearLine` mówi, czy da się przejść prosto, a `wayToward`/`walkStep` wyznaczają najkrótsze obejście: między domami, przez przełęcz, po moście;
+  - komórka siatki bitwy przy domie (do 1 m od ściany) liczy się jako zabudowa, a ruch tuż przy przeszkodzie kosztuje więcej, więc kompanie idą środkiem ulicy i przełęczy, nie po ścianach; po skosie nie przeciskają się między dwoma domami;
+  - w odtwarzaniu każdy żołnierz idzie na swoje miejsce w szyku tylko po wolnym terenie, a miejsce w szyku za domem przesuwa się bliżej sztandaru.
+- Wygląd pola (trawa, drzewa, światło, niebo, woda lub lawa) zależy od strefy, w której leży miasto (`src/game/battle/looks.ts`). Wygląd nie zmienia wyniku.
 
 ## Rozstawienie (opcjonalne)
 
@@ -43,7 +54,20 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 - Bitwa kończy się, gdy jednej stronie nie zostanie żaden walczący oddział (sami kapłani nie utrzymają pola). Gdy atakujący nie przełamią obrony w 900 taktach (6 dni), wycofują się.
 - 150 taktów to jeden dzień gry.
 
+## Bitwy w kampanii
+
+`src/core/sim/war.ts`:
+
+- Gdy armia albo banda dociera do miasta, w którym stoją wrogie siły, dochodzi do bitwy. Dyplomacji jeszcze nie ma, więc siły zbrojne różnych frakcji są zawsze wrogie. Bitwą jest też szturm na obóz bandytów (załoga obozu i banda, gdy jest w domu).
+- Atakujący wchodzi na pole od strony drogi, którą przyszedł; obrońca staje naprzeciw. Pole to `siteFor()`: ręczne z `battlesites/`, inaczej plan miejsca.
+- Bitwa z udziałem gracza czeka na niego i zatrzymuje czas: „Rozstaw wojska” (rozstawienie w widoku bitwy) albo „Rozstrzygnij od razu”. Bitwy bez gracza liczą się od razu.
+- Straty zostają w kompaniach (`Unit.companyMen`); kompania bez ludzi znika z armii, armia bez kompanii przestaje istnieć. Przegrany cofa się drogą, którą przyszedł, albo do sąsiedniego miasta; rozbita banda się rozpada. Generał zwycięzcy zyskuje doświadczenie.
+- W swoich ziemiach kompanie odzyskują co miesiąc 25% pełnego stanu.
+- Raport po bitwie ma przycisk „Zobacz bitwę”: ostatnie 8 bitew da się odtworzyć dokładnie, bo ta sama konfiguracja zawsze daje tę samą bitwę.
+- Na mapie świata armie i bandy maszerują jako kolumna figurek za sztandarem.
+- Zajęcie miasta: armia stojąca we wrogim mieście, w którym nie ma już wrogich oddziałów, dostaje rozkaz „Zajmij miasto”. Trwa to 6 + 3 × poziom posterunku dni (dwa razy dłużej za murami). Wymarsz, rozbicie armii albo zmiana właściciela przerywa zajmowanie; wrogie oddziały w mieście je wstrzymują do czasu bitwy. Po zajęciu miasto z budynkami i ludźmi przechodzi na zdobywcę, gubernator odchodzi, a budowy dawnego właściciela w tym mieście przepadają. Liczby są wstępne, do strojenia.
+
 ## Kolejne kroki
 
 1. Scena 3D Goldshire: rozstawianie przeciąganiem z podpowiedziami i zasięgiem, odtwarzanie bitwy (salwy, szarże, padające figurki).
-2. Bitwy w kampanii: wykrycie spotkania armii w mieście, kierunek wejścia z drogi, straty zapisane w armii, odwrót, raport; armie widoczne jako figurki maszerujące po drogach.
+2. Nowy widok bitew 2D z lotu ptaka i symulacja na poziomie figurek z rozkazami w trakcie bitwy (projekt: https://claude.ai/artifact/D9RNxaHMWg3xxe3pTLekyP).

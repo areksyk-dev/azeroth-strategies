@@ -1,0 +1,2540 @@
+{
+ "rules": {
+  "trustCapBase": 20,
+  "trustDecay": 1,
+  "reputationStart": 50,
+  "reputationMax": 80,
+  "reputationRecovery": 0.25,
+  "infamyDecayPeace": 1,
+  "infamyDecayWar": 0.5,
+  "envoys": 2,
+  "envoyOpinionStep": 3,
+  "envoyOpinionMax": 60,
+  "truceMonths": 60,
+  "claimRange": 2,
+  "claimCost": {
+   "influence": 20
+  },
+  "claimCostPerLevel": 8,
+  "historicClaimMonths": 240,
+  "grievanceMonths": 120,
+  "proposalMonths": 2,
+  "exhaustionPerMonth": 1,
+  "exhaustionPerOccupied": 0.5,
+  "exhaustionPerHundredLost": 2,
+  "battleScore": 5,
+  "cityScore": 8,
+  "cityScorePerLevel": 3,
+  "tradeIncome": {
+   "gold": 3,
+   "goods": 1
+  },
+  "researchShare": 0.1,
+  "protectionGold": 4,
+  "racketEveryMonths": 6,
+  "giftFavorGold": 100,
+  "favorAccept": 10,
+  "callToArmsFavors": 2,
+  "intel": {
+   "base": 10,
+   "neighbour": 20,
+   "embassy": 25,
+   "intelSharing": 30,
+   "alliance": 15,
+   "war": 10
+  },
+  "intelLevels": {
+   "opinion": 20,
+   "economy": 40,
+   "treaties": 30,
+   "armies": 55
+  },
+  "integrateAfterMonths": 120,
+  "integrateLoyalty": 60,
+  "integrateMonths": 24,
+  "integrateCost": {
+   "influence": 150
+  },
+  "federationFoundCost": {
+   "influence": 100
+  },
+  "federationVoteMonths": 3,
+  "federationBudgetShare": [
+   0,
+   0.02,
+   0.04,
+   0.06,
+   0.08,
+   0.1
+  ],
+  "federationCentralizeCost": {
+   "influence": 80
+  },
+  "councilFoundCost": {
+   "influence": 120
+  },
+  "councilMinMembers": 3,
+  "councilVoteMonths": 4,
+  "networkGrowth": 3,
+  "networkDecay": 1,
+  "mercenaryGold": 120,
+  "mediationReputation": 3
+ },
+ "ethos": [
+  {
+   "id": "militarism",
+   "name": "Militaryzm",
+   "low": "Pacyfizm",
+   "high": "Militaryzm"
+  },
+  {
+   "id": "tradition",
+   "name": "Tradycja",
+   "low": "Postęp",
+   "high": "Tradycjonalizm"
+  },
+  {
+   "id": "openness",
+   "name": "Otwartość",
+   "low": "Izolacjonizm",
+   "high": "Otwartość"
+  },
+  {
+   "id": "authority",
+   "name": "Władza",
+   "low": "Wolność",
+   "high": "Autorytaryzm"
+  },
+  {
+   "id": "spirituality",
+   "name": "Duchowość",
+   "low": "Pragmatyzm",
+   "high": "Duchowość"
+  },
+  {
+   "id": "nature",
+   "name": "Natura",
+   "low": "Industrializacja",
+   "high": "Szacunek dla natury"
+  }
+ ],
+ "blocs": {
+  "alliance": {
+   "name": "Przymierze",
+   "desc": "Związek autonomicznych królestw: Stormwind, Ironforge, Darnassus, Exodar i inni.",
+   "color": "#2f5fa8",
+   "opposes": [
+    "horde"
+   ],
+   "federation": {
+    "name": "Przymierze",
+    "succession": "strongest",
+    "warVote": "majority",
+    "centralization": 2,
+    "leaderTag": "stormwind"
+   }
+  },
+  "horde": {
+   "name": "Horda",
+   "desc": "Związek ludów pod wodzą Warchiefa: orkowie, trolle, taureni, Opuszczeni, krwawe elfy.",
+   "color": "#a8322f",
+   "opposes": [
+    "alliance"
+   ],
+   "federation": {
+    "name": "Horda",
+    "succession": "fixed",
+    "warVote": "leader",
+    "centralization": 3,
+    "leaderTag": "orgrimmar"
+   }
+  },
+  "neutral": {
+   "name": "Neutralni",
+   "desc": "Organizacje, plemiona i małe państwa bez stałej strony.",
+   "color": "#8a7a4a"
+  },
+  "scourge": {
+   "name": "Plaga",
+   "desc": "Nieumarli Lich Kinga. Wróg wszystkiego, co żyje.",
+   "color": "#3c7a6e",
+   "opposes": [
+    "alliance",
+    "horde",
+    "neutral",
+    "antagonist"
+   ]
+  },
+  "antagonist": {
+   "name": "Wrogowie ładu",
+   "desc": "Bractwa, plemiona i kulty wrogie wielkim państwom.",
+   "color": "#5b4a3a"
+  }
+ },
+ "traits": {
+  "honor_bound": {
+   "name": "Honor",
+   "desc": "Słowo znaczy wszystko. Zaufanie rośnie szybciej, ale zdrada kosztuje podwójnie.",
+   "effects": {
+    "reputationLossMul": 2,
+    "trustGainMul": 1.25,
+    "opinionOf": [
+     {
+      "trait": "forsaken",
+      "value": -10,
+      "reason": "Brak honoru u nieumarłych"
+     }
+    ]
+   }
+  },
+  "mercantile": {
+   "name": "Kupcy",
+   "desc": "Złoto otwiera drzwi. Umowy handlowe dają więcej, sojusze wojskowe ich nudzą.",
+   "effects": {
+    "tradeMul": 1.5,
+    "accept": {
+     "tradeAgreement": 30,
+     "alliance": -25,
+     "defensivePact": -10
+    },
+    "ethosWeight": 0.5
+   }
+  },
+  "undead_horde": {
+   "name": "Plaga",
+   "desc": "Nie prowadzi dyplomacji. Wojna z nią kończy się tylko zagładą jednej ze stron.",
+   "effects": {
+    "noDiplomacy": true,
+    "totalWar": true
+   }
+  },
+  "forsaken": {
+   "name": "Wyklęci",
+   "desc": "Nieumarli z wolną wolą. Żywi im nie ufają, zwłaszcza po Bramie Gniewu.",
+   "effects": {
+    "trustCapAdd": -15
+   }
+  },
+  "isolationist": {
+   "name": "Izolacja",
+   "desc": "Granice zamknięte. Ambasady i dostęp wojskowy przyjmuje niechętnie.",
+   "effects": {
+    "accept": {
+     "embassy": -30,
+     "militaryAccess": -50,
+     "migrationPact": -60,
+     "intelSharing": -30
+    },
+    "trustCapAdd": -10
+   }
+  },
+  "mediator": {
+   "name": "Mediator",
+   "desc": "Buduje mosty. Zaufanie rośnie szybciej z każdym.",
+   "effects": {
+    "trustGainMul": 1.5,
+    "accept": {
+     "embassy": 20,
+     "nonAggression": 15
+    }
+   }
+  },
+  "zealot": {
+   "name": "Fanatyzm",
+   "desc": "Każdy obcy może być skażony. Nie ufa nikomu.",
+   "effects": {
+    "trustCapAdd": -20,
+    "opinionOf": [
+     {
+      "trait": "forsaken",
+      "value": -100,
+      "reason": "Nieumarli muszą spłonąć"
+     },
+     {
+      "trait": "undead_horde",
+      "value": -100,
+      "reason": "Nieumarli muszą spłonąć"
+     },
+     {
+      "bloc": "*",
+      "value": -15,
+      "reason": "Podejrzliwość fanatyków"
+     }
+    ]
+   }
+  },
+  "crusader": {
+   "name": "Krucjata",
+   "desc": "Każdy, kto walczy z Plagą, jest bratem broni.",
+   "effects": {
+    "opinionOf": [
+     {
+      "atWarWithTrait": "undead_horde",
+      "value": 25,
+      "reason": "Walczy z Plagą"
+     }
+    ]
+   }
+  },
+  "racketeer": {
+   "name": "Haracz",
+   "desc": "Żąda okupu od sąsiadów. Kto płaci, ten śpi spokojnie.",
+   "effects": {
+    "racketeer": true,
+    "onlyTreaties": [
+     "protection"
+    ]
+   }
+  },
+  "outlaw": {
+   "name": "Wyjęci spod prawa",
+   "desc": "Każdy może ich ścigać bez wypowiedzenia wojny.",
+   "effects": {
+    "outlaw": true,
+    "infamyMul": 0
+   }
+  },
+  "light_faithful": {
+   "name": "Wierni Światłości",
+   "desc": "Światłość jednoczy wiernych i odpycha nieumarłych.",
+   "effects": {
+    "opinionOf": [
+     {
+      "trait": "light_faithful",
+      "value": 15,
+      "reason": "Wspólna wiara w Światłość"
+     },
+     {
+      "trait": "forsaken",
+      "value": -20,
+      "reason": "Nieumarli plugawią Światłość"
+     }
+    ]
+   }
+  },
+  "guardians_of_nature": {
+   "name": "Strażnicy natury",
+   "desc": "Lasy i zwierzęta ponad zysk. Nie znoszą tych, co niszczą przyrodę.",
+   "effects": {
+    "opinionOf": [
+     {
+      "trait": "guardians_of_nature",
+      "value": 15,
+      "reason": "Wspólna troska o naturę"
+     }
+    ],
+    "accept": {
+     "tradeAgreement": -10
+    }
+   }
+  },
+  "stubborn": {
+   "name": "Upór",
+   "desc": "Nie zapomina krzywd. Zaufanie rośnie wolno.",
+   "effects": {
+    "trustGainMul": 0.75
+   }
+  },
+  "inventive": {
+   "name": "Wynalazcy",
+   "desc": "Chętnie dzielą się wiedzą.",
+   "effects": {
+    "accept": {
+     "researchAgreement": 30
+    }
+   }
+  },
+  "loyal_kin": {
+   "name": "Wierność",
+   "desc": "Nie porzuca sojusznika w potrzebie.",
+   "effects": {
+    "accept": {
+     "alliance": 15,
+     "defensivePact": 15
+    }
+   }
+  },
+  "arcane_pride": {
+   "name": "Duma arkanów",
+   "desc": "Magia to władza. Wspólne badania tylko z równymi.",
+   "effects": {
+    "accept": {
+     "researchAgreement": 10
+    }
+   }
+  },
+  "shadow_network": {
+   "name": "Sieć cieni",
+   "desc": "Mistrzowie wywiadu (SI:7, Royal Apothecary, Bractwo). Operacje udają się częściej i rzadziej wychodzą na jaw.",
+   "effects": {
+    "opsMul": 1.3,
+    "detectMul": 0.6
+   }
+  }
+ },
+ "profiles": {
+  "stormwind": {
+   "name": "Stormwind",
+   "bloc": "alliance",
+   "desc": "Serce Przymierza. Król Varian Wrynn wrócił na tron i nie ufa Hordzie po Bramie Gniewu.",
+   "ethos": {
+    "militarism": 1,
+    "tradition": 1,
+    "authority": 1,
+    "spirituality": 1
+   },
+   "traits": [
+    "light_faithful",
+    "shadow_network"
+   ],
+   "ai": {
+    "aggression": 0.5,
+    "honor": 0.6,
+    "greed": 0.4,
+    "caution": 0.5,
+    "loyalty": 0.7
+   },
+   "leader": "Varian Wrynn"
+  },
+  "ironforge": {
+   "name": "Ironforge",
+   "bloc": "alliance",
+   "desc": "Krasnoludy z Khaz Modan. Magni bada przeszłość Tytanów, twierdza stoi jak skała.",
+   "ethos": {
+    "militarism": 1,
+    "tradition": 2,
+    "openness": -1
+   },
+   "traits": [
+    "stubborn"
+   ],
+   "ai": {
+    "aggression": 0.4,
+    "honor": 0.8,
+    "greed": 0.5,
+    "caution": 0.6,
+    "loyalty": 0.8
+   },
+   "leader": "Magni Bronzebeard"
+  },
+  "gnomeregan": {
+   "name": "Gnomeregan",
+   "bloc": "alliance",
+   "desc": "Wygnańcy w Ironforge. Mekkatorque marzy o odzyskaniu miasta.",
+   "ethos": {
+    "tradition": -2,
+    "openness": 1,
+    "spirituality": -2,
+    "nature": -2
+   },
+   "traits": [
+    "inventive"
+   ],
+   "ai": {
+    "aggression": 0.2,
+    "honor": 0.6,
+    "greed": 0.4,
+    "caution": 0.5,
+    "loyalty": 0.8
+   },
+   "leader": "Gelbin Mekkatorque"
+  },
+  "darnassus": {
+   "name": "Darnassus",
+   "bloc": "alliance",
+   "desc": "Nocne elfy Teldrassilu. Tyrande strzeże lasów Ashenvale przed siekierami Hordy.",
+   "ethos": {
+    "tradition": 1,
+    "spirituality": 2,
+    "nature": 2,
+    "openness": -1
+   },
+   "traits": [
+    "guardians_of_nature"
+   ],
+   "ai": {
+    "aggression": 0.4,
+    "honor": 0.7,
+    "greed": 0.2,
+    "caution": 0.6,
+    "loyalty": 0.6
+   },
+   "leader": "Tyrande Whisperwind"
+  },
+  "exodar": {
+   "name": "Exodar",
+   "bloc": "alliance",
+   "desc": "Draenei Velena. Wygnańcy z Argusa, wierni Światłości i Naaru.",
+   "ethos": {
+    "spirituality": 2,
+    "militarism": -1,
+    "openness": 1
+   },
+   "traits": [
+    "light_faithful",
+    "mediator"
+   ],
+   "ai": {
+    "aggression": 0.2,
+    "honor": 0.9,
+    "greed": 0.2,
+    "caution": 0.6,
+    "loyalty": 0.9
+   },
+   "leader": "Prophet Velen"
+  },
+  "theramore": {
+   "name": "Theramore",
+   "bloc": "alliance",
+   "desc": "Wyspa Jainy Proudmoore. Most między Przymierzem a Hordą.",
+   "ethos": {
+    "militarism": -1,
+    "openness": 2,
+    "tradition": -1
+   },
+   "traits": [
+    "mediator"
+   ],
+   "ai": {
+    "aggression": 0.1,
+    "honor": 0.8,
+    "greed": 0.3,
+    "caution": 0.6,
+    "loyalty": 0.7
+   },
+   "leader": "Jaina Proudmoore"
+  },
+  "wildhammer": {
+   "name": "Wildhammer",
+   "bloc": "alliance",
+   "desc": "Gryfi jeźdźcy z Aerie Peak. Dumni, wolni i porywczy.",
+   "ethos": {
+    "militarism": 1,
+    "authority": -2,
+    "nature": 1,
+    "spirituality": 1
+   },
+   "traits": [
+    "honor_bound"
+   ],
+   "ai": {
+    "aggression": 0.6,
+    "honor": 0.8,
+    "greed": 0.3,
+    "caution": 0.3,
+    "loyalty": 0.6
+   },
+   "leader": "Falstad Wildhammer"
+  },
+  "gilneas": {
+   "name": "Gilneas",
+   "bloc": "alliance",
+   "desc": "Za Murem Greymane'a. Genn odciął królestwo od świata i nie wybacza.",
+   "ethos": {
+    "openness": -2,
+    "tradition": 2,
+    "authority": 1
+   },
+   "traits": [
+    "isolationist"
+   ],
+   "ai": {
+    "aggression": 0.3,
+    "honor": 0.6,
+    "greed": 0.3,
+    "caution": 0.8,
+    "loyalty": 0.3
+   },
+   "leader": "Genn Greymane"
+  },
+  "stromgarde": {
+   "name": "Stromgarde Remnants",
+   "bloc": "alliance",
+   "desc": "Resztki dumnego królestwa Arathi. Walczą o każdą piędź ziemi.",
+   "ethos": {
+    "militarism": 2,
+    "tradition": 2
+   },
+   "traits": [
+    "honor_bound"
+   ],
+   "ai": {
+    "aggression": 0.6,
+    "honor": 0.7,
+    "greed": 0.4,
+    "caution": 0.4,
+    "loyalty": 0.7
+   },
+   "leader": "Danath Trollbane"
+  },
+  "orgrimmar": {
+   "name": "Orcs of Durotar",
+   "bloc": "horde",
+   "desc": "Orkowie Thralla. Honor, szamanizm i pamięć o wolności z obozów.",
+   "ethos": {
+    "militarism": 2,
+    "spirituality": 1,
+    "nature": 1,
+    "authority": 1
+   },
+   "traits": [
+    "honor_bound"
+   ],
+   "ai": {
+    "aggression": 0.6,
+    "honor": 0.9,
+    "greed": 0.3,
+    "caution": 0.4,
+    "loyalty": 0.8
+   },
+   "leader": "Thrall"
+  },
+  "darkspear": {
+   "name": "Darkspear Trolls",
+   "bloc": "horde",
+   "desc": "Vol'jin i jego plemię. Wierni Thrallowi za ocalenie z Wysp Echo.",
+   "ethos": {
+    "spirituality": 2,
+    "nature": 1,
+    "tradition": 1
+   },
+   "traits": [
+    "loyal_kin"
+   ],
+   "ai": {
+    "aggression": 0.4,
+    "honor": 0.7,
+    "greed": 0.3,
+    "caution": 0.5,
+    "loyalty": 0.9
+   },
+   "leader": "Vol'jin"
+  },
+  "thunder_bluff": {
+   "name": "Tauren of Thunder Bluff",
+   "bloc": "horde",
+   "desc": "Ludzie Cairne'a Bloodhoofa. Spokojni, dopóki nikt nie rani Mulgore.",
+   "ethos": {
+    "militarism": -1,
+    "nature": 2,
+    "spirituality": 2,
+    "tradition": 1
+   },
+   "traits": [
+    "honor_bound",
+    "guardians_of_nature"
+   ],
+   "ai": {
+    "aggression": 0.2,
+    "honor": 0.9,
+    "greed": 0.2,
+    "caution": 0.6,
+    "loyalty": 0.9
+   },
+   "leader": "Cairne Bloodhoof"
+  },
+  "undercity": {
+   "name": "Forsaken",
+   "bloc": "horde",
+   "desc": "Opuszczeni Sylvanas. Po Bramie Gniewu i zdradzie Putressa żywi nie ufają im wcale.",
+   "ethos": {
+    "spirituality": -2,
+    "authority": 2,
+    "openness": -1,
+    "nature": -2
+   },
+   "traits": [
+    "forsaken",
+    "shadow_network"
+   ],
+   "ai": {
+    "aggression": 0.6,
+    "honor": 0.2,
+    "greed": 0.6,
+    "caution": 0.6,
+    "loyalty": 0.3
+   },
+   "leader": "Sylvanas Windrunner"
+  },
+  "silvermoon": {
+   "name": "Blood Elves",
+   "bloc": "horde",
+   "desc": "Quel'Thalas Lor'themara. Głód magii i stare rany z Amani.",
+   "ethos": {
+    "tradition": 1,
+    "openness": -1,
+    "spirituality": -1,
+    "authority": 1
+   },
+   "traits": [
+    "arcane_pride"
+   ],
+   "ai": {
+    "aggression": 0.4,
+    "honor": 0.5,
+    "greed": 0.6,
+    "caution": 0.6,
+    "loyalty": 0.5
+   },
+   "leader": "Lor'themar Theron"
+  },
+  "taunka": {
+   "name": "Taunka",
+   "bloc": "horde",
+   "desc": "Kuzyni taurenów z Northrend. Przeżyli Plagę dzięki uporowi.",
+   "ethos": {
+    "nature": 2,
+    "tradition": 2,
+    "militarism": 1
+   },
+   "traits": [
+    "honor_bound"
+   ],
+   "ai": {
+    "aggression": 0.3,
+    "honor": 0.8,
+    "greed": 0.2,
+    "caution": 0.7,
+    "loyalty": 0.8
+   },
+   "leader": "Toalu'u the Mystic"
+  },
+  "kirin_tor": {
+   "name": "Kirin Tor",
+   "bloc": "neutral",
+   "desc": "Rada magów z Dalaranu nad Crystalsong. Neutralni z wyboru.",
+   "ethos": {
+    "openness": 1,
+    "spirituality": -1,
+    "militarism": -1
+   },
+   "traits": [
+    "mediator",
+    "arcane_pride"
+   ],
+   "ai": {
+    "aggression": 0.2,
+    "honor": 0.7,
+    "greed": 0.3,
+    "caution": 0.7,
+    "loyalty": 0.6
+   },
+   "leader": "Rhonin"
+  },
+  "argent_crusade": {
+   "name": "Argent Crusade",
+   "bloc": "neutral",
+   "desc": "Tirion Fordring jednoczy żywych przeciw Lich Kingowi, bez względu na barwy.",
+   "ethos": {
+    "spirituality": 2,
+    "militarism": 1,
+    "openness": 1
+   },
+   "traits": [
+    "crusader",
+    "light_faithful"
+   ],
+   "ai": {
+    "aggression": 0.5,
+    "honor": 0.9,
+    "greed": 0.1,
+    "caution": 0.4,
+    "loyalty": 0.8
+   },
+   "leader": "Tirion Fordring"
+  },
+  "ebon_blade": {
+   "name": "Knights of the Ebon Blade",
+   "bloc": "neutral",
+   "desc": "Rycerze śmierci Dariona Mograine'a. Uwolnieni, mszczą się na Arthasie.",
+   "ethos": {
+    "militarism": 2,
+    "spirituality": -1,
+    "authority": 1
+   },
+   "traits": [
+    "crusader"
+   ],
+   "ai": {
+    "aggression": 0.7,
+    "honor": 0.6,
+    "greed": 0.2,
+    "caution": 0.3,
+    "loyalty": 0.6
+   },
+   "leader": "Darion Mograine"
+  },
+  "cenarion_circle": {
+   "name": "Cenarion Circle",
+   "bloc": "neutral",
+   "desc": "Druidzi obu stron. Strzegą równowagi natury.",
+   "ethos": {
+    "nature": 2,
+    "spirituality": 2,
+    "militarism": -2,
+    "openness": 1
+   },
+   "traits": [
+    "guardians_of_nature",
+    "mediator"
+   ],
+   "ai": {
+    "aggression": 0.1,
+    "honor": 0.8,
+    "greed": 0.1,
+    "caution": 0.7,
+    "loyalty": 0.6
+   }
+  },
+  "earthen_ring": {
+   "name": "Earthen Ring",
+   "bloc": "neutral",
+   "desc": "Szamani pilnujący żywiołów.",
+   "ethos": {
+    "nature": 2,
+    "spirituality": 2,
+    "militarism": -1,
+    "openness": 1
+   },
+   "traits": [
+    "mediator"
+   ],
+   "ai": {
+    "aggression": 0.1,
+    "honor": 0.8,
+    "greed": 0.1,
+    "caution": 0.7,
+    "loyalty": 0.6
+   },
+   "leader": "Thrall"
+  },
+  "steamwheedle": {
+   "name": "Steamwheedle Cartel",
+   "bloc": "neutral",
+   "desc": "Gobliński kartel z Booty Bay i Gadgetzan. Handlują z każdym, kto płaci.",
+   "ethos": {
+    "openness": 2,
+    "tradition": -1,
+    "spirituality": -1
+   },
+   "traits": [
+    "mercantile"
+   ],
+   "ai": {
+    "aggression": 0.2,
+    "honor": 0.4,
+    "greed": 0.9,
+    "caution": 0.6,
+    "loyalty": 0.4
+   },
+   "leader": "Trade Prince Gallywix"
+  },
+  "kaluak": {
+   "name": "Kalu'ak",
+   "bloc": "neutral",
+   "desc": "Tuskarrowie z wybrzeży Northrend. Rybacy i kupcy.",
+   "ethos": {
+    "nature": 1,
+    "militarism": -2,
+    "openness": 1
+   },
+   "traits": [
+    "mercantile"
+   ],
+   "ai": {
+    "aggression": 0.1,
+    "honor": 0.8,
+    "greed": 0.4,
+    "caution": 0.7,
+    "loyalty": 0.7
+   }
+  },
+  "wyrmrest": {
+   "name": "Wyrmrest Accord",
+   "bloc": "neutral",
+   "desc": "Smocze stada przy Świątyni Wyrmrest. Strzegą Azeroth przed Malygosem.",
+   "ethos": {
+    "tradition": 2,
+    "openness": -1,
+    "authority": 1
+   },
+   "traits": [
+    "isolationist",
+    "mediator"
+   ],
+   "ai": {
+    "aggression": 0.3,
+    "honor": 0.8,
+    "greed": 0.2,
+    "caution": 0.8,
+    "loyalty": 0.6
+   },
+   "leader": "Alexstrasza"
+  },
+  "sons_of_hodir": {
+   "name": "Sons of Hodir",
+   "bloc": "neutral",
+   "desc": "Lodowi giganci Burz. Ufają tylko tym, którzy udowodnią wartość.",
+   "ethos": {
+    "tradition": 2,
+    "militarism": 1,
+    "openness": -2
+   },
+   "traits": [
+    "isolationist",
+    "honor_bound"
+   ],
+   "ai": {
+    "aggression": 0.4,
+    "honor": 0.9,
+    "greed": 0.1,
+    "caution": 0.6,
+    "loyalty": 0.7
+   },
+   "leader": "Hodir"
+  },
+  "hill_clan": {
+   "name": "Hill Clan",
+   "bloc": "neutral",
+   "desc": "Klan ze wzgórz nad Stone Cairn Lake. Ziemia, bydło i stare przysięgi.",
+   "ethos": {
+    "tradition": 1,
+    "nature": 1,
+    "authority": -1
+   },
+   "traits": [
+    "stubborn"
+   ],
+   "ai": {
+    "aggression": 0.5,
+    "honor": 0.6,
+    "greed": 0.5,
+    "caution": 0.5,
+    "loyalty": 0.6
+   }
+  },
+  "coastmen": {
+   "name": "Coastmen",
+   "bloc": "neutral",
+   "desc": "Ludzie wybrzeża Westfall. Rybacy, przemytnicy i kupcy, bez sentymentu do korony.",
+   "ethos": {
+    "openness": 1,
+    "tradition": -1,
+    "authority": -1
+   },
+   "traits": [
+    "mercantile"
+   ],
+   "ai": {
+    "aggression": 0.4,
+    "honor": 0.4,
+    "greed": 0.7,
+    "caution": 0.5,
+    "loyalty": 0.5
+   }
+  },
+  "scourge": {
+   "name": "The Scourge",
+   "bloc": "scourge",
+   "desc": "Plaga Lich Kinga. Nie negocjuje, nie zawiera pokoju.",
+   "ethos": {
+    "militarism": 2,
+    "authority": 2,
+    "nature": -2,
+    "spirituality": -2
+   },
+   "traits": [
+    "undead_horde"
+   ],
+   "ai": {
+    "aggression": 1,
+    "honor": 0,
+    "greed": 1,
+    "caution": 0,
+    "loyalty": 1
+   },
+   "leader": "The Lich King"
+  },
+  "cult_of_the_damned": {
+   "name": "Cult of the Damned",
+   "bloc": "scourge",
+   "desc": "Kultyści Kel'Thuzada. Szerzą zarazę wśród żywych.",
+   "ethos": {
+    "authority": 2,
+    "spirituality": -2
+   },
+   "traits": [
+    "undead_horde",
+    "shadow_network"
+   ],
+   "ai": {
+    "aggression": 0.8,
+    "honor": 0,
+    "greed": 0.6,
+    "caution": 0.3,
+    "loyalty": 1
+   }
+  },
+  "scarlet_crusade": {
+   "name": "Scarlet Crusade",
+   "bloc": "antagonist",
+   "desc": "Szkarłatni fanatycy. Każdy może być nieumarłym.",
+   "ethos": {
+    "militarism": 2,
+    "spirituality": 2,
+    "openness": -2,
+    "authority": 2
+   },
+   "traits": [
+    "zealot"
+   ],
+   "ai": {
+    "aggression": 0.8,
+    "honor": 0.4,
+    "greed": 0.3,
+    "caution": 0.3,
+    "loyalty": 0.7
+   },
+   "leader": "Grand Inquisitor"
+  },
+  "dark_iron": {
+   "name": "Dark Iron Dwarves",
+   "bloc": "antagonist",
+   "desc": "Krasnoludy Ragnarosa z Blackrock Depths.",
+   "ethos": {
+    "militarism": 2,
+    "authority": 2,
+    "tradition": 1,
+    "nature": -2
+   },
+   "traits": [
+    "stubborn"
+   ],
+   "ai": {
+    "aggression": 0.8,
+    "honor": 0.3,
+    "greed": 0.6,
+    "caution": 0.4,
+    "loyalty": 0.5
+   },
+   "leader": "Dagran Thaurissan"
+  },
+  "defias": {
+   "name": "Defias Brotherhood",
+   "bloc": "antagonist",
+   "desc": "Zdradzeni murarze Van Cleefa. Rabunek, haracz i zemsta na Stormwind.",
+   "ethos": {
+    "authority": -1,
+    "tradition": -1,
+    "openness": -1
+   },
+   "traits": [
+    "racketeer",
+    "outlaw",
+    "shadow_network"
+   ],
+   "ai": {
+    "aggression": 0.7,
+    "honor": 0.3,
+    "greed": 0.9,
+    "caution": 0.4,
+    "loyalty": 0.6
+   },
+   "leader": "Vanessa VanCleef"
+  },
+  "blackrock": {
+   "name": "Blackrock Orcs",
+   "bloc": "antagonist",
+   "desc": "Dark Horde z Blackrock Spire. Rend wzgardził Thrallem.",
+   "ethos": {
+    "militarism": 2,
+    "authority": 2,
+    "nature": -2
+   },
+   "traits": [
+    "outlaw"
+   ],
+   "ai": {
+    "aggression": 0.9,
+    "honor": 0.2,
+    "greed": 0.7,
+    "caution": 0.2,
+    "loyalty": 0.5
+   },
+   "leader": "Rend Blackhand"
+  },
+  "bloodsail": {
+   "name": "Bloodsail Buccaneers",
+   "bloc": "antagonist",
+   "desc": "Piraci z wybrzeży Stranglethorn. Wróg Booty Bay.",
+   "ethos": {
+    "authority": -2,
+    "openness": 1
+   },
+   "traits": [
+    "racketeer",
+    "outlaw"
+   ],
+   "ai": {
+    "aggression": 0.6,
+    "honor": 0.2,
+    "greed": 0.9,
+    "caution": 0.4,
+    "loyalty": 0.4
+   }
+  },
+  "venture_co": {
+   "name": "Venture Company",
+   "bloc": "antagonist",
+   "desc": "Goblińska kompania rabunkowa. Wycina lasy i kopie bez litości.",
+   "ethos": {
+    "nature": -2,
+    "openness": 1,
+    "spirituality": -2
+   },
+   "traits": [
+    "mercantile",
+    "outlaw"
+   ],
+   "ai": {
+    "aggression": 0.5,
+    "honor": 0.2,
+    "greed": 1,
+    "caution": 0.5,
+    "loyalty": 0.3
+   }
+  },
+  "amani": {
+   "name": "Amani Trolls",
+   "bloc": "antagonist",
+   "desc": "Imperium Zul'Aman. Odwieczni wrogowie elfów.",
+   "ethos": {
+    "tradition": 2,
+    "spirituality": 2,
+    "openness": -2
+   },
+   "traits": [
+    "stubborn"
+   ],
+   "ai": {
+    "aggression": 0.8,
+    "honor": 0.4,
+    "greed": 0.5,
+    "caution": 0.3,
+    "loyalty": 0.6
+   },
+   "leader": "Zul'jin"
+  },
+  "gurubashi": {
+   "name": "Gurubashi Trolls",
+   "bloc": "antagonist",
+   "desc": "Resztki imperium z Zul'Gurub w Stranglethorn.",
+   "ethos": {
+    "tradition": 2,
+    "spirituality": 2,
+    "openness": -1
+   },
+   "traits": [
+    "stubborn"
+   ],
+   "ai": {
+    "aggression": 0.7,
+    "honor": 0.4,
+    "greed": 0.6,
+    "caution": 0.4,
+    "loyalty": 0.5
+   }
+  },
+  "drakkari": {
+   "name": "Drakkari Trolls",
+   "bloc": "antagonist",
+   "desc": "Zul'Drak. Zabijają własnych bogów, by przetrwać Plagę.",
+   "ethos": {
+    "tradition": 2,
+    "spirituality": 1,
+    "openness": -2
+   },
+   "traits": [
+    "stubborn"
+   ],
+   "ai": {
+    "aggression": 0.8,
+    "honor": 0.3,
+    "greed": 0.6,
+    "caution": 0.3,
+    "loyalty": 0.4
+   }
+  },
+  "vrykul": {
+   "name": "Vrykul",
+   "bloc": "antagonist",
+   "desc": "Wojownicy z fiordów. Wielu ugięło kolano przed Lich Kingiem.",
+   "ethos": {
+    "militarism": 2,
+    "tradition": 2,
+    "openness": -2
+   },
+   "traits": [
+    "honor_bound"
+   ],
+   "ai": {
+    "aggression": 0.9,
+    "honor": 0.6,
+    "greed": 0.5,
+    "caution": 0.2,
+    "loyalty": 0.6
+   },
+   "leader": "King Ymiron"
+  }
+ },
+ "lore": [
+  {
+   "a": "bloc:alliance",
+   "b": "bloc:horde",
+   "opinion": -35,
+   "reason": "Wojny Przymierza z Hordą"
+  },
+  {
+   "a": "*",
+   "b": "scourge",
+   "opinion": -150,
+   "reason": "Plaga pożera żywych"
+  },
+  {
+   "a": "*",
+   "b": "cult_of_the_damned",
+   "opinion": -120,
+   "reason": "Kultyści szerzą zarazę"
+  },
+  {
+   "a": "stormwind",
+   "b": "undercity",
+   "opinion": -40,
+   "reason": "Brama Gniewu: zaraza Putressa"
+  },
+  {
+   "a": "stormwind",
+   "b": "defias",
+   "opinion": -80,
+   "reason": "Gildia Murarzy oszukana przez szlachtę"
+  },
+  {
+   "a": "stormwind",
+   "b": "blackrock",
+   "opinion": -70,
+   "reason": "Płonące Stepy i Redridge"
+  },
+  {
+   "a": "stormwind",
+   "b": "coastmen",
+   "opinion": -10,
+   "reason": "Westfall porzucone przez koronę"
+  },
+  {
+   "a": "coastmen",
+   "b": "defias",
+   "opinion": 15,
+   "reason": "Wielu z Westfall wstąpiło do Bractwa"
+  },
+  {
+   "a": "ironforge",
+   "b": "dark_iron",
+   "opinion": -70,
+   "reason": "Wojna Trzech Młotów"
+  },
+  {
+   "a": "wildhammer",
+   "b": "dark_iron",
+   "opinion": -50,
+   "reason": "Wojna Trzech Młotów"
+  },
+  {
+   "a": "ironforge",
+   "b": "wildhammer",
+   "opinion": 10,
+   "reason": "Krew Bronzebeardów i Wildhammerów"
+  },
+  {
+   "a": "ironforge",
+   "b": "gnomeregan",
+   "opinion": 30,
+   "reason": "Gościna wygnańców z Gnomeregan"
+  },
+  {
+   "a": "darnassus",
+   "b": "orgrimmar",
+   "opinion": -25,
+   "reason": "Wycinka w Ashenvale"
+  },
+  {
+   "a": "darnassus",
+   "b": "thunder_bluff",
+   "opinion": 10,
+   "reason": "Wspólny Krąg Cenariusa"
+  },
+  {
+   "a": "silvermoon",
+   "b": "amani",
+   "opinion": -90,
+   "reason": "Wojny trolli z elfami"
+  },
+  {
+   "a": "silvermoon",
+   "b": "stormwind",
+   "opinion": -15,
+   "reason": "Przymierze opuściło Quel'Thalas"
+  },
+  {
+   "a": "theramore",
+   "b": "orgrimmar",
+   "opinion": 30,
+   "reason": "Przyjaźń Jainy i Thralla"
+  },
+  {
+   "a": "theramore",
+   "b": "stormwind",
+   "opinion": 20,
+   "reason": "Córka admirała, przyjaciółka króla"
+  },
+  {
+   "a": "orgrimmar",
+   "b": "blackrock",
+   "opinion": -40,
+   "reason": "Rend wzgardził Thrallem"
+  },
+  {
+   "a": "orgrimmar",
+   "b": "darkspear",
+   "opinion": 40,
+   "reason": "Ocalenie z Wysp Echo"
+  },
+  {
+   "a": "orgrimmar",
+   "b": "thunder_bluff",
+   "opinion": 35,
+   "reason": "Dług wobec Cairne'a"
+  },
+  {
+   "a": "thunder_bluff",
+   "b": "taunka",
+   "opinion": 45,
+   "reason": "Kuzyni z Northrend"
+  },
+  {
+   "a": "thunder_bluff",
+   "b": "venture_co",
+   "opinion": -50,
+   "reason": "Rabunek Mulgore"
+  },
+  {
+   "a": "cenarion_circle",
+   "b": "venture_co",
+   "opinion": -50,
+   "reason": "Wycinka lasów"
+  },
+  {
+   "a": "orgrimmar",
+   "b": "undercity",
+   "opinion": -15,
+   "reason": "Thrall nie ufa Sylvanas"
+  },
+  {
+   "a": "undercity",
+   "b": "scarlet_crusade",
+   "opinion": -100,
+   "reason": "Krucjata pali Opuszczonych"
+  },
+  {
+   "a": "argent_crusade",
+   "b": "scarlet_crusade",
+   "opinion": -30,
+   "reason": "Fanatyzm zdradził Światłość"
+  },
+  {
+   "a": "argent_crusade",
+   "b": "ebon_blade",
+   "opinion": 15,
+   "reason": "Wspólny wróg w Icecrown"
+  },
+  {
+   "a": "gilneas",
+   "b": "bloc:alliance",
+   "opinion": -20,
+   "reason": "Mur Greymane'a"
+  },
+  {
+   "a": "gilneas",
+   "b": "bloc:horde",
+   "opinion": -30,
+   "reason": "Mur Greymane'a"
+  },
+  {
+   "a": "steamwheedle",
+   "b": "bloodsail",
+   "opinion": -60,
+   "reason": "Piraci napadają Booty Bay"
+  },
+  {
+   "a": "steamwheedle",
+   "b": "*",
+   "opinion": 10,
+   "reason": "Klient to klient",
+   "oneWay": true
+  },
+  {
+   "a": "kirin_tor",
+   "b": "*",
+   "opinion": 5,
+   "reason": "Neutralność Dalaranu",
+   "oneWay": true
+  },
+  {
+   "a": "*",
+   "b": "vrykul",
+   "opinion": -30,
+   "reason": "Najazdy z fiordów"
+  },
+  {
+   "a": "wyrmrest",
+   "b": "*",
+   "opinion": -10,
+   "reason": "Smoki patrzą z góry na młodsze rasy",
+   "oneWay": true
+  }
+ ],
+ "modifiers": {
+  "gift": {
+   "name": "Dar",
+   "value": 10,
+   "months": 24,
+   "stack": 3
+  },
+  "bigGift": {
+   "name": "Hojny dar",
+   "value": 20,
+   "months": 36,
+   "stack": 2
+  },
+  "insulted": {
+   "name": "Zniewaga",
+   "value": -30,
+   "months": 60,
+   "stack": 3
+  },
+  "denounced": {
+   "name": "Publiczne potępienie",
+   "value": -25,
+   "months": 36,
+   "stack": 2
+  },
+  "rival": {
+   "name": "Rywal",
+   "value": -50
+  },
+  "embargo": {
+   "name": "Embargo",
+   "value": -20
+  },
+  "betrayed": {
+   "name": "Zdradzili nas",
+   "value": -60,
+   "months": 120,
+   "stack": 3
+  },
+  "heardOfBetrayal": {
+   "name": "Zdradzili innych",
+   "value": -15,
+   "months": 60,
+   "stack": 3
+  },
+  "noticeGiven": {
+   "name": "Wypowiedzieli umowę",
+   "value": -5,
+   "months": 12,
+   "stack": 3
+  },
+  "claimsOurLands": {
+   "name": "Roszczą sobie nasze ziemie",
+   "value": -15,
+   "stack": 5
+  },
+  "aggressor": {
+   "name": "Napaść bez powodu",
+   "value": -40,
+   "months": 120,
+   "stack": 2
+  },
+  "atWar": {
+   "name": "Wojna",
+   "value": -60
+  },
+  "occupiesOurLand": {
+   "name": "Okupują nasze miasta",
+   "value": -10,
+   "stack": 5
+  },
+  "fellowInArms": {
+   "name": "Towarzysze broni",
+   "value": 20,
+   "months": 120,
+   "stack": 2
+  },
+  "refusedCall": {
+   "name": "Odmówili wezwania",
+   "value": -40,
+   "months": 60,
+   "stack": 2
+  },
+  "honouredCall": {
+   "name": "Przybyli na wezwanie",
+   "value": 25,
+   "months": 120,
+   "stack": 2
+  },
+  "apology": {
+   "name": "Przeprosiny",
+   "value": 15,
+   "months": 24,
+   "stack": 2
+  },
+  "paysTribute": {
+   "name": "Płacą haracz",
+   "value": 15
+  },
+  "refusedDemand": {
+   "name": "Odrzucili żądanie",
+   "value": -20,
+   "months": 36,
+   "stack": 2
+  },
+  "metDemand": {
+   "name": "Ugięli się przed nami",
+   "value": 10,
+   "months": 36,
+   "stack": 2
+  },
+  "humiliatedUs": {
+   "name": "Upokorzyli nas",
+   "value": -40,
+   "months": 120
+  },
+  "peaceSigned": {
+   "name": "Pokój zawarty",
+   "value": 10,
+   "months": 36
+  },
+  "envoyImprove": {
+   "name": "Starania dyplomaty"
+  },
+  "envoyHarm": {
+   "name": "Oszczerstwa dyplomaty"
+  },
+  "tookOurCity": {
+   "name": "Odebrali nam miasto",
+   "value": -30,
+   "months": 240,
+   "stack": 4
+  },
+  "historicFriend": {
+   "name": "Stara przyjaźń",
+   "value": 0
+  },
+  "released": {
+   "name": "Dali nam wolność",
+   "value": 40,
+   "months": 120
+  },
+  "rebelled": {
+   "name": "Zbuntowali się",
+   "value": -50,
+   "months": 120
+  },
+  "federationBrother": {
+   "name": "Członek federacji",
+   "value": 30
+  },
+  "leftFederation": {
+   "name": "Opuścili federację",
+   "value": -30,
+   "months": 60,
+   "stack": 2
+  },
+  "expelledUs": {
+   "name": "Wykluczyli nas",
+   "value": -50,
+   "months": 120
+  },
+  "caughtSpying": {
+   "name": "Przyłapani szpiedzy",
+   "value": -40,
+   "months": 60,
+   "stack": 3
+  },
+  "framed": {
+   "name": "Sfingowane dowody",
+   "value": -30,
+   "months": 36,
+   "stack": 2
+  },
+  "mediatedPeace": {
+   "name": "Wynegocjowali nam pokój",
+   "value": 25,
+   "months": 60
+  },
+  "councilSanctioned": {
+   "name": "Sankcje Rady",
+   "value": -20
+  },
+  "votedAgainstUs": {
+   "name": "Głosowali przeciw nam",
+   "value": -10,
+   "months": 24,
+   "stack": 3
+  },
+  "hiredBandits": {
+   "name": "Nasłali na nas bandytów",
+   "value": -40,
+   "months": 60,
+   "stack": 2
+  },
+  "incited": {
+   "name": "Podburzeni przez obcych",
+   "value": -15,
+   "months": 24,
+   "stack": 3
+  }
+ },
+ "treaties": {
+  "embassy": {
+   "name": "Ambasada",
+   "desc": "Stali posłowie w stolicach. Więcej wiedzy o sobie i wolniejszy rozpad zaufania.",
+   "icon": "scroll",
+   "shape": "mutual",
+   "minTrust": 0,
+   "minOpinion": -50,
+   "cost": {
+    "influence": 10
+   },
+   "upkeep": {},
+   "trustCap": 15,
+   "trustGain": 0.25,
+   "opinion": 5,
+   "noticeMonths": 3,
+   "betrayal": {
+    "trust": 10,
+    "reputation": 2,
+    "opinion": -10
+   },
+   "acceptBase": 10,
+   "peaceOnly": true
+  },
+  "nonAggression": {
+   "name": "Pakt o nieagresji",
+   "desc": "Żadna strona nie napadnie drugiej. Złamanie go to zdrada.",
+   "icon": "dove",
+   "shape": "mutual",
+   "minTrust": 5,
+   "minOpinion": -20,
+   "cost": {
+    "influence": 20
+   },
+   "upkeep": {
+    "influence": 0.25
+   },
+   "trustCap": 15,
+   "trustGain": 0.5,
+   "opinion": 10,
+   "noticeMonths": 12,
+   "betrayal": {
+    "trust": 40,
+    "reputation": 12,
+    "opinion": -40
+   },
+   "acceptBase": 0,
+   "peaceOnly": true
+  },
+  "tradeAgreement": {
+   "name": "Umowa handlowa",
+   "desc": "Kupcy jeżdżą swobodnie. Obie strony co miesiąc zarabiają złoto i dobra.",
+   "icon": "coins",
+   "shape": "mutual",
+   "minTrust": 10,
+   "minOpinion": 0,
+   "cost": {
+    "influence": 15
+   },
+   "upkeep": {},
+   "trustCap": 10,
+   "trustGain": 0.5,
+   "opinion": 10,
+   "noticeMonths": 6,
+   "betrayal": {
+    "trust": 20,
+    "reputation": 5,
+    "opinion": -20
+   },
+   "acceptBase": 5,
+   "excludes": [],
+   "peaceOnly": true
+  },
+  "researchAgreement": {
+   "name": "Wspólne badania",
+   "desc": "Uczeni wymieniają się pracami: część badań partnera wpływa do nas.",
+   "icon": "book",
+   "shape": "mutual",
+   "minTrust": 20,
+   "minOpinion": 25,
+   "cost": {
+    "influence": 25
+   },
+   "upkeep": {
+    "influence": 0.5
+   },
+   "trustCap": 10,
+   "trustGain": 0.5,
+   "opinion": 10,
+   "noticeMonths": 6,
+   "betrayal": {
+    "trust": 20,
+    "reputation": 5,
+    "opinion": -20
+   },
+   "acceptBase": -10,
+   "peaceOnly": true
+  },
+  "militaryAccess": {
+   "name": "Dostęp wojskowy",
+   "desc": "Armie mogą przechodzić przez ziemie drugiej strony.",
+   "icon": "sword",
+   "shape": "mutual",
+   "minTrust": 15,
+   "minOpinion": 10,
+   "cost": {
+    "influence": 10
+   },
+   "upkeep": {},
+   "trustCap": 5,
+   "trustGain": 0.25,
+   "opinion": 5,
+   "noticeMonths": 3,
+   "betrayal": {
+    "trust": 15,
+    "reputation": 4,
+    "opinion": -15
+   },
+   "acceptBase": -10,
+   "peaceOnly": true
+  },
+  "defensivePact": {
+   "name": "Pakt obronny",
+   "desc": "Napaść na jednego jest napaścią na drugiego: obie strony stają do obrony.",
+   "icon": "castle",
+   "shape": "mutual",
+   "minTrust": 30,
+   "minOpinion": 40,
+   "cost": {
+    "influence": 40
+   },
+   "upkeep": {
+    "influence": 0.5
+   },
+   "trustCap": 20,
+   "trustGain": 0.75,
+   "opinion": 20,
+   "noticeMonths": 12,
+   "betrayal": {
+    "trust": 50,
+    "reputation": 15,
+    "opinion": -50
+   },
+   "acceptBase": -20,
+   "requires": [
+    "nonAggression"
+   ],
+   "peaceOnly": true
+  },
+  "alliance": {
+   "name": "Sojusz",
+   "desc": "Wspólne wojny, obronne i zaczepne. Sojusznik może odmówić wezwania, ale za cenę zaufania.",
+   "icon": "banner",
+   "shape": "mutual",
+   "minTrust": 50,
+   "minOpinion": 60,
+   "cost": {
+    "influence": 60
+   },
+   "upkeep": {
+    "influence": 1
+   },
+   "trustCap": 30,
+   "trustGain": 1,
+   "opinion": 30,
+   "noticeMonths": 24,
+   "betrayal": {
+    "trust": 70,
+    "reputation": 25,
+    "opinion": -70
+   },
+   "acceptBase": -40,
+   "requires": [
+    "defensivePact"
+   ],
+   "peaceOnly": true
+  },
+  "guarantee": {
+   "name": "Gwarancja niepodległości",
+   "desc": "Gwarant staje do obrony słabszego, gdy ktoś go napadnie.",
+   "icon": "crown",
+   "shape": "directed",
+   "minTrust": 0,
+   "minOpinion": 0,
+   "cost": {
+    "influence": 20
+   },
+   "upkeep": {
+    "influence": 0.5
+   },
+   "trustCap": 15,
+   "trustGain": 0.5,
+   "opinion": 15,
+   "noticeMonths": 6,
+   "betrayal": {
+    "trust": 30,
+    "reputation": 10,
+    "opinion": -30
+   },
+   "acceptBase": 30,
+   "peaceOnly": true
+  },
+  "migrationPact": {
+   "name": "Pakt migracyjny",
+   "desc": "Ludzie osiedlają się swobodnie: obie strony zyskują jedność i lepsze nastroje.",
+   "icon": "people",
+   "shape": "mutual",
+   "minTrust": 25,
+   "minOpinion": 30,
+   "cost": {
+    "influence": 20
+   },
+   "upkeep": {},
+   "trustCap": 10,
+   "trustGain": 0.5,
+   "opinion": 10,
+   "noticeMonths": 6,
+   "betrayal": {
+    "trust": 20,
+    "reputation": 5,
+    "opinion": -20
+   },
+   "acceptBase": -10,
+   "peaceOnly": true
+  },
+  "intelSharing": {
+   "name": "Wymiana informacji",
+   "desc": "Zwiadowcy dzielą się mapami: oboje znają rozpoznane miejsca drugiej strony.",
+   "icon": "eye",
+   "shape": "mutual",
+   "minTrust": 30,
+   "minOpinion": 30,
+   "cost": {
+    "influence": 20
+   },
+   "upkeep": {
+    "influence": 0.25
+   },
+   "trustCap": 10,
+   "trustGain": 0.5,
+   "opinion": 10,
+   "noticeMonths": 3,
+   "betrayal": {
+    "trust": 25,
+    "reputation": 6,
+    "opinion": -25
+   },
+   "acceptBase": -15,
+   "peaceOnly": true
+  },
+  "protection": {
+   "name": "Haracz za spokój",
+   "desc": "Płacący co miesiąc oddaje złoto, a bandy omijają jego miasta.",
+   "icon": "coins",
+   "shape": "directed",
+   "minTrust": 0,
+   "minOpinion": -200,
+   "cost": {},
+   "upkeep": {},
+   "trustCap": 5,
+   "trustGain": 0.25,
+   "opinion": 0,
+   "noticeMonths": 0,
+   "betrayal": {
+    "trust": 30,
+    "reputation": 0,
+    "opinion": -30
+   },
+   "acceptBase": 40,
+   "peaceOnly": true
+  },
+  "vassal": {
+   "name": "Wasalstwo",
+   "desc": "Wasal płaci daninę i nie prowadzi własnej polityki zagranicznej; senior go broni.",
+   "icon": "crown",
+   "shape": "directed",
+   "subject": true,
+   "minTrust": 0,
+   "minOpinion": -200,
+   "cost": {},
+   "upkeep": {},
+   "trustCap": 10,
+   "trustGain": 0.25,
+   "opinion": 0,
+   "noticeMonths": 0,
+   "betrayal": {
+    "trust": 50,
+    "reputation": 10,
+    "opinion": -50
+   },
+   "acceptBase": -60,
+   "peaceOnly": true
+  },
+  "protectorate": {
+   "name": "Protektorat",
+   "desc": "Słabszy oddaje się pod opiekę: senior go broni i dzieli się wiedzą.",
+   "icon": "castle",
+   "shape": "directed",
+   "subject": true,
+   "minTrust": 20,
+   "minOpinion": 20,
+   "cost": {
+    "influence": 20
+   },
+   "upkeep": {},
+   "trustCap": 15,
+   "trustGain": 0.5,
+   "opinion": 10,
+   "noticeMonths": 12,
+   "betrayal": {
+    "trust": 40,
+    "reputation": 10,
+    "opinion": -40
+   },
+   "acceptBase": -30,
+   "peaceOnly": true
+  },
+  "tributary": {
+   "name": "Trybutariusz",
+   "desc": "Płaci daninę, ale sam prowadzi politykę.",
+   "icon": "coins",
+   "shape": "directed",
+   "subject": true,
+   "minTrust": 0,
+   "minOpinion": -200,
+   "cost": {},
+   "upkeep": {},
+   "trustCap": 5,
+   "trustGain": 0.25,
+   "opinion": -10,
+   "noticeMonths": 0,
+   "betrayal": {
+    "trust": 30,
+    "reputation": 5,
+    "opinion": -30
+   },
+   "acceptBase": -50,
+   "peaceOnly": true
+  }
+ },
+ "actions": {
+  "gift": {
+   "name": "Dar",
+   "desc": "Złoto dla drugiej strony. Duży dar daje też przysługę.",
+   "cost": {},
+   "cooldown": 6,
+   "modifier": "gift"
+  },
+  "insult": {
+   "name": "Zniewaga",
+   "desc": "Obraźliwy list. Daje im powód do wojny o upokorzenie, ale nas trochę wzmacnia w oczach poddanych (+Jedność).",
+   "cost": {},
+   "cooldown": 12,
+   "modifier": "insulted",
+   "infamy": 2
+  },
+  "denounce": {
+   "name": "Potępienie",
+   "desc": "Publicznie piętnujemy ich czyny. Ich przyjaciele też to słyszą.",
+   "cost": {
+    "influence": 10
+   },
+   "cooldown": 24,
+   "modifier": "denounced",
+   "infamy": 1
+  },
+  "rival": {
+   "name": "Ogłoś rywalem",
+   "desc": "Otwarta rywalizacja: +Wpływy co miesiąc, ale zaufanie między wami nie rośnie.",
+   "cost": {},
+   "cooldown": 12,
+   "modifier": "rival"
+  },
+  "unrival": {
+   "name": "Zakończ rywalizację",
+   "desc": "Koniec rywalizacji.",
+   "cost": {
+    "influence": 10
+   },
+   "cooldown": 12
+  },
+  "embargo": {
+   "name": "Embargo",
+   "desc": "Zrywa wszelki handel i zabrania nowych umów handlowych.",
+   "cost": {},
+   "cooldown": 12,
+   "modifier": "embargo"
+  },
+  "unembargo": {
+   "name": "Znieś embargo",
+   "desc": "Handel znów możliwy.",
+   "cost": {},
+   "cooldown": 6
+  },
+  "apologize": {
+   "name": "Przeprosiny",
+   "desc": "Kosztują wpływy i dumę, ale gaszą stare krzywdy i podnoszą zaufanie.",
+   "cost": {
+    "influence": 25
+   },
+   "cooldown": 24,
+   "modifier": "apology"
+  },
+  "claim": {
+   "name": "Roszczenie",
+   "desc": "Ogłaszamy prawo do miasta: daje powód do wojny o podbój.",
+   "cost": {
+    "influence": 20
+   },
+   "cooldown": 0,
+   "infamy": 3
+  },
+  "dropClaim": {
+   "name": "Porzuć roszczenie",
+   "desc": "Rezygnujemy z prawa do miasta.",
+   "cost": {},
+   "cooldown": 0
+  },
+  "demandTribute": {
+   "name": "Żądanie daniny",
+   "desc": "Słabszy może zapłacić złotem albo odmówić; odmowa daje nam powód do wojny.",
+   "cost": {
+    "influence": 15
+   },
+   "cooldown": 24,
+   "infamy": 4
+  },
+  "ultimatum": {
+   "name": "Ultimatum",
+   "desc": "Oddajcie miasto, które roszczymy, albo wojna. Odmowa daje powód do wojny.",
+   "cost": {
+    "influence": 30
+   },
+   "cooldown": 36,
+   "infamy": 8
+  }
+ },
+ "casusBelli": {
+  "claim": {
+   "name": "Roszczenia terytorialne",
+   "desc": "Mamy roszczenia do ich miast.",
+   "goals": [
+    "conquest",
+    "humiliation"
+   ],
+   "cost": {
+    "influence": 25
+   },
+   "infamy": 10,
+   "reputation": 0
+  },
+  "historic": {
+   "name": "Odzyskanie ziem",
+   "desc": "Te miasta były nasze, zanim nam je odebrano.",
+   "goals": [
+    "conquest",
+    "humiliation"
+   ],
+   "cost": {
+    "influence": 15
+   },
+   "infamy": 4,
+   "reputation": 0
+  },
+  "humiliation": {
+   "name": "Zemsta za zniewagę",
+   "desc": "Obrazili nas: żądamy zadośćuczynienia.",
+   "goals": [
+    "humiliation",
+    "reparations"
+   ],
+   "cost": {
+    "influence": 20
+   },
+   "infamy": 6,
+   "reputation": 0
+  },
+  "treachery": {
+   "name": "Kara za zdradę",
+   "desc": "Złamali dane nam słowo.",
+   "goals": [
+    "humiliation",
+    "reparations",
+    "conquest"
+   ],
+   "cost": {
+    "influence": 10
+   },
+   "infamy": 3,
+   "reputation": 0
+  },
+  "defendAlly": {
+   "name": "Obrona sojusznika",
+   "desc": "Napadli tych, których przysięgliśmy bronić.",
+   "goals": [
+    "humiliation",
+    "reparations"
+   ],
+   "cost": {},
+   "infamy": 0,
+   "reputation": 0
+  },
+  "refusedDemand": {
+   "name": "Odrzucone żądanie",
+   "desc": "Nie spełnili naszych żądań.",
+   "goals": [
+    "reparations",
+    "conquest"
+   ],
+   "cost": {
+    "influence": 20
+   },
+   "infamy": 8,
+   "reputation": 0
+  },
+  "bloodFeud": {
+   "name": "Stara krew",
+   "desc": "Przymierze i Horda walczą od pokoleń. Wojna między blokami nikogo nie dziwi.",
+   "goals": [
+    "conquest",
+    "humiliation",
+    "reparations"
+   ],
+   "cost": {
+    "influence": 30
+   },
+   "infamy": 6,
+   "reputation": 0
+  },
+  "rivalry": {
+   "name": "Rywalizacja",
+   "desc": "Ogłoszony rywal: wojna o prestiż.",
+   "goals": [
+    "humiliation"
+   ],
+   "cost": {
+    "influence": 20
+   },
+   "infamy": 5,
+   "reputation": 0
+  },
+  "plague": {
+   "name": "Oczyszczenie z Plagi",
+   "desc": "Nieumarli muszą zostać zniszczeni.",
+   "goals": [
+    "totalWar"
+   ],
+   "cost": {},
+   "infamy": 0,
+   "reputation": 0
+  },
+  "outlaws": {
+   "name": "Ściganie wyjętych spod prawa",
+   "desc": "Bandyci, piraci i renegaci nie mają praw.",
+   "goals": [
+    "punitive"
+   ],
+   "cost": {},
+   "infamy": 0,
+   "reputation": 0
+  },
+  "none": {
+   "name": "Napaść bez powodu",
+   "desc": "Wojna bez żadnego powodu. Świat to zapamięta.",
+   "goals": [
+    "conquest",
+    "humiliation",
+    "reparations"
+   ],
+   "cost": {
+    "influence": 50
+   },
+   "infamy": 30,
+   "reputation": 15,
+   "worldOpinion": -40
+  },
+  "subjugation": {
+   "name": "Podporządkowanie",
+   "desc": "Słabszy sąsiad powinien uznać naszą zwierzchność.",
+   "goals": [
+    "subjugation",
+    "humiliation"
+   ],
+   "cost": {
+    "influence": 40
+   },
+   "infamy": 15,
+   "reputation": 0
+  },
+  "independence": {
+   "name": "Wojna o niepodległość",
+   "desc": "Zrzucamy jarzmo seniora.",
+   "goals": [
+    "independence"
+   ],
+   "cost": {},
+   "infamy": 0,
+   "reputation": 0
+  },
+  "espionage": {
+   "name": "Odwet za szpiegów",
+   "desc": "Przyłapaliśmy ich agentów na naszej ziemi.",
+   "goals": [
+    "humiliation",
+    "reparations"
+   ],
+   "cost": {
+    "influence": 15
+   },
+   "infamy": 4,
+   "reputation": 0
+  },
+  "councilSanctions": {
+   "name": "Wyrok Rady",
+   "desc": "Rada Azeroth obłożyła ich sankcjami.",
+   "goals": [
+    "humiliation",
+    "reparations",
+    "conquest"
+   ],
+   "cost": {
+    "influence": 10
+   },
+   "infamy": 2,
+   "reputation": 0
+  }
+ },
+ "warGoals": {
+  "conquest": {
+   "name": "Podbój",
+   "desc": "Zabieramy miasta, do których mamy roszczenia.",
+   "score": 0
+  },
+  "humiliation": {
+   "name": "Upokorzenie",
+   "desc": "Przegrany traci wpływy i reputację, my zyskujemy.",
+   "score": 30
+  },
+  "reparations": {
+   "name": "Reparacje",
+   "desc": "Przegrany płaci złoto.",
+   "score": 25
+  },
+  "punitive": {
+   "name": "Ekspedycja karna",
+   "desc": "Rozbicie bandy, łupy i spokój na drogach.",
+   "score": 0
+  },
+  "totalWar": {
+   "name": "Wojna totalna",
+   "desc": "Bez pokoju: do zagłady jednej ze stron.",
+   "score": 0,
+   "total": true
+  },
+  "subjugation": {
+   "name": "Podporządkowanie",
+   "desc": "Przegrany zostaje naszym wasalem.",
+   "score": 40
+  },
+  "independence": {
+   "name": "Niepodległość",
+   "desc": "Zwycięstwo zrywa więź z seniorem.",
+   "score": 20
+  }
+ },
+ "peaceTerms": {
+  "cede": {
+   "name": "Oddanie miasta",
+   "desc": "Miasto przechodzi na zwycięzcę na stałe.",
+   "cost": 12
+  },
+  "cedeClaimed": {
+   "name": "Oddanie miasta z roszczeniem",
+   "desc": "Taniej, gdy mamy do niego roszczenie.",
+   "cost": 8
+  },
+  "reparations": {
+   "name": "Reparacje",
+   "desc": "Jednorazowa zapłata złota.",
+   "cost": 15
+  },
+  "tribute": {
+   "name": "Danina",
+   "desc": "Przegrany płaci 15% dochodu złota przez 5 lat.",
+   "cost": 20
+  },
+  "humiliate": {
+   "name": "Upokorzenie",
+   "desc": "Przegrany traci 50 wpływów i reputację; zwycięzca zyskuje reputację.",
+   "cost": 15
+  },
+  "revokeClaims": {
+   "name": "Zrzeczenie się roszczeń",
+   "desc": "Przegrany porzuca roszczenia do naszych miast.",
+   "cost": 5
+  },
+  "breakAlliances": {
+   "name": "Zerwanie sojuszy",
+   "desc": "Przegrany zrywa sojusze i pakty obronne z innymi.",
+   "cost": 15
+  },
+  "forcedAccess": {
+   "name": "Przymusowy dostęp",
+   "desc": "Nasze armie mogą przechodzić przez ich ziemie.",
+   "cost": 5
+  },
+  "returnOccupied": {
+   "name": "Zwrot okupowanych miast",
+   "desc": "Okupowane miasta wracają do właścicieli.",
+   "cost": 0
+  },
+  "vassalize": {
+   "name": "Wasalstwo",
+   "desc": "Przegrany zostaje wasalem zwycięzcy.",
+   "cost": 40
+  },
+  "independence": {
+   "name": "Niepodległość",
+   "desc": "Senior uwalnia podległego.",
+   "cost": 20
+  }
+ },
+ "subjects": {
+  "vassal": {
+   "tributeShare": 0.15,
+   "researchShare": 0,
+   "followsWars": true,
+   "ownTreaties": false,
+   "loyaltyBase": 45
+  },
+  "protectorate": {
+   "tributeShare": 0,
+   "researchShare": 0.2,
+   "followsWars": false,
+   "ownTreaties": false,
+   "loyaltyBase": 60
+  },
+  "tributary": {
+   "tributeShare": 0.25,
+   "researchShare": 0,
+   "followsWars": false,
+   "ownTreaties": true,
+   "loyaltyBase": 35
+  }
+ },
+ "federationLevels": [
+  {
+   "level": 1,
+   "name": "Konfederacja",
+   "desc": "Wzajemna obrona, +30 opinii między członkami."
+  },
+  {
+   "level": 2,
+   "name": "Liga",
+   "desc": "Dostęp wojskowy dla wszystkich członków, zaufanie rośnie szybciej."
+  },
+  {
+   "level": 3,
+   "name": "Przymierze",
+   "desc": "Wspólne mapy: członkowie znają rozpoznane miejsca innych."
+  },
+  {
+   "level": 4,
+   "name": "Unia",
+   "desc": "Wspólna nauka: 5% badań wszystkich członków dla każdego."
+  },
+  {
+   "level": 5,
+   "name": "Wspólnota",
+   "desc": "Wspólne wojny: wojny zaczepne członków wciągają całą federację."
+  }
+ ],
+ "federationLaws": {
+  "succession": {
+   "strongest": "Najsilniejszy członek",
+   "rotation": "Rotacja co 10 lat",
+   "fixed": "Stały przywódca"
+  },
+  "warVote": {
+   "leader": "Decyduje przywódca",
+   "majority": "Większość głosów",
+   "unanimous": "Jednomyślność"
+  }
+ },
+ "operations": {
+  "gatherIntel": {
+   "name": "Rozpoznanie",
+   "desc": "Przez rok widzimy wszystko o celu.",
+   "cost": {
+    "gold": 20
+   },
+   "network": 10,
+   "months": 2,
+   "difficulty": 0,
+   "detection": 0.1
+  },
+  "stealTech": {
+   "name": "Kradzież wiedzy",
+   "desc": "Agenci kopiują prace uczonych: zyskujemy sześć miesięcy ich badań (30%).",
+   "cost": {
+    "gold": 40,
+    "influence": 10
+   },
+   "network": 40,
+   "months": 4,
+   "difficulty": 20,
+   "detection": 0.3
+  },
+  "sabotage": {
+   "name": "Sabotaż",
+   "desc": "Pożary w składach: cel traci 20% drewna, kamienia, rudy i materiałów.",
+   "cost": {
+    "gold": 35
+   },
+   "network": 30,
+   "months": 3,
+   "difficulty": 15,
+   "detection": 0.35
+  },
+  "destabilize": {
+   "name": "Destabilizacja",
+   "desc": "Plotki i zamieszki: cel traci Jedność i reputację.",
+   "cost": {
+    "gold": 30,
+    "influence": 10
+   },
+   "network": 35,
+   "months": 4,
+   "difficulty": 15,
+   "detection": 0.3
+  },
+  "incite": {
+   "name": "Podżeganie",
+   "desc": "Wasale celu tracą lojalność, a jego wojny męczą go bardziej.",
+   "cost": {
+    "gold": 40,
+    "influence": 15
+   },
+   "network": 50,
+   "months": 5,
+   "difficulty": 25,
+   "detection": 0.35
+  },
+  "frame": {
+   "name": "Fałszywe dowody",
+   "desc": "Podrzucamy dowody: wybrana trzecia strona myśli o celu gorzej.",
+   "cost": {
+    "gold": 50,
+    "influence": 20
+   },
+   "network": 55,
+   "months": 5,
+   "difficulty": 30,
+   "detection": 0.4
+  }
+ },
+ "resolutions": {
+  "banNecromancy": {
+   "name": "Zakaz nekromancji",
+   "desc": "Nekromancja wyjęta spod prawa. Nieumarli członkowie tracą opinię wszystkich; łamiący dają powód do wojny.",
+   "effect": "opinion",
+   "target": "trait:forsaken",
+   "value": -20,
+   "prefer": {
+    "trait:forsaken": -80,
+    "trait:light_faithful": 40,
+    "trait:crusader": 40,
+    "trait:zealot": 60
+   }
+  },
+  "commonDefense": {
+   "name": "Wspólna obrona przed Plagą",
+   "desc": "Członkowie stają razem przeciw Pladze: +20 opinii między sobą, dostęp wojskowy wszędzie.",
+   "effect": "commonDefense",
+   "value": 20,
+   "prefer": {
+    "trait:crusader": 50,
+    "*": 15
+   }
+  },
+  "tradeCharter": {
+   "name": "Karta handlowa",
+   "desc": "Umowy handlowe członków dają o połowę więcej.",
+   "effect": "trade",
+   "value": 0.5,
+   "prefer": {
+    "trait:mercantile": 50,
+    "*": 10
+   }
+  },
+  "protectCivilians": {
+   "name": "Ochrona ludności",
+   "desc": "Okupant płaci: okupacja męczy go podwójnie, a napaść bez powodu na członka kosztuje dwa razy więcej postrachu.",
+   "effect": "civilians",
+   "value": 2,
+   "prefer": {
+    "trait:mediator": 40,
+    "*": 5,
+    "trait:outlaw": -60
+   }
+  },
+  "sanctions": {
+   "name": "Sankcje",
+   "desc": "Wskazana frakcja: embargo wszystkich członków, −20 opinii, powód do wojny „Wyrok Rady”.",
+   "effect": "sanctions",
+   "needsTarget": true,
+   "value": -20,
+   "prefer": {
+    "*": 0
+   }
+  },
+  "magicLimits": {
+   "name": "Ograniczenie groźnej magii",
+   "desc": "Członkowie produkują 20% mniej many, ale zyskują 1 Jedność miesięcznie.",
+   "effect": "magic",
+   "value": 0.2,
+   "prefer": {
+    "trait:arcane_pride": -50,
+    "trait:guardians_of_nature": 30,
+    "*": 0
+   }
+  },
+  "recognize": {
+   "name": "Uznanie państwa",
+   "desc": "Wskazana frakcja zyskuje +25 opinii członków i +10 reputacji.",
+   "effect": "recognize",
+   "needsTarget": true,
+   "value": 25,
+   "prefer": {
+    "*": 0
+   }
+  }
+ }
+}

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CompanyDef, ContentDef } from "../src/core/data/types";
 import { equippedCompany } from "../src/core/sim/armory";
 import { buildField, generateSite, groundAt, type BattleSiteDef } from "../src/core/battle/field";
+import { placeSite, townSite } from "../src/core/battle/places";
 import { autoDeploy, deploymentInfo, inZone, runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../src/core/battle/sim";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -40,6 +41,65 @@ describe("battlefield", () => {
     expect(a).not.toBe(b);
     expect(JSON.stringify(generateSite("s_a", "A", "forest"))).toBe(a);
   });
+
+  it("Stormwind is walled: the defender holds the streets, the attacker must come through the gates", () => {
+    const site = townSite("s_stormwind", "Stormwind", "plains", true, "elwynn forest");
+    const field = buildField(site);
+    expect(site.features.some((f) => f.kind === "walls")).toBe(true);
+    expect(site.features.filter((f) => f.kind === "building").length).toBeGreaterThan(60);
+    expect(groundAt(field, 128, 60)).toBe("wall");
+    expect(groundAt(field, 128, 124)).toBe("road"); // the west gate
+    const attackers = autoDeploy(field, "W", HUMANS.map(company), false);
+    for (const p of attackers) expect(field.walled[Math.floor(p.y / 4) * field.cols + Math.floor(p.x / 4)]).toBe(0);
+    const defenders = autoDeploy(field, "E", HUMANS.map(company), true);
+    for (const p of defenders) expect(inZone(field, "E", p.x, p.y, true)).toBe(true);
+    expect(defenders.some((p) => field.walled[Math.floor(p.y / 4) * field.cols + Math.floor(p.x / 4)])).toBe(true);
+    expect(inZone(field, "W", 200, 124, false)).toBe(false);
+    const info = deploymentInfo(field, "W", company("footmen"), { x: 200, y: 124 }, [], [], false);
+    expect(info.ok).toBe(false);
+    const result = runBattle(setup(field, ["footmen", "footmen", "longbow_company", "mounted_patrol"], ["militia", "militia", "longbow_company"]));
+    expect(result.frames.length).toBeGreaterThan(5);
+  }, 30_000);
+
+  it("every place on the map gets a field that fits it, and each one can be fought on", () => {
+    const world = load<{ settlements: { id: string; name: string; kind?: string; region: string }[]; regions: { id: string; terrain: string; area?: string }[]; areas: { id: string; name: string }[] }>("worlds/continent-1.json");
+    for (const s of world.settlements) {
+      const region = world.regions.find((r) => r.id === s.region)!;
+      const look = world.areas.find((a) => a.id === region.area)?.name.toLowerCase();
+      const site = placeSite(s.id, s.name, region.terrain, s.kind, look);
+      const field = buildField(site);
+      for (const [edge, defends] of [["W", false], ["E", true]] as const) {
+        const ps = autoDeploy(field, edge, HUMANS.map(company), defends);
+        for (const p of ps) expect(inZone(field, edge, p.x, p.y, defends), `${s.id} ${edge}`).toBe(true);
+      }
+    }
+    const portal = placeSite("s_dark_portal", "The Dark Portal", "blasted", "major_site", "blasted lands");
+    expect(portal.features.some((f) => f.kind === "building" && f.style === "portal")).toBe(true);
+    expect(portal.features.some((f) => f.kind === "building" && !f.style)).toBe(false);
+    expect(placeSite("s_stonard", "Stonard", "marsh", "major_site").culture).toBe("orc");
+    const bay = buildField(placeSite("s_booty_bay", "Booty Bay", "jungle", "port", "stranglethorn vale"));
+    expect(groundAt(bay, 350, 124)).toBe("water");
+  }, 60_000);
+
+  it("zones shape the land: lava without fords in the Burning Steppes, many fields in Westfall", () => {
+    const steppes = generateSite("s_x", "X", "volcanic", true, 9, "burning steppes");
+    expect(steppes.features.some((f) => f.kind === "river" && f.lava)).toBe(true);
+    expect(steppes.features.some((f) => f.kind === "ford" || f.kind === "forest" || f.kind === "farm")).toBe(false);
+    const farms = (look?: string) => [..."abcdefgh"].reduce((n, k) => n + generateSite(`s_${k}`, k, "plains", true, 9, look).features.filter((f) => f.kind === "farm").length, 0);
+    expect(farms("westfall")).toBeGreaterThan(farms());
+  });
+
+  it("mountain lands get rocky ridges that nobody deploys on", () => {
+    for (const terrain of ["peaks", "volcanic", "redridge"]) {
+      const site = generateSite(`s_${terrain}`, terrain, terrain);
+      expect(site.features.some((f) => f.kind === "ridge")).toBe(true);
+      const field = buildField(site);
+      if (terrain !== "redridge") expect(field.ground.includes("rock")).toBe(true);
+      for (const edge of ["W", "E"] as const) for (const p of autoDeploy(field, edge, HUMANS.map(company))) expect(groundAt(field, p.x, p.y)).not.toBe("rock");
+      if (terrain === "peaks") expect(runBattle(setup(field, HUMANS, HUMANS)).frames.length).toBeGreaterThan(5);
+    }
+    expect(generateSite("s_plain", "P", "plains").features.some((f) => f.kind === "ridge")).toBe(false);
+  }, 30_000);
 });
 
 describe("deployment", () => {
@@ -80,8 +140,7 @@ describe("battle", () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     expect(a.frames.length).toBeGreaterThan(10);
     expect(a.losses[0] + a.losses[1]).toBeGreaterThan(0);
-    // Two full battles: about 5 s when the whole suite runs in parallel, so the default 5 s limit is too tight.
-  }, 20_000);
+  }, 30_000); // two whole battles: slow when the suite runs in parallel
 
   it("the bigger army wins on open ground", () => {
     const r = runBattle(setup(plain, ["footmen", "footmen", "footmen", "longbow_company"], ["militia", "militia"]));

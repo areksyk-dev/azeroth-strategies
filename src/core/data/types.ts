@@ -333,6 +333,8 @@ export interface ContentDef {
   /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
   wilds?: WildsDef;
   companies?: CompanyDef[];
+  /** Relations, treaties and wars (content/diplomacy.json). */
+  diplomacy?: import("./diplomacy").DiplomacyDef;
   rules: RulesDef;
 }
 
@@ -365,6 +367,8 @@ export interface FactionDef {
   resources: ResourceBag;
   /** A nomadic faction (bandits) holds no land: one camp, from which it raids nearby towns. */
   nomadic?: { camp: Id };
+  /** Lore profile in content/diplomacy.json (bloc, ideology, traits). */
+  profile?: Id;
 }
 
 export interface ScenarioDef {
@@ -382,4 +386,6 @@ export interface GameData {
   world: WorldDef;
   content: ContentDef;
   scenario: ScenarioDef;
+  /** Hand-made battlefields by settlement id (public/data/battlesites). */
+  battlesites?: Record<Id, import("../battle/field").BattleSiteDef>;
 }

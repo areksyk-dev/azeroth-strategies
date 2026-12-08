@@ -138,9 +138,8 @@ export class WildsSystem {
     if (campFaction === faction) return { ok: false, reason: "To Twój obóz." };
     const army = this.armyAt(faction, camp.city, unit);
     if (!army) return { ok: false, reason: "Armia musi stać przy obozie." };
-    const power = this.engine.armyPower(army);
-    const defence = this.campDefence(campFaction);
-    if (power < defence) return { ok: false, reason: `Za słaba armia: ${power} / ${defence}.` };
+    if (this.engine.war.pending) return { ok: false, reason: "Najpierw rozstrzygnij bitwę." };
+    // The battle decides: a weaker army may still win with good ground and a good plan.
     return { ok: true };
   }
 
@@ -189,25 +188,7 @@ export class WildsSystem {
       case "assault": {
         const r = this.canAssault(cmd.faction, cmd.camp, cmd.unit);
         if (!r.ok) return r;
-        const camp = this.state.camps[cmd.camp];
-        const city = e.cityById.get(camp.city)!;
-        const bandits = e.state.factions[cmd.camp];
-        const name = e.scenario.factions.find((x) => x.id === cmd.camp)?.name ?? cmd.camp;
-        // The camp falls: its hoard goes to the victors, its bands scatter.
-        const hoard: ResourceBag = { gold: Math.floor(bandits?.resources.gold ?? 0), food: Math.floor(bandits?.resources.food ?? 0) };
-        if (bandits) {
-          bandits.resources.gold = 0;
-          bandits.resources.food = 0;
-        }
-        addBag(f.resources, hoard);
-        delete this.state.camps[cmd.camp];
-        e.state.units = e.state.units.filter((u) => !(u.faction === cmd.camp && u.kind === "raiders"));
-        const army = this.armyAt(cmd.faction, camp.city, cmd.unit);
-        const general = army && e.unitLeader(army);
-        if (general) general.xp = (general.xp ?? 0) + 15;
-        e.log(cmd.faction, `Zniszczono obóz: ${name} (${city.name}). Łupy: ${this.bagText(hoard).join(", ") || "brak"}.`, city.region);
-        const ev = this.def?.bandits.campEvent ? this.eventById.get(this.def.bandits.campEvent) : undefined;
-        if (ev) this.fire(f, ev, camp.city, army);
+        this.engine.war.assaultCamp(this.armyAt(cmd.faction, this.state.camps[cmd.camp].city, cmd.unit)!, cmd.camp);
         return { ok: true };
       }
       case "dismiss": {
@@ -322,8 +303,12 @@ export class WildsSystem {
     if (--camp.nextRaid > 0) return;
     const rules = this.def?.bandits;
     camp.nextRaid = rules?.raidEveryMonths ?? 4;
-    const targets = this.raidTargets(fid);
+    let targets = this.raidTargets(fid);
     if (!targets.length) return;
+    // Paid to strike someone: their towns first.
+    const hired = e.diplomacy.takeHire(fid);
+    const paid = hired ? targets.filter((c) => e.ownerOf(c) === hired) : [];
+    if (paid.length) targets = paid;
     // Richer towns tempt more: weight by outpost level.
     const total = targets.reduce((a, c) => a + e.state.cities[c].level, 0);
     let roll = nextRandom(e.state) * total;
@@ -351,7 +336,7 @@ export class WildsSystem {
       if (d >= range) continue;
       for (const edge of e.graph.neighbours(queue[i])) if (!dist.has(edge.to)) (dist.set(edge.to, d + 1), queue.push(edge.to));
     }
-    return queue.filter((c) => c !== camp.city && e.ownerOf(c) && e.ownerOf(c) !== fid && !e.isImpassable(c)).sort();
+    return queue.filter((c) => c !== camp.city && e.ownerOf(c) && e.ownerOf(c) !== fid && !e.isImpassable(c) && !e.diplomacy.spared(fid, c)).sort();
   }
 
   /** A raiding band reached a town: the target, or home with the loot. Returns true when the unit is gone. */
@@ -376,14 +361,7 @@ export class WildsSystem {
       e.orderMove(u, raid.home);
       return false;
     }
-    const defenders = e.armiesAt(victim, u.at).reduce((a, x) => a + e.armyPower(x), 0);
-    if (defenders >= raid.strength) {
-      e.log(victim, `Odparto napad: ${u.name} rozbita pod ${c.name}.`, c.region);
-      const camp = this.state.camps[u.faction];
-      if (camp) camp.raiders = Math.max(this.def?.bandits.raiderStrength ?? 240, Math.round(camp.raiders * 0.7));
-      e.state.units = e.state.units.filter((x) => x !== u);
-      return true;
-    }
+    // Armies standing in the town have already fought the band (see WarSystem): it got through.
     const rules = this.def?.bandits;
     const vf = e.state.factions[victim];
     const loot: ResourceBag = {};
@@ -447,7 +425,39 @@ export class WildsSystem {
     return lines;
   }
 
-  private notify(f: FactionState, n: { title: string; text: string; lines: string[]; city?: Id; button?: string }) {
+  /** A camp taken in battle: its hoard goes to the victors, its bands scatter. */
+  campFalls(faction: Id, campFaction: Id, army?: Unit) {
+    const e = this.engine;
+    const f = e.state.factions[faction];
+    const camp = this.state.camps[campFaction];
+    if (!camp || !f) return;
+    const city = e.cityById.get(camp.city)!;
+    const bandits = e.state.factions[campFaction];
+    const name = e.scenario.factions.find((x) => x.id === campFaction)?.name ?? campFaction;
+    const hoard: ResourceBag = { gold: Math.floor(bandits?.resources.gold ?? 0), food: Math.floor(bandits?.resources.food ?? 0) };
+    if (bandits) {
+      bandits.resources.gold = 0;
+      bandits.resources.food = 0;
+    }
+    addBag(f.resources, hoard);
+    delete this.state.camps[campFaction];
+    e.state.units = e.state.units.filter((u) => !(u.faction === campFaction && u.kind === "raiders"));
+    const general = army && e.unitLeader(army);
+    if (general) general.xp = (general.xp ?? 0) + 15;
+    e.log(faction, `Zniszczono obóz: ${name} (${city.name}). Łupy: ${this.bagText(hoard).join(", ") || "brak"}.`, city.region);
+    const ev = this.def?.bandits.campEvent ? this.eventById.get(this.def.bandits.campEvent) : undefined;
+    if (ev) this.fire(f, ev, camp.city, army);
+  }
+
+  /** A band beaten in battle breaks up; its camp recruits fewer for the next raid. */
+  bandBroken(u: Unit) {
+    const e = this.engine;
+    const camp = this.state.camps[u.faction];
+    if (camp) camp.raiders = Math.max(this.def?.bandits.raiderStrength ?? 240, Math.round(camp.raiders * 0.7));
+    e.state.units = e.state.units.filter((x) => x !== u);
+  }
+
+  notify(f: FactionState, n: { title: string; text: string; lines: string[]; city?: Id; button?: string; battle?: number }) {
     const e = this.engine;
     if (f.id !== e.state.player) return;
     const list = (f.notices ??= []);

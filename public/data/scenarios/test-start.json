@@ -10,7 +10,7 @@
     { "id": "f_kingdom", "name": "Królestwo Grodziska", "adjective": "królewski", "color": "#2f5fa8", "playable": true, "ai": "none",
       "capital": "r_grodzisko", "regions": ["r_grodzisko", "r_polana_kmieca"],
       "resources": { "gold": 150, "food": 100, "wood": 80, "stone": 60, "ore": 20, "alloys": 10, "goods": 20, "mana": 0, "research": 0, "unity": 0, "influence": 100, "manpower": 50 } },
-    { "id": "f_bandits", "name": "Bractwo Rozbójników", "adjective": "rozbójniczy", "color": "#8a2f2f", "playable": true, "ai": "expander",
+    { "id": "f_bandits", "profile": "defias", "name": "Bractwo Rozbójników", "adjective": "rozbójniczy", "color": "#8a2f2f", "playable": true, "ai": "expander",
       "capital": "r_gluchy_bor", "regions": ["r_gluchy_bor"],
       "resources": { "gold": 80, "food": 40, "wood": 40, "stone": 0, "ore": 0, "alloys": 0, "goods": 0, "mana": 0, "research": 0, "unity": 0, "influence": 60, "manpower": 30 } },
     { "id": "f_hillclan", "name": "Klan Kamionki", "adjective": "klanowy", "color": "#7a5a2a", "playable": true, "ai": "expander",

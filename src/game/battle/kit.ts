@@ -14,25 +14,29 @@ import type { Look } from "./figures";
  * on the GPU from the frame the view picks for it: one draw call per company type and army.
  */
 
-const FPS = 30;
+export const FPS = 30;
 
-export type Clip = "idle" | "guard" | "walk" | "run" | "strike" | "shoot" | "aim" | "cast" | "bless" | "die" | "hit";
+export type Clip = "idle" | "guard" | "walk" | "run" | "strike" | "shoot" | "aim" | "cast" | "bless" | "die" | "hit" | "push" | "fix" | "work";
 const CLIP_NAME: Record<Clip, string> = {
   idle: "Idle_Loop", guard: "Sword_Idle", walk: "Walk_Loop", run: "Jog_Fwd_Loop", strike: "Sword_Attack",
   shoot: "Pistol_Shoot", aim: "Pistol_Aim_Neutral", cast: "Spell_Simple_Shoot", bless: "Spell_Simple_Idle_Loop",
-  die: "Death01", hit: "Hit_Chest",
+  die: "Death01", hit: "Hit_Chest", push: "Push_Loop", fix: "Fixing_Kneeling", work: "Interact",
 };
 
-export const VARIANTS = ["footman", "guard", "militia", "crossbow", "mage", "priest", "cutthroat", "outlawBow"] as const;
+export const VARIANTS = ["footman", "guard", "militia", "crossbow", "mage", "priest", "cutthroat", "outlawBow", "crew", "lancer", "rider", "bowrider", "outlawRider"] as const;
 export type Variant = (typeof VARIANTS)[number];
+/** Outfits that sit on a horse: drawn by the cavalry model (rider and horse in one skeleton). */
+export const MOUNTED: ReadonlySet<Variant> = new Set(["lancer", "rider", "bowrider", "outlawRider"]);
 
-/** Which outfit a company wears; null = the hand-built rig (riders, engine crews). */
+/** Which outfit a company wears; null = the hand-built limb rig. */
 export function variantOf(c: CompanyDef, look: Look, outlaw: boolean): Variant | null {
   switch (look) {
     case "foot": return outlaw ? "cutthroat" : c.id.includes("guard") ? "guard" : c.id.includes("militia") ? "militia" : "footman";
     case "bow": return outlaw ? "outlawBow" : "crossbow";
     case "mage": return "mage";
     case "priest": return "priest";
+    case "crew": return "crew";
+    case "cav": return outlaw ? "outlawRider" : c.id.includes("lancer") ? "lancer" : c.id.includes("bow") ? "bowrider" : "rider";
     default: return null;
   }
 }
@@ -41,7 +45,7 @@ export interface KitModel {
   geometry: THREE.BufferGeometry;
   /** RGBA float texture: row = frame, 4 texels per bone = its matrix by columns. */
   bones: THREE.DataTexture;
-  clips: Record<Clip, { start: number; frames: number; seconds: number }>;
+  clips: Record<string, { start: number; frames: number; seconds: number }>;
 }
 
 /** The loaded mannequin: skeleton at rest, body geometry and baked clips. */
@@ -53,12 +57,14 @@ export interface Kit {
   bones: THREE.DataTexture;
   clips: KitModel["clips"];
   cache: Map<string, KitModel>;
+  /** The loaded mannequin itself, for the cavalry bake. */
+  src: { scene: THREE.Object3D; skeleton: THREE.Skeleton; animations: THREE.AnimationClip[] };
 }
 
 const url = (f: string) => `${import.meta.env.BASE_URL}assets/units/${f}`;
 
 /** A geometry ready to merge: position, normal, color, skinIndex, skinWeight. */
-function prep(g: THREE.BufferGeometry, color: THREE.ColorRepresentation, skin: (p: THREE.Vector3) => [number, number][]) {
+export function prep(g: THREE.BufferGeometry, color: THREE.ColorRepresentation, skin: (p: THREE.Vector3) => [number, number][]) {
   const geo = g.index ? g.toNonIndexed() : g;
   for (const k of Object.keys(geo.attributes)) if (!["position", "normal"].includes(k)) geo.deleteAttribute(k);
   const n = geo.attributes.position.count;
@@ -135,7 +141,7 @@ export function loadKit(): Promise<Kit> {
     }
     const bones = new THREE.DataTexture(data, nb * 4, total, THREE.RGBAFormat, THREE.FloatType);
     bones.needsUpdate = true;
-    return { body, joint, at: (n: string) => rest[joint(n)].clone(), bones, clips, cache: new Map() };
+    return { body, joint, at: (n: string) => rest[joint(n)].clone(), bones, clips, cache: new Map(), src: { scene, skeleton: sk, animations: gltf.animations } };
   });
   return loading;
 }
@@ -145,7 +151,7 @@ export function loadKit(): Promise<Kit> {
 interface Outfit { skin: string; torso: string; sleeves: string; legs: string; boots: string; hands: string }
 const SKIN = "#c99a74", LEATHER = "#4a3423", DARK = "#2b2420", STEEL = "#9aa1a8", IRON = "#6c7177", WOOD = "#6d4a2c", GOLD = "#c8a24a";
 
-const OUTFIT: Record<Variant, Outfit> = {
+export const OUTFIT: Record<Variant, Outfit> = {
   footman: { skin: SKIN, torso: STEEL, sleeves: IRON, legs: "#4b4036", boots: LEATHER, hands: LEATHER },
   guard: { skin: SKIN, torso: STEEL, sleeves: STEEL, legs: IRON, boots: DARK, hands: IRON },
   militia: { skin: SKIN, torso: "#7a6040", sleeves: "#8b7350", legs: "#5a4a38", boots: LEATHER, hands: SKIN },
@@ -154,10 +160,15 @@ const OUTFIT: Record<Variant, Outfit> = {
   priest: { skin: SKIN, torso: "#e6dfcc", sleeves: "#e6dfcc", legs: "#d8d0bb", boots: LEATHER, hands: SKIN },
   cutthroat: { skin: SKIN, torso: "#6e5440", sleeves: "#5c4636", legs: "#4a3c30", boots: LEATHER, hands: LEATHER },
   outlawBow: { skin: SKIN, torso: "#7a6248", sleeves: "#634c3a", legs: "#4a3c30", boots: LEATHER, hands: LEATHER },
+  crew: { skin: SKIN, torso: "#8a6e4c", sleeves: "#9a8262", legs: "#4b4036", boots: LEATHER, hands: SKIN },
+  lancer: { skin: SKIN, torso: STEEL, sleeves: STEEL, legs: IRON, boots: DARK, hands: IRON },
+  rider: { skin: SKIN, torso: "#7a6040", sleeves: IRON, legs: "#4b4036", boots: LEATHER, hands: LEATHER },
+  bowrider: { skin: SKIN, torso: "#a08a64", sleeves: "#8f7a58", legs: "#4b4036", boots: LEATHER, hands: LEATHER },
+  outlawRider: { skin: SKIN, torso: "#6e5440", sleeves: "#5c4636", legs: "#4a3c30", boots: LEATHER, hands: LEATHER },
 };
 
 /** The body painted by the bone that moves each vertex most. */
-function paintBody(kit: Kit, o: Outfit) {
+export function paintBody(kit: Kit, o: Outfit) {
   const g = kit.body.clone();
   const n = g.attributes.position.count;
   const col = new Float32Array(n * 3);
@@ -183,7 +194,7 @@ function paintBody(kit: Kit, o: Outfit) {
 interface Place { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number }
 
 /** Builds the gear of an outfit in model space (T-pose), each piece bound to its bones. */
-function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeometry[] {
+export function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const J = kit.joint, A = kit.at;
   const put = (g: THREE.BufferGeometry, color: THREE.ColorRepresentation, j: string | ((p: THREE.Vector3) => [number, number][]), m: Place = {}) => {
@@ -281,6 +292,20 @@ function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeometry[] {
     put(new THREE.BoxGeometry(0.006, 0.006, 0.6), "#ddd6c4", "hand.R", { x: h.x - 0.4, y: h.y + 0.06, z: h.z });
     put(new THREE.CylinderGeometry(0.055, 0.045, 0.42, 8), LEATHER, "spine.003", { x: 0.09, y: 1.33, z: -0.2, rz: 0.35 });
   };
+  const lance = () => {
+    // Held couched but raised: the fighting stance points the fist down, so the tip starts tilted up.
+    const h = hand("R"), a = 0.45, dy = Math.sin(a), dz = Math.cos(a);
+    const along = (d: number, up = 0) => ({ x: h.x, y: h.y + dy * d + up, z: h.z + dz * d });
+    put(new THREE.CylinderGeometry(0.03, 0.04, 3.1, 7), WOOD, "hand.R", { ...along(0.75), rx: Math.PI / 2 - a });
+    put(new THREE.ConeGeometry(0.075, 0.18, 8), IRON, "hand.R", { ...along(-0.25), rx: -Math.PI / 2 - a });
+    put(new THREE.ConeGeometry(0.04, 0.3, 4), "#c9ced3", "hand.R", { ...along(2.45), rx: Math.PI / 2 - a });
+    put(new THREE.BoxGeometry(0.008, 0.2, 0.32, 1, 1, 2), team, "hand.R", { ...along(2.12, 0.1), rx: -a });
+  };
+  const mallet = () => {
+    const h = hand("R");
+    put(new THREE.CylinderGeometry(0.018, 0.02, 0.6, 6), WOOD, "hand.R", { x: h.x, y: h.y, z: h.z + 0.18, rx: Math.PI / 2 });
+    put(new THREE.CylinderGeometry(0.07, 0.07, 0.2, 8), "#7a5a38", "hand.R", { x: h.x, y: h.y, z: h.z + 0.46 });
+  };
   const staff = (orb: string) => {
     const h = hand("R");
     // Along the arm at rest: upright when the arm hangs, foot near the ground.
@@ -303,6 +328,13 @@ function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeometry[] {
       torsoShell("#6e5440", 0.95, 0.95); belt(); hood("#5a4a3e", team); dagger("R"); dagger("L");
       panel(0.22, 0.3, teamDark, skirtSkin, 0.88, 0.135, 0.04); break;
     case "outlawBow": torsoShell("#7a6248", 0.95, 0.95); belt(); hood("#5a4a3e", team); crossbow(); break;
+    case "crew":
+      torsoShell("#8a6e4c", 0.95, 0.95); belt(); helmet("cap"); mallet();
+      panel(0.26, 0.34, "#5b4632", "spine.001", 1.18, 0.135, -0.03); panel(0.24, 0.45, team, skirtSkin, 0.83, 0.135, 0.04); break;
+    case "lancer": torsoShell(STEEL, 1.04, 1.04); tabard(0.3); belt(GOLD); pauldrons(STEEL); helmet("great"); lance(); shield("heater"); break;
+    case "rider": torsoShell("#7a6040"); tabard(0.28); belt(); pauldrons(IRON); helmet("kettle"); sword(); shield("round"); break;
+    case "bowrider": torsoShell("#a08a64"); tabard(0.25); belt(); helmet("cap"); crossbow(); break;
+    case "outlawRider": torsoShell("#6e5440", 0.95, 0.95); belt(); hood("#5a4a3e", team); sword(); break;
   }
   return out;
 }
@@ -366,7 +398,7 @@ export function kitMesh(model: KitModel, count: number) {
 }
 
 /** Writes the frame of a clip at a time (seconds) into the instance's animation slot. */
-export function setFrame(model: KitModel, anim: THREE.InstancedBufferAttribute, n: number, clip: Clip, t: number, loop = true) {
+export function setFrame(model: KitModel, anim: THREE.InstancedBufferAttribute, n: number, clip: string, t: number, loop = true) {
   const c = model.clips[clip];
   const last = c.frames - 1;
   let f = t * FPS;

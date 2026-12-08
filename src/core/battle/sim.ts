@@ -1,5 +1,6 @@
 import type { CompanyDef, Id } from "../data/types";
 import { CELL, GROUND_NAME, MOVE_COST, cellAt, groundAt, heightAt, passable, type Field, type Ground } from "./field";
+import { walkable } from "./paths";
 import { attackDefense, isRanged, profileOf, type CombatProfile, type Role } from "./profiles";
 
 /**
@@ -118,8 +119,11 @@ export function depthOf(field: Field, edge: Edge, x: number, y: number) {
   return ((x - f.cx) * f.d[0] + (y - f.cy) * f.d[1]) / f.half;
 }
 
-export function inZone(field: Field, edge: Edge, x: number, y: number) {
-  return depthOf(field, edge, x, y) >= NEUTRAL && passable(field, x, y);
+/** Inside a town's walls only its defender may deploy; outside, each side keeps to its own half. */
+export function inZone(field: Field, edge: Edge, x: number, y: number, defends = false) {
+  if (!passable(field, x, y) || !walkable(field, x, y)) return false;
+  if (field.walled[cellAt(field, x, y)]) return defends;
+  return depthOf(field, edge, x, y) >= NEUTRAL;
 }
 
 /** The deployment zone as a rectangle (for drawing). */
@@ -134,10 +138,10 @@ export function zoneRect(field: Field, edge: Edge): { x0: number; y0: number; x1
   }
 }
 
-function nearestFree(field: Field, edge: Edge, x: number, y: number, taken: Placement[]): Placement {
-  const ok = (px: number, py: number) => inZone(field, edge, px, py) && taken.every((t) => Math.hypot(t.x - px, t.y - py) >= SPACING + 2);
+function nearestFree(field: Field, edge: Edge, x: number, y: number, taken: Placement[], defends: boolean): Placement {
+  const ok = (px: number, py: number) => inZone(field, edge, px, py, defends) && taken.every((t) => Math.hypot(t.x - px, t.y - py) >= SPACING + 2);
   if (ok(x, y)) return { x, y };
-  for (let r = CELL; r < 80; r += CELL) for (let k = 0; k < 16; k++) {
+  for (let r = CELL; r < 160; r += CELL) for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2;
     const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
     if (ok(px, py)) return { x: px, y: py };
@@ -149,7 +153,7 @@ function nearestFree(field: Field, edge: Edge, x: number, y: number, taken: Plac
  * Default formation: infantry line in front, archers behind (on the highest ground near their
  * slot), cavalry on the wings, priests and mages in the second line, engines at the back.
  */
-export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[]): Placement[] {
+export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[], defends = false): Placement[] {
   const f = frame(field, edge);
   const at = (depth: number, lat: number): [number, number] => {
     const dist = (NEUTRAL + depth) * f.half;
@@ -176,10 +180,10 @@ export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[]): P
         let best = heightAt(field, x, y);
         for (let dx = -10; dx <= 10; dx += CELL) for (let dy = -10; dy <= 10; dy += CELL) {
           const h = heightAt(field, x + dx, y + dy);
-          if (h > best + 0.5 && inZone(field, edge, x + dx, y + dy)) { best = h; x += dx; y += dy; }
+          if (h > best + 0.5 && inZone(field, edge, x + dx, y + dy, defends)) { best = h; x += dx; y += dy; }
         }
       }
-      const p = nearestFree(field, edge, x, y, taken);
+      const p = nearestFree(field, edge, x, y, taken, defends);
       out[id] = p;
       taken.push(p);
     });
@@ -191,7 +195,7 @@ export function autoDeploy(field: Field, edge: Edge, companies: CompanyDef[]): P
     const sideSign = k % 2 === 0 ? -1 : 1;
     const lat = sideSign * (lineHalf + 10 + Math.floor(k / 2) * 12);
     const [x, y] = at(depthUnits(14), lat);
-    const p = nearestFree(field, edge, x, y, taken);
+    const p = nearestFree(field, edge, x, y, taken, defends);
     out[id] = p;
     taken.push(p);
   });
@@ -238,12 +242,16 @@ export function deploymentInfo(
   at: Placement,
   friends: { p: Placement; c: CompanyDef }[],
   enemies: { p: Placement; c: CompanyDef }[],
+  defends = false,
 ): DeployInfo {
   const p = profileOf(company);
   const ground = groundAt(field, at.x, at.y);
   const notes: DeployNote[] = [];
-  const zone = depthOf(field, edge, at.x, at.y) >= NEUTRAL;
-  if (!zone) notes.push({ text: "Poza strefą rozstawienia: tylko połowa, z której przyszła armia", tone: "bad" });
+  const walled = !!field.walled[cellAt(field, at.x, at.y)];
+  const zone = walled ? defends : depthOf(field, edge, at.x, at.y) >= NEUTRAL;
+  if (walled && !defends) notes.push({ text: "Za murami miasta: tu staje tylko obrońca", tone: "bad" });
+  else if (!zone) notes.push({ text: "Poza strefą rozstawienia: tylko połowa, z której przyszła armia", tone: "bad" });
+  if (walled && defends) notes.push({ text: "Za murami: −40% strat od strzał z zewnątrz", tone: "good" });
   if (MOVE_COST[ground] === Infinity) notes.push({ text: `Nie można stanąć: ${GROUND_NAME[ground]}`, tone: "bad" });
   const ok = zone && MOVE_COST[ground] < Infinity;
   const ranged = isRanged(p);
@@ -288,9 +296,30 @@ function mulberry(seed: number) {
   };
 }
 
+/** Extra cost of walking right next to a house, a rock face, a wall or the water: companies keep to the middle of a street or a pass. */
+const WALL_HUG = 1.35;
+const hugs = new WeakMap<Field, Float32Array>();
+function wallHug(field: Field): Float32Array {
+  let h = hugs.get(field);
+  if (h) return h;
+  h = new Float32Array(field.cols * field.rows).fill(1);
+  for (let r = 0; r < field.rows; r++) for (let c = 0; c < field.cols; c++) {
+    let near = false;
+    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nc = c + dx, nr = r + dy;
+      if (nc < 0 || nr < 0 || nc >= field.cols || nr >= field.rows) continue;
+      if (MOVE_COST[field.ground[nr * field.cols + nc]] === Infinity) { near = true; break; }
+    }
+    if (near) h[r * field.cols + c] = WALL_HUG;
+  }
+  hugs.set(field, h);
+  return h;
+}
+
 /** Cheapest walking cost from every cell to the nearest source cell (Dijkstra, 8 neighbours). */
 function distanceField(field: Field, sources: number[]): Float64Array {
   const n = field.cols * field.rows;
+  const hug = wallHug(field);
   const dist = new Float64Array(n).fill(Infinity);
   const heap: number[] = [];
   const hd: number[] = [];
@@ -334,7 +363,9 @@ function distanceField(field: Field, sources: number[]): Float64Array {
       const j = nr * field.cols + nc;
       const cost = MOVE_COST[field.ground[j]];
       if (cost === Infinity) continue;
-      const nd = d + cost * (dx && dy ? 1.414 : 1);
+      // No squeezing diagonally between two houses (or a house and the river).
+      if (dx && dy && (MOVE_COST[field.ground[r * field.cols + nc]] === Infinity || MOVE_COST[field.ground[nr * field.cols + c]] === Infinity)) continue;
+      const nd = d + cost * hug[j] * (dx && dy ? 1.414 : 1);
       if (nd < dist[j]) { dist[j] = nd; push(j, nd); }
     }
   }
@@ -348,11 +379,11 @@ const isMelee = (r: Regiment) => !isRanged(r.p) && r.role !== "support";
 export function placements(setup: BattleSetup): [Placement[], Placement[]] {
   return [0, 1].map((s) => {
     const side = setup.sides[s];
-    const auto = autoDeploy(setup.field, side.edge, side.companies.map((c) => c.company));
+    const auto = autoDeploy(setup.field, side.edge, side.companies.map((c) => c.company), !side.attacker);
     const given = setup.deploy?.[s] ?? [];
     return auto.map((a, i) => {
       const g = given[i];
-      return g && inZone(setup.field, side.edge, g.x, g.y) ? g : a;
+      return g && inZone(setup.field, side.edge, g.x, g.y, !side.attacker) ? g : a;
     });
   }) as [Placement[], Placement[]];
 }
@@ -414,6 +445,8 @@ export function runBattle(setup: BattleSetup): BattleResult {
     }
     const free = (nx: number, ny: number) => {
       if (!passable(field, nx, ny)) return false;
+      // Not under the eaves of a house nor on a river bank's edge (exact ground, not the 4 m grid).
+      if (!walkable(field, nx, ny) && walkable(field, r.x, r.y)) return false;
       // Friends block the way: a bridge or a gap between woods only lets so many through at once.
       if (r.state !== "routing" && regs.some((o) => o !== r && alive(o) && o.side === r.side && o.state !== "routing" && Math.hypot(o.x - nx, o.y - ny) < SPACING && Math.hypot(o.x - nx, o.y - ny) < Math.hypot(o.x - r.x, o.y - r.y))) return false;
       return !regs.some((o) => o.side !== r.side && active(o) && Math.hypot(o.x - nx, o.y - ny) < CONTACT - 1.5);
@@ -525,7 +558,9 @@ export function runBattle(setup: BattleSetup): BattleResult {
           if (td > range * 0.7) m *= 0.8;
           if (regs.some((o) => o.side !== r.side && active(o) && isMelee(o) && Math.hypot(o.x - r.x, o.y - r.y) < TOO_CLOSE)) m *= 0.5 + (r.p.closeShotRelief ?? 0);
           const against = (enemy: Regiment) => {
-            const cover = groundAt(field, enemy.x, enemy.y) === "forest" && !r.p.magic ? .6 : 1;
+            // Woods shield from arrows, and so do town walls from shots fired from outside them.
+            const walls = field.walled[cellAt(field, enemy.x, enemy.y)] && !field.walled[cellAt(field, r.x, r.y)];
+            const cover = (groundAt(field, enemy.x, enemy.y) === "forest" || walls) && !r.p.magic ? .6 : 1;
             return cover * attackDefense(r.p, enemy.p, enemy.role, true, auraAt(enemy));
           };
           const hit = m * (0.85 + rnd() * 0.3) * against(target);
@@ -558,7 +593,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         const d = Math.hypot(gx - r.x, gy - r.y);
         if (d > 3) {
           const nx = r.x + ((gx - r.x) / d) * movementSpeed(r), ny = r.y + ((gy - r.y) / d) * movementSpeed(r);
-          if (passable(field, nx, ny)) { r.x = nx; r.y = ny; r.state = "moving"; } else r.state = "ready";
+          if (passable(field, nx, ny) && walkable(field, nx, ny)) { r.x = nx; r.y = ny; r.state = "moving"; } else r.state = "ready";
         } else r.state = "ready";
         continue;
       }

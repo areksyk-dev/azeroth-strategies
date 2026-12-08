@@ -9,6 +9,7 @@ import { BattleCamera, Decor, Regiments, SceneSetting, Terrain, Trees, type Play
 import { OUTLAW } from "./BattleView";
 import { useBattleField } from "./TestBattle";
 import "./battle.css";
+import { HDToggle } from "./hd";
 
 /**
  * A town seen up close, like entering a system in Stellaris: its own 3D field (hand-made or
@@ -46,12 +47,14 @@ export function TownView({ data, engine, city, onClose, onBattle }: {
       const mine = armies.filter((a) => (a.unit.faction === state.player) === (side === 0));
       const companies = mine.flatMap((a) => a.companies);
       if (!companies.length) continue;
-      const places = autoDeploy(field, side === 0 ? "W" : "E", companies);
+      // The town's owner holds the streets inside its walls.
+      const defends = mine.some((a) => a.unit.faction === state.cities[city]?.owner);
+      const places = autoDeploy(field, side === 0 ? "W" : "E", companies, defends);
       mine.forEach((a) => a.companies.forEach((company) => regs.push({ side, company, men: company.soldiers, outlaw: OUTLAW.test(a.unit.faction) })));
       placements.push(...places);
     }
     return { regs, placements };
-  }, [field, armies, state.player]);
+  }, [field, armies, state.player, state.cities, city]);
 
   const play = useRef<Playback>({ t: 0, playing: false, speed: 1 });
   const busy = useRef(false);
@@ -94,6 +97,7 @@ export function TownView({ data, engine, city, onClose, onBattle }: {
         <p className="muted tiny">Kółko myszy: przybliżenie. Prawy przycisk: obrót. Lewy: przesuwanie.</p>
         <div className="bv-buttons">
           <button type="button" className="btn" onClick={() => onBattle(city)}>{hostile ? "Bitwa tutaj" : "Bitwa próbna tutaj"}</button>
+          <HDToggle />
           <button type="button" className="rbtn" onClick={onClose}>Wróć do mapy</button>
         </div>
       </aside>
