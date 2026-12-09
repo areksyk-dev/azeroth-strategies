@@ -26,15 +26,15 @@ The simulation does not change: the view only shows where units are on their leg
 
 ## Villagers (Arek 2026-12-08)
 
-Sprites: `public/maps2d/people/<kind>.webp`, made from Arek's sheets with
-`node tools/maps2d/people.mjs <sheet> public/maps2d/people/<kind>.webp 96` (headless Chrome removes
-the green screen, cuts the 4×4 grid, centres every row, one scale for all sheets so a child stays
-smaller). Sheet rows: standing, walking towards the camera, working, running away with arms up.
-Figures stay upright (turning them to their heading made them look lying down) and are mirrored to
-the side they go. When a hostile column (army or raiders not of the place's owner; in a place nobody
-holds, anyone's but the player's) comes within 280 px, everyone runs to the nearest house away from
-it and hides; they come out a few seconds after it is gone. New kind: add the sheet, the name to
-`PEOPLE_KINDS`, and use it in fx.json.
+The shared atlas `public/maps2d/people/villagers.webp` has 96 px cells. Its three columns
+and two groups of four rows hold farmer, peasant woman, townsman, baker, merchant and boy
+in reading order. Each figure has four distance-driven stepping frames. The original overhead
+art uses subdued earth tones to match the map paintings. Any painted place can opt in via
+`people` in `fx.json`, with optional `walkerKinds`, `scale` and `shelters` (doorways,
+in picture pixels). Goldshire uses scale 0.5 for figures, their walking speed and their
+alert radius because its new image covers twice the width and height in world units.
+When hostile columns approach, villagers flee to a shelter and wait for their own area to
+clear before returning. Workers pick new nearby destinations on walkable ground.
 
 Places without a painting show their drawn plan (`src/core/geo/placePlan.ts`) with the world map's roads.
 
@@ -54,5 +54,5 @@ trunk not at all), gusts roll across the map in one wind direction, and the leav
 with the wind, two crossing swells, lighter crests and small twinkling glints. Both are GLSL filters
 working in picture pixels (they get the camera), so zooming does not change the motion. Smoke drifts
 with the same wind.
-Wheel zooms; zooming out past the full picture returns to the world map. `#podregion=<region id>`
+On entry the full painting fits between the interface panels. The wheel zooms in for detail; zooming out past the full picture returns to the world map. `#podregion=<region id>`
 opens a subregion straight away.

@@ -2,11 +2,8 @@
  * Villagers on a painted location map (Arek 2026-12-08: "people strolling the lanes, working the
  * fields"). Only for looks: the simulation knows nothing about them.
  *
- * Sprites: public/maps2d/people/<kind>.webp, made by tools/maps2d/people.mjs from Arek's sheets:
- * a 4×4 grid, rows = standing, walking towards the camera, working, running away with arms up.
- * The painting is seen from almost straight above, so a walker is turned (gradually) to face where
- * it goes, and turns back to face the viewer when it stops (Arek 2026-12-08: mirrored upright figures
- * "walked sideways and jumped"). The drawn position eases after the logical one, so nobody jumps.
+ * The overhead atlas is shared by painted places. Each inhabitant faces their heading, with
+ * a small movement cycle tied to the distance covered rather than to the simulation clock.
  *
  * Who does what:
  * - walkers stroll the ways in (place.json routes) between the centre and the edge of the village,
@@ -33,14 +30,17 @@ export interface PeopleFx {
   /** Who strolls: kinds drawn at random (default townsman, peasant woman, baker, merchant, boy). */
   walkerKinds?: PersonKind[];
   work?: WorkSpot[];
+  /** Pixels per world unit relative to the standard painting; 0.5 for a twice-wider view. */
+  scale?: number;
+  /** Doorways in picture pixels, independent of chimney positions. */
+  shelters?: Vec2[];
 }
 
-/** Rows of a sheet. */
-const STAND = 0, WALK = 1, WORK = 2, FLEE = 3;
-/** Height of a grown-up in picture pixels (houses are 25–40 px across). */
+/** Adult figure size in standard picture pixels. */
 const SIZE = 12;
-/** The cell holds ~0.85 of the original cell; a grown-up is ~0.65 of the original cell high. */
-const CELL_TO_PERSON = 0.85 / 0.65;
+const CELL = 96;
+const FRAMES = 4;
+const FIGURE_HEIGHT = 68;
 /** How near a hostile column must come before people run (picture pixels). */
 const DANGER = 280;
 
@@ -55,6 +55,8 @@ interface Person {
   /** Working: home spot. */
   spot?: WorkSpot; at: Vec2; goal?: Vec2;
   wait: number;
+  calm: number;
+  gait: number;
   speed: number;
   phase: number;
   /** Where it hides when in danger. */
@@ -67,35 +69,37 @@ interface Person {
   back?: Vec2;
 }
 
-export async function loadPeople(base: string): Promise<Map<PersonKind, Texture[][]> | null> {
-  const sheets = new Map<PersonKind, Texture[][]>();
-  await Promise.all(PEOPLE_KINDS.map(async (kind) => {
-    try {
-      const img = new Image();
-      img.src = `${base}people/${kind}.webp`;
-      await img.decode();
-      const tex = Texture.from(img);
-      const cell = img.width / 4;
-      sheets.set(kind, [0, 1, 2, 3].map((row) => [0, 1, 2, 3].map((col) => new Texture({ source: tex.source, frame: new Rectangle(col * cell, row * cell, cell, cell) }))));
-    } catch { /* this kind is missing: nobody of it */ }
-  }));
-  return sheets.size ? sheets : null;
+export async function loadPeople(base: string): Promise<Map<PersonKind, Texture[]> | null> {
+  const img = new Image();
+  img.src = `${base}people/villagers.webp`;
+  try {
+    await img.decode();
+  } catch {
+    return null;
+  }
+  const { source } = Texture.from(img);
+  return new Map(PEOPLE_KINDS.map((kind, i) => [kind, Array.from({ length: FRAMES }, (_, frame) => new Texture({
+    source,
+    frame: new Rectangle((i % 3) * CELL, (Math.floor(i / 3) * FRAMES + frame) * CELL, CELL, CELL),
+  }))]));
 }
 
 export class Villagers {
   readonly layer = new Container();
   private readonly shadows = new Graphics();
   private readonly people: Person[] = [];
-  private calm = 0;
+  private readonly scale: number;
 
   constructor(
-    private readonly sheets: Map<PersonKind, Texture[][]>,
+    private readonly sheets: Map<PersonKind, Texture[]>,
     private readonly tracks: Track[],
     fx: PeopleFx,
     /** Houses to run to (the chimneys), else the centre. */
     private readonly houses: Vec2[],
     private readonly centre: Vec2,
+    private readonly walkable: (p: Vec2) => boolean,
   ) {
+    this.scale = fx.scale ?? 1;
     this.layer.addChild(this.shadows);
     const kinds = (fx.walkerKinds ?? ["townsman", "peasant_woman", "baker", "merchant", "boy", "townsman"]).filter((k) => sheets.has(k));
     const n = kinds.length && tracks.length ? fx.walkers ?? 10 : 0;
@@ -104,9 +108,9 @@ export class Villagers {
       if (!p) continue;
       p.track = Math.floor(Math.random() * tracks.length);
       const t = tracks[p.track];
-      p.s = t.length - Math.random() * Math.min(t.length, VILLAGE);
+      p.s = t.length - Math.random() * Math.min(t.length, VILLAGE * this.scale);
       p.target = p.s;
-      p.side = (Math.random() - 0.5) * 6;
+      p.side = (Math.random() - 0.5) * 6 * this.scale;
       p.mode = "pause";
       p.wait = Math.random() * 3;
       p.at = this.onTrack(p);
@@ -115,7 +119,7 @@ export class Villagers {
       const p = this.make(spot.kind);
       if (!p) continue;
       p.spot = spot;
-      p.at = [spot.at[0] + (Math.random() - 0.5) * 4, spot.at[1] + (Math.random() - 0.5) * 4];
+      p.at = spot.at;
       p.mode = "work";
       p.wait = 2 + Math.random() * 6;
     }
@@ -124,13 +128,10 @@ export class Villagers {
   private make(kind: PersonKind): Person | null {
     const frames = this.sheets.get(kind);
     if (!frames) return null;
-    const sprite = new Sprite(frames[STAND][0]);
+    const sprite = new Sprite(frames[0]);
     sprite.anchor.set(0.5);
-    const cell = frames[0][0].frame.width;
-    // Children are drawn smaller on the sheet already; one scale for everyone.
-    sprite.scale.set((SIZE * CELL_TO_PERSON) / cell);
     this.layer.addChild(sprite);
-    const p: Person = { kind, sprite, mode: "pause", at: [0, 0], wait: 0, speed: kind === "boy" ? 16 : 9 + Math.random() * 4, phase: Math.random() * 10, heading: Math.PI / 2, shown: [0, 0], face: Math.PI / 2 };
+    const p: Person = { kind, sprite, mode: "pause", at: [0, 0], wait: 0, calm: 0, gait: 0, speed: (kind === "boy" ? 16 : 9 + Math.random() * 4) * this.scale, phase: Math.random() * 10, heading: Math.PI / 2, shown: [0, 0], face: Math.PI / 2 };
     this.people.push(p);
     return p;
   }
@@ -143,26 +144,28 @@ export class Villagers {
   /** `threats`: where hostile columns are now (picture pixels). */
   update(time: number, dt: number, threats: Vec2[]) {
     dt = Math.min(dt, 0.1);
-    const danger = (at: Vec2) => threats.some((t) => Math.hypot(t[0] - at[0], t[1] - at[1]) < DANGER);
-    const anyDanger = this.people.some((p) => p.mode !== "hidden" && danger(p.at)) || (threats.length > 0 && this.people.some((p) => p.mode === "hidden" && danger(p.shelter ?? p.at)));
-    this.calm = anyDanger ? 0 : this.calm + dt;
+    const danger = (at: Vec2) => threats.some((t) => Math.hypot(t[0] - at[0], t[1] - at[1]) < DANGER * this.scale);
     this.shadows.clear();
     for (const p of this.people) {
-      const frames = this.sheets.get(p.kind)!;
+      const before = p.at;
       // Danger: run home.
       if (p.mode !== "flee" && p.mode !== "hidden" && danger(p.at)) {
         p.mode = "flee";
+        p.calm = 0;
         p.shelter = this.shelterFor(p.at, threats);
       }
       // Calm again for a while: come out, one by one.
-      if (p.mode === "hidden" && this.calm > 4 + p.phase) {
+      if (p.mode === "hidden") {
+        p.calm = danger(p.at) ? 0 : p.calm + dt;
+      }
+      if (p.mode === "hidden" && p.calm > 4 + p.phase) {
         // Out of the house door and back, on foot, to where it was.
         p.mode = "return";
         p.back = !p.spot && p.track != null ? this.onTrack(p) : [...(p.spot ?? { at: p.at }).at] as Vec2;
         p.at = [...p.shelter!] as Vec2;
         p.shown = [...p.at] as Vec2;
       }
-      let row = STAND, frame = 0, moving = false;
+      let moving = false;
       switch (p.mode) {
         case "hidden":
           p.sprite.visible = false;
@@ -174,7 +177,7 @@ export class Villagers {
           const step = Math.min(d, p.speed * 2.6 * dt);
           p.at = [p.at[0] + (dx / d) * step, p.at[1] + (dy / d) * step];
           p.heading = Math.atan2(dy, dx);
-          row = FLEE; frame = Math.floor(time * 10 + p.phase) % 4; moving = true;
+          moving = true;
           break;
         }
         case "return": {
@@ -184,12 +187,11 @@ export class Villagers {
           const step = Math.min(d, p.speed * dt);
           p.at = [p.at[0] + (dx / d) * step, p.at[1] + (dy / d) * step];
           p.heading = Math.atan2(dy, dx);
-          row = WALK; frame = Math.floor(time * 7 + p.phase) % 4; moving = true;
+          moving = true;
           break;
         }
         case "pause":
           p.wait -= dt;
-          row = STAND; frame = Math.floor(time * 1.5 + p.phase) % 4;
           if (p.wait <= 0) this.nextStroll(p);
           break;
         case "walk": {
@@ -198,9 +200,7 @@ export class Villagers {
           p.at = this.onTrack(p);
           const q = this.tracks[p.track!].at(p.s!);
           p.heading = q.dir + (dir < 0 ? Math.PI : 0);
-          // The townsman sometimes carries a crate (his work row is a walk with a crate).
-          row = p.kind === "townsman" && p.phase % 2 > 1 ? WORK : WALK;
-          frame = Math.floor(time * 7 + p.phase) % 4; moving = true;
+          moving = true;
           if (Math.abs(p.target! - p.s!) < 0.5) { p.mode = "pause"; p.wait = 1 + Math.random() * 5; }
           break;
         }
@@ -215,18 +215,18 @@ export class Villagers {
               const step = Math.min(d, p.speed * 0.6 * dt);
               p.at = [p.at[0] + (dx / d) * step, p.at[1] + (dy / d) * step];
               p.heading = Math.atan2(dy, dx);
-              row = WALK; frame = Math.floor(time * 6 + p.phase) % 4; moving = true;
+              moving = true;
               break;
             }
           }
           if (p.wait <= 0) {
-            const r = spot.r ?? 10;
+            const r = spot.r ?? 10 * this.scale;
             const a = Math.random() * Math.PI * 2, rr = Math.random() * r;
-            p.goal = [spot.at[0] + Math.cos(a) * rr, spot.at[1] + Math.sin(a) * rr];
+            const goal: Vec2 = [spot.at[0] + Math.cos(a) * rr, spot.at[1] + Math.sin(a) * rr];
+            const midpoint: Vec2 = [(goal[0] + p.at[0]) / 2, (goal[1] + p.at[1]) / 2];
+            if (this.walkable(goal) && this.walkable(midpoint)) p.goal = goal;
             p.wait = 4 + Math.random() * 8;
           }
-          // Working: the boy runs about with his sword, everybody else works on the spot.
-          row = WORK; frame = Math.floor(time * (p.kind === "boy" ? 7 : 3) + p.phase) % 4;
           break;
         }
       }
@@ -234,20 +234,22 @@ export class Villagers {
       // First frame, or out of a house: start where it is.
       if (!s.visible || Math.hypot(p.shown[0] - p.at[0], p.shown[1] - p.at[1]) > 25) p.shown = [...p.at] as Vec2;
       s.visible = true;
-      s.texture = frames[row][frame];
       // Drawn position eases after the logical one: corners of the street and changes of step are smooth.
       const ease = Math.min(1, dt * 7);
       p.shown = [p.shown[0] + (p.at[0] - p.shown[0]) * ease, p.shown[1] + (p.at[1] - p.shown[1]) * ease];
-      s.position.set(p.shown[0], p.shown[1]);
-      // Seen from above, a walker faces where it goes (the sheet's walk faces down the picture, the run
-      // faces up); standing, it turns back to face the viewer. Turning is gradual, at most ~200°/s.
-      const want = moving ? p.heading : Math.PI / 2;
-      let turn = Math.atan2(Math.sin(want - p.face), Math.cos(want - p.face));
-      turn = Math.max(-3.5 * dt, Math.min(3.5 * dt, turn));
-      p.face += turn;
-      s.scale.x = Math.abs(s.scale.y);
-      s.rotation = p.face - Math.PI / 2 + (row === FLEE ? Math.PI : 0);
-      this.shadows.ellipse(p.shown[0] + 1, p.shown[1] + SIZE * 0.2, SIZE * 0.32, SIZE * 0.16).fill({ color: 0x000000, alpha: 0.22 });
+      const distance = Math.hypot(p.at[0] - before[0], p.at[1] - before[1]);
+      if (moving) p.gait += distance / this.scale * 3;
+      const sway = moving ? Math.sin(p.gait) : Math.sin(time * 3 + p.phase) * (p.mode === "work" ? 0.5 : 0.15);
+      const turn = Math.atan2(Math.sin(p.heading - p.face), Math.cos(p.heading - p.face));
+      p.face += Math.max(-3.5 * dt, Math.min(3.5 * dt, turn));
+      const size = SIZE * this.scale * (p.kind === "boy" ? 0.72 : 1);
+      const frame = moving ? Math.floor(p.gait * FRAMES / (2 * Math.PI)) % FRAMES : 0;
+      s.texture = this.sheets.get(p.kind)![frame];
+      const base = (size / FIGURE_HEIGHT) * (1 + sway * 0.025);
+      s.scale.set(base);
+      s.rotation = p.face - Math.PI / 2 + sway * 0.075;
+      s.position.set(p.shown[0], p.shown[1] - Math.abs(sway) * size * 0.055);
+      this.shadows.ellipse(p.shown[0] + size * 0.13, p.shown[1] + size * 0.14, size * 0.35, size * 0.27).fill({ color: 0x241d0e, alpha: 0.2 });
     }
   }
 
@@ -260,7 +262,7 @@ export class Villagers {
       p.s = this.tracks[k].length;
     }
     const tr = this.tracks[p.track!];
-    const lo = Math.max(0, tr.length - VILLAGE);
+    const lo = Math.max(0, tr.length - VILLAGE * this.scale);
     p.target = Math.random() < 0.35 ? tr.length : lo + Math.random() * (tr.length - lo);
     p.mode = "walk";
   }

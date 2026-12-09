@@ -40,8 +40,10 @@ describe("2D location maps", () => {
 
   it("walks a column in from the edge as the unit's leg nears the place, and out again", () => {
     const leg = (from: string, to: string, left: number) => ({ from, to, daysLeft: left, daysTotal: 10 });
-    // Far up the road from Gate: not in the picture yet.
-    expect(placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 9) }, loc, graph, data, 0)).toBeNull();
+    // The wider picture reaches the road from Gate, while Stormwind is still outside.
+    expect(placeUnit({ at: "s_stormwind", leg: leg("s_stormwind", "s_goldshire", 10) }, loc, graph, data, 0)).toBeNull();
+    const entering = placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 9) }, loc, graph, data, 0);
+    expect(entering && !entering.parked && entering.s).toBeCloseTo(0.1);
     const near = placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 1) }, loc, graph, data, 0.5);
     expect(near && !near.parked && near.s).toBeGreaterThan(0.7);
     const closer = placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 1) }, loc, graph, data, 0.9);
