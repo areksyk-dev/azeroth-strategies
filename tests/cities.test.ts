@@ -340,7 +340,7 @@ describe("human armies (M3)", () => {
     expect(resources.manpower).toBe(74);
     until(e, () => e.armiesAt(me, city).length > 0);
     const [army] = e.armiesAt(me, city);
-    expect(e.armyCompanies(army)[0]).toMatchObject({ id: "footmen", name: "Ironwall Infantry", level: 4, soldiers: 26 });
+    expect(e.armyCompanies(army)[0]).toMatchObject({ id: "footmen", name: "Elite Footmen", level: 4, soldiers: 26 });
     const upgrade = { type: "trainCompany", faction: me, army: army.id, slot: 0 } as const;
     expect(e.apply(upgrade).ok).toBe(true);
     expect(e.apply(upgrade).ok).toBe(false);
@@ -349,7 +349,7 @@ describe("human armies (M3)", () => {
     const [restored] = loaded.armiesAt(me, city);
     until(loaded, () => restored.companyLevels?.[0] === 5);
     expect(loaded.armyStrength(restored)).toBe(28);
-    expect(loaded.armyCompanies(restored)[0]?.name).toBe("Stormwind Elite Footmen");
+    expect(loaded.armyCompanies(restored)[0]?.name).toBe("Renowned Footmen");
     expect(loaded.apply(upgrade).ok).toBe(false);
     expect(loaded.canMove(me, restored.id, "s_goldshire").ok).toBe(true);
   });
