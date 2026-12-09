@@ -1,8 +1,17 @@
 import { useEffect, useRef } from "react";
 import type { SaveFile } from "../../core/sim/save";
+import type { MapStyle } from "../map/MapView";
 import { Icon } from "./Icon";
 
-export function GameMenu(p: { onClose: () => void; onQuickSave: () => void; onQuickLoad: () => void; onExport: () => void; onImport: (s: SaveFile) => void }) {
+export function GameMenu(p: {
+  onClose: () => void;
+  onQuickSave: () => void;
+  onQuickLoad: () => void;
+  onExport: () => void;
+  onImport: (s: SaveFile) => void;
+  mapStyle?: MapStyle;
+  onMapStyle: (style: MapStyle) => void;
+}) {
   const menu = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -19,6 +28,18 @@ export function GameMenu(p: { onClose: () => void; onQuickSave: () => void; onQu
         onClick={(event) => { if (event.target === event.currentTarget) p.onClose(); }}>
         <div className="titlebar" id="game-menu-title"><Icon name="book" size={17} /> Menu gry</div>
         <div className="modal-body parchment">
+          {p.mapStyle && (
+            <section aria-labelledby="map-style-heading">
+              <h2 id="map-style-heading">Ustawienia mapy</h2>
+              <label>
+                Styl widoku terenu{" "}
+                <select value={p.mapStyle} onChange={(event) => p.onMapStyle(event.target.value === "atlas" ? "atlas" : "scenic")}>
+                  <option value="scenic">Widok z lotu ptaka</option>
+                  <option value="atlas">Klasyczny atlas</option>
+                </select>
+              </label>
+            </section>
+          )}
           <section aria-label="Zapisy kampanii">
             <h2>Zapisy kampanii</h2>
             <div className="modal-actions">

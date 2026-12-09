@@ -9,7 +9,7 @@ import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
 import { seenCities } from "../../core/sim/vision";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
@@ -27,13 +27,18 @@ import { DuskwoodMist } from "./DuskwoodMist";
 import { AtlasRegionLabels } from "./AtlasRegionLabels";
 import { CITADEL_ASPECT, citadelTexture } from "./citadel";
 import { dryTerrainBorders, isWaterTerrain, PAPER_SCALE, terrainPaletteTexture, type TerrainBorders } from "./terrainTransitions";
+import { ScenicTerrain } from "./ScenicMap";
+import { ContinentalPaintings, ILLUSTRATED_AREAS } from "./ContinentalPaintings";
+import { ElwynnRoads, isElwynnRoad } from "./ElwynnRoads";
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
+export type MapStyle = "scenic" | "atlas";
 
 interface Props {
   data: GameData;
   state: GameState;
   mode: MapMode;
+  mapStyle: MapStyle;
   selected: Id | null;
   onSelect: (id: Id | null) => void;
   focus?: CameraFocus;
@@ -72,11 +77,13 @@ const H = { ground: -6, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, 
 const worldRouteHeight = () => H.road + 1.1;
 const SEA_COLOR = "#7d9d97";
 const SEA_TEXTURE_SCALE = 360;
+const ELWYNN_OVERVIEW = { x: 2450, z: 7050, distance: 1640 };
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
   const box = useRef<HTMLDivElement>(null);
   const ocean = props.data.world.id === "continent-1";
+  const scenic = ocean && props.mode === "terrain" && props.mapStyle === "scenic";
   const landBorders = useMemo(() => dryTerrainBorders(props.data.world), [props.data.world]);
   const graph = useMemo(() => new CityGraph(props.data.world, props.data.content), [props.data.world, props.data.content]);
   const cells = useMemo(() => cityCells(props.data.world), [props.data.world]);
@@ -131,30 +138,34 @@ export function MapView(props: Props) {
         style={{ position: "absolute", inset: 0 }}
       >
         <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
-        <CameraRig size={[w, h]} focus={props.focus} active onZoomIn={zoomIn} />
+        <CameraRig size={[w, h]} focus={props.focus} active onZoomIn={zoomIn} aerial={scenic}
+          initialView={scenic ? ELWYNN_OVERVIEW : undefined} />
         <>
-          <color attach="background" args={[ocean ? "#688781" : "#1b140d"]} />
-          <Ground size={[w, h]} ocean={ocean} />
-          <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} />
-          <Features data={props.data} ocean={ocean} />
-          <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />
+          <color attach="background" args={[scenic ? "#264e5d" : ocean ? "#688781" : "#1b140d"]} />
+          <Ground size={[w, h]} ocean={ocean} scenic={scenic} />
+          <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} scenic={scenic} />
+          {scenic && <Suspense fallback={null}><ScenicTerrain world={props.data.world} borders={landBorders} /></Suspense>}
+          <Features data={props.data} ocean={ocean} scenic={scenic} />
+          {scenic && <ContinentalPaintings world={props.data.world} height={H.road - .75} />}
+          {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
           {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
           {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
-          <Sketches data={props.data} />
+          {!scenic && <Sketches data={props.data} />}
           <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
           {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
-          <Roads data={props.data} mode={props.mode} />
+          <Roads data={props.data} mode={props.mode} scenic={scenic} />
+          {scenic && <ElwynnRoads world={props.data.world} height={H.road + .14} />}
           <MarchRoutes routes={routes} height={worldRouteHeight} />
           {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
           {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
-          <Settlements data={props.data} state={props.state} />
+          <Settlements data={props.data} state={props.state} scenic={scenic} />
           <Outposts data={props.data} state={props.state} />
           <WildMarkers data={props.data} state={props.state} seen={seen} />
           <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
           <Labels data={props.data} state={props.state} />
           <SettlementLabels data={props.data} terrain={props.mode === "terrain"} />
           <SettlementYields data={props.data} state={props.state} />
-          <AreaLabels data={props.data} terrain={props.mode === "terrain"} />
+          <AreaLabels data={props.data} terrain={props.mode === "terrain"} scenic={scenic} />
         </>
       </Canvas>
     )}
@@ -183,7 +194,7 @@ function paperUV(geo: THREE.BufferGeometry, scale: number) {
   return geo;
 }
 
-function Ground({ size: [w, h], ocean }: { size: Vec2; ocean: boolean }) {
+function Ground({ size: [w, h], ocean, scenic }: { size: Vec2; ocean: boolean; scenic: boolean }) {
   const aspect = useThree((state) => state.viewport.aspect);
   const tex = useMemo(() => {
     if (ocean) return atlasSeaTexture();
@@ -200,7 +211,7 @@ function Ground({ size: [w, h], ocean }: { size: Vec2; ocean: boolean }) {
   }, [w, h, ocean, aspect]);
   return (
     <mesh geometry={geometry}>
-      <meshBasicMaterial map={tex} color={ocean ? SEA_COLOR : "#e2c99e"} />
+      <meshBasicMaterial map={tex} color={scenic ? "#335d6a" : ocean ? SEA_COLOR : "#e2c99e"} />
     </mesh>
   );
 }
@@ -256,7 +267,7 @@ function cellColor(data: GameData, state: GameState, city: Id, regionKnown: bool
 }
 
 /** The land, drawn in cells: each city's part of its subregion (the whole subregion where it has one city). */
-function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrder, landBorders }: Props & { landBorders: TerrainBorders }) {
+function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrder, landBorders, scenic }: Props & { landBorders: TerrainBorders; scenic: boolean }) {
   const { cells, seen, cityRegion } = useMap();
   const paper = useMemo(() => parchmentTexture("#f6eedb"), []);
   const palette = useMemo(() => terrainPaletteTexture(data.world, data.content, landBorders), [data.world, data.content, landBorders]);
@@ -300,8 +311,10 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
   return (
     <group>
       {geos.map(({ id, region, geo }) => (
-        <mesh key={id} geometry={geo}>
-          {mode === "terrain"
+        <mesh key={id} geometry={geo} position-y={scenic && hover === id ? H.road - .45 : 0} renderOrder={scenic && hover === id ? 1.6 : 0}>
+          {scenic && hover === id
+            ? <meshBasicMaterial key="hover" color="#e8d596" transparent opacity={.13} depthWrite={false} side={THREE.DoubleSide} />
+            : mode === "terrain"
             ? <meshBasicMaterial key="terrain" map={paper} onBeforeCompile={applyPalette} color={hover === id ? TERRAIN_HOVER : "#fff"} side={THREE.DoubleSide} />
             : <meshBasicMaterial key="overlay" color={cellColor(data, state, id, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide}
                 transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.95} />}
@@ -361,13 +374,39 @@ function RegionEdges({ data, terrain }: { data: GameData; terrain: boolean }) {
 }
 
 /** Roads drawn in the style of their kind (content.roadKinds). Cross-country "wild" ways show only in the roads map mode. */
-function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
+function Roads({ data, mode, scenic }: { data: GameData; mode: MapMode; scenic: boolean }) {
   const groups = useMemo(() => {
     const by = new Map<Id, number[]>();
+    const regionAreas = new Map(data.world.regions.map(({ id, area }) => [id, area]));
+    const blendedRoads = new Set<string>();
     for (const r of data.world.roads) {
       const k = data.content.roadKinds.find((x) => x.id === r.kind);
       if (!k) continue;
       if (k.id === "wild" && mode !== "logistics") continue;
+      if (scenic && isElwynnRoad(r, regionAreas)) continue;
+      if (scenic && ["highway", "road", "track", "pass"].includes(k.id)) {
+        const areas = [regionAreas.get(r.a), regionAreas.get(r.b)];
+        const painted = areas.some((area) => area && ILLUSTRATED_AREAS.has(area));
+        if (painted) {
+          // The artwork already depicts roads within a province. Draw its actual connections to adjacent provinces.
+          if (areas[0] === areas[1]) continue;
+          const color = "#c0a475";
+          const road = by.get(color) ?? [];
+          ribbon(softenedRoad(r.points), k.id === "highway" ? 2.45 : k.id === "road" ? 1.8 : 1.25, H.road, road);
+          by.set(color, road);
+          blendedRoads.add(color);
+          continue;
+        }
+        const [width, color] = k.id === "highway" ? [3.65, "#bda375"] : k.id === "road" ? [2.65, "#b39b74"] : [1.95, "#a89467"];
+        const shoulder = by.get("#514730") ?? [];
+        const road = by.get(color) ?? [];
+        const centerline = softenedRoad(r.points);
+        ribbon(centerline, width + 1.4, H.road - .3, shoulder);
+        ribbon(centerline, width, H.road, road);
+        by.set("#514730", shoulder);
+        by.set(color, road);
+        continue;
+      }
       const atlas = mode === "terrain" && ["highway", "road", "track", "pass"].includes(k.id);
       const color = atlas ? (r.id.startsWith("burning_") ? "#bba081" : "#493623") : k.color;
       const list = by.get(color) ?? [];
@@ -389,34 +428,51 @@ function Roads({ data, mode }: { data: GameData; mode: MapMode }) {
       else ribbon(r.points, w, H.road - 0.4, list);
       by.set(color, list);
     }
-    return [...by].map(([color, pos]) => ({ color, geo: geometryFrom(pos) }));
-  }, [data.world, data.content, mode]);
+    return [...by].map(([color, pos]) => ({ color, geo: geometryFrom(pos), blend: blendedRoads.has(color) }));
+  }, [data.world, data.content, mode, scenic]);
   return (
     <group>
       {groups.map((g) => (
-        <mesh key={g.color} geometry={g.geo}>
-          <meshBasicMaterial color={g.color} side={THREE.DoubleSide} />
+        <mesh key={g.color} geometry={g.geo} renderOrder={g.blend ? 1.9 : 0}>
+          <meshBasicMaterial color={g.color} side={THREE.DoubleSide} transparent={g.blend} opacity={g.blend ? .52 : 1} depthWrite={!g.blend} />
         </mesh>
       ))}
     </group>
   );
 }
 
+// Round drawn corners within a few units of each road point, without moving its junctions.
+function softenedRoad(path: Vec2[]): Vec2[] {
+  if (path.length < 3) return path;
+  const points: Vec2[] = [path[0]];
+  for (let i = 1; i < path.length - 1; i++) {
+    const [x, z] = path[i];
+    const cut = ([px, pz]: Vec2): Vec2 => {
+      const step = Math.min(.25, 4 / Math.hypot(px - x, pz - z));
+      return [x + step * (px - x), z + step * (pz - z)];
+    };
+    const a = cut(path[i - 1]), b = cut(path[i + 1]);
+    points.push(a, [(a[0] + 2 * x + b[0]) / 4, (a[1] + 2 * z + b[1]) / 4], b);
+  }
+  points.push(path[path.length - 1]);
+  return points;
+}
+
 /**
  * Lakes and rivers (water over the land; a river is a line with a width) and
  * mountains: a painted base with hand-drawn peaks lying on the map, like on a paper map.
  */
-function Features({ data, ocean }: { data: GameData; ocean: boolean }) {
+function Features({ data, ocean, scenic }: { data: GameData; ocean: boolean; scenic: boolean }) {
   const built = useMemo(() => {
     const feats = data.world.features ?? [];
     const seas = ocean ? [] : feats.filter((f) => f.kind === "sea" && !f.width);
     const water = feats.filter((f) => f.kind === "lake" || f.kind === "river");
     const lava = feats.filter((f) => f.kind === "lava");
-    const mountains = feats.filter((f) => f.kind === "mountains" && !f.width);
+    const mountains = scenic ? [] : feats.filter((f) => f.kind === "mountains" && !f.width);
     const passes = data.world.roads.filter((r) => r.kind === "pass");
     // Ridges (escarpments): a thin line with short hatching on the downhill side.
     const ridge: number[] = [], ticks: number[] = [];
-    for (const f of feats.filter((x) => x.kind === "ridge")) {
+    for (const f of scenic ? [] : feats.filter((x) => x.kind === "ridge")) {
       ribbon(f.points, 1.3, H.water + 0.5, ridge);
       let carry = 0;
       for (let i = 1; i < f.points.length; i++) {
@@ -488,7 +544,7 @@ function Features({ data, ocean }: { data: GameData; ocean: boolean }) {
           }
         }
     }
-    for (const region of data.world.regions.filter((r) => r.terrain === "hills" || r.terrain === "redridge" || r.id === "r_northshire")) {
+    for (const region of scenic ? [] : data.world.regions.filter((r) => r.terrain === "hills" || r.terrain === "redridge" || r.id === "r_northshire")) {
       const western = region.area === "a_region_27";
       const autumn = region.terrain === "redridge";
       const localRoads = data.world.roads.filter((r) => r.a === region.id || r.b === region.id);
@@ -507,7 +563,7 @@ function Features({ data, ocean }: { data: GameData; ocean: boolean }) {
         }
       }
     }
-    for (const region of data.world.regions.filter((r) => r.terrain === "barren" || r.terrain === "blasted" || r.terrain === "volcanic")) {
+    for (const region of scenic ? [] : data.world.regions.filter((r) => r.terrain === "barren" || r.terrain === "blasted" || r.terrain === "volcanic")) {
       const localRoads = data.world.roads.filter((r) => r.a === region.id || r.b === region.id);
       const settlements = data.world.settlements.filter((s) => s.region === region.id);
       for (const ring of regionRings(data.world, region)) {
@@ -551,7 +607,7 @@ function Features({ data, ocean }: { data: GameData; ocean: boolean }) {
       peakGeo,
       hasPeaks: peaks.length > 0,
     };
-  }, [data.world, ocean]);
+  }, [data.world, ocean, scenic]);
   const peakTex = useMemo(reliefTexture, []);
   const waterTexture = useMemo(() => parchmentTexture("#f5f7ea", "45,107,117"), []);
   const swampTexture = useMemo(() => parchmentTexture("#edf1da", "41,79,59"), []);
@@ -568,10 +624,11 @@ function Features({ data, ocean }: { data: GameData; ocean: boolean }) {
         </mesh>
       )}
       {built.waterLayers.map(({ swamp, areas, lines, shore }) => {
-        const waterMat = { map: swamp ? swampTexture : waterTexture, color: swamp ? "#779592" : "#789fa1", side: THREE.DoubleSide } as const;
+        const color = scenic ? (swamp ? "#465d4a" : "#387283") : (swamp ? "#779592" : "#789fa1");
+        const waterMat = { map: swamp ? swampTexture : waterTexture, color, side: THREE.DoubleSide } as const;
         return <group key={swamp ? "swamp" : "freshwater"}>
           <mesh geometry={shore}>
-            <meshBasicMaterial color={swamp ? "#4c5740" : "#4d543f"} side={THREE.DoubleSide} />
+            <meshBasicMaterial color={scenic ? (swamp ? "#626950" : "#63867c") : (swamp ? "#4c5740" : "#4d543f")} side={THREE.DoubleSide} />
           </mesh>
           {areas && <mesh geometry={areas}><meshBasicMaterial {...waterMat} /></mesh>}
           <mesh geometry={lines}><meshBasicMaterial {...waterMat} /></mesh>
@@ -933,7 +990,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   );
 }
 
-function Settlements({ data, state }: { data: GameData; state: GameState }) {
+function Settlements({ data, state, scenic }: { data: GameData; state: GameState; scenic: boolean }) {
   const fort = useMemo(() => {
     const geo = new THREE.PlaneGeometry(32, 32);
     const uv = geo.getAttribute("uv");
@@ -942,24 +999,28 @@ function Settlements({ data, state }: { data: GameData; state: GameState }) {
     return geo;
   }, []);
   const ink = useMemo(sketchTexture, []);
+  const areas = useMemo(() => new Map(data.world.regions.map(({ id, area }) => [id, area])), [data.world]);
   return (
     <group>
       {data.world.settlements.filter((s) => !s.id.startsWith("s_auto_")).map((s) => {
         const kind = data.content.settlementKinds.find((k) => k.id === s.kind);
         const owner = state.cities[s.id]?.owner;
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
+        const palisade = s.kind === "crossroads" && state.cities[s.id]?.buildings.includes("crossroads_palisade");
+        const painted = scenic && ILLUSTRATED_AREAS.has(areas.get(s.region) ?? "");
+        if (painted && !palisade) return null;
         if (s.kind === "capital") return <City key={s.id} world={data.world} settlement={s} />;
         if (s.kind === "crossroads") return (
           <group key={s.id} position={[s.pos[0], H.road + 0.4, s.pos[1]]}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            {!painted && <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <circleGeometry args={[5.8, 24]} />
               <meshBasicMaterial color="#3a3023" />
-            </mesh>
-            <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            </mesh>}
+            {!painted && <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[2.5, 4.5, 24]} />
               <meshBasicMaterial color={color} />
-            </mesh>
-            {state.cities[s.id]?.buildings.includes("crossroads_palisade") && (
+            </mesh>}
+            {palisade && (
               <mesh geometry={fort} position={[0, 0.3, -13]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
                 <meshBasicMaterial map={ink} transparent alphaTest={0.04} depthWrite={false} />
               </mesh>
@@ -1078,7 +1139,7 @@ const AREA_BANNER_START: Partial<Record<Id, number>> = {
   a_region_28_iii: 1780, a_region_28_ii: 1360, a_region_25: 1570, a_region_30_ii: 1600, a_region_26: 1600, a_region_17: 1670,
 };
 
-function AreaLabels({ data, terrain }: { data: GameData; terrain: boolean }) {
+function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolean; scenic: boolean }) {
   const items = useMemo(() => {
     const out: { id: Id; p: Vec2; tex: THREE.Texture; aspect: number; width: number }[] = [];
     for (const a of data.world.areas) {
@@ -1096,17 +1157,19 @@ function AreaLabels({ data, terrain }: { data: GameData; terrain: boolean }) {
         pts.push(...rings.flat());
       }
       const [x0, , x1] = bbox(pts);
-      const { tex, aspect } = textTexture(a.name.toUpperCase(), { color: "#2a1a0a" });
-      out.push({ id: a.id, p: [sx / sw, sy / sw], tex, aspect, width: Math.min((x1 - x0) * 0.6, a.name.length * 40) });
+      const { tex, aspect } = textTexture(scenic ? a.name : a.name.toUpperCase(), scenic
+        ? { color: "#efe2bd", stroke: "#2a261c" } : { color: "#2a1a0a" });
+      out.push({ id: a.id, p: [sx / sw, sy / sw], tex, aspect, width: Math.min((x1 - x0) * 0.6, a.name.length * 40) * (scenic ? .61 : 1) });
     }
     return out;
-  }, [data.world, data.content]);
+  }, [data.world, data.content, scenic]);
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   useFrame(({ camera }) => {
     const o = THREE.MathUtils.clamp((camera.position.y - 1150) / 300, 0, 0.85);
     for (const [i, m] of mats.current.entries()) if (m) {
       const banner = terrain ? AREA_BANNER_START[items[i]?.id ?? ""] : undefined;
-      m.opacity = banner ? THREE.MathUtils.clamp((camera.position.y - banner) / 400, 0, 0.85) : o;
+      const alpha = banner ? THREE.MathUtils.clamp((camera.position.y - banner) / 400, 0, 0.85) : o;
+      m.opacity = alpha * (scenic ? .82 : 1);
     }
   });
   return (
