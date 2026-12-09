@@ -1,0 +1,16 @@
+{
+ "area": "a_region_18",
+ "bbox": [
+  1729,
+  6572,
+  1441,
+  950
+ ],
+ "px": [
+  2882,
+  1900
+ ],
+ "ppu": 2,
+ "metersPerUnit": 55,
+ "riverWidth": "max(1.4, width * 0.34)"
+}

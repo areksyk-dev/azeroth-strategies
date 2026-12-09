@@ -33,8 +33,9 @@ export function GameMenu(p: {
               <h2 id="map-style-heading">Ustawienia mapy</h2>
               <label>
                 Styl widoku terenu{" "}
-                <select value={p.mapStyle} onChange={(event) => p.onMapStyle(event.target.value === "atlas" ? "atlas" : "scenic")}>
+                <select value={p.mapStyle} onChange={(event) => p.onMapStyle(event.target.value === "atlas" ? "atlas" : event.target.value === "aerial" ? "aerial" : "scenic")}>
                   <option value="scenic">Widok z lotu ptaka</option>
+                  <option value="aerial">Teren w skali (test: Elwynn)</option>
                   <option value="atlas">Klasyczny atlas</option>
                 </select>
               </label>

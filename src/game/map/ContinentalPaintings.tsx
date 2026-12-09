@@ -282,14 +282,14 @@ function RegionalPainting({ world, painting, height, index }: { world: WorldDef;
   );
 }
 
-export function ContinentalPaintings({ world, height }: { world: WorldDef; height: number }) {
+export function ContinentalPaintings({ world, height, skipAreas }: { world: WorldDef; height: number; skipAreas?: Set<Id> }) {
   return <>
-    {PAINTINGS.map((painting, index) => (
+    {PAINTINGS.filter((p) => !p.areas.some((a) => skipAreas?.has(a))).map((painting, index) => (
       <Suspense key={painting.file} fallback={null}>
         <RegionalPainting world={world} painting={painting} height={height} index={index} />
       </Suspense>
     ))}
-    <BorderRiver world={world} height={height + .34} />
+    {!skipAreas?.size && <BorderRiver world={world} height={height + .34} />}
   </>;
 }
 
