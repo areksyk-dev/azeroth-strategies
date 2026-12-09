@@ -160,6 +160,8 @@ area_mask = poly_mask([ring for r in area_regions for ring in rings[r["id"]]])
 print("height...")
 h = 0.06 * fbm(320, 4) + 0.07 * fbm(55, 5) + 0.025 * fbm(14, 4) + hills * 0.16 * fbm(110, 5)  # rolling hills everywhere
 mnt = poly_mask([f["points"] for f in mountains], [hh for f in mountains for hh in f.get("holes", [])])
+# Rivers run in valleys, never along a ridge: mountains fall back from every river by a few km.
+mnt *= 1 - smoothstep(0.02, 0.25, blur(line_mask([(f["points"], river_width(f["width"])) for f in rivers], 2), 16))
 mnt_soft = blur(mnt, 22)
 core = blur(mnt, 40)
 ridged = 1 - np.abs(fbm(45, 6, 0.55) * 2 - 1)
@@ -264,11 +266,15 @@ fields = np.clip(farm + dryness * 0.8 * smoothstep(0.55, 0.65, fbm(45, 5)), 0, 1
 fields *= (1 - water) * (1 - rock) * (1 - mnt_soft * 0.8)
 # Forest: dense where the region is forest, broken by organic glades; never on water, rock, towns or roads.
 n1, n2 = fbm(60, 5), fbm(14, 4)
-forest = smoothstep(0.42, 0.58, forest_density + 0.55 * (n1 - 0.5) + 0.2 * (n2 - 0.5))
+forest = smoothstep(0.34, 0.66, forest_density + 0.55 * (n1 - 0.5) + 0.2 * (n2 - 0.5))
 forest *= (1 - smoothstep(0.15, 0.6, clear * 1.6)) * (1 - smoothstep(0.25, 0.8, fields)) * (1 - blur(water, 3) * 1.4).clip(0, 1)
 forest *= (1 - rock) * (1 - road_near * 0.9)
 forest = np.clip(forest * (1 - mnt_soft * 0.45), 0, 1)
-alpha = smoothstep(0.25, 0.75, blur(area_mask, 6))
+# Soft margins: the shader turns this ramp into a belt of thinning clumps.
+forest = np.maximum(forest * 0.6 + blur(forest, 5) * 0.4, 0) * smoothstep(0.0, 0.2, blur(forest, 2))
+# A river on the area's border gets our own land on both banks (a valley), not the painted map's cliff.
+border_band = smoothstep(0.004, 0.025, blur(river, 22)) * (blur(area_mask, 30) > 0.08)
+alpha = smoothstep(0.25, 0.75, blur(np.maximum(area_mask, border_band), 6))
 
 # ---- light: ground + forest canopy (trees stand ~20 m above the meadow), hill shading and cast shadows ----------
 print("light...")
