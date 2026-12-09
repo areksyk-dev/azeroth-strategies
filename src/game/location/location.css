@@ -19,7 +19,6 @@
 .location-weather .btn.active { outline: 1px solid #e9cf8f; }
 .location-note { position: absolute; top: 132px; left: 50%; transform: translateX(-50%); z-index: 5; padding: 4px 10px;
   font-size: 12px; color: #e9cf8f; background: #271d15dd; border: 1px solid #977545; border-radius: 3px; }
-.location-sign.unpainted { opacity: .7; cursor: default; filter: grayscale(.6); }
 
 @media (max-width: 650px) {
   .location-scene { inset: calc(132px + 39vh) 8px 55px 62px; }
@@ -28,4 +27,34 @@
 
 @media (max-width: 650px) and (max-height: 500px) {
   .location-scene { top: 132px; right: calc(min(200px, 42vw) + 16px); }
+}
+
+.location-resource {
+  display: flex; align-items: center; gap: 5px; z-index: 1;
+  color: #fff1d2; background: linear-gradient(#423522f2, #251c16f5);
+  border: 1px solid #b29362; border-radius: 6px; padding: 3px 7px 3px 4px;
+  box-shadow: 0 2px 6px #000b; cursor: pointer; white-space: nowrap;
+}
+.location-resource::after {
+  content: ""; position: absolute; top: 100%; left: calc(50% - 3px);
+  width: 0; height: 0; border: 3px solid transparent; border-top-color: #b29362;
+}
+.location-resource:hover, .location-resource:focus-visible { z-index: 3; border-color: #fff0c1; background: #5b442c; }
+.location-resource-icon { display: grid; place-items: center; width: 24px; height: 24px; }
+.location-resource-label { display: grid; text-align: left; gap: 0; line-height: 1.1; }
+.location-resource-label small { font-size: 10px; color: #dfc79c; }
+.location-resource[data-status="unexplored"] { border-style: dashed; }
+.location-resource[data-status="underway"], .location-resource[data-status="working"] { border-color: #e8ba6e; }
+.location-resource[data-status="built"] { border-color: #9cba78; }
+.location-resource[data-status="paused"] { border-color: #cb8c70; }
+.location-resource-progress { position: absolute; left: 0; bottom: 0; height: 2px; background: #e8ba6e; border-radius: 0 0 5px 5px; }
+.region-view-controls label { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.region-view-controls select {
+  width: min(28vw, 135px); min-width: 0; padding: 3px;
+  background: #34261a; color: #ffebc1; border: 1px solid #876c47; border-radius: 3px;
+}
+@media (max-width: 650px) {
+  .region-view-controls label span, .location-resource-label small { display: none; }
+  .location-resource { gap: 2px; padding: 2px 5px 2px 2px; }
+  .location-resource-label strong { font-size: 11px; }
 }

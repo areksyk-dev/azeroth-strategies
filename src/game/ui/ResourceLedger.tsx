@@ -62,7 +62,7 @@ export function ResourceLedger({ engine }: { engine: Engine }) {
       }} onPointerLeave={() => setHovered(undefined)}>
         <button type="button" className="res" aria-label={`${resource.name}, zapas ${decimal.format(stock)}, bilans ${signed(change, decimal)}`}
           aria-controls={panelId} aria-expanded={opened === resource.id} onClick={(event) => openLedger(resource.id, event.currentTarget)}>
-          <span className="slot res-ico"><Icon name={resource.icon} color={resource.color} size={15} /></span>
+          <span className="slot res-ico"><Icon name={resource.icon} color={resource.color} size={19} /></span>
           <span className="res-amount">{compact.format(Math.floor(stock))}</span>
           <span className={`res-inc ${valueClass(change)}`}>{signed(Math.trunc(change), compact)}</span>
         </button>

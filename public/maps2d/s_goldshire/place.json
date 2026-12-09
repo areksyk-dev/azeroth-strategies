@@ -15,6 +15,21 @@
   768,
   512
  ],
+ "resourceAnchors": {
+  "survey": [765, 545],
+  "food": [889, 595],
+  "gold": [758, 513],
+  "wood": [583, 393],
+  "stone": [763, 373],
+  "ore": [1080, 580],
+  "mana": [893, 480],
+  "goods": [682, 546],
+  "alloys": [674, 567],
+  "research": [813, 477],
+  "unity": [813, 564],
+  "influence": [730, 570],
+  "manpower": [716, 613]
+ },
  "routes": [
   {
    "to": "Westbrook Garrison",

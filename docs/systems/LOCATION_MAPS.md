@@ -36,7 +36,26 @@ alert radius because its new image covers twice the width and height in world un
 When hostile columns approach, villagers flee to a shelter and wait for their own area to
 clear before returning. Workers pick new nearby destinations on walkable ground.
 
-Places without a painting show their drawn plan (`src/core/geo/placePlan.ts`) with the world map's roads.
+Places without a painting can be opened through the same view and show their drawn plan (`src/core/geo/placePlan.ts`) with the world map's roads.
+
+## Punkty surowców
+
+Każda osada pokazuje rozpoznane złoża ze stanu kampanii, także te odkryte
+przez wydarzenia. Przed rozpoznaniem widać punkt do wysłania zwiadowców.
+Podregion może zawierać wiele osad. Wybiera się je z listy u dołu mapy
+albo przechodzi drogowskazem. Widok bez obrazu wykorzystuje rysowany plan.
+
+W malowanej mapie można przypisać miejsca do obrazu w opcjonalnym polu
+`resourceAnchors` w `place.json`. Kluczem jest identyfikator surowca,
+a wartością `[x, y]` w pikselach obrazu. Klucz `survey` oznacza punkt
+rozpoznania. Brak ręcznego punktu uruchamia rozmieszczenie wokół osady.
+Przykład w Goldshire to farma na polu pod `food`.
+
+Kliknięcie prawym przyciskiem otwiera kontekstowy rozkaz rozpoznania,
+budowy lub ulepszenia. Gra stosuje te same koszty, technologię i warunki
+własności co panel osady. Przydzielona drużyna najpierw maszeruje drogami
+kampanii do osady, potem przechodzi od osady do znacznika po masce terenu
+i przełącza animację na pracę.
 
 ## Zwiadowcy i budowniczowie
 

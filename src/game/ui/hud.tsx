@@ -8,7 +8,8 @@ import { companyName } from "../../core/sim/companies";
 import type { Workplace } from "../../core/sim/pop";
 import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
-import type { MapMode } from "../map/MapView";
+import type { MapMenu, MapMode } from "../map/MapView";
+import { resourceSites, resourceStatus } from "../location/resourceSites";
 import { Icon } from "./Icon";
 import { ResourceLedger } from "./ResourceLedger";
 import { unitIconTexture } from "../map/meshes";
@@ -595,7 +596,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
   data: GameData;
   state: GameState;
   engine: Engine;
-  menu: { x: number; y: number; city?: Id; unit?: number };
+  menu: MapMenu;
   selectedUnit: number | null;
   selectedUnits: number[];
   onCommand: (c: Parameters<Engine["apply"]>[0]) => void;
@@ -634,7 +635,38 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
       if (b.recipe) return "placówka produkcyjna";
       return b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych";
     };
-    if (selectedUnits.length > 1) {
+    if (menu.site) {
+      const site = resourceSites(engine, me, id).find((entry) => entry.resource === menu.site?.resource);
+      if (!site) return null;
+      const isUnexplored = site.status === "unexplored";
+      title = [site.name, site.amount === undefined ? "" : `+${site.amount}`, site.building?.name].filter(Boolean).join(" · ");
+      if (isUnexplored) {
+        const unit = sel?.kind === "scout" ? sel.id : undefined;
+        items.push({
+          label: "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii w osadzie",
+          result: engine.canSurvey(me, id, unit),
+          run: () => onCommand({ type: "survey", faction: me, city: id, unit }),
+        });
+      } else {
+        const unit = sel?.kind === "builder" ? sel.id : undefined;
+        if (!cs.owner) {
+          items.push({ label: claimLabel, sub: "budowniczowie podejdą do osady", result: engine.canClaim(me, id, unit),
+            run: () => onCommand({ type: "claim", faction: me, city: id, unit }) });
+        }
+        const building = site.building?.id;
+        if (building && (!cs.owner || cs.owner === me)) {
+          const upgrade = cs.buildings.includes(building);
+          const label = `${upgrade ? "Ulepsz" : "Zbuduj"}: ${site.building?.name}`;
+          const result = upgrade ? engine.canUpgradeBuilding(me, id, building, unit, true)
+            : engine.canBuild(me, id, building, unit, undefined, true);
+          items.push({
+            label, sub: site.status === "working" || site.status === "underway" ? resourceStatus[site.status] : "budowniczowie podejdą do miejsca pracy",
+            result,
+            run: () => onCommand({ type: upgrade ? "upgradeBuilding" : "build", faction: me, city: id, building, unit, enqueue: true }),
+          });
+        }
+      }
+    } else if (selectedUnits.length > 1) {
       items.push({
         label: `Wyślij tutaj zaznaczone oddziały (${selectedUnits.length})`,
         result: engine.canMoveGroup(me, selectedUnits, id),
@@ -673,7 +705,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
     }
     items.push({ label: "Otwórz panel", result: { ok: true }, run: () => onOpenCity(id) });
   }
-  const left = Math.min(menu.x, window.innerWidth - 270), top = Math.min(menu.y, window.innerHeight - 40 - items.length * 44);
+  const left = Math.max(4, Math.min(menu.x, window.innerWidth - 270)), top = Math.max(4, Math.min(menu.y, window.innerHeight - 52 - items.length * 55));
   return (
     <>
       <div className="ctx-backdrop" onClick={onClose} onContextMenu={(e) => (e.preventDefault(), onClose())} />

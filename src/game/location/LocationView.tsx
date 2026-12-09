@@ -21,6 +21,10 @@ import type { GameState, Unit } from "../../core/sim/state";
 import type { MapMenu } from "../map/MapView";
 import { loadLocation, Track, type LocationData } from "./locationData";
 import { placeUnit } from "./march";
+import type { Engine } from "../../core/sim/engine";
+import { Icon } from "../ui/Icon";
+import { resourcePoint, resourceSites, resourceStatus } from "./resourceSites";
+import { workTrack } from "./workTrack";
 import "./location.css";
 
 export type Weather = "clear" | "fog" | "rain" | "snow";
@@ -28,14 +32,13 @@ export type Weather = "clear" | "fog" | "rain" | "snow";
 interface Props {
   data: GameData;
   state: GameState;
+  engine: Engine;
   region: RegionDef;
   place: Id;
   graph: CityGraph;
   seen: Set<Id>;
   dayFraction: () => number;
   selectedUnits: number[];
-  /** Places that have a painted map: road signs lead only there. */
-  painted: Set<Id>;
   onPlace: (id: Id) => void;
   onSelectCity?: (id: Id) => void;
   onOrder?: (city: Id, at: { x: number; y: number }) => void;
@@ -71,7 +74,7 @@ export function LocationView(props: Props) {
           </button>
         ))}
       </div>
-      {loc && !loc.painted && <div className="location-note">{name}: szkic planu (czeka na malowaną mapę)</div>}
+      {loc && !loc.painted && <div className="location-note">{name} · plan osady</div>}
     </div>
   );
 }
@@ -81,9 +84,14 @@ type Live = Props & { loc: LocationData; weather: Weather; fireflies: boolean };
 function LocationScene(props: Live) {
   const host = useRef<HTMLDivElement>(null);
   const labels = useRef(new Map<string, HTMLElement>());
-  const live = useRef(props);
-  live.current = props;
+  const siteLabels = useRef(new Map<string, HTMLButtonElement>());
   const { loc } = props;
+  const sites = useMemo(() => resourceSites(props.engine, props.state.player, loc.place).map((site) => ({
+    ...site, key: site.resource ?? "survey",
+    point: resourcePoint(loc, site.resource, props.data.content.resources.findIndex((entry) => entry.id === site.resource)),
+  })), [loc, props.engine, props.state, props.data.content.resources]);
+  const live = useRef({ ...props, sites });
+  live.current = { ...props, sites };
   const tracks = useMemo(() => loc.routes.map((r) => new Track(r.path)), [loc]);
   const centreName = props.data.world.settlements.find((s) => s.id === loc.place)?.name ?? loc.place;
 
@@ -216,7 +224,10 @@ function LocationScene(props: Live) {
         return best;
       };
       const nearCentre = (p: Vec2) => Math.hypot(p[0] - loc.centre[0], p[1] - loc.centre[1]) < 120;
-      const onDown = (e: PointerEvent) => { if (e.button === 0) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; };
+      const onButton = (event: Event) => event.target instanceof Element && !!event.target.closest("button");
+      const onDown = (e: PointerEvent) => {
+        if (e.button === 0 && !onButton(e)) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
+      };
       const onMove = (e: PointerEvent) => {
         if (!drag) return;
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -236,6 +247,7 @@ function LocationScene(props: Live) {
         else P.onSelectUnit?.(null);
       };
       const onCtx = (e: MouseEvent) => {
+        if (onButton(e)) return;
         e.preventDefault();
         const p = toWorld(e.clientX, e.clientY), P = live.current;
         if (!onMap(p)) return;
@@ -257,6 +269,7 @@ function LocationScene(props: Live) {
       });
 
       // --- Every frame ---
+      const walks = new Map<number, { key: string; track: Track; distance: number }>();
       let time = 0;
       app.ticker.add((tk) => {
         const P = live.current;
@@ -291,15 +304,44 @@ function LocationScene(props: Live) {
             return { p: pos.p, dir: pos.dir + (at.outbound ? Math.PI : 0) };
           });
         }
-        // Units in the place stand in blocks round the centre.
+        const stillHere = new Set<number>();
+        // Local parties walk from town to the artwork coordinates of their survey or project.
         parked.forEach((unit, i) => {
-          const a = (i / Math.max(1, parked.length)) * Math.PI * 2 + 0.6, r = 55 + (i % 2) * 20;
-          const cx = loc.centre[0] + Math.cos(a) * r, cy = loc.centre[1] + Math.sin(a) * r;
-          const working = unit.kind === "builder" && P.state.factions[unit.faction]?.projects.some(
-            (project) => project.builder === unit.id && project.city === loc.place && !project.waitingForBuilder);
-          const motion = unit.kind === "scout" ? "observe" : working ? "build" : "plan";
-          drawColumn(unit, motion, (k) => ({ p: [cx + ((k % 4) - 1.5) * SPACING, cy + (Math.floor(k / 4) - 1.5) * SPACING], dir: Math.PI / 2 }));
+          const a = i * Math.PI * 2 / parked.length + 0.6, r = 55 + (i % 2) * 20;
+          const start: Vec2 = [loc.centre[0] + Math.cos(a) * r, loc.centre[1] + Math.sin(a) * r];
+          const project = unit.kind === "builder" ? P.state.factions[unit.faction]?.projects.find(
+            (entry) => entry.builder === unit.id && entry.city === loc.place && !entry.waitingForBuilder) : undefined;
+          const resource = project?.building && P.data.content.buildings.find((entry) => entry.id === project.building)?.resource;
+          const site = resource && P.sites.find((entry) => entry.resource === resource);
+          let approach = walks.get(unit.id);
+          const target = site ? site.point : unit.kind === "scout" ? resourcePoint(loc, undefined, 0) : approach ? start : undefined;
+          const motion = unit.kind === "scout" ? "observe" : project ? "build" : "plan";
+          if (!target) {
+            drawColumn(unit, motion, (k) => ({
+              p: [start[0] + ((k % 4) - 1.5) * SPACING, start[1] + (Math.floor(k / 4) - 1.5) * SPACING],
+              dir: Math.PI / 2,
+            }));
+            return;
+          }
+          stillHere.add(unit.id);
+          const key = site && project ? String(project.id) : unit.kind === "scout" ? "survey" : "return";
+          if (!approach || approach.key !== key) {
+            const from = approach ? approach.track.at(approach.distance).p : start;
+            approach = { key, track: workTrack(from, target, [pw, ph], walk ? groundAt : undefined), distance: 0 };
+            walks.set(unit.id, approach);
+          }
+          const { track } = approach;
+          approach.distance = Math.min(track.length, approach.distance + Math.min(tk.deltaMS, 50) * Math.max(32, track.length / 2.8) / 1000);
+          const distance = approach.distance;
+          const { p, dir } = track.at(distance);
+          const moving = distance < track.length;
+          drawColumn(unit, moving ? "walk" : motion, (k) => {
+            if (moving) return track.at(distance - k * 5);
+            const angle = k * Math.PI * 2 / (FIGURES[unit.kind] ?? 4);
+            return { p: [p[0] + Math.cos(angle) * 11, p[1] + Math.sin(angle) * 9], dir: dir + angle };
+          });
         });
+        for (const id of walks.keys()) if (!stillHere.has(id)) walks.delete(id);
         function drawColumn(unit: Unit, motion: PartyMotion, slot: (k: number) => { p: Vec2; dir: number }) {
           const { kind } = unit;
           const n = FIGURES[kind] ?? 4;
@@ -368,13 +410,21 @@ function LocationScene(props: Live) {
           else sky.fill({ color: 0xffffff, alpha: 0.85 });
         }
 
+        for (const site of P.sites) {
+          const marker = siteLabels.current.get(site.key);
+          if (!marker) continue;
+          const x = cam.x + site.point[0] * cam.s, y = cam.y + site.point[1] * cam.s;
+          marker.style.visibility = x >= 0 && x <= W && y >= 0 && y <= H ? "visible" : "hidden";
+          marker.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        }
+
         // Signposts and the place's name follow the picture.
         // Each sign stands where its road first comes into the part of the screen the side panels leave free.
         const safe = { l: Math.min(90, W * 0.24), r: W - Math.min(90, W * 0.24), t: 18, b: H - 20 };
         const placedSigns: Vec2[] = [];
         for (const [key, node] of labels.current) {
           let sx: number, sy: number;
-          if (key === "centre") { sx = cam.x + loc.centre[0] * cam.s; sy = cam.y + (loc.centre[1] - 60) * cam.s; }
+          if (key === "centre") { sx = cam.x + loc.centre[0] * cam.s; sy = cam.y + (loc.centre[1] - 84) * cam.s; }
           else {
             const t = tracks[Number(key)];
             let found: Vec2 | null = null;
@@ -412,9 +462,34 @@ function LocationScene(props: Live) {
           {ownerName && <small>{ownerName}</small>}
           {monsters.map((m) => <span key={m.id} className={`location-monster${m.hostile ? " hostile" : ""}`}>{m.hostile ? "☠" : "◆"} {m.name}</span>)}
         </div>
+        {sites.map((site) => {
+          const label = [site.name, site.amount === undefined ? "" : `+${site.amount}`, site.building?.name,
+            resourceStatus[site.status], site.progress === undefined ? "" : `${site.progress}%`].filter(Boolean).join(" · ");
+          const open = (x: number, y: number) => props.onContext?.({ city: loc.place, site: { resource: site.resource }, x, y });
+          return (
+            <button type="button" className="location-resource" data-status={site.status} key={site.key}
+              aria-label={label} title={label}
+              ref={(node) => { if (node) siteLabels.current.set(site.key, node); else siteLabels.current.delete(site.key); }}
+              onClick={(event) => {
+                const { left, bottom } = event.currentTarget.getBoundingClientRect();
+                open(left, bottom);
+              }}
+              onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); open(event.clientX, event.clientY); }}>
+              <span className="location-resource-icon"><Icon name={site.icon} size={22} /></span>
+              <span className="location-resource-label">
+                <strong>{site.amount === undefined ? site.name : `+${site.amount}`}</strong>
+                {site.building && <small>{site.building.name}</small>}
+              </span>
+              {site.progress !== undefined && <>
+                <Icon name="gear" size={13} />
+                <span aria-hidden="true" className="location-resource-progress" style={{ width: `${site.progress}%` }} />
+              </>}
+            </button>
+          );
+        })}
         {loc.routes.map((r, i) => loc.routes.findIndex((x) => x.toId === r.toId) === i && (
-          <button key={i} type="button" className={`location-sign${props.painted.has(r.toId) ? "" : " unpainted"}`}
-            title={props.painted.has(r.toId) ? `Idź do: ${r.to}` : `${r.to}: mapa 2D wkrótce (prawy klik: wyślij oddział)`}
+          <button key={i} type="button" className="location-sign"
+            title={`Idź do: ${r.to} · prawy klik otwiera rozkazy`}
             ref={(n) => { if (n) labels.current.set(String(i), n); else labels.current.delete(String(i)); }}
             onClick={() => props.onPlace(r.toId)}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); props.onOrder?.(r.toId, { x: e.clientX, y: e.clientY }); }}>

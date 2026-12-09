@@ -189,6 +189,7 @@ export function App({ data: rawData }: { data: GameData }) {
       <MapView
         data={data}
         state={state}
+        engine={engine}
         mode={mode}
         selected={selected}
         focus={focus}
