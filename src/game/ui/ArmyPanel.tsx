@@ -40,7 +40,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
   const [selectedLevels, setSelectedLevels] = useState<Record<Id, number>>({});
   const city = cityId && cities.includes(cityId) ? cityId : cities.find((id) => engine.state.cities[id].buildings.includes("barracks")) ?? cities[0];
   const roleOptions = Object.keys(roles) as CompanyDef["role"][];
-  const catalogue = [...engine.companyById.values()];
+  const catalogue = engine.recruitableCompanies();
   const armies = engine.unitsOf(faction.id).filter((unit) => unit.kind === "army");
   const stationed = city ? engine.armiesAt(faction.id, city) : [];
   const canTarget = stationed.some((army) => army.id === target);
