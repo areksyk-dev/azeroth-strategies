@@ -197,7 +197,7 @@ export function paintBody(kit: Kit, o: Outfit) {
 interface Place { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number }
 
 /** Builds the gear of an outfit in model space (T-pose), each piece bound to its bones. */
-export function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeometry[] {
+export function gear(kit: Kit, v: Variant, team: THREE.Color, equipment?: "pike" | "longbow" | "warlock" | "druid" | "medic"): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const J = kit.joint, A = kit.at;
   const put = (g: THREE.BufferGeometry, color: THREE.ColorRepresentation, j: string | ((p: THREE.Vector3) => [number, number][]), m: Place = {}) => {
@@ -263,6 +263,20 @@ export function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeome
     put(new THREE.BoxGeometry(0.2, 0.025, 0.03), IRON, "hand.R", { x: h.x, y: h.y, z: h.z + 0.11 });
     put(new THREE.BoxGeometry(0.05, 0.012, 0.78), "#c9ced3", "hand.R", { x: h.x, y: h.y, z: h.z + 0.5 });
   };
+  const pike = () => {
+    const h = hand("R");
+    put(new THREE.CylinderGeometry(0.021, 0.023, 2.45, 7), WOOD, "hand.R", { x: h.x, y: h.y + 0.54, z: h.z + 0.16, rx: 0.23 });
+    put(new THREE.ConeGeometry(0.058, 0.25, 4), STEEL, "hand.R", { x: h.x, y: h.y + 1.83, z: h.z + 0.46, rx: 0.23 });
+  };
+  const longbow = () => {
+    const h = hand("R");
+    const bow = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.15, 0, -0.55), new THREE.Vector3(-0.34, 0, -0.25),
+      new THREE.Vector3(-0.39, 0, 0), new THREE.Vector3(-0.34, 0, 0.25), new THREE.Vector3(-0.15, 0, 0.55),
+    ]);
+    put(new THREE.TubeGeometry(bow, 16, 0.023, 5), WOOD, "hand.R", { x: h.x + 0.38, y: h.y, z: h.z });
+    put(new THREE.BoxGeometry(0.009, 0.009, 1.1), "#d8c8a4", "hand.R", { x: h.x + 0.23, y: h.y, z: h.z });
+  };
   const axe = (side: "L" | "R" = "R") => {
     const h = hand(side);
     const bone = `hand.${side}`;
@@ -318,7 +332,7 @@ export function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeome
   };
 
   switch (v) {
-    case "footman": torsoShell(STEEL); tabard(0.36); belt(); pauldrons(STEEL); helmet("nasal"); sword(); shield("heater"); break;
+    case "footman": torsoShell(STEEL); tabard(0.36); belt(); pauldrons(STEEL); helmet("nasal"); if (equipment === "pike") pike(); else { sword(); shield("heater"); } break;
     case "guard": torsoShell(STEEL, 1.06, 1.06); tabard(0.5); belt(GOLD); pauldrons(STEEL); helmet("great"); sword(); shield("heater"); break;
     case "militia":
       torsoShell("#7a6040"); put(new THREE.BoxGeometry(0.07, 0.55, 0.3), team, "spine.002", { y: 1.3, z: -0.01, rz: 0.6 });
@@ -326,17 +340,21 @@ export function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeome
     case "berserker":
       torsoShell("#6d4435"); belt(); axe(); axe("L");
       panel(0.24, 0.27, team, skirtSkin, 0.88, 0.135, 0.04); break;
-    case "crossbow": torsoShell("#a08a64"); tabard(0.3); belt(); helmet("kettle"); crossbow(); break;
-    case "mage": torsoShell("#3b3550", 0.95, 0.95); robe(team, GOLD); belt(GOLD); hood(team); staff("#bfe6ff"); break;
+    case "crossbow": torsoShell("#a08a64"); tabard(0.3); belt(); helmet("kettle"); if (equipment === "longbow") longbow(); else crossbow(); break;
+    case "mage": torsoShell("#3b3550", 0.95, 0.95); robe(team, GOLD); belt(GOLD); hood(team); staff(equipment === "warlock" ? "#a3c474" : "#bfe6ff"); break;
     case "priest":
       torsoShell("#e6dfcc", 0.95, 0.95); robe("#e6dfcc", GOLD); panel(0.09, 0.55, team, "spine.002", 1.27, 0.145, -0.08);
-      belt(GOLD); staff("#ffe9a0"); break;
+      belt(GOLD); staff(equipment === "druid" ? "#80a656" : "#ffe9a0"); break;
     case "cutthroat":
       torsoShell("#6e5440", 0.95, 0.95); belt(); hood("#5a4a3e", team); dagger("R"); dagger("L");
       panel(0.22, 0.3, teamDark, skirtSkin, 0.88, 0.135, 0.04); break;
     case "outlawBow": torsoShell("#7a6248", 0.95, 0.95); belt(); hood("#5a4a3e", team); crossbow(); break;
     case "crew":
-      torsoShell("#8a6e4c", 0.95, 0.95); belt(); helmet("cap"); mallet();
+      torsoShell("#8a6e4c", 0.95, 0.95); belt(); helmet("cap");
+      if (equipment === "medic") {
+        put(new THREE.BoxGeometry(0.23, 0.25, 0.18), LEATHER, "hips", { x: 0.20, y: 1.02, z: 0.04 });
+        put(new THREE.BoxGeometry(0.18, 0.12, 0.04), "#c7b88c", "hips", { x: 0.20, y: 1.06, z: 0.15 });
+      } else mallet();
       panel(0.26, 0.34, "#5b4632", "spine.001", 1.18, 0.135, -0.03); panel(0.24, 0.45, team, skirtSkin, 0.83, 0.135, 0.04); break;
     case "lancer": torsoShell(STEEL, 1.04, 1.04); tabard(0.3); belt(GOLD); pauldrons(STEEL); helmet("great"); lance(); shield("heater"); break;
     case "rider": torsoShell("#7a6040"); tabard(0.28); belt(); pauldrons(IRON); helmet("kettle"); sword(); shield("round"); break;

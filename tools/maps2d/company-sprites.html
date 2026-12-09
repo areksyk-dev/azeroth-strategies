@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Eksport animacji kompanii</title>
+<h1>Eksport animacji kompanii</h1>
+<label>Ujęcia
+  <select id="directions">
+    <option value="south">Od góry — na południe</option>
+    <option value="cardinal">Cztery kierunki</option>
+    <option value="all">Osiem kierunków</option>
+  </select>
+</label>
+<button id="export" type="button">Wybierz folder i eksportuj</button>
+<p id="status" role="status"></p>
+<script type="module">
+  import { exportCompanySprites, spriteAngles } from "../../scripts/company-sprite-export.ts";
+
+  const button = document.querySelector("#export");
+  const status = document.querySelector("#status");
+  button.addEventListener("click", async () => {
+    try {
+      const root = await window.showDirectoryPicker({ mode: "readwrite" });
+      button.disabled = true;
+      const selection = document.querySelector("#directions").value;
+      const directions = selection === "south" ? ["south"]
+        : selection === "cardinal" ? ["south", "east", "north", "west"] : Object.keys(spriteAngles);
+      let count = 0;
+      await exportCompanySprites(directions, async (path, blob) => {
+        const parts = path.split("/");
+        const fileName = parts.pop();
+        let folder = root;
+        for (const part of parts) folder = await folder.getDirectoryHandle(part, { create: true });
+        const file = await folder.getFileHandle(fileName, { create: true });
+        const stream = await file.createWritable();
+        await stream.write(blob);
+        await stream.close();
+        status.textContent = `Zapisane pliki: ${++count}`;
+      });
+      status.textContent = "Eksport gotowy.";
+    } catch (error) {
+      if (error.name !== "AbortError") status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</html>
