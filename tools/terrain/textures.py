@@ -5,6 +5,11 @@ square, it is resized to 1024 and made seamless again by --fix.
 
   python3 tools/terrain/textures.py            # write placeholders
   python3 tools/terrain/textures.py --fix a.png las   # take Arek's image as public/art/terrain/textures/las.jpg
+  python3 tools/terrain/textures.py --pack <dir>      # Arek's pack: <dir>/<type>/<type>-0N.png (3 variants each)
+
+Arek's pack (tekstury-satelitarne-60.zip): 20 types x 3 variants, 1254 px, each ~500 m (~9 world units).
+Every variant wraps and the variants share their edges, so any grid of them is seamless: --pack lays
+each used type out as a 3x3 mosaic of shuffled variants (one texture, three times the period).
 """
 import sys
 from pathlib import Path
@@ -102,7 +107,30 @@ def main():
     print("wrote las")
 
 
+PACK = ["las", "las-ciemny", "las-jesien", "las-iglasty", "laka", "laka-sucha", "zarosla", "pole", "sad",
+        "skala", "ziemia", "piasek", "trzcina"]
+CELL = 448  # px per variant: ~50 px per world unit, about what the closest zoom shows
+
+
+def pack(src):
+    r = np.random.default_rng(11)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for t in PACK:
+        vs = [Image.open(Path(src) / t / f"{t}-0{i}.png").convert("RGB").resize((CELL, CELL), Image.LANCZOS) for i in (1, 2, 3)]
+        m = Image.new("RGB", (CELL * 3, CELL * 3))
+        order = [0, 1, 2] * 3
+        r.shuffle(order)
+        for k, v in enumerate(order):
+            m.paste(vs[v], ((k % 3) * CELL, (k // 3) * CELL))
+        m.save(OUT / f"{t}.jpg", quality=86)
+        a = np.asarray(m, np.float32)
+        print(f"wrote {t}  wrap diff {np.abs(a[0] - a[-1]).mean():.1f}/{np.abs(a[:, 0] - a[:, -1]).mean():.1f}")
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--pack":
+        pack(sys.argv[2])
+        sys.exit()
     if len(sys.argv) == 4 and sys.argv[1] == "--fix":
         img = Image.open(sys.argv[2]).convert("RGB")
         s = min(img.size)

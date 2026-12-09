@@ -20,7 +20,6 @@ export const AERIAL_AREAS: Record<string, string> = { a_region_18: "elwynn" };
 const BAKES: Record<string, { bbox: [number, number, number, number] }> = {
   elwynn: { bbox: [1729, 6572, 1441, 950] },
 };
-const TEXTURES = ["las", "laka", "laka-sucha", "skala", "ziemia", "piasek"] as const;
 /** Rivers at the real scale: the data widths (6-11 units = 330-600 m) are far too wide. Same rule as the bake. */
 export const riverWidth = (w: number) => Math.max(1.4, w * 0.34);
 const ROAD_WIDTH: Record<string, number> = { highway: 0.85, road: 0.62, track: 0.42, pass: 0.5, bridge: 0.9 };
@@ -48,43 +47,47 @@ const terrainVertex = /* glsl */ `
   }
 `;
 
+/** Arek's satellite pack, as 3x3 mosaics of his variants (tools/terrain/textures.py --pack): one tile = MOSAIC units. */
+const TEXTURES = ["las", "las-ciemny", "las-jesien", "las-iglasty", "laka", "laka-sucha", "zarosla", "pole", "sad",
+  "skala", "ziemia", "piasek", "trzcina"] as const;
+const uniformName = (t: string) => "t_" + t.replace("-", "_");
+
 const terrainFragment = /* glsl */ `
-  uniform sampler2D masksA, masksB, lightMap, tForest, tMeadow, tDry, tRock, tDirt, tSand;
+  uniform sampler2D masksA, masksB, lightMap;
+  uniform sampler2D ${TEXTURES.map(uniformName).join(", ")};
   uniform vec4 bbox;
   varying vec2 vW;
   #include <common>
   #include <logdepthbuf_pars_fragment>
   ${NOISE}
-  // Two samples at different scale and angle, blended by slow noise: no visible repetition.
+  // One mosaic covers 27 units (3 x 3 variants of ~9 units). Two samples, the second turned and scaled,
+  // blended by slow noise: even the mosaic never shows a repeat.
   vec3 tile(sampler2D t, vec2 p, float size) {
     vec2 a = p / size;
     vec2 b = mat2(0.8, -0.6, 0.6, 0.8) * p / (size * 1.37) + vec2(0.37, 0.71);
-    float k = smoothstep(0.3, 0.7, vnoise(p / (size * 2.9)));
+    float k = smoothstep(0.3, 0.7, vnoise(p / (size * 1.9)));
     return mix(texture2D(t, a).rgb, texture2D(t, b).rgb, k);
   }
-  vec3 crop(float h) {
-    if (h < 0.22) return srgb(vec3(0.78, 0.66, 0.33));   // wheat
-    if (h < 0.40) return srgb(vec3(0.55, 0.62, 0.28));   // young barley
-    if (h < 0.55) return srgb(vec3(0.40, 0.55, 0.24));   // green crop
-    if (h < 0.68) return srgb(vec3(0.52, 0.40, 0.26));   // ploughed
-    if (h < 0.82) return srgb(vec3(0.70, 0.62, 0.36));   // stubble
-    return srgb(vec3(0.46, 0.58, 0.30));                 // pasture
-  }
+  float lum(vec3 c) { return dot(c, vec3(0.3, 0.55, 0.15)); }
   void main() {
     #include <logdepthbuf_fragment>
     vec2 uv = (vW - bbox.xy) / bbox.zw;
     vec4 A = texture2D(masksA, uv);
     vec4 B = texture2D(masksB, uv);
     float light = texture2D(lightMap, uv).r;
+    float alt = B.a;
     float n1 = vnoise(vW * 0.22), n2 = vnoise(vW * 0.9), n3 = vnoise(vW * 3.1);
+    float big = fbm(vW * 0.012), mid = fbm(vW * 0.05 + 31.0);
 
-    // Meadow, lush to dry, with broad tint drift.
-    float dry = clamp(B.b * 0.9 + (fbm(vW * 0.018) - 0.5) * 0.7, 0.0, 1.0);
-    vec3 col = mix(tile(tMeadow, vW, 8.0), tile(tDry, vW, 10.0), dry * 0.7);
-    col *= mix(vec3(0.9, 1.0, 0.9), vec3(1.08, 1.03, 0.92), fbm(vW * 0.008));
+    // Meadow: lush and dry grass drifting over kilometres, scrub patches, more scrub towards the woods.
+    float dry = clamp(B.b * 0.9 + (big - 0.5) * 0.8, 0.0, 1.0);
+    vec3 col = mix(tile(t_laka, vW, 27.0), tile(t_laka_sucha, vW, 27.0), smoothstep(0.35, 0.85, dry) * 0.8);
+    col *= mix(vec3(1.0, 1.06, 0.95), vec3(1.12, 1.06, 0.94), fbm(vW * 0.008));
+    float scrub = smoothstep(0.55, 0.72, mid + A.r * 0.35 + (n2 - 0.5) * 0.15);
+    col = mix(col, tile(t_zarosla, vW, 27.0), scrub * 0.85);
 
-    // Fields: parcels of different crops, rows and thin hedges, in slowly turning directions.
-    // Field systems: blocks ~1.5 km across, each with its own furrow direction (local coordinates, no swirl).
+    // Fields: blocks ~1.5 km across, each with its own furrow direction (local coordinates, no swirl),
+    // cut into parcels: Arek's strip fields, orchards, pasture, ploughed earth and stubble.
     vec2 warp = vW + (vec2(vnoise(vW * 0.05), vnoise(vW * 0.05 + 9.0)) - 0.5) * 9.0;
     vec2 block = floor(warp / 27.0);
     float ang = hash(block) * 3.1416;
@@ -94,40 +97,61 @@ const terrainFragment = /* glsl */ `
     vec2 cell = floor(q / parcel);
     float h = hash(cell + block * 13.0);
     vec2 inCell = fract(q / parcel);
-    vec3 fc = mix(crop(h), col, 0.45) * (0.9 + 0.2 * vnoise(vW * 2.0)) * (0.85 + 0.3 * dot(tile(tMeadow, vW, 8.0), vec3(0.6)));
-    fc *= 0.94 + 0.06 * sin(q.y * 38.0 + h * 9.0);
+    vec3 fc;
+    if (h < 0.12) fc = tile(t_sad, q + block * 5.0, 22.0);                                  // orchard
+    else if (h < 0.50) fc = texture2D(t_pole, (q + block * 7.0) / 34.0).rgb;                  // strip fields, along the block
+    else if (h < 0.62) fc = tile(t_laka, vW, 27.0) * 1.05;                                    // pasture
+    else if (h < 0.74) fc = mix(tile(t_ziemia, vW, 27.0), vec3(lum(tile(t_ziemia, vW, 27.0))), 0.35) * 0.85; // ploughed
+    else if (h < 0.87) fc = tile(t_laka_sucha, vW, 27.0) * vec3(1.08, 1.02, 0.85);            // stubble
+    else fc = mix(texture2D(t_pole, (q + block * 7.0) / 20.0).rgb, tile(t_laka, vW, 27.0), 0.5); // young crop
+    fc *= 0.94 + 0.12 * hash(cell * 1.7 + block);
+    fc *= 0.95 + 0.05 * sin(q.y * 38.0 + h * 9.0);
     float hedge = 1.0 - smoothstep(0.0, 0.05, min(min(inCell.x, 1.0 - inCell.x) * 3.2, min(inCell.y, 1.0 - inCell.y)));
-    fc = mix(fc, srgb(vec3(0.22, 0.32, 0.15)), hedge * 0.6 * step(0.35, vnoise(q * 1.7)));
+    fc = mix(fc, tile(t_zarosla, vW, 27.0) * 0.75, hedge * 0.75 * step(0.35, vnoise(q * 1.7)));
     float fieldMask = smoothstep(0.45, 0.6, A.g + (n2 - 0.5) * 0.2);
     col = mix(col, fc, fieldMask);
 
-    // Shore: sand and wet earth along water.
-    vec3 bank = mix(tile(tSand, vW, 6.0), tile(tDirt, vW, 6.0) * 0.8, n2);
+    // Shore: sand and wet earth, reed beds in quiet bays.
+    vec3 bank = mix(tile(t_piasek, vW, 27.0), tile(t_ziemia, vW, 27.0) * vec3(0.7, 0.72, 0.75), n2 * 0.7);
+    float reed = smoothstep(0.5, 0.7, vnoise(vW * 0.12) + A.a * 0.3);
+    bank = mix(bank, tile(t_trzcina, vW, 27.0), reed);
     col = mix(col, bank, smoothstep(0.15, 0.6, A.a + (n3 - 0.5) * 0.25));
 
-    // Forest with ragged edges and a shadow cast towards the south-east.
+    // Forest: mixed stands. Dark old wood deep inside, conifers up the hills, autumn groves here and there.
     float f = smoothstep(0.42, 0.58, A.r + (n1 - 0.5) * 0.32 + (n2 - 0.5) * 0.16 + (n3 - 0.5) * 0.08);
     float fNW = texture2D(masksA, uv - vec2(0.55, 0.55) / bbox.zw).r;
     float shade = smoothstep(0.42, 0.6, fNW + (n2 - 0.5) * 0.2) * (1.0 - f);
-    col *= 1.0 - shade * 0.38;
-    vec3 trees = tile(tForest, vW, 13.0) * mix(vec3(0.95, 1.08, 0.95), vec3(1.2, 1.15, 0.95), fbm(vW * 0.03));
-    trees *= 0.78 + 0.4 * smoothstep(0.3, 0.75, fbm(vW * 0.45));   // groves and older stands
+    col *= 1.0 - shade * 0.32;
+    vec3 trees = tile(t_las, vW, 27.0);
+    float deepW = smoothstep(0.8, 1.0, A.r + (fbm(vW * 0.04 + 5.0) - 0.5) * 0.6);
+    trees = mix(trees, tile(t_las_ciemny, vW, 27.0) * 1.5, deepW * 0.55);
+    // Broadleaf stands of different age: lighter young wood, warmer old oaks.
+    float age = fbm(vW * 0.025 + 51.0);
+    trees *= mix(vec3(1.0, 1.06, 0.92), vec3(0.84, 0.82, 0.76), age);
+    float conifer = smoothstep(0.5, 0.7, alt + (fbm(vW * 0.03 + 11.0) - 0.5) * 0.5);
+    trees = mix(trees, tile(t_las_iglasty, vW, 27.0) * 1.1, conifer);
+    float autumn = smoothstep(0.68, 0.8, fbm(vW * 0.06 + 23.0));
+    trees = mix(trees, tile(t_las_jesien, vW, 27.0), autumn * 0.85);
+    trees *= 0.9 + 0.25 * smoothstep(0.3, 0.75, fbm(vW * 0.45));
+    // Glades and clearings inside the woods.
+    f *= 1.0 - smoothstep(0.7, 0.76, fbm(vW * 0.07 + 40.0) + (n2 - 0.5) * 0.1) * 0.9;   // groves and older stands
     col = mix(col, trees, f);
 
     // Rock on steep ground and mountain cores.
     float r = smoothstep(0.35, 0.65, A.b + (n2 - 0.5) * 0.3);
-    col = mix(col, tile(tRock, vW, 9.0), r);
+    col = mix(col, tile(t_skala, vW, 27.0) * 0.9, r);
 
     // Micro relief: small hummocks in the meadow, tree clumps in the forest, lit from the north-west.
     float fq = mix(0.5, 1.8, f);
     float e = 0.12;
     float hc = fbm(vW * fq), hx = fbm((vW + vec2(e, 0.0)) * fq), hy = fbm((vW + vec2(0.0, e)) * fq);
     float micro = dot(vec2(hx - hc, hy - hc) / e, vec2(-0.7, -0.7)) / fq;
-    col *= clamp(1.0 + micro * mix(0.5, 0.9, f), 0.7, 1.3);
-    // Hill shading from the baked relief.
+    col *= clamp(1.0 + micro * mix(0.35, 0.6, f), 0.75, 1.25);
+    // Arek's textures are bright and saturated: settle them a little, then the baked hill shading.
+    col = mix(vec3(lum(col)), col, 0.85) * 0.92;
     col *= clamp(0.1 + light * 1.8, 0.2, 1.6);
-    // Wet ground darkens right under the water meshes.
-    col *= 1.0 - B.r * 0.35;
+    // Under and beside the water: wet, silty ground that the shallows show through.
+    col = mix(col * (1.0 - B.r * 0.25), srgb(vec3(0.27, 0.29, 0.21)) * (0.85 + 0.3 * n2), B.r * 0.7);
     gl_FragColor = vec4(col, B.g);
     #include <colorspace_fragment>
   }
@@ -135,39 +159,75 @@ const terrainFragment = /* glsl */ `
 
 const waterVertex = /* glsl */ `
   attribute float side;
+  attribute float along;
   varying vec2 vW;
   varying float vSide;
+  varying float vAlong;
   #include <common>
   #include <logdepthbuf_pars_vertex>
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     vW = w.xz;
     vSide = side;
+    vAlong = along;
     gl_Position = projectionMatrix * viewMatrix * w;
     #include <logdepthbuf_vertex>
   }
 `;
 
+/**
+ * Water as a satellite sees it: dark and a little green in deep water, the bottom showing through in
+ * the shallows, wind slicks and ripples on lakes, flow lines along rivers, sun glints, soft shores.
+ */
 const waterFragment = /* glsl */ `
-  uniform sampler2D masksB;
+  uniform sampler2D lightMap;
   uniform vec4 bbox;
   uniform float time;
   uniform float lake;
   varying vec2 vW;
   varying float vSide;
+  varying float vAlong;
   #include <common>
   #include <logdepthbuf_pars_fragment>
   ${NOISE}
   void main() {
     #include <logdepthbuf_fragment>
     vec2 uv = (vW - bbox.xy) / bbox.zw;
-    // Depth proxy: 1 in the middle of a river, or far from a lake shore (blurred water mask).
-    float deep = lake > 0.5 ? smoothstep(0.55, 1.0, texture2D(masksB, uv, 4.0).r) : 1.0 - abs(vSide);
-    vec3 col = mix(srgb(vec3(0.24, 0.38, 0.44)), srgb(vec3(0.07, 0.17, 0.26)), deep);
-    float ripple = vnoise(vW * 1.6 + vec2(time * 0.15, time * 0.07)) * vnoise(vW * 3.3 - vec2(time * 0.1, 0.0));
-    col += srgb(vec3(0.10, 0.12, 0.12)) * smoothstep(0.35, 0.6, ripple);
-    float edge = lake > 0.5 ? 1.0 : 1.0 - smoothstep(0.7, 1.0, abs(vSide));
-    gl_FragColor = vec4(col, edge);
+    vec3 L = texture2D(lightMap, uv).rgb;                    // G lake mask, B lake depth (bake.py)
+    float deep, edge;
+    if (lake > 0.5) {
+      deep = clamp(L.b + (vnoise(vW * 0.15) - 0.5) * 0.15, 0.0, 1.0);
+      // Soft shore: fades out right at the outline, frayed by noise (reeds and mud along the bank).
+      edge = smoothstep(0.5, 0.92, L.g + (vnoise(vW * 2.5) - 0.5) * 0.3);
+    } else {
+      float s = abs(vSide) + (vnoise(vec2(vAlong * 0.7, vSide * 3.0)) - 0.5) * 0.25;
+      deep = 1.0 - smoothstep(0.1, 0.95, s);
+      edge = 1.0 - smoothstep(0.65, 1.05, s);
+      // A river mouth hands over to the lake: no second layer of water on top of it.
+      edge *= 1.0 - smoothstep(0.35, 0.65, L.g);
+    }
+    vec3 deepC = srgb(vec3(0.09, 0.17, 0.19));
+    vec3 midC = srgb(vec3(0.16, 0.26, 0.25));
+    vec3 shallowC = srgb(vec3(0.27, 0.34, 0.30));           // the bottom showing through: silt and weed
+    vec3 col = mix(shallowC, midC, smoothstep(0.0, 0.45, deep));
+    col = mix(col, deepC, smoothstep(0.45, 1.0, deep));
+    vec2 wind = vec2(time * 0.05, time * 0.02);
+    if (lake > 0.5) {
+      // Wind slicks: long smooth bands where the surface turns lighter, slowly drifting.
+      vec2 sp = mat2(0.9, 0.4, -0.4, 0.9) * vW;
+      float slick = fbm(vec2(sp.x * 0.05, sp.y * 0.22) + wind);
+      col *= 0.92 + 0.22 * smoothstep(0.45, 0.75, slick) * deep;
+      float rip = vnoise(vW * 2.2 + wind * 6.0) * vnoise(vW * 4.7 - wind * 5.0);
+      col += srgb(vec3(0.09, 0.11, 0.11)) * smoothstep(0.3, 0.6, rip) * (0.4 + 0.6 * deep);
+    } else {
+      // Flow lines drawn along the current.
+      float flow = vnoise(vec2(vAlong * 0.9 - time * 0.6, vSide * 4.0)) * vnoise(vec2(vAlong * 2.3 - time * 0.9, vSide * 7.0 + 3.0));
+      col += srgb(vec3(0.10, 0.12, 0.12)) * smoothstep(0.25, 0.55, flow) * deep;
+    }
+    // Sun glints, from the south-east where the light lands on wave faces.
+    float g = vnoise(vW * 9.0 + wind * 20.0) * vnoise(vW * 13.0 - wind * 16.0);
+    col += vec3(0.9, 0.85, 0.7) * pow(g, 6.0) * 1.2 * deep;
+    gl_FragColor = vec4(col, edge * mix(0.55, 0.95, deep));
     #include <colorspace_fragment>
   }
 `;
@@ -181,7 +241,8 @@ const roadFragment = /* glsl */ `
   ${NOISE}
   void main() {
     #include <logdepthbuf_fragment>
-    vec3 col = texture2D(tDirt, vW / 5.0).rgb * vec3(1.25, 1.18, 1.05);
+    vec3 col = texture2D(tDirt, vW / 9.0).rgb;
+    col = mix(vec3(dot(col, vec3(0.33))), col, 0.55) * vec3(1.15, 1.08, 0.98);   // trodden, paler than ploughland
     float s = abs(vSide);
     col *= 0.9 + 0.12 * smoothstep(0.15, 0.45, s);                 // worn centre, lighter wheel tracks
     float a = (1.0 - smoothstep(0.55, 1.0, s + (vnoise(vW * 6.0) - 0.5) * 0.35)) * 0.92;
@@ -208,12 +269,14 @@ function smooth(points: Vec2[], passes = 2): Vec2[] {
 
 /** A strip along a line with a `side` attribute running -1..1 across it. */
 function strips(lines: { points: Vec2[]; width: number }[], y: number) {
-  const pos: number[] = [], side: number[] = [];
+  const pos: number[] = [], side: number[] = [], along: number[] = [];
   for (const { points, width } of lines) {
     const pts = smooth(points);
     if (pts.length < 2) continue;
     const half = width / 2;
     const n = pts.length;
+    const dist = [0];
+    for (let i = 1; i < n; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const off = pts.map((_, i) => {
       const p = pts[Math.max(0, i - 1)], q = pts[Math.min(n - 1, i + 1)];
       const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
@@ -224,13 +287,26 @@ function strips(lines: { points: Vec2[]; width: number }[], y: number) {
       pos.push(ax + ox, y, ay + oy, ax - ox, y, ay - oy, bx + px, y, by + py);
       pos.push(ax - ox, y, ay - oy, bx - px, y, by - py, bx + px, y, by + py);
       side.push(1, -1, 1, -1, -1, 1);
+      const la = dist[i], lb = dist[i + 1];
+      along.push(la, la, lb, la, lb, lb);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("side", new THREE.Float32BufferAttribute(side, 1));
+  g.setAttribute("along", new THREE.Float32BufferAttribute(along, 1));
   g.computeBoundingSphere();
   return g;
+}
+
+function extend(points: Vec2[], by: number): Vec2[] {
+  if (points.length < 2) return points;
+  const out = (a: Vec2, b: Vec2): Vec2 => {
+    const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1;
+    return [a[0] + dx / l * by, a[1] + dy / l * by];
+  };
+  const n = points.length;
+  return [out(points[0], points[1]), ...points, out(points[n - 1], points[n - 2])];
 }
 
 function inBox([x, y]: Vec2, [x0, y0, w, h]: [number, number, number, number]) {
@@ -297,27 +373,30 @@ function AerialArea({ world, area, folder, height }: { world: WorldDef; area: st
       t.needsUpdate = true;
     }
   }, [mA, mB, lightMap, tex]);
-  const [tForest, tMeadow, tDry, tRock, tDirt, tSand] = tex;
   const terrain = useMemo(() => new THREE.ShaderMaterial({
     uniforms: {
       masksA: { value: mA }, masksB: { value: mB }, lightMap: { value: lightMap }, bbox: { value: bboxU },
-      tForest: { value: tForest }, tMeadow: { value: tMeadow }, tDry: { value: tDry }, tRock: { value: tRock }, tDirt: { value: tDirt }, tSand: { value: tSand },
+      ...Object.fromEntries(TEXTURES.map((t, i) => [uniformName(t), { value: tex[i] }])),
     },
     vertexShader: terrainVertex, fragmentShader: terrainFragment, transparent: true, depthWrite: false,
-  }), [mA, mB, lightMap, bboxU, tForest, tMeadow, tDry, tRock, tDirt, tSand]);
+  }), [mA, mB, lightMap, bboxU, tex]);
+  const tDirt = tex[TEXTURES.indexOf("ziemia")];
   const water = useMemo(() => [0, 1].map((lake) => new THREE.ShaderMaterial({
-    uniforms: { masksB: { value: mB }, bbox: { value: bboxU }, time: { value: 0 }, lake: { value: lake } },
+    uniforms: { lightMap: { value: lightMap }, bbox: { value: bboxU }, time: { value: 0 }, lake: { value: lake } },
     vertexShader: waterVertex, fragmentShader: waterFragment, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  })), [mB, bboxU]);
+  })), [lightMap, bboxU]);
   const road = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { tDirt: { value: tDirt } }, vertexShader: waterVertex, fragmentShader: roadFragment, transparent: true, depthWrite: false, side: THREE.DoubleSide,
   }), [tDirt]);
   const geo = useMemo(() => {
     const feats = (world.features ?? []).filter((f) => f.points.some((p) => inBox(p, bbox)));
-    const rivers = strips(feats.filter((f) => f.kind === "river" && f.width).map((f) => ({ points: f.points, width: riverWidth(f.width!) })), height + 0.3);
+    // Rivers run on a little past their drawn ends, so a mouth reaches into its lake (where it fades out).
+    const rivers = strips(feats.filter((f) => f.kind === "river" && f.width).map((f) => ({ points: extend(f.points, 6), width: riverWidth(f.width!) })), height + 0.3);
     const lakesF = feats.filter((f) => f.kind === "lake" && !f.width);
     const lakes = polygonGeometry(lakesF.map((f) => f.points), height + 0.3, lakesF.map((f) => f.holes));
-    lakes.setAttribute("side", new THREE.Float32BufferAttribute(new Float32Array(lakes.getAttribute("position").count), 1));
+    const nLake = lakes.getAttribute("position").count;
+    lakes.setAttribute("side", new THREE.Float32BufferAttribute(new Float32Array(nLake), 1));
+    lakes.setAttribute("along", new THREE.Float32BufferAttribute(new Float32Array(nLake), 1));
     const roads = strips(world.roads.filter((r) => ROAD_WIDTH[r.kind] && r.points?.some((p) => inBox(p, bbox)))
       .map((r) => ({ points: r.points, width: ROAD_WIDTH[r.kind] })), height + 0.6);
     return { rivers, lakes, roads };
