@@ -150,7 +150,8 @@ const terrainFragment = /* glsl */ `
     // Arek's textures are bright and saturated: settle them a little, then the baked hill shading.
     col = mix(vec3(lum(col)), col, 0.85) * 0.92;
     col *= clamp(0.1 + light * 1.8, 0.2, 1.6);
-    col *= 1.0 - B.r * 0.35;
+    // Under and beside the water: wet, silty ground that the shallows show through.
+    col = mix(col * (1.0 - B.r * 0.25), srgb(vec3(0.27, 0.29, 0.21)) * (0.85 + 0.3 * n2), B.r * 0.7);
     gl_FragColor = vec4(col, B.g);
     #include <colorspace_fragment>
   }
@@ -158,39 +159,75 @@ const terrainFragment = /* glsl */ `
 
 const waterVertex = /* glsl */ `
   attribute float side;
+  attribute float along;
   varying vec2 vW;
   varying float vSide;
+  varying float vAlong;
   #include <common>
   #include <logdepthbuf_pars_vertex>
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     vW = w.xz;
     vSide = side;
+    vAlong = along;
     gl_Position = projectionMatrix * viewMatrix * w;
     #include <logdepthbuf_vertex>
   }
 `;
 
+/**
+ * Water as a satellite sees it: dark and a little green in deep water, the bottom showing through in
+ * the shallows, wind slicks and ripples on lakes, flow lines along rivers, sun glints, soft shores.
+ */
 const waterFragment = /* glsl */ `
-  uniform sampler2D masksB;
+  uniform sampler2D lightMap;
   uniform vec4 bbox;
   uniform float time;
   uniform float lake;
   varying vec2 vW;
   varying float vSide;
+  varying float vAlong;
   #include <common>
   #include <logdepthbuf_pars_fragment>
   ${NOISE}
   void main() {
     #include <logdepthbuf_fragment>
     vec2 uv = (vW - bbox.xy) / bbox.zw;
-    // Depth proxy: 1 in the middle of a river, or far from a lake shore (blurred water mask).
-    float deep = lake > 0.5 ? smoothstep(0.55, 1.0, texture2D(masksB, uv, 4.0).r) : 1.0 - abs(vSide);
-    vec3 col = mix(srgb(vec3(0.24, 0.38, 0.44)), srgb(vec3(0.07, 0.17, 0.26)), deep);
-    float ripple = vnoise(vW * 1.6 + vec2(time * 0.15, time * 0.07)) * vnoise(vW * 3.3 - vec2(time * 0.1, 0.0));
-    col += srgb(vec3(0.10, 0.12, 0.12)) * smoothstep(0.35, 0.6, ripple);
-    float edge = lake > 0.5 ? 1.0 : 1.0 - smoothstep(0.7, 1.0, abs(vSide));
-    gl_FragColor = vec4(col, edge);
+    vec3 L = texture2D(lightMap, uv).rgb;                    // G lake mask, B lake depth (bake.py)
+    float deep, edge;
+    if (lake > 0.5) {
+      deep = clamp(L.b + (vnoise(vW * 0.15) - 0.5) * 0.15, 0.0, 1.0);
+      // Soft shore: fades out right at the outline, frayed by noise (reeds and mud along the bank).
+      edge = smoothstep(0.5, 0.92, L.g + (vnoise(vW * 2.5) - 0.5) * 0.3);
+    } else {
+      float s = abs(vSide) + (vnoise(vec2(vAlong * 0.7, vSide * 3.0)) - 0.5) * 0.25;
+      deep = 1.0 - smoothstep(0.1, 0.95, s);
+      edge = 1.0 - smoothstep(0.65, 1.05, s);
+      // A river mouth hands over to the lake: no second layer of water on top of it.
+      edge *= 1.0 - smoothstep(0.35, 0.65, L.g);
+    }
+    vec3 deepC = srgb(vec3(0.09, 0.17, 0.19));
+    vec3 midC = srgb(vec3(0.16, 0.26, 0.25));
+    vec3 shallowC = srgb(vec3(0.27, 0.34, 0.30));           // the bottom showing through: silt and weed
+    vec3 col = mix(shallowC, midC, smoothstep(0.0, 0.45, deep));
+    col = mix(col, deepC, smoothstep(0.45, 1.0, deep));
+    vec2 wind = vec2(time * 0.05, time * 0.02);
+    if (lake > 0.5) {
+      // Wind slicks: long smooth bands where the surface turns lighter, slowly drifting.
+      vec2 sp = mat2(0.9, 0.4, -0.4, 0.9) * vW;
+      float slick = fbm(vec2(sp.x * 0.05, sp.y * 0.22) + wind);
+      col *= 0.92 + 0.22 * smoothstep(0.45, 0.75, slick) * deep;
+      float rip = vnoise(vW * 2.2 + wind * 6.0) * vnoise(vW * 4.7 - wind * 5.0);
+      col += srgb(vec3(0.09, 0.11, 0.11)) * smoothstep(0.3, 0.6, rip) * (0.4 + 0.6 * deep);
+    } else {
+      // Flow lines drawn along the current.
+      float flow = vnoise(vec2(vAlong * 0.9 - time * 0.6, vSide * 4.0)) * vnoise(vec2(vAlong * 2.3 - time * 0.9, vSide * 7.0 + 3.0));
+      col += srgb(vec3(0.10, 0.12, 0.12)) * smoothstep(0.25, 0.55, flow) * deep;
+    }
+    // Sun glints, from the south-east where the light lands on wave faces.
+    float g = vnoise(vW * 9.0 + wind * 20.0) * vnoise(vW * 13.0 - wind * 16.0);
+    col += vec3(0.9, 0.85, 0.7) * pow(g, 6.0) * 1.2 * deep;
+    gl_FragColor = vec4(col, edge * mix(0.55, 0.95, deep));
     #include <colorspace_fragment>
   }
 `;
@@ -232,12 +269,14 @@ function smooth(points: Vec2[], passes = 2): Vec2[] {
 
 /** A strip along a line with a `side` attribute running -1..1 across it. */
 function strips(lines: { points: Vec2[]; width: number }[], y: number) {
-  const pos: number[] = [], side: number[] = [];
+  const pos: number[] = [], side: number[] = [], along: number[] = [];
   for (const { points, width } of lines) {
     const pts = smooth(points);
     if (pts.length < 2) continue;
     const half = width / 2;
     const n = pts.length;
+    const dist = [0];
+    for (let i = 1; i < n; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const off = pts.map((_, i) => {
       const p = pts[Math.max(0, i - 1)], q = pts[Math.min(n - 1, i + 1)];
       const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
@@ -248,13 +287,26 @@ function strips(lines: { points: Vec2[]; width: number }[], y: number) {
       pos.push(ax + ox, y, ay + oy, ax - ox, y, ay - oy, bx + px, y, by + py);
       pos.push(ax - ox, y, ay - oy, bx - px, y, by - py, bx + px, y, by + py);
       side.push(1, -1, 1, -1, -1, 1);
+      const la = dist[i], lb = dist[i + 1];
+      along.push(la, la, lb, la, lb, lb);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("side", new THREE.Float32BufferAttribute(side, 1));
+  g.setAttribute("along", new THREE.Float32BufferAttribute(along, 1));
   g.computeBoundingSphere();
   return g;
+}
+
+function extend(points: Vec2[], by: number): Vec2[] {
+  if (points.length < 2) return points;
+  const out = (a: Vec2, b: Vec2): Vec2 => {
+    const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1;
+    return [a[0] + dx / l * by, a[1] + dy / l * by];
+  };
+  const n = points.length;
+  return [out(points[0], points[1]), ...points, out(points[n - 1], points[n - 2])];
 }
 
 function inBox([x, y]: Vec2, [x0, y0, w, h]: [number, number, number, number]) {
@@ -330,18 +382,21 @@ function AerialArea({ world, area, folder, height }: { world: WorldDef; area: st
   }), [mA, mB, lightMap, bboxU, tex]);
   const tDirt = tex[TEXTURES.indexOf("ziemia")];
   const water = useMemo(() => [0, 1].map((lake) => new THREE.ShaderMaterial({
-    uniforms: { masksB: { value: mB }, bbox: { value: bboxU }, time: { value: 0 }, lake: { value: lake } },
+    uniforms: { lightMap: { value: lightMap }, bbox: { value: bboxU }, time: { value: 0 }, lake: { value: lake } },
     vertexShader: waterVertex, fragmentShader: waterFragment, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  })), [mB, bboxU]);
+  })), [lightMap, bboxU]);
   const road = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { tDirt: { value: tDirt } }, vertexShader: waterVertex, fragmentShader: roadFragment, transparent: true, depthWrite: false, side: THREE.DoubleSide,
   }), [tDirt]);
   const geo = useMemo(() => {
     const feats = (world.features ?? []).filter((f) => f.points.some((p) => inBox(p, bbox)));
-    const rivers = strips(feats.filter((f) => f.kind === "river" && f.width).map((f) => ({ points: f.points, width: riverWidth(f.width!) })), height + 0.3);
+    // Rivers run on a little past their drawn ends, so a mouth reaches into its lake (where it fades out).
+    const rivers = strips(feats.filter((f) => f.kind === "river" && f.width).map((f) => ({ points: extend(f.points, 6), width: riverWidth(f.width!) })), height + 0.3);
     const lakesF = feats.filter((f) => f.kind === "lake" && !f.width);
     const lakes = polygonGeometry(lakesF.map((f) => f.points), height + 0.3, lakesF.map((f) => f.holes));
-    lakes.setAttribute("side", new THREE.Float32BufferAttribute(new Float32Array(lakes.getAttribute("position").count), 1));
+    const nLake = lakes.getAttribute("position").count;
+    lakes.setAttribute("side", new THREE.Float32BufferAttribute(new Float32Array(nLake), 1));
+    lakes.setAttribute("along", new THREE.Float32BufferAttribute(new Float32Array(nLake), 1));
     const roads = strips(world.roads.filter((r) => ROAD_WIDTH[r.kind] && r.points?.some((p) => inBox(p, bbox)))
       .map((r) => ({ points: r.points, width: ROAD_WIDTH[r.kind] })), height + 0.6);
     return { rivers, lakes, roads };

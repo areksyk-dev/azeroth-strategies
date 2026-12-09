@@ -5,7 +5,7 @@ Reads the world (public/data/worlds/continent-1.json) and bakes, for one area, t
 layers the terrain shader needs. Everything comes from the world data, so the picture always
 matches the game: mountains, lakes, rivers, roads and towns are where the game says they are.
 
-  height  -> eroded height field -> light.png (hill shading, 0.5 = flat ground)
+  height  -> eroded height field -> light.png (R hill shading, 0.5 = flat ground; G lake mask; B lake depth)
   masks   -> masks_a.png  R forest  G fields  B rock   A shore (sand / wet bank)
              masks_b.png  R water   G area alpha (fade into the old painted map)  B meadow dryness  A height
 
@@ -170,6 +170,11 @@ h += blur(rid, 14) * 0.12 * (0.6 + 0.8 * fbm(25, 4))
 water_lines = [(f["points"], river_width(f["width"])) for f in rivers]
 river = line_mask(water_lines, 2)
 lake = poly_mask([f["points"] for f in lakes], [hh for f in lakes for hh in f.get("holes", [])])
+# Thin arms of a lake outline along a river (a river drawn as a lake tongue) are left to the river: open the
+# mask there. Small ponds away from rivers stay.
+opened = lake * (blur((blur(lake, 5) > 0.85).astype(np.float32), 5) > 0.1)
+near_river = blur(river, 4) > 0.02
+lake = np.where(near_river, opened, lake)
 water = np.maximum(river, lake)
 valley = blur(water, 28)
 h -= 0.07 * valley + 0.03 * blur(water, 8)
@@ -293,7 +298,10 @@ u8 = lambda a: (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
 hn = (h - h.min()) / (h.max() - h.min() + 1e-9)
 Image.fromarray(np.dstack([u8(forest), u8(fields), u8(rock), u8(shore)]), "RGBA").save(OUT / "masks_a.png", optimize=True)
 Image.fromarray(np.dstack([u8(water), u8(alpha), u8(dryness), u8(hn)]), "RGBA").save(OUT / "masks_b.png", optimize=True)
-Image.fromarray(u8(light), "L").save(OUT / "light.png", optimize=True)
+# G: lake mask (rivers excluded, so a river can hand over at its mouth); B: lake depth, deepest far from shore.
+depth = np.clip(blur(lake, 14) * lake - 0.5, 0, 0.5) * 2 * lake
+depth = np.sqrt(np.clip(depth / max(depth.max(), 1e-6) * 1.6, 0, 1))
+Image.fromarray(np.dstack([u8(light), u8(lake), u8(depth)]), "RGB").save(OUT / "light.png", optimize=True)
 meta = {"area": AREA, "bbox": [X0, Y0, X1 - X0, Y1 - Y0], "px": [W, H], "ppu": PPU, "metersPerUnit": 55,
         "riverWidth": "max(1.4, width * 0.34)"}
 (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
