@@ -1,3 +1,4 @@
+import { spriteDirection } from "../src/game/location/spriteDirections";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameData, WorldDef } from "../src/core/data/types";
@@ -62,4 +63,15 @@ describe("2D location maps", () => {
     expect(t.length).toBe(20);
     expect(t.at(15).p).toEqual([10, 5]);
   });
+});
+
+it("selects perspective by road heading and holds it through threshold jitter", () => {
+  const rad = (degrees: number) => degrees * Math.PI / 180;
+  expect([90, 45, 0, -45, -90, -135, 180, 135].map((heading) => spriteDirection(rad(heading))))
+    .toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(spriteDirection(rad(67), 0)).toBe(0);
+  expect(spriteDirection(rad(62), 0)).toBe(1);
+  expect(spriteDirection(rad(69), 1)).toBe(1);
+  expect(spriteDirection(rad(74), 1)).toBe(0);
+  expect(spriteDirection(rad(-90 + 1080))).toBe(4);
 });

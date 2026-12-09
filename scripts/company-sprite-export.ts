@@ -7,11 +7,9 @@ import { engineKind, engineModel, engineMotion } from "../src/game/battle/engine
 import { lookOf } from "../src/game/battle/figures";
 import { gear, kitMesh, kitModel, loadKit, OUTFIT, paintBody, prep, setFrame, variantOf, type Kit } from "../src/game/battle/kit";
 
-export const spriteAngles = {
-  south: 0, southeast: 45, east: 90, northeast: 135,
-  north: 180, northwest: 225, west: 270, southwest: 315,
-} as const;
-export type SpriteDirection = keyof typeof spriteAngles;
+import { spriteAngles, type SpriteDirection } from "../src/game/location/spriteDirections";
+
+export { spriteAngles, type SpriteDirection } from "../src/game/location/spriteDirections";
 
 const cell = 192;
 const worldUnitsPerFrame = 5.3;
@@ -103,7 +101,7 @@ function artillery(company: CompanyDef) {
   };
 }
 
-function lighting(scene: THREE.Scene) {
+export function lighting(scene: THREE.Scene) {
   scene.add(new THREE.HemisphereLight("#e3e5e9", "#695345", 1.45));
   const sun = new THREE.DirectionalLight("#ffe1b3", 2.2);
   sun.position.set(-3.3, 6, 2.5);
@@ -113,7 +111,7 @@ function lighting(scene: THREE.Scene) {
   scene.add(fill);
 }
 
-const encode = (canvas: HTMLCanvasElement) => new Promise<Blob>((resolve, reject) => {
+export const encode = (canvas: HTMLCanvasElement) => new Promise<Blob>((resolve, reject) => {
   canvas.toBlob((blob) => blob?.type === "image/webp" ? resolve(blob) : reject(new Error("Cannot encode a transparent WebP atlas")), "image/webp", 0.93);
 });
 

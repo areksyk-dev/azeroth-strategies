@@ -197,7 +197,7 @@ export function paintBody(kit: Kit, o: Outfit) {
 interface Place { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number }
 
 /** Builds the gear of an outfit in model space (T-pose), each piece bound to its bones. */
-export function gear(kit: Kit, v: Variant, team: THREE.Color, equipment?: "pike" | "longbow" | "warlock" | "druid" | "medic"): THREE.BufferGeometry[] {
+export function gear(kit: Kit, v: Variant, team: THREE.Color, equipment?: "pike" | "longbow" | "warlock" | "druid" | "medic" | "worker" | "swordsman"): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const J = kit.joint, A = kit.at;
   const put = (g: THREE.BufferGeometry, color: THREE.ColorRepresentation, j: string | ((p: THREE.Vector3) => [number, number][]), m: Place = {}) => {
@@ -332,7 +332,7 @@ export function gear(kit: Kit, v: Variant, team: THREE.Color, equipment?: "pike"
   };
 
   switch (v) {
-    case "footman": torsoShell(STEEL); tabard(0.36); belt(); pauldrons(STEEL); helmet("nasal"); if (equipment === "pike") pike(); else { sword(); shield("heater"); } break;
+    case "footman": torsoShell(STEEL); tabard(0.36); belt(); pauldrons(STEEL); helmet("nasal"); if (equipment === "pike") pike(); else { sword(); if (equipment !== "swordsman") shield("heater"); } break;
     case "guard": torsoShell(STEEL, 1.06, 1.06); tabard(0.5); belt(GOLD); pauldrons(STEEL); helmet("great"); sword(); shield("heater"); break;
     case "militia":
       torsoShell("#7a6040"); put(new THREE.BoxGeometry(0.07, 0.55, 0.3), team, "spine.002", { y: 1.3, z: -0.01, rz: 0.6 });
@@ -354,7 +354,7 @@ export function gear(kit: Kit, v: Variant, team: THREE.Color, equipment?: "pike"
       if (equipment === "medic") {
         put(new THREE.BoxGeometry(0.23, 0.25, 0.18), LEATHER, "hips", { x: 0.20, y: 1.02, z: 0.04 });
         put(new THREE.BoxGeometry(0.18, 0.12, 0.04), "#c7b88c", "hips", { x: 0.20, y: 1.06, z: 0.15 });
-      } else mallet();
+      } else if (equipment !== "worker") mallet();
       panel(0.26, 0.34, "#5b4632", "spine.001", 1.18, 0.135, -0.03); panel(0.24, 0.45, team, skirtSkin, 0.83, 0.135, 0.04); break;
     case "lancer": torsoShell(STEEL, 1.04, 1.04); tabard(0.3); belt(GOLD); pauldrons(STEEL); helmet("great"); lance(); shield("heater"); break;
     case "rider": torsoShell("#7a6040"); tabard(0.28); belt(); pauldrons(IRON); helmet("kettle"); sword(); shield("round"); break;
