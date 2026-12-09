@@ -98,12 +98,12 @@ function LocationScene(props: Live) {
       el.appendChild(app.canvas);
       const [pw, ph] = loc.px;
       const [mapTex, canopyTex, waterTex, walk, fx] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null, loc.fx ? placeFx(loc.fx) : ({} as PlaceFx)]);
-      /** Under tree crowns? (walk map: 255 = woods) */
-      const underTrees = (x: number, y: number) => {
-        if (!walk) return false;
+      const groundAt = (x: number, y: number) => {
+        if (!walk) return 170;
         const wx = Math.floor((x / pw) * walk.width), wy = Math.floor((y / ph) * walk.height);
-        return wx >= 0 && wy >= 0 && wx < walk.width && wy < walk.height && walk.data[(wy * walk.width + wx) * 4] > 200;
+        return wx >= 0 && wy >= 0 && wx < walk.width && wy < walk.height ? walk.data[(wy * walk.width + wx) * 4] : 0;
       };
+      const underTrees = (x: number, y: number) => groundAt(x, y) > 200;
       if (destroyed) return;
 
       // --- World (picture pixels) ---
@@ -126,9 +126,12 @@ function LocationScene(props: Live) {
       const points = new PointEffects(fx);
       world.addChild(points.under);
       // Villagers (people.ts): only on painted places that list them in fx.json.
-      const sheets = fx.people ? await loadPeople(`${import.meta.env.BASE_URL}maps2d/`) : null;
+      const people = fx.people;
+      const sheets = people ? await loadPeople(`${import.meta.env.BASE_URL}maps2d/`) : null;
       if (destroyed) return;
-      const villagers = sheets ? new Villagers(sheets, tracks, fx.people!, fx.chimneys ?? [], loc.centre) : null;
+      const villagers = sheets && people
+        ? new Villagers(sheets, tracks, people, people.shelters ?? fx.chimneys ?? [], loc.centre, ([x, y]) => groundAt(x, y) > 0)
+        : null;
       if (villagers) world.addChild(villagers.layer);
       const units = new Graphics();
       world.addChild(units);
@@ -163,24 +166,24 @@ function LocationScene(props: Live) {
       const drops = Array.from({ length: 420 }, () => ({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.6 }));
       const flies = Array.from({ length: props.fireflies ? 70 : 0 }, () => ({ x: Math.random() * pw, y: Math.random() * ph, a: Math.random() * 6.28, t: Math.random() * 10 }));
 
-      // --- Camera: cover the screen, zoom with the wheel, drag to pan, zoom out past the edge to leave ---
+      // Fit the whole painting on entry; keep the pointer anchored when zooming in.
       const cam = { s: 1, x: 0, y: 0 };
-      const minScale = () => Math.max(app.screen.width / pw, app.screen.height / ph);
+      let zoom = 1;
+      const fitScale = () => Math.min(app.screen.width / pw, app.screen.height / ph);
+      const clampAxis = (offset: number, image: number, screen: number) =>
+        image <= screen ? (screen - image) / 2 : Math.max(screen - image, Math.min(0, offset));
       const clamp = () => {
-        cam.s = Math.max(minScale(), Math.min(minScale() * 4, cam.s));
-        cam.x = Math.min(0, Math.max(app.screen.width - pw * cam.s, cam.x));
-        cam.y = Math.min(0, Math.max(app.screen.height - ph * cam.s, cam.y));
+        cam.s = fitScale() * zoom;
+        cam.x = clampAxis(cam.x, pw * cam.s, app.screen.width);
+        cam.y = clampAxis(cam.y, ph * cam.s, app.screen.height);
       };
-      cam.s = minScale();
-      cam.x = app.screen.width / 2 - loc.centre[0] * cam.s;
-      cam.y = app.screen.height / 2 - loc.centre[1] * cam.s;
       clamp();
       let outTicks = 0;
       const onWheel = (e: WheelEvent) => {
         e.preventDefault();
         const r = el.getBoundingClientRect();
         const mx = e.clientX - r.left, my = e.clientY - r.top;
-        const atMin = cam.s <= minScale() * 1.001;
+        const atMin = zoom === 1;
         if (e.deltaY > 0 && atMin) {
           if (++outTicks >= 4) live.current.onZoomOut();
           return;
@@ -188,7 +191,7 @@ function LocationScene(props: Live) {
         outTicks = 0;
         const k = Math.exp(-e.deltaY * 0.0015);
         const wx = (mx - cam.x) / cam.s, wy = (my - cam.y) / cam.s;
-        cam.s *= k;
+        zoom = Math.max(1, Math.min(4, zoom * k));
         clamp();
         cam.x = mx - wx * cam.s;
         cam.y = my - wy * cam.s;
@@ -216,19 +219,23 @@ function LocationScene(props: Live) {
         if (Math.hypot(dx, dy) > 4) drag.moved = true;
         if (drag.moved) { cam.x = drag.cx + dx; cam.y = drag.cy + dy; clamp(); }
       };
+      const onMap = ([x, y]: Vec2) => x >= 0 && x <= pw && y >= 0 && y <= ph;
       const onUp = (e: PointerEvent) => {
         if (!drag || e.button !== 0) return;
         const moved = drag.moved;
         drag = null;
         if (moved) return;
         const p = toWorld(e.clientX, e.clientY), u = unitAt(p), P = live.current;
+        if (!onMap(p)) return;
         if (u != null) P.onSelectUnit?.(P.selectedUnits.includes(u) ? null : u);
         else if (nearCentre(p)) P.onSelectCity?.(loc.place);
         else P.onSelectUnit?.(null);
       };
       const onCtx = (e: MouseEvent) => {
         e.preventDefault();
-        const u = unitAt(toWorld(e.clientX, e.clientY)), P = live.current;
+        const p = toWorld(e.clientX, e.clientY), P = live.current;
+        if (!onMap(p)) return;
+        const u = unitAt(p);
         if (u != null) P.onContext?.({ x: e.clientX, y: e.clientY, unit: u });
         else P.onOrder?.(loc.place, { x: e.clientX, y: e.clientY });
       };
@@ -350,7 +357,7 @@ function LocationScene(props: Live) {
 
         // Signposts and the place's name follow the picture.
         // Each sign stands where its road first comes into the part of the screen the side panels leave free.
-        const safe = { l: Math.min(190, W * 0.15), r: W - Math.min(290, W * 0.2), t: 150, b: H - 120 };
+        const safe = { l: Math.min(90, W * 0.24), r: W - Math.min(90, W * 0.24), t: 18, b: H - 20 };
         const placedSigns: Vec2[] = [];
         for (const [key, node] of labels.current) {
           let sx: number, sy: number;
