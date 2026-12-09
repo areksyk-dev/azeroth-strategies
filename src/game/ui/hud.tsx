@@ -34,7 +34,7 @@ export function Cost({ bag, data, have, precision }: { bag: ResourceBag; data: G
   );
 }
 
-export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: GameData; state: GameState; engine: Engine; speed: number; onSpeed: (s: number) => void; onMenu: () => void }) {
+export function TopBar({ data, state, engine, speed, onSpeed, onMenu, onOpenDiplomacy }: { data: GameData; state: GameState; engine: Engine; speed: number; onSpeed: (s: number) => void; onMenu: () => void; onOpenDiplomacy: () => void }) {
   const fdef = data.scenario.factions.find((x) => x.id === state.player);
   return (
     <header className="topbar">
@@ -44,7 +44,7 @@ export function TopBar({ data, state, engine, speed, onSpeed, onMenu }: { data: 
         </span>
         <span className="emblem-name">{fdef?.name}</span>
       </button>
-      <ResourceLedger engine={engine} />
+      <ResourceLedger engine={engine} onOpenDiplomacy={onOpenDiplomacy} />
       <div className="clock">
         <div className="date">{formatDate(state.date, data.content.rules.calendar.monthNames)}</div>
         <div className="speeds">

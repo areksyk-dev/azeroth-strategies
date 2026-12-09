@@ -26,8 +26,8 @@ function Balance({ resource, engine, detailed }: { resource: ResourceDef; engine
   </>;
 }
 
-export function ResourceLedger({ engine }: { engine: Engine }) {
-  const [hovered, setHovered] = useState<Id>();
+export function ResourceLedger({ engine, onOpenDiplomacy }: { engine: Engine; onOpenDiplomacy: () => void }) {
+  const [hovered, setHovered] = useState<{ id: Id; left: number; top: number }>();
   const [opened, setOpened] = useState<Id>();
   const panel = useRef<HTMLDivElement>(null);
   const activeTrigger = useRef<HTMLButtonElement>(null);
@@ -35,6 +35,9 @@ export function ResourceLedger({ engine }: { engine: Engine }) {
   const faction = engine.state.factions[engine.state.player];
   const resources = engine.content.resources.filter((resource) => resource.topBar);
   const selected = resources.find((resource) => resource.id === opened);
+  const preview = hovered && resources.find((resource) => resource.id === hovered.id);
+  const envoyLimit = engine.diplomacy.envoys(faction.id);
+  const freeEnvoys = Math.max(0, envoyLimit - engine.diplomacy.envoysUsed(faction.id));
 
   function closeLedger() {
     panel.current?.hidePopover();
@@ -54,24 +57,35 @@ export function ResourceLedger({ engine }: { engine: Engine }) {
   }
 
   return <section className="resources" aria-label="Zasoby kampanii">
-    {resources.map((resource) => {
-      const stock = faction.resources[resource.id] ?? 0;
-      const change = faction.income[resource.id] ?? 0;
-      return <div className="resource-item" key={resource.id} onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setHovered(resource.id);
-      }} onPointerLeave={() => setHovered(undefined)}>
-        <button type="button" className="res" aria-label={`${resource.name}, zapas ${decimal.format(stock)}, bilans ${signed(change, decimal)}`}
-          aria-controls={panelId} aria-expanded={opened === resource.id} onClick={(event) => openLedger(resource.id, event.currentTarget)}>
-          <span className="slot res-ico"><Icon name={resource.icon} color={resource.color} size={19} /></span>
+    <div className="resource-list" onScroll={() => setHovered(undefined)}>
+      {resources.map((resource) => {
+        const stock = faction.resources[resource.id] ?? 0;
+        const change = faction.income[resource.id] ?? 0;
+        return <button type="button" className="res" key={resource.id} aria-label={`${resource.name}, zapas ${decimal.format(stock)}, bilans ${signed(change, decimal)}`}
+          aria-controls={panelId} aria-expanded={opened === resource.id} onClick={(event) => openLedger(resource.id, event.currentTarget)}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== "mouse") return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            setHovered({ id: resource.id, left: Math.max(8, Math.min(rect.left, window.innerWidth - 318)), top: rect.bottom + 5 });
+          }} onPointerLeave={() => setHovered(undefined)}>
+          <span className="slot res-ico"><Icon name={resource.icon} color={resource.color} size={20} /></span>
           <span className="res-amount">{compact.format(Math.floor(stock))}</span>
-          <span className={`res-inc ${valueClass(change)}`}>{signed(Math.trunc(change), compact)}</span>
-        </button>
-        {!opened && hovered === resource.id && <div className="tooltip resource-preview" aria-hidden="true">
-          <div className="tooltip-title">{resource.name}</div>
-          <Balance resource={resource} engine={engine} detailed={false} />
-        </div>}
-      </div>;
-    })}
+          <span className={`res-inc ${valueClass(change)}`}>{signed(change, compact)}</span>
+        </button>;
+      })}
+    </div>
+    <button type="button" className="res res-envoys" aria-label={`Wolni dyplomaci: ${freeEnvoys} z ${envoyLimit}. Otwórz dyplomację.`}
+      data-exhausted={freeEnvoys === 0} onClick={onOpenDiplomacy}>
+      <span className="slot res-ico"><Icon name="dove" size={20} /></span>
+      <span className="res-envoys-count">{freeEnvoys}<span> / {envoyLimit}</span></span>
+      <span className="res-envoys-label">Wolni dyplomaci</span>
+    </button>
+    {!opened && hovered && preview &&
+      <div className="tooltip resource-preview" aria-hidden="true" style={{ left: hovered.left, top: hovered.top }}>
+        <div className="tooltip-title">{preview.name}</div>
+        <Balance resource={preview} engine={engine} detailed={false} />
+      </div>
+    }
     <div id={panelId} ref={panel} className="resource-ledger wframe" popover="auto"
       role="region" aria-label={selected ? `Bilans · ${selected.name}` : "Bilans zasobów"}
       onToggle={(event) => { if (event.newState === "closed") setOpened(undefined); }}>
