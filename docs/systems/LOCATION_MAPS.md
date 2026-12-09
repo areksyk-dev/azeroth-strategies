@@ -38,6 +38,22 @@ clear before returning. Workers pick new nearby destinations on walkable ground.
 
 Places without a painting show their drawn plan (`src/core/geo/placePlan.ts`) with the world map's roads.
 
+## Zwiadowcy i budowniczowie
+
+Mapa używa atlasów WebP z `public/maps2d/parties` dla pięciu zwiadowców
+oraz czterech budowniczych. Każda ma osiem rzędów, po jednym na kąt
+wymieniony w manifeście. Zmiana kierunku wybiera inny rząd i zachowuje
+fazę kroku. Próg przełączenia ma małą strefę tolerancji, więc na granicy
+dwóch ujęć postać nie przeskakuje między nimi od drobnej zmiany kierunku.
+
+Marsz jest związany z drogą i pokonanym dystansem. Na postoju zwiadowcy
+obserwują otoczenie, a budowniczowie przeglądają plany lub pracują, kiedy
+wykonują przydzielony projekt w danej osadzie. Klatki bojowe zwiadowców
+są w atlasie do wykorzystania przez przyszły widok ich starć.
+
+Eksport można powtórzyć w Chromium narzędziem
+`/tools/maps2d/company-sprites.html` po wybraniu zestawu zwiadowców i budowniczych.
+
 ## View (`src/game/location/`)
 
 PixiJS 8 (WebGL). Layers: painting, water, fire glow and fountains, soldier columns (walking the

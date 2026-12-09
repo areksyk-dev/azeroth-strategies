@@ -3,6 +3,12 @@
 <meta charset="utf-8">
 <title>Eksport animacji kompanii</title>
 <h1>Eksport animacji kompanii</h1>
+<label>Zestaw
+  <select id="set">
+    <option value="companies">Kompanie</option>
+    <option value="parties">Zwiadowcy i budowniczowie</option>
+  </select>
+</label>
 <label>Ujęcia
   <select id="directions">
     <option value="south">Od góry — na południe</option>
@@ -15,17 +21,22 @@
 <script type="module">
   import { exportCompanySprites, spriteAngles } from "../../scripts/company-sprite-export.ts";
 
+  import { exportPartySprites } from "../../scripts/party-sprite-export.ts";
+
   const button = document.querySelector("#export");
   const status = document.querySelector("#status");
+  const set = document.querySelector("#set");
+  const headings = document.querySelector("#directions");
+  set.addEventListener("change", () => { headings.disabled = set.value === "parties"; });
   button.addEventListener("click", async () => {
     try {
       const root = await window.showDirectoryPicker({ mode: "readwrite" });
       button.disabled = true;
-      const selection = document.querySelector("#directions").value;
+      const selection = headings.value;
       const directions = selection === "south" ? ["south"]
         : selection === "cardinal" ? ["south", "east", "north", "west"] : Object.keys(spriteAngles);
       let count = 0;
-      await exportCompanySprites(directions, async (path, blob) => {
+      const write = async (path, blob) => {
         const parts = path.split("/");
         const fileName = parts.pop();
         let folder = root;
@@ -35,7 +46,9 @@
         await stream.write(blob);
         await stream.close();
         status.textContent = `Zapisane pliki: ${++count}`;
-      });
+      };
+      if (set.value === "parties") await exportPartySprites(write);
+      else await exportCompanySprites(directions, write);
       status.textContent = "Eksport gotowy.";
     } catch (error) {
       if (error.name !== "AbortError") status.textContent = error.message;

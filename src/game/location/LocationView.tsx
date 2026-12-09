@@ -12,6 +12,8 @@ import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from 
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
 import { loadPeople, Villagers } from "./people";
+import { loadPartySprites } from "./partySprites";
+import { partyRoles, type PartyMotion } from "./partySpriteFormat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import type { CityGraph } from "../../core/geo/cityGraph";
@@ -43,7 +45,7 @@ interface Props {
 }
 
 /** How many figures a unit shows on the location map. */
-const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: 4, builder: 5 };
+const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: partyRoles.scout.length, builder: partyRoles.builder.length };
 const SPACING = 11;
 /** Figure size in picture pixels: larger than true scale, so single soldiers read at a glance. */
 const FIG = 1.7;
@@ -127,14 +129,16 @@ function LocationScene(props: Live) {
       world.addChild(points.under);
       // Villagers (people.ts): only on painted places that list them in fx.json.
       const people = fx.people;
-      const sheets = people ? await loadPeople(`${import.meta.env.BASE_URL}maps2d/`) : null;
-      if (destroyed) return;
+      const spriteBase = `${import.meta.env.BASE_URL}maps2d/`;
+      const [sheets, parties] = await Promise.all([people ? loadPeople(spriteBase) : null, loadPartySprites(spriteBase)]);
+      if (destroyed) { parties.dispose(); return; }
+      cleanups.push(() => parties.dispose());
       const villagers = sheets && people
         ? new Villagers(sheets, tracks, people, people.shelters ?? fx.chimneys ?? [], loc.centre, ([x, y]) => groundAt(x, y) > 0)
         : null;
       if (villagers) world.addChild(villagers.layer);
       const units = new Graphics();
-      world.addChild(units);
+      world.addChild(units, parties.layer);
       if (canopyTex) {
         // Tree crowns swaying in the wind, crown by crown (effects.ts).
         const canopy = new Sprite(canopyTex);
@@ -265,6 +269,7 @@ function LocationScene(props: Live) {
 
         // Soldiers.
         units.clear();
+        parties.beginFrame();
         ghosts.clear();
         hits.length = 0;
         const colors = new Map(P.data.scenario.factions.map((f) => [f.id, f.color]));
@@ -281,7 +286,7 @@ function LocationScene(props: Live) {
           // The column walks towards the centre when arriving, away from it when leaving.
           const head = at.s * track.length;
           const dirSign = at.outbound ? -1 : 1;
-          drawColumn(unit, (k) => {
+          drawColumn(unit, "walk", (k) => {
             const pos = track.at(head - dirSign * k * SPACING);
             return { p: pos.p, dir: pos.dir + (at.outbound ? Math.PI : 0) };
           });
@@ -290,10 +295,15 @@ function LocationScene(props: Live) {
         parked.forEach((unit, i) => {
           const a = (i / Math.max(1, parked.length)) * Math.PI * 2 + 0.6, r = 55 + (i % 2) * 20;
           const cx = loc.centre[0] + Math.cos(a) * r, cy = loc.centre[1] + Math.sin(a) * r;
-          drawColumn(unit, (k) => ({ p: [cx + ((k % 4) - 1.5) * SPACING, cy + (Math.floor(k / 4) - 1.5) * SPACING], dir: Math.PI / 2 }));
+          const working = unit.kind === "builder" && P.state.factions[unit.faction]?.projects.some(
+            (project) => project.builder === unit.id && project.city === loc.place && !project.waitingForBuilder);
+          const motion = unit.kind === "scout" ? "observe" : working ? "build" : "plan";
+          drawColumn(unit, motion, (k) => ({ p: [cx + ((k % 4) - 1.5) * SPACING, cy + (Math.floor(k / 4) - 1.5) * SPACING], dir: Math.PI / 2 }));
         });
-        function drawColumn(unit: Unit, slot: (k: number) => { p: Vec2; dir: number }) {
-          const n = FIGURES[unit.kind] ?? 4;
+        function drawColumn(unit: Unit, motion: PartyMotion, slot: (k: number) => { p: Vec2; dir: number }) {
+          const { kind } = unit;
+          const n = FIGURES[kind] ?? 4;
+          const party = kind === "scout" || kind === "builder";
           const color = colors.get(unit.faction) ?? "#b98c65";
           const mine = unit.faction === P.state.player;
           const selected = P.selectedUnits.includes(unit.id);
@@ -303,18 +313,21 @@ function LocationScene(props: Live) {
             const off = ((k % 2) - 0.5) * 7; // two files
             const x = p[0] - Math.sin(dir) * off, y = p[1] + Math.cos(dir) * off;
             const bob = Math.sin(time * 9 + k * 1.7) * 0.5;
-            figure(units, x, y + bob, dir, color, unit.kind);
+            if (party && parties.draw(kind, unit.id, k, x, y, dir, motion, time)) {
+              units.ellipse(x + 1, y + 1, 2.9, 1.8).fill({ color: 0x261d11, alpha: 0.24 });
+            } else figure(units, x, y + bob, dir, color, kind);
             if (mine && underTrees(x, y)) ghosts.circle(x, y, 2.8 * FIG).stroke({ width: 1.2, color: selected ? 0xfff0a1 : 0xffffff });
-            if (k === 0 && (unit.kind === "army" || unit.kind === "raiders")) banner(units, x, y, color);
+            if (k === 0 && (kind === "army" || kind === "raiders")) banner(units, x, y, color);
             sx += x; sy += y;
           }
           const c: Vec2 = [sx / n, sy / n];
           hits.push({ id: unit.id, p: c });
           // Villagers run from fighting men who are not their lord's (in a place nobody holds:
           // from everyone but the player's).
-          if ((unit.kind === "army" || unit.kind === "raiders") && unit.faction !== placeOwner && (placeOwner || unit.faction !== P.state.player)) threats.push(c);
+          if ((kind === "army" || kind === "raiders") && unit.faction !== placeOwner && (placeOwner || unit.faction !== P.state.player)) threats.push(c);
           if (selected) ghosts.ellipse(c[0], c[1], 26, 18).stroke({ width: 2, color: 0xfff0a1, alpha: 0.9 });
         }
+        parties.endFrame();
         villagers?.update(time, tk.deltaMS / 1000, threats);
 
         // Fireflies.
@@ -418,7 +431,7 @@ function figure(g: Graphics, x: number, y: number, dir: number, color: string, k
   const c = Math.cos(dir) * FIG, s = Math.sin(dir) * FIG;
   const f = FIG;
   if (kind === "scout" || kind === "builder") {
-    // Placeholder until sprite sheets come: a dot in the faction colour, its centre green (scouts) or ochre (builders).
+    // Fallback when a sprite asset cannot be loaded.
     g.circle(x + 0.8 * f, y + 1.2 * f, 3 * f).fill({ color: 0x000000, alpha: 0.3 });
     g.circle(x, y, 3 * f).fill({ color }).stroke({ width: 1.2, color: 0x1a120a });
     g.circle(x, y, 1.4 * f).fill({ color: kind === "scout" ? 0x7fd08a : 0xf0b85a });
