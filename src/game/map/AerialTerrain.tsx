@@ -60,11 +60,11 @@ const terrainFragment = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_fragment>
   ${NOISE}
-  // One mosaic covers 27 units (3 x 3 variants of ~9 units). Two samples, the second turned and scaled,
-  // blended by slow noise: even the mosaic never shows a repeat.
+  // One mosaic covers 27 units (3 x 3 variants of ~9 units). Two samples at the same scale (one detail size
+  // everywhere), the second shifted, blended by slow noise: even the mosaic never shows a repeat.
   vec3 tile(sampler2D t, vec2 p, float size) {
     vec2 a = p / size;
-    vec2 b = mat2(0.8, -0.6, 0.6, 0.8) * p / (size * 1.37) + vec2(0.37, 0.71);
+    vec2 b = p / size + vec2(0.37, 0.71);
     float k = smoothstep(0.3, 0.7, vnoise(p / (size * 1.9)));
     return mix(texture2D(t, a).rgb, texture2D(t, b).rgb, k);
   }
@@ -118,7 +118,9 @@ const terrainFragment = /* glsl */ `
     col = mix(col, bank, smoothstep(0.15, 0.6, A.a + (n3 - 0.5) * 0.25));
 
     // Forest: mixed stands. Dark old wood deep inside, conifers up the hills, autumn groves here and there.
-    float f = smoothstep(0.42, 0.58, A.r + (n1 - 0.5) * 0.32 + (n2 - 0.5) * 0.16 + (n3 - 0.5) * 0.08);
+    // Forest edge: a belt of loose clumps and single trees thinning into the meadow, not a cut line.
+    float clump = vnoise(vW * 1.7) * 0.6 + vnoise(vW * 4.3) * 0.4;
+    float f = smoothstep(0.45, 0.62, A.r + (n1 - 0.5) * 0.3 + (clump - 0.5) * 0.55 * (1.0 - smoothstep(0.75, 0.95, A.r)));
     float fNW = texture2D(masksA, uv - vec2(0.55, 0.55) / bbox.zw).r;
     float shade = smoothstep(0.42, 0.6, fNW + (n2 - 0.5) * 0.2) * (1.0 - f);
     col *= 1.0 - shade * 0.32;
@@ -201,8 +203,8 @@ const waterFragment = /* glsl */ `
       edge = smoothstep(0.5, 0.92, L.g + (vnoise(vW * 2.5) - 0.5) * 0.3);
     } else {
       float s = abs(vSide) + (vnoise(vec2(vAlong * 0.7, vSide * 3.0)) - 0.5) * 0.25;
-      deep = 1.0 - smoothstep(0.1, 0.95, s);
-      edge = 1.0 - smoothstep(0.65, 1.05, s);
+      deep = 0.75 - 0.75 * smoothstep(0.6, 1.0, s);          // even across, shallow only at the banks
+      edge = 1.0 - smoothstep(0.75, 1.05, s);
       // A river mouth hands over to the lake: no second layer of water on top of it.
       edge *= 1.0 - smoothstep(0.35, 0.65, L.g);
     }
@@ -221,8 +223,8 @@ const waterFragment = /* glsl */ `
       col += srgb(vec3(0.09, 0.11, 0.11)) * smoothstep(0.3, 0.6, rip) * (0.4 + 0.6 * deep);
     } else {
       // Flow lines drawn along the current.
-      float flow = vnoise(vec2(vAlong * 0.9 - time * 0.6, vSide * 4.0)) * vnoise(vec2(vAlong * 2.3 - time * 0.9, vSide * 7.0 + 3.0));
-      col += srgb(vec3(0.10, 0.12, 0.12)) * smoothstep(0.25, 0.55, flow) * deep;
+      float flow = vnoise(vW * 1.3 + vec2(vAlong * 0.6 - time * 0.5)) * vnoise(vW * 2.9 - vec2(time * 0.7, vAlong * 0.4));
+      col += srgb(vec3(0.07, 0.09, 0.09)) * smoothstep(0.3, 0.6, flow) * deep;
     }
     // Sun glints, from the south-east where the light lands on wave faces.
     float g = vnoise(vW * 9.0 + wind * 20.0) * vnoise(vW * 13.0 - wind * 16.0);
@@ -307,6 +309,14 @@ function extend(points: Vec2[], by: number): Vec2[] {
   };
   const n = points.length;
   return [out(points[0], points[1]), ...points, out(points[n - 1], points[n - 2])];
+}
+
+/** Rivers and lakes the aerial terrain draws itself (the base map must not draw them a second time). */
+export function aerialWaterIds(world: WorldDef): Set<string> {
+  const boxes = Object.values(BAKES).map((b) => b.bbox);
+  return new Set((world.features ?? [])
+    .filter((f) => (f.kind === "river" || f.kind === "lake") && f.points.some((p) => boxes.some((b) => inBox(p, b))))
+    .map((f) => f.id));
 }
 
 function inBox([x, y]: Vec2, [x0, y0, w, h]: [number, number, number, number]) {
@@ -431,14 +441,14 @@ function AerialArea({ world, area, folder, height }: { world: WorldDef; area: st
   const [x0, z0, w, h] = bbox;
   return (
     <group>
-      <mesh position={[x0 + w / 2, height, z0 + h / 2]} rotation={[-Math.PI / 2, 0, 0]} material={terrain} renderOrder={1.3}>
+      <mesh position={[x0 + w / 2, height, z0 + h / 2]} rotation={[-Math.PI / 2, 0, 0]} material={terrain} renderOrder={1.6}>
         <planeGeometry args={[w, h]} />
       </mesh>
-      <mesh geometry={geo.lakes} material={water[1]} renderOrder={1.35} />
-      <mesh geometry={geo.rivers} material={water[0]} renderOrder={1.36} />
-      <mesh geometry={geo.roads} material={road} renderOrder={1.4} />
-      <primitive object={roofs.shadow} renderOrder={1.42} />
-      <primitive object={roofs.mesh} renderOrder={1.45} />
+      <mesh geometry={geo.lakes} material={water[1]} renderOrder={1.62} />
+      <mesh geometry={geo.rivers} material={water[0]} renderOrder={1.63} />
+      <mesh geometry={geo.roads} material={road} renderOrder={1.65} />
+      <primitive object={roofs.shadow} renderOrder={1.67} />
+      <primitive object={roofs.mesh} renderOrder={1.69} />
     </group>
   );
 }

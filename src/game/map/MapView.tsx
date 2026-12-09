@@ -31,7 +31,7 @@ import { dryTerrainBorders, isWaterTerrain, PAPER_SCALE, terrainPaletteTexture, 
 import { ScenicTerrain } from "./ScenicMap";
 import { ContinentalPaintings, ILLUSTRATED_AREAS } from "./ContinentalPaintings";
 import { ElwynnRoads, isElwynnRoad } from "./ElwynnRoads";
-import { AERIAL_AREAS, AerialTerrain } from "./AerialTerrain";
+import { AERIAL_AREAS, AerialTerrain, aerialWaterIds } from "./AerialTerrain";
 
 const AERIAL_SKIP = new Set(Object.keys(AERIAL_AREAS));
 
@@ -147,9 +147,9 @@ export function MapView(props: Props) {
           <Ground size={[w, h]} ocean={ocean} scenic={scenic} />
           <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} scenic={scenic} />
           {scenic && <Suspense fallback={null}><ScenicTerrain world={props.data.world} borders={landBorders} /></Suspense>}
-          <Features data={props.data} ocean={ocean} scenic={scenic} />
+          <Features data={props.data} ocean={ocean} scenic={scenic} aerial={aerial} />
           {scenic && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : undefined} />}
-          {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .9} /></Suspense>}
+          {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .45} /></Suspense>}
           {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
           {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
           {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
@@ -471,9 +471,11 @@ function softenedRoad(path: Vec2[]): Vec2[] {
  * Lakes and rivers (water over the land; a river is a line with a width) and
  * mountains: a painted base with hand-drawn peaks lying on the map, like on a paper map.
  */
-function Features({ data, ocean, scenic }: { data: GameData; ocean: boolean; scenic: boolean }) {
+function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: boolean; scenic: boolean; aerial: boolean }) {
   const built = useMemo(() => {
-    const feats = data.world.features ?? [];
+    // The aerial terrain draws its own rivers and lakes at the real scale: drop the wide map versions.
+    const skip = aerial ? aerialWaterIds(data.world) : new Set<string>();
+    const feats = (data.world.features ?? []).filter((f) => !skip.has(f.id));
     const seas = ocean ? [] : feats.filter((f) => f.kind === "sea" && !f.width);
     const water = feats.filter((f) => f.kind === "lake" || f.kind === "river");
     const lava = feats.filter((f) => f.kind === "lava");
@@ -616,7 +618,7 @@ function Features({ data, ocean, scenic }: { data: GameData; ocean: boolean; sce
       peakGeo,
       hasPeaks: peaks.length > 0,
     };
-  }, [data.world, ocean, scenic]);
+  }, [data.world, ocean, scenic, aerial]);
   const peakTex = useMemo(reliefTexture, []);
   const waterTexture = useMemo(() => parchmentTexture("#f5f7ea", "45,107,117"), []);
   const swampTexture = useMemo(() => parchmentTexture("#edf1da", "41,79,59"), []);
