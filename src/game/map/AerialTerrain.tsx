@@ -11,6 +11,7 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { RoadDef, SettlementDef, Vec2, WorldDef } from "../../core/data/types";
+import { AerialTrees } from "./AerialTrees";
 import { polygonGeometry } from "./meshes";
 
 const ART = `${import.meta.env.BASE_URL}art/terrain/`;
@@ -449,6 +450,7 @@ function AerialArea({ world, area, folder, height }: { world: WorldDef; area: st
       <mesh geometry={geo.roads} material={road} renderOrder={1.65} />
       <primitive object={roofs.shadow} renderOrder={1.67} />
       <primitive object={roofs.mesh} renderOrder={1.69} />
+      <AerialTrees bake={{ folder, bbox }} height={height} lightMap={lightMap} />
     </group>
   );
 }

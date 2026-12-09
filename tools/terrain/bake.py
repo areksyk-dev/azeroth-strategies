@@ -7,6 +7,7 @@ matches the game: mountains, lakes, rivers, roads and towns are where the game s
 
   height  -> eroded height field -> light.png (R hill shading, 0.5 = flat ground; G lake mask; B lake depth)
   masks   -> masks_a.png  R forest  G fields  B rock   A shore (sand / wet bank)
+             scatter_a.png / scatter_b.png  the same masks in plain RGB for the CPU (tree and rock sprites)
              masks_b.png  R water   G area alpha (fade into the old painted map)  B meadow dryness  A height
 
 Scale (Arek, 2026-12-09): one world unit ~ 55 m (Gate -> Goldshire ~ 10 km).
@@ -310,5 +311,11 @@ depth = np.sqrt(np.clip(depth / max(depth.max(), 1e-6) * 1.6, 0, 1))
 Image.fromarray(np.dstack([u8(light), u8(lake), u8(depth)]), "RGB").save(OUT / "light.png", optimize=True)
 meta = {"area": AREA, "bbox": [X0, Y0, X1 - X0, Y1 - Y0], "px": [W, H], "ppu": PPU, "metersPerUnit": 55,
         "riverWidth": "max(1.4, width * 0.34)"}
+# For the close-zoom sprites (AerialTrees.tsx), read on the CPU: plain RGB, so no browser premultiplies it away.
+# scatter_a: R forest, G rock, B height; scatter_b: R area alpha, G water, B fields. Half resolution (1 px per unit).
+def half(a):
+    return a[: a.shape[0] // 2 * 2 : 2, : a.shape[1] // 2 * 2 : 2]
+Image.fromarray(np.dstack([u8(half(forest)), u8(half(rock)), u8(half(hn))]), "RGB").save(OUT / "scatter_a.png", optimize=True)
+Image.fromarray(np.dstack([u8(half(alpha)), u8(half(blur(water, 0.8))), u8(half(fields))]), "RGB").save(OUT / "scatter_b.png", optimize=True)
 (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
 print("done", OUT)
