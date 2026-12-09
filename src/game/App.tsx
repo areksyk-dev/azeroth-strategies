@@ -6,7 +6,7 @@ import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
 import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
-import { MapView, type MapMenu, type MapMode } from "./map/MapView";
+import { MapView, type MapMenu, type MapMode, type MapStyle } from "./map/MapView";
 import type { CameraFocus } from "./map/CameraRig";
 import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
 import { GameMenu } from "./ui/GameMenu";
@@ -23,6 +23,12 @@ import { TownView } from "./battle/TownView";
 import { BattlePrompt, CampaignBattle } from "./battle/CampaignBattle";
 
 const SAVE_KEY = "azs.save.quick";
+const MAP_STYLE_KEY = "azs.map.style";
+
+function storedMapStyle(): MapStyle {
+  try { return localStorage.getItem(MAP_STYLE_KEY) === "atlas" ? "atlas" : "scenic"; }
+  catch { return "scenic"; }
+}
 
 export function App({ data: rawData }: { data: GameData }) {
   // A world drawn in the editor may not match the shipped scenario: fall back to a sandbox start.
@@ -51,6 +57,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const [tab, setTab] = useState<string | null>(null);
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
   const [mode, setMode] = useState<MapMode>("terrain");
+  const [mapStyle, setMapStyle] = useState<MapStyle>(storedMapStyle);
   const [focus, setFocus] = useState<CameraFocus>();
   const [menu, setMenu] = useState(false);
   const [battle, setBattle] = useState<Id | null>(() => (location.hash === "#bitwa" ? "s_goldshire" : null));
@@ -160,6 +167,11 @@ export function App({ data: rawData }: { data: GameData }) {
   };
 
   const engine = client.view;
+  const changeMapStyle = (style: MapStyle) => {
+    setMapStyle(style);
+    setMode("terrain");
+    try { localStorage.setItem(MAP_STYLE_KEY, style); } catch { /* The current session can still switch styles. */ }
+  };
   const openAlert = (target: CampaignAlertTarget) => {
     setAlertPanel((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
     setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : "realm");
@@ -191,6 +203,7 @@ export function App({ data: rawData }: { data: GameData }) {
         state={state}
         engine={engine}
         mode={mode}
+        mapStyle={mapStyle}
         selected={selected}
         focus={focus}
         regional={regional}
@@ -273,6 +286,8 @@ export function App({ data: rawData }: { data: GameData }) {
       {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
+          mapStyle={data.world.id === "continent-1" ? mapStyle : undefined}
+          onMapStyle={changeMapStyle}
           onClose={() => setMenu(false)}
           onQuickSave={() => save(false)}
           onQuickLoad={() => load(JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null"))}

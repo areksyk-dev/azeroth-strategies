@@ -15,18 +15,20 @@ export interface CameraFocus {
  * cursor, WASD/arrows pan, Home recentres. Distance is clamped; the look-at
  * point stays inside the map.
  */
-export function CameraRig({ size, focus, active = true, regional = false, onZoomIn, onZoomOut }: {
+export function CameraRig({ size, focus, active = true, regional = false, onZoomIn, onZoomOut, aerial = false, initialView }: {
   size: Vec2;
   focus?: CameraFocus;
   active?: boolean;
   regional?: boolean;
   onZoomIn?: (point: Vec2) => boolean;
   onZoomOut?: () => void;
+  aerial?: boolean;
+  initialView?: { x: number; z: number; distance: number };
 }) {
   const { camera, gl } = useThree();
-  const target = useRef(new THREE.Vector3(size[0] / 2, 0, size[1] / 2));
+  const target = useRef(new THREE.Vector3(initialView?.x ?? size[0] / 2, 0, initialView?.z ?? size[1] / 2));
   const initialDistance = Math.max(...size) * (regional ? 1.65 : 0.75);
-  const dist = useRef(initialDistance);
+  const dist = useRef(initialView?.distance ?? initialDistance);
   const goal = useRef({ x: target.current.x, z: target.current.z, d: dist.current });
   const keys = useRef(new Set<string>());
   const minD = regional ? 24 : 120;
@@ -133,7 +135,8 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
     dist.current += (goal.current.d - dist.current) * s;
     // Tilt grows slightly when zoomed in, CK3-like.
     const t = (dist.current - minD) / Math.max(1, maxD - minD);
-    const tilt = regional ? THREE.MathUtils.lerp(0.98, 0.63, t) : THREE.MathUtils.lerp(0.62, 0.22, t);
+    const tilt = aerial ? THREE.MathUtils.lerp(0.15, 0.045, t)
+      : regional ? THREE.MathUtils.lerp(0.98, 0.63, t) : THREE.MathUtils.lerp(0.62, 0.22, t);
     camera.position.set(target.current.x, dist.current * Math.cos(tilt * 0.9), target.current.z + dist.current * Math.sin(tilt));
     camera.lookAt(target.current);
     const perspective = camera as THREE.PerspectiveCamera;
