@@ -18,6 +18,8 @@ export interface LocationData {
   view: [number, number, number, number];
   px: [number, number];
   centre: Vec2;
+  /** Optional points on the painting keyed by resource id, plus the survey marker. */
+  resourceAnchors?: Record<Id, Vec2>;
   routes: LocationRoute[];
   map: string;
   canopy?: string;
@@ -37,9 +39,9 @@ export async function loadLocation(data: GameData, place: Id): Promise<LocationD
   try {
     const res = await fetch(`${base()}${place}/place.json`);
     if (res.ok && res.headers.get("content-type")?.includes("json")) {
-      const p = await res.json() as { view: LocationData["view"]; px: LocationData["px"]; centre: Vec2; routes: LocationRoute[] };
+      const p = await res.json() as { view: LocationData["view"]; px: LocationData["px"]; centre: Vec2; resourceAnchors?: LocationData["resourceAnchors"]; routes: LocationRoute[] };
       const dir = `${base()}${place}/`;
-      return { place, view: p.view, px: p.px, centre: p.centre, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`, fx: `${dir}fx.json`, painted: true };
+      return { place, view: p.view, px: p.px, centre: p.centre, resourceAnchors: p.resourceAnchors, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`, fx: `${dir}fx.json`, painted: true };
     }
   } catch { /* no painting: draw the plan */ }
   return drawnLocation(data, place);

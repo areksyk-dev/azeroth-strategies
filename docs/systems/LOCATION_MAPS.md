@@ -26,17 +26,52 @@ The simulation does not change: the view only shows where units are on their leg
 
 ## Villagers (Arek 2026-12-08)
 
-Sprites: `public/maps2d/people/<kind>.webp`, made from Arek's sheets with
-`node tools/maps2d/people.mjs <sheet> public/maps2d/people/<kind>.webp 96` (headless Chrome removes
-the green screen, cuts the 4×4 grid, centres every row, one scale for all sheets so a child stays
-smaller). Sheet rows: standing, walking towards the camera, working, running away with arms up.
-Figures stay upright (turning them to their heading made them look lying down) and are mirrored to
-the side they go. When a hostile column (army or raiders not of the place's owner; in a place nobody
-holds, anyone's but the player's) comes within 280 px, everyone runs to the nearest house away from
-it and hides; they come out a few seconds after it is gone. New kind: add the sheet, the name to
-`PEOPLE_KINDS`, and use it in fx.json.
+The shared atlas `public/maps2d/people/villagers.webp` has 96 px cells. Its three columns
+and two groups of four rows hold farmer, peasant woman, townsman, baker, merchant and boy
+in reading order. Each figure has four distance-driven stepping frames. The original overhead
+art uses subdued earth tones to match the map paintings. Any painted place can opt in via
+`people` in `fx.json`, with optional `walkerKinds`, `scale` and `shelters` (doorways,
+in picture pixels). Goldshire uses scale 0.5 for figures, their walking speed and their
+alert radius because its new image covers twice the width and height in world units.
+When hostile columns approach, villagers flee to a shelter and wait for their own area to
+clear before returning. Workers pick new nearby destinations on walkable ground.
 
-Places without a painting show their drawn plan (`src/core/geo/placePlan.ts`) with the world map's roads.
+Places without a painting can be opened through the same view and show their drawn plan (`src/core/geo/placePlan.ts`) with the world map's roads.
+
+## Punkty surowców
+
+Każda osada pokazuje rozpoznane złoża ze stanu kampanii, także te odkryte
+przez wydarzenia. Przed rozpoznaniem widać punkt do wysłania zwiadowców.
+Podregion może zawierać wiele osad. Wybiera się je z listy u dołu mapy
+albo przechodzi drogowskazem. Widok bez obrazu wykorzystuje rysowany plan.
+
+W malowanej mapie można przypisać miejsca do obrazu w opcjonalnym polu
+`resourceAnchors` w `place.json`. Kluczem jest identyfikator surowca,
+a wartością `[x, y]` w pikselach obrazu. Klucz `survey` oznacza punkt
+rozpoznania. Brak ręcznego punktu uruchamia rozmieszczenie wokół osady.
+Przykład w Goldshire to farma na polu pod `food`.
+
+Kliknięcie prawym przyciskiem otwiera kontekstowy rozkaz rozpoznania,
+budowy lub ulepszenia. Gra stosuje te same koszty, technologię i warunki
+własności co panel osady. Przydzielona drużyna najpierw maszeruje drogami
+kampanii do osady, potem przechodzi od osady do znacznika po masce terenu
+i przełącza animację na pracę.
+
+## Zwiadowcy i budowniczowie
+
+Mapa używa atlasów WebP z `public/maps2d/parties` dla pięciu zwiadowców
+oraz czterech budowniczych. Każda ma osiem rzędów, po jednym na kąt
+wymieniony w manifeście. Zmiana kierunku wybiera inny rząd i zachowuje
+fazę kroku. Próg przełączenia ma małą strefę tolerancji, więc na granicy
+dwóch ujęć postać nie przeskakuje między nimi od drobnej zmiany kierunku.
+
+Marsz jest związany z drogą i pokonanym dystansem. Na postoju zwiadowcy
+obserwują otoczenie, a budowniczowie przeglądają plany lub pracują, kiedy
+wykonują przydzielony projekt w danej osadzie. Klatki bojowe zwiadowców
+są w atlasie do wykorzystania przez przyszły widok ich starć.
+
+Eksport można powtórzyć w Chromium narzędziem
+`/tools/maps2d/company-sprites.html` po wybraniu zestawu zwiadowców i budowniczych.
 
 ## View (`src/game/location/`)
 
@@ -54,5 +89,5 @@ trunk not at all), gusts roll across the map in one wind direction, and the leav
 with the wind, two crossing swells, lighter crests and small twinkling glints. Both are GLSL filters
 working in picture pixels (they get the camera), so zooming does not change the motion. Smoke drifts
 with the same wind.
-Wheel zooms; zooming out past the full picture returns to the world map. `#podregion=<region id>`
+On entry the full painting fits between the interface panels. The wheel zooms in for detail; zooming out past the full picture returns to the world map. `#podregion=<region id>`
 opens a subregion straight away.

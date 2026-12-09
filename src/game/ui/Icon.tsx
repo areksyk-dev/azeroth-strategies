@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { resourceGlyphs } from "./resourceGlyphs";
 
 /** Small original glyph set for resources and UI (simple SVG shapes). */
 export const ICON_PATHS: Record<string, string> = {
@@ -45,6 +46,14 @@ export const LINE_ONLY = new Set(["close", "layers", "road"]);
  */
 export function Icon({ name, size = 16, color = "currentColor", title, flat }: { name: string; size?: number; color?: string; title?: string; flat?: boolean }) {
   const uid = useId().replace(/:/g, "");
+  const shapes = resourceGlyphs[name];
+  if (shapes) return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden={!title} role={title ? "img" : undefined} style={{ flex: "none", overflow: "visible" }}>
+      {title && <title>{title}</title>}
+      <path d={shapes[0][1]} fill="none" stroke="#281b14" strokeWidth="2.4" strokeLinejoin="round" />
+      {shapes.map(([fill, d], index) => <path key={index} d={d} fill={fill} fillRule="evenodd" />)}
+    </svg>
+  );
   const d = ICON_PATHS[name] ?? ICON_PATHS.coin;
   const stroke = STROKED.has(name);
   const fill = stroke && LINE_ONLY.has(name) ? "none" : color;

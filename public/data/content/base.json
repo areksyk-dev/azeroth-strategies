@@ -4,7 +4,7 @@
       "id": "gold",
       "name": "Złoto",
       "description": "Finansuje budowę, utrzymanie osad i werbunek oddziałów.",
-      "icon": "coin",
+      "icon": "res-gold",
       "color": "#e8c15a",
       "topBar": true
     },
@@ -12,7 +12,7 @@
       "id": "food",
       "name": "Żywność",
       "description": "Wyżywienie mieszkańców i prowiant potrzebny przy werbunku kawalerii.",
-      "icon": "wheat",
+      "icon": "res-food",
       "color": "#9fc25a",
       "topBar": true
     },
@@ -20,7 +20,7 @@
       "id": "wood",
       "name": "Drewno",
       "description": "Materiał budowlany i rzemieślniczy. Odlewnia w Stormwind używa go jako paliwa.",
-      "icon": "log",
+      "icon": "res-wood",
       "color": "#b07a45",
       "topBar": true
     },
@@ -28,7 +28,7 @@
       "id": "stone",
       "name": "Kamień",
       "description": "Materiał do wznoszenia budynków, murów i fortyfikacji.",
-      "icon": "stone",
+      "icon": "res-stone",
       "color": "#a7a39a",
       "topBar": true
     },
@@ -36,7 +36,7 @@
       "id": "ore",
       "name": "Ruda",
       "description": "Surowiec dla odlewni. W Jangolode przerób rudy przynosi złoto.",
-      "icon": "ore",
+      "icon": "res-ore",
       "color": "#c9805e",
       "topBar": true
     },
@@ -44,70 +44,70 @@
       "id": "alloys",
       "name": "Materiały wojskowe",
       "description": "Potrzebne do wyposażenia oddziałów oblężniczych i gwardii królewskiej oraz rozbudowy fortyfikacji.",
-      "icon": "anvil",
+      "icon": "res-alloys",
       "color": "#9fb3c8",
       "topBar": true
     },
     {
       "id": "goods",
       "name": "Dobra konsumpcyjne",
-      "icon": "crate",
+      "icon": "res-goods",
       "color": "#d39b6a",
       "topBar": true
     },
     {
       "id": "mana",
       "name": "Mana",
-      "icon": "crystal",
+      "icon": "res-mana",
       "color": "#7fa8ff",
       "topBar": true
     },
     {
       "id": "research",
       "name": "Badania",
-      "icon": "book",
+      "icon": "res-research",
       "color": "#8fd0d8",
       "topBar": false
     },
     {
       "id": "research_magic",
       "name": "Magic Research",
-      "icon": "crystal",
+      "icon": "res-magic",
       "color": "#ac7af3",
       "topBar": true
     },
     {
       "id": "research_engineering",
       "name": "Engineering Research",
-      "icon": "gear",
+      "icon": "res-engineering",
       "color": "#f0a75c",
       "topBar": true
     },
     {
       "id": "research_society",
       "name": "Social Research",
-      "icon": "book",
+      "icon": "res-society",
       "color": "#83c7a6",
       "topBar": true
     },
     {
       "id": "unity",
       "name": "Jedność",
-      "icon": "banner",
+      "icon": "res-unity",
       "color": "#d68fd0",
       "topBar": true
     },
     {
       "id": "influence",
       "name": "Wpływy",
-      "icon": "crown",
+      "icon": "res-influence",
       "color": "#e0a050",
       "topBar": true
     },
     {
       "id": "manpower",
       "name": "Rezerwy wojskowe",
-      "icon": "helm",
+      "icon": "res-manpower",
       "color": "#c86a5a",
       "topBar": true
     }
@@ -368,26 +368,26 @@
     }
   ],
   "companies": [
-    {"id": "footmen", "name": "Footmen", "rankNames": ["Trained Footmen", "Veteran Footmen", "Ironwall Infantry", "Bastion Infantry"], "role": "infantry", "soldiers": 20, "barracksLevel": 1, "days": 18, "cost": {"gold": 25, "manpower": 20}, "combat": {"melee": 1.1, "defense": 1.2, "morale": 72}, "commandCost": 1, "tactics": {"strength": "Pancerz i morale dają pewną linię obrony.", "weakness": "Mały oddział bez ognia dystansowego."}},
-    {"id": "militia", "name": "Militia", "rankNames": ["Town Watch", "Veteran Town Watch", "Borough Defenders", "City Bulwark"], "role": "infantry", "soldiers": 25, "barracksLevel": 1, "days": 12, "cost": {"gold": 15, "manpower": 25}, "combat": {"melee": 0.8, "defense": 0.8, "morale": 55, "speed": 0.6}, "commandCost": 1, "tactics": {"strength": "Tani i liczny oddział do szybkiego uzupełnienia linii.", "weakness": "Słaby pancerz i morale."}},
-    {"id": "longbow_company", "name": "Longbow Company", "rankNames": ["Trained Longbowmen", "Veteran Longbowmen", "Ridgewatch Archers", "Yewguard Marksmen"], "role": "ranged", "soldiers": 20, "barracksLevel": 1, "days": 22, "cost": {"gold": 28, "wood": 12, "manpower": 20}, "combat": {"ranged": 0.85, "range": 46}, "commandCost": 2, "tactics": {"strength": "Duży zasięg przeciw wrogowi na otwartym terenie.", "weakness": "Osłona lasu ogranicza ostrzał, a zwarcie rozbija szyk."}},
-    {"id": "mounted_patrol", "name": "Mounted Rangers", "rankNames": ["Border Riders", "Veteran Mounted Rangers", "Redcloak Outriders", "Highmoor Ranger Guard"], "role": "cavalry", "soldiers": 16, "barracksLevel": 2, "days": 26, "cost": {"gold": 42, "food": 12, "manpower": 16}, "combat": {"melee": 1.3, "charge": 1, "speed": 1.1}, "commandCost": 2, "tactics": {"strength": "Szybkie obejście i silna szarża na otwartym terenie.", "weakness": "Las i pikinierzy tłumią szarżę."}},
-    {"id": "field_mages", "name": "Field Mages", "rankNames": ["Battle Adepts", "Veteran Battlemages", "Sapphire Warcasters", "Astral Magisters"], "role": "ranged", "soldiers": 12, "barracksLevel": 1, "days": 28, "cost": {"gold": 36, "mana": 10, "manpower": 12}, "combat": {"ranged": 1.2, "range": 34, "magic": true, "melee": 0.25, "defense": 0.5, "speed": 0.5, "morale": 60}, "commandCost": 2, "tactics": {"strength": "Zaklęcia omijają osłonę lasu.", "weakness": "Krótki zasięg, krucha obrona w zwarciu."}},
-    {"id": "bolt_thrower_crew", "name": "Ballista Crew", "rankNames": ["Reinforced Ballista Crew", "Ironbound Ballista Crew", "Heavy Siege Ballista Crew", "Stormbolt Ballista Crew"], "role": "siege", "soldiers": 10, "barracksLevel": 2, "days": 32, "cost": {"gold": 40, "wood": 20, "manpower": 10}, "combat": {"ranged": 1.6, "range": 60, "speed": 0.35, "armorPierce": 0.25}, "commandCost": 2, "tactics": {"strength": "Bełty przebijają część pancerza z dużej odległości.", "weakness": "Niska mobilność i słaba walka w zwarciu."}},
-    {"id": "trebuchet_company", "name": "Trebuchet Company", "rankNames": ["Trained Trebuchet Crew", "Veteran Trebuchet Engineers", "Rampart Breakers", "Citadel Breaker Company"], "role": "siege", "soldiers": 16, "barracksLevel": 3, "days": 38, "cost": {"gold": 55, "wood": 25, "alloys": 4, "manpower": 16}, "combat": {"ranged": 1.8, "range": 80, "speed": 0.25, "splash": 0.22}, "commandCost": 4, "tactics": {"strength": "Najdłuższy zasięg; trafienia rażą pobliskie szyki.", "weakness": "Najwolniejsza załoga, bezbronna po oskrzydleniu."}},
-    {"id": "royal_guard", "name": "Royal Guard", "rankNames": ["Royal Halberdiers", "Veteran Royal Guard", "Gilded Palace Guard", "Crownward Sentinels"], "role": "infantry", "soldiers": 30, "barracksLevel": 4, "days": 35, "cost": {"gold": 65, "alloys": 12, "manpower": 30}, "combat": {"melee": 1.4, "defense": 1.5, "morale": 85, "charge": 0.4}, "commandCost": 4, "tactics": {"strength": "Liczna ciężka piechota z wysokim morale i pancerzem.", "weakness": "Kosztowna, słabsza przeciw broni przebijającej pancerz."}},
-    {"id": "ash_pikemen", "name": "Ash Pikemen", "rankNames": ["Drilled Ash Pikes", "Veteran Pike Line", "Ashen Hedge", "Iron Hedge"], "role": "infantry", "commandCost": 2, "soldiers": 22, "barracksLevel": 1, "days": 22, "cost": {"manpower": 22, "gold": 28, "wood": 10}, "tactics": {"strength": "+65% obrażeń w zwarciu przeciw jeździe; tłumi 70% premii szarży.", "weakness": "Wolniejsi od zwykłej piechoty, bez ostrzału."}, "combat": {"melee": 0.93, "defense": 1.05, "speed": 0.45, "charge": 0.1, "brace": 0.7, "meleeVs": {"cavalry": 1.65}}},
-    {"id": "velvet_duelists", "name": "Velvet Duelists", "rankNames": ["Red Sashes", "Veteran Blade Circle", "Red Court Blades", "Scarlet Edge Company"], "role": "infantry", "commandCost": 2, "soldiers": 18, "barracksLevel": 2, "days": 23, "cost": {"manpower": 18, "gold": 36, "goods": 5}, "tactics": {"strength": "Szybka piechota; +40% obrażeń w zwarciu przeciw wsparciu i maszynom.", "weakness": "Niski pancerz; traci siłę w starciu z jazdą."}, "combat": {"melee": 1.18, "defense": 0.75, "speed": 0.82, "charge": 0.45, "meleeVs": {"support": 1.4, "siege": 1.4, "cavalry": 0.7}}},
-    {"id": "sunward_oathkeepers", "name": "Sunward Oathkeepers", "rankNames": ["Sunward Shields", "Veteran Oathkeepers", "Ivory Shield Order", "Daybreak Bastion"], "role": "infantry", "commandCost": 3, "soldiers": 16, "barracksLevel": 3, "days": 33, "cost": {"manpower": 16, "gold": 55, "unity": 10, "alloys": 5}, "tactics": {"strength": "Ciężka tarcza, wysokie morale i redukcja wrogiej szarży.", "weakness": "Mała liczebność, powolny marsz, brak ostrzału."}, "combat": {"melee": 1.25, "defense": 1.65, "speed": 0.39, "morale": 88, "brace": 0.45}},
-    {"id": "oak_crossbowmen", "name": "Oak Crossbowmen", "rankNames": ["Oak Bolt Line", "Veteran Oak Arbalests", "Blackstock Arbalests", "Deepwood Bolt Guard"], "role": "ranged", "commandCost": 2, "soldiers": 18, "barracksLevel": 2, "days": 25, "cost": {"manpower": 18, "gold": 30, "wood": 14, "ore": 6}, "tactics": {"strength": "Ignorują 65% pancerza powyżej bazowej obrony.", "weakness": "Krótszy zasięg niż długie łuki, słabi w zwarciu."}, "combat": {"ranged": 1.05, "range": 34, "armorPierce": 0.65, "melee": 0.35}},
-    {"id": "cinder_hexers", "name": "Cinder Warlocks", "rankNames": ["Cinder Adepts", "Veteran Hexweavers", "Green Ember Cabal", "Ashveil Pact"], "role": "ranged", "commandCost": 3, "soldiers": 13, "barracksLevel": 3, "days": 35, "cost": {"manpower": 13, "gold": 52, "mana": 17}, "tactics": {"strength": "Magiczny ostrzał omija las i zwiększa utratę morale o 65%.", "weakness": "Mała liczebność, słaba obrona i brak leczenia."}, "combat": {"ranged": 1.42, "range": 41, "magic": true, "shock": 1.65, "defense": 0.48, "melee": 0.22}},
-    {"id": "grove_wardens", "name": "Grove Druids", "rankNames": ["Greenmantle Wardens", "Veteran Grovekeepers", "Oak Circle", "Elder Grove Circle"], "role": "support", "commandCost": 2, "soldiers": 14, "barracksLevel": 2, "days": 26, "cost": {"manpower": 14, "gold": 35, "food": 12, "mana": 5}, "tactics": {"strength": "Szybko przywracają morale pobliskich sojuszników.", "weakness": "Leczą wolniej od kapelanów i nie prowadzą ostrzału."}, "combat": {"heal": 0.025, "rally": 0.27, "speed": 0.6, "morale": 63}},
-    {"id": "amber_physicians", "name": "Amber Physicians", "rankNames": ["Amber Field Medics", "Veteran Flaskbearers", "Copper Vial Guild", "Amber Restoration Corps"], "role": "support", "commandCost": 3, "soldiers": 13, "barracksLevel": 3, "days": 33, "cost": {"manpower": 13, "gold": 51, "goods": 12, "ore": 4}, "tactics": {"strength": "Silne leczenie walczących kompanii w pobliżu.", "weakness": "Najsłabsze wzmocnienie morale; brak obrony przed szarżą."}, "combat": {"heal": 0.13, "rally": 0.04, "defense": 0.52, "speed": 0.46}},
-    {"id": "iron_lancers", "name": "Iron Lancers", "rankNames": ["Iron Lance Troop", "Veteran Lance Guard", "Thunder Lance Banner", "Blacksteel Lancers"], "role": "cavalry", "commandCost": 4, "soldiers": 17, "barracksLevel": 4, "days": 36, "cost": {"manpower": 17, "gold": 66, "food": 18, "alloys": 10}, "tactics": {"strength": "Najsilniejsza szarża i wyższy pancerz niż u lekkiej jazdy.", "weakness": "Kosztowni, wolniejsi od lekkiej jazdy, podatni na piki."}, "combat": {"melee": 1.68, "charge": 1.5, "defense": 1.42, "speed": 0.92, "morale": 81}},
-    {"id": "heath_bowriders", "name": "Heath Bowriders", "rankNames": ["Heath Riders", "Veteran Saddle Bows", "Windstep Coy", "Horizon Bowriders"], "role": "cavalry", "commandCost": 3, "soldiers": 16, "barracksLevel": 2, "days": 27, "cost": {"manpower": 16, "gold": 43, "food": 10, "wood": 11}, "tactics": {"strength": "Najszybsza jazda i ruchomy ostrzał lekko opancerzonych celów.", "weakness": "Mały zasięg, słaba szarża i obrona."}, "combat": {"melee": 0.55, "ranged": 0.94, "range": 33, "charge": 0.2, "defense": 0.67, "speed": 1.24, "rangedVs": {"support": 1.25}}},
-    {"id": "bronze_fieldguns", "name": "Bronze Field Guns", "rankNames": ["Bronze Battery", "Veteran Gunners", "Deepthunder Battery", "Crown Thunderworks"], "role": "siege", "commandCost": 3, "soldiers": 10, "barracksLevel": 3, "days": 36, "cost": {"manpower": 10, "gold": 57, "ore": 12, "alloys": 6}, "tactics": {"strength": "Silny strzał przebija większość pancerza; skuteczny przeciw ciężkiej jeździe.", "weakness": "Krótszy zasięg niż balisty, niska mobilność."}, "combat": {"melee": 0.16, "ranged": 2.35, "range": 52, "defense": 0.5, "armorPierce": 0.8, "rangedVs": {"cavalry": 1.2}}},
-    {"id": "ember_mortars", "name": "Ember Mortars", "rankNames": ["Ember Battery", "Veteran High Arc Crew", "Firecrest Mortars", "Ashstorm Battery"], "role": "siege", "commandCost": 4, "soldiers": 12, "barracksLevel": 4, "days": 40, "cost": {"manpower": 12, "gold": 65, "ore": 10, "alloys": 12}, "tactics": {"strength": "Najsilniejszy ostrzał obszarowy na zgrupowane szyki.", "weakness": "Słabsze trafienie pojedynczego celu i bardzo wolny ruch."}, "combat": {"melee": 0.18, "ranged": 1.85, "range": 65, "speed": 0.23, "defense": 0.48, "splash": 0.55}},
-    { "id": "field_priests", "name": "Field Priests", "rankNames": ["Light Acolytes", "Field Cantors", "Sanctuary Keepers", "White Candle Order"], "role": "support", "commandCost": 3, "soldiers": 12, "barracksLevel": 3, "days": 33, "cost": { "gold": 49, "unity": 10, "mana": 6, "manpower": 12 }, "tactics": { "strength": "Leczą pobliskich sojuszników. Mogą nauczyć się talentu Resurrection.", "weakness": "Niska obrona i brak ostrzału. Resurrection ma jedną próbę na stronę na bitwę." }, "combat": { "heal": 0.095, "rally": 0.08, "morale": 70, "defense": 0.52, "speed": 0.48 } }
+    {"id": "footmen", "name": "Footmen", "rankNames": ["Trained Footmen", "Veteran Footmen", "Elite Footmen", "Renowned Footmen"], "role": "infantry", "soldiers": 20, "barracksLevel": 1, "days": 18, "cost": {"gold": 25, "manpower": 20}, "combat": {"melee": 1.1, "defense": 1.2, "morale": 72}, "commandCost": 1, "tactics": {"strength": "Pancerz i morale dają pewną linię obrony.", "weakness": "Mały oddział bez ognia dystansowego."}},
+    {"id": "militia", "name": "Militia", "rankNames": ["Trained Militia", "Veteran Militia", "Elite Militia", "Renowned Militia"], "role": "infantry", "soldiers": 25, "barracksLevel": 1, "days": 12, "cost": {"gold": 15, "manpower": 25}, "combat": {"melee": 0.8, "defense": 0.8, "morale": 55, "speed": 0.6}, "commandCost": 1, "tactics": {"strength": "Tani i liczny oddział do szybkiego uzupełnienia linii.", "weakness": "Słaby pancerz i morale."}},
+    {"id": "longbow_company", "name": "Elwynn Longbowmen", "rankNames": ["Trained Elwynn Longbowmen", "Veteran Elwynn Longbowmen", "Elite Elwynn Longbowmen", "Renowned Elwynn Longbowmen"], "role": "ranged", "soldiers": 20, "barracksLevel": 1, "days": 22, "cost": {"gold": 28, "wood": 12, "manpower": 20}, "combat": {"ranged": 0.85, "range": 46}, "commandCost": 2, "tactics": {"strength": "Duży zasięg przeciw wrogowi na otwartym terenie.", "weakness": "Osłona lasu ogranicza ostrzał, a zwarcie rozbija szyk."}},
+    {"id": "mounted_patrol", "name": "Stormwind Light Cavalry", "rankNames": ["Trained Stormwind Light Cavalry", "Veteran Stormwind Light Cavalry", "Elite Stormwind Light Cavalry", "Renowned Stormwind Light Cavalry"], "role": "cavalry", "soldiers": 16, "barracksLevel": 2, "days": 26, "cost": {"gold": 42, "food": 12, "manpower": 16}, "combat": {"melee": 1.3, "charge": 0.9, "defense": 0.86, "speed": 1.18}, "commandCost": 2, "tactics": {"strength": "Szybkie oskrzydlenie i pościg. Najmobilniejsza jazda w werbunku Stormwind.", "weakness": "Lekki pancerz, słabsza szarża niż u ciężkiej jazdy. Las i pikinierzy tłumią szarżę."}},
+    {"id": "field_mages", "name": "Stormwind Battle Mages", "rankNames": ["Trained Stormwind Battle Mages", "Veteran Stormwind Battle Mages", "Elite Stormwind Battle Mages", "Renowned Stormwind Battle Mages"], "role": "ranged", "soldiers": 12, "barracksLevel": 1, "days": 28, "cost": {"gold": 36, "mana": 10, "manpower": 12}, "combat": {"ranged": 1.2, "range": 34, "magic": true, "melee": 0.25, "defense": 0.5, "speed": 0.5, "morale": 60}, "commandCost": 2, "tactics": {"strength": "Zaklęcia omijają osłonę lasu.", "weakness": "Krótki zasięg, krucha obrona w zwarciu."}},
+    {"id": "bolt_thrower_crew", "name": "Stormwind Ballista Crew", "rankNames": ["Trained Stormwind Ballista Crew", "Veteran Stormwind Ballista Crew", "Elite Stormwind Ballista Crew", "Renowned Stormwind Ballista Crew"], "role": "siege", "soldiers": 10, "barracksLevel": 2, "days": 32, "cost": {"gold": 40, "wood": 20, "manpower": 10}, "combat": {"ranged": 1.6, "range": 60, "speed": 0.35, "armorPierce": 0.25}, "commandCost": 2, "tactics": {"strength": "Bełty przebijają część pancerza z dużej odległości.", "weakness": "Niska mobilność i słaba walka w zwarciu."}},
+    {"id": "trebuchet_company", "name": "Stormwind Trebuchet Crew", "rankNames": ["Trained Stormwind Trebuchet Crew", "Veteran Stormwind Trebuchet Crew", "Elite Stormwind Trebuchet Crew", "Renowned Stormwind Trebuchet Crew"], "role": "siege", "soldiers": 16, "barracksLevel": 3, "days": 38, "cost": {"gold": 55, "wood": 25, "alloys": 4, "manpower": 16}, "combat": {"ranged": 1.8, "range": 80, "speed": 0.25, "splash": 0.22}, "commandCost": 4, "tactics": {"strength": "Najdłuższy zasięg; trafienia rażą pobliskie szyki.", "weakness": "Najwolniejsza załoga, bezbronna po oskrzydleniu."}},
+    {"id": "royal_guard", "name": "Stormwind Royal Guard", "rankNames": ["Trained Stormwind Royal Guard", "Veteran Stormwind Royal Guard", "Elite Stormwind Royal Guard", "Renowned Stormwind Royal Guard"], "role": "infantry", "soldiers": 30, "barracksLevel": 4, "days": 35, "cost": {"gold": 65, "alloys": 12, "manpower": 30}, "combat": {"melee": 1.4, "defense": 1.85, "morale": 88, "speed": 0.36, "charge": 0.15, "projectileGuard": 0.12}, "commandCost": 4, "tactics": {"strength": "Najciężej opancerzona piechota. Pełna płyta i wielkie tarcze utrzymują linię pod ostrzałem.", "weakness": "Powolni i kosztowni. Broń przeciwpancerna ogranicza ich przewagę."}},
+    {"id": "ash_pikemen", "name": "Westfall Pikemen", "rankNames": ["Trained Westfall Pikemen", "Veteran Westfall Pikemen", "Elite Westfall Pikemen", "Renowned Westfall Pikemen"], "role": "infantry", "commandCost": 2, "soldiers": 22, "barracksLevel": 1, "days": 22, "cost": {"manpower": 22, "gold": 28, "wood": 10}, "tactics": {"strength": "+65% obrażeń w zwarciu przeciw jeździe; tłumi 70% premii szarży.", "weakness": "Wolniejsi od zwykłej piechoty, bez ostrzału."}, "combat": {"melee": 0.93, "defense": 1.05, "speed": 0.45, "charge": 0.1, "brace": 0.7, "meleeVs": {"cavalry": 1.65}}},
+    {"id": "velvet_duelists", "name": "Redridge Berserkers", "rankNames": ["Trained Redridge Berserkers", "Veteran Redridge Berserkers", "Elite Redridge Berserkers", "Renowned Redridge Berserkers"], "role": "infantry", "commandCost": 2, "soldiers": 18, "barracksLevel": 2, "days": 23, "cost": {"manpower": 18, "gold": 36, "goods": 5}, "tactics": {"strength": "Piechota szturmowa z dwoma toporami bojowymi. Mocne pierwsze uderzenie przeciw strzelcom, wsparciu i załogom.", "weakness": "Lekki pancerz. Tracą przewagę, gdy sami przyjmują szarżę jazdy."}, "combat": {"melee": 1.32, "defense": 0.72, "speed": 0.78, "morale": 75, "charge": 0.72, "meleeVs": {"ranged": 1.2, "support": 1.32, "siege": 1.32, "cavalry": 0.68}}},
+    {"id": "sunward_oathkeepers", "name": "Northshire Shieldbearers", "rankNames": ["Trained Northshire Shieldbearers", "Veteran Northshire Shieldbearers", "Elite Northshire Shieldbearers", "Renowned Northshire Shieldbearers"], "role": "infantry", "commandCost": 3, "soldiers": 16, "barracksLevel": 3, "days": 33, "cost": {"manpower": 16, "gold": 55, "unity": 10, "alloys": 5}, "tactics": {"strength": "Ciężka tarcza, wysokie morale i redukcja wrogiej szarży.", "weakness": "Mała liczebność, powolny marsz, brak ostrzału."}, "combat": {"melee": 1.25, "defense": 1.65, "speed": 0.39, "morale": 88, "brace": 0.45}},
+    {"id": "oak_crossbowmen", "name": "Darkshire Crossbowmen", "rankNames": ["Trained Darkshire Crossbowmen", "Veteran Darkshire Crossbowmen", "Elite Darkshire Crossbowmen", "Renowned Darkshire Crossbowmen"], "role": "ranged", "commandCost": 2, "soldiers": 18, "barracksLevel": 2, "days": 25, "cost": {"manpower": 18, "gold": 30, "wood": 14, "ore": 6}, "tactics": {"strength": "Ignorują 65% pancerza powyżej bazowej obrony.", "weakness": "Krótszy zasięg niż długie łuki, słabi w zwarciu."}, "combat": {"ranged": 1.05, "range": 34, "armorPierce": 0.65, "melee": 0.35}},
+    {"id": "cinder_hexers", "name": "Mage Quarter Warlocks", "rankNames": ["Trained Mage Quarter Warlocks", "Veteran Mage Quarter Warlocks", "Elite Mage Quarter Warlocks", "Renowned Mage Quarter Warlocks"], "role": "ranged", "commandCost": 3, "soldiers": 13, "barracksLevel": 3, "days": 35, "cost": {"manpower": 13, "gold": 52, "mana": 17}, "tactics": {"strength": "Magiczny ostrzał omija las i zwiększa utratę morale o 65%.", "weakness": "Mała liczebność, słaba obrona i brak leczenia."}, "combat": {"ranged": 1.42, "range": 41, "magic": true, "shock": 1.65, "defense": 0.48, "melee": 0.22}},
+    {"id": "grove_wardens", "name": "Grove Druids", "recruitable": false, "rankNames": ["Trained Grove Druids", "Veteran Grove Druids", "Elite Grove Druids", "Renowned Grove Druids"], "role": "support", "commandCost": 2, "soldiers": 14, "barracksLevel": 2, "days": 26, "cost": {"manpower": 14, "gold": 35, "food": 12, "mana": 5}, "tactics": {"strength": "Szybko przywracają morale pobliskich sojuszników.", "weakness": "Leczą wolniej od kapelanów i nie prowadzą ostrzału."}, "combat": {"heal": 0.025, "rally": 0.27, "speed": 0.6, "morale": 63}},
+    {"id": "amber_physicians", "name": "Stormwind Field Medics", "rankNames": ["Trained Stormwind Field Medics", "Veteran Stormwind Field Medics", "Elite Stormwind Field Medics", "Renowned Stormwind Field Medics"], "role": "support", "commandCost": 3, "soldiers": 13, "barracksLevel": 3, "days": 33, "cost": {"manpower": 13, "gold": 51, "goods": 12, "ore": 4}, "tactics": {"strength": "Silne leczenie walczących kompanii w pobliżu.", "weakness": "Najsłabsze wzmocnienie morale; brak obrony przed szarżą."}, "combat": {"heal": 0.13, "rally": 0.04, "defense": 0.52, "speed": 0.46}},
+    {"id": "iron_lancers", "name": "Stormwind Heavy Cavalry", "rankNames": ["Trained Stormwind Heavy Cavalry", "Veteran Stormwind Heavy Cavalry", "Elite Stormwind Heavy Cavalry", "Renowned Stormwind Heavy Cavalry"], "role": "cavalry", "commandCost": 4, "soldiers": 17, "barracksLevel": 4, "days": 36, "cost": {"manpower": 17, "gold": 66, "food": 18, "alloys": 10}, "tactics": {"strength": "Najsilniejsza szarża i wyższy pancerz niż u lekkiej jazdy.", "weakness": "Kosztowni, wolniejsi od lekkiej jazdy, podatni na piki."}, "combat": {"melee": 1.68, "charge": 1.5, "defense": 1.42, "speed": 0.92, "morale": 81}},
+    {"id": "heath_bowriders", "name": "Heath Bowriders", "rankNames": ["Trained Heath Bowriders", "Veteran Heath Bowriders", "Elite Heath Bowriders", "Renowned Heath Bowriders"], "role": "cavalry", "commandCost": 3, "soldiers": 16, "barracksLevel": 2, "days": 27, "cost": {"manpower": 16, "gold": 43, "food": 10, "wood": 11}, "tactics": {"strength": "Najszybsza jazda i ruchomy ostrzał lekko opancerzonych celów.", "weakness": "Mały zasięg, słaba szarża i obrona."}, "combat": {"melee": 0.55, "ranged": 0.94, "range": 33, "charge": 0.2, "defense": 0.67, "speed": 1.24, "rangedVs": {"support": 1.25}}, "recruitable": false},
+    {"id": "bronze_fieldguns", "name": "Stormwind Field Guns", "rankNames": ["Trained Stormwind Field Guns", "Veteran Stormwind Field Guns", "Elite Stormwind Field Guns", "Renowned Stormwind Field Guns"], "role": "siege", "commandCost": 3, "soldiers": 10, "barracksLevel": 3, "days": 36, "cost": {"manpower": 10, "gold": 57, "ore": 12, "alloys": 6}, "tactics": {"strength": "Silny strzał przebija większość pancerza; skuteczny przeciw ciężkiej jeździe.", "weakness": "Krótszy zasięg niż balisty, niska mobilność."}, "combat": {"melee": 0.16, "ranged": 2.35, "range": 52, "defense": 0.5, "armorPierce": 0.8, "rangedVs": {"cavalry": 1.2}}},
+    {"id": "ember_mortars", "name": "Stormwind Mortar Crew", "rankNames": ["Trained Stormwind Mortar Crew", "Veteran Stormwind Mortar Crew", "Elite Stormwind Mortar Crew", "Renowned Stormwind Mortar Crew"], "role": "siege", "commandCost": 4, "soldiers": 12, "barracksLevel": 4, "days": 40, "cost": {"manpower": 12, "gold": 65, "ore": 10, "alloys": 12}, "tactics": {"strength": "Najsilniejszy ostrzał obszarowy na zgrupowane szyki.", "weakness": "Słabsze trafienie pojedynczego celu i bardzo wolny ruch."}, "combat": {"melee": 0.18, "ranged": 1.85, "range": 65, "speed": 0.23, "defense": 0.48, "splash": 0.55}},
+    { "id": "field_priests", "name": "Northshire Field Priests", "rankNames": ["Trained Northshire Field Priests", "Veteran Northshire Field Priests", "Elite Northshire Field Priests", "Renowned Northshire Field Priests"], "role": "support", "commandCost": 3, "soldiers": 12, "barracksLevel": 3, "days": 33, "cost": { "gold": 49, "unity": 10, "mana": 6, "manpower": 12 }, "tactics": { "strength": "Leczą pobliskich sojuszników. Mogą nauczyć się talentu Resurrection.", "weakness": "Niska obrona i brak ostrzału. Resurrection ma jedną próbę na stronę na bitwę." }, "combat": { "heal": 0.095, "rally": 0.08, "morale": 70, "defense": 0.52, "speed": 0.48 } }
   ],
   "roadKinds": [
     {

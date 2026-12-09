@@ -294,6 +294,37 @@ describe("human armies (M3)", () => {
     expect(restored.armyCommandCost(restored.armiesAt(me, city)[0])).toBe(7);
   });
 
+  it("keeps reserved companies in old saves without offering them for new recruitment", () => {
+    const data = kraina();
+    const reserved = ["heath_bowriders", "grove_wardens"];
+    const previous = {
+      ...data,
+      content: { ...data.content, companies: data.content.companies!.map((company) =>
+        reserved.includes(company.id) ? { ...company, recruitable: true } : company) },
+    };
+    const old = Engine.newGame(previous);
+    const city = old.capitalCity(me)!;
+    (old.state.cities[city].buildingLevels ??= {}).barracks = 5;
+    Object.assign(old.state.factions[me].resources, { gold: 500, food: 100, wood: 100, mana: 100, manpower: 100 });
+    const orders = reserved.map((company) => ({ type: "recruitCompany", faction: me, city, company } as const));
+    for (const order of orders) expect(old.apply(order).ok).toBe(true);
+
+    const restored = new Engine(data, fromSave(toSave(old.state), data).state!);
+    const catalogue = restored.recruitableCompanies();
+    expect(catalogue.filter((company) => company.role === "cavalry").map((company) => company.id))
+      .toEqual(["mounted_patrol", "iron_lancers"]);
+    expect(catalogue.filter((company) => company.role === "support").map((company) => company.id))
+      .toEqual(["amber_physicians", "field_priests"]);
+    for (const order of orders)
+      expect(restored.apply(order)).toMatchObject({ ok: false, reason: "Ta kompania jest wycofana z werbunku." });
+    expect(restored.trainingQueue(me, city)).toHaveLength(2);
+    until(restored, () => !restored.trainingQueue(me, city).length);
+    const [army] = restored.armiesAt(me, city);
+    expect(restored.armyCompanies(army).map((company) => company?.id)).toEqual(reserved);
+    expect(restored.companyUpgrade(me, army.id, 0)?.check.ok).toBe(true);
+    expect(restored.companyUpgrade(me, army.id, 1)?.check.ok).toBe(true);
+  });
+
   it("recruits a company at a selected level and trains the saved roster slot up to level five", () => {
     const data = kraina();
     const e = Engine.newGame(data);
@@ -309,7 +340,7 @@ describe("human armies (M3)", () => {
     expect(resources.manpower).toBe(74);
     until(e, () => e.armiesAt(me, city).length > 0);
     const [army] = e.armiesAt(me, city);
-    expect(e.armyCompanies(army)[0]).toMatchObject({ id: "footmen", name: "Ironwall Infantry", level: 4, soldiers: 26 });
+    expect(e.armyCompanies(army)[0]).toMatchObject({ id: "footmen", name: "Elite Footmen", level: 4, soldiers: 26 });
     const upgrade = { type: "trainCompany", faction: me, army: army.id, slot: 0 } as const;
     expect(e.apply(upgrade).ok).toBe(true);
     expect(e.apply(upgrade).ok).toBe(false);
@@ -318,7 +349,7 @@ describe("human armies (M3)", () => {
     const [restored] = loaded.armiesAt(me, city);
     until(loaded, () => restored.companyLevels?.[0] === 5);
     expect(loaded.armyStrength(restored)).toBe(28);
-    expect(loaded.armyCompanies(restored)[0]?.name).toBe("Bastion Infantry");
+    expect(loaded.armyCompanies(restored)[0]?.name).toBe("Renowned Footmen");
     expect(loaded.apply(upgrade).ok).toBe(false);
     expect(loaded.canMove(me, restored.id, "s_goldshire").ok).toBe(true);
   });

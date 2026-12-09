@@ -102,7 +102,15 @@ def main(src, meta_path, out):
     walk[blocked] = 0
     cv2.imwrite(f"{out}/walk.png", cv2.resize(walk, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST))
     place = {"place": meta["place"], "region": meta["region"], "view": meta["view"], "px": [W, H], "centre": centre, "routes": routes}
-    json.dump(place, open(f"{out}/place.json", "w"), indent=1)
+    try:
+        with open(f"{out}/place.json") as existing:
+            previous = json.load(existing)
+        if previous.get("px") == [W, H] and previous.get("resourceAnchors"):
+            place["resourceAnchors"] = previous["resourceAnchors"]
+    except FileNotFoundError:
+        pass
+    with open(f"{out}/place.json", "w") as generated:
+        json.dump(place, generated, indent=1)
     # The game opens only places listed in maps2d/index.json.
     index_path = f"{out}/../index.json"
     try:

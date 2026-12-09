@@ -1,3 +1,7 @@
+import { spriteDirection } from "../src/game/location/spriteDirections";
+import { resourcePoint, resourceSites } from "../src/game/location/resourceSites";
+import { workTrack } from "../src/game/location/workTrack";
+import { Engine } from "../src/core/sim/engine";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameData, WorldDef } from "../src/core/data/types";
@@ -40,8 +44,10 @@ describe("2D location maps", () => {
 
   it("walks a column in from the edge as the unit's leg nears the place, and out again", () => {
     const leg = (from: string, to: string, left: number) => ({ from, to, daysLeft: left, daysTotal: 10 });
-    // Far up the road from Gate: not in the picture yet.
-    expect(placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 9) }, loc, graph, data, 0)).toBeNull();
+    // The wider picture reaches the road from Gate, while Stormwind is still outside.
+    expect(placeUnit({ at: "s_stormwind", leg: leg("s_stormwind", "s_goldshire", 10) }, loc, graph, data, 0)).toBeNull();
+    const entering = placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 9) }, loc, graph, data, 0);
+    expect(entering && !entering.parked && entering.s).toBeCloseTo(0.1);
     const near = placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 1) }, loc, graph, data, 0.5);
     expect(near && !near.parked && near.s).toBeGreaterThan(0.7);
     const closer = placeUnit({ at: "s_gate", leg: leg("s_gate", "s_goldshire", 1) }, loc, graph, data, 0.9);
@@ -60,4 +66,45 @@ describe("2D location maps", () => {
     expect(t.length).toBe(20);
     expect(t.at(15).p).toEqual([10, 5]);
   });
+});
+
+it("selects perspective by road heading and holds it through threshold jitter", () => {
+  const rad = (degrees: number) => degrees * Math.PI / 180;
+  expect([90, 45, 0, -45, -90, -135, 180, 135].map((heading) => spriteDirection(rad(heading))))
+    .toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(spriteDirection(rad(67), 0)).toBe(0);
+  expect(spriteDirection(rad(62), 0)).toBe(1);
+  expect(spriteDirection(rad(69), 1)).toBe(1);
+  expect(spriteDirection(rad(74), 1)).toBe(0);
+  expect(spriteDirection(rad(-90 + 1080))).toBe(4);
+});
+
+it("conceals the deposits of an unsurveyed location and matches a revealed deposit to its building", () => {
+  const engine = Engine.newGame(testData());
+  const faction = engine.state.player;
+  const city = [...engine.cityById.values()].find((candidate) =>
+    !engine.isSurveyed(faction, candidate.id) &&
+    engine.deposits(candidate.id).some((entry) => engine.buildingFor(entry.resource)))!;
+  expect(city).toBeDefined();
+  const before = resourceSites(engine, faction, city.id);
+  expect(before).toEqual([{ name: "Nierozpoznane zasoby", icon: "compass", status: "unexplored" }]);
+
+  engine.state.factions[faction].surveyed.push(city.id);
+  const known = resourceSites(engine, faction, city.id);
+  expect(known.map(({ resource, amount }) => ({ resource, amount }))).toEqual(engine.deposits(city.id));
+  const workable = known.find(({ building }) => building)!;
+  expect(workable.building?.resource).toBe(workable.resource);
+  expect(workable.status).toBe("free");
+});
+
+it("uses authored resource points and routes builders around blocked terrain", () => {
+  expect(resourcePoint(loc, "food", 1)).toEqual([889, 595]);
+  const fallback = resourcePoint({ ...loc, resourceAnchors: undefined }, "food", 1);
+  expect(fallback).not.toEqual([889, 595]);
+  expect(resourcePoint({ ...loc, resourceAnchors: { food: [1800, 100] } }, "food", 1)).toEqual(fallback);
+  const groundAt = (x: number, y: number) => x >= 32 && x < 48 && y < 48 ? 0 : 170;
+  const track = workTrack([12, 12], [68, 12], [80, 80], groundAt);
+  expect(track.at(track.length).p).toEqual([68, 12]);
+  expect(track.pts.some(([, y]) => y >= 48)).toBe(true);
+  for (let d = 0; d < track.length; d += 2) expect(groundAt(...track.at(d).p)).toBeGreaterThan(0);
 });

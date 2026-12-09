@@ -47,11 +47,14 @@ it("shows the illustration before the details of every recruitable company", () 
     data, engine, preferredCity: null, onCommand: () => {}, onFocus: () => {}, onClose: () => {},
   }));
   const cards = [...html.matchAll(/<article class="leadership-card parchment army-recruit-card">(.*?)<\/article>/g)];
-  expect(cards).toHaveLength(engine.companyById.size);
+  const catalogue = engine.recruitableCompanies();
+  expect(cards).toHaveLength(catalogue.length);
   expect(cards.length).toBeGreaterThan(0);
-  for (const [index, company] of [...engine.companyById.values()].entries()) {
+  for (const [index, company] of catalogue.entries()) {
     const body = cards[index][1];
-    expect(body).toMatch(/^<div class="army-recruit-art">.*art\/companies-[a-z]+\.png.*<div class="army-recruit-details">/);
+    const atlas = body.match(/^<div class="army-recruit-art">.*art\/(companies-[a-z]+\.(?:png|webp)).*<div class="army-recruit-details">/)?.[1];
+    expect(atlas).toBeDefined();
+    expect(existsSync(new URL(`../public/art/${atlas}`, import.meta.url))).toBe(true);
     expect(body).toContain(`aria-label="Werbuj ${company.name}"`);
     expect(body).toContain(`aria-label="Poziom 5 · ${company.rankNames?.[3]}"`);
   }

@@ -1,3 +1,4 @@
+import { paintResourceGlyph } from "../ui/resourceGlyphs";
 import * as THREE from "three";
 import { unitBadgeCanvas } from "./unitBadges";
 import { ICON_PATHS, LINE_ONLY, STROKED } from "../ui/Icon";
@@ -525,10 +526,11 @@ export function yieldsTexture(items: { icon: string; color: string; value?: numb
     ctx.globalAlpha = it.built === false ? 0.5 : 1; // a deposit with no building yet is shown faded
     ctx.translate(x0, (H - ico) / 2);
     ctx.scale(ico / 24, ico / 24);
-    // Dark outline underneath, then the colour.
-    ctx.strokeStyle = "rgba(20,12,4,.95)"; ctx.lineWidth = stroked ? 4.4 : 3; ctx.stroke(path);
-    if (!lineOnly) { ctx.fillStyle = it.color; ctx.fill(path, "evenodd"); }
-    if (stroked) { ctx.strokeStyle = it.color; ctx.lineWidth = 1.8; ctx.stroke(path); }
+    if (!paintResourceGlyph(ctx, it.icon)) {
+      ctx.strokeStyle = "rgba(20,12,4,.95)"; ctx.lineWidth = stroked ? 4.4 : 3; ctx.stroke(path);
+      if (!lineOnly) { ctx.fillStyle = it.color; ctx.fill(path, "evenodd"); }
+      if (stroked) { ctx.strokeStyle = it.color; ctx.lineWidth = 1.8; ctx.stroke(path); }
+    }
     ctx.restore();
     if (it.value != null) {
       ctx.globalAlpha = it.built === false ? 0.6 : 1;
