@@ -76,7 +76,13 @@ const signed = (n: number) => (n > 0 ? "+" : "−") + format(Math.abs(n));
 export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engine: Engine; onCommand: (command: Command) => void }) {
   const factions = engine.state.factions;
   const faction = factions[engine.state.player];
-  const catalogue = [...engine.companyById.values()];
+  const legacyCompanies = new Set([
+    ...(faction.templates ?? []).map((template) => template.company),
+    ...engine.unitsOf(faction.id).flatMap((unit) => unit.companies ?? []),
+    ...faction.projects.flatMap((project) => project.kind === "company" && project.company ? [project.company] : []),
+  ]);
+  const catalogue = [...engine.companyById.values()].filter((company) =>
+    company.recruitable !== false || legacyCompanies.has(company.id));
   const [companyId, setCompanyId] = useState<Id>(catalogue[0]?.id ?? "");
   const [templateId, setTemplateId] = useState<number>();
   const [name, setName] = useState("");

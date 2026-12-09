@@ -480,9 +480,14 @@ export class Engine {
     return { ok: true, cost };
   }
 
+  recruitableCompanies() {
+    return [...this.companyById.values()].filter((company) => company.recruitable !== false);
+  }
+
   canRecruitCompany(faction: Id, city: Id, companyId: Id, target?: number, level = 1, template?: number): CommandResult {
     const definition = this.companyById.get(companyId);
     if (!definition || !companyLevels.some((rank) => rank === level)) return { ok: false, reason: "Wybierz dostępny oddział i poziom od 1 do 5." };
+    if (definition.recruitable === false) return { ok: false, reason: "Ta kompania jest wycofana z werbunku." };
     const kit = this.kitForTemplate(faction, companyId, template);
     if (template !== undefined && !kit) return { ok: false, reason: "Brak szablonu dla tej kompanii." };
     if (kit) {

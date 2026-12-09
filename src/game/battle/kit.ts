@@ -23,7 +23,7 @@ const CLIP_NAME: Record<Clip, string> = {
   die: "Death01", hit: "Hit_Chest", push: "Push_Loop", fix: "Fixing_Kneeling", work: "Interact",
 };
 
-export const VARIANTS = ["footman", "guard", "militia", "crossbow", "mage", "priest", "cutthroat", "outlawBow", "crew", "lancer", "rider", "bowrider", "outlawRider"] as const;
+export const VARIANTS = ["footman", "guard", "militia", "berserker", "crossbow", "mage", "priest", "cutthroat", "outlawBow", "crew", "lancer", "rider", "bowrider", "outlawRider"] as const;
 export type Variant = (typeof VARIANTS)[number];
 /** Outfits that sit on a horse: drawn by the cavalry model (rider and horse in one skeleton). */
 export const MOUNTED: ReadonlySet<Variant> = new Set(["lancer", "rider", "bowrider", "outlawRider"]);
@@ -31,7 +31,9 @@ export const MOUNTED: ReadonlySet<Variant> = new Set(["lancer", "rider", "bowrid
 /** Which outfit a company wears; null = the hand-built limb rig. */
 export function variantOf(c: CompanyDef, look: Look, outlaw: boolean): Variant | null {
   switch (look) {
-    case "foot": return outlaw ? "cutthroat" : c.id.includes("guard") ? "guard" : c.id.includes("militia") ? "militia" : "footman";
+    case "foot":
+      if (c.id === "velvet_duelists") return "berserker";
+      return outlaw ? "cutthroat" : c.id.includes("guard") ? "guard" : c.id.includes("militia") ? "militia" : "footman";
     case "bow": return outlaw ? "outlawBow" : "crossbow";
     case "mage": return "mage";
     case "priest": return "priest";
@@ -155,6 +157,7 @@ export const OUTFIT: Record<Variant, Outfit> = {
   footman: { skin: SKIN, torso: STEEL, sleeves: IRON, legs: "#4b4036", boots: LEATHER, hands: LEATHER },
   guard: { skin: SKIN, torso: STEEL, sleeves: STEEL, legs: IRON, boots: DARK, hands: IRON },
   militia: { skin: SKIN, torso: "#7a6040", sleeves: "#8b7350", legs: "#5a4a38", boots: LEATHER, hands: SKIN },
+  berserker: { skin: SKIN, torso: "#6d4435", sleeves: SKIN, legs: "#554336", boots: LEATHER, hands: SKIN },
   crossbow: { skin: SKIN, torso: "#a08a64", sleeves: "#8f7a58", legs: "#4b4036", boots: LEATHER, hands: LEATHER },
   mage: { skin: SKIN, torso: "#3b3550", sleeves: "#3b3550", legs: "#2e2a3e", boots: DARK, hands: SKIN },
   priest: { skin: SKIN, torso: "#e6dfcc", sleeves: "#e6dfcc", legs: "#d8d0bb", boots: LEATHER, hands: SKIN },
@@ -260,10 +263,11 @@ export function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeome
     put(new THREE.BoxGeometry(0.2, 0.025, 0.03), IRON, "hand.R", { x: h.x, y: h.y, z: h.z + 0.11 });
     put(new THREE.BoxGeometry(0.05, 0.012, 0.78), "#c9ced3", "hand.R", { x: h.x, y: h.y, z: h.z + 0.5 });
   };
-  const axe = () => {
-    const h = hand("R");
-    put(new THREE.CylinderGeometry(0.018, 0.02, 0.75, 6), WOOD, "hand.R", { x: h.x, y: h.y, z: h.z + 0.25, rx: Math.PI / 2 });
-    put(new THREE.BoxGeometry(0.02, 0.18, 0.14), IRON, "hand.R", { x: h.x, y: h.y + 0.07, z: h.z + 0.56 });
+  const axe = (side: "L" | "R" = "R") => {
+    const h = hand(side);
+    const bone = `hand.${side}`;
+    put(new THREE.CylinderGeometry(0.018, 0.02, 0.75, 6), WOOD, bone, { x: h.x, y: h.y, z: h.z + 0.25, rx: Math.PI / 2 });
+    put(new THREE.BoxGeometry(0.02, 0.18, 0.14), IRON, bone, { x: h.x, y: h.y + 0.07, z: h.z + 0.56 });
   };
   const dagger = (s: "L" | "R") => {
     const h = hand(s);
@@ -319,6 +323,9 @@ export function gear(kit: Kit, v: Variant, team: THREE.Color): THREE.BufferGeome
     case "militia":
       torsoShell("#7a6040"); put(new THREE.BoxGeometry(0.07, 0.55, 0.3), team, "spine.002", { y: 1.3, z: -0.01, rz: 0.6 });
       belt(); helmet("cap"); axe(); shield("round"); break;
+    case "berserker":
+      torsoShell("#6d4435"); belt(); axe(); axe("L");
+      panel(0.24, 0.27, team, skirtSkin, 0.88, 0.135, 0.04); break;
     case "crossbow": torsoShell("#a08a64"); tabard(0.3); belt(); helmet("kettle"); crossbow(); break;
     case "mage": torsoShell("#3b3550", 0.95, 0.95); robe(team, GOLD); belt(GOLD); hood(team); staff("#bfe6ff"); break;
     case "priest":

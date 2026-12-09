@@ -18,11 +18,11 @@ const scoutPortraits: Record<string, number> = {
   "Ivor Stone": 14, "Jessa Reed": 13, "Kellan Rook": 14, "Lysa Dunn": 15,
 };
 
-function PortraitTile({ atlas, index, columns, rows, className, rank }: {
-  atlas: string; index: number; columns: number; rows: number; className?: string; rank?: number;
+function PortraitTile({ atlas, index, columns, rows, className, rank, format = "png" }: {
+  atlas: string; index: number; columns: number; rows: number; className?: string; rank?: number; format?: "png" | "webp";
 }) {
   return <span aria-hidden="true" className={`leadership-portrait${className ? ` ${className}` : ""}`} style={{
-    backgroundImage: `url(${import.meta.env.BASE_URL}art/${atlas}.png)`,
+    backgroundImage: `url(${import.meta.env.BASE_URL}art/${atlas}.${format})`,
     backgroundSize: `${columns * 100}% ${rows * 100}%`,
     backgroundPosition: `${(index % columns) * 100 / Math.max(1, columns - 1)}% ${Math.floor(index / columns) * 100 / Math.max(1, rows - 1)}%`,
   }}>{rank !== undefined && <span className="company-portrait-rank">{["I", "II", "III", "IV", "V"][rank - 1]}</span>}</span>;
@@ -48,7 +48,7 @@ const armyPortraits = { infantry: 0, ranged: 1, cavalry: 2, siege: 3, support: 0
 
 const companyAtlases = {
   "companies-infantry": ["footmen", "militia", "longbow_company"],
-  "companies-specialists": ["mounted_patrol", "field_mages", "chaplain_company"],
+  "companies-specialists": [null, "field_mages", "chaplain_company"],
   "companies-siege": ["bolt_thrower_crew", "trebuchet_company", "royal_guard"],
 };
 const companyPortraits = new Map(Object.entries(companyAtlases).flatMap(([atlas, ids]) =>
@@ -56,15 +56,21 @@ const companyPortraits = new Map(Object.entries(companyAtlases).flatMap(([atlas,
 ));
 
 const specializationPortraits = [
-  "ash_pikemen", "velvet_duelists", "sunward_oathkeepers", "oak_crossbowmen",
+  "ash_pikemen", null, "sunward_oathkeepers", "oak_crossbowmen",
   "cinder_hexers", "rime_invokers", "grove_wardens", "amber_physicians",
-  "iron_lancers", "heath_bowriders", "bronze_fieldguns", "ember_mortars",
+  null, "heath_bowriders", "bronze_fieldguns", "ember_mortars",
 ];
+
+const stormwindPortraits = ["royal_guard", "velvet_duelists", "mounted_patrol", "iron_lancers"];
 
 type PortrayedCompany = CompanyDef & { level?: number };
 
 export function CompanyPortrait({ company, className }: { company: PortrayedCompany; className?: string }) {
   const level = company.level ?? 1;
+  const stormwind = stormwindPortraits.indexOf(company.id);
+  if (stormwind >= 0 && (company.id !== "royal_guard" || level < 3))
+    return <PortraitTile atlas="companies-stormwind" index={stormwind} columns={2} rows={2}
+      className={className} rank={level} format="webp" />;
   if (company.id === "field_priests") return <PortraitTile atlas="companies-priest" index={0} columns={1} rows={1}
     className={className} rank={level} />;
   const specialization = specializationPortraits.indexOf(company.id);
