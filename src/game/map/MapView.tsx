@@ -31,9 +31,12 @@ import { dryTerrainBorders, isWaterTerrain, PAPER_SCALE, terrainPaletteTexture, 
 import { ScenicTerrain } from "./ScenicMap";
 import { ContinentalPaintings, ILLUSTRATED_AREAS } from "./ContinentalPaintings";
 import { ElwynnRoads, isElwynnRoad } from "./ElwynnRoads";
+import { AERIAL_AREAS, AerialTerrain } from "./AerialTerrain";
+
+const AERIAL_SKIP = new Set(Object.keys(AERIAL_AREAS));
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
-export type MapStyle = "scenic" | "atlas";
+export type MapStyle = "scenic" | "atlas" | "aerial";
 
 interface Props {
   data: GameData;
@@ -86,7 +89,8 @@ export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
   const box = useRef<HTMLDivElement>(null);
   const ocean = props.data.world.id === "continent-1";
-  const scenic = ocean && props.mode === "terrain" && props.mapStyle === "scenic";
+  const scenic = ocean && props.mode === "terrain" && (props.mapStyle === "scenic" || props.mapStyle === "aerial");
+  const aerial = scenic && props.mapStyle === "aerial";
   const landBorders = useMemo(() => dryTerrainBorders(props.data.world), [props.data.world]);
   const graph = useMemo(() => new CityGraph(props.data.world, props.data.content), [props.data.world, props.data.content]);
   const cells = useMemo(() => cityCells(props.data.world), [props.data.world]);
@@ -137,14 +141,15 @@ export function MapView(props: Props) {
       >
         <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
         <CameraRig size={[w, h]} focus={props.focus} active onZoomIn={zoomIn} aerial={scenic}
-          initialView={scenic ? ELWYNN_OVERVIEW : undefined} />
+          initialView={scenic ? ELWYNN_OVERVIEW : undefined} minDistance={aerial ? 28 : undefined} />
         <>
           <color attach="background" args={[scenic ? "#264e5d" : ocean ? "#688781" : "#1b140d"]} />
           <Ground size={[w, h]} ocean={ocean} scenic={scenic} />
           <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} scenic={scenic} />
           {scenic && <Suspense fallback={null}><ScenicTerrain world={props.data.world} borders={landBorders} /></Suspense>}
           <Features data={props.data} ocean={ocean} scenic={scenic} />
-          {scenic && <ContinentalPaintings world={props.data.world} height={H.road - .75} />}
+          {scenic && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : undefined} />}
+          {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .9} /></Suspense>}
           {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
           {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
           {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
@@ -152,11 +157,11 @@ export function MapView(props: Props) {
           <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
           {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
           <Roads data={props.data} mode={props.mode} scenic={scenic} />
-          {scenic && <ElwynnRoads world={props.data.world} height={H.road + .14} />}
+          {scenic && !aerial && <ElwynnRoads world={props.data.world} height={H.road + .14} />}
           <MarchRoutes routes={routes} height={worldRouteHeight} />
           {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
           {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
-          <Settlements data={props.data} state={props.state} scenic={scenic} />
+          <Settlements data={props.data} state={props.state} scenic={scenic} aerial={aerial} />
           <Outposts data={props.data} state={props.state} />
           <WildMarkers data={props.data} state={props.state} seen={seen} />
           <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
@@ -994,7 +999,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   );
 }
 
-function Settlements({ data, state, scenic }: { data: GameData; state: GameState; scenic: boolean }) {
+function Settlements({ data, state, scenic, aerial }: { data: GameData; state: GameState; scenic: boolean; aerial: boolean }) {
   const fort = useMemo(() => {
     const geo = new THREE.PlaneGeometry(32, 32);
     const uv = geo.getAttribute("uv");
@@ -1012,7 +1017,7 @@ function Settlements({ data, state, scenic }: { data: GameData; state: GameState
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
         const palisade = s.kind === "crossroads" && state.cities[s.id]?.buildings.includes("crossroads_palisade");
         const painted = scenic && ILLUSTRATED_AREAS.has(areas.get(s.region) ?? "");
-        if (painted && !palisade) return null;
+        if (painted && !palisade && !(aerial && s.kind === "capital")) return null;
         if (s.kind === "capital") return <City key={s.id} world={data.world} settlement={s} />;
         if (s.kind === "crossroads") return (
           <group key={s.id} position={[s.pos[0], H.road + 0.4, s.pos[1]]}>

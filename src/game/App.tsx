@@ -26,7 +26,7 @@ const SAVE_KEY = "azs.save.quick";
 const MAP_STYLE_KEY = "azs.map.style";
 
 function storedMapStyle(): MapStyle {
-  try { return localStorage.getItem(MAP_STYLE_KEY) === "atlas" ? "atlas" : "scenic"; }
+  try { const v = localStorage.getItem(MAP_STYLE_KEY); return v === "atlas" || v === "aerial" ? v : "scenic"; }
   catch { return "scenic"; }
 }
 

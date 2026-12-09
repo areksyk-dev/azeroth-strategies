@@ -15,7 +15,7 @@ export interface CameraFocus {
  * cursor, WASD/arrows pan, Home recentres. Distance is clamped; the look-at
  * point stays inside the map.
  */
-export function CameraRig({ size, focus, active = true, regional = false, onZoomIn, onZoomOut, aerial = false, initialView }: {
+export function CameraRig({ size, focus, active = true, regional = false, onZoomIn, onZoomOut, aerial = false, initialView, minDistance }: {
   size: Vec2;
   focus?: CameraFocus;
   active?: boolean;
@@ -24,6 +24,8 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
   onZoomOut?: () => void;
   aerial?: boolean;
   initialView?: { x: number; z: number; distance: number };
+  /** Closest zoom (world units); the aerial terrain lets the camera come much closer. */
+  minDistance?: number;
 }) {
   const { camera, gl } = useThree();
   const target = useRef(new THREE.Vector3(initialView?.x ?? size[0] / 2, 0, initialView?.z ?? size[1] / 2));
@@ -31,7 +33,7 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
   const dist = useRef(initialView?.distance ?? initialDistance);
   const goal = useRef({ x: target.current.x, z: target.current.z, d: dist.current });
   const keys = useRef(new Set<string>());
-  const minD = regional ? 24 : 120;
+  const minD = minDistance ?? (regional ? 24 : 120);
   const maxD = Math.max(minD, Math.max(...size) * (regional ? 2 : 1.4));
 
   useEffect(() => {
@@ -140,7 +142,7 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
     camera.position.set(target.current.x, dist.current * Math.cos(tilt * 0.9), target.current.z + dist.current * Math.sin(tilt));
     camera.lookAt(target.current);
     const perspective = camera as THREE.PerspectiveCamera;
-    perspective.near = regional ? 1 : 20;
+    perspective.near = regional ? 1 : Math.min(20, dist.current * 0.25);
     perspective.far = Math.max(dist.current * 6, regional ? Math.max(...size) * 2 : 0);
     perspective.updateProjectionMatrix();
     camera.updateMatrixWorld();
