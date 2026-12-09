@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "frameSize": [
+    192,
+    192
+  ],
+  "columns": 10,
+  "rows": 5,
+  "pitch": 57,
+  "pivot": [
+    0.5,
+    0.5873477697665607
+  ],
+  "worldUnitsPerFrame": 5.3,
+  "directions": [
+    {
+      "name": "south",
+      "angle": 0
+    }
+  ],
+  "clips": {
+    "idle": {
+      "firstColumn": 0,
+      "frames": 2,
+      "frameMs": 480,
+      "loop": true
+    },
+    "walk": {
+      "firstColumn": 2,
+      "frames": 4,
+      "frameMs": 170,
+      "loop": true
+    },
+    "action": {
+      "firstColumn": 6,
+      "frames": 4,
+      "frameMs": 170,
+      "loop": false
+    }
+  },
+  "companies": [
+    {
+      "id": "footmen",
+      "names": [
+        "Footmen",
+        "Trained Footmen",
+        "Veteran Footmen",
+        "Elite Footmen",
+        "Renowned Footmen"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/footmen.webp"
+      }
+    },
+    {
+      "id": "militia",
+      "names": [
+        "Militia",
+        "Trained Militia",
+        "Veteran Militia",
+        "Elite Militia",
+        "Renowned Militia"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/militia.webp"
+      }
+    },
+    {
+      "id": "longbow_company",
+      "names": [
+        "Elwynn Longbowmen",
+        "Trained Elwynn Longbowmen",
+        "Veteran Elwynn Longbowmen",
+        "Elite Elwynn Longbowmen",
+        "Renowned Elwynn Longbowmen"
+      ],
+      "recruitable": true,
+      "action": "shoot",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/longbow_company.webp"
+      }
+    },
+    {
+      "id": "mounted_patrol",
+      "names": [
+        "Stormwind Light Cavalry",
+        "Trained Stormwind Light Cavalry",
+        "Veteran Stormwind Light Cavalry",
+        "Elite Stormwind Light Cavalry",
+        "Renowned Stormwind Light Cavalry"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/mounted_patrol.webp"
+      }
+    },
+    {
+      "id": "field_mages",
+      "names": [
+        "Stormwind Battle Mages",
+        "Trained Stormwind Battle Mages",
+        "Veteran Stormwind Battle Mages",
+        "Elite Stormwind Battle Mages",
+        "Renowned Stormwind Battle Mages"
+      ],
+      "recruitable": true,
+      "action": "cast",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/field_mages.webp"
+      }
+    },
+    {
+      "id": "bolt_thrower_crew",
+      "names": [
+        "Stormwind Ballista Crew",
+        "Trained Stormwind Ballista Crew",
+        "Veteran Stormwind Ballista Crew",
+        "Elite Stormwind Ballista Crew",
+        "Renowned Stormwind Ballista Crew"
+      ],
+      "recruitable": true,
+      "action": "fire",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/bolt_thrower_crew.webp"
+      }
+    },
+    {
+      "id": "trebuchet_company",
+      "names": [
+        "Stormwind Trebuchet Crew",
+        "Trained Stormwind Trebuchet Crew",
+        "Veteran Stormwind Trebuchet Crew",
+        "Elite Stormwind Trebuchet Crew",
+        "Renowned Stormwind Trebuchet Crew"
+      ],
+      "recruitable": true,
+      "action": "fire",
+      "worldUnitsPerFrame": 7.2,
+      "atlases": {
+        "south": "south/trebuchet_company.webp"
+      }
+    },
+    {
+      "id": "royal_guard",
+      "names": [
+        "Stormwind Royal Guard",
+        "Trained Stormwind Royal Guard",
+        "Veteran Stormwind Royal Guard",
+        "Elite Stormwind Royal Guard",
+        "Renowned Stormwind Royal Guard"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/royal_guard.webp"
+      }
+    },
+    {
+      "id": "ash_pikemen",
+      "names": [
+        "Westfall Pikemen",
+        "Trained Westfall Pikemen",
+        "Veteran Westfall Pikemen",
+        "Elite Westfall Pikemen",
+        "Renowned Westfall Pikemen"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/ash_pikemen.webp"
+      }
+    },
+    {
+      "id": "velvet_duelists",
+      "names": [
+        "Redridge Berserkers",
+        "Trained Redridge Berserkers",
+        "Veteran Redridge Berserkers",
+        "Elite Redridge Berserkers",
+        "Renowned Redridge Berserkers"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/velvet_duelists.webp"
+      }
+    },
+    {
+      "id": "sunward_oathkeepers",
+      "names": [
+        "Northshire Shieldbearers",
+        "Trained Northshire Shieldbearers",
+        "Veteran Northshire Shieldbearers",
+        "Elite Northshire Shieldbearers",
+        "Renowned Northshire Shieldbearers"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/sunward_oathkeepers.webp"
+      }
+    },
+    {
+      "id": "oak_crossbowmen",
+      "names": [
+        "Darkshire Crossbowmen",
+        "Trained Darkshire Crossbowmen",
+        "Veteran Darkshire Crossbowmen",
+        "Elite Darkshire Crossbowmen",
+        "Renowned Darkshire Crossbowmen"
+      ],
+      "recruitable": true,
+      "action": "shoot",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/oak_crossbowmen.webp"
+      }
+    },
+    {
+      "id": "cinder_hexers",
+      "names": [
+        "Mage Quarter Warlocks",
+        "Trained Mage Quarter Warlocks",
+        "Veteran Mage Quarter Warlocks",
+        "Elite Mage Quarter Warlocks",
+        "Renowned Mage Quarter Warlocks"
+      ],
+      "recruitable": true,
+      "action": "cast",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/cinder_hexers.webp"
+      }
+    },
+    {
+      "id": "grove_wardens",
+      "names": [
+        "Grove Druids",
+        "Trained Grove Druids",
+        "Veteran Grove Druids",
+        "Elite Grove Druids",
+        "Renowned Grove Druids"
+      ],
+      "recruitable": false,
+      "action": "heal",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/grove_wardens.webp"
+      }
+    },
+    {
+      "id": "amber_physicians",
+      "names": [
+        "Stormwind Field Medics",
+        "Trained Stormwind Field Medics",
+        "Veteran Stormwind Field Medics",
+        "Elite Stormwind Field Medics",
+        "Renowned Stormwind Field Medics"
+      ],
+      "recruitable": true,
+      "action": "treat",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/amber_physicians.webp"
+      }
+    },
+    {
+      "id": "iron_lancers",
+      "names": [
+        "Stormwind Heavy Cavalry",
+        "Trained Stormwind Heavy Cavalry",
+        "Veteran Stormwind Heavy Cavalry",
+        "Elite Stormwind Heavy Cavalry",
+        "Renowned Stormwind Heavy Cavalry"
+      ],
+      "recruitable": true,
+      "action": "strike",
+      "worldUnitsPerFrame": 8,
+      "atlases": {
+        "south": "south/iron_lancers.webp"
+      }
+    },
+    {
+      "id": "heath_bowriders",
+      "names": [
+        "Heath Bowriders",
+        "Trained Heath Bowriders",
+        "Veteran Heath Bowriders",
+        "Elite Heath Bowriders",
+        "Renowned Heath Bowriders"
+      ],
+      "recruitable": false,
+      "action": "shoot",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/heath_bowriders.webp"
+      }
+    },
+    {
+      "id": "bronze_fieldguns",
+      "names": [
+        "Stormwind Field Guns",
+        "Trained Stormwind Field Guns",
+        "Veteran Stormwind Field Guns",
+        "Elite Stormwind Field Guns",
+        "Renowned Stormwind Field Guns"
+      ],
+      "recruitable": true,
+      "action": "fire",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/bronze_fieldguns.webp"
+      }
+    },
+    {
+      "id": "ember_mortars",
+      "names": [
+        "Stormwind Mortar Crew",
+        "Trained Stormwind Mortar Crew",
+        "Veteran Stormwind Mortar Crew",
+        "Elite Stormwind Mortar Crew",
+        "Renowned Stormwind Mortar Crew"
+      ],
+      "recruitable": true,
+      "action": "fire",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/ember_mortars.webp"
+      }
+    },
+    {
+      "id": "field_priests",
+      "names": [
+        "Northshire Field Priests",
+        "Trained Northshire Field Priests",
+        "Veteran Northshire Field Priests",
+        "Elite Northshire Field Priests",
+        "Renowned Northshire Field Priests"
+      ],
+      "recruitable": true,
+      "action": "heal",
+      "worldUnitsPerFrame": 5.3,
+      "atlases": {
+        "south": "south/field_priests.webp"
+      }
+    }
+  ]
+}

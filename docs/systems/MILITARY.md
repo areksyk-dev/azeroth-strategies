@@ -10,6 +10,14 @@ Zakres M3 według [planu](../PLAN.md), rozwijany na podstawie [GDD §10–13](..
 - We własnej osadzie można przydzielić generała. Jeden generał dowodzi jedną armią i może równocześnie pełnić urząd w radzie. Każdy jego poziom daje 4% bazowej premii do tempa marszu. Panel oddziału podaje cel i pozostały czas całej trasy. Werbunek, skład, dowódca i marsz są częścią zapisu kampanii.
 - Szablony, zaopatrzenie polowe, rozstrzyganie bitew i oblężenia należą do kolejnych prac M3.
 
+[Animowane sylwetki kompanii](COMPANY_SPRITES.md) opisują klatki poziomów I–V oraz eksport dodatkowych ujęć.
+
+## Do zrobienia — awans kompanii za doświadczenie
+
+- [ ] Przyznawać XP poszczególnym kompaniom za udział w bitwach. Zapisywać XP przy pozycji kompanii w armii, aby przenoszenie między armiami, uzupełnianie strat i przezbrojenie zachowywały jej doświadczenie.
+- [ ] Ustalić progi XP dla poziomów II–V. Awans zachowuje typ kompanii i zmienia jej poziom oraz nazwę stopnia. Raport bitwy i panel armii pokazują zdobyte XP, kolejny próg i awans.
+- [ ] Werbunek od razu na wyższym poziomie odblokowywać osobno przez technologie i rozwój koszar. Zapisy sprzed wprowadzenia XP mają zachować poziomy posiadanych kompanii.
+
 ## Przepływ rozgrywki
 
 1. Gracz rekrutuje i szkoli oddziały z dostępnych definicji. Dane określają klasy oddziałów, parametry, koszty, wymagania i limity. Zapisywanie składu jako szablonu należy do kolejnych prac M3.
