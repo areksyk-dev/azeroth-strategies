@@ -213,7 +213,8 @@ export function App({ data: rawData }: { data: GameData }) {
         }}
       />
       <div className="vignette" />
-      <TopBar data={data} state={state} engine={engine} speed={client.speed} onSpeed={setSpeed} onMenu={() => setMenu(true)} />
+      <TopBar data={data} state={state} engine={engine} speed={client.speed} onSpeed={setSpeed} onMenu={() => setMenu(true)}
+        onOpenDiplomacy={() => { setAlertPanel(undefined); setTab("diplomacy"); }} />
       <CampaignAlerts engine={engine} onOpen={openAlert} />
       <LeftNav tab={tab} onTab={(t) => {
         setAlertPanel(undefined);
