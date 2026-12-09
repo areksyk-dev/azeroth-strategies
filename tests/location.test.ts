@@ -1,4 +1,7 @@
 import { spriteDirection } from "../src/game/location/spriteDirections";
+import { resourcePoint, resourceSites } from "../src/game/location/resourceSites";
+import { workTrack } from "../src/game/location/workTrack";
+import { Engine } from "../src/core/sim/engine";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameData, WorldDef } from "../src/core/data/types";
@@ -74,4 +77,34 @@ it("selects perspective by road heading and holds it through threshold jitter", 
   expect(spriteDirection(rad(69), 1)).toBe(1);
   expect(spriteDirection(rad(74), 1)).toBe(0);
   expect(spriteDirection(rad(-90 + 1080))).toBe(4);
+});
+
+it("conceals the deposits of an unsurveyed location and matches a revealed deposit to its building", () => {
+  const engine = Engine.newGame(testData());
+  const faction = engine.state.player;
+  const city = [...engine.cityById.values()].find((candidate) =>
+    !engine.isSurveyed(faction, candidate.id) &&
+    engine.deposits(candidate.id).some((entry) => engine.buildingFor(entry.resource)))!;
+  expect(city).toBeDefined();
+  const before = resourceSites(engine, faction, city.id);
+  expect(before).toEqual([{ name: "Nierozpoznane zasoby", icon: "compass", status: "unexplored" }]);
+
+  engine.state.factions[faction].surveyed.push(city.id);
+  const known = resourceSites(engine, faction, city.id);
+  expect(known.map(({ resource, amount }) => ({ resource, amount }))).toEqual(engine.deposits(city.id));
+  const workable = known.find(({ building }) => building)!;
+  expect(workable.building?.resource).toBe(workable.resource);
+  expect(workable.status).toBe("free");
+});
+
+it("uses authored resource points and routes builders around blocked terrain", () => {
+  expect(resourcePoint(loc, "food", 1)).toEqual([889, 595]);
+  const fallback = resourcePoint({ ...loc, resourceAnchors: undefined }, "food", 1);
+  expect(fallback).not.toEqual([889, 595]);
+  expect(resourcePoint({ ...loc, resourceAnchors: { food: [1800, 100] } }, "food", 1)).toEqual(fallback);
+  const groundAt = (x: number, y: number) => x >= 32 && x < 48 && y < 48 ? 0 : 170;
+  const track = workTrack([12, 12], [68, 12], [80, 80], groundAt);
+  expect(track.at(track.length).p).toEqual([68, 12]);
+  expect(track.pts.some(([, y]) => y >= 48)).toBe(true);
+  for (let d = 0; d < track.length; d += 2) expect(groundAt(...track.at(d).p)).toBeGreaterThan(0);
 });

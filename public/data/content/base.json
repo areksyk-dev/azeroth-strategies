@@ -4,7 +4,7 @@
       "id": "gold",
       "name": "Złoto",
       "description": "Finansuje budowę, utrzymanie osad i werbunek oddziałów.",
-      "icon": "coin",
+      "icon": "res-gold",
       "color": "#e8c15a",
       "topBar": true
     },
@@ -12,7 +12,7 @@
       "id": "food",
       "name": "Żywność",
       "description": "Wyżywienie mieszkańców i prowiant potrzebny przy werbunku kawalerii.",
-      "icon": "wheat",
+      "icon": "res-food",
       "color": "#9fc25a",
       "topBar": true
     },
@@ -20,7 +20,7 @@
       "id": "wood",
       "name": "Drewno",
       "description": "Materiał budowlany i rzemieślniczy. Odlewnia w Stormwind używa go jako paliwa.",
-      "icon": "log",
+      "icon": "res-wood",
       "color": "#b07a45",
       "topBar": true
     },
@@ -28,7 +28,7 @@
       "id": "stone",
       "name": "Kamień",
       "description": "Materiał do wznoszenia budynków, murów i fortyfikacji.",
-      "icon": "stone",
+      "icon": "res-stone",
       "color": "#a7a39a",
       "topBar": true
     },
@@ -36,7 +36,7 @@
       "id": "ore",
       "name": "Ruda",
       "description": "Surowiec dla odlewni. W Jangolode przerób rudy przynosi złoto.",
-      "icon": "ore",
+      "icon": "res-ore",
       "color": "#c9805e",
       "topBar": true
     },
@@ -44,70 +44,70 @@
       "id": "alloys",
       "name": "Materiały wojskowe",
       "description": "Potrzebne do wyposażenia oddziałów oblężniczych i gwardii królewskiej oraz rozbudowy fortyfikacji.",
-      "icon": "anvil",
+      "icon": "res-alloys",
       "color": "#9fb3c8",
       "topBar": true
     },
     {
       "id": "goods",
       "name": "Dobra konsumpcyjne",
-      "icon": "crate",
+      "icon": "res-goods",
       "color": "#d39b6a",
       "topBar": true
     },
     {
       "id": "mana",
       "name": "Mana",
-      "icon": "crystal",
+      "icon": "res-mana",
       "color": "#7fa8ff",
       "topBar": true
     },
     {
       "id": "research",
       "name": "Badania",
-      "icon": "book",
+      "icon": "res-research",
       "color": "#8fd0d8",
       "topBar": false
     },
     {
       "id": "research_magic",
       "name": "Magic Research",
-      "icon": "crystal",
+      "icon": "res-magic",
       "color": "#ac7af3",
       "topBar": true
     },
     {
       "id": "research_engineering",
       "name": "Engineering Research",
-      "icon": "gear",
+      "icon": "res-engineering",
       "color": "#f0a75c",
       "topBar": true
     },
     {
       "id": "research_society",
       "name": "Social Research",
-      "icon": "book",
+      "icon": "res-society",
       "color": "#83c7a6",
       "topBar": true
     },
     {
       "id": "unity",
       "name": "Jedność",
-      "icon": "banner",
+      "icon": "res-unity",
       "color": "#d68fd0",
       "topBar": true
     },
     {
       "id": "influence",
       "name": "Wpływy",
-      "icon": "crown",
+      "icon": "res-influence",
       "color": "#e0a050",
       "topBar": true
     },
     {
       "id": "manpower",
       "name": "Rezerwy wojskowe",
-      "icon": "helm",
+      "icon": "res-manpower",
       "color": "#c86a5a",
       "topBar": true
     }

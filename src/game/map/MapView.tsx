@@ -1,3 +1,4 @@
+import type { Engine } from "../../core/sim/engine";
 import { armyPower, formatPower } from "../../core/battle/profiles";
 import { equippedCompany } from "../../core/sim/armory";
 import { companyProfile } from "../../core/sim/companies";
@@ -33,6 +34,7 @@ export type MapMode = "political" | "terrain" | "regions" | "logistics";
 interface Props {
   data: GameData;
   state: GameState;
+  engine: Engine;
   mode: MapMode;
   selected: Id | null;
   onSelect: (id: Id | null) => void;
@@ -59,6 +61,7 @@ export interface MapMenu {
   y: number;
   city?: Id;
   unit?: number;
+  site?: { resource?: Id };
 }
 
 /** Things every layer needs: the road network between cities, the cities the player has heard of, the territory of each city. */
@@ -103,25 +106,20 @@ export function MapView(props: Props) {
   const settlementsById = useMemo(() => new Map(props.data.world.settlements.map((s) => [s.id, s])), [props.data.world]);
   const place = region && (picked && settlementsById.get(picked)?.region === region.id ? picked
     : (props.data.world.settlements.find((s) => s.region === region.id && s.role === "center") ?? props.data.world.settlements.find((s) => s.region === region.id))?.id);
-  // Places that have a painted 2D map (public/maps2d/index.json). Only those can be entered for now.
-  const [painted, setPainted] = useState<Set<Id>>(new Set());
-  useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}maps2d/index.json`).then((r) => r.json()).then((ids: Id[]) => setPainted(new Set(ids))).catch(() => {});
-  }, []);
   const centreOf = useCallback((regionId: Id) => (props.data.world.settlements.find((s) => s.region === regionId && s.role === "center")
     ?? props.data.world.settlements.find((s) => s.region === regionId))?.id, [props.data.world]);
   const goToPlace = useCallback((id: Id) => {
     const s = settlementsById.get(id);
-    if (!s || !painted.has(id)) return;
+    if (!s) return;
     setPicked(id);
     if (s.region !== props.regional) onRegionView(s.region);
-  }, [settlementsById, props.regional, onRegionView, painted]);
+  }, [settlementsById, props.regional, onRegionView]);
   return (
     <MapCtx.Provider value={ctx}>
-    {region && place && painted.has(place) ? (
-      <LocationView key={region.id} data={props.data} state={props.state} region={region} place={place} graph={graph} seen={seen}
+    {region && place ? (
+      <LocationView key={place} data={props.data} state={props.state} engine={props.engine} region={region} place={place} graph={graph} seen={seen}
         dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
-        painted={painted} onPlace={goToPlace} onSelectCity={props.onSelectCity} onOrder={props.onOrder}
+        onPlace={goToPlace} onSelectCity={props.onSelectCity} onOrder={props.onOrder}
         onContext={props.onContext} onZoomOut={zoomOut} />
     ) : (
     <Canvas
@@ -159,13 +157,19 @@ export function MapView(props: Props) {
       </Canvas>
     )}
     <div ref={box} className="unit-selection-box" aria-hidden="true" />
-    {region && place && painted.has(place) ? (
+    {region && place ? (
       <div className="region-view-controls">
-        <span>{region.name}</span>
+        <label>
+          <span>{region.name}</span>
+          <select aria-label="Miejsce w podregionie" value={place} onChange={(event) => goToPlace(event.currentTarget.value)}>
+            {props.data.world.settlements.filter((entry) => entry.region === region.id).map((entry) =>
+              <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          </select>
+        </label>
         <button type="button" className="btn" onClick={zoomOut}>Wróć na mapę świata</button>
       </div>
     ) : selectedRegion && (
-      <RegionBar data={props.data} state={props.state} region={selectedRegion} canEnter={painted.has(centreOf(selectedRegion.id) ?? "")}
+      <RegionBar data={props.data} state={props.state} region={selectedRegion} canEnter={!!centreOf(selectedRegion.id)}
         onEnter={() => { setPicked(null); onRegionView(selectedRegion.id); }} />
     )}
     </MapCtx.Provider>
@@ -1136,8 +1140,8 @@ function RegionBar({ data, state, region, canEnter, onEnter }: { data: GameData;
         <small>{places.map((s) => s.name).join(", ")}</small>
         <small>{factions.length ? factions.map((f) => <span key={f!.id}><span className="chip" style={{ background: f!.color }} /> {f!.name} </span>) : "Ziemia niczyja"}</small>
       </div>
-      <button type="button" className="rbtn" disabled={!canEnter} onClick={onEnter} title={canEnter ? undefined : "Ta kraina nie ma jeszcze mapy 2D"}>
-        {canEnter ? "Wejdź do podregionu" : "Mapa 2D wkrótce"}
+      <button type="button" className="rbtn" disabled={!canEnter} onClick={onEnter} title={canEnter ? undefined : "Brak osady w tym podregionie"}>
+        {canEnter ? "Wejdź do podregionu" : "Brak osady"}
       </button>
     </div>
   );
