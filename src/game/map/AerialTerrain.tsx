@@ -118,6 +118,12 @@ const terrainFragment = /* glsl */ `
     float r = smoothstep(0.35, 0.65, A.b + (n2 - 0.5) * 0.3);
     col = mix(col, tile(tRock, vW, 9.0), r);
 
+    // Micro relief: small hummocks in the meadow, tree clumps in the forest, lit from the north-west.
+    float fq = mix(0.5, 1.8, f);
+    float e = 0.12;
+    float hc = fbm(vW * fq), hx = fbm((vW + vec2(e, 0.0)) * fq), hy = fbm((vW + vec2(0.0, e)) * fq);
+    float micro = dot(vec2(hx - hc, hy - hc) / e, vec2(-0.7, -0.7)) / fq;
+    col *= clamp(1.0 + micro * mix(0.5, 0.9, f), 0.7, 1.3);
     // Hill shading from the baked relief.
     col *= clamp(0.1 + light * 1.8, 0.2, 1.6);
     // Wet ground darkens right under the water meshes.

@@ -158,7 +158,7 @@ area_mask = poly_mask([ring for r in area_regions for ring in rings[r["id"]]])
 
 # ---- height ---------------------------------------------------------------------------------------------------
 print("height...")
-h = 0.05 * fbm(320, 4) + 0.035 * fbm(70, 5) + hills * 0.14 * fbm(110, 5)
+h = 0.06 * fbm(320, 4) + 0.07 * fbm(55, 5) + 0.025 * fbm(14, 4) + hills * 0.16 * fbm(110, 5)  # rolling hills everywhere
 mnt = poly_mask([f["points"] for f in mountains], [hh for f in mountains for hh in f.get("holes", [])])
 mnt_soft = blur(mnt, 22)
 core = blur(mnt, 40)
@@ -222,20 +222,11 @@ h = blur(h.astype(np.float32), 0.7)
 # Lakes stay flat; rivers sit in their beds.
 h = h * (1 - blur(lake, 3)) + blur(lake, 3) * np.minimum(h, np.percentile(h, 8))
 
-# ---- light (hill shading) -----------------------------------------------------------------------------------------
-print("light...")
+# ---- slope of the bare ground (rock mask) ----------------------------------------------------------------------
 cell_km = 0.055 / PPU
-zx = np.gradient(h, axis=1) / cell_km * 4.0   # vertical exaggeration
-zy = np.gradient(h, axis=0) / cell_km * 4.0
-nz = 1 / np.sqrt(zx * zx + zy * zy + 1)
-nxv, nyv = -zx * nz, -zy * nz
-L = np.array([-0.55, -0.55, 0.63])            # from the north-west, like painted maps
-L /= np.linalg.norm(L)
-lam = nxv * L[0] + nyv * L[1] + nz * L[2]
-flat = L[2]
-cavity = h - blur(h, 6)
-light = 0.5 + np.tanh((lam - flat) * 1.1) * 0.42 + np.clip(cavity * 25, -0.12, 0.08)
-slope = 1 - nz
+gx0 = np.gradient(h, axis=1) / cell_km * 4.0
+gy0 = np.gradient(h, axis=0) / cell_km * 4.0
+slope = 1 - 1 / np.sqrt(gx0 * gx0 + gy0 * gy0 + 1)
 
 # ---- masks --------------------------------------------------------------------------------------------------------
 print("masks...")
@@ -273,6 +264,28 @@ forest *= (1 - smoothstep(0.15, 0.6, clear * 1.6)) * (1 - smoothstep(0.25, 0.8, 
 forest *= (1 - rock) * (1 - road_near * 0.9)
 forest = np.clip(forest * (1 - mnt_soft * 0.45), 0, 1)
 alpha = smoothstep(0.25, 0.75, blur(area_mask, 6))
+
+# ---- light: ground + forest canopy (trees stand ~20 m above the meadow), hill shading and cast shadows ----------
+print("light...")
+canopy = blur(forest, 0.6) * 0.022 * (0.8 + 0.4 * fbm(6, 3))
+hl = h + canopy
+zx = np.gradient(hl, axis=1) / cell_km * 5.0   # vertical exaggeration
+zy = np.gradient(hl, axis=0) / cell_km * 5.0
+nz = 1 / np.sqrt(zx * zx + zy * zy + 1)
+L = np.array([-0.55, -0.55, 0.63])            # from the north-west
+L /= np.linalg.norm(L)
+lam = (-zx * L[0] - zy * L[1] + L[2]) * nz
+flat = L[2]
+# Cast shadows: march towards the light; a higher point up-sun shades this one.
+sun_tan = L[2] / np.hypot(L[0], L[1])
+step_h = cell_km / 5.0 * sun_tan * 1.0          # height lost per pixel of distance (exaggerated units)
+shadow = np.zeros_like(hl)
+for k in range(1, 40):
+    up = np.roll(hl, (k, k), (0, 1))            # the point k px to the north-west
+    shadow = np.maximum(shadow, np.clip((up - hl - k * 1.4142 * step_h) * 60, 0, 1))
+shadow = blur(shadow, 0.8)
+cavity = hl - blur(hl, 5)
+light = 0.5 + np.tanh((lam - flat) * 1.3) * 0.44 + np.clip(cavity * 22, -0.14, 0.08) - shadow * 0.22
 
 # ---- write ----------------------------------------------------------------------------------------------------
 OUT.mkdir(parents=True, exist_ok=True)
