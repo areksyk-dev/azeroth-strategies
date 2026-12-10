@@ -24,11 +24,12 @@ import { TownView } from "./battle/TownView";
 import { BattlePrompt, CampaignBattle } from "./battle/CampaignBattle";
 
 const SAVE_KEY = "azs.save.quick";
-const MAP_STYLE_KEY = "azs.map.style";
+// A new key: the engraved atlas became the main map style, so earlier choices start over from it.
+const MAP_STYLE_KEY = "azs.map.style.v2";
 
 function storedMapStyle(): MapStyle {
-  try { const v = localStorage.getItem(MAP_STYLE_KEY); return v === "atlas" || v === "aerial" ? v : "scenic"; }
-  catch { return "scenic"; }
+  try { const v = localStorage.getItem(MAP_STYLE_KEY); return v === "atlas" || v === "aerial" || v === "scenic" ? v : "pencil"; }
+  catch { return "pencil"; }
 }
 
 export function App({ data: rawData }: { data: GameData }) {
