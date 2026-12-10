@@ -1781,6 +1781,216 @@
     "ev_murloc_fishery",
     "ev_murloc_pearls"
    ]
+  },
+  {
+   "id": "m_hogger",
+   "name": "Hogger",
+   "kind": "humanoid",
+   "city": "s_hogger_hill",
+   "hostile": true,
+   "strength": 720,
+   "description": "Wielki gnoll z klanu Riverpaw. Jego banda napada wozy na drodze do Westfall, a Straż Stormwind wyznaczyła nagrodę za jego głowę.",
+   "events": [
+    "ev_gnoll_hoard",
+    "ev_gnoll_banner",
+    "ev_gnoll_farmers"
+   ]
+  },
+  {
+   "id": "m_riverpaw_mongrels",
+   "name": "Riverpaw Mongrels",
+   "kind": "humanoid",
+   "city": "s_forests_edge",
+   "hostile": true,
+   "strength": 420,
+   "description": "Gnolle Riverpaw rozbiły obozy na skraju lasu i stąd wypuszczają się na farmy Westbrook.",
+   "events": [
+    "ev_gnoll_hoard",
+    "ev_gnoll_farmers"
+   ]
+  },
+  {
+   "id": "m_riverpaw_rim",
+   "name": "Riverpaw Pack",
+   "kind": "humanoid",
+   "city": "s_riverpaw_camp",
+   "hostile": true,
+   "strength": 480,
+   "description": "Sfora gnolli na północnym brzegu Stone Cairn Lake. Łowią w jeziorze i porywają owce z okolicznych zagród.",
+   "events": [
+    "ev_gnoll_banner",
+    "ev_gnoll_hoard"
+   ]
+  },
+  {
+   "id": "m_riverpaw_outrunners",
+   "name": "Riverpaw Outrunners",
+   "kind": "humanoid",
+   "city": "s_ridgepoint_tower",
+   "hostile": true,
+   "strength": 420,
+   "description": "Zwiadowcy gnolli krążą wokół Ridgepoint Tower i sprawdzają, czy załoga wieży jeszcze czuwa.",
+   "events": [
+    "ev_gnoll_banner",
+    "ev_gnoll_farmers"
+   ]
+  },
+  {
+   "id": "m_goldtooth",
+   "name": "Goldtooth",
+   "kind": "humanoid",
+   "city": "s_goldtooths_den",
+   "hostile": true,
+   "strength": 420,
+   "description": "Kobold, który nosi na szyi złoty ząb i trzyma w norze skrzynię z łupami z farm wokół Goldshire.",
+   "events": [
+    "ev_kobold_candles",
+    "ev_kobold_tools"
+   ]
+  },
+  {
+   "id": "m_fargodeep_kobolds",
+   "name": "Fargodeep Kobolds",
+   "kind": "humanoid",
+   "city": "s_fargodeep_mine",
+   "hostile": true,
+   "strength": 360,
+   "description": "„Nie zabieraj świecy!” Koboldy zajęły chodniki Fargodeep i nie wpuszczają górników.",
+   "events": [
+    "ev_kobold_tunnels",
+    "ev_kobold_candles"
+   ]
+  },
+  {
+   "id": "m_echo_ridge_kobolds",
+   "name": "Echo Ridge Kobolds",
+   "kind": "humanoid",
+   "city": "s_echo_ridge_mine",
+   "hostile": true,
+   "strength": 300,
+   "description": "Robotnicy koboldów kopią w Echo Ridge tuż za opactwem. Mnisi skarżą się na nocne stukanie kilofów.",
+   "events": [
+    "ev_kobold_tools",
+    "ev_kobold_tunnels"
+   ]
+  },
+  {
+   "id": "m_mother_fang",
+   "name": "Mother Fang",
+   "kind": "spider",
+   "city": "s_jasperlode_mine",
+   "hostile": true,
+   "strength": 480,
+   "description": "Ogromna pajęczyca w głębi Jasperlode. Jej młode oplatają szyby kopalni grubą siecią.",
+   "events": [
+    "ev_spider_silk",
+    "ev_spider_venom"
+   ]
+  },
+  {
+   "id": "m_morgaine",
+   "name": "Morgaine the Sly",
+   "kind": "humanoid",
+   "city": "s_thieves_camp",
+   "hostile": true,
+   "strength": 480,
+   "description": "Przywódczyni złodziei Defias w Elwynn. Z obozu w lesie wysyła rzezimieszków na Brackwell i drogę do Eastvale.",
+   "events": [
+    "ev_bandit_ledger",
+    "ev_captives_freed"
+   ]
+  },
+  {
+   "id": "m_defias_cutpurses",
+   "name": "Defias Cutpurses",
+   "kind": "humanoid",
+   "city": "s_mirror_lake_orchard",
+   "hostile": true,
+   "strength": 360,
+   "description": "Bandyci Defias zajęli sad przy Mirror Lake i sprzedają jabłka właścicielowi, któremu je ukradli.",
+   "events": [
+    "ev_bandit_ledger",
+    "ev_survey_orchard"
+   ]
+  },
+  {
+   "id": "m_defias_thugs",
+   "name": "Defias Thugs",
+   "kind": "humanoid",
+   "city": "s_northshire_vineyards",
+   "hostile": true,
+   "strength": 300,
+   "description": "Zbiry Defias kryją się między krzewami winorośli Northshire i palą stodoły przy winnicy.",
+   "events": [
+    "ev_bandit_ledger",
+    "ev_captives_freed"
+   ]
+  },
+  {
+   "id": "m_defias_smugglers",
+   "name": "Defias Smugglers",
+   "kind": "humanoid",
+   "city": "s_jerods_landing",
+   "hostile": true,
+   "strength": 420,
+   "description": "Przemytnicy Defias przeładowują nocą łodzie na przystani Jeroda, w górę rzeki do Westfall.",
+   "events": [
+    "ev_bandit_ledger",
+    "ev_pirate_cache"
+   ]
+  },
+  {
+   "id": "m_crystal_lake_murlocs",
+   "name": "Crystal Lake Murlocs",
+   "kind": "aquatic",
+   "city": "s_crystal_lake",
+   "hostile": true,
+   "strength": 300,
+   "description": "Murloki wyszły z Crystal Lake i założyły na brzegu wioskę z trzciny. Rybacy nie zarzucają już sieci.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_fishery"
+   ]
+  },
+  {
+   "id": "m_kurtok",
+   "name": "Kurtok the Slayer",
+   "kind": "humanoid",
+   "city": "s_kurtoks_breach",
+   "hostile": true,
+   "strength": 660,
+   "description": "Ork z klanu Blackrock. Jego oddział przebił się przez góry do Northshire i trzyma wyłom w skałach.",
+   "events": [
+    "ev_orc_warchest",
+    "ev_orc_forge",
+    "ev_captives_freed"
+   ]
+  },
+  {
+   "id": "m_gruff_swiftbite",
+   "name": "Gruff Swiftbite",
+   "kind": "beast",
+   "city": "s_eagans_lodge",
+   "hostile": true,
+   "strength": 360,
+   "description": "Stary wilk-przywódca z lasów Elwynn. Myśliwi z chaty Eagana od lat próbują go wytropić.",
+   "events": [
+    "ev_beast_pelts",
+    "ev_beast_hunters"
+   ]
+  },
+  {
+   "id": "m_princess",
+   "name": "Princess",
+   "kind": "beast",
+   "city": "s_tyler_farm",
+   "hostile": false,
+   "strength": 300,
+   "description": "Wielka, nagrodzona na jarmarku maciora, która uciekła z zagrody i zdziczała w lesie. Lepiej jej nie drażnić.",
+   "events": [
+    "ev_beast_herbs",
+    "ev_wild_tale"
+   ]
   }
  ],
  "dungeons": [
@@ -2072,7 +2282,7 @@
   {
    "id": "d_fargodeep",
    "name": "Fargodeep Mine",
-   "city": "s_stonefield_farm",
+   "city": "s_fargodeep_mine",
    "description": "Pod polami farmy Stonefield leży stara kopalnia złota. Koboldy zajęły ją dawno temu, a farmerzy zamurowali wejście. Teraz mur jest rozbity od środka.",
    "stages": [
     {

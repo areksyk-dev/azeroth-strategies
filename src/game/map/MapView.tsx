@@ -671,7 +671,7 @@ function Sketches({ data }: { data: GameData }) {
     const decorative = data.world.sketches ?? [];
     const glyphs: Partial<Record<Id, SketchDef["kind"]>> = {
       village: "hut", major_site: "fort", lumber: "camp", mine: "camp", quarry: "camp", temple: "temple",
-      ruins: "tower", watchtower: "tower", port: "hut",
+      ruins: "tower", watchtower: "tower", port: "hut", camp: "camp",
     };
     const places = data.world.settlements.flatMap((s): SketchDef[] => {
       const kind = glyphs[s.kind];

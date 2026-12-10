@@ -128,8 +128,9 @@ function frameMask(world: WorldDef, { areas, frame, overlap = 110, bank, edgeFad
   const excluded = new Path2D();
   const local = ([x, z]: Vec2) => [(x - left) * scale, (z - north) * scale] as const;
   for (const region of world.regions) {
-    const exclude = excludeRegions?.includes(region.id);
-    if (!exclude && (regions ? !regions.includes(region.id) : !region.area || !areas.includes(region.area))) continue;
+    const group = region.parent ?? region.id;   // Elwynn's 40 subregions paint as their 6 old districts
+    const exclude = excludeRegions?.includes(group);
+    if (!exclude && (regions ? !regions.includes(group) : !region.area || !areas.includes(region.area))) continue;
     const destination = exclude ? excluded : path;
     for (const ring of regionRings(world, region)) {
       if (!ring.length) continue;

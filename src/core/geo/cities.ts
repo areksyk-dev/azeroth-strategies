@@ -50,6 +50,16 @@ export function anomalyOf(content: ContentDef, seed: number, cityId: Id) {
  */
 export function depositsOf(world: WorldDef, content: ContentDef, seed: number, city: SettlementDef): Deposit[] {
   if (city.kind === "crossroads") return [];
+  if (city.deposits) {
+    const own = bagToDeposits(city.deposits);
+    const an = anomalyOf(content, seed, city.id);
+    if (an?.deposit) for (const d of bagToDeposits(an.deposit)) {
+      const have = own.find((x) => x.resource === d.resource);
+      if (have) have.amount += d.amount;
+      else own.push(d);
+    }
+    return own.sort((a, b) => a.resource.localeCompare(b.resource));
+  }
   const kind = content.settlementKinds.find((k) => k.id === city.kind);
   const dep: Record<Id, number> = {};
   const add = (bag: ResourceBag, mul = 1) => {
