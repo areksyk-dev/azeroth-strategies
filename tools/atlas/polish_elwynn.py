@@ -10,6 +10,7 @@ tools/atlas/elwynn-forest-seeds.json.
 What it does:
   * forests: replaces the faded `continuous-forest` scatter with dense, fully
     inked "bouquets" of engraved groves, kept off roads, water, places, labels
+  * understory: engraved shrubs and grasses between woods and open ground
   * small details: wayside shrines at junctions, plank bridges where roads cross
     rivers, hay stacks and stones on open ground
   * water labels for Crystal Lake and Mirror Lake, short creeks linking the
@@ -39,6 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SVG = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "public/art/atlases/elwynn-pencil.svg"
 WORLD = ROOT / "public/data/worlds/continent-1.json"
 SEEDS = Path(__file__).with_name("elwynn-forest-seeds.json")
+UNDERSTORY = Path(__file__).with_name("elwynn-understory.webp")
 NS = "http://www.w3.org/2000/svg"
 N = {"s": NS}
 X0, Y0, W, H = 1696, 6550, 1506, 981
@@ -97,8 +99,15 @@ def line(draw, pts, width, fill=255):
 
 
 def grow(img, units):
-    size = int(units * RES) * 2 + 1
-    return img.filter(ImageFilter.MaxFilter(min(size, 61))) if size > 1 else img
+    radius = min(int(units * RES), 30)
+    if radius == 0:
+        return img
+    # The placement masks are binary, so a summed-area table can grow them in linear time.
+    size = 2 * radius + 1
+    padded = np.pad(np.asarray(img) > 127, ((radius + 1, radius), (radius + 1, radius)))
+    total = padded.cumsum(axis=0, dtype=np.uint32).cumsum(axis=1, dtype=np.uint32)
+    count = total[size:, size:] + total[:-size, :-size] - total[:-size, size:] - total[size:, :-size]
+    return Image.fromarray((count > 0).astype("uint8") * 255)
 
 
 # Land of Elwynn: the clip path the atlas already uses for its pigment.
@@ -226,114 +235,203 @@ for x, y in cand:
 # Kind of grove by place in the forest: firs in the hilly north-east, birches by water.
 
 
-def solid_grove(im: Image.Image, close: int = 9) -> Image.Image:
-    """Fill the inside of the engraved trees so crowns, branches and trunks hide what is behind."""
-    a = im.getchannel("A")
-    ink = a.point(lambda v: 255 if v > 40 else 0)
-    m = ink.filter(ImageFilter.MaxFilter(close))  # close gaps in the line art
-    w, h = m.size
-    pad = Image.new("L", (w + 2, h + 2), 0)
-    pad.paste(m, (1, 1))
-    ImageDraw.floodfill(pad, (0, 0), 128)  # everything reachable from outside
-    inside = pad.crop((1, 1, w + 1, h + 1)).point(lambda v: 0 if v == 128 else 255)
-    inside = ImageChops.lighter(inside.filter(ImageFilter.MinFilter(close - 2)), ink)
-    shade = (1.03 - 0.10 * np.linspace(0, 1, h))[:, None, None]  # a touch lighter at the top
-    fill = Image.fromarray(np.clip(np.array([146, 162, 102]) * shade * np.ones((h, w, 1)), 0, 255).astype("uint8"), "RGB").convert("RGBA")
-    fill.putalpha(inside.filter(ImageFilter.GaussianBlur(0.6)))
-    return Image.alpha_composite(fill, im)
-
-
-HEIGHT = {}
-for i in range(1, 7):
-    src = defs.find(f"s:image[@id='crisp-grove-{i}']", N)
-    raw = base64.b64decode(src.get("href").split(",", 1)[1])
-    out = io.BytesIO()
-    solid_grove(Image.open(io.BytesIO(raw)).convert("RGBA")).save(out, "WEBP", quality=88, method=6)
-    node = el("image", id=f"solid-grove-{i}", width="1", height=src.get("height"))
-    node.set("href", "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode())
+def embedded_image(identifier: str, image: Image.Image) -> etree._Element:
+    packed = io.BytesIO()
+    image.save(packed, "WEBP", lossless=True, method=5)
+    node = el("image", id=identifier, width="1", height=f"{image.height / image.width:.5f}")
+    node.set("href", "data:image/webp;base64," + base64.b64encode(packed.getvalue()).decode())
     defs.append(node)
-    HEIGHT[f"#solid-grove-{i}"] = float(src.get("height"))
+    return node
+
+
+def solid_grove(im: Image.Image, tone: tuple[int, int, int]) -> Image.Image:
+    """Give the engraved foliage opaque interiors and a little more weight to the lines."""
+    source_alpha = im.getchannel("A")
+    alpha = ImageChops.lighter(source_alpha, source_alpha.filter(ImageFilter.MaxFilter(3)).point(lambda v: round(v * .61)))
+    ink = alpha.point(lambda v: 255 if v > 49 else 0)
+    closed = ink.filter(ImageFilter.MaxFilter(9))
+    width, height = closed.size
+    border = Image.new("L", (width + 2, height + 2))
+    border.paste(closed, (1, 1))
+    ImageDraw.floodfill(border, (0, 0), 128)
+    interior = border.crop((1, 1, width + 1, height + 1)).point(lambda v: 0 if v == 128 else 255)
+    interior = ImageChops.lighter(interior.filter(ImageFilter.MinFilter(7)), ink)
+    light = (1.12 - 0.21 * np.linspace(0, 1, height))[:, None, None]
+    color = np.broadcast_to(np.array(tone) * light, (height, width, 3))
+    foliage = Image.fromarray(np.clip(color, 0, 255).astype("uint8")).convert("RGBA")
+    foliage.putalpha(interior.filter(ImageFilter.GaussianBlur(.60)))
+    lines = Image.new("RGBA", (width, height), (50, 59, 29))
+    lines.putalpha(alpha.point(lambda v: min(255, round(v * 1.13))))
+    return Image.alpha_composite(foliage, lines)
+
+
+GROVES = {}
+tones = [(143, 154, 87), (125, 146, 83), (149, 160, 92), (143, 159, 93),
+         (165, 169, 101), (135, 150, 88)]
+for i, tone in enumerate(tones, 1):
+    original = defs.find(f"s:image[@id='crisp-grove-{i}']", N)
+    raw = base64.b64decode(original.get("href").split(",", 1)[1])
+    grove = solid_grove(Image.open(io.BytesIO(raw)).convert("RGBA"), tone)
+    identifier = f"solid-grove-{i}"
+    embedded_image(identifier, grove)
+    GROVES[f"#{identifier}"] = grove.getchannel("A")
+
 FIR, BIRCH = "#solid-grove-2", "#solid-grove-5"
 BROAD = ["#solid-grove-1", "#solid-grove-3", "#solid-grove-4", "#solid-grove-6"]
+water_wide = A(grow(water, 14))
 
 
 def pick(x, y):
-    near_water = at(water_wide, x, y)
     roll = rng.random()
-    if y < 7080 and x > 2550 and roll < 0.55:
+    if roll < (.43 if y < 7080 and x > 2550 else .13):
         return FIR
-    if near_water and roll < 0.4:
+    if at(water_wide, x, y) and roll < .49:
         return BIRCH
-    if roll < 0.12:
-        return FIR
     return rng.choice(BROAD)
 
 
-water_wide = A(grow(water, 14))
-trees = []  # (x, y, scale, href)
-washes = []
-for cx, cy, cr in centres:
-    washes.append((cx, cy, cr))
-    # Rings of groves: big in the middle, smaller at the rim -> rounded silhouette.
-    n = int(4 + cr * cr / 24)
-    for k in range(n):
-        a = rng.uniform(0, math.tau)
-        t = math.sqrt(rng.random())
-        x = cx + math.cos(a) * cr * t
-        y = cy + math.sin(a) * cr * t * 0.72
-        if blocked_tree(x, y):
+def stamp(href, x, y, width, angle, aspect, flip=1, opacity=1.0, baseline=.83):
+    return el("use", href=href, opacity=f"{opacity:.2f}", transform=(
+        f"translate({x:.2f} {y:.2f}) rotate({angle:.2f}) scale({width * flip:.2f} {width:.2f}) "
+        f"translate(-.5 -{aspect * baseline:.4f})"))
+
+
+def pixel_box(alpha, x, y, width, flip):
+    """Estimate the opaque tree silhouette at twice the map scale."""
+    height = width * alpha.height / alpha.width
+    thumb = alpha.resize((round(width * RES), round(height * RES)), Image.Resampling.BILINEAR)
+    if flip == -1:
+        thumb = thumb.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    px_x, px_y = px((x - width / 2, y - height * .83))
+    u, v = round(px_x), round(px_y)
+    return u, v, A(thumb)
+
+
+# Larger interlocking groves make Claude's woodland masses readable at whole-map scale.
+# Opaque silhouette tests prevent the little tree drawings from swallowing one another.
+occupied = np.zeros_like(ROAD)
+obstacles = ROAD | WATER | PLACE | LABEL | FIELD | ~INLAND
+trees = []
+for cx, cy, radius in centres:
+    coordinates = [(cx, cy, rng.uniform(27, 35))]
+    for _ in range(13):
+        angle = rng.uniform(0, math.tau)
+        reach = .26 + .78 * math.sqrt(rng.random())
+        coordinates.append((cx + math.cos(angle) * radius * reach, cy + math.sin(angle) * radius * reach * .79,
+                            rng.uniform(20, 33) * (1 - .16 * reach)))
+    count = 0
+    for x, y, width in coordinates:
+        if blocked_tree(x, y) or count >= 7:
             continue
-        s = (17 - 7 * t) * rng.uniform(0.85, 1.15)
-        trees.append((x, y, s, pick(cx, cy)))
-    trees.append((cx, cy - 1, 18 * rng.uniform(0.9, 1.1), pick(cx, cy)))
+        href = pick(x, y)
+        canopy = GROVES[href]
+        flip = rng.choice((-1, 1))
+        u, v, mask = pixel_box(canopy, x, y, width, flip)
+        rows, cols = mask.shape
+        if u < 0 or v < 0 or u + cols > occupied.shape[1] or v + rows > occupied.shape[0]:
+            continue
+        space = occupied[v:v + rows, u:u + cols]
+        blocked = obstacles[v:v + rows, u:u + cols]
+        pixels = np.count_nonzero(mask)
+        if pixels == 0 or np.count_nonzero(space & mask) / pixels > .36 or np.count_nonzero(blocked & mask) / pixels > .025:
+            continue
+        space |= mask
+        trees.append((x, y, width, href, flip))
+        count += 1
 
-# Ground wash under each bouquet: darker green, tight edge (little fade).
-wash_g = el("g", id="forest-floor")
-wash_g.set("filter", "url(#bouquet-soft)")
-filt = el("filter", id="bouquet-soft", x="-.2", y="-.2", width="1.4", height="1.4")
-filt.append(el("feGaussianBlur", stdDeviation="1.2"))
-defs.append(filt)
-for cx, cy, cr in washes:
-    wash_g.append(el("ellipse", cx=f1(cx), cy=f1(cy + 2), rx=f1(cr * 0.92), ry=f1(cr * 0.64),
-                     fill="#566d3e", opacity=".36"))
+floor_mask = grow(Image.fromarray(occupied.astype("uint8") * 255), 4.5).point(lambda v: 134 if v else 0)
+floor_mask = ImageChops.multiply(floor_mask.filter(ImageFilter.GaussianBlur(7.5)), land)
+ground = Image.new("RGBA", floor_mask.size, (85, 111, 58))
+ground.putalpha(floor_mask)
+underlay = embedded_image("grove-soil-ink", ground)
+underlay.set("height", f"{H / W:.12f}")
+wash_g = el("g", id="forest-floor", aria_hidden="true")
+wash_g.append(el("use", href="#grove-soil-ink", transform=f"translate({X0} {Y0}) scale({W})"))
 
-bouquets = el("g", id="forest-bouquets")
-bouquets.set("aria-hidden", "true")
-for x, y, s, href in sorted(trees, key=lambda t: t[1]):
-    flip = -1 if rng.random() < 0.5 else 1
-    hb = HEIGHT[href]
-    bouquets.append(el("use", href=href, transform=(
-        f"translate({x:.1f} {y:.1f}) rotate({rng.uniform(-3, 3):.1f}) scale({flip * s:.2f} {s:.2f}) "
-        f"translate(-.5 -{hb * 0.86:.3f})")))
+bouquets = el("g", id="forest-bouquets", aria_hidden="true")
+for x, y, width, href, flip in sorted(trees, key=lambda t: t[1]):
+    canopy = GROVES[href]
+    bouquets.append(stamp(href, x, y, width, rng.uniform(-1.6, 1.6), canopy.height / canopy.width, flip))
 
-# Insert under the escarpments/roads but above the ground textures.
-tb = svg.find("s:g[@id='terrain-background']", N)
-idx = list(svg).index(tb) + 1
-svg.insert(idx, wash_g)
-svg.insert(idx + 1, bouquets)
+# Read the reusable engraved understory sheet into six transparent motifs.
+portraits = Image.open(UNDERSTORY).convert("L")
+fringe_sizes = []
+for i in range(6):
+    column, row = i % 3, i // 3
+    cell = portraits.crop((round(column * portraits.width / 3), round(row * portraits.height / 2),
+                           round((column + 1) * portraits.width / 3), round((row + 1) * portraits.height / 2)))
+    ink = Image.fromarray(np.clip((242 - np.asarray(cell, dtype=np.float32)) * 1.12, 0, 238).astype("uint8"))
+    bounds = ink.point(lambda v: 255 if v > 24 else 0).getbbox()
+    ink = ink.crop(bounds)
+    sprig = Image.new("RGBA", ink.size, (94, 103, 50) if i < 3 else (124, 112, 62))
+    sprig.putalpha(ink)
+    sprig.thumbnail((260, 200), Image.Resampling.LANCZOS)
+    embedded_image(f"woodland-fringe-{i + 1}", sprig)
+    fringe_sizes.append(sprig.height / sprig.width)
 
-print(f"forest: {len(centres)} bouquets, {len(trees)} groves (was {len(seeds)})")
+# Sample near the actual canopy boundary. Shorter and lighter plants sit farther from the trunks.
+outer = A(grow(Image.fromarray(occupied.astype("uint8") * 255), 11))
+middle = A(grow(Image.fromarray(occupied.astype("uint8") * 255), 6))
+fringe = el("g", id="forest-fringe", aria_hidden="true")
+decorated = []
+for y in range(Y0 + 100, Y0 + H - 25, 6):
+    for x in range(X0 + 112, X0 + W - 20, 6):
+        x1, y1 = x + rng.uniform(-2.2, 2.2), y + rng.uniform(-2.2, 2.2)
+        if not at(outer, x1, y1) or at(occupied, x1, y1) or blocked_tree(x1, y1):
+            continue
+        shrub = at(middle, x1, y1)
+        if rng.random() > (.45 if shrub else .29) or any(math.dist((x1, y1), old) < 7 for old in decorated):
+            continue
+        index = rng.randrange(3) + (0 if shrub else 3)
+        width = rng.uniform(5.2, 10.1) if shrub else rng.uniform(3.9, 7.3)
+        samples = ((x1 - width * .45, y1), (x1 + width * .45, y1), (x1, y1 - width * .42))
+        if any(at(obstacles, a, b) for a, b in samples):
+            continue
+        fringe.append(stamp(f"#woodland-fringe-{index + 1}", x1, y1, width, rng.uniform(-15, 15),
+                            fringe_sizes[index], rng.choice((-1, 1)), rng.uniform(.40, .71) if shrub else rng.uniform(.27, .52)))
+        decorated.append((x1, y1))
+
+# Place the fringe under the trees and leave roads and landmarks in their existing layers.
+terrain = svg.find("s:g[@id='terrain-background']", N)
+index = list(svg).index(terrain) + 1
+for offset, layer in enumerate((wash_g, fringe, bouquets)):
+    svg.insert(index + offset, layer)
+print(f"forest: {len(centres)} bouquet sites, {len(trees)} engraved groves, {len(fringe)} fringe motifs")
 
 # --------------------------------------------------------------------------- symbols
 INK = "#4a3522"
 SYMBOLS = f"""
-<g id="p-shrine"><ellipse cx=".6" cy="1.3" rx="3.4" ry="1" fill="#5b4a2c" opacity=".22"/>
-<path d="M-2.3 1.3h4.6v-1.4h-4.6Z" fill="#cbb68b" stroke="{INK}" stroke-width=".32"/>
-<path d="M-1.2-.1v-4.9h2.4v4.9Z" fill="#e2d3ad" stroke="{INK}" stroke-width=".32"/>
-<path d="M.4-4.8v4.6M.8-4.8v4.6" stroke="{INK}" stroke-width=".18" opacity=".7"/>
-<path d="M-2.1-4.8 0-7.3 2.1-4.8Z" fill="#8c5d3d" stroke="{INK}" stroke-width=".32"/>
-<path d="M0-7.3v-1.2M-.5-8h1" stroke="{INK}" stroke-width=".26"/>
-<circle cx="0" cy="-3.3" r=".6" fill="#d8b14d" stroke="{INK}" stroke-width=".18"/></g>
-<g id="p-bridge"><path d="M-5.5-2.3h11v4.6h-11Z" fill="#c9ab78" stroke="{INK}" stroke-width=".4"/>
-<path d="M-4-2.3v4.6M-2.5-2.3v4.6M-1-2.3v4.6M.5-2.3v4.6M2-2.3v4.6M3.5-2.3v4.6" stroke="#7d5a35" stroke-width=".22"/>
-<path d="M-6-2.6h12M-6 2.6h12" stroke="{INK}" stroke-width=".55"/>
-<path d="M-5.6-3.3v1.4M5.6-3.3v1.4M-5.6 1.9v1.4M5.6 1.9v1.4" stroke="{INK}" stroke-width=".5"/></g>
-<g id="p-hay"><ellipse cx=".5" cy="1" rx="2.6" ry=".8" fill="#5b4a2c" opacity=".2"/>
-<path d="M-2.2 1Q-2.4-2.4 0-2.8Q2.4-2.4 2.2 1Z" fill="#d9bf6e" stroke="{INK}" stroke-width=".3"/>
-<path d="M-1.2.8Q-1.3-1.4-.3-2.2M.3.9Q.5-1.2 1.1-2" fill="none" stroke="#8d7334" stroke-width=".2"/></g>
-<g id="p-stones"><path d="M-3 1l.4-2.6 1-.4.5 3Z M.2 1.2l.2-3.4 1.2-.3.5 3.7Z M2.6 1l.3-2 .9-.2.4 2.2Z" fill="#c8c0a4" stroke="{INK}" stroke-width=".28"/>
-<ellipse cx=".5" cy="1.4" rx="4.2" ry=".8" fill="#5b4a2c" opacity=".18"/></g>
-<g id="p-sign"><path d="M0 1V-5" stroke="{INK}" stroke-width=".5"/><path d="M-.2-4.6h3.4l.8.6-.8.6H-.2ZM.2-2.9h-3.2l-.8.6.8.6h3.2Z" fill="#c9a874" stroke="{INK}" stroke-width=".26"/></g>
+<g id="p-shrine" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-3.1 1.4l2-.8h4.2l-.2.9-3.9.4Z" fill="#806542" opacity=".21"/>
+<path d="M-2.55.35h4.9l.48.86h-5.8Z" fill="#b39a69" stroke="{INK}" stroke-width=".34"/>
+<path d="M-1.9.25v-4.45l.65-.82h2.5l.65.82V.25Z" fill="#d4bd87" stroke="{INK}" stroke-width=".38"/>
+<path d="M-.88.23v-2.88Q0-3.83.88-2.65V.23Z" fill="#815b3a" stroke="{INK}" stroke-width=".26"/>
+<path d="M-.49-.52h1.04M0-2.6v1.62M-.38-1.9h.76M-1.74-1.9h.46m2.67-.78h.46m-3.51-1.06h.46" fill="none" stroke="#f0d496" stroke-width=".26"/>
+<path d="M-2.65-4.18 0-7.15 2.45-4.3 1.43-3.81 0-6.12-1.48-3.85Z" fill="#956445" stroke="{INK}" stroke-width=".40"/>
+<path d="M0-7.13v-1.51m-.52.54h1.07m-2.68 3.33.91-1.16m2.02.29.79.86" fill="none" stroke="{INK}" stroke-width=".31"/>
+</g>
+<g id="p-bridge" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-6.55-2.66l2.27.49h8.72l2.14-.52v5.5l-2.14-.44h-8.72l-2.27.42Z" fill="#987246" stroke="{INK}" stroke-width=".37"/>
+<path d="M-5.43-1.88h10.86v3.77H-5.43Z" fill="#cfad70" stroke="{INK}" stroke-width=".27"/>
+<path d="M-4.68-1.8v3.47m1.54-3.47v3.58m1.65-3.58v3.4m1.57-3.4v3.68m1.68-3.68v3.61m1.56-3.61v3.47m1.48-3.47v3.58" fill="none" stroke="#8f683f" stroke-width=".24"/>
+<path d="M-6-2.35h12m-12 4.7H6" fill="none" stroke="{INK}" stroke-width=".49"/>
+<path d="M-5.48-2.92v1.01m10.96-1.01v1.01m-10.96 4v.86m10.96-.86v.86" fill="none" stroke="#725031" stroke-width=".50"/>
+</g>
+<g id="p-hay" stroke-linecap="round">
+<path d="M-2.67.56q.14-1.95 2.6-3.42Q1.8-2.7 2.79.93q-2.89 1.16-5.45-.37Z" fill="#d1ac58" stroke="{INK}" stroke-width=".35"/>
+<path d="M-1.8.65q.06-1.65 1.4-2.72m-.66 3.03q.19-2.14 1.02-3.3m.24 3.2q.08-1.43.36-2.62m.54 2.41Q1.46-.61.94-1.6m.84 1.93Q1.9-.76 1.2-1.66m-2.63 1.11q1.25.56 2.94.38" fill="none" stroke="#896b35" stroke-width=".24"/>
+</g>
+<g id="p-stones" stroke-linejoin="round">
+<path d="M-4 1.1q1.9.74 6.45.04l1.9.45q-4.75 1.73-8.35-.49Z" fill="#786347" opacity=".20"/>
+<path d="M-3.57.67l.46-1.31 1.22-.33.92 1.1-.72.76ZM-1.15.47l.63-2.33 1.19-.53 1.24 1.5-.59 1.66ZM1.71.98l.51-1.27 1-.34 1.01.81-.64 1.02Z" fill="#c6b995" stroke="{INK}" stroke-width=".31"/>
+<path d="M-.52-1.85.19-.92-.22.53m2.44-.8.52.46-.3.72m-5.54-1.52.77.52-.16.66" fill="none" stroke="#927b59" stroke-width=".24"/>
+</g>
+<g id="p-sign" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-.28.92-1-.05-.05-5.64l.71-.21.05 6.69Z" fill="#aa8252" stroke="{INK}" stroke-width=".31"/>
+<path d="M-.48-4.91h3.31l.96.6-.99.74H-.52Zm.85 2.46h-2.7l-.95.69.89.59H.37Z" fill="#ccac74" stroke="{INK}" stroke-width=".31"/>
+<path d="M.56-4.35h1.86m-4.68 2.59H-.6" stroke="#82603a" stroke-width=".24"/>
+<circle cx=".43" cy="-4.25" r=".16" fill="{INK}"/><circle cx="-.43" cy="-1.7" r=".16" fill="{INK}"/>
+</g>
 """
 for node in etree.fromstring(f'<g xmlns="{NS}">{SYMBOLS}</g>'):
     node.set("data-polish", "1")
@@ -464,7 +562,7 @@ for d_ in creek_paths:
     water_g.append(el("path", d=d_, fill="none", stroke="#a9c6bd", stroke_width=".8", stroke_linecap="round", opacity=".9"))
 for name, x, y, fs in (("Crystal Lake", 2432, 7182, 7.5), ("Mirror Lake", 2096, 7144, 5.2)):
     t = el("text", x=x, y=y, font_size=fs)
-    t.set("style", "font-family:Georgia,serif;font-style:italic;text-anchor:middle;fill:#2f5763;stroke:#d8d6b0;stroke-width:1.1px;paint-order:stroke;letter-spacing:.6px")
+    t.set("style", "font-family:Georgia,serif;font-style:italic;text-anchor:middle;fill:#2e535b;stroke:#dfdcb5;stroke-width:.78px;paint-order:stroke;letter-spacing:.6px")
     t.text = name
     water_g.append(t)
 names = svg.find("s:g[@class='names']", N)
