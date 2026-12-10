@@ -1,0 +1,718 @@
+{
+  "world": "continent-1",
+  "art_style": "Transparent sepia engravings for a parchment atlas",
+  "anchor_convention": "[horizontal, vertical] fractions in the cropped bitmap measured from the top left. Place at the settlement world position.",
+  "areas": {
+    "westfall": {
+      "id": "a_region_27",
+      "assets": [
+        {
+          "id": "s_jangolode_mine",
+          "file": "westfall/s_jangolode_mine.webp",
+          "width_px": 471,
+          "height_px": 405,
+          "suggested_map_width": 53,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Jangolode Mine",
+          "kind": "mine",
+          "region_id": "r_north",
+          "world_position": [
+            1818.4,
+            7343.8
+          ]
+        },
+        {
+          "id": "s_saldean_s_farm",
+          "file": "westfall/s_saldean_s_farm.webp",
+          "width_px": 483,
+          "height_px": 359,
+          "suggested_map_width": 60,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Saldean's Farm",
+          "kind": "farm",
+          "region_id": "r_saldean_s_farm",
+          "world_position": [
+            1956.4,
+            7299.8
+          ]
+        },
+        {
+          "id": "s_furlbrows_pumpkin_farm",
+          "file": "westfall/s_furlbrows_pumpkin_farm.webp",
+          "width_px": 478,
+          "height_px": 421,
+          "suggested_map_width": 59,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Furlbrow's Pumpkin Farm",
+          "kind": "farm",
+          "region_id": "r_furlbrows_pumpkin_farm",
+          "world_position": [
+            1890,
+            7230
+          ]
+        },
+        {
+          "id": "s_jansen_stead",
+          "file": "westfall/s_jansen_stead.webp",
+          "width_px": 463,
+          "height_px": 369,
+          "suggested_map_width": 48,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Jansen Stead",
+          "kind": "farm",
+          "region_id": "r_jansen_stead",
+          "world_position": [
+            1806,
+            7220
+          ]
+        },
+        {
+          "id": "s_molsen_farm",
+          "file": "westfall/s_molsen_farm.webp",
+          "width_px": 468,
+          "height_px": 349,
+          "suggested_map_width": 48,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Molsen Farm",
+          "kind": "farm",
+          "region_id": "r_molsen_farm",
+          "world_position": [
+            1862,
+            7412
+          ]
+        },
+        {
+          "id": "wheat-and-hay",
+          "file": "westfall/wheat-and-hay.webp",
+          "width_px": 485,
+          "height_px": 290,
+          "suggested_map_width": 39,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Wheat and hayrick",
+          "kind": "terrain"
+        },
+        {
+          "id": "s_alexston_farmstead",
+          "file": "westfall/s_alexston_farmstead.webp",
+          "width_px": 486,
+          "height_px": 331,
+          "suggested_map_width": 44,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Alexston Farmstead",
+          "kind": "farm",
+          "region_id": "r_alexston_farmstead",
+          "world_position": [
+            1790,
+            7466
+          ]
+        },
+        {
+          "id": "s_moonbrook",
+          "file": "westfall/s_moonbrook.webp",
+          "width_px": 1448,
+          "height_px": 1070,
+          "suggested_map_width": 88,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Moonbrook",
+          "kind": "village",
+          "region_id": "r_west",
+          "world_position": [
+            1818.4,
+            7609.8
+          ]
+        },
+        {
+          "id": "s_gold_coast_quarry",
+          "file": "westfall/s_gold_coast_quarry.webp",
+          "width_px": 487,
+          "height_px": 351,
+          "suggested_map_width": 64,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Gold Coast Quarry",
+          "kind": "quarry",
+          "region_id": "r_gold_coast_quarry",
+          "world_position": [
+            1737.4,
+            7438.8
+          ]
+        },
+        {
+          "id": "s_westfall_lighthouse",
+          "file": "westfall/s_westfall_lighthouse.webp",
+          "width_px": 418,
+          "height_px": 474,
+          "suggested_map_width": 41,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Westfall Lighthouse",
+          "kind": "port",
+          "region_id": "r_westfall_lighthouse",
+          "world_position": [
+            1686.4,
+            7703.8
+          ]
+        },
+        {
+          "id": "s_longshore",
+          "file": "westfall/s_longshore.webp",
+          "width_px": 490,
+          "height_px": 307,
+          "suggested_map_width": 35,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Longshore",
+          "kind": "camp",
+          "region_id": "r_longshore",
+          "world_position": [
+            1660,
+            7530
+          ]
+        },
+        {
+          "id": "coastal-cliffs",
+          "file": "westfall/coastal-cliffs.webp",
+          "width_px": 471,
+          "height_px": 371,
+          "suggested_map_width": 65,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Coastal cliffs",
+          "kind": "terrain"
+        },
+        {
+          "id": "s_demonts_place",
+          "file": "westfall/s_demonts_place.webp",
+          "width_px": 475,
+          "height_px": 309,
+          "suggested_map_width": 48,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Demont's Place",
+          "kind": "ruins",
+          "region_id": "r_demonts_place",
+          "world_position": [
+            1705,
+            7620
+          ]
+        },
+        {
+          "id": "s_mortwakes_tower",
+          "file": "westfall/s_mortwakes_tower.webp",
+          "width_px": 403,
+          "height_px": 435,
+          "suggested_map_width": 40,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Mortwake's Tower",
+          "kind": "ruins",
+          "region_id": "r_mortwakes_tower",
+          "world_position": [
+            1760,
+            7660
+          ]
+        },
+        {
+          "id": "s_sentinel_hill",
+          "file": "westfall/s_sentinel_hill.webp",
+          "width_px": 1447,
+          "height_px": 1086,
+          "suggested_map_width": 94,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Sentinel Hill",
+          "kind": "watchtower",
+          "region_id": "r_east",
+          "world_position": [
+            1946.4,
+            7499.8
+          ]
+        },
+        {
+          "id": "s_eastside_farms",
+          "file": "westfall/s_eastside_farms.webp",
+          "width_px": 473,
+          "height_px": 344,
+          "suggested_map_width": 59,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Eastside Farms",
+          "kind": "farm",
+          "region_id": "r_eastside_farms",
+          "world_position": [
+            2024.4,
+            7519.8
+          ]
+        },
+        {
+          "id": "s_harrow_s_ford",
+          "file": "westfall/s_harrow_s_ford.webp",
+          "width_px": 485,
+          "height_px": 337,
+          "suggested_map_width": 54,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Harrow's Ford",
+          "kind": "village",
+          "region_id": "r_harrow_s_ford",
+          "world_position": [
+            1959.4,
+            7583.8
+          ]
+        },
+        {
+          "id": "scrub-and-stubble",
+          "file": "westfall/scrub-and-stubble.webp",
+          "width_px": 415,
+          "height_px": 301,
+          "suggested_map_width": 25,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Scrub and wheat stubble",
+          "kind": "terrain"
+        },
+        {
+          "id": "s_dead_acre",
+          "file": "westfall/s_dead_acre.webp",
+          "width_px": 477,
+          "height_px": 386,
+          "suggested_map_width": 44,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "The Dead Acre",
+          "kind": "ruins",
+          "region_id": "r_dead_acre",
+          "world_position": [
+            2018,
+            7434
+          ]
+        },
+        {
+          "id": "s_raging_chasm",
+          "file": "westfall/s_raging_chasm.webp",
+          "width_px": 469,
+          "height_px": 394,
+          "suggested_map_width": 65,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "The Raging Chasm",
+          "kind": "quarry",
+          "region_id": "r_raging_chasm",
+          "world_position": [
+            2091,
+            7644
+          ]
+        },
+        {
+          "id": "s_dagger_hills",
+          "file": "westfall/s_dagger_hills.webp",
+          "width_px": 492,
+          "height_px": 391,
+          "suggested_map_width": 51,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "The Dagger Hills",
+          "kind": "camp",
+          "region_id": "r_dagger_hills",
+          "world_position": [
+            1973,
+            7634
+          ]
+        },
+        {
+          "id": "s_stendels_pond",
+          "file": "westfall/s_stendels_pond.webp",
+          "width_px": 477,
+          "height_px": 412,
+          "suggested_map_width": 48,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Stendel's Pond",
+          "kind": "village",
+          "region_id": "r_stendels_pond",
+          "world_position": [
+            2035,
+            7600
+          ]
+        },
+        {
+          "id": "s_dust_plains",
+          "file": "westfall/s_dust_plains.webp",
+          "width_px": 487,
+          "height_px": 319,
+          "suggested_map_width": 37,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "The Dust Plains",
+          "kind": "camp",
+          "region_id": "r_dust_plains",
+          "world_position": [
+            1901,
+            7560
+          ]
+        },
+        {
+          "id": "dry-escarpment",
+          "file": "westfall/dry-escarpment.webp",
+          "width_px": 489,
+          "height_px": 354,
+          "suggested_map_width": 47,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Dry escarpment",
+          "kind": "terrain"
+        },
+        {
+          "id": "dry-grass-and-pebbles",
+          "file": "westfall/dry-grass-and-pebbles.webp",
+          "width_px": 445,
+          "height_px": 281,
+          "suggested_map_width": 21,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Dry grass and pebbles",
+          "kind": "terrain"
+        },
+        {
+          "id": "eroded-gully",
+          "file": "westfall/eroded-gully.webp",
+          "width_px": 438,
+          "height_px": 304,
+          "suggested_map_width": 43,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Eroded gully",
+          "kind": "terrain"
+        },
+        {
+          "id": "windblown-coastal-scrub",
+          "file": "westfall/windblown-coastal-scrub.webp",
+          "width_px": 479,
+          "height_px": 285,
+          "suggested_map_width": 27,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Windblown coastal scrub",
+          "kind": "terrain"
+        }
+      ]
+    },
+    "duskwood": {
+      "id": "a_region_22",
+      "assets": [
+        {
+          "id": "s_darkshire",
+          "file": "duskwood/s_darkshire.webp",
+          "width_px": 1414,
+          "height_px": 1085,
+          "suggested_map_width": 103,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Darkshire",
+          "kind": "major_site",
+          "region_id": "r_darkshire",
+          "world_position": [
+            2790,
+            7535
+          ]
+        },
+        {
+          "id": "s_raven_hill",
+          "file": "duskwood/s_raven_hill.webp",
+          "width_px": 461,
+          "height_px": 386,
+          "suggested_map_width": 69,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Raven Hill",
+          "kind": "village",
+          "region_id": "r_raven_hill",
+          "world_position": [
+            2160,
+            7530
+          ]
+        },
+        {
+          "id": "s_raven_cemetery",
+          "file": "duskwood/s_raven_cemetery.webp",
+          "width_px": 488,
+          "height_px": 417,
+          "suggested_map_width": 58,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Raven Hill Cemetery",
+          "kind": "ruins",
+          "region_id": "r_raven_hill",
+          "world_position": [
+            2185,
+            7445
+          ]
+        },
+        {
+          "id": "s_mistwood",
+          "file": "duskwood/s_mistwood.webp",
+          "width_px": 477,
+          "height_px": 410,
+          "suggested_map_width": 60,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Mistwood",
+          "kind": "village",
+          "region_id": "r_mistwood",
+          "world_position": [
+            2310,
+            7485
+          ]
+        },
+        {
+          "id": "s_twilight_grove",
+          "file": "duskwood/s_twilight_grove.webp",
+          "width_px": 502,
+          "height_px": 473,
+          "suggested_map_width": 73,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Twilight Grove",
+          "kind": "temple",
+          "region_id": "r_twilight_basin",
+          "world_position": [
+            2480,
+            7505
+          ]
+        },
+        {
+          "id": "s_ashen_ridge",
+          "file": "duskwood/s_ashen_ridge.webp",
+          "width_px": 486,
+          "height_px": 428,
+          "suggested_map_width": 52,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Ashen Ridge Camp",
+          "kind": "lumber",
+          "region_id": "r_duskwood_ridge",
+          "world_position": [
+            2944,
+            7540
+          ]
+        },
+        {
+          "id": "s_willow_orchard",
+          "file": "duskwood/s_willow_orchard.webp",
+          "width_px": 473,
+          "height_px": 413,
+          "suggested_map_width": 52,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Willow Orchard",
+          "kind": "farm",
+          "region_id": "r_raven_hill",
+          "world_position": [
+            1980,
+            7700
+          ]
+        },
+        {
+          "id": "s_fen_farm",
+          "file": "duskwood/s_fen_farm.webp",
+          "width_px": 477,
+          "height_px": 367,
+          "suggested_map_width": 47,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Cinderfen Farm",
+          "kind": "farm",
+          "region_id": "r_mistwood",
+          "world_position": [
+            2315,
+            7734
+          ]
+        },
+        {
+          "id": "s_ash_quarry",
+          "file": "duskwood/s_ash_quarry.webp",
+          "width_px": 477,
+          "height_px": 405,
+          "suggested_map_width": 51,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Greybriar Quarry",
+          "kind": "quarry",
+          "region_id": "r_twilight_basin",
+          "world_position": [
+            2460,
+            7730
+          ]
+        },
+        {
+          "id": "s_briar_farm",
+          "file": "duskwood/s_briar_farm.webp",
+          "width_px": 460,
+          "height_px": 383,
+          "suggested_map_width": 43,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Briar Hollow",
+          "kind": "farm",
+          "region_id": "r_darkshire",
+          "world_position": [
+            2700,
+            7705
+          ]
+        },
+        {
+          "id": "s_ironbark_ruins",
+          "file": "duskwood/s_ironbark_ruins.webp",
+          "width_px": 490,
+          "height_px": 420,
+          "suggested_map_width": 48,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Ironbark Ruins",
+          "kind": "ruins",
+          "region_id": "r_duskwood_ridge",
+          "world_position": [
+            2890,
+            7728
+          ]
+        },
+        {
+          "id": "wayside-lantern",
+          "file": "duskwood/wayside-lantern.webp",
+          "width_px": 279,
+          "height_px": 390,
+          "suggested_map_width": 21,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Wayside lantern",
+          "kind": "terrain"
+        },
+        {
+          "id": "gnarled-forest",
+          "file": "duskwood/gnarled-forest.webp",
+          "width_px": 476,
+          "height_px": 337,
+          "suggested_map_width": 46,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Gnarled forest cluster",
+          "kind": "terrain"
+        },
+        {
+          "id": "willows-and-reeds",
+          "file": "duskwood/willows-and-reeds.webp",
+          "width_px": 451,
+          "height_px": 353,
+          "suggested_map_width": 39,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Willows and reeds",
+          "kind": "terrain"
+        },
+        {
+          "id": "briars-and-deadwood",
+          "file": "duskwood/briars-and-deadwood.webp",
+          "width_px": 468,
+          "height_px": 352,
+          "suggested_map_width": 35,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "name": "Briars and deadwood",
+          "kind": "terrain"
+        }
+      ]
+    }
+  }
+}
