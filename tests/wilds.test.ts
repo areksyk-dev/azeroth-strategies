@@ -48,10 +48,16 @@ describe("wilds content", () => {
     const covered = new Set(d.world.regions.filter((r) => areas.has(r.area ?? "")).map((r) => r.id));
     const named = new Set(d.world.settlements.filter((s) => !s.id.startsWith("s_auto_") && covered.has(s.region)).map((s) => s.region));
     expect(named.size).toBeGreaterThan(0);
+    // Elwynn's 40 small subregions keep enemies only here and there: each has at most three,
+    // and each of the six districts they were cut from still has at least one.
+    const parentOf = new Map(d.world.regions.map((r) => [r.id, r.parent ?? r.id]));
+    const split = new Set(d.world.regions.filter((r) => r.parent).map((r) => r.parent!));
+    const count = (inRegion: (r: string) => boolean) => wild.monsters.filter((m) => inRegion(cityRegion.get(m.city) ?? "")).length;
     for (const region of named) {
-      const n = wild.monsters.filter((m) => cityRegion.get(m.city) === region).length;
-      expect(n, region).toBeGreaterThanOrEqual(1);
-      expect(n, region).toBeLessThanOrEqual(3);
+      const group = parentOf.get(region)!;
+      expect(count((r) => r === region), region).toBeLessThanOrEqual(3);
+      if (split.has(group)) expect(count((r) => parentOf.get(r) === group), group).toBeGreaterThanOrEqual(1);
+      else expect(count((r) => r === region), region).toBeGreaterThanOrEqual(1);
     }
     expect(wild.monsters.some((m) => !m.hostile)).toBe(true);
   });
@@ -180,7 +186,7 @@ describe("dungeons", () => {
   it("scouts find a dig site when surveying, work it stage by stage, and raid stages need an army", () => {
     const e = quiet(Engine.newGame(data()));
     const f = e.state.factions[me];
-    const dungeon = e.wilds.dungeonAt("s_stonefield_farm")!;
+    const dungeon = e.wilds.dungeonAt("s_fargodeep_mine")!;
     expect(dungeon.id).toBe("d_fargodeep");
     // Known lands reach the farm by road.
     for (const edge of e.graph.neighbours(dungeon.city)) f.surveyed.push(edge.to);
@@ -227,7 +233,7 @@ describe("computer realms in the wilds", () => {
   it("keep their dig sites going with scouts, and send an army to raid stages", () => {
     const e = Engine.newGame(data());
     const f = e.state.factions[ai];
-    const d = e.wilds.dungeonAt("s_stonefield_farm")!;
+    const d = e.wilds.dungeonAt("s_fargodeep_mine")!;
     const first = (phase: number) => d.stages.find((s) => s.phase === phase && !s.raid)!.id;
     f.digs = { [d.id]: { plan: [first(1), first(2), first(3), d.stages.find((s) => s.raid)!.id], stage: 0, progress: 0 } };
     const scout = e.unitsOf(ai).find((u) => u.kind === "scout") ?? { id: e.state.nextId++, faction: ai, kind: "scout" as const, name: "Zwiadowcy", at: e.owned(ai)[0], route: [] };

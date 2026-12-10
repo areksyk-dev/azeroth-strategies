@@ -265,7 +265,7 @@ function treeAtlas() {
 function vegetation(region: RegionDef) {
   if (region.area === "a_region_22") return "dark";
   if (region.area === "a_region_27") return "meadow";
-  if (region.id === "r_stone_cairn_lake" || region.id === "r_westbrook") return "forest";
+  if ((region.parent ?? region.id) === "r_stone_cairn_lake" || (region.parent ?? region.id) === "r_westbrook") return "forest";
   return region.terrain;
 }
 
@@ -342,7 +342,7 @@ function woodlandGeometry(world: WorldDef, height: number, landBorders: TerrainB
             continue;
           }
           const grass = westfall && (patch < 0.87 || rand() < 0.90);
-          const type = grass ? 6 : dark || (region.id === "r_stone_cairn_lake" && rand() < 0.55) ? 3 : 0;
+          const type = grass ? 6 : dark || ((region.parent ?? region.id) === "r_stone_cairn_lake" && rand() < 0.55) ? 3 : 0;
           trees.push({ x, z, size: grass ? 9 + rand() * 10 : 10 + rand() * 12, glyph: type + Math.floor(rand() * 3) });
         }
       }

@@ -76,6 +76,8 @@ export interface RegionDef {
   parts: Id[][];
   /** Optional label position; defaults to the polygon's visual centre. */
   label?: Vec2;
+  /** The larger subregion this one was cut from (Elwynn's 40 from its 6): paintings and terrain go by it. */
+  parent?: Id;
 }
 
 /**
@@ -145,6 +147,8 @@ export interface SettlementDef {
   pos: Vec2;
   /** Main town or a site. Missing: the first settlement of the subregion is its main town. */
   role?: SettlementRole;
+  /** Hand-set deposits of this place (lore: one mine is rich, another poor). Replaces the kind's and terrain's yields. */
+  deposits?: ResourceBag;
 }
 
 export interface ResourceDef {

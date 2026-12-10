@@ -356,6 +356,17 @@
       "jobs": 2
     },
     {
+      "id": "camp",
+      "name": "Obóz",
+      "icon": "camp",
+      "yields": {
+        "food": 1,
+        "wood": 1
+      },
+      "housing": 10,
+      "jobs": 4
+    },
+    {
       "id": "port",
       "name": "Port",
       "icon": "port",

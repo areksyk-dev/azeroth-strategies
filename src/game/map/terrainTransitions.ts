@@ -21,7 +21,7 @@ export function isWaterTerrain(terrain: Id) {
 function atlasColor(region: RegionDef, content: ContentDef) {
   if (region.area === "a_region_22") return region.terrain === "hills" ? "#a3a18a" : "#949c82";
   if (region.area === "a_region_27") return region.terrain === "hills" ? "#d1c28e" : "#c8c38b";
-  if (region.id === "r_stone_cairn_lake" || region.id === "r_westbrook") return "#a6aa73";
+  if ((region.parent ?? region.id) === "r_stone_cairn_lake" || (region.parent ?? region.id) === "r_westbrook") return "#a6aa73";
   return ATLAS_TERRAIN[region.terrain] ?? content.terrains.find((terrain) => terrain.id === region.terrain)?.color ?? "#888888";
 }
 
