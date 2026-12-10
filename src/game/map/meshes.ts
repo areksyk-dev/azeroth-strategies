@@ -503,13 +503,19 @@ export function unitIconTexture(kind: "scout" | "builder" | "army" | "raiders", 
 }
 
 const yieldTex = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
-/** Resource yields and discovered points beneath a settlement label. */
+/**
+ * Resource yields and discovered points beneath a settlement label, drawn like the wilds
+ * badges: each one a dark round badge with a ring in the resource colour and the glyph inside,
+ * its amount in a dark pill beside it. The dark backing keeps them readable on any terrain.
+ * A deposit with no building yet keeps its badge but gets a grey dashed ring and a dimmer glyph.
+ */
 export function yieldsTexture(items: { icon: string; color: string; value?: number; built?: boolean }[]): { tex: THREE.CanvasTexture; aspect: number } {
   const key = items.map((i) => `${i.icon}${i.color}${i.value}${i.built ? 1 : 0}`).join("|");
   const hit = yieldTex.get(key);
   if (hit) return hit;
-  const H = 72, ico = 60, gap = 16, textW = 44;
-  const W = items.reduce((width, item) => width + ico + gap + (item.value == null ? 0 : textW), 0);
+  const H = 96, R = 40, pillW = 44, gap = 6;
+  const widthOf = (it: (typeof items)[number]) => 2 * R + 8 + (it.value == null ? 0 : pillW - 10);
+  const W = items.reduce((w, it) => w + widthOf(it) + gap, 0) - gap + 8;
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -517,34 +523,69 @@ export function yieldsTexture(items: { icon: string; color: string; value?: numb
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
+  const cy = H / 2, dark = "#0d1219";
   let x0 = 4;
   for (const it of items) {
-    const d = ICON_PATHS[it.icon] ?? ICON_PATHS.coin;
-    const path = new Path2D(d);
-    const stroked = STROKED.has(it.icon), lineOnly = LINE_ONLY.has(it.icon);
+    const idle = it.built === false;
+    const ring = idle ? "#8d8f92" : it.color;
+    const cx = x0 + R + 4;
+    // Amount pill first, so the badge overlaps its left end.
+    if (it.value != null) {
+      const px = cx + R - 18, pw = pillW + 12, ph = 50;
+      ctx.fillStyle = dark;
+      roundedRect(ctx, px, cy - ph / 2, pw, ph, 12); ctx.fill();
+      ctx.strokeStyle = ring; ctx.lineWidth = 3;
+      roundedRect(ctx, px, cy - ph / 2, pw, ph, 12); ctx.stroke();
+      ctx.font = "bold 40px Georgia, serif"; ctx.textAlign = "center";
+      ctx.fillStyle = idle ? "#b9b4a6" : "#fff6dc";
+      ctx.fillText(String(it.value), px + 18 + (pw - 18) / 2, cy + 2);
+    }
+    // Soft glow, dark disc, ring.
+    const glow = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R + 8);
+    glow.addColorStop(0, `${ring}99`);
+    glow.addColorStop(1, `${ring}00`);
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark;
+    ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ring; ctx.lineWidth = 6;
+    if (idle) ctx.setLineDash([9, 6]);
+    ctx.beginPath(); ctx.arc(cx, cy, R - 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R - 9, 0, Math.PI * 2); ctx.stroke();
+    // The glyph, on a 24-unit grid.
+    const ico = 52;
     ctx.save();
-    ctx.globalAlpha = it.built === false ? 0.5 : 1; // a deposit with no building yet is shown faded
-    ctx.translate(x0, (H - ico) / 2);
+    ctx.globalAlpha = idle ? 0.6 : 1;
+    ctx.translate(cx - ico / 2, cy - ico / 2);
     ctx.scale(ico / 24, ico / 24);
     if (!paintResourceGlyph(ctx, it.icon)) {
+      const path = new Path2D(ICON_PATHS[it.icon] ?? ICON_PATHS.coin);
+      const stroked = STROKED.has(it.icon), lineOnly = LINE_ONLY.has(it.icon);
       ctx.strokeStyle = "rgba(20,12,4,.95)"; ctx.lineWidth = stroked ? 4.4 : 3; ctx.stroke(path);
       if (!lineOnly) { ctx.fillStyle = it.color; ctx.fill(path, "evenodd"); }
       if (stroked) { ctx.strokeStyle = it.color; ctx.lineWidth = 1.8; ctx.stroke(path); }
     }
     ctx.restore();
-    if (it.value != null) {
-      ctx.globalAlpha = it.built === false ? 0.6 : 1;
-      ctx.font = "bold 46px Marcellus, serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff6dc"; ctx.strokeStyle = "rgba(20,12,4,.9)"; ctx.lineWidth = 6;
-      ctx.strokeText(String(it.value), x0 + ico + 6, H / 2 + 2); ctx.fillText(String(it.value), x0 + ico + 6, H / 2 + 2);
-      x0 += textW;
-    }
-    x0 += ico + gap;
+    x0 += widthOf(it) + gap;
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   const r = { tex: t, aspect: W / H };
   yieldTex.set(key, r);
   return r;
+}
+
+function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
 
 export function bannerTexture(name: string) {
