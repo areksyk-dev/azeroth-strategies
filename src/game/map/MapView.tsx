@@ -814,7 +814,7 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
       }
       if (!rows.length) return null;
       const { tex, aspect } = yieldsTexture(rows);
-      const h = isSite(data.world, s) ? 11 : 13;
+      const h = isSite(data.world, s) ? 14 : 16;
       if (s.kind === "capital") {
         const { center, width } = capitalPlacement(data.world, s);
         return { id: s.id, p: center, tex, aspect, h, dy: -(width / CITADEL_ASPECT) * 0.43 + 22 };
