@@ -22,6 +22,8 @@ What it does:
 """
 from __future__ import annotations
 
+import base64
+import io
 import json
 import math
 import random
@@ -31,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 from lxml import etree
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 SVG = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "public/art/atlases/elwynn-pencil.svg"
@@ -222,10 +224,37 @@ for x, y in cand:
         centres.append((x, y, rng.uniform(13, 24)))
 
 # Kind of grove by place in the forest: firs in the hilly north-east, birches by water.
-FIR, BIRCH = "#crisp-grove-2", "#crisp-grove-5"
-BROAD = ["#crisp-grove-1", "#crisp-grove-3", "#crisp-grove-4", "#crisp-grove-6"]
-HEIGHT = {"#crisp-grove-1": 0.7014, "#crisp-grove-2": 0.8859, "#crisp-grove-3": 0.7058,
-          "#crisp-grove-4": 0.6680, "#crisp-grove-5": 0.7758, "#crisp-grove-6": 0.7255}
+
+
+def solid_grove(im: Image.Image, close: int = 9) -> Image.Image:
+    """Fill the inside of the engraved trees so crowns, branches and trunks hide what is behind."""
+    a = im.getchannel("A")
+    ink = a.point(lambda v: 255 if v > 40 else 0)
+    m = ink.filter(ImageFilter.MaxFilter(close))  # close gaps in the line art
+    w, h = m.size
+    pad = Image.new("L", (w + 2, h + 2), 0)
+    pad.paste(m, (1, 1))
+    ImageDraw.floodfill(pad, (0, 0), 128)  # everything reachable from outside
+    inside = pad.crop((1, 1, w + 1, h + 1)).point(lambda v: 0 if v == 128 else 255)
+    inside = ImageChops.lighter(inside.filter(ImageFilter.MinFilter(close - 2)), ink)
+    shade = (1.03 - 0.10 * np.linspace(0, 1, h))[:, None, None]  # a touch lighter at the top
+    fill = Image.fromarray(np.clip(np.array([146, 162, 102]) * shade * np.ones((h, w, 1)), 0, 255).astype("uint8"), "RGB").convert("RGBA")
+    fill.putalpha(inside.filter(ImageFilter.GaussianBlur(0.6)))
+    return Image.alpha_composite(fill, im)
+
+
+HEIGHT = {}
+for i in range(1, 7):
+    src = defs.find(f"s:image[@id='crisp-grove-{i}']", N)
+    raw = base64.b64decode(src.get("href").split(",", 1)[1])
+    out = io.BytesIO()
+    solid_grove(Image.open(io.BytesIO(raw)).convert("RGBA")).save(out, "WEBP", quality=88, method=6)
+    node = el("image", id=f"solid-grove-{i}", width="1", height=src.get("height"))
+    node.set("href", "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode())
+    defs.append(node)
+    HEIGHT[f"#solid-grove-{i}"] = float(src.get("height"))
+FIR, BIRCH = "#solid-grove-2", "#solid-grove-5"
+BROAD = ["#solid-grove-1", "#solid-grove-3", "#solid-grove-4", "#solid-grove-6"]
 
 
 def pick(x, y):
