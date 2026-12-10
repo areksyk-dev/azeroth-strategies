@@ -11,8 +11,9 @@ What it does:
   * forests: replaces the faded `continuous-forest` scatter with dense, fully
     inked "bouquets" of engraved groves, kept off roads, water, places, labels
   * understory: engraved shrubs and grasses between woods and open ground
+  * arable land: small inked furrows and crop details on the existing plots
   * small details: wayside shrines at junctions, plank bridges where roads cross
-    rivers, hay stacks and stones on open ground
+    rivers, hay stacks and stones on open ground or beside woodland
   * water labels for Crystal Lake and Mirror Lake, short creeks linking the
     hamlets of the same name to their lake
   * escarpments: drops the blurry raster cliff overlays and redraws the
@@ -218,7 +219,19 @@ d = ImageDraw.Draw(zone_img)
 for x, y, s, _ in seeds:
     r = s * 0.62
     d.ellipse((*px((x - r, y - r * 0.8)), *px((x + r, y + r * 0.8))), fill=255)
-zone_img = zone_img.filter(ImageFilter.GaussianBlur(6 * RES)).point(lambda v: 255 if v > 110 else 0)
+# Broaden selected woods and link their smaller peripheral groves. Keep the cultivated clearings.
+extensions = [
+    (1905, 7055, 26), (1931, 7088, 29), (1972, 7095, 25), (2014, 7076, 25),
+    (2125, 7111, 24), (2160, 7135, 27), (2208, 7092, 23), (2250, 7030, 23),
+    (2325, 7012, 26), (2401, 7026, 25), (2425, 7067, 27), (2480, 7090, 24),
+    (2528, 7125, 27), (2570, 7136, 31), (2622, 7071, 25), (2675, 7027, 24),
+    (2710, 7112, 30), (2777, 7058, 24), (2887, 7093, 25), (2940, 7140, 25),
+    (2458, 7267, 28), (2520, 7299, 29), (2559, 7314, 32), (2618, 7335, 23),
+    (2779, 7342, 24), (2848, 7241, 27), (2892, 7273, 24), (3026, 7311, 22),
+]
+for x, y, radius in extensions:
+    d.ellipse((*px((x - radius, y - radius * .72)), *px((x + radius, y + radius * .72))), fill=255)
+zone_img = zone_img.filter(ImageFilter.GaussianBlur(6 * RES)).point(lambda v: 255 if v > 104 else 0)
 ZONE = A(zone_img)
 
 # Bouquets: pick centres inside the zone, each a rounded, tight cluster.
@@ -426,6 +439,14 @@ SYMBOLS = f"""
 <path d="M-3.57.67l.46-1.31 1.22-.33.92 1.1-.72.76ZM-1.15.47l.63-2.33 1.19-.53 1.24 1.5-.59 1.66ZM1.71.98l.51-1.27 1-.34 1.01.81-.64 1.02Z" fill="#c6b995" stroke="{INK}" stroke-width=".31"/>
 <path d="M-.52-1.85.19-.92-.22.53m2.44-.8.52.46-.3.72m-5.54-1.52.77.52-.16.66" fill="none" stroke="#927b59" stroke-width=".24"/>
 </g>
+<g id="p-scree" stroke-linejoin="round">
+<path d="M-3.68.25l1.07-1.42 1.77-.49 1.85 1.03.73 1.07-2.37.58ZM.6.96l1.02-1.35 1.06-.18 1.37.8-.75.87Z" fill="#b9a784" stroke="{INK}" stroke-width=".27"/>
+<path d="M-2.63-.93l1.54.76.07.81m2.87-.78.57.45-.16.49m-5.73.48h.36m6.49-.07h.38" fill="none" stroke="#8f7752" stroke-width=".27"/>
+</g>
+<g id="p-pebbles" stroke-linejoin="round">
+<path d="M-2.45.12l.56-.7.92-.07.61.8-.98.43ZM-.30.30l.53-1.29 1.19-.24.99.76-.35.92-1.37.32ZM2.72.56l.35-.53.65.14.16.55Z" fill="#c7bb93" stroke="{INK}" stroke-width=".26"/>
+<path d="M.23-.84l.84.63-.34.63" fill="none" stroke="#9b8256" stroke-width=".22"/>
+</g>
 <g id="p-sign" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-.28.92-1-.05-.05-5.64l.71-.21.05 6.69Z" fill="#aa8252" stroke="{INK}" stroke-width=".31"/>
 <path d="M-.48-4.91h3.31l.96.6-.99.74H-.52Zm.85 2.46h-2.7l-.95.69.89.59H.37Z" fill="#ccac74" stroke="{INK}" stroke-width=".31"/>
@@ -442,6 +463,75 @@ def use(href, x, y, s=1.0, rot=0.0):
     t = f"translate({x:.1f} {y:.1f})" + (f" rotate({rot:.1f})" if rot else "") + (f" scale({s:.2f})" if s != 1 else "")
     return el("use", href=href, transform=t)
 
+
+# Stone clusters sit near selected forest margins, particularly near the foothills and scarps.
+stones_margin = el("g", id="forest-edge-stones", aria_hidden="true")
+stoned = []
+stone_rng = random.Random(9711)
+foothills = A(grow(mount, 14))
+for x, y in decorated:
+    if stone_rng.random() > (.24 if at(foothills, x, y) else .125):
+        continue
+    for _ in range(7):
+        a, b = x + stone_rng.uniform(-7, 7), y + stone_rng.uniform(-6, 6)
+        if (blocked_tree(a, b) or at(occupied, a, b) or not at(outer, a, b)
+                or any(math.dist((a, b), item) < 14 for item in stoned)):
+            continue
+        variant = "#p-scree" if at(foothills, a, b) else stone_rng.choice(("#p-stones", "#p-pebbles"))
+        stones_margin.append(use(variant, a, b, stone_rng.uniform(.65, 1.05), stone_rng.uniform(-13, 13)))
+        stoned.append((a, b))
+        break
+svg.insert(list(svg).index(bouquets), stones_margin)
+
+# --------------------------------------------------------------------------- arable land
+# Keep the hand-positioned parcels and add inked furrows and crop-specific vegetation.
+crop_styles = {
+    "grain": ("#c8af68", "#785a33", "#e0bf79"),
+    "vine": ("#b1aa69", "#675736", "#d0b779"),
+    "pumpkin": ("#c4a26a", "#8b623b", "#d5b078"),
+    "orchard": ("#aea66a", "#667444", "#c5ba7b"),
+}
+for plot in svg.xpath("s:g[@id='crop-fields']/s:g[@data-parcel]", namespaces=N):
+    parcel = plot.get("data-parcel")
+    crop = ("vine" if parcel.startswith(("maclure", "northshire")) else
+            "pumpkin" if parcel.startswith("brackwell") else "orchard" if "orchard" in parcel else "grain")
+    soil, field_ink, ridge_light = crop_styles[crop]
+    rim = plot.find("s:path", N)
+    rows = plot.find("s:g", N)
+    rim.set("fill", soil)
+    rim.set("fill-opacity", ".83")
+    rim.set("stroke", field_ink)
+    rim.set("stroke-width", ".93")
+    rim.set("stroke-opacity", ".75")
+    finish = el("g")
+    plot_rng = random.Random(parcel)
+    for i, row in enumerate(rows.findall("s:path", N)):
+        row.set("stroke", ridge_light if i % 2 == 0 else field_ink)
+        row.set("opacity", ".65" if i % 2 == 0 else ".80")
+        row.set("stroke-width", "1.07" if i % 2 == 0 else ".54")
+        if i % 2 == 0:
+            continue
+        coords = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", row.get("d"))]
+        if len(coords) != 6:
+            continue
+        x, y, u, v, w, h = coords
+        marks = []
+        for j in range(10):
+            t = (j + plot_rng.uniform(.15, .81)) / 10
+            a = x + 2 * t * (1 - t) * u + t * t * w
+            b = y + 2 * t * (1 - t) * v + t * t * h
+            marks.append(f"M{a:.2f} {b - .24:.2f}l{plot_rng.uniform(.30,.64):.2f} {plot_rng.uniform(-.93,-.33):.2f}")
+        finish.append(el("path", d="".join(marks), fill="none", stroke=field_ink, stroke_width=".36",
+                         opacity=".64", stroke_linecap="round"))
+    for fruit in rows.findall("s:circle", N):
+        x, y, r = (float(fruit.get(k)) for k in ("cx", "cy", "r"))
+        fruit.set("fill", "#ad7945" if crop == "pumpkin" else "#7b8751" if crop == "orchard" else "#746845")
+        fruit.set("opacity", ".83")
+        if crop in ("orchard", "pumpkin"):
+            finish.append(el("path", d=(f"M{x-r*.68:.2f} {y:.2f}q{r*.51:.2f} {-r*.95:.2f} "
+                                        f"{r*1.25:.2f} {-r*.42:.2f}m{-r*.63:.2f} {r*.84:.2f}v{r*.52:.2f}"),
+                             fill="none", stroke=field_ink, stroke_width=".32", opacity=".75"))
+    rows.append(finish)
 
 # --------------------------------------------------------------------------- bridges
 def seg_hit(p1, p2, p3, p4):
