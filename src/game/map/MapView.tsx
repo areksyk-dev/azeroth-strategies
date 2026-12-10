@@ -32,6 +32,7 @@ import { ScenicTerrain } from "./ScenicMap";
 import { ContinentalPaintings, ILLUSTRATED_AREAS } from "./ContinentalPaintings";
 import { ElwynnRoads, isElwynnRoad } from "./ElwynnRoads";
 import { AERIAL_AREAS, AerialTerrain, aerialWaterIds } from "./AerialTerrain";
+import { ELWYNN_AREA } from "./ElwynnPencilMap";
 
 const AERIAL_SKIP = new Set(Object.keys(AERIAL_AREAS));
 
@@ -49,6 +50,8 @@ interface Props {
   focus?: CameraFocus;
   regional: Id | null;
   onRegionView: (region: Id | null) => void;
+  atlasOpen: boolean;
+  onElwynnMap?: () => void;
   dayFraction: () => number;
   selectedUnits: number[];
   onBoxSelectUnits: (ids: number[]) => void;
@@ -134,6 +137,7 @@ export function MapView(props: Props) {
         onContext={props.onContext} onZoomOut={zoomOut} />
     ) : (
     <Canvas
+        frameloop={props.atlasOpen ? "never" : "always"}
         camera={{ fov: 38, near: 20, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
         gl={{ antialias: true, logarithmicDepthBuffer: true }}
         onPointerMissed={() => props.onSelect(null)}
@@ -183,9 +187,11 @@ export function MapView(props: Props) {
           </select>
         </label>
         <button type="button" className="btn" onClick={zoomOut}>Wróć na mapę świata</button>
+        {region.area === ELWYNN_AREA && props.onElwynnMap && <button type="button" className="btn" onClick={props.onElwynnMap}>Mapa Elwynn Forest</button>}
       </div>
     ) : selectedRegion && (
       <RegionBar data={props.data} state={props.state} region={selectedRegion} canEnter={!!centreOf(selectedRegion.id)}
+        onElwynnMap={selectedRegion.area === ELWYNN_AREA ? props.onElwynnMap : undefined}
         onEnter={() => { setPicked(null); onRegionView(selectedRegion.id); }} />
     )}
     </MapCtx.Provider>
@@ -1196,7 +1202,7 @@ function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolea
 }
 
 /** The short card of a selected subregion, glued to the bottom edge: what it is, who holds it, and the way in. */
-function RegionBar({ data, state, region, canEnter, onEnter }: { data: GameData; state: GameState; region: { id: Id; name: string; area?: Id; terrain: Id }; canEnter: boolean; onEnter: () => void }) {
+function RegionBar({ data, state, region, canEnter, onEnter, onElwynnMap }: { data: GameData; state: GameState; region: { id: Id; name: string; area?: Id; terrain: Id }; canEnter: boolean; onEnter: () => void; onElwynnMap?: () => void }) {
   const area = data.world.areas?.find((a) => a.id === region.area)?.name;
   const places = data.world.settlements.filter((s) => s.region === region.id && !s.id.startsWith("s_auto_") && s.kind !== "crossroads");
   const owners = [...new Set(places.map((s) => state.cities[s.id]?.owner).filter(Boolean))] as Id[];
@@ -1210,9 +1216,12 @@ function RegionBar({ data, state, region, canEnter, onEnter }: { data: GameData;
         <small>{places.map((s) => s.name).join(", ")}</small>
         <small>{factions.length ? factions.map((f) => <span key={f!.id}><span className="chip" style={{ background: f!.color }} /> {f!.name} </span>) : "Ziemia niczyja"}</small>
       </div>
-      <button type="button" className="rbtn" disabled={!canEnter} onClick={onEnter} title={canEnter ? undefined : "Brak osady w tym podregionie"}>
-        {canEnter ? "Wejdź do podregionu" : "Brak osady"}
-      </button>
+      <div className="region-bar-actions">
+        {onElwynnMap && <button type="button" className="rbtn" onClick={onElwynnMap}>Mapa Elwynn Forest</button>}
+        <button type="button" className="rbtn" disabled={!canEnter} onClick={onEnter} title={canEnter ? undefined : "Brak osady w tym podregionie"}>
+          {canEnter ? "Wejdź do podregionu" : "Brak osady"}
+        </button>
+      </div>
     </div>
   );
 }

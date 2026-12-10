@@ -11,6 +11,7 @@ export function GameMenu(p: {
   onImport: (s: SaveFile) => void;
   mapStyle?: MapStyle;
   onMapStyle: (style: MapStyle) => void;
+  onElwynnMap?: () => void;
 }) {
   const menu = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -65,6 +66,7 @@ export function GameMenu(p: {
           <section aria-label="Kampania">
             <h2>Kampania</h2>
             <div className="modal-actions">
+              {p.onElwynnMap && <button type="button" onClick={run(p.onElwynnMap)}>Mapa Elwynn Forest</button>}
               <a className="btn" href={`${import.meta.env.BASE_URL}editor.html`}>Edytor mapy</a>
               <button onClick={() => location.reload()}>Nowa gra</button>
             </div>

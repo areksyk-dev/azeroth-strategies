@@ -7,6 +7,7 @@ import type { SaveFile } from "../core/sim/save";
 import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
 import { MapView, type MapMenu, type MapMode, type MapStyle } from "./map/MapView";
+import { ELWYNN_AREA, ElwynnPencilMap } from "./map/ElwynnPencilMap";
 import type { CameraFocus } from "./map/CameraRig";
 import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
 import { GameMenu } from "./ui/GameMenu";
@@ -44,6 +45,8 @@ export function App({ data: rawData }: { data: GameData }) {
   useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __game?: GameClient }).__game = client; }, [client]);
   useSyncExternalStore(client.subscribe, client.getVersion);
   const state = client.state;
+  const canOpenElwynn = data.world.id === "continent-1" && data.world.areas.some((area) => area.id === ELWYNN_AREA);
+  const [elwynnOpen, setElwynnOpen] = useState(() => canOpenElwynn && location.hash === "#elwynn");
 
   /** Subregion opened as its 2D location map (#podregion=<id> opens one straight away). */
   const [regional, setRegional] = useState<Id | null>(() => (location.hash.startsWith("#podregion=") ? location.hash.slice(11) : null));
@@ -76,6 +79,10 @@ export function App({ data: rawData }: { data: GameData }) {
       setTab(null);
     }
   }, []);
+  const closeElwynn = () => {
+    setElwynnOpen(false);
+    if (location.hash === "#elwynn") history.replaceState(null, "", location.pathname + location.search);
+  };
   const issues = useMemo(() => validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error"), [data]);
 
   const say = (t: string) => {
@@ -114,6 +121,7 @@ export function App({ data: rawData }: { data: GameData }) {
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
+      if (elwynnOpen) return;
       if (e.target instanceof HTMLElement && e.target.matches("input, select, textarea")) return;
       if (e.code === "Space") {
         if (e.target instanceof HTMLElement && e.target.closest("button, a[href]")) return;
@@ -132,7 +140,7 @@ export function App({ data: rawData }: { data: GameData }) {
     };
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
-  }, [client, tab, selectedUnits.length, ctx, regional, menu, battle, town, changeRegionView]);
+  }, [client, tab, selectedUnits.length, ctx, regional, menu, battle, town, changeRegionView, elwynnOpen]);
 
   // A new event pop-up pauses the game, as in Stellaris; the player resumes after reading it.
   const lastNotice = useRef(0);
@@ -208,6 +216,8 @@ export function App({ data: rawData }: { data: GameData }) {
         focus={focus}
         regional={regional}
         onRegionView={changeRegionView}
+        atlasOpen={elwynnOpen}
+        onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
         dayFraction={client.dayFraction}
         selectedUnits={selectedUnits}
         onBoxSelectUnits={setUnitSelection}
@@ -288,6 +298,7 @@ export function App({ data: rawData }: { data: GameData }) {
         <GameMenu
           mapStyle={data.world.id === "continent-1" ? mapStyle : undefined}
           onMapStyle={changeMapStyle}
+          onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
           onClose={() => setMenu(false)}
           onQuickSave={() => save(false)}
           onQuickLoad={() => load(JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null"))}
@@ -295,6 +306,10 @@ export function App({ data: rawData }: { data: GameData }) {
           onImport={(s) => load(s)}
         />
       )}
+      {elwynnOpen && <ElwynnPencilMap world={data.world} onClose={closeElwynn} onEnter={(region) => {
+        closeElwynn();
+        changeRegionView(region);
+      }} />}
     </div>
   );
 }
