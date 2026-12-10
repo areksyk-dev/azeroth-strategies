@@ -9,35 +9,44 @@ export interface PencilAtlas {
   file: string;
   /** The SVG's viewBox: x, y, width, height in world units. */
   view: [number, number, number, number];
+  /** Raster pixels per world unit (sharpness against texture memory). */
+  ppu?: number;
 }
 
 export const PENCIL_ATLASES: PencilAtlas[] = [
   { area: "a_region_18", file: "art/atlases/elwynn-pencil.svg", view: [1696, 6550, 1506, 981] },
+  { area: "a_region_27", file: "art/atlases/westfall-pencil.svg", view: [1598, 7084, 586, 696], ppu: 4.4 },
+  { area: "a_region_22", file: "art/atlases/duskwood-pencil.svg", view: [1742, 7282, 1393, 589], ppu: 4 },
 ];
 export const PENCIL_AREAS = new Set(PENCIL_ATLASES.map(({ area }) => area));
 
 // The atlas is rasterised in tiles so the engraving stays sharp when the camera comes close.
-const COLS = 3;
-const ROWS = 2;
-const TILE_PX = 2048;
+const MAX_TILE_PX = 2048;
+const DEFAULT_PPU = 4.07;
 // How far past the region's border the parchment shows, and how soft that edge is (world units).
 const MARGIN = 16;
 const FEATHER = 9;
 
-async function svgTile(text: string, [vx, vy, vw, vh]: PencilAtlas["view"], col: number, row: number) {
-  const w = vw / COLS, h = vh / ROWS;
-  const height = Math.round(TILE_PX * h / w);
+/** How the atlas is cut: columns, rows and the pixel size of one tile. */
+function tiling({ view: [, , vw, vh], ppu = DEFAULT_PPU }: PencilAtlas) {
+  const cols = Math.ceil(vw * ppu / MAX_TILE_PX), rows = Math.ceil(vh * ppu / MAX_TILE_PX);
+  return { cols, rows, w: vw / cols, h: vh / rows, px: Math.round(vw * ppu / cols), py: Math.round(vh * ppu / rows) };
+}
+
+async function svgTile(text: string, atlas: PencilAtlas, col: number, row: number) {
+  const [vx, vy] = atlas.view;
+  const { w, h, px: width, py: height } = tiling(atlas);
   const tile = text.replace(/<svg([^>]*?)\swidth="[^"]*"\s+height="[^"]*"\s+viewBox="[^"]*"/,
-    `<svg$1 width="${TILE_PX}" height="${height}" viewBox="${vx + col * w} ${vy + row * h} ${w} ${h}"`);
+    `<svg$1 width="${width}" height="${height}" viewBox="${vx + col * w} ${vy + row * h} ${w} ${h}"`);
   const url = URL.createObjectURL(new Blob([tile], { type: "image/svg+xml" }));
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
     const canvas = document.createElement("canvas");
-    canvas.width = TILE_PX;
+    canvas.width = width;
     canvas.height = height;
-    canvas.getContext("2d")!.drawImage(image, 0, 0, TILE_PX, height);
+    canvas.getContext("2d")!.drawImage(image, 0, 0, width, height);
     return canvas;
   } finally {
     URL.revokeObjectURL(url);
@@ -82,16 +91,16 @@ function AtlasPlane({ world, atlas, height }: { world: WorldDef; atlas: PencilAt
     const made: Tile[] = [];
     (async () => {
       const text = await (await fetch(`${import.meta.env.BASE_URL}${atlas.file}`)).text();
-      const [vx, vy, vw, vh] = atlas.view;
-      const w = vw / COLS, h = vh / ROWS;
-      for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
+      const [vx, vy] = atlas.view;
+      const { cols, rows, w, h } = tiling(atlas);
+      for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
         if (cancelled) return;
-        const texture = new THREE.CanvasTexture(await svgTile(text, atlas.view, col, row));
+        const texture = new THREE.CanvasTexture(await svgTile(text, atlas, col, row));
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = 8;
         const alpha = new THREE.CanvasTexture(mask);
-        alpha.repeat.set(1 / COLS, 1 / ROWS);
-        alpha.offset.set(col / COLS, 1 - (row + 1) / ROWS);
+        alpha.repeat.set(1 / cols, 1 / rows);
+        alpha.offset.set(col / cols, 1 - (row + 1) / rows);
         made.push({ key: `${col}-${row}`, texture, mask: alpha, x: vx + (col + .5) * w, z: vy + (row + .5) * h, w, h });
         if (!cancelled) setTiles([...made]);
       }

@@ -1170,6 +1170,59 @@
    ]
   },
   {
+   "id": "m_stalvan",
+   "name": "Stalvan Mistmantle",
+   "kind": "undead",
+   "city": "s_manor_mistmantle",
+   "hostile": true,
+   "strength": 900,
+   "description": "Duch dawnego pana Manor Mistmantle. Nocą chodzi po pustych komnatach i nie wpuszcza nikogo żywego za próg.",
+   "events": [
+    "ev_undead_rest",
+    "ev_undead_relic",
+    "ev_undead_wards"
+   ]
+  },
+  {
+   "id": "m_fenros",
+   "name": "Fenros",
+   "kind": "beast",
+   "city": "s_brightwood_grove",
+   "hostile": true,
+   "strength": 720,
+   "description": "Worgen, który poluje w Brightwood Grove. Drwale z Darkshire ścinają drzewa tylko w biały dzień i w grupach.",
+   "events": [
+    "ev_worgen_curse",
+    "ev_beast_pelts"
+   ]
+  },
+  {
+   "id": "m_zzarc_vul",
+   "name": "Zzarc' Vul",
+   "kind": "humanoid",
+   "city": "s_vulgol_ogre_mound",
+   "hostile": true,
+   "strength": 780,
+   "description": "Jednooki wódz ogrów z Vul'Gol. Jego banda bierze myto od każdego wozu na drodze do Grove Crossroads.",
+   "events": [
+    "ev_ogre_tribute",
+    "ev_ogre_mercs"
+   ]
+  },
+  {
+   "id": "m_nightbane",
+   "name": "Nightbane Worgen",
+   "kind": "beast",
+   "city": "s_rolands_doom",
+   "hostile": true,
+   "strength": 600,
+   "description": "Wataha worgenów, która zajęła zawaloną kopalnię Roland's Doom. Górnicy uciekli i zostawili narzędzia w chodnikach.",
+   "events": [
+    "ev_worgen_curse",
+    "ev_beast_hunters"
+   ]
+  },
+  {
    "id": "m_shadeclaw",
    "name": "Shadeclaw Gnoll Chief",
    "kind": "humanoid",
