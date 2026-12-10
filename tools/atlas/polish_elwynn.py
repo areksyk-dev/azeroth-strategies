@@ -21,6 +21,8 @@ What it does:
   * Stonemasons' Quarry and Stormwind Mountains: feathered vignette edges and
     rocks and firs around them, so they no longer float as round blobs
   * mountain tracks are drawn dashed, as footpaths
+  * mountains above Stormwind from the atlas's own engraved massifs, and
+    woodland over all open land except clearings round places and farmland
 """
 from __future__ import annotations
 
@@ -200,6 +202,14 @@ def blocked_tree(x, y):
             or at(PLACE, x, y) or at(LABEL, x, y) or at(FIELD, x, y))
 
 
+# Mountains above Stormwind, drawn with the atlas's own engraved massifs.
+STORM_RANGE = [(1795, 6700), (1840, 6640), (1930, 6620), (2040, 6628), (2150, 6650), (2260, 6680), (2290, 6740),
+               (2250, 6790), (2180, 6800), (2110, 6790), (2040, 6765), (1985, 6770), (1920, 6745), (1850, 6760),
+               (1800, 6750)]
+storm_peaks = canvas()
+ImageDraw.Draw(storm_peaks).polygon([px(p) for p in STORM_RANGE], fill=255)
+MOUNT = MOUNT | A(storm_peaks)
+
 # --------------------------------------------------------------------------- forests
 cf = svg.find("s:g[@id='continuous-forest']", N)
 if SEEDS.exists():
@@ -232,7 +242,26 @@ extensions = [
 for x, y, radius in extensions:
     d.ellipse((*px((x - radius, y - radius * .72)), *px((x + radius, y + radius * .72))), fill=255)
 zone_img = zone_img.filter(ImageFilter.GaussianBlur(6 * RES)).point(lambda v: 255 if v > 104 else 0)
-ZONE = A(zone_img)
+
+# Elwynn is a forest: grow woodland over all open land except clearings round the
+# places, the farmland, the city, lakes and the mountains.
+clear = canvas()
+d = ImageDraw.Draw(clear)
+for pid, x, y, w, h in places:
+    if pid == "s_stormwind":  # the walled city: only a narrow green belt round the walls
+        d.rectangle((*px((x - 6, y - 4)), *px((x + w + 6, y + h + 8))), fill=255)
+        continue
+    big = pid in ("s_goldshire", "s_eastvale_logging_camp", "s_westbrook_garrison", "s_abbey", "s_northshire")
+    r = max(w, h) * (.62 if big else .55) + (16 if big else 9)
+    cx, cy = x + w / 2, y + h * .58
+    d.ellipse((*px((cx - r * 1.15, cy - r * .85)), *px((cx + r * 1.15, cy + r * .85))), fill=255)
+clear = ImageChops.lighter(clear, grow(field_m, 7))
+clear = ImageChops.lighter(clear, grow(mount, 4))
+clear = ImageChops.lighter(clear, grow(storm_peaks, 2))
+for f in lakes:
+    ImageDraw.Draw(clear).polygon([px(p) for p in f["points"]], fill=255)
+clear = clear.filter(ImageFilter.GaussianBlur(5 * RES)).point(lambda v: 255 if v > 90 else 0)
+ZONE = A(zone_img) | (INLAND & ~A(clear))
 
 # Bouquets: pick centres inside the zone, each a rounded, tight cluster.
 ys, xs = np.nonzero(ZONE)
@@ -327,14 +356,14 @@ obstacles = ROAD | WATER | PLACE | LABEL | FIELD | ~INLAND
 trees = []
 for cx, cy, radius in centres:
     coordinates = [(cx, cy, rng.uniform(27, 35))]
-    for _ in range(13):
+    for _ in range(18):
         angle = rng.uniform(0, math.tau)
         reach = .26 + .78 * math.sqrt(rng.random())
         coordinates.append((cx + math.cos(angle) * radius * reach, cy + math.sin(angle) * radius * reach * .79,
                             rng.uniform(20, 33) * (1 - .16 * reach)))
     count = 0
     for x, y, width in coordinates:
-        if blocked_tree(x, y) or count >= 7:
+        if blocked_tree(x, y) or count >= 10:
             continue
         href = pick(x, y)
         canopy = GROVES[href]
@@ -346,7 +375,7 @@ for cx, cy, radius in centres:
         space = occupied[v:v + rows, u:u + cols]
         blocked = obstacles[v:v + rows, u:u + cols]
         pixels = np.count_nonzero(mask)
-        if pixels == 0 or np.count_nonzero(space & mask) / pixels > .36 or np.count_nonzero(blocked & mask) / pixels > .025:
+        if pixels == 0 or np.count_nonzero(space & mask) / pixels > .46 or np.count_nonzero(blocked & mask) / pixels > .025:
             continue
         space |= mask
         trees.append((x, y, width, href, flip))
@@ -700,9 +729,20 @@ for pid in ("s_stonemasons_quarry", "s_stormwind_mountains"):
         px_, py_ = cx + math.cos(a) * rad, cy + math.sin(a) * rad * .8
         if not at(ROAD_NEAR, px_, py_) and not at(LABEL, px_, py_):
             if k % 3 == 0:
-                details.append(use("#p-stones", px_, py_, 1.3))
-            else:
-                details.append(el("use", href=FIR, transform=f"translate({px_:.1f} {py_:.1f}) scale({rng.choice((-1, 1)) * 11:.1f} 11) translate(-.5 -.76)"))
+                details.append(use("#p-scree", px_, py_, 1.3))
+
+# --------------------------------------------------------------------------- mountains above Stormwind
+outer = svg.find("s:g[@id='outer-massifs']", N)
+storm_range = el("g", id="stormwind-massifs", aria_hidden="true")
+for href, x, y, w, flip, op in (("#massif-east", 1792, 6612, 330, -1, .95), ("#massif-north", 1925, 6628, 360, 1, .97),
+                                ("#massif-north", 1830, 6672, 240, -1, .9), ("#massif-east", 2080, 6690, 200, 1, .85)):
+    src = svg.find(f".//s:image[@id='{href[1:]}']", N)
+    sw, sh = float(src.get("width")), float(src.get("height"))
+    k = w / sw
+    tx = x + (w if flip < 0 else 0) - flip * float(src.get("x")) * k
+    ty = y - float(src.get("y")) * k
+    storm_range.append(el("use", href=href, opacity=op, transform=f"translate({tx:.1f} {ty:.1f}) scale({flip * k:.4f} {k:.4f})"))
+svg.insert(list(svg).index(outer) + 1, storm_range)
 
 # --------------------------------------------------------------------------- write
 tree.write(str(SVG), xml_declaration=False, encoding="utf-8")
