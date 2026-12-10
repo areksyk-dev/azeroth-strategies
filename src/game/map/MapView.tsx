@@ -160,7 +160,8 @@ export function MapView(props: Props) {
           {pencil.size > 0 && <PencilAtlases world={props.data.world} height={H.road - .3} />}
           {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .45} /></Suspense>}
           {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
-          {props.mode === "terrain" && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
+          {/* The engraved atlas draws Duskwood's gloom itself; the mist would only blur it. */}
+          {props.mode === "terrain" && !pencil.has("a_region_22") && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
           {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
           {!scenic && <Sketches data={props.data} />}
           <RegionEdges data={props.data} terrain={props.mode === "terrain"} />

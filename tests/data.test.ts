@@ -118,7 +118,9 @@ describe("continent-1", () => {
     const duskwood = world.areas.find((a) => a.id === "a_region_22");
     expect(duskwood?.name).toBe("Duskwood");
     const regions = world.regions.filter((r) => r.area === duskwood?.id);
-    expect(regions).toHaveLength(5);
+    // Thirty subregions cut from the five old districts (scripts/duskwood-30.ts).
+    expect(regions).toHaveLength(30);
+    expect(new Set(regions.map((r) => r.parent))).toEqual(new Set(["r_raven_hill", "r_mistwood", "r_twilight_basin", "r_darkshire", "r_duskwood_ridge"]));
     const places = world.settlements.filter((s) => regions.some((r) => r.id === s.region));
     const graph = new CityGraph(world, load("content/base.json"));
     for (const place of places) {
@@ -139,7 +141,8 @@ describe("continent-1", () => {
     const engine = new Engine({ world, content, scenario }, state);
     const faction = state.player;
     const city = "s_raven_crossroads";
-    const ford = "s_harrow_s_ford";
+    // Beggar's Haunt is the last stop on the highway from Harrow's Ford before the crossroads.
+    const ford = "s_beggars_haunt";
     state.cities[ford].owner = faction;
     state.cities[ford].level = 1;
     const builder = state.units.find((unit) => unit.faction === faction && unit.kind === "builder")!;
