@@ -1991,6 +1991,97 @@
     "ev_beast_herbs",
     "ev_wild_tale"
    ]
+  },
+  {
+   "id": "m_leprithus",
+   "name": "Leprithus",
+   "kind": "undead",
+   "city": "s_dead_acre",
+   "hostile": true,
+   "strength": 540,
+   "description": "Upiór, który wstaje nocą z grobów na The Dead Acre. Dawni sąsiedzi zamknęli pole i nikt nie orze tam od lat.",
+   "events": [
+    "ev_undead_rest",
+    "ev_undead_relic"
+   ]
+  },
+  {
+   "id": "m_foe_reaper",
+   "name": "Foe Reaper 4000",
+   "kind": "construct",
+   "city": "s_alexston_farmstead",
+   "hostile": true,
+   "strength": 780,
+   "description": "Najgroźniejszy z golemów żniwnych Defias. Krąży po polach Alexston i tnie wszystko, co stanie mu na drodze.",
+   "events": [
+    "ev_golem_parts",
+    "ev_golem_schematics"
+   ]
+  },
+  {
+   "id": "m_brashclaw",
+   "name": "Sergeant Brashclaw",
+   "kind": "humanoid",
+   "city": "s_dagger_hills",
+   "hostile": true,
+   "strength": 480,
+   "description": "Gnoll z Riverpaw, który z Dagger Hills dowodzi napadami na wozy z Sentinel Hill.",
+   "events": [
+    "ev_gnoll_banner",
+    "ev_gnoll_hoard"
+   ]
+  },
+  {
+   "id": "m_old_murk_eye",
+   "name": "Old Murk-Eye",
+   "kind": "aquatic",
+   "city": "s_longshore",
+   "hostile": true,
+   "strength": 600,
+   "description": "Stary, ślepy na jedno oko murlok z Longshore. Jego plemię topi łodzie rybaków na całym wybrzeżu.",
+   "events": [
+    "ev_murloc_pearls",
+    "ev_murloc_charts"
+   ]
+  },
+  {
+   "id": "m_defias_pillagers",
+   "name": "Defias Pillagers",
+   "kind": "humanoid",
+   "city": "s_jansen_stead",
+   "hostile": true,
+   "strength": 360,
+   "description": "Defias zajęli Jansen Stead i stąd ruszają łupić okoliczne farmy.",
+   "events": [
+    "ev_bandit_ledger",
+    "ev_captives_freed"
+   ]
+  },
+  {
+   "id": "m_riverpaw_brutes",
+   "name": "Riverpaw Brutes",
+   "kind": "humanoid",
+   "city": "s_dust_plains",
+   "hostile": true,
+   "strength": 360,
+   "description": "Gnolle z Riverpaw rozbiły obóz na The Dust Plains i porywają bydło z farm na wschodzie.",
+   "events": [
+    "ev_gnoll_farmers",
+    "ev_gnoll_hoard"
+   ]
+  },
+  {
+   "id": "m_klaven_mortwake",
+   "name": "Klaven Mortwake",
+   "kind": "humanoid",
+   "city": "s_mortwakes_tower",
+   "hostile": true,
+   "strength": 540,
+   "description": "Herszt Defias, który ukrywa się w swojej wieży nad wybrzeżem i wysyła stąd rozkazy bandom w Westfall.",
+   "events": [
+    "ev_bandit_ledger",
+    "ev_pirate_cache"
+   ]
   }
  ],
  "dungeons": [
