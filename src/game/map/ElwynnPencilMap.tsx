@@ -134,7 +134,7 @@ export function ElwynnPencilMap({ world, onClose, onEnter }: {
       <image x={VIEW.x} y={VIEW.y} width={VIEW.width} height={VIEW.height}
         href={`${import.meta.env.BASE_URL}art/atlases/elwynn-pencil.svg`} onError={() => setFailed(true)} />
       {districts.map((region) => <path key={region.id} d={region.outline} fill="transparent" fillRule="evenodd"
-        data-region={region.id} onClick={() => setSelected(region.id)}
+        className={region.id === selected ? "selected" : undefined} data-region={region.id} onClick={() => setSelected(region.id)}
         onDoubleClick={() => { if (region.enterable) onEnter(region.id); }}>
         <title>{region.name}</title>
       </path>)}
