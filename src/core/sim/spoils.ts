@@ -221,7 +221,7 @@ export class SpoilsSystem {
           break;
         case "item": {
           // Nobody finds a better thing than in the lair of a great one.
-          const item = e.delves.grantItem(f.id, { level, rarity: fx.rarity && bossRank(strength) > 3 ? "epic" : fx.rarity });
+          const item = e.delves.grantItem(f.id, { level, slot: fx.slot, rarity: fx.rarity && bossRank(strength) > 3 ? "epic" : fx.rarity });
           if (item) lines.push(`Przedmiot dla zwiadowców: ${item.name}`);
           else loot({ gold: fx.rarity ? 110 : 60 });
           break;

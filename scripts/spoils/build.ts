@@ -5,6 +5,7 @@
  * Sheets: kinds-*, lands and any (stories shared by many bosses), bosses-* (one story of each boss),
  * elders and ancients (the sleeping bosses with their relics), relics, packs.
  */
+import type { Slot } from "../../src/core/data/delves";
 import { readFileSync, writeFileSync } from "node:fs";
 import { readCampaign } from "../../src/core/data/compose";
 import type { ItemDef } from "../../src/core/data/items";
@@ -77,6 +78,11 @@ function bag(codes: string): ResourceBag {
   return out;
 }
 
+const SLOT_WORDS: [RegExp, Slot][] = [
+  [/miecz|kusz[aę]|ostrz[ea](?!ż)|\bbroń|oręż|włóczni|porządny nóż|cięciw/i, "weapon"], [/tarcz/i, "offhand"], [/hełm/i, "head"], [/naszyjnik|obroża/i, "amulet"], [/płaszcz|kaftan|zbroj|płatnerz/i, "chest"],
+  [/lunet|lampa|\boko\b|kieszen/i, "charm"],
+];
+
 function effects(text: string, relic?: Id): SpoilEffect[] {
   const out: SpoilEffect[] = [];
   const loot: ResourceBag = {};
@@ -102,6 +108,9 @@ function outcome(text: string, codes = ""): StoryOutcome<SpoilEffect> {
   const next = /(?:^|\s)next:(\S+)/.exec(codes)?.[1];
   if (next) nexts.add(next);
   const list = effects(codes.replace(/next:\S+/, ""));
+  // The story names the thing it leaves: the gear must be of that sort.
+  const slot = SLOT_WORDS.find(([words]) => words.test(text))?.[1];
+  if (slot) for (const fx of list) if (fx.kind === "item") fx.slot = slot;
   return { text, ...(list.length ? { effects: list } : {}), ...(next ? { next } : {}) };
 }
 

@@ -1,3 +1,4 @@
+import type { Slot } from "./delves";
 import type { StoryDef } from "./stories";
 import type { ContentDef, Id, ResourceBag } from "./types";
 import type { MonsterDef, MonsterKind, WildEffect } from "./wilds";
@@ -15,7 +16,7 @@ export type SpoilEffect =
   /** Resources that grow with the strength of the beaten monster. */
   | { kind: "loot"; bag: ResourceBag }
   /** A piece of gear for a scout. */
-  | { kind: "item"; rarity?: "rare" }
+  | { kind: "item"; rarity?: "rare"; slot?: Slot }
   /** One person for the scout parties. */
   | { kind: "scout"; role?: "tank" | "healer" | "dps" }
   /** A relic nobody holds yet: this one, or any of the common pool. */

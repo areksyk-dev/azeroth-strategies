@@ -49,7 +49,8 @@
             "text": "Zajęło to dwa dni. W jamie nie było już nikogo, został po nim plecak i porządny nóż.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "weapon"
               }
             ]
           }
@@ -164,7 +165,8 @@
             "text": "Płaszcz wyszedł jeden, za to taki, że deszcz spływa po nim jak po dachu.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "chest"
               }
             ]
           }
@@ -250,7 +252,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "weapon"
               }
             ]
           },
@@ -490,7 +493,8 @@
                 }
               },
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "weapon"
               }
             ]
           },
@@ -730,7 +734,8 @@
               },
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "weapon"
               }
             ]
           },
@@ -825,7 +830,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "chest"
               }
             ]
           },
@@ -1310,7 +1316,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "chest"
               }
             ]
           },
@@ -1522,7 +1529,8 @@
             "text": "Materiał jest przedniej jakości. Krawcowa szyje z niego płaszcz i zwraca igły, których nie chce już używać.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "chest"
               }
             ]
           }
@@ -1763,7 +1771,8 @@
             "text": "Ostrze z ramienia machiny pasuje do dłoni człowieka lepiej, niż powinno.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "weapon"
               }
             ]
           },
@@ -2064,7 +2073,8 @@
                 }
               },
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "weapon"
               }
             ]
           },
@@ -3149,7 +3159,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "chest"
               }
             ]
           }
@@ -3745,7 +3756,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "chest"
               }
             ]
           },
@@ -3907,7 +3919,8 @@
                 }
               },
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "charm"
               }
             ]
           },
@@ -4259,7 +4272,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "weapon"
               }
             ]
           },
@@ -5033,7 +5047,8 @@
             "text": "Pod płaszczem jest tylko słoma. Płaszcz pasuje.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "chest"
               }
             ]
           },
@@ -5395,7 +5410,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "chest"
               }
             ]
           },
@@ -5895,7 +5911,8 @@
             "text": "Broń zdaje się zadowolona, że znowu ktoś ją nosi.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "weapon"
               }
             ]
           }
@@ -6628,7 +6645,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "weapon"
               }
             ]
           }
@@ -7405,7 +7423,8 @@
               },
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "chest"
               }
             ]
           },
@@ -9025,7 +9044,8 @@
                 }
               },
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "charm"
               }
             ]
           },
@@ -9588,7 +9608,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "amulet"
               }
             ]
           },
@@ -10050,7 +10071,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "weapon"
               }
             ]
           },
@@ -10391,7 +10413,8 @@
                 }
               },
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "weapon"
               }
             ]
           }
@@ -12264,7 +12287,8 @@
             "text": "Hełm z taką kitą widać z drugiego końca bitwy.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "head"
               }
             ]
           }
@@ -16782,7 +16806,8 @@
             "text": "Cięciwy z nich nigdy nie pękają.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "weapon"
               }
             ]
           },
@@ -17639,7 +17664,8 @@
             "text": "To dobry hełm.",
             "effects": [
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "head"
               }
             ]
           }
@@ -18974,7 +19000,8 @@
             "effects": [
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "weapon"
               }
             ]
           }
@@ -19092,7 +19119,8 @@
               },
               {
                 "kind": "item",
-                "rarity": "rare"
+                "rarity": "rare",
+                "slot": "chest"
               }
             ]
           }
@@ -22618,7 +22646,8 @@
                 }
               },
               {
-                "kind": "item"
+                "kind": "item",
+                "slot": "charm"
               }
             ]
           },
