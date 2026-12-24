@@ -42,7 +42,8 @@ describe("wilds content", () => {
     expect(validateScenario(k18.scenario, k18.world, k18.content)).toEqual([]);
     const cityRegion = new Map(d.world.settlements.map((s) => [s.id, s.region]));
     const wild = d.content.wilds!;
-    for (const m of wild.monsters) expect(cityRegion.has(m.city), m.id).toBe(true);
+    const west = new Set(data("kalimdor").world.settlements.map((s) => s.id));
+    for (const m of [...wild.monsters, ...wild.dungeons]) expect(cityRegion.has(m.city) || west.has(m.city), m.id).toBe(true);
     // Elwynn, Westfall and the seven regions added after them (Duskwood, Redridge, Burning Steppes…).
     const areas = new Set(["a_region_18", "a_region_27", "a_region_22", "a_region_26", "a_region_17", "a_region_30_ii", "a_region_28_ii", "a_region_25", "a_region_28_iii"]);
     const covered = new Set(d.world.regions.filter((r) => areas.has(r.area ?? "")).map((r) => r.id));

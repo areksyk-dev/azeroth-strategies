@@ -180,6 +180,8 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
   }
   return (
     <Panel title={region.name} kind="Podregion" crumbs={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter((x): x is string => !!x)} parchment onClose={onClose}>
+      {region.note && <p>{region.note}</p>}
+      {area?.climate && <p className="muted tiny">{area.name}: {area.climate}</p>}
       <div className="kv">
         <span>Miejsca w podregionie</span>
         <b>{cities.length}</b>

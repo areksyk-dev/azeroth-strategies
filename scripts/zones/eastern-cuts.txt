@@ -1,0 +1,79 @@
+# a_region_17 | Burning Steppes | volcanic | Czarna skała, dym i lawa; popiół sypie się z nieba jak śnieg.
+Dreadmaul Overlook|c|@3590,6670|volcanic|Ogrzy obóz nad czarnym urwiskiem.
+Terror Wing Path|r|@3680,6748|volcanic|Smocza ścieżka usłana łuskami i kośćmi.
+Pillar of Ash|t|@3230,6640|volcanic|Słup spieczonego popiołu, otoczony przez wyznawców.
+Slither Pools|c|@3400,6760|volcanic|Gorące kałuże, z których piją jaszczury.
+Ashen Shaft|m|@2960,6630|volcanic|Szyb ciemnego żelaza przy starej drodze.
+Smoldering Farm|f|@2720,6700|volcanic|Tarasy, na których popiół użyźnia twarde ziarno.
+Western Flame Camp|c|@2330,6770|volcanic|Obóz łowców na zachodnim skraju pogorzeliska.
+Cinderfall Cut|q|@2570,6985|volcanic|Kamieniołom bazaltu pod stromą ścianą.
+Southern Redoubt|w|@3520,6810|volcanic|Kamienny szaniec broniący drogi na południe.
+!Sootwing|dragonkin|2000|Terror Wing Path|Czarna smoczyca, której cień zostaje na skałach.
+* forge|Depths of Blackrock|Blackrock Mountain|Pod czarną górą leży miasto kuźni oplecione łańcuchami nad jeziorem lawy.
+* hold|Spire of Blackrock|Blackrock Stronghold|Górne poziomy twierdzy to labirynt ramp, koszar i smoczych zagród.
+* forge|Depths of the Molten Core|Ashen Shaft|Szyb kończy się nad morzem magmy, w którym budzą się władcy ognia.
+* hold|Lair of Blackwing|Terror Wing Path|Smocza ścieżka prowadzi do laboratoriów i wylęgarni czarnego stada na szczycie góry.
+
+# a_region_26 | Redridge Mountains | redridge | Ciepła jesień, czerwona skała i przejrzyste powietrze nad jeziorem.
+Three Corners|x|@3075,7180|redridge|Rozstaje trzech krain ze starym drogowskazem.
+Alther's Mill|l|@3420,7060|redridge|Zrujnowany tartak wśród pajęczyn i klonów.
+Rethban Caverns|m|@3250,6960|redridge|Kopalnia rudy z gnollimi strażami.
+Render's Camp|c|@3560,6925|redridge|Orczy obóz przy jaskini na północnej grani.
+Galardell Valley|r|@3795,7075|redridge|Dolina rozbitych menhirów i dzikich winorośli.
+Stonewatch Falls|c|@3625,7205|redridge|Wodospad i obozowisko za warownią.
+Lakeridge Farms|f|@3420,7262|farmland|Pola żyta i sady na południowym brzegu jeziora.
+Shalewind Canyon|q|@3790,6960|redridge|Kanion rdzawego łupku, w którym zrywa się nagły wiatr.
+Tower Watch|w|@3850,7105|redridge|Niska strażnica na wschodnim grzbiecie.
+!Redclaw Dowager|beast|850|Galardell Valley|Stara lwica gór, znająca każdą ścieżkę karawan.
+
+# a_region_25 | Swamp of Sorrows | marsh | Duszna wilgoć, komary i mleczna mgła nad stojącą wodą.
+Misty Valley|c|@3330,7430|marsh|Kotlina, w której mgła nie podnosi się nawet w południe.
+Fallow Sanctuary|v|@3570,7345|marsh|Ruiny schronienia na suchym pagórku.
+The Shifting Mire|l|@3440,7545|marsh|Grzęzawisko z pływającymi kępami drzew.
+Stagalbog|r|@3700,7550|marsh|Bagnista jaskinia o zielonym sklepieniu.
+Sorrow Shore Farms|f|@3930,7300|marsh|Poletka bagiennego zboża na groblach.
+Purespring Cavern|m|@3600,7440|marsh|Jaskinia krystalicznej wody i soli.
+Mistreed Beach|c|@3835,7825|marsh|Plaża zarośnięta trzciną po horyzont.
+!Lanternjaw|aquatic|1450|Stagalbog|Ryba ze świecącą wicią, która poluje także na lądzie.
+* jungle|Sunken Temple of Atal'Hakkar|Temple of Atal'Hakkar|Schodkowa świątynia zapada się w jezioro, ale bębny w jej wnętrzu nie milkną.
+
+# a_region_28_ii | Deadwind Pass | barren | Martwa cisza, szare niebo i zimny wiatr między ścianami wąwozu.
+Sleeping Gorge|r|@3060,7440|barren|Wąwóz z kopcami kamieni ułożonymi przez nikogo.
+Ariden's Camp|c|@3215,7420|barren|Porzucone namioty z wciąż ciepłym popiołem.
+Grosh'gok Compound|c|@3060,7640|barren|Ogrze zagrody w bocznym kanionie.
+Morgan's Plot|r|@3225,7790|barren|Cmentarz bez bramy, za to ze świeżymi śladami.
+!The Crow Regent|beast|1700|Morgan's Plot|Kruk w srebrnym kołnierzu, któremu kłaniają się pozostałe.
+* arcane|Halls of Karazhan|Karazhan|Wieża ma więcej pięter w środku niż na zewnątrz, a w sali balowej gra muzyka.
+
+# a_region_30_ii | Blasted Lands | blasted | Czerwona, spękana ziemia, suche burze i metaliczny zapach magii.
+Rise of the Defiler|t|@3400,7830|blasted|Wzniesienie z ołtarzem, wokół którego nie latają ptaki.
+Garrison Armory|w|@3730,7680|blasted|Murowana zbrojownia za suchą fosą.
+Serpent's Coil|r|@3640,7900|blasted|Kręty grzbiet z jaskiniami rogatych stworów.
+The Tainted Scar|r|@3640,8290|blasted|Zielonkawa blizna w ziemi, z której sączy się dym.
+Shattershore|p|@3790,7920|blasted|Połamane skały i pomost na wschodnim brzegu.
+Altar Quarry|q|@3460,7655|blasted|Kamieniołom czerwonego piaskowca.
+Maldraz Shore|c|@3790,8140|blasted|Pustkowie z potrzaskanymi machinami oblężniczymi.
+Bloodwash Shrine|r|@3260,8290|tainted|Zapomniany ołtarz wśród skażonych drzew.
+!Rift Collector|demon|2150|The Tainted Scar|Istota zbierająca buty tych, którzy przeszli przez portal.
+
+# a_region_28_iii | Stranglethorn Vale | jungle | Gorąca, parna dżungla, codzienne ulewy i krzyki papug.
+Kurzen's Compound|w|@2330,7850|jungle|Obóz zbuntowanych żołnierzy w leśnej kotlinie.
+Bal'lal Ruins|r|@2010,7830|jungle|Trolle schody prowadzące donikąd.
+Tkashi Ruins|r|@2230,7990|jungle|Rozłupane posągi oplecione lianami.
+Nesingwary's Expedition|c|@2560,7900|jungle|Namioty myśliwych, trofea i skrzynie z prochem.
+Kal'ai Ruins|r|@2400,8150|jungle|Świątynia, przez którą przepływa strumień.
+Ziata'jai Ruins|r|@2700,8120|jungle|Brukowany plac z drzewem rosnącym pośrodku.
+Lake Nazferiti Camp|c|@2480,7990|jungle|Drwale i rybacy nad parującym jeziorem.
+Venture Base Camp|l|@2760,7930|jungle|Wycinka, tartaki i brudna rzeka.
+Balia'mah Ruins|r|@2990,7880|jungle|Kamienne czaszki przy drodze do trollego miasta.
+Mizjah Ruins|r|@2640,8230|jungle|Zasypane piwnice pełne węży.
+Crystalvein Mine|m|@2760,8450|jungle|Kopalnia o ścianach z żółtego kryształu.
+Ruins of Jubuwal|r|@2470,8360|jungle|Brama bez muru, porośnięta storczykami.
+Ruins of Aboraz|r|@2400,8590|jungle|Ruina z zatopionym dziedzińcem.
+Mistvale Valley|l|@2480,8680|jungle|Parna dolina wielkich małp.
+Wild Shore|c|@2370,8890|jungle|Plaża piratów z okrętami na kotwicy.
+Hardwrench Hideaway|v|@2210,8380|jungle|Goblińska osada na pomostach nad laguną.
+Jaguero Isle|c|@2590,8800|jungle|Zarośnięty cypel, na którym mieszka biała małpa.
+!Velvet Hunger|beast|1400|Tkashi Ruins|Czarny jaguar; świadkowie pamiętają tylko oczy.
+!Old Tidecount|undead|1500|Wild Shore|Martwy pirat, liczący fale i mylący się zawsze przy tysiącu.
+* jungle|Temple City of Zul'Gurub|Zul'Gurub|Za kamiennymi bramami leży miasto świątyń, w którym nocą znów płoną ognie.

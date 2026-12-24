@@ -1,0 +1,91 @@
+# More rare monsters: creatures native to each land, with names of our own. ! hostile, ? peaceful.
+!Mudfin Tollkeeper|aquatic|1400|Greengill Coast|Murlok pobierający muszle od każdego, kto stanie na plaży.
+!Ember-Eyed Lynx|beast|1150|North Sanctum|Ryś, który pije magię z popękanych kryształów.
+!Withered Magister|humanoid|1300|Duskwither Spire|Wygłodzony magią elf, niepamiętający własnego nazwiska.
+!Manor Banshee|undead|1500|Andilien Estate|Śpiewa w winnicy i czeka, aż ktoś dołączy.
+!Troll-Hexer Umbaji|humanoid|1650|Zeb'Nowa|Rzuca kośćmi i zawsze wygrywa, bo kości są jej.
+!Bone Tallyman|undead|1800|Plaguewood|Wiesza na drzewach po jednym dzwonku za każdą ofiarę.
+!Grubmound|beast|1550|Terrordale|Czerw tak wielki, że wieśniacy uznali go za wzgórze.
+!Carrion Sovereign|beast|1600|Browman Mill|Padlinożerny ptak, którego skrzydła gaszą pochodnie.
+!The Stitched Butcher|undead|1500|Andorhal|Zszyty olbrzym liczący swoje ręce i zawsze gubiący rachunek.
+!Kettle-Watcher Morn|undead|1450|Gahrron's Withering|Pilnuje kotła, z którego nikt już nie nalewa.
+!Rabid Shepherd|beast|1100|Dalson's Farm|Oszalały pies, wciąż zaganiający nieistniejące owce.
+!Gutterfang|undead|950|Garren's Haunt|Ghul, który nauczył się pukać do drzwi.
+!The Scarlet Falconer|humanoid|1350|Scarlet Monastery|Fanatyk z sokołem, który rozpoznaje grzeszników.
+!Forest Howler|beast|1200|Deep Elem Mine|Wilkołak z kilofem, dawny brygadzista kopalni.
+!Lakeshore Hexfin|aquatic|1050|North Tide's Hollow|Murlocza wiedźma, której zaklęcia pachną glonami.
+!Bluff-Leaper|beast|1100|Darrow Hill|Górski lew skaczący z krawędzi prosto na wozy.
+!Two-Stomach Hurg|humanoid|1450|Ruins of Alterac Keep|Ogr, który potrafi mówić i jeść jednocześnie.
+!Direfang Matron|spider|1350|Hiri'watha|Pająk czczony przez trolle, które przynoszą mu kury.
+!Oozemother|elemental|1250|The Creeping Ruin|Szlam wielkości stodoły, z orszakiem mniejszych szlamów.
+?Goldfeather|beast|900|Aerie Peak|Dzika gryfica, która pozwala się głaskać tylko dzieciom.
+!Highland Thresher|beast|1250|Galen's Fall|Raptor ostrzący pazury o menhiry.
+!The Witherbark Ancestor|undead|1500|Witherbark Village|Trolli przodek niezadowolony z tego, jak urządzono wioskę.
+!Mist Stalker|beast|1400|Northgate Woods|Biały jeleń z zębami drapieżnika.
+!Pit Boss Gorrak|humanoid|1950|Bloodgulch|Orczy zarządca areny, który wciąż szuka godnego rywala.
+!Slate Drake|dragonkin|2050|Vermillion Redoubt|Kamienny smok, udający przez cały dzień skałę.
+!Fen Creeper Bogroot|elemental|1300|Mosshide Fen|Bagienny stwór z gniazdem czapli na głowie.
+!Clutch-Guardian Rakka|beast|1200|Raptor Ridge|Raptorzyca, która zna zapach każdego złodzieja jaj.
+!Frostmane Snowcaller|humanoid|900|Frostmane Hold|Trolla szamanka sprowadzająca zamieć jednym gwizdem.
+!Wendigo of the Den|beast|1000|The Grizzled Den|Biała bestia, zbierająca buty górników.
+!Trogg Hill-Breaker|humanoid|950|Gol'Bolar Quarry|Trogg przekonany, że góra mu się należy.
+!Mo'grosh Bone-Chewer|humanoid|1300|Mo'grosh Stronghold|Ogr budujący fotel z żeber niedźwiedzi.
+!Dark Iron Sapper|humanoid|1500|Grimesilt Dig Site|Saper podpalający lont od fajki.
+!Magma Brood-Tender|spider|1450|Blackchar Cave|Pająk z rozżarzonym odwłokiem i workiem szklanych jaj.
+!Canyon Drake Whelpkeeper|dragonkin|1750|Agmond's End|Czarny smok wychowujący cudze pisklęta.
+!Buzzard King|beast|1200|Mirage Flats|Sęp krążący zawsze nad tym, kto umrze następny.
+!Spectral Turnkey|undead|1700|Cursed Depths|Klucznik, którego klucze otwierają tylko cudze sny.
+!Ember Worg|beast|1700|Western Flame Camp|Wilk o tlącej się sierści, zostawiający wypalone tropy.
+!Gnoll Trapmaster Skarn|humanoid|700|Rethban Caverns|Gnoll, który sam wpada w co drugą swoją pułapkę.
+!Drowned Exile|undead|1300|Misty Valley|Zagubiony wędrowiec, wciąż pytający o suchą drogę.
+!Ogre Dust-Prophet|humanoid|1650|Grosh'gok Compound|Ogr czytający przyszłość z kurzu, głównie obiady.
+!Hellhound of the Coil|demon|1850|Serpent's Coil|Piekielny pies, który połyka czary jak kości.
+!Jungle Stalker Silverback|beast|1500|Mistvale Valley|Stary goryl kolekcjonujący pirackie kapelusze.
+!Snake-Priest Zunjo|humanoid|1600|Kal'ai Ruins|Trolli kapłan, wokół którego trawa zawsze się porusza.
+!Gnarlpine Dreamer|beast|480|Ban'ethil Hollow|Furbolg lunatykujący z bardzo prawdziwymi pazurami.
+!Harpy Netweaver|humanoid|440|Wellspring Lake|Harpia łowiąca ryby siecią z cudzych włosów.
+!Moonkin Outcast|beast|520|Bristlelimb Village|Sowia bestia, która zgubiła swój gaj.
+!Naga Tide-Priestess|humanoid|700|Silvermyst Isle|Kapłanka z mackami we włosach, wzywająca przypływ.
+!Satyr Gleaner|demon|800|Axxarien|Zbiera czerwone kryształy i cudze sekrety.
+!Reef Crawler Elder|aquatic|780|Ruins of Mathystra|Krab w marmurowej kolumnie zamiast skorupy.
+!Cultist of the Hilt|humanoid|900|Tower of Althalaxx|Czarnoksiężnik ćwiczący groźny śmiech.
+!Corrupted Bear-Mother|beast|850|Blackwood Den|Niedźwiedzica z kolcami, broniąca pustej nory.
+!Felguard Remnant|demon|1700|Shatter Scar Vale|Demon bez armii, wciąż pełniący wartę przy kraterze.
+!Tainted Treant|elemental|1500|Ruins of Constellas|Drzewiec płaczący kwaśną żywicą.
+!Frostsaber Queen|beast|1600|Frostsaber Rock|Śnieżna pantera, której śladów nie widać nawet na świeżym śniegu.
+!Highborne Skater|undead|1550|Lake Kel'Theril|Zjawa sunąca pod lodem, dokładnie pod stopami wędrowca.
+!Chimaera of the Pass|beast|1650|Darkwhisper Gorge|Dwugłowa bestia; jedna głowa mrozi, druga razi piorunem.
+!Dragon-Turtle Oldshell|aquatic|1500|Southridge Beach|Żółw, na którym rozbitkowie mieszkali przez rok.
+!Blood Elf Reliquarist|humanoid|1450|Ruins of Eldarath|Zbieracz artefaktów z pustą klatką na duchy.
+!Forest Wind Serpent|beast|1100|Fire Scar Shrine|Skrzydlaty wąż gniazdujący w wypalonym ołtarzu.
+!Felhunter Pack-Leader|demon|1500|Felfire Hill|Przewodnik sfory wietrzącej każdą iskrę magii.
+!Naga Reef-Lord|humanoid|1050|Zoram Strand|Naga z trójzębem z masztu.
+!Venture Shredder Nine|construct|950|Cragpool Lake|Drwalska maszyna wycinająca także słupy namiotów.
+!Wyvern Matriarch|beast|1150|Boulderslide Ravine|Wiwerna, która nie lubi echa.
+!Kolkar War-Drummer|humanoid|1200|Kolkar Village|Centaur grający do szturmu nawet podczas pokoju.
+!Doomguard Sentinel|demon|1700|Mannoroc Coven|Skrzydlaty demon odliczający w nieznanym języku.
+!Sea Giant Netwearer|aquatic|1450|Ethel Rethor|Morski olbrzym ubrany w sieci trzech flot.
+!Scorpid Broodking|beast|420|Drygulch Ravine|Skorpion, którego pancerz odbija słońce prosto w oczy.
+!Burning Blade Acolyte|humanoid|560|Skull Rock|Kultysta z płonącym sztyletem i poparzonymi palcami.
+!Quilboar Thorncaller|humanoid|900|Razorfen Kraul|Kolcząb splatający ciernie w mury.
+!Plains Strider Matron|beast|480|Raptor Grounds|Nielot, który kopie mocniej niż muł.
+!Southsea Mutineer|humanoid|700|The Merchant Coast|Pirat zbuntowany przeciw pięciu kapitanom z rzędu.
+!Oasis Snapjaw|aquatic|620|The Stagnant Oasis|Żółw, pod którym przepadają wiadra.
+!Kolkar Water-Thief|humanoid|580|Forgotten Pools|Centaur sprzedający wodę z cudzej studni.
+!Prairie Alpha|beast|380|The Golden Plains|Wilk prowadzący stado przez najwyższą trawę.
+!Palemane Bonepiler|humanoid|400|Palemane Rock|Gnoll układający wieże z cudzych kości.
+!Deserter Captain|humanoid|1150|Shady Rest Inn|Zbiegły oficer, który awansował sam siebie.
+!Bogstrider Croc|aquatic|1200|Tidefury Cove|Krokolisk szeroki jak łódź, tylko cichszy.
+!Gordunni Spellthief|humanoid|1550|Gordunni Outpost|Ogr, któremu działa co piąte zaklęcie, za to bardzo.
+!Rage Scar Alpha|beast|1500|Rage Scar Hold|Yeti stroszący sierść przed własnym odbiciem.
+!Hive Scout Zirik|spider|1450|The Writhing Deep|Owad wysłany z ula na długo przed resztą.
+!Canyon Wyvern Highscreech|beast|1100|Highperch|Wiwerna zrzucająca kamienie na wozy.
+!Galak Outrunner|humanoid|1000|Splithoof Crag|Centaur ścigający się z karawanami dla sportu.
+!Wastewander Sheikh|humanoid|1250|Waterspring Field|Przywódca rozbójników, pilnujący każdej kropli.
+!Sandfury Bone-Reader|undead|1500|Eastmoon Ruins|Trolli mumiak przepowiadający przeszłość.
+!Tar Lurker|elemental|1450|Lakkari Tar Pits|Smolisty stwór, który kiedyś połknął lampę i wciąż świeci.
+!Silverback of the Rock|beast|1500|Fungal Rock|Goryl hodujący grzyby na własnym grzbiecie.
+!Crater Pterror|beast|1650|Fire Plume Ridge|Skrzydlaty gad krążący w ciepłym dymie wulkanu.
+!Twilight Geolord|humanoid|1800|Twilight Base Camp|Kultysta, który słyszy polecenia kamieni.
+!Sand Colossus|elemental|2100|Southwind Village|Kolos z piasku, rozsypujący się co noc i wstający co rano.
+!Regal Hive-Tyrant|spider|2150|Hive'Regal|Skrzydlaty tyran ula z koroną z chityny.

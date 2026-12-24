@@ -1,0 +1,2664 @@
+{
+ "events": {
+  "beast": [
+   {
+    "id": "ev_beast_pelts"
+   },
+   {
+    "id": "ev_beast_hunters"
+   }
+  ],
+  "spider": [
+   {
+    "id": "ev_spider_silk"
+   },
+   {
+    "id": "ev_spider_venom"
+   }
+  ],
+  "undead": [
+   {
+    "id": "ev_undead_rest"
+   },
+   {
+    "id": "ev_undead_relic"
+   }
+  ],
+  "elemental": [
+   {
+    "id": "ev_elemental_mana"
+   },
+   {
+    "id": "ev_elemental_crystals"
+   }
+  ],
+  "dragonkin": [
+   {
+    "id": "ev_dragon_scales"
+   },
+   {
+    "id": "ev_dragon_hoard"
+   }
+  ],
+  "demon": [
+   {
+    "id": "ev_demon_shards"
+   },
+   {
+    "id": "ev_demon_sealed"
+   }
+  ],
+  "construct": [
+   {
+    "id": "ev_golem_parts"
+   },
+   {
+    "id": "ev_golem_schematics"
+   }
+  ],
+  "aquatic": [
+   {
+    "id": "ev_murloc_pearls"
+   },
+   {
+    "id": "ev_murloc_fishery"
+   }
+  ],
+  "humanoid": [
+   {
+    "id": "ev_captives_freed"
+   }
+  ],
+  "land": [
+   {
+    "id": "ev_snow_cellar",
+    "title": "Lodowa spiżarnia",
+    "text": "W zaspie obok legowiska odkryto głęboką jamę pełną zamrożonego mięsa. Wystarczy odrąbać i zjeść.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 70
+      }
+     }
+    ],
+    "button": "Rozpalić kuchnie",
+    "terrains": [
+     "snow"
+    ]
+   },
+   {
+    "id": "ev_snow_beacon",
+    "title": "Ognie na przełęczy",
+    "text": "Bez zagrożenia pasterze znów rozpalają ogniska wzdłuż przełęczy. Karawany przestają gubić się w zamieci.",
+    "effects": [
+     {
+      "kind": "modifier",
+      "name": "Bezpieczna przełęcz",
+      "income": {
+       "gold": 2,
+       "influence": 1
+      },
+      "months": 24
+     }
+    ],
+    "terrains": [
+     "snow",
+     "mountains"
+    ]
+   },
+   {
+    "id": "ev_desert_well",
+    "title": "Studnia pod piaskiem",
+    "text": "Wiatr odsłonił kamienną cembrowinę. Na jej dnie wciąż stoi zimna, słodka woda.",
+    "effects": [
+     {
+      "kind": "deposit",
+      "bag": {
+       "food": 2
+      }
+     }
+    ],
+    "button": "Oczyścić studnię",
+    "terrains": [
+     "desert",
+     "savanna",
+     "barren"
+    ]
+   },
+   {
+    "id": "ev_desert_caravan",
+    "title": "Zasypana karawana",
+    "text": "Spod wydmy wystaje dyszel. Wozy są całe, a pieczęcie na skrzyniach nienaruszone.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 75,
+       "goods": 15
+      }
+     }
+    ],
+    "terrains": [
+     "desert"
+    ]
+   },
+   {
+    "id": "ev_savanna_herds",
+    "title": "Powrót stad",
+    "text": "Wielkie stada wracają do wodopojów, których unikały od lat. Łowcy zapraszają was na ucztę.",
+    "effects": [
+     {
+      "kind": "modifier",
+      "name": "Wędrowne stada",
+      "income": {
+       "food": 3
+      },
+      "months": 24
+     }
+    ],
+    "terrains": [
+     "savanna",
+     "plains"
+    ]
+   },
+   {
+    "id": "ev_savanna_rain",
+    "title": "Pierwszy deszcz",
+    "text": "Tego samego wieczoru spada deszcz. Starszyzna uznaje to za znak i nie pozwala wam zapłacić za nocleg.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 25,
+       "food": 30
+      }
+     }
+    ],
+    "terrains": [
+     "savanna",
+     "desert",
+     "barren"
+    ]
+   },
+   {
+    "id": "ev_plague_clean_spring",
+    "title": "Czyste źródło",
+    "text": "Pod korzeniami martwego drzewa bije woda bez śladu zarazy. Alchemicy nie wierzą własnym próbkom.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 35
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Źródło bez skazy",
+      "income": {
+       "food": 1,
+       "unity": 1
+      },
+      "months": 24
+     }
+    ],
+    "terrains": [
+     "plague",
+     "tainted"
+    ]
+   },
+   {
+    "id": "ev_plague_ledger",
+    "title": "Spis mieszkańców",
+    "text": "W ruinach znaleziono księgę z nazwiskami całej wsi. Odczytanie jej na głos trwa do świtu.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 35,
+       "research_society": 20
+      }
+     }
+    ],
+    "button": "Czytać do końca",
+    "terrains": [
+     "plague",
+     "tainted"
+    ]
+   },
+   {
+    "id": "ev_enchanted_bloom",
+    "title": "Nocne kwitnienie",
+    "text": "Las odpowiada na ciszę. Kwiaty otwierają się o północy, a ich pył świeci na palcach.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "mana": 45
+      }
+     },
+     {
+      "kind": "deposit",
+      "bag": {
+       "mana": 1
+      }
+     }
+    ],
+    "terrains": [
+     "enchanted"
+    ]
+   },
+   {
+    "id": "ev_enchanted_treaty",
+    "title": "Rozmowa z drzewem",
+    "text": "Stary drzewiec budzi się na jedno zdanie: wycinajcie tylko to, co już upadło.",
+    "effects": [
+     {
+      "kind": "modifier",
+      "name": "Umowa z puszczą",
+      "income": {
+       "wood": 2,
+       "unity": 1
+      },
+      "months": 36
+     }
+    ],
+    "button": "Przyjąć warunki",
+    "terrains": [
+     "enchanted",
+     "forest"
+    ]
+   },
+   {
+    "id": "ev_jungle_orchids",
+    "title": "Storczyki zielarza",
+    "text": "W zaroślach rośnie storczyk, o którym zielarze tylko czytali. Jeden kwiat leczy trzy gorączki.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 30,
+       "gold": 25
+      }
+     }
+    ],
+    "terrains": [
+     "jungle",
+     "marsh"
+    ]
+   },
+   {
+    "id": "ev_jungle_steps",
+    "title": "Schody w lianach",
+    "text": "Pod lianami są kamienne stopnie. Prowadzą do placu, z którego widać całą okolicę.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "stone": 40,
+       "research_society": 15
+      }
+     }
+    ],
+    "terrains": [
+     "jungle"
+    ]
+   },
+   {
+    "id": "ev_marsh_causeway",
+    "title": "Grobla z pni",
+    "text": "Pod mułem biegnie stara grobla. Po oczyszczeniu wozy przejadą bagno w jeden dzień.",
+    "effects": [
+     {
+      "kind": "modifier",
+      "name": "Stara grobla",
+      "income": {
+       "gold": 2
+      },
+      "months": 24
+     }
+    ],
+    "terrains": [
+     "marsh"
+    ]
+   },
+   {
+    "id": "ev_volcanic_vein",
+    "title": "Żyła pod żużlem",
+    "text": "Gorąca skała pękła i odsłoniła rudę tak czystą, że kowale kłócą się, kto weźmie pierwszą bryłę.",
+    "effects": [
+     {
+      "kind": "deposit",
+      "bag": {
+       "ore": 2
+      }
+     }
+    ],
+    "button": "Wbić paliki",
+    "terrains": [
+     "volcanic",
+     "blasted"
+    ]
+   },
+   {
+    "id": "ev_volcanic_glass",
+    "title": "Szkło z ognia",
+    "text": "Pole czarnego szkła daje ostrza ostrzejsze niż stal, choć tylko na jeden cios.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "alloys": 15,
+       "goods": 15
+      }
+     }
+    ],
+    "terrains": [
+     "volcanic",
+     "blasted",
+     "barren"
+    ]
+   },
+   {
+    "id": "ev_hills_echo",
+    "title": "Dolina echa",
+    "text": "W dolinie słychać szept z drugiego końca. Straże ustawiają tu posterunek nasłuchu.",
+    "effects": [
+     {
+      "kind": "resources",
+      "bag": {
+       "influence": 25
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 10
+     }
+    ],
+    "terrains": [
+     "hills",
+     "mountains",
+     "redridge"
+    ]
+   },
+   {
+    "id": "ev_hills_terraces",
+    "title": "Zapomniane tarasy",
+    "text": "Na zboczu widać zarośnięte murki. Dawni rolnicy wiedzieli, jak zatrzymać tu wodę.",
+    "effects": [
+     {
+      "kind": "deposit",
+      "bag": {
+       "food": 1
+      }
+     },
+     {
+      "kind": "resources",
+      "bag": {
+       "stone": 25
+      }
+     }
+    ],
+    "terrains": [
+     "hills",
+     "redridge"
+    ]
+   },
+   {
+    "id": "ev_farm_seed",
+    "title": "Worki z ziarnem",
+    "text": "W ukrytej piwnicy stoją zapieczętowane worki z ziarnem sprzed wojny. Większość kiełkuje.",
+    "effects": [
+     {
+      "kind": "modifier",
+      "name": "Ziarno sprzed wojny",
+      "income": {
+       "food": 3
+      },
+      "months": 24
+     }
+    ],
+    "terrains": [
+     "farmland",
+     "plains"
+    ]
+   },
+   {
+    "id": "ev_forest_charcoal",
+    "title": "Mielerze w lesie",
+    "text": "Węglarze wychodzą z ukrycia i proponują umowę: ochrona za co dziesiąty worek.",
+    "effects": [
+     {
+      "kind": "modifier",
+      "name": "Umowa z węglarzami",
+      "income": {
+       "wood": 2,
+       "gold": 1
+      },
+      "months": 24
+     }
+    ],
+    "terrains": [
+     "forest",
+     "tainted"
+    ]
+   }
+  ]
+ },
+ "dungeons": {
+  "crypt": [
+   [
+    1,
+    "Zamurowana brama",
+    "Świeża zaprawa w starym murze. Ktoś bardzo chciał, by to miejsce zostało zamknięte.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "stone": 25
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Dzwon bez serca",
+    "Dzwon nad wejściem nie ma serca, a jednak odzywa się, gdy ktoś przekracza próg.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    1,
+    "Ślady butów",
+    "W kurzu widać ślady wielu butów. Wszystkie prowadzą do środka.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 10
+     },
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 10
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Wózek grabarza",
+    "Na wózku leżą łopaty, lampy i zapłata, po którą nikt nie wrócił.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 35
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Sala imion",
+    "Ściany pokrywają imiona zmarłych. Ostatnie jeszcze nie zaschło.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Zimne kadzie",
+    "W kadziach bulgocze szary płyn. Alchemicy proszą o próbkę i bardzo długie szczypce.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Rozmowa przez drzwi",
+    "Głos za drzwiami prosi o wieści ze świata. W zamian zdradza, gdzie podłoga jest zapadnięta.",
+    35,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    2,
+    "Kaplica w połowie czysta",
+    "Połowa kaplicy lśni, jakby ktoś ją co rano mył. Druga połowa jest czarna od pleśni.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 25
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Zbrojownia straży",
+    "Zbroje stoją w równym szeregu. Hełmy powoli obracają się za światłem pochodni.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "alloys": 20
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    3,
+    "Studnia szeptów",
+    "Ze studni dobiega szept. Kto odpowie, dostaje odpowiedź na pytanie, którego nie zadał.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "mana": 30
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skarbczyk rodu",
+    "Rodowe srebra spoczywają w ołowianych skrzyniach, spisane co do łyżeczki.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 90
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Straż bez dowódcy",
+    "Oddział nieumarłych wciąż broni korytarza. Bez wojska nikt tędy nie przejdzie.",
+    20,
+    1200,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 60,
+       "manpower": 10
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Księga ostatniego dnia",
+    "Kronikarz zapisywał wszystko do końca. Ostatnia strona wyjaśnia, jak to się zaczęło.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 45
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Lekcja z przeszłości",
+      "income": {
+       "unity": 2
+      },
+      "months": 24
+     }
+    ]
+   ],
+   [
+    4,
+    "Pieczęć i świece",
+    "Kapłani palą świece przez trzy noce. Czwartej nocy w podziemiach robi się po prostu cicho.",
+    50,
+    0,
+    [
+     {
+      "kind": "modifier",
+      "name": "Cisza pod ziemią",
+      "income": {
+       "unity": 2
+      },
+      "months": 36
+     }
+    ]
+   ],
+   [
+    4,
+    "Pan tych murów",
+    "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba stoczyć z nim bitwę.",
+    25,
+    1900,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 140,
+       "mana": 30
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Złamana klątwa",
+      "income": {
+       "unity": 2,
+       "gold": 1
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "forge": [
+   [
+    1,
+    "Gorący próg",
+    "Kamień przy wejściu parzy przez podeszwy. Zwiadowcy wracają po mokre skóry.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 10
+     }
+    ]
+   ],
+   [
+    1,
+    "Porzucone taczki",
+    "Przy bramie stoją taczki pełne rudy, jakby zmiana skończyła się przed chwilą.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "ore": 35
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Znak cechu",
+    "Nad wejściem wyryto młot i trzy gwiazdy. Kowale rozpoznają znak dawnego cechu.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 20
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Boczny szyb",
+    "Szyb wentylacyjny jest ciasny, lecz omija straże. Zwiadowcy zostawiają plecaki.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    2,
+    "Miechy olbrzyma",
+    "Skórzane miechy wielkości domu wciąż oddychają, poruszane kołem w podziemnej rzece.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Magazyn sztab",
+    "Sztaby leżą równo pod popiołem. Każda ma numer i podpis hutnika.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "alloys": 20,
+       "ore": 20
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Most łańcuchowy",
+    "Most nad lawą kołysze się przy każdym kroku. Przeprawa zajmuje cały dzień.",
+    40,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    2,
+    "Strajk",
+    "Robotnicy odłożyli młoty i chętnie opowiedzą o nadzorcach, jeśli dostaną zupę.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": -15,
+       "influence": 20
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Sala form",
+    "W formach odlewniczych zostały kształty narzędzi, których nikt dziś nie umie nazwać.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 40
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Żyła w ścianie",
+    "Za piecem świeci żyła rudy. Można ją wydobyć bez wchodzenia głębiej.",
+    40,
+    0,
+    [
+     {
+      "kind": "deposit",
+      "bag": {
+       "ore": 1
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skrytka nadzorcy",
+    "Nadzorca ukradł więcej, niż mógł unieść. Reszta leży pod obluzowaną płytą.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 85
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Wartownia z żelaza",
+    "Pancerne drzwi otwierają się tylko od środka. Wojsko musi je wyważyć i utrzymać korytarz.",
+    20,
+    1500,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "alloys": 30
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Serce kuźni",
+    "Główny piec płonie bez paliwa. Mistrzowie przerysowują każdy zawór.",
+    50,
+    0,
+    [
+     {
+      "kind": "modifier",
+      "name": "Tajemnica pieca",
+      "income": {
+       "alloys": 1,
+       "research_engineering": 1
+      },
+      "months": 24
+     }
+    ]
+   ],
+   [
+    4,
+    "Testament mistrza",
+    "Ostatni mistrz zostawił plany i prośbę, by nigdy nie kuć z nich broni.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 50,
+       "unity": 15
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Władca żaru",
+    "W blasku lawy czeka gospodarz twierdzy z całą strażą. Tylko armia może rzucić mu wyzwanie.",
+    25,
+    2300,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 160,
+       "alloys": 30
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Wygaszona twierdza",
+      "income": {
+       "ore": 2,
+       "influence": 1
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "jungle": [
+   [
+    1,
+    "Brama z zębami",
+    "Brama ma kształt paszczy. W kącikach leżą świeże owoce.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 20
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 10
+     }
+    ]
+   ],
+   [
+    1,
+    "Bębny za murem",
+    "Bębny milkną, gdy ktoś się zatrzyma, i wracają, gdy ruszy dalej.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    1,
+    "Tropiciel",
+    "Stary łowca zna boczną ścieżkę. Zapłaty nie chce, prosi tylko, by nie budzić węży.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 15
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Zarośnięte schody",
+    "Zwiadowcy wycinają liany przez cały tydzień. Pod nimi jest droga szeroka na trzy wozy.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "wood": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Plac masek",
+    "Setki masek wiszą na sznurach. Każda przedstawia inny strach.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Zatopiony dziedziniec",
+    "W wodzie po pas leżą złote krążki i coś, co się porusza.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 60
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Klatki",
+    "W klatkach siedzą jeńcy z pięciu różnych krain. Wszyscy mówią naraz.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "manpower": 20,
+       "unity": 10
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Zielnik kapłana",
+    "Suszone zioła wiszą w porządku znanym tylko kapłanowi. Alchemicy próbują go odgadnąć.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 30
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Kalendarz z kamienia",
+    "Tarcza wielkości młyńskiego koła liczy dni do czegoś, co jeszcze nie nastąpiło.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 40
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skarbiec darów",
+    "Dary dla bóstw leżą warstwami: na dole kości, na wierzchu złoto.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 100
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Święta bestia",
+    "Oswojony drapieżnik śpi na progu. Zwiadowcy przechodzą nad nim, wstrzymując oddech.",
+    35,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 30
+     }
+    ]
+   ],
+   [
+    3,
+    "Straż świątyni",
+    "Wojownicy w piórach zamykają krąg. Dalej przejdzie tylko wojsko.",
+    20,
+    1400,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 60,
+       "goods": 15
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Rozmowa z duchami",
+    "Kapłanka pozwala zadać jedno pytanie. Duchy odpowiadają trzema głosami.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 45
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Łaska duchów",
+      "income": {
+       "mana": 1,
+       "unity": 1
+      },
+      "months": 24
+     }
+    ]
+   ],
+   [
+    4,
+    "Kronika na ścianach",
+    "Malowidła opowiadają dzieje całego ludu, od gwiazd po ostatnią wojnę.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 50,
+       "influence": 15
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Ofiara o północy",
+    "Na szczycie piramidy trwa obrzęd, który trzeba przerwać. Armia musi zdążyć przed świtem.",
+    25,
+    2100,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 150,
+       "mana": 30
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Uciszone bębny",
+      "income": {
+       "unity": 2,
+       "gold": 1
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "tech": [
+   [
+    1,
+    "Winda w dół",
+    "Winda rusza sama i zjeżdża cztery piętra niżej, niż wskazuje tabliczka.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    1,
+    "Alarm",
+    "Syrena wyje bez przerwy. Trzeciego dnia ktoś wreszcie znajduje wyłącznik.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 15
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Świecąca kałuża",
+    "Zielona kałuża zjada podeszwy. Mostek z drzwi załatwia sprawę.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 10
+     },
+     {
+      "kind": "resources",
+      "bag": {
+       "wood": -5
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Tablica ogłoszeń",
+    "Ogłoszenia sprzed katastrofy: zgubiony klucz, wolny pokój, prośba o ciszę.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 20
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Linia montażowa",
+    "Taśma wciąż składa te same trzy części. Wystarczy odbierać je z drugiego końca.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "goods": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Biuro patentowe",
+    "Tysiące szkiców w szufladach. Co dziesiąty nie wybucha.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 40
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Uszkodzony automat",
+    "Automat prosi o przepustkę. Zadowala go bilet na jarmark.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    2,
+    "Ogród pod lampami",
+    "Pod lampami rosną warzywa wielkości psa. Smakują zadziwiająco dobrze.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 50
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Rdzeń pary",
+    "Kotły trzymają ciśnienie od lat. Inżynierowie notują, nie oddychając.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 45
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skład części",
+    "Zębatki posortowane według rozmiaru, śruby według humoru magazyniera.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "alloys": 25
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Ukryte mieszkanie",
+    "Ocalała rodzina żyje za fałszywą ścianą i zna każdy przewód w tym mieście.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 20,
+       "manpower": 15
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Bunt maszyn",
+    "Automaty bojowe przestały odróżniać swoich od obcych. Potrzebne jest wojsko.",
+    20,
+    1300,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "alloys": 30
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Główny zawór",
+    "Zawór daje się zakręcić. Powietrze w tunelach pierwszy raz pachnie zwyczajnie.",
+    50,
+    0,
+    [
+     {
+      "kind": "modifier",
+      "name": "Czyste tunele",
+      "income": {
+       "unity": 1,
+       "goods": 1
+      },
+      "months": 36
+     }
+    ]
+   ],
+   [
+    4,
+    "Archiwum wynalazków",
+    "Najlepsze projekty zamknięto w sejfie z dopiskiem „jeszcze za wcześnie”.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 60
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Samozwańczy zarządca",
+    "Ktoś ogłosił się władcą ruin i dowodzi armią maszyn. Trzeba mu ją odebrać siłą.",
+    25,
+    2000,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 120,
+       "alloys": 35
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Odzyskane warsztaty",
+      "income": {
+       "goods": 1,
+       "research_engineering": 1
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "tide": [
+   [
+    1,
+    "Odpływ",
+    "Wejście odsłania się na trzy godziny dziennie. Zwiadowcy uczą się liczyć fale.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    1,
+    "Kolumny w wodorostach",
+    "Pod wodorostami marmur jest biały jak w dniu, gdy go postawiono.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "stone": 30
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Rozbita łódź",
+    "W łodzi leży kosz pereł i notatka: nie wracajcie po resztę.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 45
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Chłodne światło",
+    "Ryby o świecących bokach pokazują drogę lepiej niż pochodnie.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 25
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Kieszeń powietrza",
+    "W zatopionej sali została kieszeń powietrza, a w niej sucha biblioteka.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 35
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Ogród korali",
+    "Koral rośnie tu w równych rzędach. Ktoś go przycina.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "goods": 25
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Śpiew w rurach",
+    "Prąd gra na pękniętych rurach. Melodia zapada w pamięć i nie chce wyjść.",
+    35,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    2,
+    "Ołtarz muszli",
+    "Na muszlach zapisano modlitwy do czegoś, co nie ma imienia.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 30
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Śluza",
+    "Stara śluza wciąż działa. Po jej zamknięciu woda opada o dwa piętra.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 35
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skarb topielców",
+    "Na dnie basenu lśni złoto. Nurkowie schodzą po nie parami i na linie.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 95
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Źródło pod morzem",
+    "W głębi bije słodka woda. Rybacy budują do niej kładkę.",
+    40,
+    0,
+    [
+     {
+      "kind": "deposit",
+      "bag": {
+       "food": 1
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Straż przypływu",
+    "Nagi i ich sługi bronią zatopionych schodów. Bez armii nie ma tu przejścia.",
+    20,
+    1200,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 70,
+       "mana": 15
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Lustro głębin",
+    "Woda w ostatniej sali pokazuje inne brzegi. Kartografowie nie śpią przez tydzień.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 45,
+       "influence": 15
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Milczące nabożeństwo",
+    "Wyznawcy odchodzą, gdy im pokazać, że ich bóstwo śpi. Zostawiają klucze.",
+    45,
+    0,
+    [
+     {
+      "kind": "modifier",
+      "name": "Spokojne wody",
+      "income": {
+       "food": 1,
+       "unity": 1
+      },
+      "months": 36
+     }
+    ]
+   ],
+   [
+    4,
+    "To, co się obudziło",
+    "Z basenu wynurza się bestia starsza niż świątynia. Armia czeka już na schodach.",
+    25,
+    1800,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 130,
+       "mana": 40
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Uśpiona głębia",
+      "income": {
+       "food": 2,
+       "gold": 1
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "grove": [
+   [
+    1,
+    "Zapach deszczu",
+    "W środku suszy ze szczeliny pachnie deszczem. Zwiadowcy idą za węchem.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 10
+     },
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 15
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Śpiący przy wejściu",
+    "Człowiek śpi na mchu i nie daje się obudzić. Uśmiecha się.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 20
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Korzenie jak schody",
+    "Korzenie układają się w schody, wygodne dla kogoś o bardzo długich nogach.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "wood": 25
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Sadzawka",
+    "Woda w sadzawce leczy odciski i wspomnienia o nich.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    2,
+    "Jadalne ogrody",
+    "Owoce rosną tu przez cały rok, a każdy smakuje trochę inaczej niż poprzedni.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 60
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Jaszczury we śnie",
+    "Wielkie jaszczury przebierają łapami przez sen. Wszystkie śnią to samo.",
+    40,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    2,
+    "Krąg zielarzy",
+    "Zapomniany krąg wciąż rodzi zioła, których nie ma w żadnym zielniku.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 35
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Bursztynowa ściana",
+    "W bursztynie zastygły owady, liście i jeden but.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 50,
+       "research_society": 15
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Strumień pod prąd",
+    "Strumień płynie w górę. Młynarze już kłócą się, co z tym zrobić.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 30
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Kryształowe pnącza",
+    "Pnącza kwitną kryształem many. Zerwane odrastają w tydzień.",
+    40,
+    0,
+    [
+     {
+      "kind": "deposit",
+      "bag": {
+       "mana": 1
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Strażnik z gałęzi",
+    "Strażnik pyta o powód wizyty i długo rozważa odpowiedź.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 25
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skażony zakątek",
+    "Część ogrodów zgniła, a jej mieszkańcy oszaleli. Wojsko musi oczyścić przejście.",
+    20,
+    1300,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "wood": 40,
+       "mana": 20
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Śniący",
+    "W sercu ogrodu ktoś śni ten świat. Druidzi siadają obok i nucą, aż sen łagodnieje.",
+    50,
+    0,
+    [
+     {
+      "kind": "modifier",
+      "name": "Łagodny sen",
+      "income": {
+       "food": 2,
+       "unity": 1
+      },
+      "months": 36
+     }
+    ]
+   ],
+   [
+    4,
+    "Nasiona",
+    "Każdy może zabrać jedno nasiono. Nikt nie wie, co z niego wyrośnie.",
+    45,
+    0,
+    [
+     {
+      "kind": "deposit",
+      "bag": {
+       "food": 2
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Matka korzeni",
+    "Kamienna istota budzi się wściekła i zrywa sklepienia. Tylko armia może ją zatrzymać.",
+    25,
+    2000,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "mana": 50,
+       "gold": 90
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Kwitnąca głębia",
+      "income": {
+       "food": 2,
+       "mana": 1
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "arcane": [
+   [
+    1,
+    "Drzwi z zagadką",
+    "Drzwi pytają, co jest pośrodku nocy. Zwiadowca odpowiada: litera „c”.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    1,
+    "Zegar bez wskazówek",
+    "Zegar bije trzynaście razy, a potem uprzejmie przeprasza.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 15
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Portier",
+    "Niewidzialny portier odbiera płaszcze. Zwraca je wyczyszczone.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 10
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 10
+     }
+    ]
+   ],
+   [
+    1,
+    "Pęknięta bariera",
+    "Bariera wciąż stoi, ale ktoś wyciął w niej wygodne przejście.",
+    30,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "mana": 15
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Czytelnia",
+    "Książki same układają się tematami, a hałaśliwych gości wypraszają.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 40
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Sala luster",
+    "Odbicia spóźniają się o jedno mrugnięcie. Jedno nie wraca wcale.",
+    35,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    2,
+    "Uczta duchów",
+    "Goście przy stole proszą o dołączenie do toastu. Wino okazuje się prawdziwe.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "goods": 25,
+       "influence": 10
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Klatka z błyskawicą",
+    "W klatce śpi oswojona błyskawica. Inżynierowie proszą o klucz.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 30
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Obserwatorium",
+    "Teleskop patrzy na niebo, którego stąd nie widać.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 45
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skarbiec odczynników",
+    "Słoje opisano drobnym pismem. Jeden mruga.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "mana": 45
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Pokój ucznia",
+    "Pod łóżkiem leży pamiętnik ucznia, który wiedział o wszystkim za wcześnie.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 35
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Strażnicy pieczęci",
+    "Konstrukty wstają z cokołów i zamykają drogę. Do ich rozbicia trzeba oddziałów.",
+    20,
+    1500,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "mana": 30,
+       "alloys": 15
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Ostatni wykład",
+    "Echo mistrza powtarza swój ostatni wykład. Magowie robią notatki przez trzy doby.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 60
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Źródło linii mocy",
+    "Pod posadzką krzyżują się linie mocy. Ich splot da się bezpiecznie dotknąć.",
+    50,
+    0,
+    [
+     {
+      "kind": "deposit",
+      "bag": {
+       "mana": 2
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Gospodarz wieży",
+    "Ten, kto tu mieszka, ma dość gości. Armia wchodzi po schodach, które zmieniają kierunek.",
+    25,
+    2300,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 120,
+       "mana": 60
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Otwarta wieża",
+      "income": {
+       "mana": 1,
+       "research_magic": 2
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "cave": [
+   [
+    1,
+    "Obóz badaczy",
+    "Przy wejściu stoi obóz z wciąż ciepłym garnkiem. Badacze odeszli w pośpiechu.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 20,
+       "research_society": 10
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Osypisko",
+    "Trzy dni kopania i pierwsza szczelina. Wieje z niej ciepłe powietrze.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "stone": 35
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Malowana ściana",
+    "Na ścianie ktoś narysował plan jaskini. Brakuje w nim jednej sali.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    1,
+    "Lina w dół",
+    "Lina zwisa w ciemność. Na końcu ma węzeł z ostrzeżeniem.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    2,
+    "Kamienne rzeźby",
+    "Rzeźby są tak dokładne, że zwiadowcy mówią przy nich szeptem.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Skorupy",
+    "Podłogę zaściełają skorupy wielkie jak wanny. Kupcy wezmą każdą.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "goods": 30
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Podziemna rzeka",
+    "Rzeka wynosi drobinki złota i jeden zardzewiały hełm.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 55
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Świecące grzyby",
+    "Grzyby świecą mocniej, gdy ktoś śpiewa. Górnicy podchwytują melodię.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "mana": 20,
+       "unity": 10
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Sala echa",
+    "Echo odpowiada zdaniami, których nikt nie wypowiedział.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 35
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Żyła kruszcu",
+    "Żyła biegnie przez całą ścianę. Wystarczy zbudować pomost.",
+    45,
+    0,
+    [
+     {
+      "kind": "deposit",
+      "bag": {
+       "ore": 1
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skrytka spiskowców",
+    "Listy, sztylety i lista nazwisk. Kilka z nich zna każdy na dworze.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "influence": 30
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Obrońcy gniazda",
+    "Mieszkańcy jaskini bronią wąskiego przejścia. Potrzebne są tarcze i cała kompania.",
+    20,
+    1200,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 60
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    4,
+    "Komora początku",
+    "W ostatniej sali czas płynie inaczej. Świeca pali się tam od wieków.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_magic": 40,
+       "research_society": 20
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Milczący skarb",
+    "Skarb leży na widoku, bez straży i pułapek. Nikt nie wie dlaczego.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 150
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Pan jaskini",
+    "Gospodarz budzi się i blokuje jedyne wyjście. Armia musi wejść głębiej, żeby wyjść.",
+    25,
+    2100,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 140,
+       "alloys": 20
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Pusta jaskinia",
+      "income": {
+       "ore": 1,
+       "gold": 2
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ],
+  "hold": [
+   [
+    1,
+    "Zmiana warty",
+    "Między zmianami wart jest sześćdziesiąt oddechów przerwy. Zwiadowcy policzyli dwa razy.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    1,
+    "Tylna furtka",
+    "Kucharz zostawia furtkę otwartą, bo nosi śmieci. Rozmowa z nim kosztuje kilka monet.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": -10,
+       "influence": 15
+      }
+     }
+    ]
+   ],
+   [
+    1,
+    "Drabina w bluszczu",
+    "Pod bluszczem jest drabina. Brakuje w niej tylko co trzeciego szczebla.",
+    25,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 15
+     }
+    ]
+   ],
+   [
+    1,
+    "Porzucony transport",
+    "Wóz z zaopatrzeniem utknął w błocie. Eskorta poszła po pomoc.",
+    25,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "food": 30,
+       "goods": 10
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Rozkazy",
+    "W dyżurce leżą rozkazy na cały miesiąc. Zwiadowcy przepisują je i odkładają na miejsce.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "influence": 25
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Lochy",
+    "Więźniowie znają zamek lepiej niż jego dowódca.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "manpower": 20,
+       "unity": 10
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Skryptorium",
+    "Skrybowie skopiowali kronikę siedem razy, za każdym razem z innym zakończeniem.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_society": 40
+      }
+     }
+    ]
+   ],
+   [
+    2,
+    "Plac ćwiczeń",
+    "Ze strychu widać cały plac. Sierżant klnie w sposób godny zapisania.",
+    30,
+    0,
+    [
+     {
+      "kind": "xp",
+      "amount": 25
+     }
+    ]
+   ],
+   [
+    3,
+    "Zbrojownia",
+    "Miecze wiszą równo, naoliwione i policzone. Jutro rachunek się nie zgodzi.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "alloys": 25
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Skarbnik",
+    "Skarbnik oferuje skrzynię za bezpieczny wyjazd i dobre słowo.",
+    35,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 90
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Kaplica dowódcy",
+    "Za ołtarzem ukryto listy, po których połowa straży zmieniłaby stronę.",
+    40,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "unity": 25,
+       "influence": 10
+      }
+     }
+    ]
+   ],
+   [
+    3,
+    "Dziedziniec",
+    "Straż zamyka bramy i staje w szyku na dziedzińcu. Czas wezwać armię.",
+    20,
+    1500,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "manpower": 20,
+       "gold": 40
+      }
+     },
+     {
+      "kind": "xp",
+      "amount": 20
+     }
+    ]
+   ],
+   [
+    4,
+    "Plan twierdzy",
+    "Kompletny plan murów i tuneli. Budowniczowie studiują go tygodniami.",
+    50,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "research_engineering": 50
+      }
+     }
+    ]
+   ],
+   [
+    4,
+    "Bunt załogi",
+    "Listy zrobiły swoje. Połowa załogi otwiera bramę i prosi o służbę.",
+    45,
+    0,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "manpower": 45
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Dawni wrogowie",
+      "income": {
+       "manpower": 2
+      },
+      "months": 24
+     }
+    ]
+   ],
+   [
+    4,
+    "Wielka sala",
+    "Dowódca czeka na podwyższeniu z najlepszymi ludźmi. Bitwa rozegra się między stołami.",
+    25,
+    2200,
+    [
+     {
+      "kind": "resources",
+      "bag": {
+       "gold": 150,
+       "alloys": 25
+      }
+     },
+     {
+      "kind": "modifier",
+      "name": "Zdobyta twierdza",
+      "income": {
+       "influence": 1,
+       "manpower": 2
+      },
+      "months": 24
+     }
+    ]
+   ]
+  ]
+ }
+}

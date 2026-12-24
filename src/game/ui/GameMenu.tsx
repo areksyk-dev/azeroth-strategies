@@ -9,6 +9,8 @@ export function GameMenu(p: {
   onQuickLoad: () => void;
   onExport: () => void;
   onImport: (s: SaveFile) => void;
+  /** World on screen: the menu offers a new game on the other continent. */
+  continent?: string;
   mapStyle?: MapStyle;
   onMapStyle: (style: MapStyle) => void;
   onElwynnMap?: () => void;
@@ -73,6 +75,8 @@ export function GameMenu(p: {
               {p.onElwynnMap && <button type="button" onClick={run(p.onElwynnMap)}>Mapa Elwynn Forest</button>}
               <a className="btn" href={`${import.meta.env.BASE_URL}editor.html`}>Edytor mapy</a>
               <button onClick={() => location.reload()}>Nowa gra</button>
+              {p.continent !== "continent-1" && <a className="btn" href="?scenario=continent-1">Nowa gra: Eastern Kingdoms</a>}
+              {p.continent !== "kalimdor" && <a className="btn" href="?scenario=kalimdor">Nowa gra: Kalimdor</a>}
             </div>
           </section>
           <p className="muted tiny">Spacja wstrzymuje grę, a klawisze 1–5 ustawiają prędkość. WASD i strzałki przesuwają mapę, kółko ją przybliża, a Home centruje widok.</p>

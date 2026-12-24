@@ -1,0 +1,305 @@
+# a_unnumbered_island | Isle of Quel'Danas | redridge | Chłodna morska bryza, złote drzewa i jasny kamień elfów nad stromym brzegiem.
+Sunwell Plateau|M|45,14|redridge|Wysoki taras z białego kamienia, nad którym powietrze drży od magii.
+Magisters' Terrace|t|70,20|redridge|Kolumnady i ogrody zawieszone nad klifem, puste i zbyt ciche.
+Dawnstar Spire|w|25,24|redridge|Smukła iglica nad zatoką; jej światło prowadzi statki przez mgłę.
+Sun's Reach Harbor|p|62,42|redridge|Osłonięta przystań z jasnymi pomostami, stale zastawiona skrzyniami.
+Dead Scar Landing|r|44,38|plague|Czarny pas wypalonej ziemi, na którym nic nie odrasta.
+Greengill Coast|c|78,34|redridge|Kamienista plaża z suszącymi się sieciami i chatami z trzciny.
+Amber Terraces|f|58,60|farmland|Schodkowe ogrody owocowe opadające ku wschodniemu morzu.
+Isle Causeway|x|40,82|redridge|Wąski przesmyk z kamienną groblą, zalewaną przy wysokiej wodzie.
+> Isle Causeway > Amber Terraces > Sun's Reach Harbor > Sunwell Plateau
+~ Sunwell Plateau > Dawnstar Spire
+!Tidewarden Oshuun|elemental|1500|Greengill Coast|Żywa fala, która co noc zabiera z plaży łodzie i ludzi.
+!Glasswing Matron|dragonkin|1900|Magisters' Terrace|Smoczyca o kryształowych skrzydłach zagnieździła się w pustych ogrodach.
+* arcane|Sunwell Halls|Sunwell Plateau|Pod złotym tarasem biegną komnaty, w których światło ma ciężar.
+* arcane|Terrace of the Magisters|Magisters' Terrace|Za ogrodami zaczynają się sale eksperymentów, których nikt nie dokończył.
+
+# a_unnumbered_north | Eversong Woods | redridge | Wieczna złota jesień, łagodny klimat i wiatr od morza; białe wieże wśród czerwonych koron.
+Silvermoon City|C|52,30|redridge|Stolica z białego kamienia i złota, przecięta blizną dawnej wojny.
+Sunstrider Isle|t|14,22|redridge|Wyspa złotych traw i szkół magii, połączona z lądem mostem.
+Falconwing Square|v|36,36|redridge|Okrągły plac z czerwonymi markizami przy zachodniej drodze.
+Fairbreeze Village|v|40,64|redridge|Spokojna wioska wśród złotych drzew, słynna z dzwonków wietrznych.
+North Sanctum|t|28,50|redridge|Pawilon badaczy z kryształem, który mruczy przed burzą.
+West Sanctum|t|18,60|redridge|Porośnięta bluszczem wieżyczka nad zachodnim brzegiem.
+East Sanctum|r|56,68|redridge|Pęknięte kopuły, z których wciąż wycieka blada poświata.
+Sunsail Anchorage|p|10,72|redridge|Nadbrzeże z wrakami złotożaglowych statków na mieliźnie.
+Saltheril's Haven|v|24,74|redridge|Willa z basenami i lampionami, gdzie bal nigdy się nie kończy.
+Tranquil Shore|c|10,50|redridge|Szeroka plaża z białym piaskiem i słoną trawą.
+Farstrider Retreat|c|74,60|redridge|Obóz łuczników na skraju gęstego lasu, pełen rusztowań na skóry.
+Stillwhisper Pond|f|62,50|farmland|Staw o gładkiej tafli i sady nawadniane rowami.
+Duskwither Spire|w|86,50|redridge|Wieża na urwisku, od której odpadają całe balkony.
+Elrendar Falls|l|66,78|forest|Kaskady wśród czerwonych klonów i tartak na dolnym progu.
+Thuron's Livery|f|78,76|plains|Pastwiska dla wierzchowców ogrodzone białym płotem.
+Runestone Falithas|r|34,84|redridge|Omszały głaz runiczny strzegący południowej granicy lasu.
+Goldenmist Bluffs|q|66,14|hills|Kamieniołomy jasnego marmuru nad północnym klifem.
+> Silvermoon City > Falconwing Square > Fairbreeze Village > Runestone Falithas
+> Silvermoon City > Stillwhisper Pond > Farstrider Retreat > Thuron's Livery
+~ Falconwing Square > North Sanctum > West Sanctum > Sunsail Anchorage > Saltheril's Haven > Fairbreeze Village
+~ Falconwing Square > Sunstrider Isle
+= Elrendar|98,72 80,82 66,80 52,86 38,92 8,94
+o Stillwhisper Water|59,53|4
+!Old Bronzemane|beast|1200|Thuron's Livery|Ogromny lew ze złotą grzywą, który nie boi się ludzi ani ognia.
+!Hollow Lamplighter|undead|1350|East Sanctum|Zjawa z pustą latarnią, gasząca każde światło w okolicy.
+
+# a_region_2 | Ghostlands | tainted | Zimna mgła i półmrok; las chorujący od zarazy, z blaskiem fioletowych kryształów.
+Tranquillien|M|48,44|tainted|Ocalałe miasteczko na wzgórzu, otoczone lampionami i strażą.
+Goldenmist Village|r|18,22|tainted|Opuszczone domy o złotych dachach, dziś szarych od pleśni.
+Windrunner Village|r|12,46|tainted|Nadmorska osada bez mieszkańców; skrzypią tylko okiennice.
+Windrunner Spire|w|12,72|tainted|Rodowa wieża na urwisku, zimna i pełna żałobnych szeptów.
+Sanctum of the Moon|t|34,34|tainted|Srebrzysty krąg, w którym mgła zawsze krąży w tę samą stronę.
+Sanctum of the Sun|t|58,56|tainted|Złoty pawilon, jedyne ciepłe miejsce w tym lesie.
+Andilien Estate|f|48,22|farmland|Zapuszczone winnice i dwór z zamurowanymi oknami.
+Suncrown Village|r|66,18|tainted|Domy oplecione grubą pajęczyną aż po kominy.
+Dawnstar Outlook|w|84,20|hills|Kamienna strażnica nad wschodnim jeziorem.
+Farstrider Enclave|c|76,42|forest|Ukryty obóz zwiadowców pod zdrowymi jeszcze drzewami.
+Amani Catacombs|r|64,36|hills|Trolle grobowce wykute w zboczu, cuchnące kadzidłem.
+Zeb'Nowa|v|72,74|forest|Trolla osada z ostrokołem i wędzarniami ryb.
+Zul'Aman|M|90,54|forest|Warowne miasto trolli z kamiennymi bramami w kształcie paszcz.
+Bleeding Ziggurat|r|36,60|plague|Czarna schodkowa budowla otoczona martwą ziemią.
+Howling Ziggurat|r|46,72|plague|Ruina, w której wiatr zawodzi przez pęknięte dzwony.
+Deatholme|r|30,86|plague|Forteca nieumarłych za fosą z zielonego szlamu.
+Thalassian Pass|x|62,90|mountains|Wąska brama w górach, jedyna droga na południe.
+> Tranquillien > Sanctum of the Sun > Thalassian Pass
+> Tranquillien > Andilien Estate
+~ Tranquillien > Sanctum of the Moon > Goldenmist Village > Windrunner Village > Windrunner Spire
+~ Tranquillien > Farstrider Enclave > Zul'Aman
+^ 2,92 14,96 26,97 40,95 54,97
+^ 70,97 82,92 96,90
+o Lake Elrendar|78,28|5
+!Grandmother Threnody|spider|1450|Suncrown Village|Pajęczyca wielkości wozu; tka sieci od komina do komina.
+!The Pale Quartermaster|undead|1700|Deatholme|Kościany intendent wciąż liczy zapasy armii, której już nie ma.
+* jungle|Halls of Zul'Aman|Zul'Aman|Za bramami bębnią cztery świątynie, każda poświęcona innej bestii.
+
+# a_region_3 | Eastern Plaguelands | plague | Duszne, rdzawe niebo i grzybnia zamiast traw; zaraza wsiąkła tu w wodę i glebę.
+Light's Hope Chapel|M|74,52|plague|Skromna kaplica w kręgu namiotów, najbezpieczniejsze miejsce tej krainy.
+Tyr's Hand|M|86,80|hills|Obwarowane opactwo z czerwonymi proporcami nad wschodnim morzem.
+Stratholme|M|28,14|plague|Płonące miasto za murem, którego pożar nie gaśnie od lat.
+Corin's Crossing|x|56,68|plague|Zrujnowany rynek na skrzyżowaniu głównych dróg.
+Crown Guard Tower|w|34,72|plague|Kamienna wieża na wzgórzu, przechodząca z rąk do rąk.
+Eastwall Tower|w|60,42|plague|Strażnica z wypalonym dachem nad suchym parowem.
+Northpass Tower|w|50,24|hills|Baszta strzegąca górskiej drogi na północ.
+Plaguewood|l|18,30|tainted|Las drzew-grzybów, z których sypią się pomarańczowe zarodniki.
+Terrordale|r|8,28|plague|Dolina białych pajęczyn i pustych chat.
+The Fungal Vale|c|32,46|plague|Rozległa niecka porośnięta grzybami wyższymi niż dom.
+Blackwood Lake|p|50,40|plague|Jezioro o żółtej wodzie, przy którym nikt już nie łowi.
+Zul'Mashar|r|66,14|hills|Trolle ruiny na zimnym płaskowyżu.
+Quel'Lithien Lodge|c|56,8|forest|Myśliwska chata elfów na skraju zdrowego lasu.
+Northdale|r|76,24|plague|Opuszczona wieś rolnicza z przechylonym wiatrakiem.
+Browman Mill|l|82,34|plague|Stary młyn wodny, którego koło nadal się obraca.
+The Noxious Glade|r|88,44|plague|Polana parujących dołów i zwalonych machin wojennych.
+Lake Mereldar|f|56,86|plague|Dawne pola nad jeziorem, dziś szare i popękane.
+The Marris Stead|f|22,64|plague|Samotne gospodarstwo z pełną, lecz zatrutą studnią.
+The Undercroft|r|24,84|plague|Krypty pod wzgórzem, do których prowadzi jedna drabina.
+Thondroril Crossing|x|6,62|plague|Kamienny most nad graniczną rzeką.
+Darrowshire|r|36,90|plague|Spalona wioska; w popiele wciąż leżą zabawki i miecze.
+Acherus Watch|w|90,62|plague|Punkt obserwacyjny pod cieniem latającej twierdzy.
+> Thondroril Crossing > The Marris Stead > Crown Guard Tower > Corin's Crossing > Light's Hope Chapel
+> Corin's Crossing > Lake Mereldar > Tyr's Hand
+~ Corin's Crossing > Eastwall Tower > Northpass Tower > Quel'Lithien Lodge
+~ Crown Guard Tower > The Fungal Vale > Plaguewood > Stratholme
+~ Light's Hope Chapel > Browman Mill > Northdale > Northpass Tower
+^ 14,6 24,4 36,5 46,3
+^ 70,4 82,8 94,14
+= Thondroril|3,40 4,52 3,66 8,80 10,95
+o Lake Mereldar Water|64,91|5
+!Sporefather|elemental|1800|The Fungal Vale|Chodzący grzyb, pod którym ziemia pulsuje jak serce.
+!Cinder Marshal|undead|2100|Stratholme|Zwęglony oficer prowadzi patrole przez płonące ulice.
+!Gravel-Wing|dragonkin|1700|The Noxious Glade|Kamienny skrzydlaty strażnik, który przeżył swoich panów.
+* crypt|Burning Streets of Stratholme|Stratholme|Miasto wciąż płonie, a w zaułkach dzwonią łańcuchy.
+* crypt|Necropolis over Stratholme|Acherus Watch|Latająca nekropolia rzuca cień na pola; jej dolna brama bywa otwarta.
+
+# a_region_4 | Western Plaguelands | plague | Suche, żółtawe pola pod niskimi chmurami; chłodno i cicho.
+Andorhal|M|46,68|plague|Dawne miasto spichlerzy, dziś podzielone ruiny z pustymi silosami.
+Hearthglen|M|44,12|hills|Warowna dolina o zadbanych polach, zamknięta murem.
+Caer Darrow|t|70,82|plague|Zamek-szkoła na wyspie pośród ciemnego jeziora.
+Felstone Field|f|34,58|plague|Pole dyń, które rosną zbyt szybko i świecą w nocy.
+Dalson's Farm|f|42,50|plague|Farma z zabitym deskami domem i suchą studnią.
+Gahrron's Withering|f|60,54|plague|Pole czarnych kłosów wokół dymiącego kotła.
+The Writhing Haunt|f|54,64|plague|Gospodarstwo, w którym ziemia sama się porusza.
+Northridge Lumber Camp|l|48,34|forest|Tartak na granicy zdrowego lasu, pełen świeżych pni.
+The Weeping Cave|m|66,34|hills|Jaskinia z rudą, w której ściany ociekają gorzką wodą.
+The Bulwark|w|12,56|plague|Drewniana zapora z kolcami na zachodniej granicy.
+Sorrow Hill|r|52,82|plague|Wzgórze nagrobków i krzywych, bezlistnych drzew.
+Uther's Rest|t|46,90|plague|Skromny grobowiec na polanie, gdzie trawa pozostała zielona.
+Chillwind Camp|c|36,94|hills|Namioty wojsk na zimnej przełęczy ku Alterac.
+Thondroril Bank|p|80,60|plague|Zarośnięta przeprawa po zachodniej stronie rzeki.
+> The Bulwark > Felstone Field > Andorhal > Thondroril Bank
+> Andorhal > Sorrow Hill > Uther's Rest > Chillwind Camp
+~ Dalson's Farm > Northridge Lumber Camp > Hearthglen
+~ Felstone Field > Dalson's Farm > Gahrron's Withering
+^ 14,8 28,6 34,12
+^ 56,6 62,16 60,26
+^ 8,84 18,92 28,96
+!Barley Jack|construct|1350|Felstone Field|Strach na wróble, który nocą schodzi z tyczki.
+!The Tallow Abbot|undead|1650|Caer Darrow|Wosk kapie z jego rąk, a świece zapalają się, gdy przechodzi.
+* crypt|School of Caer Darrow|Caer Darrow|W piwnicach zamku działa szkoła, której uczniowie nie potrzebują snu.
+
+# a_region_5 | Tirisfal Glades | tainted | Wilgotny chłód, mgła i wieczny zmierzch; pochyłe sosny i zapomniane cmentarze.
+Undercity|C|62,64|tainted|Stolica nieumarłych w katakumbach pod zrujnowanym zamkiem.
+Brill|M|60,48|tainted|Miasteczko o szpiczastych dachach i fioletowych latarniach.
+Deathknell|v|22,62|tainted|Wieś w kotlinie wokół kaplicy i rozkopanego cmentarza.
+Calston Estate|r|38,54|tainted|Zarośnięty dwór przy drodze, z tabliczką „na sprzedaż”.
+Solliden Farmstead|f|32,46|farmland|Pola ostatnich żywych rolników, ogrodzone palami.
+Agamand Mills|f|44,28|farmland|Wiatraki na wzgórzu, których skrzydła obracają się bez wiatru.
+Garren's Haunt|f|58,30|tainted|Pole kolb kukurydzy, między którymi coś chodzi.
+Cold Hearth Manor|r|50,62|tainted|Zimny dwór z wygasłymi kominkami w każdej izbie.
+Nightmare Vale|r|42,68|tainted|Wąwóz, w którym mgła układa się w twarze.
+Stillwater Pond|c|54,42|marsh|Ciemny staw z zapadłym pomostem.
+Balnir Farmstead|f|76,58|tainted|Spustoszona zagroda pełna nietoperzy.
+Venomweb Vale|l|86,44|tainted|Las oblepiony pajęczyną od korzeni po czubki.
+Scarlet Monastery|M|84,22|hills|Warowny klasztor na grani, z dzwonem słyszanym w całej krainie.
+Crusader Outpost|w|80,70|tainted|Kamienna wieża zbrojnego zakonu przy wschodniej drodze.
+Brightwater Lake|p|66,26|tainted|Podłużne jezioro z kościaną wyspą pośrodku.
+North Coast|c|52,12|tainted|Szary brzeg z wrakami i chatami rybaków.
+Whispering Shore|c|10,44|tainted|Zachodnia plaża, na której fale brzmią jak rozmowa.
+> Deathknell > Calston Estate > Cold Hearth Manor > Brill > Balnir Farmstead > Crusader Outpost
+> Brill > Undercity
+~ Calston Estate > Solliden Farmstead > Agamand Mills
+~ Brill > Garren's Haunt > Brightwater Lake > Scarlet Monastery
+^ 72,8 82,12 94,12
+^ 10,80 18,84 24,94
+!Miller Greyhand|undead|1300|Agamand Mills|Miele kości na mąkę i oferuje ją przejezdnym.
+!Mistress of Moths|spider|1200|Venomweb Vale|Pajęczyca otoczona chmurą białych ciem.
+!Bell-Eater|beast|1000|Nightmare Vale|Wielki nietoperz, który milknie tylko podczas bicia dzwonów.
+* hold|Halls of the Scarlet Monastery|Scarlet Monastery|Klasztor ma cztery skrzydła i jeden dzwon, który ostrzega przed każdym obcym.
+
+# a_region_4_ii | Silverpine Forest | tainted | Deszcz, mgła od morza i strome, ciemne lasy sosnowe.
+The Sepulcher|M|50,42|tainted|Osada wokół grobowca, ostatni bezpieczny postój na trakcie.
+Shadowfang Keep|M|46,72|tainted|Zamek na skale, w którego oknach świeci się co noc inny pokój.
+Pyrewood Village|v|48,82|tainted|Senna wieś; po zmroku zamykają się tu wszystkie drzwi.
+The Skittering Dark|r|30,10|tainted|Jaskinia pełna jaj, przy samym brzegu morza.
+North Tide's Hollow|c|26,28|tainted|Mokra zatoczka z chatami na palach.
+The Dead Field|f|50,20|farmland|Pole, na którym nie wschodzi nic poza kamieniami.
+The Ivar Patch|f|56,30|farmland|Grządki dyń przy walącej się chacie.
+Valgan's Field|f|60,14|farmland|Ogrodzone poletko na północnym skraju lasu.
+Olsen's Farthing|f|46,56|farmland|Rozległe zboża i spalona stodoła.
+Deep Elem Mine|m|62,52|hills|Kopalnia miedzi zalana do drugiego poziomu.
+Fenris Isle|r|78,32|tainted|Wyspa z ponurą twierdzą, otoczona ciemną wodą.
+Ambermill|v|70,68|forest|Wioska czarodziejów pod niebieskawą kopułą.
+Beren's Peril|r|62,82|hills|Jaskinia za wodospadem, przestrzegana przez kurierów.
+The Greymane Wall|w|44,95|hills|Ogromny mur z zamkniętą bramą, porośnięty mchem.
+> Valgan's Field > The Dead Field > The Sepulcher > Olsen's Farthing > Shadowfang Keep > Pyrewood Village > The Greymane Wall
+~ The Sepulcher > North Tide's Hollow
+~ Olsen's Farthing > Deep Elem Mine > Ambermill
+^ 76,46 80,56 78,66
+^ 34,46 32,58 34,70
+!Old Threeclaw|beast|1300|Pyrewood Village|Kulawy wilk, dwa razy większy od konia.
+!The Drowned Ferryman|undead|1400|Fenris Isle|Wciąż przewozi pasażerów, ale tylko w jedną stronę.
+* crypt|Towers of Shadowfang Keep|Shadowfang Keep|Kręte schody zamku prowadzą przez jadalnię, w której kolacja wciąż jest ciepła.
+
+# a_region_5_ii | Hillsbrad Foothills | plains | Zielone wzgórza i umiarkowany klimat na południu, ku północy śnieżne granie.
+Tarren Mill|M|62,48|plains|Miasteczko z młynem i ciemnymi dachami pod górami.
+Southshore|M|46,82|plains|Rybacka osada z bielonymi domami i długim pomostem.
+Hillsbrad Fields|f|26,60|farmland|Szachownica pól pszenicy i kamiennych murków.
+Azurelode Mine|m|22,76|hills|Kopalnia błękitnej rudy u stóp nadmorskiego wzgórza.
+Durnholde Keep|r|82,58|hills|Rozległe ruiny twierdzy i pustych obozowisk.
+Nethander Stead|f|64,72|farmland|Samotna farma z sadem i psim zagrodzeniem.
+Darrow Hill|w|50,56|hills|Łagodny pagórek z drewnianą wieżą.
+Eastern Strand|c|66,84|plains|Piaszczysta plaża z kolonią żółwi.
+Western Strand|c|20,88|plains|Skaliste wybrzeże ze śladami przemytników.
+Dun Garok|w|76,82|hills|Krasnoludzki fort wcięty w zbocze, z jedną bramą.
+Thoradin's Wall|x|92,74|hills|Wyłom w pradawnym murze, którym biegnie trakt na wschód.
+@a_alterac Alterac Mountains|snow|Ostra górska zima, wiatr na graniach i jodły pod czapami śniegu.
+Alterac City|M|52,26|snow|Ruiny królewskiego miasta, w których ognie palą ogry.
+Strahnbrad|v|72,24|snow|Zaśnieżona wieś opanowana przez rozbójników.
+Dalaran Crater|t|18,38|hills|Wielka misa po mieście, które uniosło się w niebo.
+Lordamere Internment Camp|w|20,48|hills|Stary obóz za palisadą nad brzegiem jeziora.
+Gallows' Corner|x|56,38|snow|Rozstaje pod skrzypiącym drzewem.
+Growless Cave|m|40,36|snow|Lodowa jaskinia z żyłą srebra.
+Ruins of Alterac Keep|r|44,22|snow|Zawalony zamek nad przepaścią.
+Chillwind Point|c|80,14|snow|Wietrzny cypel z ogniskami zwiadowców.
+Dandred's Fold|f|34,12|snow|Górska zagroda owiec przy zamarzniętym stawie.
+Frostwolf Vale|v|64,10|snow|Dolina wilczych jeźdźców pod wieczną zawieją.
+Sofera's Naze|q|76,36|snow|Skalny próg, z którego łamie się szary granit.
+> Hillsbrad Fields > Darrow Hill > Tarren Mill > Durnholde Keep > Thoradin's Wall
+> Darrow Hill > Southshore > Nethander Stead > Thoradin's Wall
+~ Tarren Mill > Gallows' Corner > Alterac City > Dandred's Fold
+~ Gallows' Corner > Sofera's Naze > Strahnbrad > Chillwind Point
+^ 28,42 36,46 46,48
+^ 68,40 80,46 88,48
+^ 26,22 36,28 40,30
+^ 56,14 58,20 64,22
+!Snowmaw the Patient|beast|1500|Growless Cave|Yeti, który czeka bez ruchu, aż śnieg przykryje mu ramiona.
+!Captain Redkerchief|humanoid|1150|Strahnbrad|Dowodzi bandą, której każdy członek podaje się za kapitana.
+!Fogtooth|aquatic|1050|Western Strand|Murlok w hełmie z garnka, król przybrzeżnej mgły.
+
+# a_region_6 | The Hinterlands | forest | Górzysty płaskowyż w chłodnych lasach, z wodospadami spadającymi do wschodniego morza.
+Aerie Peak|M|12,46|hills|Krasnoludzka twierdza w kształcie orła, ze stajniami gryfów.
+Revantusk Village|p|84,82|forest|Trolla wioska pod klifem, pachnąca wędzoną rybą.
+Jintha'Alor|M|66,68|forest|Schodkowe miasto trolli wspinające się po zboczu.
+Seradane|t|64,20|enchanted|Zielony portal wśród olbrzymich korzeni.
+Quel'Danil Lodge|c|34,46|forest|Obóz elfów z platformami w koronach sosen.
+Hiri'watha|r|34,72|forest|Trolle ruiny pokryte pajęczyną i mchem.
+Shadra'Alor|r|38,82|forest|Zatopione stopnie świątyni pajęczego kultu.
+The Altar of Zul|t|50,70|forest|Kamienna platforma na wzgórzu, widoczna z całej doliny.
+Agol'watha|r|46,40|forest|Źródło trolli, w którym woda jest zawsze mętna.
+Skulk Rock|m|58,42|hills|Jaskinia o zielonych żyłach i lepkich ścianach.
+Shindigger's Camp|c|26,60|forest|Obozowisko gorzelnika z miedzianym kotłem.
+Plaguemist Ravine|r|22,34|tainted|Wąwóz, do którego spływa zaraza z północy.
+The Creeping Ruin|r|58,54|forest|Rozrzucone kolumny oblepione szlamem.
+The Overlook Cliffs|w|82,56|hills|Klif z widokiem na morze i gniazda ptaków.
+Valorwind Lake|f|42,58|plains|Górskie jezioro z łąkami i wędkarskimi chatami.
+> Aerie Peak > Shindigger's Camp > Valorwind Lake > The Creeping Ruin > The Overlook Cliffs > Revantusk Village
+~ Aerie Peak > Quel'Danil Lodge > Agol'watha > Skulk Rock > Seradane
+~ Valorwind Lake > The Altar of Zul > Jintha'Alor
+^ 8,24 18,16 30,12 44,10
+^ 74,14 84,22 88,34
+^ 70,86 78,92 90,96
+o Valorwind Water|45,63|4
+!Mossback Elder|elemental|1500|Seradane|Drzewny olbrzym, któremu w korze zagnieździły się sowy.
+!Zanjari Two-Masks|humanoid|1700|Jintha'Alor|Trolla wiedźma, która zmienia głos wraz z maską.
+
+# a_region_9 | Arathi Highlands | savanna | Szerokie, wietrzne wyżyny z suchą trawą, menhirami i urwistym południowym brzegiem.
+Stromgarde Keep|M|22,64|hills|Wielka, w połowie zburzona twierdza za podwójnym murem.
+Refuge Pointe|v|46,46|savanna|Wojskowe namioty w zagłębieniu trawiastych wzgórz.
+Hammerfall|M|76,32|hills|Osada z czerwonymi dachami w skalnej kotlinie.
+Dabyrie's Farmstead|f|56,38|farmland|Zagrody bydła i złote łany na środku wyżyny.
+Go'Shek Farm|f|64,54|farmland|Rozległa farma koni za niskim ostrokołem.
+Northfold Manor|r|34,28|savanna|Dwór z wybitymi oknami, zajęty przez zbójców.
+Boulder'gor|c|36,42|hills|Ogrza jaskinia pod stosem głazów.
+Circle of West Binding|t|24,30|savanna|Krąg kamieni, nad którym iskrzy błękitne światło.
+Circle of East Binding|t|68,24|savanna|Krąg menhirów ocierających się o siebie bez wiatru.
+Circle of Inner Binding|t|38,58|savanna|Zapadnięte kamienie wokół czarnej misy.
+Witherbark Village|v|70,70|savanna|Trolla osada z chatami krytymi suchą trawą.
+Boulderfist Hall|r|54,72|hills|Sieć ogrzych jaskiń pod południowymi wzgórzami.
+Faldir's Cove|p|32,86|hills|Zatoka piratów ukryta za skalną igłą.
+Thandol Span North|x|46,90|hills|Północny przyczółek gigantycznego mostu nad cieśniną.
+Galen's Fall|c|12,48|savanna|Zachodnia dolina z grobami pierwszych osadników.
+> Galen's Fall > Refuge Pointe > Dabyrie's Farmstead > Hammerfall
+> Refuge Pointe > Thandol Span North
+> Refuge Pointe > Stromgarde Keep
+~ Dabyrie's Farmstead > Go'Shek Farm > Witherbark Village
+^ 26,10 40,8 54,12 66,10
+^ 60,86 72,88 84,84
+!Stonebelly Gorn|humanoid|1550|Boulderfist Hall|Ogr, który podobno zjadł własny tron.
+!Skyshard|elemental|1600|Circle of East Binding|Burza zamknięta w kamieniach, uderza z czystego nieba.
+
+# a_region_27_ii | Gilneas | forest | Deszczowe wrzosowiska, zimny wiatr i mokre od mgły kamienne wsie za murem.
+Duskhaven|M|34,64|forest|Miasteczko o wysokich dachach nad nadmorskim urwiskiem.
+Stormglen Village|v|50,82|forest|Drewniane domy na stoku, połączone kładkami.
+Keel Harbor|p|64,74|hills|Port z ciężkimi dokami i czarnymi okrętami.
+Tempest's Reach|w|78,56|hills|Skalisty półwysep, o który rozbijają się burze.
+The Headlands|w|62,14|hills|Wysokie wrzosowiska pod samym murem.
+Northgate Woods|l|52,32|forest|Mokry las dębowy z drogą drwali.
+The Blackwald|l|42,76|tainted|Gęstwina czarnych drzew, w której łatwo stracić kierunek.
+Hammond Farmstead|f|32,48|farmland|Kamienne płoty, owce i pola rzepy.
+Crowley Orchard|f|46,52|farmland|Równe rzędy jabłoni i przepełnione piwnice.
+Emberstone Mine|m|76,32|hills|Kopalnia węgla z osadą pod wyciągiem.
+Greymane Manor|M|26,80|hills|Dwór na klifie, ze stajniami i obserwatorium.
+> Duskhaven > Crowley Orchard > Northgate Woods > The Headlands
+> Crowley Orchard > Keel Harbor > Tempest's Reach
+~ Duskhaven > The Blackwald > Stormglen Village > Keel Harbor
+^ 82,20 88,30 86,44
+^ 20,40 14,52 18,62
+!The Moor Hound|beast|1500|The Blackwald|Widać tylko jego oddech, nigdy ślady.
+!Lady Gallowglass|undead|1600|Greymane Manor|Zjawa w lustrach, zapraszająca gości na kolację.
+
+# a_region_28 | Gilneas City | hills | Chłodna mżawka nad brukiem, kanałami i ceglanymi dachami.
+Gilneas City|M|52,40|hills|Szare miasto z katedrą, kanałami i dzielnicą kupców.
+Light's Dawn Court|t|72,22|hills|Dziedziniec katedry o wysokich witrażach.
+Merchant Quays|p|22,54|hills|Nabrzeża ze składami wełny i lamp naftowych.
+Old Millrace|l|60,74|forest|Rząd kół wodnych i tartaków za murami.
+Stoneward Gaol|w|34,78|hills|Okrągłe więzienie na przybrzeżnej skale.
+> Light's Dawn Court > Gilneas City > Merchant Quays
+~ Gilneas City > Old Millrace > Stoneward Gaol
+!The Clockmaker's Double|construct|1450|Merchant Quays|Mechaniczny sobowtór, który nie wie, że nie jest człowiekiem.

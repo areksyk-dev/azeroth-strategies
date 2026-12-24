@@ -23,7 +23,8 @@ import { TestBattle } from "./battle/TestBattle";
 import { TownView } from "./battle/TownView";
 import { BattlePrompt, CampaignBattle } from "./battle/CampaignBattle";
 
-const SAVE_KEY = "azs.save.quick";
+/** One quick save per world, so a game in Kalimdor does not replace the one in the Eastern Kingdoms. */
+const saveKey = (world: string) => (world === "kalimdor" ? "azs.save.quick.kalimdor" : "azs.save.quick");
 // A new key: the engraved atlas became the main map style, so earlier choices start over from it.
 const MAP_STYLE_KEY = "azs.map.style.v2";
 
@@ -165,7 +166,7 @@ export function App({ data: rawData }: { data: GameData }) {
       a.download = `zapis-${s.state.date.year}-${s.state.date.month}-${s.state.date.day}.json`;
       a.click();
     } else {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      localStorage.setItem(saveKey(s.worldId), JSON.stringify(s));
       say("Gra zapisana.");
     }
   };
@@ -297,12 +298,13 @@ export function App({ data: rawData }: { data: GameData }) {
       {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
-          mapStyle={data.world.id === "continent-1" ? mapStyle : undefined}
+          mapStyle={data.world.id === "continent-1" || data.world.id === "kalimdor" ? mapStyle : undefined}
+          continent={data.world.id}
           onMapStyle={changeMapStyle}
           onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
           onClose={() => setMenu(false)}
           onQuickSave={() => save(false)}
-          onQuickLoad={() => load(JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null"))}
+          onQuickLoad={() => load(JSON.parse(localStorage.getItem(saveKey(data.world.id)) ?? "null"))}
           onExport={() => save(true)}
           onImport={(s) => load(s)}
         />

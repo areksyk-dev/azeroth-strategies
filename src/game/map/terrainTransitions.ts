@@ -5,6 +5,7 @@ import { bbox, distToSegment, edgeOwners, pointInRing, regionRings } from "../..
 const ATLAS_TERRAIN: Partial<Record<Id, string>> = {
   plains: "#cfc18b", farmland: "#dfc98c", forest: "#a7ad78", hills: "#b9a67d",
   jungle: "#86935e", barren: "#aea098", marsh: "#8f9872", blasted: "#c27b5e", tainted: "#85886c", redridge: "#c9ab6a", volcanic: "#615c56",
+  snow: "#e3e6e2", desert: "#dfc48c", savanna: "#d3b56c", plague: "#9a865c", enchanted: "#8d92a4",
   mountains: "#a69b83", peaks: "#948b77", lake: "#7da5a2", sea: "#6d9398",
 };
 

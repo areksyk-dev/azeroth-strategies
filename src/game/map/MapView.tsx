@@ -12,7 +12,7 @@ import { seenCities } from "../../core/sim/vision";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { GameData, Id, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
+import type { GameData, Id, RegionDef, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
 import { distToSegment, edgeOwners, isSite, pointInRing, pointInRegion, regionLabelPoint, regionRings, area, bbox } from "../../core/geo/geometry";
 import type { GameState } from "../../core/sim/state";
@@ -85,15 +85,21 @@ const useMap = () => useContext(MapCtx)!;
 // units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
 // Roads lie on top of every border and every river (bridges and fords cross them).
 const H = { ground: -6, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, road: 5, select: 6.5, label: 9 };
+/** Side roads of scripts/split-continents.ts, newer than the province paintings, so these do not show them. */
+const newerThanPainting = (road: { id: Id }) => road.id.startsWith("road_ek_");
 const worldRouteHeight = () => H.road + 1.1;
 const SEA_COLOR = "#7d9d97";
 const SEA_TEXTURE_SCALE = 360;
-const ELWYNN_OVERVIEW = { x: 2450, z: 7050, distance: 1640 };
+/** Worlds drawn as continents in the sea, and where the camera starts. */
+const OVERVIEW: Record<Id, { x: number; z: number; distance: number }> = {
+  "continent-1": { x: 2450, z: 7050, distance: 1640 },
+  kalimdor: { x: 3350, z: 3150, distance: 1900 },
+};
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
   const box = useRef<HTMLDivElement>(null);
-  const ocean = props.data.world.id === "continent-1";
+  const ocean = props.data.world.id in OVERVIEW;
   const scenic = ocean && props.mode === "terrain" && props.mapStyle !== "atlas";
   const aerial = scenic && props.mapStyle === "aerial";
   // The engraved parchment atlases replace the painted terrain, roads and towns in their regions.
@@ -149,14 +155,14 @@ export function MapView(props: Props) {
       >
         <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
         <CameraRig size={[w, h]} focus={props.focus} active onZoomIn={zoomIn} aerial={scenic}
-          initialView={scenic ? ELWYNN_OVERVIEW : undefined} minDistance={aerial ? 28 : undefined} />
+          initialView={scenic ? OVERVIEW[props.data.world.id] : undefined} minDistance={aerial ? 28 : undefined} />
         <>
           <color attach="background" args={[scenic ? "#264e5d" : ocean ? "#688781" : "#1b140d"]} />
           <Ground size={[w, h]} ocean={ocean} scenic={scenic} />
           <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} scenic={scenic} />
           {scenic && <Suspense fallback={null}><ScenicTerrain world={props.data.world} borders={landBorders} /></Suspense>}
           <Features data={props.data} ocean={ocean} scenic={scenic} aerial={aerial} />
-          {scenic && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : pencil.size ? pencil as Set<Id> : undefined} />}
+          {scenic && props.data.world.id === "continent-1" && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : pencil.size ? pencil as Set<Id> : undefined} />}
           {pencil.size > 0 && <PencilAtlases world={props.data.world} height={H.road - .3} />}
           {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .45} /></Suspense>}
           {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
@@ -410,7 +416,7 @@ function Roads({ data, mode, scenic, pencil }: { data: GameData; mode: MapMode; 
         const painted = areas.some((area) => area && (ILLUSTRATED_AREAS.has(area) || pencil.has(area)));
         if (painted) {
           // The artwork already depicts roads within a province. Draw its actual connections to adjacent provinces.
-          if (areas[0] === areas[1] || areas.every((area) => area && pencil.has(area))) continue;
+          if ((areas[0] === areas[1] && !newerThanPainting(r)) || areas.every((area) => area && pencil.has(area))) continue;
           const color = "#c0a475";
           const road = by.get(color) ?? [];
           ribbon(softenedRoad(r.points), k.id === "highway" ? 2.45 : k.id === "road" ? 1.8 : 1.25, H.road, road);
@@ -741,8 +747,8 @@ function SettlementLabels({ data, terrain, pencil }: { data: GameData; terrain: 
         .filter((s) => !s.id.startsWith("s_auto_") && !pencil.has(areas.get(s.region) ?? ""))
         .map((s) => {
           const { tex, aspect } = textTexture(s.name, { color: "#fff6dc", stroke: "rgba(20,12,4,0.9)" });
-          const overview = ATLAS_LANDMARKS.has(s.id);
-          const h = s.kind === "capital" ? 15 : terrain && overview ? 12 : isSite(data.world, s) ? 7 : 9;
+          const overview = s.kind === "capital" || ATLAS_LANDMARKS.has(s.id);
+          const h = s.kind === "capital" ? 18 : terrain && overview ? 12 : isSite(data.world, s) ? 7 : 9;
           if (s.kind === "capital") {
             const { center, width } = capitalPlacement(data.world, s);
             return { id: s.id, p: center, tex, aspect, h, overview, dy: -(width / CITADEL_ASPECT) * 0.43 };
@@ -1026,6 +1032,8 @@ function Settlements({ data, state, scenic, aerial, pencil }: { data: GameData; 
   }, []);
   const ink = useMemo(sketchTexture, []);
   const areas = useMemo(() => new Map(data.world.regions.map(({ id, area }) => [id, area])), [data.world]);
+  // Places with a note came with the later split: the province paintings do not show them.
+  const newer = useMemo(() => new Set(data.world.regions.filter((r) => r.note).map((r) => r.id)), [data.world]);
   return (
     <group>
       {data.world.settlements.filter((s) => !s.id.startsWith("s_auto_")).map((s) => {
@@ -1034,7 +1042,7 @@ function Settlements({ data, state, scenic, aerial, pencil }: { data: GameData; 
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
         const palisade = s.kind === "crossroads" && state.cities[s.id]?.buildings.includes("crossroads_palisade");
         const drawn = pencil.has(areas.get(s.region) ?? "");
-        const painted = scenic && (drawn || ILLUSTRATED_AREAS.has(areas.get(s.region) ?? ""));
+        const painted = scenic && (drawn || (!newer.has(s.region) && ILLUSTRATED_AREAS.has(areas.get(s.region) ?? "")));
         if (painted && !palisade && (drawn || !(aerial && s.kind === "capital"))) return null;
         if (s.kind === "capital") return <City key={s.id} world={data.world} settlement={s} />;
         if (s.kind === "crossroads") return (
@@ -1129,8 +1137,10 @@ function Outposts({ data, state }: { data: GameData; state: GameState }) {
 /** Region names lying on the map; size follows region size, fading with zoom (CK3-like). */
 function Labels({ data, state, pencil }: { data: GameData; state: GameState; pencil: ReadonlySet<Id> }) {
   const items = useMemo(
-    () =>
-      data.world.regions.filter((r) => !pencil.has(r.area ?? "") && !data.world.settlements.some((s) => s.kind === "capital" && s.region === r.id && s.name === r.name)).map((r) => {
+    () => {
+      // A subregion called after its town is already named by it.
+      const namedByTown = new Set(data.world.settlements.map((s) => `${s.region}|${s.name}`));
+      return data.world.regions.filter((r) => !pencil.has(r.area ?? "") && !namedByTown.has(`${r.id}|${r.name}`)).map((r) => {
         const rings = regionRings(data.world, r);
         const biggest = rings.reduce((a, b) => (area(a) >= area(b) ? a : b), rings[0] ?? []);
         const [x0, , x1] = bbox(biggest as Vec2[]);
@@ -1139,7 +1149,8 @@ function Labels({ data, state, pencil }: { data: GameData; state: GameState; pen
         const { tex, aspect } = textTexture(r.name, { italic: imp, color: imp ? "#e8dcc0" : "#24180c", stroke: imp ? "rgba(30,24,16,0.7)" : undefined });
         const width = Math.min((x1 - x0) * 0.7, r.name.length * 9);
         return { id: r.id, p, tex, aspect, width };
-      }),
+      });
+    },
     [data.world, pencil],
   );
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
@@ -1191,8 +1202,12 @@ function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolea
     return out;
   }, [data.world, data.content, scenic]);
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const meshes = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(({ camera }) => {
     const o = THREE.MathUtils.clamp((camera.position.y - 1150) / 300, 0, 0.85);
+    // Seen from high above, the whole continent still has to be readable.
+    const k = THREE.MathUtils.clamp(camera.position.y / 2200, 1, 2);
+    for (const m of meshes.current) m?.scale.set(k, k, 1);
     for (const [i, m] of mats.current.entries()) if (m) {
       const banner = terrain ? AREA_BANNER_START[items[i]?.id ?? ""] : undefined;
       const alpha = banner ? THREE.MathUtils.clamp((camera.position.y - banner) / 400, 0, 0.85) : o;
@@ -1202,7 +1217,7 @@ function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolea
   return (
     <group>
       {items.map((it, i) => (
-        <mesh key={it.id} position={[it.p[0], H.label + 0.3, it.p[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={11}>
+        <mesh key={it.id} ref={(m) => void (meshes.current[i] = m)} position={[it.p[0], H.label + 0.3, it.p[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={11}>
           <planeGeometry args={[it.width, it.width / it.aspect]} />
           <meshBasicMaterial ref={(m) => void (mats.current[i] = m)} map={it.tex} transparent opacity={0} depthWrite={false} />
         </mesh>
@@ -1212,8 +1227,8 @@ function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolea
 }
 
 /** The short card of a selected subregion, glued to the bottom edge: what it is, who holds it, and the way in. */
-function RegionBar({ data, state, region, canEnter, onEnter, onElwynnMap }: { data: GameData; state: GameState; region: { id: Id; name: string; area?: Id; terrain: Id }; canEnter: boolean; onEnter: () => void; onElwynnMap?: () => void }) {
-  const area = data.world.areas?.find((a) => a.id === region.area)?.name;
+function RegionBar({ data, state, region, canEnter, onEnter, onElwynnMap }: { data: GameData; state: GameState; region: RegionDef; canEnter: boolean; onEnter: () => void; onElwynnMap?: () => void }) {
+  const parentArea = data.world.areas?.find((a) => a.id === region.area), area = parentArea?.name;
   const places = data.world.settlements.filter((s) => s.region === region.id && !s.id.startsWith("s_auto_") && s.kind !== "crossroads");
   const owners = [...new Set(places.map((s) => state.cities[s.id]?.owner).filter(Boolean))] as Id[];
   const factions = owners.map((id) => data.scenario.factions.find((f) => f.id === id)).filter(Boolean);
@@ -1222,7 +1237,8 @@ function RegionBar({ data, state, region, canEnter, onEnter, onElwynnMap }: { da
     <div className="region-bar">
       <div className="region-bar-text">
         <strong>{region.name}</strong>
-        <small>{[area, terrain].filter(Boolean).join(" · ")}</small>
+        <small title={parentArea?.climate}>{[area, terrain].filter(Boolean).join(" · ")}</small>
+        {region.note && <small className="region-bar-note">{region.note}</small>}
         <small>{places.map((s) => s.name).join(", ")}</small>
         <small>{factions.length ? factions.map((f) => <span key={f!.id}><span className="chip" style={{ background: f!.color }} /> {f!.name} </span>) : "Ziemia niczyja"}</small>
       </div>

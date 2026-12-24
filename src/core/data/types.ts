@@ -64,6 +64,8 @@ export interface AreaDef {
   continent?: Id;
   /** Colour in the "regions" map mode. */
   color?: string;
+  /** Climate and look of the land, one sentence shown to the player. */
+  climate?: string;
 }
 
 /** Smallest map unit ("subregion" in the UI). */
@@ -78,6 +80,8 @@ export interface RegionDef {
   label?: Vec2;
   /** The larger subregion this one was cut from (Elwynn's 40 from its 6): paintings and terrain go by it. */
   parent?: Id;
+  /** What this place looks like, one sentence shown to the player. */
+  note?: string;
 }
 
 /**

@@ -1,0 +1,22 @@
+s Rut'theran Village > Auberdine
+s Valaar's Berth > Auberdine
+> Stillpine Hold > Kessel's Crossing
+> The Master's Glaive > Maestra's Post
+> Deadwood Village > Silverwind Refuge
+> Timbermaw Hold > Timbermaw Tunnel
+> Timbermaw Hold > Timbermaw Post
+> Warsong Lumber Camp > Talrendis Point
+> Mor'shan Rampart > Night Run
+> Southfury Ferry > Far Watch Post
+~ Malaka'jin > Honor's Stand
+~ The Charred Vale > Nijel's Point
+> Gold Road Junction > The Golden Plains
+> Gold Road Junction > Blackhoof Causeway
+> The Great Lift > The Great Lift Base
+> Camp E'thok > Lower Wilds
+> Valley of Bones > The Twin Colossals
+> Mirage Raceway > Gadgetzan
+~ Thistleshrub Valley > The Marshlands
+> Golakka Hot Springs > Valor's Rest
+~ Mudsprocket > Bael Modan
+s Ratchet > Theramore Isle

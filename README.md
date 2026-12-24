@@ -61,6 +61,6 @@ public/data/scenarios/<id>.json        frakcje i stan początkowy
 public/art/                            ilustracje budynków, portrety i plansze
 ```
 
-Scenariusz domyślny to `continent-1` (Regiony 18 i 27 na kontynencie). Inny scenariusz wybiera parametr adresu, np. `?scenario=kraina-18`, `?scenario=kraina-27` albo `?scenario=test-start`.
+Scenariusz domyślny to `continent-1` (całe Eastern Kingdoms). Drugi kontynent to `?scenario=kalimdor` (opis: [CONTINENTS.md](docs/systems/CONTINENTS.md)). Inny scenariusz wybiera parametr adresu, np. `?scenario=kraina-18`, `?scenario=kraina-27` albo `?scenario=test-start`.
 
 Skrypty w `scripts/` budują światy z obrazków Arka (`build-kraina-18.ts`, `build-kraina-27.ts`, `build-continent.ts`) oraz świat testowy (`generate-test-world.ts`).
