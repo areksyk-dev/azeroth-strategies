@@ -21,7 +21,7 @@ Każdy może kupować i sprzedawać w kantorze, także bez kontaktu z innymi.
 
 Z każdą znaną frakcją, także wrogą. Blokują ją tylko: brak kontaktu, embargo i Plaga.
 
-Na stole może leżeć po obu stronach: towar lub złoto od ręki (`resource`), dostawa co miesiąc przez 12, 24 albo 60 mies. (`monthly`), miasto (`city`). Artefakty z dungeonów dojdą jako kolejny rodzaj `TradeItem`: trzeba go obsłużyć w `checkItems`, `itemValue`, `itemName` i `hand`.
+Na stole może leżeć po obu stronach: towar lub złoto od ręki (`resource`), dostawa co miesiąc przez 12, 24 albo 60 mies. (`monthly`), miasto (`city`), wolny ekwipunek zwiadowców (`gear`) i wejścia do lochu (`dungeon`). Nowy rodzaj `TradeItem` trzeba obsłużyć w `checkItems`, `itemValue`, `itemName` i `hand`.
 
 Druga strona liczy w złocie: wartość tego, co dostaje, minus wartość tego, co oddaje, minus **zysk**, którego żąda. Wynik ≥ 0 oznacza zgodę.
 
@@ -37,6 +37,14 @@ Oferta dla gracza czeka w Dyplomacji → Propozycje.
 Można sprzedać każde miasto oprócz stolicy i ostatniego. Nie sprzedaje się miast w czasie wojny ze stroną umowy, miast, o które toczy się wojna, ani koczownikom. Podległe państwo sprzedaje tylko seniorowi.
 
 Wartość: koszt założenia, rozbudowy i budynków, ludność, 24 miesiące wydobycia ze złóż, 250 złota za wielkość portu. Sprzedający liczy 160% tej kwoty, kupujący 70%, a bez drogi do swoich ziem 40%. Sprzedaż idzie przez `diplomacy.transferCity` i nie zostawia urazy ani roszczenia.
+
+## Wejścia do lochów i ekwipunek
+
+Ekwipunek, prawo wejścia i blokadę właściciela prowadzi system wypraw do lochów (`Engine.delves`, interfejs `DelvesForTrade`). Handel ustala tylko umowę i cenę. Dopóki tego systemu nie ma w grze, żadnej z tych rzeczy nie da się dodać do oferty.
+
+- Jedna umowa to 1–5 wejść. Sprzedający nie wchodzi do lochu, dopóki kupujący ich nie wykorzysta albo nie minie termin.
+- Nie sprzedaje się wejść koczownikom ani w czasie wojny. Miasta z lochem, do którego wejścia są sprzedane, nie można sprzedać.
+- Kupujący liczy 80% wartości, sprzedający 110%.
 
 ## Więzi handlowe
 

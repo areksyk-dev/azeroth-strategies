@@ -63,6 +63,11 @@ export interface MarketRules {
   tiesMaxPerDeal: number;
   tiesDecay: number;
   tiesOpinion: number;
+  /** Most entries to a dungeon in one deal. */
+  entriesMax: number;
+  /** Gear and dungeon entries: what each side counts of their worth. */
+  findsBuyer: number;
+  findsSeller: number;
   cityYieldMonths: number;
   cityInfluencePrice: number;
   /** Gold a sea port adds to the worth of its town, per size. */

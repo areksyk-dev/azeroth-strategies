@@ -7,7 +7,7 @@ import { ensureCities } from "../src/core/geo/cities";
 import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
 import type { DiplomacyDef } from "../src/core/data/diplomacy";
 import type { WildsDef } from "../src/core/data/wilds";
-import type { TradeAct, TradeOffer } from "../src/core/sim/trade";
+import type { DelvesForTrade, TradeAct, TradeOffer } from "../src/core/sim/trade";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 let base: GameData;
@@ -236,6 +236,60 @@ describe("deals", () => {
     e.apply({ type: "diplomacy", faction: me, act: { kind: "answer", proposal: p.id, accept: true } });
     expect(res(e).gold).toBe(980);
     expect(res(e).stone).toBe(520);
+  });
+});
+
+describe("gear and dungeon entries", () => {
+  /** A stand-in for the dungeon expeditions, which keep the gear and the right to enter. */
+  function delves(e: Engine) {
+    const gear: Record<string, Record<string, number>> = { [me]: {}, [hills]: { helm: 2 } };
+    const loans: { from: string; to: string; dungeon: string; entries: number }[] = [];
+    const system: DelvesForTrade = {
+      spareItems: (f) => gear[f] ?? {},
+      itemValue: () => 40,
+      moveItem: (a, b, i, n) => { gear[a][i] -= n; gear[b][i] = (gear[b][i] ?? 0) + n; return true; },
+      lendable: (f) => (f === me ? ["deep"] : []),
+      canLend: () => (loans.length ? { ok: false, reason: "sprzedane" } : { ok: true }),
+      lend: (from, to, dungeon, entries) => { loans.push({ from, to, dungeon, entries }); return true; },
+      accessValue: (_d, n) => 50 * n,
+      loanAt: () => loans[0],
+    };
+    (e as unknown as { delves: DelvesForTrade }).delves = system;
+    return { gear, loans };
+  }
+
+  it("entries are sold once, for more gold the more of them, and block the sale of the town", () => {
+    const e = game();
+    const { loans } = delves(e);
+    const mine = town(e, me);
+    const price = (n: number) => (e.trade.balance(me, hills, { give: [{ kind: "dungeon", dungeon: "deep", entries: n }], take: [] })!.take[0] as { amount: number }).amount;
+    expect(price(3)).toBeGreaterThan(price(1) * 2);
+    const offer = e.trade.balance(me, hills, { give: [{ kind: "dungeon", dungeon: "deep", entries: 3 }], take: [] })!;
+    expect(trade(e, { kind: "offer", target: hills, offer }).ok).toBe(true);
+    expect(loans).toEqual([{ from: me, to: hills, dungeon: "deep", entries: 3 }]);
+    expect(res(e).gold).toBeGreaterThan(1000);
+    expect(trade(e, { kind: "offer", target: hills, offer }).ok).toBe(false);
+    expect(e.trade.canSellCity(me, hills, mine).ok).toBe(false);
+  });
+
+  it("refuses bad entries, buyers without scouts, enemies and dungeons of others", () => {
+    const e = game();
+    delves(e);
+    for (const n of [0, 6, 1.5]) expect(e.trade.canSellEntries(me, hills, "deep", n).ok).toBe(false);
+    expect(e.trade.canSellEntries(me, defias, "deep").ok).toBe(false);
+    expect(e.trade.canSellEntries(hills, me, "deep").ok).toBe(false);
+    e.diplomacy.startWar(me, hills);
+    expect(e.trade.canSellEntries(me, hills, "deep").ok).toBe(false);
+  });
+
+  it("spare gear changes hands, never more than there is; without dungeons nothing to trade", () => {
+    const e = game();
+    const buy = (count: number): TradeOffer => ({ give: [goods("gold", 400)], take: [{ kind: "gear", item: "helm", count }] });
+    expect(trade(e, { kind: "offer", target: hills, offer: buy(1) }).ok).toBe(false);
+    const { gear } = delves(e);
+    expect(trade(e, { kind: "offer", target: hills, offer: buy(3) }).ok).toBe(false);
+    expect(trade(e, { kind: "offer", target: hills, offer: buy(2) }).ok).toBe(true);
+    expect(gear[me].helm).toBe(2);
   });
 });
 

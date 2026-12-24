@@ -18,7 +18,29 @@ import { addBag } from "./state";
 export type TradeItem =
   | { kind: "resource"; id: Id; amount: number }
   | { kind: "monthly"; id: Id; amount: number }
-  | { kind: "city"; city: Id };
+  | { kind: "city"; city: Id }
+  | { kind: "gear"; item: Id; count: number }
+  | { kind: "dungeon"; dungeon: Id; entries: number };
+
+/**
+ * What trade needs from the dungeon expeditions (Engine.delves). They own gear and the right to
+ * enter: selling entries locks the seller out until they are used up or run out of time.
+ * Without that system in the game neither can be put on the table.
+ */
+export interface DelvesForTrade {
+  /** Gear no scout wears: count per item id. */
+  spareItems(faction: Id): Record<Id, number>;
+  itemName?(item: Id): string;
+  itemValue(item: Id): number;
+  moveItem(from: Id, to: Id, item: Id, count: number): boolean;
+  /** Dungeons whose entries the faction could sell. */
+  lendable(faction: Id): Id[];
+  canLend(from: Id, to: Id, dungeon: Id): CommandResult;
+  lend(from: Id, to: Id, dungeon: Id, entries: number): boolean;
+  accessValue(dungeon: Id, entries: number): number;
+  /** Entries to a dungeon at this town are sold and not used up yet. */
+  loanAt?(city: Id): unknown;
+}
 
 /** Seen from the side that makes the offer. */
 export interface TradeOffer {
@@ -84,6 +106,10 @@ export class TradeSystem {
 
   private get state(): TradeState {
     return (this.engine.state.trade ??= { index: {}, history: {}, flow: {}, lastFlow: {}, ties: {}, contracts: [], orders: {} });
+  }
+
+  get delves(): DelvesForTrade | undefined {
+    return (this.engine as unknown as { delves?: DelvesForTrade }).delves;
   }
 
   // ------------------------------------------------------------------- goods and prices
@@ -241,6 +267,8 @@ export class TradeSystem {
   /** Value of an item in gold to `f`, which gets it from or gives it to `other`. */
   itemValue(f: Id, other: Id, item: TradeItem, gets: boolean, months = 0): number {
     const r = this.def.rules, e = this.engine;
+    if (item.kind === "gear") return (this.delves?.itemValue(item.item) ?? 0) * item.count * (gets ? r.findsBuyer : r.findsSeller);
+    if (item.kind === "dungeon") return (this.delves?.accessValue(item.dungeon, item.entries) ?? 0) * (gets ? r.findsBuyer : r.findsSeller);
     if (item.kind === "city") {
       const linked = e.graph.neighbours(item.city).some((n) => e.ownerOf(n.to) === f);
       return this.cityWorth(item.city) * (!gets ? r.citySeller : linked ? r.cityBuyer : r.cityBuyerFar);
@@ -252,8 +280,19 @@ export class TradeSystem {
     return gets ? value * r.contractDiscount * (0.6 + 0.4 * Math.min(1, e.diplomacy.trust(f, other) / 40)) : value;
   }
 
+  gearName(item: Id) {
+    const items = (this.engine.content as { delves?: { items?: { id: Id; name: string }[] } }).delves?.items;
+    return this.delves?.itemName?.(item) ?? (Array.isArray(items) ? items.find((i) => i.id === item)?.name : undefined) ?? item;
+  }
+
+  dungeonName(dungeon: Id) {
+    return this.engine.wilds.dungeons.find((d) => d.id === dungeon)?.name ?? dungeon;
+  }
+
   itemName(item: TradeItem, months = 0) {
     if (item.kind === "city") return `Miasto ${this.engine.cityById.get(item.city)?.name ?? item.city}`;
+    if (item.kind === "gear") return `${this.gearName(item.item)}: ${item.count}`;
+    if (item.kind === "dungeon") return `Wejścia do lochu ${this.dungeonName(item.dungeon)}: ${item.entries}`;
     const name = this.engine.content.resources.find((r) => r.id === item.id)?.name ?? item.id;
     return item.kind === "monthly" ? `${name}: ${item.amount}/mies. przez ${months} mies.` : `${name}: ${item.amount}`;
   }
@@ -293,7 +332,7 @@ export class TradeSystem {
     const dealsWithAll = d.nomadic(to) || d.traits(to).includes("mercantile");
     if (!dealsWithAll && opinion <= r.refuseOpinion) refuse("Nie robią z nami interesów");
     if (offer.take.some((i) => i.kind === "city") && opinion < r.cityMinOpinion) refuse("Nie sprzedadzą nam swojej ziemi");
-    if (d.atWar(from, to) && offer.take.some((i) => i.kind !== "city" && this.good(i.id).warGood)) refuse("Nie uzbroją wroga");
+    if (d.atWar(from, to) && offer.take.some((i) => (i.kind === "resource" || i.kind === "monthly") && this.good(i.id).warGood)) refuse("Nie uzbroją wroga");
     let given = 0, score = 0;
     for (const item of offer.give) {
       const value = Math.floor(this.itemValue(to, from, item, true, offer.months));
@@ -336,6 +375,7 @@ export class TradeSystem {
     if (e.capitalCity(seller) === city) return no("Stolicy nie można sprzedać.");
     if (d.nomadic(buyer)) return no("Koczownicy nie osiedlają się w miastach.");
     if (d.wars().some((w) => w.occupied[city] || w.targets?.includes(city))) return no(`O ${name} toczy się wojna.`);
+    if (this.delves?.loanAt?.(city)) return no(`${name}: wejścia do lochu są sprzedane, trzeba poczekać.`);
     if (d.atWar(seller, buyer)) return no("W czasie wojny o miastach decyduje pokój.");
     for (const f of [seller, buyer]) {
       const pact = d.subjectPact(f);
@@ -344,17 +384,38 @@ export class TradeSystem {
     return { ok: true };
   }
 
+  canSellEntries(seller: Id, buyer: Id, dungeon: Id, entries = 1): CommandResult {
+    const d = this.engine.diplomacy, max = this.def.rules.entriesMax;
+    if (!this.delves) return { ok: false, reason: "Tym nie można jeszcze handlować." };
+    if (d.nomadic(buyer)) return { ok: false, reason: "Koczownicy nie kupują wejść do lochów." };
+    if (d.atWar(seller, buyer)) return { ok: false, reason: "W czasie wojny nie sprzedaje się wejść do lochów." };
+    if (!Number.isInteger(entries) || entries < 1 || entries > max) return { ok: false, reason: `Jedna umowa to od 1 do ${max} wejść.` };
+    if (!this.delves.lendable(seller).includes(dungeon)) return { ok: false, reason: `Nie można sprzedać wejść do lochu ${this.dungeonName(dungeon)}.` };
+    return this.delves.canLend(seller, buyer, dungeon);
+  }
+
   private checkItems(giver: Id, taker: Id, items: TradeItem[]): CommandResult {
     const e = this.engine;
     const stock = e.state.factions[giver].resources;
     const seen = new Set<string>();
     for (const item of items) {
-      const key = item.kind === "city" ? item.city : `${item.kind}:${item.id}`;
+      const key = item.kind === "city" ? item.city : item.kind === "dungeon" ? `dungeon:${item.dungeon}` : item.kind === "gear" ? `gear:${item.item}` : `${item.kind}:${item.id}`;
       if (seen.has(key)) return { ok: false, reason: "Ta sama rzecz jest w ofercie dwa razy." };
       seen.add(key);
       if (item.kind === "city") {
         const can = this.canSellCity(giver, taker, item.city);
         if (!can.ok) return can;
+        continue;
+      }
+      if (item.kind === "gear") {
+        if (!Number.isInteger(item.count) || item.count < 1) return { ok: false, reason: "Podaj liczbę sztuk." };
+        if ((this.delves?.spareItems(giver)[item.item] ?? 0) < item.count) return { ok: false, reason: `Za mało wolnych sztuk: ${this.gearName(item.item)}.` };
+        continue;
+      }
+      if (item.kind === "dungeon") {
+        const can = this.canSellEntries(giver, taker, item.dungeon, item.entries);
+        if (!can.ok) return can;
+        if (items.some((i) => i.kind === "city")) return { ok: false, reason: "Miasto i wejścia do lochu sprzedaje się osobno." };
         continue;
       }
       if (item.kind !== "resource" && item.kind !== "monthly") return { ok: false, reason: "Tym nie można jeszcze handlować." };
@@ -387,7 +448,7 @@ export class TradeSystem {
     const can = this.canTrade(f, target);
     if (!can.ok) return can;
     if (!offer.give.length || !offer.take.length) return { ok: false, reason: "Wymiana potrzebuje czegoś z obu stron." };
-    const goods = (items: TradeItem[]) => items.flatMap((i) => (i.kind === "city" ? [] : [i.id]));
+    const goods = (items: TradeItem[]) => items.flatMap((i) => (i.kind === "resource" || i.kind === "monthly" ? [i.id] : []));
     if (goods(offer.give).some((id) => goods(offer.take).includes(id))) return { ok: false, reason: "Ten sam towar jest po obu stronach." };
     if ([...offer.give, ...offer.take].some((i) => i.kind === "monthly")) {
       if (!offer.months || !this.def.rules.contractMonths.includes(offer.months)) return { ok: false, reason: "Wybierz czas trwania dostaw." };
@@ -461,6 +522,8 @@ export class TradeSystem {
   private hand(item: TradeItem, from: Id, to: Id) {
     const e = this.engine;
     if (item.kind === "city") e.diplomacy.transferCity(item.city, to, true);
+    if (item.kind === "gear") this.delves?.moveItem(from, to, item.item, item.count);
+    if (item.kind === "dungeon") this.delves?.lend(from, to, item.dungeon, item.entries);
     if (item.kind === "resource") {
       addBag(e.state.factions[from].resources, { [item.id]: item.amount }, -1);
       addBag(e.state.factions[to].resources, { [item.id]: item.amount });

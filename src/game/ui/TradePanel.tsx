@@ -204,11 +204,27 @@ function Side({ title, engine, giver, taker, items, months = 0, onChange }: {
   const goods = [...engine.content.resources.filter((r) => r.id === "gold"), ...t.tradable()];
   const cities = engine.owned(giver).filter((c) => t.canSellCity(giver, taker, c).ok && !items.some((i) => i.kind === "city" && i.city === c));
   const name = (c: Id) => engine.cityById.get(c)?.name ?? c;
+  const delves = t.delves;
+  const gear = Object.entries(delves?.spareItems(giver) ?? {}).filter(([id, n]) => n > 0 && !items.some((i) => i.kind === "gear" && i.item === id));
+  const dungeons = (delves?.lendable(giver) ?? []).filter((x) => t.canSellEntries(giver, taker, x).ok && !items.some((i) => i.kind === "dungeon" && i.dungeon === x));
   const set = (index: number, item: TradeItem | null) => onChange(item ? items.map((x, i) => (i === index ? item : x)) : items.filter((_, i) => i !== index));
   const free = (kind: "resource" | "monthly") => goods.filter((g) => !items.some((i) => i.kind === kind && i.id === g.id));
   return <section className="trade-side">
     <h3>{title}</h3>
     {items.map((item, index) => {
+      if (item.kind === "gear" || item.kind === "dungeon") {
+        const label = item.kind === "gear" ? t.gearName(item.item) : t.dungeonName(item.dungeon);
+        const most = item.kind === "gear" ? delves?.spareItems(giver)[item.item] ?? 0 : t.def.rules.entriesMax;
+        return <div className="trade-item" key={`${item.kind}:${label}`}>
+          <Icon name={item.kind === "gear" ? "shield" : "compass"} size={17} />
+          <span>{label}<small>{item.kind === "gear" ? `wolnych sztuk ${most}` : "wejścia; właściciel czeka, aż się skończą"}</small></span>
+          <input type="number" min={1} max={most} value={item.kind === "gear" ? item.count : item.entries} aria-label={`Ilość: ${label}`} onChange={(e) => {
+            const n = Math.max(0, Math.floor(Number(e.currentTarget.value) || 0));
+            set(index, item.kind === "gear" ? { ...item, count: n } : { ...item, entries: n });
+          }} />
+          <button type="button" className="x" aria-label="Usuń z oferty" onClick={() => set(index, null)}><Icon name="close" size={11} /></button>
+        </div>;
+      }
       const good = item.kind === "city" ? undefined : goods.find((g) => g.id === item.id);
       return <div className="trade-item" key={item.kind === "city" ? item.city : `${item.kind}:${item.id}`}>
         <Icon name={good?.icon ?? "castle"} color={good?.color} size={17} />
@@ -229,6 +245,14 @@ function Side({ title, engine, giver, taker, items, months = 0, onChange }: {
         <option value="" disabled>+ Miasto</option>
         {cities.map((c) => <option key={c} value={c}>{name(c)} (warte {t.cityWorth(c)} złota)</option>)}
       </select>
+      {gear.length > 0 && <select value="" aria-label="+ Ekwipunek" onChange={(e) => onChange([...items, { kind: "gear", item: e.currentTarget.value, count: 1 }])}>
+        <option value="" disabled>+ Ekwipunek</option>
+        {gear.map(([id, n]) => <option key={id} value={id}>{t.gearName(id)} ({n})</option>)}
+      </select>}
+      {dungeons.length > 0 && <select value="" aria-label="+ Wejścia do lochu" onChange={(e) => onChange([...items, { kind: "dungeon", dungeon: e.currentTarget.value, entries: 1 }])}>
+        <option value="" disabled>+ Wejścia do lochu</option>
+        {dungeons.map((x) => <option key={x} value={x}>{t.dungeonName(x)}</option>)}
+      </select>}
     </div>
   </section>;
 }
