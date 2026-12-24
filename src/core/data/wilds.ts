@@ -46,8 +46,13 @@ export interface MonsterDef {
   /** Army power (Engine.armyPower) needed to slay it. */
   strength: number;
   description: string;
-  /** Events one of which may happen when it is slain. */
+  /** Short events written for this monster, told now and then instead of a story with choices. */
   events: Id[];
+  /**
+   * A lesser enemy: it attacks every army that enters, leaves small spoils and comes back while
+   * nobody claims the land. Without it: a single boss, which has to be attacked and dies for good.
+   */
+  pack?: boolean;
 }
 
 /** A scene that can only happen in this dungeon. Expeditions draw their stories from these and from the shared pool. */
@@ -104,8 +109,6 @@ export interface BanditRulesDef {
 }
 
 export interface WildsDef {
-  /** Chance that slaying a monster triggers one of its events. */
-  slayEventChance: number;
   /** Chance that surveying a city triggers one of `surveyEvents` (besides the anomaly roll). */
   surveyEventChance: number;
   surveyEvents: Id[];

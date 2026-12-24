@@ -4,6 +4,7 @@ import type { WarState } from "./war";
 import type { DiplomacyState } from "./diplomacy";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { OwnedItem } from "../data/items";
+import type { FoeState } from "../data/spoils";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
 import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
@@ -94,10 +95,12 @@ export interface FactionState {
   delves?: FactionDelves;
   /** Dungeons found in saves from before the expeditions; taken over into `delves` on load. */
   digs?: Record<Id, unknown>;
-  /** Dungeons this faction has found, by dungeon id. */
-  digs?: Record<Id, DigState>;
   /** Relics in the treasury. */
   items?: OwnedItem[];
+  /** Stories after beaten bosses, waiting for the player's choice (or to be read to the end). */
+  tales?: BossTale[];
+  /** How often this realm has met each boss story. */
+  talesTold?: Record<Id, number>;
   /** Event pop-ups waiting for the player to read them. */
   notices?: WildNotice[];
 }
@@ -174,6 +177,24 @@ export interface FactionDelves {
   runs: DelveRun[];
 }
 
+/** A story told after a boss fell. */
+export interface BossTale {
+  id: number;
+  date: GameDate;
+  /** Id of the story in content/spoils.json. */
+  story: Id;
+  monster: Id;
+  city: Id;
+  /** Strength of the beaten boss: spoils grow with it. */
+  strength: number;
+  /** The army that won. */
+  unit?: number;
+  /** By how much the army was stronger than the boss (0.5 = by half): it makes the rest safer. */
+  edge: number;
+  /** What came of the choice made. */
+  result?: { success: boolean; checked: boolean; choice: string; text: string; lines: string[] };
+}
+
 export interface WildNotice {
   id: number;
   date: GameDate;
@@ -188,8 +209,9 @@ export interface WildNotice {
 }
 
 /** The wilds' shared state: slain monsters, bandit camps, plundered towns, deposits found by events. */
-export interface WildsState {
-  slain: Id[];
+export interface WildsState extends FoeState {
+  /** Months until an elder that is awake raids again. */
+  menace?: Record<Id, number>;
   /** Camps of nomadic factions, by faction. */
   camps: Record<Id, { city: Id; strength: number; raiders: number; nextRaid: number }>;
   /** Towns recently plundered: months they still work at reduced output. */

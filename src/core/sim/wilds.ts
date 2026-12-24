@@ -1,12 +1,13 @@
 import type { Id, ResourceBag } from "../data/types";
 import { type DungeonDef, type MonsterDef, type WildEffect, type WildEventDef, type WildsDef } from "../data/wilds";
+import { livingFoes } from "../data/spoils";
 import type { CommandResult, Engine } from "./engine";
 import { nextRandom } from "./engine";
 import { addBag, type FactionState, type Unit, type WildsState } from "./state";
 
 /** Orders about the wilds. They go through Engine.apply like every other command. */
 export type WildsCommand =
-  /** An army standing at the monster's city slays it. */
+  /** The armies standing at a boss's lair attack it. */
   | { type: "slay"; faction: Id; monster: Id; unit?: number }
   /** An army standing at a bandit camp storms it. */
   | { type: "assault"; faction: Id; camp: Id; unit?: number }
@@ -15,7 +16,15 @@ export type WildsCommand =
 
 const MAX_NOTICES = 12;
 /** Computer realms send an army after a monster only this many days away. */
-const AI_HUNT_DAYS = 120;
+const AI_HUNT_DAYS = 240;
+/** What a computer realm raises against the wilds, how many companies, and the gold it keeps for building. */
+const AI_ROSTER = ["footmen", "longbow_company", "militia"];
+const AI_COMPANIES = 6;
+const AI_WAR_CHEST = 70;
+/** Every company costs upkeep: none is raised below this monthly surplus of gold. */
+const AI_ARMY_INCOME = 1;
+/** … unless it has this much saved. */
+const AI_SAVINGS = 400;
 
 /**
  * Monsters, events, dungeons and nomadic bandits. Pure logic over GameState.wilds and
@@ -23,14 +32,12 @@ const AI_HUNT_DAYS = 120;
  */
 export class WildsSystem {
   readonly def: WildsDef | undefined;
-  readonly monsters: MonsterDef[];
   readonly dungeons: DungeonDef[];
   readonly eventById: ReadonlyMap<Id, WildEventDef>;
 
   constructor(private readonly engine: Engine) {
     this.def = engine.content.wilds;
     // Content is shared by all worlds: only what lies in this world takes part.
-    this.monsters = (this.def?.monsters ?? []).filter((m) => engine.cityById.has(m.city));
     this.dungeons = (this.def?.dungeons ?? []).filter((d) => engine.cityById.has(d.city));
     this.eventById = new Map(this.def?.events.map((e) => [e.id, e]));
   }
@@ -52,9 +59,9 @@ export class WildsSystem {
 
   // ------------------------------------------------------------- queries
 
+  /** Foes in their lairs at a city: the bosses, a pack, an elder once awake. */
   monstersAt(city: Id): MonsterDef[] {
-    const slain = this.state.slain;
-    return this.monsters.filter((m) => m.city === city && !slain.includes(m.id));
+    return livingFoes(this.engine.spoils.foes.filter((m) => m.city === city), this.state, this.engine.content.spoils?.rules);
   }
 
   hostileAt(city: Id) {
@@ -87,13 +94,13 @@ export class WildsSystem {
     return armies.sort((a, b) => this.engine.armyPower(b) - this.engine.armyPower(a))[0];
   }
 
+  /** The battle decides: a weaker army may try, and its enemy keeps the wounds. */
   canSlay(faction: Id, monsterId: Id, unit?: number): CommandResult {
-    const m = this.monsters.find((x) => x.id === monsterId);
-    if (!m || this.state.slain.includes(m.id)) return { ok: false, reason: "Tego potwora już nie ma." };
-    const army = this.armyAt(faction, m.city, unit);
-    if (!army) return { ok: false, reason: "Armia musi stać w tym miejscu." };
-    const power = this.engine.armyPower(army);
-    if (power < m.strength) return { ok: false, reason: `Za słaba armia: ${power} / ${m.strength}.` };
+    const def = this.engine.spoils.foeById.get(monsterId);
+    const m = def && this.monstersAt(def.city).find((x) => x.id === monsterId);
+    if (!m) return { ok: false, reason: "Tego potwora już nie ma." };
+    if (!this.armyAt(faction, m.city, unit)?.companies?.length) return { ok: false, reason: "Armia musi stać w tym miejscu." };
+    if (faction === this.engine.state.player && this.engine.war.pending) return { ok: false, reason: "Najpierw rozstrzygnij bitwę." };
     return { ok: true };
   }
 
@@ -126,19 +133,10 @@ export class WildsSystem {
       case "slay": {
         const r = this.canSlay(cmd.faction, cmd.monster, cmd.unit);
         if (!r.ok) return r;
-        const m = this.monsters.find((x) => x.id === cmd.monster)!;
-        const city = e.cityById.get(m.city)!;
-        this.state.slain.push(m.id);
-        const army = this.armyAt(cmd.faction, m.city, cmd.unit);
-        const general = army && e.unitLeader(army);
-        if (general) general.xp = (general.xp ?? 0) + 8;
-        e.log(cmd.faction, `Pokonano potwora: ${m.name} (${city.name}).`, city.region);
-        const chance = this.def?.slayEventChance ?? 0.5;
-        if (m.events.length && nextRandom(e.state) < chance) {
-          const ev = this.eventById.get(m.events[Math.floor(nextRandom(e.state) * m.events.length)]);
-          if (ev) this.fire(f, ev, m.city, army);
-        }
-        return { ok: true };
+        const m = this.monstersAt(e.spoils.foeById.get(cmd.monster)!.city).find((x) => x.id === cmd.monster)!;
+        // Every army standing there joins, unless one was named.
+        const armies = e.armiesAt(cmd.faction, m.city).filter((u) => cmd.unit === undefined || u.id === cmd.unit);
+        return e.war.fightFoe(armies, m, false) ? { ok: true } : { ok: false, reason: "Armia nie ma kim walczyć." };
       }
       case "assault": {
         const r = this.canAssault(cmd.faction, cmd.camp, cmd.unit);
@@ -161,31 +159,74 @@ export class WildsSystem {
    */
   aiTurn(fid: Id): boolean {
     const e = this.engine;
-    const f = e.state.factions[fid];
-    if (!f) return false;
-    const live = this.monsters.filter((m) => !this.state.slain.includes(m.id));
-    for (const m of live) if (this.canSlay(fid, m.id).ok && e.apply({ type: "slay", faction: fid, monster: m.id }).ok) return true;
-    // Hunt: monsters in its own towns or in free towns next to them, hostile ones first.
+    return !!e.state.factions[fid] && this.aiHunt(fid);
+  }
+
+  /** The foes in the way of a computer realm: in its own towns or on free land next to them, hostile first, weakest first. */
+  aiPrey(fid: Id): MonsterDef[] {
+    const e = this.engine;
     const own = new Set(e.owned(fid));
     const near = (city: Id) => own.has(city) || (e.ownerOf(city) === null && e.graph.neighbours(city).some((n) => own.has(n.to)));
-    const prey = live.filter((m) => near(m.city)).sort((a, b) => Number(b.hostile) - Number(a.hostile) || a.strength - b.strength || a.id.localeCompare(b.id));
-    for (const m of prey) if (this.aiSendArmy(fid, m.city, m.strength)) return true;
+    return e.spoils.living().filter((m) => near(m.city)).sort((a, b) => Number(b.hostile) - Number(a.hostile) || a.strength - b.strength || a.id.localeCompare(b.id));
+  }
+
+  /** Clears the way for its settlers: fights what its armies can surely beat, else raises them until they can. */
+  private aiHunt(fid: Id): boolean {
+    const e = this.engine, margin = e.content.spoils?.rules.aiMargin ?? 1.25;
+    const prey = this.aiPrey(fid);
+    const powerAt = (city: Id) => e.armiesAt(fid, city).reduce((a, u) => a + e.armyPower(u), 0);
+    for (const m of prey) if (powerAt(m.city) >= m.strength * margin && e.apply({ type: "slay", faction: fid, monster: m.id }).ok) return true;
+    for (const m of prey) if (this.aiSendArmy(fid, m.city, m.strength * margin)) return true;
+    const blocked = prey.find((m) => m.hostile);
+    return !!blocked && this.aiMuster(fid, blocked.strength * margin);
+  }
+
+  /**
+   * A small, steady army for the wilds: a barracks in the capital, then company after company as the
+   * treasury allows, then better training. The computer realms' real war plans come with their own system.
+   */
+  private aiMuster(fid: Id, need: number): boolean {
+    const e = this.engine, f = e.state.factions[fid];
+    const armies = e.unitsOf(fid).filter((u) => u.kind === "army");
+    const idle = armies.filter((u) => !u.leg && !u.route.length);
+    const total = armies.reduce((a, u) => a + e.armyPower(u), 0);
+    const home = e.owned(fid).find((c) => e.state.cities[c].buildings.includes("barracks")) ?? e.capitalCity(fid);
+    if (!home || f.projects.some((p) => p.kind === "company")) return false;
+    if (!e.state.cities[home].buildings.includes("barracks"))
+      return !e.hasProject(fid, home) && e.apply({ type: "build", faction: fid, city: home, building: "barracks" }).ok;
+    // Tired and scattered troops go home first, where their ranks fill again.
+    const away = idle.find((u) => u.at !== home && (e.ownerOf(u.at) !== fid || armies.length > 1));
+    if (away) return e.apply({ type: "move", faction: fid, unit: away.id, city: home }).ok;
+    // At home they fall in behind the strongest, as far as one general can lead them.
+    const camp = idle.filter((u) => u.at === home).sort((a, b) => e.armyPower(b) - e.armyPower(a) || a.id - b.id);
+    for (const u of camp.slice(1)) for (let slot = 0; slot < (u.companies?.length ?? 0); slot++)
+      if (e.apply({ type: "transferCompanies", faction: fid, source: u.id, target: camp[0].id, slots: [slot] }).ok) return true;
+    const here = camp[0];
+    if (total >= need || ((e.monthlyBalance(fid).total.gold ?? 0) < AI_ARMY_INCOME && (f.resources.gold ?? 0) < AI_SAVINGS)) return false;
+    if ((f.resources.gold ?? 0) < AI_WAR_CHEST) return false;
+    const room = here && (here.companies?.length ?? 0) >= AI_COMPANIES;
+    if (!room) for (const company of AI_ROSTER.slice((here?.companies?.length ?? 0) % 3).concat(AI_ROSTER))
+      if (e.apply({ type: "recruitCompany", faction: fid, city: home, company, army: here?.id }).ok) return true;
+    if (here) for (let slot = 0; slot < (here.companies?.length ?? 0); slot++)
+      if (e.apply({ type: "trainCompany", faction: fid, army: here.id, slot }).ok) return true;
     return false;
   }
 
-  /** Sends the nearest idle army of at least this power to the city. */
+  /** Sends the nearest idle armies standing together, if they have at least this power, to the city. */
   private aiSendArmy(fid: Id, city: Id, power: number): boolean {
     const e = this.engine;
     // Already there or on the way.
     if (e.unitsOf(fid).some((u) => u.kind === "army" && (u.leg?.to === city || u.route.at(-1) === city))) return false;
-    let best: Unit | undefined, bestDays = Infinity;
-    for (const u of e.unitsOf(fid)) {
-      if (u.kind !== "army" || u.leg || u.route.length || u.at === city || e.armyPower(u) < power) continue;
-      const days = e.graph.path(u.at, city)?.days ?? Infinity;
-      if (days < bestDays) { best = u; bestDays = days; }
+    const camps = new Map<Id, Unit[]>();
+    for (const u of e.unitsOf(fid)) if (u.kind === "army" && !u.leg && !u.route.length && u.at !== city) camps.set(u.at, [...(camps.get(u.at) ?? []), u]);
+    let best: Unit[] | undefined, bestDays = Infinity;
+    for (const [at, units] of camps) {
+      if (units.reduce((a, u) => a + e.armyPower(u), 0) < power) continue;
+      const days = e.graph.path(at, city)?.days ?? Infinity;
+      if (days < bestDays) { best = units; bestDays = days; }
     }
     if (!best || bestDays > AI_HUNT_DAYS) return false;
-    e.orderMove(best, city);
+    for (const u of best) e.orderMove(u, city);
     return true;
   }
 

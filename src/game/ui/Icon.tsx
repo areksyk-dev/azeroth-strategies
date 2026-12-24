@@ -13,6 +13,7 @@ export const ICON_PATHS: Record<string, string> = {
   crystal: "M12 2l5 7l-5 13l-5-13zm0 3.5L9.3 9.3L12 16.5l2.7-7.2z",
   book: "M4 4h7c1 0 1 1 1 1v15s0-1-1-1H4zm16 0h-7c-1 0-1 1-1 1v15s0-1 1-1h7z",
   banner: "M6 2h2v20H6zM8 3h11l-3 4l3 4H8z",
+  skull: "M12 2a9 9 0 0 0-9 9c0 3 1.4 5.5 3.5 7V21a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3c2.1-1.5 3.5-4 3.5-7a9 9 0 0 0-9-9zM8.5 9.5a2.2 2.2 0 1 1 0 4.4a2.2 2.2 0 0 1 0-4.4zM15.5 9.5a2.2 2.2 0 1 1 0 4.4a2.2 2.2 0 0 1 0-4.4zM12 14l1.5 3h-3z",
   crown: "M3 8l4 4l5-7l5 7l4-4l-2 11H5zm2 12h14v2H5z",
   helm: "M12 3c5 0 8 4 8 9v6h-5v-5h-6v5H4v-6c0-5 3-9 8-9zm-1 3v5h2V6z",
   castle: "M3 21V9h3V6h2v3h2V4h4v5h2V6h2v3h3v12h-7v-5h-4v5z",

@@ -26,6 +26,13 @@ export interface CombatProfile {
   rangedVs?: Partial<Record<Role, number>>;
   /** Fraction of incoming charge bonus negated. */
   brace?: number;
+  /** Monsters: how little it minds blows from the flank and the sight of its own fallen (0..1). */
+  fearless?: number;
+  /**
+   * Monsters: blows this many times harder than their power number says. Alone against a line of
+   * companies they are surrounded and shot at from all sides; this keeps equal power an even fight.
+   */
+  ferocity?: number;
   /** Fraction of armor above the baseline ignored by shots. */
   armorPierce?: number;
   meleeArmorPierce?: number;

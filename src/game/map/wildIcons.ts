@@ -2,15 +2,18 @@ import * as THREE from "three";
 
 /**
  * Map badges for the wilds, in the manner of a space-strategy galaxy map: a dark round badge,
- * a coloured ring that says what it is (red = hostile, amber = neutral, violet = anomaly,
+ * a coloured ring that says what it is (red = hostile, amber = neutral, orange claws = a pack that
+ * attacks on sight, purple crown = the awake lord of a region, violet = anomaly,
  * gold = dig site), a flat light glyph and, for anything you would fight, its strength in a
  * pill underneath. Drawn on a canvas: original art, no image files.
  */
-export type WildBadge = "hostile" | "neutral" | "camp" | "dig" | "digDone" | "anomaly" | "plundered";
+export type WildBadge = "hostile" | "neutral" | "pack" | "elder" | "camp" | "dig" | "digDone" | "anomaly" | "plundered";
 
 const RING: Record<WildBadge, string> = {
   hostile: "#e0412f",
   neutral: "#e6b43c",
+  pack: "#d96f3a",
+  elder: "#c64bff",
   camp: "#c8262b",
   dig: "#e7bb72",
   digDone: "#7fc77a",
@@ -48,10 +51,12 @@ export function wildBadgeTexture(kind: WildBadge, power?: number): { tex: THREE.
 
   ctx.save();
   ctx.translate(cx, cy);
-  const glyph = kind === "hostile" || kind === "camp" ? ring : kind === "anomaly" ? "#d9c6ff" : "#f4ead2";
+  const glyph = kind === "hostile" || kind === "camp" || kind === "pack" ? ring : kind === "anomaly" ? "#d9c6ff" : "#f4ead2";
   ctx.fillStyle = glyph;
   ctx.strokeStyle = glyph;
   if (kind === "hostile") skull(ctx);
+  else if (kind === "elder") { ctx.scale(0.8, 0.8); ctx.translate(0, 9); skull(ctx); crown(ctx); }
+  else if (kind === "pack") claws(ctx);
   else if (kind === "neutral") paw(ctx);
   else if (kind === "camp") daggers(ctx);
   else if (kind === "dig" || kind === "digDone") pickAndShovel(ctx, kind === "digDone");
@@ -120,6 +125,25 @@ function paw(ctx: CanvasRenderingContext2D) {
   ctx.beginPath(); ctx.ellipse(0, 9, 15, 12, 0, 0, 7); ctx.fill();
   for (const [x, y, r] of [[-17, -6, 6.5], [-7, -17, 7], [7, -17, 7], [17, -6, 6.5]] as const) {
     ctx.beginPath(); ctx.ellipse(x, y, r, r * 1.25, x * 0.02, 0, 7); ctx.fill();
+  }
+}
+
+/** On a skull's brow. */
+function crown(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#ffd77a";
+  ctx.beginPath();
+  ctx.moveTo(-22, -22); ctx.lineTo(-28, -46); ctx.lineTo(-13, -34); ctx.lineTo(0, -52); ctx.lineTo(13, -34); ctx.lineTo(28, -46); ctx.lineTo(22, -22);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Three slashes. */
+function claws(ctx: CanvasRenderingContext2D) {
+  for (const x of [-15, 0, 15]) {
+    ctx.beginPath();
+    ctx.moveTo(x + 9, -26); ctx.quadraticCurveTo(x + 5, 4, x - 9, 27); ctx.quadraticCurveTo(x - 6, 0, x + 1, -24);
+    ctx.closePath();
+    ctx.fill();
   }
 }
 

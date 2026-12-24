@@ -8,6 +8,8 @@ import { validateContent, validateScenario } from "../src/core/data/validate";
 import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
 import type { ResearchDef } from "../src/core/data/research";
 import type { DelvesDef } from "../src/core/data/delves";
+import type { ItemDef } from "../src/core/data/items";
+import type { SpoilsDef } from "../src/core/data/spoils";
 import type { WildsDef } from "../src/core/data/wilds";
 import type { Unit } from "../src/core/sim/state";
 
@@ -17,6 +19,8 @@ const data = (world = "continent-1"): GameData => {
   content.research = load<ResearchDef>("content/technologies.json");
   content.wilds = load<WildsDef>("content/wilds.json");
   content.delves = load<DelvesDef>("content/delves.json");
+  content.spoils = load<SpoilsDef>("content/spoils.json");
+  content.items = [...load<ItemDef[]>("content/items.json"), ...load<ItemDef[]>("content/relics.json")];
   return { world: ensureCities(migrateWorld(load<unknown>(`worlds/${world}.json`))), content, scenario: load<ScenarioDef>(`scenarios/${world}.json`) };
 };
 const me = "f_crown";
@@ -146,25 +150,22 @@ describe("nomadic bandits", () => {
 });
 
 describe("rare monsters", () => {
-  it("hostile ones block claims until an army strong enough slays them; slaying may fire an event", () => {
-    const d = data();
-    d.content.wilds!.slayEventChance = 1;
-    const e = quiet(Engine.newGame(d));
+  it("hostile ones block claims until they are beaten in a real battle", () => {
+    const e = quiet(Engine.newGame(data()));
     const m = e.wilds.monstersAt("s_maclure_vineyards").find((x) => x.hostile)!;
     expect(m).toBeTruthy();
     e.state.factions[me].surveyed.push(m.city);
     expect(e.canClaim(me, m.city).reason).toContain(m.name);
-    const a = army(e, me, m.city, ["militia"]);
-    expect(e.apply({ type: "slay", faction: me, monster: m.id }).reason).toContain("Za słaba");
-    a.companies = ["footmen", "footmen", "militia"];
+    expect(e.apply({ type: "slay", faction: me, monster: m.id }).ok).toBe(false);
+    army(e, me, m.city, Array(8).fill("royal_guard"));
     expect(e.apply({ type: "slay", faction: me, monster: m.id }).ok).toBe(true);
+    // The player may deploy first: the battle waits.
+    expect(e.state.war!.pending!.sides[1].foe).toBe(m.id);
+    expect(e.apply({ type: "fightBattle", faction: me }).ok).toBe(true);
     expect(e.wilds.monstersAt(m.city).some((x) => x.id === m.id)).toBe(false);
     expect(e.canClaim(me, m.city).reason ?? "").not.toContain(m.name);
-    const notices = e.state.factions[me].notices ?? [];
-    expect(notices.length).toBe(1);
-    expect(m.events.map((id) => e.wilds.eventById.get(id)!.title)).toContain(notices[0].title);
-    expect(e.apply({ type: "dismiss", faction: me, notice: notices[0].id }).ok).toBe(true);
-    expect(e.state.factions[me].notices).toEqual([]);
+    const notice = e.state.factions[me].notices!.at(-1)!;
+    expect(e.apply({ type: "dismiss", faction: me, notice: notice.id }).ok).toBe(true);
   });
 
   it("events add deposits, timed bonuses and technologies", () => {
@@ -188,19 +189,19 @@ describe("computer realms in the wilds", () => {
 
   it("slay monsters their armies can beat and hunt the ones near their lands", () => {
     const e = Engine.newGame(data());
-    const own = e.owned(ai);
-    const m = e.wilds.monsters.find((x) => own.includes(x.city) || (e.ownerOf(x.city) === null && e.graph.neighbours(x.city).some((n) => own.includes(n.to))))!;
+    const m = e.wilds.aiPrey(ai)[0];
+    const gone = () => !e.spoils.living().some((x) => x.id === m.id);
     expect(m).toBeTruthy();
     // A weak army does nothing.
     const home = e.graph.neighbours(m.city)[0].to;
     const a: Unit = army(e, ai, home, ["militia"]);
     expect(e.wilds.aiTurn(ai) && a.route.length > 0).toBe(false);
     // A strong one marches there, then slays it.
-    a.companies = Array(4).fill("royal_guard");
+    a.companies = Array(16).fill("royal_guard");
     expect(e.wilds.aiTurn(ai)).toBe(true);
     expect(a.route.at(-1) ?? a.leg?.to).toBe(m.city);
-    until(e, () => e.state.wilds!.slain.includes(m.id) || (!a.leg && !a.route.length && a.at === m.city));
-    for (let i = 0; i < 5 && !e.state.wilds!.slain.includes(m.id); i++) e.wilds.aiTurn(ai);
-    expect(e.state.wilds!.slain).toContain(m.id);
+    until(e, () => gone() || (!a.leg && !a.route.length && a.at === m.city));
+    for (let i = 0; i < 5 && !gone(); i++) e.wilds.aiTurn(ai);
+    expect(gone()).toBe(true);
   });
 });

@@ -12,7 +12,7 @@ function army(data: GameData, engine: Engine, side: BattleSideRecord): BattleArm
   return {
     faction: side.faction,
     name: side.name,
-    color: f?.color ?? "#888",
+    color: f?.color ?? (side.foe ? "#7d3b32" : "#888"),
     general: side.general,
     companies: side.companies.map((c) => engine.war.company(c.id, c.level, c.kit)!),
     men: side.companies.map((c) => c.men),
@@ -57,7 +57,7 @@ export function BattlePrompt({ data, engine, record, onDeploy, onAuto }: {
         <div className="titlebar">Bitwa pod {name}</div>
         <div className="wild-event-body parchment">
         <p className="wild-event-text">
-          {me.attacker ? `Twoja armia dociera do ${name}, gdzie czeka ${foe.name}.` : `${foe.name} uderza na ${name}. Twoje wojska stają do obrony.`}
+          {me.foe || foe.foe ? (foe.attacker ? `${foe.name}: atak, gdy tylko Twoja armia wchodzi do ${name}. Nie ma czasu na odwrót.` : `Twoja armia staje przed legowiskiem. ${foe.name} już czeka.`) : me.attacker ? `Twoja armia dociera do ${name}, gdzie czeka ${foe.name}.` : `${foe.name} uderza na ${name}. Twoje wojska stają do obrony.`}
         </p>
         <ul className="wild-event-lines">
           <li>{me.name}: {me.companies.length} kompanii, {me.companies.reduce((a, c) => a + c.men, 0)} żołnierzy, moc ⚔ {formatPower(power(me))}{me.general ? `, gen. ${me.general.name}` : ""}</li>

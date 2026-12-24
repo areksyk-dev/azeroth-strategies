@@ -13,7 +13,7 @@ Wszystkie progi to **moc armii** (`Engine.armyPower`, ta sama liczba ⚔ co w pa
 ## Rzadkie potwory
 Tabela niżej obejmuje pierwsze dziewięć regionów. Reszta Eastern Kingdoms i Kalimdor (razem 276 potworów i 42 dungeony) jest w `wilds.json`; liczby według regionu podaje [CONTINENTS.md](CONTINENTS.md). Każdy region ma potwory, ale tylko w części podregionów.
 
-Każdy podregion Elwynn Forest, Westfall, Duskwood, Redridge, Burning Steppes, Blasted Lands, Deadwind Pass, Swamp of Sorrows i Stranglethorn Vale ma 1–3 rzadkie potwory; im dalej od Elwynn, tym silniejsze (Redridge ok. 500–900, Burning Steppes i Blasted Lands do 2160). Wrogie (czerwona czaszka) blokują założenie posterunku w swoim miejscu; neutralne (żółta łapa) tylko tam żyją. Zabija je armia stojąca w miejscu, o mocy ≥ mocy potwora. Po zabiciu 50% szans na jedno z wydarzeń potwora.
+Każdy podregion Elwynn Forest, Westfall, Duskwood, Redridge, Burning Steppes, Blasted Lands, Deadwind Pass, Swamp of Sorrows i Stranglethorn Vale ma 1–3 rzadkie potwory; im dalej od stolicy startowej, tym silniejsze (siły w tabeli są sprzed strojenia w [BOSSES.md](BOSSES.md), aktualne podaje `wilds.json`). Wrogie (czerwona czaszka) blokują założenie posterunku w swoim miejscu; neutralne (żółta łapa) tylko tam żyją. Armia stojąca w miejscu atakuje je w prawdziwej bitwie, a po zwycięstwie zawsze czeka wydarzenie. Zasady bossów, mniejszych przeciwników i przebudzeń: [BOSSES.md](BOSSES.md).
 
 | Potwór | Miejsce | Wrogi | Moc | Możliwe wydarzenia |
 |---|---|---|---|---|
@@ -95,8 +95,8 @@ Każdy podregion Elwynn Forest, Westfall, Duskwood, Redridge, Burning Steppes, B
 ## Królestwa komputera
 Co miesiąc, obok budowania i zajmowania miast, królestwo komputera wydaje jeden rozkaz w dziczy:
 - wysyła wolną, pełną drużynę zwiadowców do najtrudniejszego dungeonu, z którym sobie poradzi,
-- zabija potwora, przy którym stoi jego dość silna armia,
-- wysyła najbliższą wolną armię (do 120 dni drogi) na potwora w swoim mieście albo w wolnym mieście obok swoich ziem, najpierw na wrogie, od najsłabszego.
+- atakuje potwora, przy którym stoją jego dość silne armie (1,25 mocy potwora),
+- wysyła najbliższą wolną armię (do 240 dni drogi) na potwora w swoim mieście albo w wolnym mieście obok swoich ziem, najpierw na wrogie, od najsłabszego.
 
 ## Wydarzenia
 Okno wydarzenia (jak w Stellaris) pauzuje grę. Rozpoznanie miejsca przez zwiadowców ma 25% szans na wydarzenie z puli zwiadu (obok dotychczasowych anomalii).

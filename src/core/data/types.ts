@@ -1,4 +1,5 @@
 import type { ResearchDef } from "./research";
+import type { SpoilsDef } from "./spoils";
 import type { WildsDef } from "./wilds";
 
 /**
@@ -246,6 +247,8 @@ export interface RulesDef {
   /** Real milliseconds per game day for speeds 1..5. */
   speedsMs: number[];
   baseIncome: ResourceBag;
+  /** Added every month to realms led by the computer, which plan their towns more simply than a player. */
+  aiIncome?: ResourceBag;
   /** Sending scouts to a region costs supplies; `days` is no longer used (the trip takes as long as the road). */
   survey: { cost: ResourceBag; days: number };
   /** Chance (0..1) that surveying a city finds an anomaly. */
@@ -348,6 +351,8 @@ export interface ContentDef {
   wilds?: WildsDef;
   /** Scout parties, gear and dungeon stories (content/delves.json). */
   delves?: import("./delves").DelvesDef;
+  /** Stories after slain bosses, elder bosses and packs (content/spoils.json). */
+  spoils?: SpoilsDef;
   companies?: CompanyDef[];
   /** Relics realms can own (content/items.json). */
   items?: import("./items").ItemDef[];

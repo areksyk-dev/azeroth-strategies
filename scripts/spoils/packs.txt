@@ -1,0 +1,53 @@
+# Lesser enemies by land: id | name | kind | description
+@fields
+wild_boars | Rooting Boars | beast | Stado dzików, które uznało pole za swoje i nie zamierza o tym rozmawiać.
+field_bandits | Hedge Robbers | humanoid | Rabusie zza żywopłotu. Najpierw strzelają, potem pytają o sakiewkę.
+stray_golems | Runaway Harvesters | construct | Maszyny żniwne bez nadzoru. Koszą na wysokości kolan.
+crows | Gleaning Crows | beast | Czarna chmura, która siada na wszystkim, co się zatrzyma.
+hounds | Feral Hounds | beast | Zdziczałe psy ze spalonych zagród. Pamiętają ludzi i mają żal.
+@forest
+wolves | Hungry Wolfpack | beast | Wataha, która idzie za kolumną od rana i tylko czeka na postój.
+poachers | Deepwood Poachers | humanoid | Kłusownicy. Każdy świadek jest dla nich zwierzyną.
+web_spiders | Webwood Spiderlings | spider | Setki młodych pająków i jedna sieć od drzewa do drzewa.
+angry_trees | Thornlings | elemental | Kolczaste krzewy, które wstają, gdy ktoś łamie gałąź.
+bears | Territorial Bears | beast | Niedźwiedzie w złym humorze. Innego nie mają.
+outlaws | Greenwood Outlaws | humanoid | Wyjęci spod prawa łucznicy z dobrymi stanowiskami na drzewach.
+@hills
+rock_lizards | Craghide Lizards | beast | Jaszczury udające kamienie, dopóki ktoś na nie nie nadepnie.
+hill_raiders | Hill Raiders | humanoid | Górale, którzy żyją z tego, że droga przechodzi pod ich skałą.
+rockslides | Restless Boulders | elemental | Głazy, które toczą się pod górę, żeby zaatakować z góry.
+mountain_cats | Ridge Prowlers | beast | Górskie koty, które polują parami, a czasem parą par.
+cave_diggers | Burrow Diggers | humanoid | Małe, brudne i bardzo liczne. Kopią wszędzie, najchętniej pod obozem.
+@snow
+ice_wolves | Frostpelt Wolves | beast | Białe wilki na białym śniegu. Widać je dopiero po zębach.
+snow_brutes | Snowdrift Brutes | beast | Wielkie, kudłate i bardzo przywiązane do swojej zaspy.
+frozen_dead | Frostbitten Dead | undead | Zamarznięci podróżni, którzy wciąż szukają ognia. Naszego.
+ice_shards | Living Icicles | elemental | Sople, które spadają celowo.
+@desert
+scorpions | Sand Scorpions | spider | Pod piaskiem jest ich zawsze więcej niż nad.
+dune_raiders | Dune Raiders | humanoid | Jeźdźcy, którzy pojawiają się z tumanem kurzu i znikają z ładunkiem.
+vultures | Bonepicker Vultures | beast | Nie czekają już, aż ktoś umrze.
+dust_spirits | Dust Spirits | elemental | Wiry piasku z oczami i bez cierpliwości.
+dry_dead | Sunbaked Dead | undead | Wyschnięci wartownicy zapomnianych grobowców.
+@marsh
+crocs | Mire Crocolisks | aquatic | Kłody, które nie są kłodami.
+mud_things | Mudlings | elemental | Błoto wstaje, chlupie i ma pretensje.
+bog_witches | Bog Cutthroats | humanoid | Przemytnicy z bagien, którzy nie lubią, gdy ktoś zna ich ścieżki.
+leeches | Giant Leeches | aquatic | Długie jak ramię i równie natarczywe.
+@jungle
+raptors | Hunting Raptors | beast | Polują w szyku, który niejeden sierżant by pochwalił.
+apes | Howling Apes | beast | Rzucają owocami, kamieniami i czasem sobą nawzajem.
+vine_snakes | Vine Serpents | beast | Połowa lian nie jest lianami.
+head_takers | Masked Head-Takers | humanoid | Wojownicy w maskach. Pod maskami są drugie maski.
+@dead
+shamblers | Shambling Dead | undead | Idą powoli, ale nie robią postojów.
+plague_dogs | Blight Hounds | undead | Psy, od których odchodzi sierść, ale nie zapał.
+bone_piles | Rattling Bones | undead | Stos kości, który składa się w coś nowego po każdej porażce.
+tainted_beasts | Tainted Beasts | beast | Zwierzyna, którą zaraza nauczyła jeść mięso.
+grave_robbers | Grave Robbers | humanoid | Rabusie grobów. Klienci bywają źli, więc noszą broń.
+@fire
+embers | Ember Sprites | elemental | Iskry, które mają kierunek i zamiary.
+ash_hounds | Ash Hounds | beast | Psy z popiołu. Szczekają dymem.
+lava_crawlers | Lava Crawlers | spider | Pełzają pod skorupą lawy i wychodzą na ciepło butów.
+slag_raiders | Slag Raiders | humanoid | Zbieracze żużlu, którzy dawno przestali zbierać tylko żużel.
+imps | Cinder Imps | demon | Małe demony, bardzo złośliwe i bardzo celne.

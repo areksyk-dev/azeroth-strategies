@@ -2,12 +2,14 @@ import { useMemo, type ReactNode } from "react";
 import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
+import type { MonsterDef } from "../../core/data/wilds";
+import { isElder } from "../../core/data/spoils";
 import { wildBadgeTexture, type WildBadge } from "../map/wildIcons";
 import { DungeonCard } from "./DelvePanel";
 import "./wilds.css";
 
 /** The map badge as a small picture, so the panel speaks the same visual language as the map. */
-function Badge({ kind, power }: { kind: WildBadge; power?: number }) {
+export function Badge({ kind, power }: { kind: WildBadge; power?: number }) {
   const src = useMemo(() => (wildBadgeTexture(kind, power).tex.image as HTMLCanvasElement).toDataURL(), [kind, power]);
   return <img className="wild-badge" src={src} alt="" />;
 }
@@ -20,6 +22,15 @@ function Act({ label, result, onClick, children }: { label: string; result: { ok
       {!result.ok && result.reason && <span className="action-why">{result.reason}</span>}
     </button>
   );
+}
+
+/** What an army of this many times the foe's power may expect (scripts/spoils/trials.ts). */
+export const oddsWord = (ratio: number) => (ratio < 0.85 ? "raczej porażka" : ratio < 1.15 ? "rzut monetą" : ratio < 1.5 ? "szansa na krwawe zwycięstwo" : "powinno wystarczyć");
+
+function FoeState({ engine, monster }: { engine: Engine; monster: MonsterDef }) {
+  const w = engine.state.wilds, wound = w?.wounds?.[monster.id] ?? 0;
+  const lines = [w?.roused?.includes(monster.id) && "Rozjuszony śmiercią innego bossa: silniejszy i wrogi.", wound > 0.02 && `Ranny: brakuje mu ${Math.round(wound * 100)}% siły.`].filter(Boolean);
+  return lines.length ? <p className="wild-foe-state">{lines.join(" ")}</p> : null;
 }
 
 /**
@@ -35,6 +46,7 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
   const dungeon = wilds.dungeonAt(city);
   const found = dungeon ? engine.delves.of(me)?.places[dungeon.id] : undefined;
   const armies = engine.armiesAt(me, city);
+  const joined = armies.reduce((a, u) => a + engine.armyPower(u), 0);
   const best = armies.reduce((a, u) => Math.max(a, engine.armyPower(u)), 0);
   if (!monsters.length && !camp && !plundered && !found) return null;
   const armyNote = armies.length ? `najsilniejsza armia na miejscu: ⚔ ${best}` : "brak armii na miejscu";
@@ -57,11 +69,19 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
       })()}
       {monsters.map((m) => (
         <article key={m.id} className={`wild-card ${m.hostile ? "wild-hostile" : "wild-neutral"}`}>
-          <header><Badge kind={m.hostile ? "hostile" : "neutral"} power={m.strength} /><div><b>{m.name}</b><small>rzadki potwór · {m.hostile ? "wrogi: blokuje założenie posterunku" : "neutralny"}</small></div></header>
+          <header><Badge kind={isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral"} power={m.strength} /><div><b>{m.name}</b><small>{
+            isElder(m) ? (m.wakesAfter ? "pradawny" : "władca krainy") : m.pack ? "mniejszy przeciwnik · napada na każdą armię, która tu wejdzie" : `boss · ${m.hostile ? "wrogi: blokuje założenie posterunku" : "neutralny"}`
+          }</small></div></header>
           <p>{m.description}</p>
-          <Act label="Zabij potwora" result={wilds.canSlay(me, m.id)} onClick={() => onCommand({ type: "slay", faction: me, monster: m.id })}>
-            moc ⚔ {m.strength} · {armyNote} · {Math.round((data.content.wilds?.slayEventChance ?? 0.5) * 100)}% szans na wydarzenie
-          </Act>
+          <FoeState engine={engine} monster={m} />
+          {m.pack
+            ? <p>Bitwa zaczyna się od razu po wejściu armii. Rozbity przeciwnik wraca po {engine.spoils.def?.rules.packReturn} miesiącach, jeśli nikt nie zajmie tej ziemi.</p>
+            : <>
+              <Act label={isElder(m) ? "Rzuć wyzwanie" : "Zaatakuj bossa"} result={wilds.canSlay(me, m.id)} onClick={() => onCommand({ type: "slay", faction: me, monster: m.id })}>
+                moc ⚔ {m.strength} · {armies.length ? `Twoje armie: ⚔ ${joined}, ${oddsWord(joined / m.strength)}` : "brak armii na miejscu"}
+              </Act>
+              <p className="tiny">Po zwycięstwie zawsze czeka wydarzenie. Pokonany boss znika na zawsze.</p>
+            </>}
         </article>
       ))}
       {dungeon && found && <DungeonCard engine={engine} dungeon={dungeon} onCommand={onCommand} />}

@@ -1,11 +1,13 @@
 import type { EquippedKit } from "../data/armory";
 import type { CompanyDef, Id } from "../data/types";
+import type { MonsterDef } from "../data/wilds";
 import { buildField, type Field } from "../battle/field";
 import { siteFor } from "../battle/places";
 import { armyPower } from "../battle/profiles";
 import { runBattle, sideEdges, type BattleSetup, type Edge, type Placement } from "../battle/sim";
 import { equippedCompany } from "./armory";
 import { companyProfile } from "./companies";
+import { foeCompany, foeRoster, isFoeCompany, WILD } from "./foes";
 import { leaderRank } from "./leaders";
 import type { Engine } from "./engine";
 import type { GameDate, Unit } from "./state";
@@ -41,6 +43,8 @@ export interface BattleSideRecord {
   companies: BattleCompanyRecord[];
   /** A bandit camp's garrison defends. */
   camp?: Id;
+  /** A monster of the wilds: a boss with its retinue, or a pack. */
+  foe?: Id;
 }
 
 export interface BattleRecord {
@@ -97,6 +101,7 @@ export class WarSystem {
   // ------------------------------------------------------------- rosters
 
   company(id: Id, level: number, kit?: EquippedKit): CompanyDef | undefined {
+    if (isFoeCompany(id)) return foeCompany(id, (monster) => this.engine.spoils.foeById.get(monster));
     const base = this.engine.companyById.get(id);
     return base && equippedCompany(companyProfile(base, level), kit?.gear);
   }
@@ -199,14 +204,31 @@ export class WarSystem {
     return this.begin(camp.city, [army], [garrison, ...home], undefined, campFaction);
   }
 
+  /** Armies of one realm fight a monster in its lair: they storm it, or (a pack) it falls on them as they come in. */
+  fightFoe(armies: Unit[], m: MonsterDef, ambush: boolean, from?: Id): boolean {
+    const [near, far] = sideEdges(this.edgeFrom(m.city, from), this.edgeFrom(m.city, from), 1);
+    const mine = this.sideOf(armies, !ambush, near);
+    if (!mine.companies.length) return false;
+    const foe: BattleSideRecord = {
+      faction: WILD, name: m.name, attacker: ambush, edge: far, foe: m.id,
+      companies: foeRoster(m).map((id) => ({ id, level: 1, men: this.company(id, 1)!.soldiers })),
+    };
+    return this.open(m.city, ambush ? foe : mine, ambush ? mine : foe, from);
+  }
+
   private begin(city: Id, attackers: Unit[], defenders: Unit[], from?: Id, camp?: Id): boolean {
-    const e = this.engine;
     const [aEdge, dEdge] = sideEdges(this.edgeFrom(city, from), this.edgeFrom(city, from), 1);
     const att = this.sideOf(attackers, true, aEdge);
     const def = { ...this.sideOf(defenders, false, dEdge), ...(camp ? { camp } : {}) };
     // A camp's garrison is not a real unit: keep it out of the loss bookkeeping.
     for (const c of def.companies) if (c.unit === -1) { delete c.unit; delete c.slot; }
     if (!att.companies.length || !def.companies.length) return false;
+    return this.open(city, att, def, from);
+  }
+
+  /** The battle starts: it waits for the player when their troops are in it, else it is fought at once. */
+  private open(city: Id, att: BattleSideRecord, def: BattleSideRecord, from?: Id): boolean {
+    const e = this.engine;
     const player = e.state.player;
     const sides: [BattleSideRecord, BattleSideRecord] = def.faction === player ? [def, att] : [att, def];
     const rec: BattleRecord = { id: e.state.nextId++, city, date: { ...e.state.date }, seed: 1 + (e.state.tick * 7919 + city.length * 104729 + e.state.nextId) % 2147483646, sides, from };
@@ -248,6 +270,7 @@ export class WarSystem {
       const men = reg.destroyed || reg.men < 1 ? 0 : Math.round(reg.men);
       (left[s].get(c.unit) ?? left[s].set(c.unit, new Map()).get(c.unit)!).set(c.slot, men);
     }));
+    const power = rec.sides.map((side) => armyPower(side.companies.map((c) => ({ company: this.company(c.id, c.level, c.kit)!, men: c.men })), side.general?.level ?? 0));
     const units = (s: number) => [...left[s].keys()].map((id) => e.state.units.find((u) => u.id === id)).filter((u): u is Unit => !!u);
     rec.sides.forEach((_, s) => units(s).forEach((u) => this.applyLosses(u, left[s].get(u.id)!)));
 
@@ -256,8 +279,8 @@ export class WarSystem {
     for (const u of units(w)) { const g = e.unitLeader(u); if (g) g.xp = (g.xp ?? 0) + 10; }
     for (const u of units(l)) { const g = e.unitLeader(u); if (g) g.xp = (g.xp ?? 0) + 3; }
     const lines = [`Straty: ${rec.sides[0].name} ${result.losses[0]}, ${rec.sides[1].name} ${result.losses[1]}.`];
-    e.log(winner.faction, `Zwycięstwo pod ${city.name} nad ${loser.name}.`, city.region);
-    e.log(loser.faction, `Klęska pod ${city.name}: ${winner.name} wygrywa.`, city.region);
+    if (!winner.foe) e.log(winner.faction, `Zwycięstwo pod ${city.name} nad ${loser.name}.`, city.region);
+    if (!loser.foe) e.log(loser.faction, `Klęska pod ${city.name}: ${winner.name} wygrywa.`, city.region);
 
     // The camp.
     if (loser.camp) e.wilds.campFalls(winner.faction, loser.camp, units(w)[0]);
@@ -266,6 +289,11 @@ export class WarSystem {
       const kept = result.regiments.filter((g) => g.side === w).reduce((a, g) => a + g.men, 0) / Math.max(1, result.regiments.filter((g) => g.side === w).reduce((a, g) => a + g.startMen, 0));
       if (camp) camp.strength = Math.max(200, Math.round(camp.strength * kept));
     }
+    if (loser.foe) lines.push(...e.spoils.beaten(winner.faction, loser.foe, units(w)));
+    else if (winner.foe) {
+      const kept = armyPower(winner.companies.map((c, i) => ({ company: this.company(c.id, c.level)!, men: result.regiments.filter((g) => g.side === w)[i].men }))) / Math.max(1, power[w]);
+      lines.push(...e.spoils.holds(winner.foe, kept));
+    }
     // The loser falls back; a beaten band breaks up.
     for (const u of units(l)) {
       if (!e.state.units.includes(u)) continue;
@@ -273,7 +301,7 @@ export class WarSystem {
         e.wilds.bandBroken(u);
         continue;
       }
-      this.retreat(u, loser.attacker ? rec.from : undefined, rec.city);
+      this.retreat(u, loser.attacker || winner.foe ? rec.from : undefined, rec.city);
     }
     // The winners go on their way; a band that won its raid plunders the town.
     for (const u of units(w)) {
@@ -285,10 +313,13 @@ export class WarSystem {
       } else e.resumeMarch(u);
     }
     for (const side of rec.sides) {
+      if (side.foe) continue;
       const won = side === winner;
       e.wilds.notify(e.state.factions[side.faction], {
         title: won ? `Zwycięstwo pod ${city.name}` : `Klęska pod ${city.name}`,
-        text: won
+        text: loser.foe ? `${loser.name} ${e.spoils.foeById.get(loser.foe)?.pack ? "idzie w rozsypkę. Droga jest wolna, dopóki nikt nowy się tu nie zalęgnie" : "nie żyje i już nie wróci"}.`
+          : winner.foe ? `${winner.name} zostaje na placu. Ocalali cofają się.`
+          : won
           ? `${winner.name} utrzymuje pole. ${loser.name} ${loser.camp ? "traci obóz" : loser.attacker ? "cofa się drogą, którą przyszła" : "opuszcza miasto"}.`
           : `${winner.name} okazuje się silniejsza. Ocalali ${side.attacker ? "cofają się drogą, którą przyszli" : "opuszczają miasto"}.`,
         lines,
@@ -297,8 +328,13 @@ export class WarSystem {
         battle: rec.id,
       });
     }
+    if (loser.foe) e.spoils.aftermath(winner.faction, loser.foe, units(w)[0], power[w], power[l]);
     this.state.history.push(rec);
-    if (this.state.history.length > HISTORY) this.state.history.splice(0, this.state.history.length - HISTORY);
+    // The player's own battles are the ones worth watching again: the others make room first.
+    while (this.state.history.length > HISTORY) {
+      const other = this.state.history.findIndex((b) => !b.sides.some((s) => s.faction === e.state.player));
+      this.state.history.splice(Math.max(0, other), 1);
+    }
   }
 
   /** Survivors stay in their companies; companies with no one left are struck from the roster. */

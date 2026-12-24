@@ -17,6 +17,7 @@ import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { DiplomacyPanel } from "./ui/DiplomacyPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
+import { HuntPanel, TaleWindow } from "./ui/HuntPanel";
 import { DelvePanel, DelveStoryWindow, pendingDelve } from "./ui/DelvePanel";
 import { EventPopup } from "./ui/WildsPanel";
 import { sandboxScenario } from "../shared/sandbox";
@@ -167,6 +168,13 @@ export function App({ data: rawData }: { data: GameData }) {
     if (delveKey && client.speed > 0) setSpeed(0);
   }, [delveKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // And the event after a slain boss, on the same terms.
+  const tale = state.factions[state.player]?.tales?.[0];
+  const [taleLater, setTaleLater] = useState<number>();
+  useEffect(() => {
+    if (tale && !tale.result && client.speed > 0) setSpeed(0);
+  }, [tale?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = async (toFile: boolean) => {
     const s = await client.save();
     if (toFile) {
@@ -213,6 +221,8 @@ export function App({ data: rawData }: { data: GameData }) {
       <RealmPanel data={data} state={state} engine={engine} onClose={() => setTab(null)} />
     ) : tab === "chronicle" ? (
       <ChroniclePanel data={data} state={state} onClose={() => setTab(null)} onFocus={focusRegion} />
+    ) : tab === "hunt" ? (
+      <HuntPanel data={data} engine={engine} onClose={() => setTab(null)} onFocusCity={focusCity} />
     ) : null;
 
   return (
@@ -288,10 +298,14 @@ export function App({ data: rawData }: { data: GameData }) {
         </button>
       )}
       {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onBattle={(record) => setFight({ record, deploying: false })} />}
-      {delve && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && (!delveKey || putOff !== delveKey) &&
+      {tale && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && taleLater !== tale.id &&
+        <TaleWindow data={data} engine={engine} tale={tale} onCommand={onCommand} onLater={() => setTaleLater(tale.id)} />}
+      {delve && !fight && (!tale || taleLater === tale.id) && !state.war?.pending && !state.factions[state.player]?.notices?.length && (!delveKey || putOff !== delveKey) &&
         <DelveStoryWindow engine={engine} run={delve} onCommand={onCommand} onLater={() => setPutOff(delveKey)} />}
       {delve && delveKey && putOff === delveKey &&
         <button type="button" className="btn delve-waiting" onClick={() => setPutOff(undefined)}>Drużyna czeka na decyzję</button>}
+      {tale && taleLater === tale.id &&
+        <button type="button" className="btn delve-waiting tale-waiting" onClick={() => setTaleLater(undefined)}>Wydarzenie czeka na decyzję</button>}
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}

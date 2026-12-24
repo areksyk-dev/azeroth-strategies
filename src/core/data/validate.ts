@@ -5,6 +5,7 @@ import { WORLD_SCHEMA_VERSION } from "./types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
 import type { WildEffect } from "./wilds";
 import { HERO_ROLES, PARTY_SIZE, RARITIES, SKILLS, SLOTS, STATS } from "./delves";
+import { foesOf } from "./spoils";
 import { validateStories } from "../sim/stories";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
@@ -198,6 +199,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const t of c.terrains) check(`terrains.${t.id}.yields`, t.yields);
   for (const k of c.settlementKinds) check(`settlementKinds.${k.id}.yields`, k.yields);
   check("rules.baseIncome", c.rules.baseIncome);
+  check("rules.aiIncome", c.rules.aiIncome ?? {});
   check("rules.outpost.cost", c.rules.outpost.cost);
   check("rules.survey.cost", c.rules.survey.cost);
   check("rules.scout.cost", c.rules.scout.cost);
@@ -299,7 +301,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });
-  return [...out, ...validateResearch(c), ...validateWilds(c), ...validateDelves(c)];
+  return [...out, ...validateResearch(c), ...validateWilds(c), ...validateDelves(c), ...validateSpoils(c)];
 }
 
 function validateWilds(content: ContentDef): Issue[] {
@@ -334,6 +336,41 @@ function validateWilds(content: ContentDef): Issue[] {
     if (!d.stages.some((s) => s.raid)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” nie ma sceny finałowej.`);
     for (const s of d.stages) effects(`wilds.dungeons.${d.id}.${s.id}`, s.effects);
   }
+  return out;
+}
+
+/** Every boss must have at least this many different events that may follow its death. */
+export const EVENTS_PER_BOSS = 20;
+
+function validateSpoils(content: ContentDef): Issue[] {
+  const data = content.spoils;
+  if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id)), relics = new Map((content.items ?? []).map((i) => [i.id, i]));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  out.push(...validateStories("spoils.stories", data.stories, [], (field, list) => {
+    for (const fx of list) {
+      const bag = fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {};
+      for (const k of Object.keys(bag)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`);
+      if (fx.kind === "relic" && fx.id && !relics.has(fx.id)) err(field, `Nieznany relikt „${fx.id}”.`);
+      if (fx.kind === "hurt" && !(fx.share > 0 && fx.share < 1)) err(field, "Straty muszą być ułamkiem armii.");
+    }
+  }));
+  for (const id of dupes(foesOf(content).map((m) => m.id))) err(`spoils.${id}`, `Zdublowany identyfikator „${id}”.`);
+  const packs = new Set(data.packs.map((p) => p.id));
+  for (const p of data.packPlaces) {
+    if (!packs.has(p.pack)) err(`spoils.packPlaces.${p.city}`, `Nieznany przeciwnik „${p.pack}”.`);
+    if (!(p.strength > 0)) err(`spoils.packPlaces.${p.city}`, "Przeciwnik musi mieć dodatnią siłę.");
+  }
+  for (const m of data.elders) {
+    if (!relics.has(m.relic)) err(`spoils.elders.${m.id}`, `Nieznany relikt „${m.relic}”.`);
+    if (!m.area === !m.wakesAfter) err(`spoils.elders.${m.id}`, `„${m.name}” budzi się albo z krainą, albo po śmierci władców.`);
+  }
+  // How many stories may follow a boss of this kind on any land, without counting those written for it alone.
+  const shared = (tag: string) => data.stories.filter((s) => !s.scope && (s.tags ?? []).includes(tag)).length;
+  const any = data.stories.filter((s) => !s.scope && !s.tags?.length).length;
+  for (const kind of new Set(content.wilds?.monsters.map((m) => m.kind)))
+    if (any + shared(`kind:${kind}`) < EVENTS_PER_BOSS) err("spoils.stories", `Za mało wydarzeń dla gatunku „${kind}”.`);
   return out;
 }
 
