@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { readCampaign } from "../src/core/data/compose";
+import { validateAll } from "../src/core/data/validate";
+import { ensureCities } from "../src/core/geo/cities";
+import { pointInRing } from "../src/core/geo/geometry";
+import { Engine } from "../src/core/sim/engine";
+import { fromSave, toSave } from "../src/core/sim/save";
+import type { GameData, WorldDef } from "../src/core/data/types";
+
+const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
+const campaign = async (id: string, player?: string): Promise<GameData> => {
+  const { scenario, world } = await readCampaign(id, load);
+  const content = {
+    ...load<GameData["content"]>("content/base.json"), naval: load<GameData["content"]["naval"]>("content/naval.json"),
+    wilds: load<GameData["content"]["wilds"]>("content/wilds.json"), diplomacy: load<GameData["content"]["diplomacy"]>("content/diplomacy.json"),
+    research: load<GameData["content"]["research"]>("content/technologies.json"),
+  };
+  return { world: ensureCities(world), content, scenario: player ? { ...scenario, playerFaction: player } : scenario };
+};
+
+describe("Azeroth: both continents on one map", () => {
+  it("joins the continent files without errors, keeping every place", async () => {
+    const data = await campaign("azeroth");
+    const errors = validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error");
+    expect(errors.map((e) => e.message)).toEqual([]);
+    const east = load<WorldDef>("worlds/continent-1.json"), west = load<WorldDef>("worlds/kalimdor.json");
+    expect(data.world.regions).toHaveLength(east.regions.length + west.regions.length);
+    // The Eastern Kingdoms keep their coordinates (paintings and atlases are drawn in them).
+    expect(data.world.settlements.find((s) => s.id === "s_stormwind")!.pos).toEqual(east.settlements.find((s) => s.id === "s_stormwind")!.pos);
+  });
+
+  it("leaves open sea between the continents", async () => {
+    const { world } = await campaign("azeroth");
+    const [east, west] = world.parts!.map((part) => {
+      const areas = new Set(part.areas);
+      return world.regions.filter((r) => areas.has(r.area!)).flatMap((r) => r.parts.flat().map((v) => world.vertices[v][0]));
+    });
+    expect(Math.min(...east) - Math.max(...west)).toBeGreaterThan(1500);
+    for (const [x] of Object.values(world.vertices)) expect(x).toBeGreaterThan(world.origin![0]);
+  });
+
+  it("any playable realm can be led; the others are led by the computer", async () => {
+    const engine = Engine.newGame(await campaign("azeroth", "f_orgrimmar"));
+    engine.run(360 * 2);
+    expect(engine.state.player).toBe("f_orgrimmar");
+    expect(engine.owned("f_orgrimmar")).toEqual(["s_orgrimmar"]);
+    expect(engine.state.factions.f_crown.surveyed.length + engine.state.factions.f_crown.projects.length).toBeGreaterThan(1);
+  });
+});
+
+describe("ports", () => {
+  it("lie on the water: each mooring is off the land or in a bay", async () => {
+    const { world, content } = await campaign("azeroth");
+    const rings = world.regions.flatMap((r) => r.parts.map((p) => p.map((v) => world.vertices[v])));
+    const bays = world.features!.filter((f) => f.kind === "sea").map((f) => f.points);
+    const roads = world.roads.filter((r) => r.kind !== "sea");
+    for (const [id, { dock }] of Object.entries(content.naval!.harbors)) {
+      const town = world.settlements.find((s) => s.id === id);
+      expect(town, id).toBeDefined();
+      const at: [number, number] = [town!.pos[0] + dock[0], town!.pos[1] + dock[1]];
+      expect(bays.some((b) => pointInRing(at, b)) || !rings.some((r) => pointInRing(at, r)), `${id} moors on land`).toBe(true);
+    }
+    // No town and no road ends up under a bay.
+    for (const bay of bays.filter((_, i) => world.features!.filter((f) => f.kind === "sea")[i].id.startsWith("bay_"))) {
+      expect(world.settlements.filter((s) => pointInRing(s.pos, bay)).map((s) => s.id)).toEqual([]);
+      expect(roads.filter((r) => r.points.some((p) => pointInRing(p, bay))).map((r) => r.id)).toEqual([]);
+    }
+  });
+
+  it("bring gold by themselves, more than an ordinary town, and less while plundered", async () => {
+    const engine = Engine.newGame(await campaign("azeroth"));
+    const before = engine.monthlyBalance("f_crown").total.gold;
+    engine.state.cities.s_booty_bay = { owner: "f_crown", level: 1, pop: 0, buildings: [] };
+    const gain = engine.monthlyBalance("f_crown").total.gold - before;
+    expect(gain).toBe(11); // 12 from trade, 1 for the outpost's upkeep
+    engine.state.wilds!.plundered.s_booty_bay = 3;
+    expect(engine.monthlyBalance("f_crown").total.gold - before).toBe(5);
+  });
+});
+
+describe("saves of a single continent", () => {
+  for (const [id, player, other] of [["continent-1", "f_crown", "f_orgrimmar"], ["kalimdor", "f_orgrimmar", "f_crown"]] as const) {
+    it(`${id} goes on on the joined map`, async () => {
+      const old = Engine.newGame(await campaign(id));
+      old.run(200);
+      const joined = await campaign("azeroth");
+      const { state, error } = fromSave(JSON.parse(JSON.stringify(toSave(old.state))), joined);
+      expect(error).toBeUndefined();
+      expect(state!.player).toBe(player);
+      expect(state!.factions[player].resources).toEqual(old.state.factions[player].resources);
+      expect(new Set(state!.units.map((u) => u.id)).size).toBe(state!.units.length);
+      expect(state!.wilds!.camps.f_bandits).toBeDefined();
+      const engine = new Engine(joined, state!);
+      expect(engine.owned(other)).toHaveLength(1);
+      engine.run(120);
+      expect(engine.state.worldId).toBe("azeroth");
+    });
+  }
+});

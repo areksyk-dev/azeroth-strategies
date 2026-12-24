@@ -68,14 +68,19 @@ function drawRings(rings: Vec2[][], crooked?: Map<string, Vec2[]>) {
   return path;
 }
 
-function paintTerrain(world: WorldDef, borders: TerrainBorders, image: HTMLImageElement) {
-  const [width, height] = world.size;
+/** One painted sheet: the whole world, or one continent of a joined world (so each keeps its sharpness). */
+interface Sheet { origin: Vec2; size: Vec2; areas?: ReadonlySet<string> }
+const sheetsOf = (world: WorldDef): Sheet[] => world.parts?.map((p) => ({ origin: p.offset, size: p.size, areas: new Set(p.areas) }))
+  ?? [{ origin: world.origin ?? [0, 0], size: world.size }];
+
+function paintTerrain(world: WorldDef, sheet: Sheet, borders: TerrainBorders, image: HTMLImageElement) {
+  const [width, height] = sheet.size, [ox, oz] = sheet.origin;
   const scale = Math.min(1, 3072 / Math.max(width, height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   const ctx = canvas.getContext("2d")!;
-  ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+  ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, -ox * canvas.width / width, -oz * canvas.height / height);
   ctx.lineCap = ctx.lineJoin = "round";
   const patterns = terrainPatterns(ctx, image);
   const look = new Map(world.regions.map((region) => [region.id, region.terrain]));
@@ -84,7 +89,7 @@ function paintTerrain(world: WorldDef, borders: TerrainBorders, image: HTMLImage
     if (look.get(id) === look.get(neighbour)) continue;
     for (const [a, b] of segments) if (!crooked.has(edgeKey(a, b))) crooked.set(edgeKey(a, b), crookedLine(a, b));
   }
-  const terrain = new Map(world.regions.flatMap((region) => {
+  const terrain = new Map(world.regions.filter((region) => !sheet.areas || sheet.areas.has(region.area ?? "")).flatMap((region) => {
     const tile = terrainTiles[region.terrain];
     if (tile === undefined) return [];
     return [[region.id, {
@@ -129,7 +134,8 @@ function paintTerrain(world: WorldDef, borders: TerrainBorders, image: HTMLImage
     }
     ctx.restore();
   }
-  const mountains = (world.features ?? []).filter((feature) => feature.kind === "mountains" && !feature.width);
+  const mountains = (world.features ?? []).filter((feature) => feature.kind === "mountains" && !feature.width
+    && feature.points.some(([x, z]) => x >= ox && z >= oz && x <= ox + width && z <= oz + height));
   if (mountains.length) {
     const relief = document.createElement("canvas");
     relief.width = canvas.width;
@@ -150,7 +156,7 @@ function paintTerrain(world: WorldDef, borders: TerrainBorders, image: HTMLImage
       rock.lineWidth = width;
       for (const shape of shapes) rock.stroke(shape);
     }
-    ctx.drawImage(relief, 0, 0, width, height);
+    ctx.drawImage(relief, ox, oz, width, height);
     relief.width = 0;
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -162,13 +168,12 @@ function paintTerrain(world: WorldDef, borders: TerrainBorders, image: HTMLImage
 
 export function ScenicTerrain({ world, borders }: { world: WorldDef; borders: TerrainBorders }) {
   const source = useLoader(THREE.ImageLoader, ART + "terrain.jpg");
-  const [width, height] = world.size;
-  const texture = useMemo(() => paintTerrain(world, borders, source), [world, borders, source]);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return (
-    <mesh position={[width / 2, .28, height / 2]} rotation={[-Math.PI / 2, 0, 0]}>
+  const sheets = useMemo(() => sheetsOf(world).map((sheet) => ({ ...sheet, texture: paintTerrain(world, sheet, borders, source) })), [world, borders, source]);
+  useEffect(() => () => sheets.forEach(({ texture }) => texture.dispose()), [sheets]);
+  return <>{sheets.map(({ origin: [x, z], size: [width, height], texture }) => (
+    <mesh key={`${x},${z}`} position={[x + width / 2, .28, z + height / 2]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[width, height]} />
       <meshBasicMaterial map={texture} transparent alphaTest={.005} toneMapped={false} />
     </mesh>
-  );
+  ))}</>;
 }

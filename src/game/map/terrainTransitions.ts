@@ -85,6 +85,7 @@ export function terrainPaletteTexture(world: WorldDef, content: ContentDef, bord
   ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
   ctx.fillStyle = "#9c9277";
   ctx.fillRect(0, 0, width, height);
+  ctx.translate(-(world.origin?.[0] ?? 0), -(world.origin?.[1] ?? 0));
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 

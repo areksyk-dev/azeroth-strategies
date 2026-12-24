@@ -6,7 +6,7 @@ import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
 import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
-import { MapView, type MapMenu, type MapMode, type MapStyle } from "./map/MapView";
+import { isContinental, MapView, type MapMenu, type MapMode, type MapStyle } from "./map/MapView";
 import { ELWYNN_AREA, ElwynnPencilMap } from "./map/ElwynnPencilMap";
 import type { CameraFocus } from "./map/CameraRig";
 import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
@@ -47,7 +47,7 @@ export function App({ data: rawData }: { data: GameData }) {
   useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __game?: GameClient }).__game = client; }, [client]);
   useSyncExternalStore(client.subscribe, client.getVersion);
   const state = client.state;
-  const canOpenElwynn = data.world.id === "continent-1" && data.world.areas.some((area) => area.id === ELWYNN_AREA);
+  const canOpenElwynn = data.world.areas.some((area) => area.id === ELWYNN_AREA);
   const [elwynnOpen, setElwynnOpen] = useState(() => canOpenElwynn && location.hash === "#elwynn");
 
   /** Subregion opened as its 2D location map (#podregion=<id> opens one straight away). */
@@ -298,13 +298,14 @@ export function App({ data: rawData }: { data: GameData }) {
       {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
-          mapStyle={data.world.id === "continent-1" || data.world.id === "kalimdor" ? mapStyle : undefined}
-          continent={data.world.id}
+          mapStyle={isContinental(data.world) ? mapStyle : undefined}
+          data={data}
+          realm={state.player}
           onMapStyle={changeMapStyle}
           onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
           onClose={() => setMenu(false)}
           onQuickSave={() => save(false)}
-          onQuickLoad={() => load(JSON.parse(localStorage.getItem(saveKey(data.world.id)) ?? "null"))}
+          onQuickLoad={() => load(JSON.parse(localStorage.getItem(saveKey(data.world.id)) ?? localStorage.getItem(saveKey("kalimdor")) ?? "null"))}
           onExport={() => save(true)}
           onImport={(s) => load(s)}
         />

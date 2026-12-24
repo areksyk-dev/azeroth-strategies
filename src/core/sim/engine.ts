@@ -214,6 +214,22 @@ export class Engine {
     return this.state.cities[city]?.owner ?? null;
   }
 
+  /** A sea port: its size and mooring (content/naval.json). */
+  harbor(city: Id) {
+    return this.content.naval?.harbors[city];
+  }
+
+  /** What a port brings its owner every month by itself: no building, no workers. */
+  portIncome(city: Id): ResourceBag | undefined {
+    const harbor = this.harbor(city);
+    return harbor && this.content.naval?.portIncome[harbor.size];
+  }
+
+  /** How a computer realm behaves; "none" for the player and for realms that stand idle. */
+  private aiOf(faction: Id) {
+    return faction === this.state.player ? "none" : this.scenario.factions.find((f) => f.id === faction)?.ai ?? "none";
+  }
+
   isCrossroads(city: Id): boolean {
     return this.cityById.get(city)?.kind === "crossroads";
   }
@@ -1125,7 +1141,7 @@ export class Engine {
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: base }];
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
-    const districtProduction: Record<Id, number> = {};
+    const districtProduction: Record<Id, number> = {}, ports: Record<Id, number> = {};
     const science: Record<Id, number> = {};
     const recipes: RecipeStatus[] = [];
     const cityBalances: IncomeBreakdown["cities"] = {};
@@ -1162,6 +1178,12 @@ export class Engine {
       };
       const sites = research?.sites.filter((site) => site.city === cid && site.income) ?? [];
       for (const site of sites) if (!site.building) addBag(localScience, researchBag(site.income!));
+      // Trade passes through a port by itself; a plundered one loses its share like the workshops do.
+      const localPort: Record<Id, number> = {};
+      addBag(localPort, this.portIncome(cid) ?? {}, this.wilds.outputShare(cid));
+      boost(localPort);
+      boostLocal(localPort);
+      addBag(ports, localPort);
       const localUpkeep: Record<Id, number> = {};
       addBag(localUpkeep, levels.find((l) => l.level === cs.level)?.upkeep ?? {}, -1);
       const food = -cs.pop * this.content.rules.pop.foodPerPop;
@@ -1214,7 +1236,7 @@ export class Engine {
       boostLocal(localDistricts);
       boostLocal(localScience);
       boostScience(localScience);
-      for (const bag of [localProduction, localDistricts, localScience, localUpkeep]) addBag(local, bag);
+      for (const bag of [localProduction, localDistricts, localScience, localPort, localUpkeep]) addBag(local, bag);
       addBag(production, localProduction);
       addBag(districtProduction, localDistricts);
       addBag(upkeep, localUpkeep);
@@ -1230,6 +1252,7 @@ export class Engine {
       lines.push({ label: "Zasoby badań z osad i budynków", bag: science });
     }
     lines.push({ label: "Produkcja budynków (według obsady)", bag: production }, { label: "Utrzymanie posterunków i budynków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
+    if (Object.keys(ports).length) lines.push({ label: "Handel w portach (stały dochód)", bag: ports });
     if (Object.keys(districtProduction).length) lines.push({ label: "Produkcja dzielnic (według obsady)", bag: districtProduction });
     const military = this.militaryCapacity(faction);
     if (military.used) lines.push({ label: "Utrzymanie armii", bag: { gold: -military.used } });
@@ -1718,8 +1741,7 @@ export class Engine {
       addBag(f.resources, bal.total);
       for (const k of Object.keys(f.resources)) if (f.resources[k] < 0 && k !== "gold") f.resources[k] = 0;
       f.income = bal.total;
-      const ai = this.scenario.factions.find((faction) => faction.id === fid)?.ai;
-      for (const technology of this.research.advance(f, fid !== this.state.player && ai != null && ai !== "none"))
+      for (const technology of this.research.advance(f, this.aiOf(fid) !== "none"))
         this.log(fid, `Ukończono badanie: ${technology.name}.`);
       for (const seat of councilSeats) {
         const leader = this.councillor(fid, seat);
@@ -1779,8 +1801,8 @@ export class Engine {
   }
 
   private runAi(fid: Id) {
-    const def = this.scenario.factions.find((f) => f.id === fid);
-    if (!def || def.ai === "none") return;
+    const ai = this.aiOf(fid);
+    if (ai === "none") return;
     const f = this.state.factions[fid];
     const rules = this.content.rules;
     const own = this.owned(fid);
@@ -1790,10 +1812,10 @@ export class Engine {
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;
-    const value = (cid: Id) => this.deposits(cid).reduce((a, d) => a + d.amount, 0) + nextRandom(this.state); // random tie-break, deterministic
+    const value = (cid: Id) => this.deposits(cid).reduce((a, d) => a + d.amount, 0) + (this.portIncome(cid)?.gold ?? 0) + nextRandom(this.state); // random tie-break, deterministic
 
     // Put buildings on the deposits of held cities first, then claim, then survey.
-    if (def.ai === "turtle") {
+    if (ai === "turtle") {
       const cap = this.capitalCity(fid);
       if (cap && this.canUpgrade(fid, cap).ok) return void this.apply({ type: "upgrade", faction: fid, city: cap });
       if ((f.resources.influence ?? 0) < 150) return;

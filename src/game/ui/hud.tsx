@@ -256,6 +256,9 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
               </ul>
             </section>
           )}
+          {engine.portIncome(city) && (
+            <p><Icon name="anchor" size={14} /> <b>{engine.harbor(city)!.size === 2 ? "Wielki port handlowy" : "Port morski"}</b> · stały dochód właściciela, bez budynków i załogi: <Cost bag={engine.portIncome(city)!} data={data} /> / mies.</p>
+          )}
           <div className="muted tiny">Złoża (każde wymaga budynku, który zbudują budowniczowie):</div>
           <ul className="list compact">
             {engine.deposits(city).map((d) => {

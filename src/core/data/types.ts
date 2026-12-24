@@ -33,6 +33,12 @@ export interface WorldDef {
   dataVersion: number;
   /** Map extent in map units: [width, height]. */
   size: Vec2;
+  /** North-west corner of the map (default [0, 0]). */
+  origin?: Vec2;
+  /** A joined world: the world files it is made of and where each lies (core/data/compose.ts). */
+  parts?: { id: Id; offset: Vec2; size: Vec2; areas: Id[] }[];
+  /** Names lettered on the open sea. */
+  seas?: { name: string; pos: Vec2; width: number }[];
   /** Shared vertices. Regions reference them, so a moved vertex moves every border that uses it. */
   vertices: Record<Id, Vec2>;
   continents: ContinentDef[];
@@ -341,6 +347,8 @@ export interface ContentDef {
   /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
   wilds?: WildsDef;
   companies?: CompanyDef[];
+  /** Ports and the sea (content/naval.json). */
+  naval?: import("./naval").NavalDef;
   /** Relations, treaties and wars (content/diplomacy.json). */
   diplomacy?: import("./diplomacy").DiplomacyDef;
   rules: RulesDef;

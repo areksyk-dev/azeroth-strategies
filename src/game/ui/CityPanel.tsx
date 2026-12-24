@@ -252,7 +252,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
           <button type="button" className="city-back" onClick={onRegion}>← {region?.name ?? "Podregion"}</button>
           {onView3D && <button type="button" className="city-back city-view3d" onClick={onView3D}>Widok 3D osady ›</button>}
           <h2>{place.name}</h2>
-          <p>{kind?.name} · {level?.name} {state.level}{!engine.isCrossroads(city) && ` · ${specialization.name}`}</p>
+          <p>{engine.harbor(city) ? `Port morski (+${engine.portIncome(city)?.gold ?? 0} złota / mies.) · ` : ""}{kind?.name} · {level?.name} {state.level}{!engine.isCrossroads(city) && ` · ${specialization.name}`}</p>
         </div>
         {!engine.isCrossroads(city) && <button className="city-governor-banner" type="button" onClick={() => openTab("government")}
           aria-label="Wybierz gubernatora">

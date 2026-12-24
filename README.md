@@ -61,6 +61,6 @@ public/data/scenarios/<id>.json        frakcje i stan początkowy
 public/art/                            ilustracje budynków, portrety i plansze
 ```
 
-Scenariusz domyślny to `continent-1` (całe Eastern Kingdoms). Drugi kontynent to `?scenario=kalimdor` (opis: [CONTINENTS.md](docs/systems/CONTINENTS.md)). Inny scenariusz wybiera parametr adresu, np. `?scenario=kraina-18`, `?scenario=kraina-27` albo `?scenario=test-start`.
+Scenariusz domyślny to `azeroth`: Eastern Kingdoms i Kalimdor na jednej mapie (opis: [CONTINENTS.md](docs/systems/CONTINENTS.md)). Państwo gracza wybiera menu gry albo parametr `?realm=f_orgrimmar`. Inny scenariusz wybiera parametr adresu, np. `?scenario=kraina-18`, `?scenario=kraina-27` albo `?scenario=test-start`.
 
 Skrypty w `scripts/` budują światy z obrazków Arka (`build-kraina-18.ts`, `build-kraina-27.ts`, `build-continent.ts`) oraz świat testowy (`generate-test-world.ts`).

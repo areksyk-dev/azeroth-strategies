@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { GameData, Id } from "../../core/data/types";
 import type { SaveFile } from "../../core/sim/save";
 import type { MapStyle } from "../map/MapView";
 import { Icon } from "./Icon";
@@ -9,14 +10,23 @@ export function GameMenu(p: {
   onQuickLoad: () => void;
   onExport: () => void;
   onImport: (s: SaveFile) => void;
-  /** World on screen: the menu offers a new game on the other continent. */
-  continent?: string;
+  data: GameData;
+  /** The realm the player leads now. */
+  realm: Id;
   mapStyle?: MapStyle;
   onMapStyle: (style: MapStyle) => void;
   onElwynnMap?: () => void;
 }) {
   const menu = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const realms = p.data.scenario.factions.filter((f) => f.playable);
+  const [realm, setRealm] = useState(p.realm);
+  const startNew = () => {
+    const url = new URL(location.href);
+    url.searchParams.set("realm", realm);
+    url.hash = "";
+    location.assign(url);
+  };
   useEffect(() => {
     menu.current?.showModal();
   }, []);
@@ -74,9 +84,13 @@ export function GameMenu(p: {
             <div className="modal-actions">
               {p.onElwynnMap && <button type="button" onClick={run(p.onElwynnMap)}>Mapa Elwynn Forest</button>}
               <a className="btn" href={`${import.meta.env.BASE_URL}editor.html`}>Edytor mapy</a>
-              <button onClick={() => location.reload()}>Nowa gra</button>
-              {p.continent !== "continent-1" && <a className="btn" href="?scenario=continent-1">Nowa gra: Eastern Kingdoms</a>}
-              {p.continent !== "kalimdor" && <a className="btn" href="?scenario=kalimdor">Nowa gra: Kalimdor</a>}
+              <label>
+                Państwo{" "}
+                <select value={realm} onChange={(event) => setRealm(event.target.value)}>
+                  {realms.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                </select>
+              </label>
+              <button onClick={startNew}>Nowa gra</button>
             </div>
           </section>
           <p className="muted tiny">Spacja wstrzymuje grę, a klawisze 1–5 ustawiają prędkość. WASD i strzałki przesuwają mapę, kółko ją przybliża, a Home centruje widok.</p>

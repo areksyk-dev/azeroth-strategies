@@ -7,7 +7,7 @@ import * as THREE from "three";
  * underneath. A soft sheen across the top makes them look slightly glossy, like enamel.
  * Drawn on a canvas: original art, no image files.
  */
-export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders";
+export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders" | "port" | "ship";
 
 const DISC = "#0d1219";
 const GLYPH = "#f4ead2";
@@ -68,6 +68,8 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
   if (kind === "army") shield(ctx, ring);
   else if (kind === "scout") spyglass(ctx);
   else if (kind === "builder") hammer(ctx);
+  else if (kind === "port") anchor(ctx);
+  else if (kind === "ship") ship(ctx);
   else daggers(ctx);
   ctx.restore();
 
@@ -185,4 +187,24 @@ function withAlpha(color: string, a: number) {
 function mix(color: string, other: string, t: number) {
   const a = rgb(color), b = rgb(other);
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+}
+
+function anchor(ctx: CanvasRenderingContext2D) {
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(0, -21, 6, 0, 7); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -14); ctx.lineTo(0, 26);
+  ctx.moveTo(-13, -6); ctx.lineTo(13, -6);
+  ctx.moveTo(-24, 7); ctx.quadraticCurveTo(-20, 26, 0, 27); ctx.quadraticCurveTo(20, 26, 24, 7);
+  ctx.moveTo(-29, 13); ctx.lineTo(-24, 5); ctx.lineTo(-17, 11);
+  ctx.moveTo(29, 13); ctx.lineTo(24, 5); ctx.lineTo(17, 11);
+  ctx.stroke();
+}
+
+function ship(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath(); ctx.moveTo(-28, 12); ctx.lineTo(28, 12); ctx.quadraticCurveTo(24, 27, 12, 27); ctx.lineTo(-14, 27); ctx.quadraticCurveTo(-25, 26, -28, 12); ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4, -28); ctx.quadraticCurveTo(28, -14, 25, 6); ctx.lineTo(4, 6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-4, -20); ctx.quadraticCurveTo(-20, -8, -22, 6); ctx.lineTo(-4, 6); ctx.fill();
 }

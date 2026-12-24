@@ -89,12 +89,18 @@ const H = { ground: -6, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, 
 const newerThanPainting = (road: { id: Id }) => road.id.startsWith("road_ek_");
 const worldRouteHeight = () => H.road + 1.1;
 const SEA_COLOR = "#7d9d97";
+const SCENIC_SEA = "#335d6a";
 const SEA_TEXTURE_SCALE = 360;
 /** Worlds drawn as continents in the sea, and where the camera starts. */
 const OVERVIEW: Record<Id, { x: number; z: number; distance: number }> = {
   "continent-1": { x: 2450, z: 7050, distance: 1640 },
   kalimdor: { x: 3350, z: 3150, distance: 1900 },
+  azeroth: { x: 2450, z: 7050, distance: 1640 },
 };
+const originOf = (world: WorldDef): Vec2 => world.origin ?? [0, 0];
+/** Worlds holding the Eastern Kingdoms: their paintings and atlases are drawn in that continent's coordinates. */
+const hasEasternKingdoms = (world: WorldDef) => world.id === "continent-1" || !!world.parts?.some((p) => p.id === "continent-1" && !p.offset[0] && !p.offset[1]);
+export const isContinental = (world: WorldDef) => world.id in OVERVIEW;
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
@@ -111,6 +117,15 @@ export function MapView(props: Props) {
   const seen = useMemo(() => seenCities(graph, props.state, props.state.player), [graph, props.state]);
   const ctx = useMemo(() => ({ graph, seen, cells, cityRegion }), [graph, seen, cells, cityRegion]);
   const region = props.data.world.regions.find((entry) => entry.id === props.regional);
+  const origin = originOf(props.data.world);
+  // On the joined map the camera starts over the player's own capital.
+  const overview = useMemo(() => {
+    const start = OVERVIEW[props.data.world.id];
+    if (!start || !props.data.world.parts) return start;
+    const capital = props.engine.capitalCity(props.data.scenario.playerFaction);
+    const pos = props.data.world.settlements.find((s) => s.id === capital)?.pos;
+    return pos ? { ...start, x: pos[0], z: pos[1] } : start;
+  }, [props.data, props.engine]);
   const routes = useMemo(() => props.state.units.flatMap((unit) => {
     if (unit.faction !== props.state.player || !props.selectedUnits.includes(unit.id)) return [];
     const path = remainingRoute(graph, props.data.world, unit, props.dayFraction());
@@ -148,21 +163,21 @@ export function MapView(props: Props) {
     ) : (
     <Canvas
         frameloop={props.atlasOpen ? "never" : "always"}
-        camera={{ fov: 38, near: 20, far: 8000, position: [w / 2, 900, h / 2 + 300] }}
+        camera={{ fov: 38, near: 20, far: 8000, position: [origin[0] + w / 2, 900, origin[1] + h / 2 + 300] }}
         gl={{ antialias: true, logarithmicDepthBuffer: true }}
         onPointerMissed={() => props.onSelect(null)}
         style={{ position: "absolute", inset: 0 }}
       >
         <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
-        <CameraRig size={[w, h]} focus={props.focus} active onZoomIn={zoomIn} aerial={scenic}
-          initialView={scenic ? OVERVIEW[props.data.world.id] : undefined} minDistance={aerial ? 28 : undefined} />
+        <CameraRig size={[w, h]} origin={origin} focus={props.focus} active onZoomIn={zoomIn} aerial={scenic}
+          initialView={scenic ? overview : undefined} minDistance={aerial ? 28 : undefined} />
         <>
           <color attach="background" args={[scenic ? "#264e5d" : ocean ? "#688781" : "#1b140d"]} />
-          <Ground size={[w, h]} ocean={ocean} scenic={scenic} />
+          <Ground size={[w, h]} origin={origin} ocean={ocean} scenic={scenic} />
           <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} scenic={scenic} />
           {scenic && <Suspense fallback={null}><ScenicTerrain world={props.data.world} borders={landBorders} /></Suspense>}
           <Features data={props.data} ocean={ocean} scenic={scenic} aerial={aerial} />
-          {scenic && props.data.world.id === "continent-1" && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : pencil.size ? pencil as Set<Id> : undefined} />}
+          {scenic && hasEasternKingdoms(props.data.world) && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : pencil.size ? pencil as Set<Id> : undefined} />}
           {pencil.size > 0 && <PencilAtlases world={props.data.world} height={H.road - .3} />}
           {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .45} /></Suspense>}
           {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
@@ -184,6 +199,8 @@ export function MapView(props: Props) {
           <Labels data={props.data} state={props.state} pencil={pencil} />
           <SettlementLabels data={props.data} terrain={props.mode === "terrain"} pencil={pencil} />
           <SettlementYields data={props.data} state={props.state} />
+          <SeaLabels world={props.data.world} />
+          <Harbors data={props.data} state={props.state} />
           <AreaLabels data={props.data} terrain={props.mode === "terrain"} scenic={scenic} />
         </>
       </Canvas>
@@ -221,7 +238,7 @@ function paperUV(geo: THREE.BufferGeometry, scale: number) {
   return geo;
 }
 
-function Ground({ size: [w, h], ocean, scenic }: { size: Vec2; ocean: boolean; scenic: boolean }) {
+function Ground({ size: [w, h], origin: [ox, oz], ocean, scenic }: { size: Vec2; origin: Vec2; ocean: boolean; scenic: boolean }) {
   const aspect = useThree((state) => state.viewport.aspect);
   const tex = useMemo(() => {
     if (ocean) return atlasSeaTexture();
@@ -233,12 +250,12 @@ function Ground({ size: [w, h], ocean, scenic }: { size: Vec2; ocean: boolean; s
     const pad = ocean ? Math.max(w, h) * 2 * Math.max(2, aspect) : 2000;
     const plane = new THREE.PlaneGeometry(w + pad, h + pad);
     plane.rotateX(-Math.PI / 2);
-    plane.translate(w / 2, H.ground, h / 2);
+    plane.translate(ox + w / 2, H.ground, oz + h / 2);
     return ocean ? paperUV(plane, SEA_TEXTURE_SCALE) : plane;
-  }, [w, h, ocean, aspect]);
+  }, [w, h, ox, oz, ocean, aspect]);
   return (
     <mesh geometry={geometry}>
-      <meshBasicMaterial map={tex} color={scenic ? "#335d6a" : ocean ? SEA_COLOR : "#e2c99e"} />
+      <meshBasicMaterial map={tex} color={scenic ? SCENIC_SEA : ocean ? SEA_COLOR : "#e2c99e"} />
     </mesh>
   );
 }
@@ -298,16 +315,17 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
   const { cells, seen, cityRegion } = useMap();
   const paper = useMemo(() => parchmentTexture("#f6eedb"), []);
   const palette = useMemo(() => terrainPaletteTexture(data.world, data.content, landBorders), [data.world, data.content, landBorders]);
-  const [w, h] = data.world.size;
+  const [w, h] = data.world.size, [ox, oz] = originOf(data.world);
   useEffect(() => () => palette.dispose(), [palette]);
   const applyPalette = useCallback<THREE.MeshBasicMaterial["onBeforeCompile"]>((shader) => {
     shader.uniforms.atlasPalette = { value: palette };
+    shader.uniforms.atlasOrigin = { value: new THREE.Vector2(ox / w, oz / h) };
     shader.uniforms.atlasScale = { value: new THREE.Vector2(PAPER_SCALE / w, PAPER_SCALE / h) };
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform sampler2D atlasPalette;\nuniform vec2 atlasScale;")
+      .replace("#include <common>", "#include <common>\nuniform sampler2D atlasPalette;\nuniform vec2 atlasScale;\nuniform vec2 atlasOrigin;")
       .replace("#include <map_fragment>", `#include <map_fragment>
-        diffuseColor.rgb *= texture2D(atlasPalette, vec2(vMapUv.x * atlasScale.x, 1.0 + vMapUv.y * atlasScale.y)).rgb;`);
-  }, [palette, w, h]);
+        diffuseColor.rgb *= texture2D(atlasPalette, vec2(vMapUv.x * atlasScale.x - atlasOrigin.x, 1.0 + vMapUv.y * atlasScale.y + atlasOrigin.y)).rgb;`);
+  }, [palette, w, h, ox, oz]);
   const geos = useMemo(
     () => [...cells].filter(([, rings]) => rings.length).map(([id, rings]) =>
       ({ id, region: cityRegion.get(id)!, geo: paperUV(polygonGeometry(rings, H.fill), PAPER_SCALE) })),
@@ -319,9 +337,12 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
     return k;
   }, [seen, cityRegion]);
   const [hover, setHover] = useState<Id | null>(null);
+  const boxes = useMemo(() => new Map([...cells].filter(([, rings]) => rings.length).map(([id, rings]) => [id, bbox(rings.flat())])), [cells]);
+  const land = useMemo(() => bbox([...cells.values()].flat(2)), [cells]);
   /** The city whose territory holds the point: by the cells, else the nearest city of the subregion under it. */
   const hit = (x: number, y: number): { id: Id; region: Id } | null => {
-    for (const [id, rings] of cells) if (rings.some((r) => pointInRing([x, y], r))) return { id, region: cityRegion.get(id)! };
+    for (const [id, [x0, y0, x1, y1]] of boxes) if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && cells.get(id)!.some((r) => pointInRing([x, y], r))) return { id, region: cityRegion.get(id)! };
+    if (x < land[0] || y < land[1] || x > land[2] || y > land[3]) return null;
     for (const r of data.world.regions) {
       if (!regionRings(data.world, r).some((ring) => pointInRing([x, y], ring))) continue;
       let best: { id: Id; d: number } | null = null;
@@ -349,7 +370,7 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
       ))}
       {/* One invisible plane takes the clicks, so a gap in the drawn cells never swallows an order. */}
       <mesh
-        position={[w / 2, H.fill + 0.2, h / 2]}
+        position={[ox + w / 2, H.fill + 0.2, oz + h / 2]}
         rotation={[-Math.PI / 2, 0, 0]}
         onClick={(e) => {
           if (e.delta > 6) return; // was a drag
@@ -494,7 +515,8 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
     // The aerial terrain draws its own rivers and lakes at the real scale: drop the wide map versions.
     const skip = aerial ? aerialWaterIds(data.world) : new Set<string>();
     const feats = (data.world.features ?? []).filter((f) => !skip.has(f.id));
-    const seas = ocean ? [] : feats.filter((f) => f.kind === "sea" && !f.width);
+    // In an ocean world the open sea is the ground itself; only the bays cut into the land are drawn, above it.
+    const seas = feats.filter((f) => f.kind === "sea" && !f.width && (!ocean || f.id.startsWith("bay_")));
     const water = feats.filter((f) => f.kind === "lake" || f.kind === "river");
     const lava = feats.filter((f) => f.kind === "lava");
     const mountains = scenic ? [] : feats.filter((f) => f.kind === "mountains" && !f.width);
@@ -632,7 +654,7 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
       ticks: geometryFrom(ticks),
       waterLayers,
       molten,
-      sea: seas.length ? paperUV(polygonGeometry(seas.map((f) => f.points), H.fill - 0.35, seas.map((f) => f.holes)), SEA_TEXTURE_SCALE) : null,
+      sea: seas.length ? paperUV(polygonGeometry(seas.map((f) => f.points), ocean ? H.water : H.fill - 0.35, seas.map((f) => f.holes)), SEA_TEXTURE_SCALE) : null,
       peakGeo,
       hasPeaks: peaks.length > 0,
     };
@@ -645,7 +667,7 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
   return (
     <group>
       {built.sea && <mesh geometry={built.sea}>
-        <meshBasicMaterial map={seaTexture} color={SEA_COLOR} side={THREE.DoubleSide} />
+        <meshBasicMaterial map={seaTexture} color={scenic ? SCENIC_SEA : SEA_COLOR} side={THREE.DoubleSide} />
       </mesh>}
       {built.hasPeaks && (
         <mesh geometry={built.peakGeo} renderOrder={1}>
@@ -799,6 +821,57 @@ function SettlementLabels({ data, terrain, pencil }: { data: GameData; terrain: 
   );
 }
 
+/** Names of the seas, lettered on the open water and readable from far above. */
+function SeaLabels({ world }: { world: WorldDef }) {
+  const items = useMemo(() => (world.seas ?? []).map((sea) => ({ ...sea, ...textTexture(sea.name, { italic: true, color: "#cfe0dc", stroke: "rgba(16,38,46,0.75)" }) })), [world]);
+  return <group>
+    {items.map((sea) => <mesh key={sea.name} position={[sea.pos[0], H.fill + 0.4, sea.pos[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
+      <planeGeometry args={[sea.width, sea.width / sea.aspect]} />
+      <meshBasicMaterial map={sea.tex} transparent opacity={0.62} depthWrite={false} />
+    </mesh>)}
+  </group>;
+}
+
+/** Sea ports: a pier from the town to its mooring and an anchor sign in the owner's colour, kept readable from afar. */
+function Harbors({ data, state }: { data: GameData; state: GameState }) {
+  const { graph } = useMap();
+  const items = useMemo(() => data.world.settlements.flatMap((s) => {
+    const harbor = data.content.naval?.harbors[s.id];
+    return harbor && graph.adj.has(s.id) ? [{ id: s.id, size: harbor.size, town: s.pos, dock: [s.pos[0] + harbor.dock[0], s.pos[1] + harbor.dock[1]] as Vec2 }] : [];
+  }), [data, graph]);
+  const piers = useMemo(() => {
+    const pos: number[] = [];
+    for (const { town, dock } of items) {
+      ribbon([town, dock], 3.2, H.road + 0.35, pos);
+      const dx = dock[0] - town[0], dz = dock[1] - town[1], len = Math.hypot(dx, dz) || 1;
+      const nx = -dz / len, nz = dx / len;
+      // Two jetties near the end, where the ships lie.
+      for (const back of [2, 9]) {
+        const x = dock[0] - dx / len * back, z = dock[1] - dz / len * back;
+        ribbon([[x - nx * 8, z - nz * 8], [x + nx * 8, z + nz * 8]], 2, H.road + 0.35, pos);
+      }
+    }
+    return geometryFrom(pos);
+  }, [items]);
+  const meshes = useRef<(THREE.Mesh | null)[]>([]);
+  useFrame(({ camera }) => {
+    const k = THREE.MathUtils.clamp(camera.position.y / 700, 1, 9);
+    meshes.current.forEach((m) => m?.scale.set(k, k, 1));
+  });
+  return <group>
+    <mesh geometry={piers}><meshBasicMaterial color="#6b4c2c" side={THREE.DoubleSide} /></mesh>
+    {items.map((it, i) => {
+      const owner = state.cities[it.id]?.owner;
+      const badge = unitBadgeTexture("port", data.scenario.factions.find((f) => f.id === owner)?.color ?? "#c9a24a");
+      const size = it.size === 2 ? 21 : 15;
+      return <mesh key={it.id} ref={(m) => void (meshes.current[i] = m)} position={[it.dock[0], H.label - 0.5, it.dock[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={9}>
+        <planeGeometry args={[size, size]} />
+        <meshBasicMaterial map={badge.tex} transparent depthWrite={false} />
+      </mesh>;
+    })}
+  </group>;
+}
+
 /** What a place yields, under its name, once the subregion is known to the player. */
 function SettlementYields({ data, state }: { data: GameData; state: GameState }) {
   const me = state.factions[state.player];
@@ -813,6 +886,11 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
         const b = data.content.buildings.find((x) => x.resource === d.resource);
         return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: d.amount, built: !!b && built.has(b.id) };
       });
+      const harbor = data.content.naval?.harbors[s.id];
+      if (harbor) for (const [id, value] of Object.entries(data.content.naval!.portIncome[harbor.size])) {
+        const r = data.content.resources.find((x) => x.id === id);
+        rows.push({ icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: value ?? 0, built: !!state.cities[s.id]?.owner });
+      }
       for (const site of data.content.research?.sites ?? []) {
         if (site.city !== s.id || !site.income) continue;
         for (const field of RESEARCH_AREAS) {

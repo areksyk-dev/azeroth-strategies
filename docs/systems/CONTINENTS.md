@@ -1,6 +1,15 @@
 # Kontynenty: Eastern Kingdoms i Kalimdor
 
-Dwa osobne światy: `public/data/worlds/continent-1.json` (Eastern Kingdoms, scenariusz domyślny) i `public/data/worlds/kalimdor.json` (`?scenario=kalimdor`, gracz zaczyna w Orgrimmarze). Przejście w menu gry („Nowa gra”). Droga morska między kontynentami jeszcze nie istnieje: silnik trzyma jeden świat na raz.
+Gra toczy się na jednej mapie: scenariusz domyślny `azeroth` łączy oba kontynenty, z The Great Sea pośrodku. Państwo gracza wybiera się w menu gry (`?realm=f_orgrimmar`); pozostałe prowadzi komputer.
+
+## Jak powstaje wspólna mapa
+- `public/data/worlds/azeroth.json` nie zawiera geografii, tylko położenie kontynentów na wspólnej mapie (`parts`), nazwy mórz i zatoki przy portach (`inlets`). Każdy kontynent ma nadal własny plik: `continent-1.json` i `kalimdor.json`. Składa je `src/core/data/compose.ts` przy wczytaniu, tak samo scenariusze.
+- Identyfikatory się nie zmieniają. Eastern Kingdoms zachowuje współrzędne, bo malowane mapy i atlasy są w nich narysowane. Kalimdor leży na ujemnych x (`WorldDef.origin`).
+- Zapis z jednego kontynentu wczytuje się na wspólną mapę: drugi kontynent zaczyna od stanu początkowego.
+- Edytor mapy pracuje na jednym pliku kontynentu (`editor.html?map=kalimdor`).
+
+## Porty
+Porty morskie i ich wielkość są w `public/data/content/naval.json` (`harbors`). Port daje właścicielowi stały dochód (`portIncome`: mały 6 złota, wielki 12 złota i 1 dobro miesięcznie) bez budynków i załogi. Splądrowany port daje tylko część. Miejsca cumowania i zatoki wylicza `scripts/naval/harbors.py`; tam też jest lista portów.
 
 ## Zasady podziału
 - Region (kraina) dzieli się na podregiony tak jak Elwynn i Westfall: jedno miejsce z lore = jeden podregion (komórka Woronoja), z rodzajem miejsca, terenem i jednym zdaniem opisu (`RegionDef.note`). Region ma opis klimatu (`AreaDef.climate`).

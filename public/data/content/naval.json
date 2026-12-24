@@ -1,0 +1,251 @@
+{
+ "portIncome": {
+  "1": {
+   "gold": 6
+  },
+  "2": {
+   "gold": 12,
+   "goods": 1
+  }
+ },
+ "harbors": {
+  "s_stormwind_harbor": {
+   "size": 2,
+   "dock": [
+    -3.6,
+    13.5
+   ]
+  },
+  "s_westfall_lighthouse": {
+   "size": 1,
+   "dock": [
+    -21.4,
+    12.5
+   ]
+  },
+  "s_suns_reach_harbor": {
+   "size": 1,
+   "dock": [
+    28.1,
+    19.1
+   ]
+  },
+  "s_sunsail_anchorage": {
+   "size": 2,
+   "dock": [
+    -52.8,
+    -22.6
+   ]
+  },
+  "s_north_coast": {
+   "size": 1,
+   "dock": [
+    0.0,
+    -34.8
+   ]
+  },
+  "s_southshore": {
+   "size": 1,
+   "dock": [
+    0.8,
+    60.4
+   ]
+  },
+  "s_revantusk_village": {
+   "size": 1,
+   "dock": [
+    35.8,
+    0.0
+   ]
+  },
+  "s_faldirs_cove": {
+   "size": 1,
+   "dock": [
+    -34.0,
+    0.0
+   ]
+  },
+  "s_keel_harbor": {
+   "size": 1,
+   "dock": [
+    24.4,
+    23.7
+   ]
+  },
+  "s_merchant_quays": {
+   "size": 1,
+   "dock": [
+    -56.2,
+    32.7
+   ]
+  },
+  "s_highbank": {
+   "size": 1,
+   "dock": [
+    23.4,
+    26.4
+   ]
+  },
+  "s_dragonmaw_port": {
+   "size": 1,
+   "dock": [
+    96.0,
+    -2.4
+   ]
+  },
+  "s_menethil_harbor": {
+   "size": 2,
+   "dock": [
+    -73.5,
+    -77.7
+   ]
+  },
+  "s_rustberg_village": {
+   "size": 1,
+   "dock": [
+    31.2,
+    -13.5
+   ]
+  },
+  "s_wellson_shipyard": {
+   "size": 1,
+   "dock": [
+    49.0,
+    -51.0
+   ]
+  },
+  "s_bogpaddle": {
+   "size": 1,
+   "dock": [
+    28.0,
+    -28.7
+   ]
+  },
+  "s_shattershore": {
+   "size": 1,
+   "dock": [
+    78.5,
+    0.0
+   ]
+  },
+  "s_surwich": {
+   "size": 1,
+   "dock": [
+    9.0,
+    21.6
+   ]
+  },
+  "s_gromgol": {
+   "size": 1,
+   "dock": [
+    -48.3,
+    46.7
+   ]
+  },
+  "s_booty_bay": {
+   "size": 2,
+   "dock": [
+    -64.4,
+    48.3
+   ]
+  },
+  "s_southwatch": {
+   "size": 1,
+   "dock": [
+    -51.2,
+    -9.3
+   ]
+  },
+  "s_ruttheran_village": {
+   "size": 1,
+   "dock": [
+    8.6,
+    94.3
+   ]
+  },
+  "s_valaars_berth": {
+   "size": 1,
+   "dock": [
+    -31.1,
+    13.8
+   ]
+  },
+  "s_auberdine": {
+   "size": 2,
+   "dock": [
+    -26.9,
+    -20.7
+   ]
+  },
+  "s_zoram_strand": {
+   "size": 1,
+   "dock": [
+    -29.0,
+    -25.1
+   ]
+  },
+  "s_bay_of_storms": {
+   "size": 1,
+   "dock": [
+    18.1,
+    28.8
+   ]
+  },
+  "s_echo_isles": {
+   "size": 1,
+   "dock": [
+    34.0,
+    0.0
+   ]
+  },
+  "s_ratchet": {
+   "size": 2,
+   "dock": [
+    62,
+    6
+   ]
+  },
+  "s_theramore_isle": {
+   "size": 2,
+   "dock": [
+    20.9,
+    -26.8
+   ]
+  },
+  "s_tidefury_cove": {
+   "size": 1,
+   "dock": [
+    18.4,
+    28.6
+   ]
+  },
+  "s_feathermoon_stronghold": {
+   "size": 1,
+   "dock": [
+    -12.9,
+    31.4
+   ]
+  },
+  "s_shadowprey_village": {
+   "size": 1,
+   "dock": [
+    -9.5,
+    32.6
+   ]
+  },
+  "s_steamwheedle_port": {
+   "size": 2,
+   "dock": [
+    27.1,
+    -20.5
+   ]
+  },
+  "s_lost_rigger_cove": {
+   "size": 1,
+   "dock": [
+    29.2,
+    17.5
+   ]
+  }
+ }
+}
