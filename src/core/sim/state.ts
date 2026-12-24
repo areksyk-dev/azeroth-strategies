@@ -1,5 +1,6 @@
 import type { WarState } from "./war";
 import type { DiplomacyState } from "./diplomacy";
+import type { NavalState, SeaLeg } from "./naval";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { OwnedItem } from "../data/items";
 import type { Id, ResourceBag } from "../data/types";
@@ -64,7 +65,7 @@ export interface Unit {
   /** Cities still to visit after `at` (or after the end of the current leg). */
   route: Id[];
   /** The road it is walking now. */
-  leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number };
+  leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number; sea?: SeaLeg };
   /** A raiding band of a nomadic faction: where it strikes, where it returns, how strong it is and what it carries. */
   raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
 }
@@ -122,6 +123,8 @@ export interface WildNotice {
   city?: Id;
   /** A battle report: the battle can be watched again. */
   battle?: number;
+  /** A sea battle report: the battle can be watched. */
+  seaBattle?: number;
 }
 
 /** The wilds' shared state: slain monsters, bandit camps, plundered towns, deposits found by events. */
@@ -196,6 +199,8 @@ export interface GameState {
   wilds?: WildsState;
   /** Battles: the one waiting for the player, and the last few fought. */
   war?: WarState;
+  /** Shipyards, ships, expeditions and sea battles. Created on first use. */
+  naval?: NavalState;
   /** Relations, treaties, claims, wars and peace. Created on first use. */
   diplomacy?: DiplomacyState;
 }

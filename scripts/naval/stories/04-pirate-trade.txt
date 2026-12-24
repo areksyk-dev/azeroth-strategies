@@ -1,0 +1,305 @@
+== black_sail | Czarny żagiel | pirate
+Jeden statek pod czarnym żaglem płynie równolegle od świtu. Nie zbliża się i nie odpływa.
+> Zaatakować [80 +warships.05]
++ Dowódca był sam, za to z pełną ładownią i skłonnością do pogawędek. {battle pirates 1, gold 70, goods 10}
+- To była przynęta. {battle pirates 3, gold 90, goods 20}
+> Zaprosić ich kapitana na obiad [60]
++ Przyszedł we własnych sztućcach. Przy deserze sprzedał informację o konkurencji. >>competitor
+- Przyszedł z załogą. {battle pirates 2, gold 60}
+> Zgubić go w nocy
++ Zgaszone światła, zmiana kursu i duża ulga. {delay 2}
+
+== competitor | Kłopoty z konkurencją | chain
+„Oni nie płacą składek” westchnął piracki kapitan i postawił palec na mapie. Zatoka jest tam, gdzie mówił, a w niej dwa okręty i nieuważne warty.
+> Uderzyć o świcie [70 +warships.06]
++ Warty rzeczywiście były nieuważne. {battle corsairs 1, gold 120, alloys 10}
+- Warty dostały dziś kawę. {battle corsairs 3, gold 140, alloys 15}
+> Ostrzec ich i wziąć nagrodę
++ Nagroda niewielka, wdzięczność szczera. {gold 50, mark pirate_friend}
+
+== pirate_friend | Znajomy pod czarną banderą | need +pirate_friend w=2
+Piracki okręt salutuje jednym działem i opuszcza szalupę. „Pamiętamy. Tam dalej czeka na Was kłopot”.
+> Skorzystać z eskorty
++ Kłopot zobaczył dwie bandery naraz i zmienił plany. {goods 20, !unity 4}
+> Zapytać o interesy
++ Wymiana była szybka, tania i nikt nie wspomniał o cle. {!gold -20, goods 45}
+
+== toll_chain | Łańcuch w cieśninie | pirate
+Gruby łańcuch zagradza przesmyk. Na skale siedzi trzech ludzi, kocioł i tablica z cennikiem.
+> Zapłacić
++ Wystawili bilet powrotny gratis. {!gold -20, !unity 1}
+> Przeciąć łańcuch [60 +warships.06]
++ Strażnicy wzruszyli ramionami. Łańcuch też był coś wart. {ore 25, gold 20}
+- Kocioł był pełen smoły. {dmg 45}
+> Zatrudnić strażników
++ Pracowali tu tylko dlatego, że nikt nie zapytał o coś innego. {!gold -10, !manpower 3}
+
+== pirate_wedding | Pirackie wesele | pirate
+Okręty przystrojone kwiatami, armaty nabite konfetti. Panna młoda ma szablę i lepszą od pana młodego minę.
+> Złożyć życzenia i prezent
++ Usadzono ich obok teściowej. Teściowa wie, gdzie jest wszystko. {!gold -15, !unity 6} >>mother_in_law
+> Zaatakować podczas toastów [55 +warships.06]
++ Konfetti kiepsko penetruje burty. {battle pirates 2, gold 130}
+- Teściowa miała własny okręt. {battle corsairs 4, gold 160}
+> Porwać tort
++ Najszybszy abordaż w historii floty. {food 30, !unity 8}
+
+== mother_in_law | Teściowa wie wszystko | chain
+„Mój nieboszczyk zakopał to pod trzecią palmą. Nikomu nie mówię, bo nikt nie pyta”.
+> Zapytać, na której wyspie
++ „No, na naszej”. Wskazała ją widelcem. Trzecia palma stała, skrzynia też. {gold 100, item sea_pirate_flag}
+> Zapytać o zdrowie
++ Rozmowa trwała cztery godziny. Kapitan wyszedł z niej jako rodzina. {!influence 8, mark pirate_friend}
+
+== mutinied_ship | Statek bez kapitana | pirate
+Piracka załoga pozbyła się dowódcy i nie bardzo wie, co dalej. Wołają, że oddadzą okręt za ułaskawienie.
+> Ułaskawić
++ Okręt solidny, załoga skruszona, przynajmniej do wypłaty. {w+1, !influence -4}
+> Zażądać też łupów [65 +warships.05]
++ Oddali i łupy, i byłego kapitana, związanego w kokardę. {gold 60, !influence 5}
+- Zmienili zdanie w sprawie skruchy. {battle pirates 1, gold 50}
+
+== powder_deal | Beczki od nieznajomego | pirate,trade
+Człowiek w kapturze sprzedaje proch o połowę taniej. Dwa razy powtarza, że nie jest kradziony.
+> Kupić [65]
++ Kradziony, ale suchy. {!gold -20, alloys 22}
+- Piasek z węglem. {!gold -20, alloys 2}
+> Zatrzymać i przesłuchać [55 +warships.06]
++ Okradł arsenał korsarzy i nie zdążył go opróżnić do końca. {alloys 30, gold 20}
+- Kaptur był po to, żeby jego ludzie wiedzieli, kiedy strzelać. {battle smugglers 2, alloys 20}
+
+== hostage | Zakładnik pisze listy | pirate
+Z burty pirackiego statku ktoś zrzuca samolociki z papieru. „Ratunku. Oni każą mi śpiewać do kolacji”.
+> Odbić go [65 +warships.07]
++ Słynny tenor. Teatry zapłacą, choć piraci chyba odetchnęli. {battle pirates 1, gold 90, !influence 6}
+- Piraci polubili śpiew i nie oddadzą go łatwo. {battle pirates 3, gold 90, !influence 6}
+> Wykupić
++ Cena spadła, kiedy zaczął próbę głosu. {!gold -25, gold 70}
+> Poprosić o bis
++ Koncert na dwie załogi. Rozejm do północy. {!unity 8}
+
+== cannon_reef | Bateria na skałach | pirate
+Ze skały wystaje sześć luf. Pod nimi wymalowano: „Zostawić skrzynię, odejść wolno”.
+> Zostawić skrzynię kamieni [60]
++ Za skrzynię kamieni dostali kwit i spokojną drogę. {stone 0, !unity 5}
+- Kwit wystawiono z prawdziwych dział. {dmg 40}
+> Zdobyć baterię od strony lądu [55 +warships.07]
++ Sześć luf, dwóch zaspanych kanonierów i skrzynia ze skrzyniami. {alloys 18, gold 65}
+- Kanonierzy byli zaspani, ich pies nie. {!manpower -2, dmg 20}
+
+== old_corsair | Emeryt przy sterze | pirate
+Siwy korsarz pływa w kółko małą łódką. Nudzi się na emeryturze i szuka kogoś, kto wysłucha, jak to było pod Skałą Wisielca.
+> Wysłuchać
++ Opowieść trwała dwie noce i zawierała, zupełnie przypadkiem, położenie skrytki. {delay 2, gold 75}
+> Zabrać go na wyprawę
++ Na widok jego kapelusza dwa pirackie slupy zawróciły bez strzału. {!unity 6} #corsair_hat
+> Zapytać o Szablę Admirał Vance [50]
++ „Vance? Tonęła z uniesioną szablą. Pokażę Wam to miejsce”. >>vance_grave
+- „Nie znam”. Skłamał, i to brzydko. {}
+
+== vance_grave | Grób flagowego okrętu | chain
+Woda jest tu gładka, choć wszędzie dookoła idzie fala. Z dna sterczy złamany maszt, a w nim, tuż pod powierzchnią, tkwi szabla.
+> Wyciągnąć ją za rękojeść [50]
++ Wyszła lekko, jakby ktoś z drugiej strony ją podał. {item sea_admirals_sabre}
+- Ktoś z drugiej strony jeszcze jej nie puścił. {battle ghosts 3, item sea_admirals_sabre}
+> Oddać salut i odpłynąć
++ Jeden strzał, chwila ciszy, a potem z głębi odpowiedziało dwadzieścia. Załoga będzie o tym opowiadać wnukom. {!unity 14, !influence 4}
+
+== prison_hulk | Pływające więzienie | pirate
+Stary kadłub na łańcuchach, w środku stu skazańców i jeden strażnik, który od miesiąca nie dostał żołdu.
+> Zapłacić strażnikowi za klucze
++ Wśród skazańców był cieśla okrętowy, trzech żeglarzy i pewna liczba niewinnych. {!gold -20, !manpower 5}
+> Zawiadomić władze
++ Władze przyjechały, przeprosiły i dały medal. {!influence 7}
+> Zostawić klucze na trapie i nie patrzeć [55]
++ Rano kadłub był pusty, a na Waszym pokładzie leżał podpisany przez wszystkich list i cudza sakiewka. {gold 45, !unity 4}
+- Rano Waszej szalupy też nie było. {!gold -15}
+
+== flag_trick | Cudza bandera | pirate
+W skrzyni znaleziono komplet pirackich bander. Oficerowie patrzą na nie, potem na siebie.
+> Podnieść i podpłynąć do ich kryjówki [55]
++ Przyjęto ich rumem i zaproszono do skarbca „na przechowanie”. {gold 115}
+- Hasło brzmiało inaczej. {battle pirates 3, gold 90}
+> Podnieść i wracać spokojnie
++ Nikt ich nie zaczepił. Kupcy uciekali tak szybko, że gubili towar. {goods 25, !influence -3}
+> Uszyć z nich hamaki
++ Miękkie, czarne, trochę złowrogie. {!unity 5}
+
+== bounty_board | Tablica na boi | pirate,trade
+Na boi wisi tablica z listami gończymi. Wśród nich jeden z portretem Waszego bosmana.
+> Wydać bosmana
++ Bosman uciekł po dwóch dniach i wrócił z całą kasą więzienną. {gold 60, !unity 5}
+> Upolować najdroższego [55 +warships.07]
++ Portret był bardzo podobny. {battle corsairs 2, gold 150}
+- Portret nie oddawał liczby jego okrętów. {battle corsairs 4, gold 170}
+> Dorysować wszystkim wąsy
++ Kapitan straży przyznał po cichu, że teraz wyglądają bardziej jak naprawdę. {!unity 6}
+
+== siege_isle | Oblężona latarnia | pirate
+Piraci oblegają latarnię od trzech tygodni. Latarnik oblega ich od góry kamieniami i wyzwiskami.
+> Przyjść latarnikowi z pomocą [65 +warships.06]
++ Latarnik podziękował, naprawił zawias i oddał to, czego tak bronił. {battle pirates 2, gold 60, item sea_moon_lens}
+- Oblegających było więcej, niż wołał latarnik. {battle pirates 4, gold 80}
+> Dostarczyć mu nowe wyzwiska
++ Najstarszy marynarz dyktował przez godzinę. Morale piratów pękło przed zmrokiem. {!unity 9, gold 20}
+
+== double_agent | Szpieg w załodze | pirate
+W skrzyni sternika leży lusterko do sygnałów i piracki szyfr. Sternik jeszcze nie wie, że Wy wiecie.
+> Nadać fałszywy sygnał [65]
++ Piraci popłynęli dokładnie tam, gdzie ich zaproszono, to znaczy na skały. {gold 65, wood 20}
+- Szyfr zmieniono we wtorek. {battle pirates 3, gold 60}
+> Porozmawiać z nim
++ Trzymają jego brata. Od tej pory pracuje dla obu stron, ale dla Was bardziej. {!influence 6} >>brother_bay
+> Zamknąć go
++ Sygnały ustały, kłopoty też. {}
+
+== treasure_isle | X oznacza miejsce | pirate,isle
+Na plaży ktoś ułożył z kamieni ogromny krzyż. Obok tkwią trzy łopaty i siedem świeżych grobów.
+> Kopać pod krzyżem [45 +warships.04]
++ Siedem grobów było pustych, krzyż pełny. {gold 125}
+- Pod krzyżem leżała kartka: „Ósmy”. {!manpower -2, dmg 10}
+> Kopać w grobach [60]
++ Kto normalny chowałby skarb pod krzyżem? {gold 105}
+- W grobach byli piraci. Żywi, w zasadzce. {battle pirates 2, gold 80}
+> Zabrać łopaty
++ Dobre łopaty. {ore 8}
+
+== rum_flood | Beczki rumu | pirate,trade
+Fala niesie czterdzieści beczek rumu. Za nimi widać dym i słychać bardzo smutne śpiewanie.
+> Zebrać beczki
++ Czterdzieści beczek i czterdzieści sposobów, by je spieniężyć. {goods 35}
+> Sprawdzić, kto śpiewa [65]
++ Piraci stracili rum i chęć do życia. Oddali broń za jedną beczkę. {alloys 15, gold 40}
+- Piraci stracili rum, ale nie szable. {battle pirates 1, gold 50}
+
+== spice_convoy | Konwój korzenny | trade
+Pięć pękatych statków pachnie cynamonem na milę pod wiatr. Ich kupcy szukają eskorty.
+> Eskortować [70 +warships.07]
++ Nikt nie odważył się podpłynąć. Zapłacono cynamonem i brzęczącą monetą. {gold 65, goods 20, delay 3}
+- Ktoś odważył się podpłynąć. {battle pirates 3, gold 90, goods 25}
+> Handlować
++ Dobra cena, wszyscy kichają. {!gold -15, goods 40}
+> Doradzić im inną drogę
++ Dopłynęli i pamiętają, kto doradził. {!influence 7}
+
+== blind_merchant | Kupiec, który nie patrzy | trade
+Niewidomy kupiec waży monety w dłoni i mówi, z którego są roku. Jego waga stoi krzywo, a on o tym wie.
+> Zagrać uczciwie
++ „Pierwszy raz w tym roku” powiedział i dorzucił sznur pereł. {!gold -15, goods 20, item sea_pearl_string}
+> Skorzystać z krzywej wagi [35]
++ Udało się. Nikt nie patrzy bosmanowi w oczy. {gold 60, !unity -4}
+- Waga krzywiła się w drugą stronę. {!gold -35}
+
+== auction | Licytacja na wodzie | trade
+Statki stoją w kręgu, w środku na tratwie mistrz licytacji i skrzynia. Nikt nie wie, co w niej jest.
+> Licytować ostro [60]
++ W skrzyni była mniejsza skrzynia, a w niej coś naprawdę dobrego. {!gold -45, item sea_kraken_beak, gold 40}
+- W skrzyni była mniejsza skrzynia, a w niej jeszcze mniejsza. I tak dalej. {!gold -45}
+> Podbijać cenę dla zabawy [65]
++ Mistrz odpalił dolę za dobrą atmosferę. {gold 40}
+- Wygraliście skrzynię żab. {!gold -20, food 4}
+> Przejąć skrzynię po licytacji [50 +warships.07]
++ Nabywca nie protestował. {gold 85, !influence -4}
+- Nabywca nosił czerwone buty i miał za sobą trzy okręty. {battle corsairs 3, gold 100}
+
+== silk_debt | Dłużnik króla kupców | trade
+Chudy człowiek w za dużym futrze błaga o miejsce na pokładzie. „Król kupców skupił moje długi. I moje buty”.
+> Ukryć go
++ W podszewce futra miał zaszytą listę wszystkich dłużników króla kupców. {!influence 6, mark merchant_king}
+> Wydać go za nagrodę
++ Nagrodę wypłacono co do grosza, z wezwaniem do odbioru reszty osobiście. {gold 45, mark merchant_king}
+> Kupić futro
++ Ciepłe, z duszą i z podszewką pełną drobnych. {gold 20}
+
+== merchant_king_visit | Audiencja u króla kupców | need +merchant_king w=3
+Pływający pałac o czterdziestu wiosłach. Na tronie z beczek po śledziach siedzi mały człowiek z wielkim pierścieniem.
+> Zaproponować mu interes [55]
++ Rozmowa trwała minutę. Kontrakt miał jedną stronę i ani jednej luki. {mod Kontrakt króla kupców|gold 6, goods 1|12}
+- „Nudne” powiedział i naliczył opłatę za audiencję. {!gold -30}
+> Założyć się o pierścień [35]
++ „Nikt nigdy nie wygrał” wyszeptał, oglądając gołą dłoń. {item sea_merchant_king_ring}
+- „Nikt nigdy nie wygrał” powtórzył życzliwie. {!gold -60}
+> Pokazać mu listę dłużników i zażądać ceny
++ Zapłacił, nie mrugnąwszy. Mrugnął dopiero, gdy odpływaliście. {gold 130, !influence -3}
+
+== floating_bank | Bank na tratwie | trade
+Kasjer w okienku, okienko na tratwie, tratwa na środku oceanu. „Lokata czy pożyczka?”
+> Lokata
++ Kasjer policzył monety, podpisał i odpłynął. Od tej pory co miesiąc przychodzi mewa z sakiewką. {!gold -40, mod Lokata na tratwie|gold 7|10}
+> Pożyczka [50]
++ Regulamin zapomina wspomnieć o zwrocie. {gold 90}
+- Regulamin pamięta o wszystkim. {gold 40, mod Rata pożyczki|gold -5|8}
+> Napad [45 +warships.07]
++ W sejfie leżało mniej, niż myśleli, ale i tak dużo. {gold 100, !influence -6}
+- Kasjer nacisnął dzwonek. {battle corsairs 3, gold 120}
+
+== tea_ceremony | Herbata z obcym admirałem | trade
+Admirał z dalekiego kraju zaprasza na herbatę. Tłumacz ma wyraźne kłopoty ze słowem „wojna”.
+> Pić powoli i chwalić filiżanki [70]
++ Filiżanki robi jego córka. Traktat podpisano przy trzeciej kolejce. {!influence 9, goods 15}
+- Pochwalono dzbanek. Dzbanek robi jego teściowa. {!influence -3}
+> Zapytać o jego okręty
++ Admirał oprowadził po każdym. Cieśla wrócił z zapisanymi mankietami. {!eng 18}
+
+== contraband | Podwójne dno | trade,pirate
+Kupione wczoraj skrzynie mają podwójne dna. Pod dnem błyszczy, pachnie i tyka.
+> Rozbroić tykające [60]
++ To był zegar. Piękny. {item sea_tide_clock, goods 10}
+- To nie był zegar. {dmg 50}
+> Oddać sprzedawcy
++ Sprzedawca zbladł, podziękował i zapłacił za milczenie. {gold 55}
+> Wyrzucić wszystko za burtę
++ Huk był słyszalny jeszcze przy kolacji. {}
+
+== language | Wspólny język | trade
+Obcy kupcy mówią samymi cyframi. Po godzinie okazuje się, że to nie ceny, tylko wiersze.
+> Odpowiedzieć wierszem
++ Trafiono w rym, a w dodatku w cenę. {goods 25, !unity 5}
+> Policzyć sylaby [60]
++ To system miar. Najlepszy, jaki ktokolwiek widział. {!eng 16, goods 10}
+- Wyszło czterdzieści dwa i urażone miny. {}
+
+== slave_ship | Łańcuchy pod pokładem | trade,pirate
+Kupiec ma dobre maniery i ładownię, z której dobiega brzęk łańcuchów i płacz.
+> Uwolnić ich siłą [65 +warships.07]
++ Łańcuchy trafiły na dno razem z manierami. Wielu ocalonych chce zostać. {battle smugglers 2, !manpower 6, !unity 10}
+- Kupiec miał liczną eskortę. {battle corsairs 3, !manpower 6, !unity 10}
+> Wykupić wszystkich
++ Najdroższe dobre uczynki bywają najlepsze. {!gold -50, !manpower 5, !unity 9}
+> Zapamiętać nazwę statku i zgłosić
++ Trzy tygodnie później ktoś go zatrzymał. Trzy tygodnie to długo. {!influence 4, !unity -3}
+
+== wool_war | Wojna o wełnę | trade
+Dwa kupieckie statki strzelają do siebie belami wełny. Poszło o cenę, potem o matki.
+> Kupić od obu
++ Każdy sprzedał taniej, żeby zrobić drugiemu na złość. {!gold -15, goods 38}
+> Pogodzić ich [60]
++ Założyli spółkę i nazwali ją na cześć kapitana. {mod Udziały w spółce wełnianej|gold 3|12}
+- Oberwało się rozjemcy. Miękko, ale celnie. {!unity 2}
+> Zebrać wełnę z wody
++ Mokra, ale darmowa. {goods 14}
+
+== glass_ship | Szklany statek | trade,mystery
+Cały kadłub ze szkła, widać w nim ładunek, załogę i to, co robi kucharz. Płynie bardzo ostrożnie.
+> Osłonić go od fal
++ W podzięce dostali szklaną kotwicę. Nikt nie śmiał zapytać, po co. {item sea_glass_anchor, delay 2}
+> Zapytać o sposób wytwarzania [55]
++ Sekret to piasek, ogień i brak pośpiechu. Reszta mieści się w trzech zeszytach. {!eng 22}
+- Pytanie zadano zbyt głośno. Coś pękło. {!influence -3}
+
+== last_order | Zamówienie sprzed lat | trade
+„Czterdzieści siodeł, zapłacono z góry”. Kupiec czeka na dostawę od czasów, gdy był chłopcem, i jest przekonany, że to Wy.
+> Dostarczyć cokolwiek
++ Dostał krzesła. Obejrzał, usiadł okrakiem i się rozpłakał. {!goods -8, !influence 7, gold 40}
+> Oddać mu pieniądze
++ Oddał je z powrotem, z odsetkami za uczciwość. {gold 65}
+> Wyjaśnić pomyłkę
++ Pokiwał głową. „To poczekam”. {!unity -2}
+
+== coin_flood | Fałszywe monety | trade
+Cała wyspa płaci monetami z ołowiu i nikomu to nie przeszkadza. Tylko Wam.
+> Nauczyć ich odlewać lepsze
++ Zrobili Was honorowymi mennikami. Prawdziwe złoto oddali, bo jest „za miękkie”. {gold 70, !influence 3}
+> Wymienić wszystko, co mają prawdziwego [70]
++ Garść ołowiu za garść złota. Obie strony były zadowolone. {gold 80, !ore -5}
+- Obok stał ktoś, kto umie liczyć. {!influence -5}

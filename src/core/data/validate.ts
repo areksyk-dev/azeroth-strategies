@@ -1,3 +1,4 @@
+import { validateStories } from "../sim/stories";
 import { gearById, gearLevels, gearRequirements } from "./armory";
 import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
@@ -431,6 +432,41 @@ export function validateItems(content: ContentDef): Issue[] {
   return out;
 }
 
+/** The sea: expeditions, foes and the stories told there. */
+export function validateNaval(content: ContentDef): Issue[] {
+  const naval = content.naval;
+  if (!naval) return [];
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  const known = new Set(content.resources.map((r) => r.id));
+  const bag = (field: string, b: ResourceBag) => { for (const k of Object.keys(b)) if (!known.has(k)) err(field, `Nieznany surowiec „${k}”.`); };
+  for (const s of naval.ships ?? []) bag(`naval.ships.${s.id}`, s.cost);
+  for (const y of naval.yards ?? []) bag("naval.yards", y.cost);
+  for (const e of naval.expeditions ?? []) {
+    bag(`naval.expeditions.${e.id}`, e.cost);
+    bag(`naval.expeditions.${e.id}`, e.costPerShip);
+    for (const p of e.ports ?? []) if (!naval.harbors[p]) err(`naval.expeditions.${e.id}`, `Nieznany port „${p}”.`);
+    if (!(e.range[0] < e.range[1]) || !(e.min.transport + e.min.warship > 0)) err(`naval.expeditions.${e.id}`, "Zły zasięg albo brak wymaganych statków.");
+  }
+  const items = new Set(content.items?.map((i) => i.id)), foes = new Set(naval.foes?.map((f) => f.id));
+  const marks = new Set<Id>(), wanted: [Id, Id][] = [];
+  out.push(...validateStories("naval.stories", naval.stories ?? [], [], (field, list) => {
+    for (const fx of list) {
+      if (fx.kind === "loot" || fx.kind === "gain") bag(field, fx.bag);
+      if (fx.kind === "modifier") bag(field, fx.income);
+      if (fx.kind === "item" && content.items && !items.has(fx.id)) err(field, `Nieznany relikt „${fx.id}”.`);
+      if (fx.kind === "battle" && !foes.has(fx.foe)) err(field, `Nieznany przeciwnik „${fx.foe}”.`);
+      if (fx.kind === "mark") marks.add(fx.id);
+    }
+  }));
+  for (const s of naval.stories ?? []) {
+    for (const o of s.choices.flatMap((c) => [c.success, c.failure ?? []].flat())) for (const f of o.flags ?? []) marks.add(f);
+    for (const t of s.when?.all ?? []) wanted.push([s.id, t]);
+  }
+  for (const [story, tag] of wanted) if (!marks.has(tag) && !["rival", "armed", "laden"].includes(tag)) err(`naval.stories.${story}`, `Nic nie nadaje znacznika „${tag}”.`);
+  return out;
+}
+
 export function validateAll(world: WorldDef, content: ContentDef, scenario: ScenarioDef): Issue[] {
-  return [...validateContent(content), ...validateItems(content), ...validateWorld(world, content), ...validateScenario(scenario, world, content)];
+  return [...validateContent(content), ...validateItems(content), ...validateNaval(content), ...validateWorld(world, content), ...validateScenario(scenario, world, content)];
 }

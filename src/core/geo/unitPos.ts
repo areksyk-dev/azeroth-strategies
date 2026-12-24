@@ -21,8 +21,8 @@ export function pointAlong(pts: Vec2[], t: number): Vec2 {
 }
 
 /** The exact road stretch used by the simulation, oriented in the direction of travel. */
-export function travelLine(graph: CityGraph, world: WorldDef, leg: Pick<NonNullable<Unit["leg"]>, "from" | "to">): Vec2[] {
-  return graph.neighbours(leg.from).find((edge) => edge.to === leg.to)?.points ??
+export function travelLine(graph: CityGraph, world: WorldDef, leg: Pick<NonNullable<Unit["leg"]>, "from" | "to" | "sea">): Vec2[] {
+  return leg.sea?.path ?? graph.neighbours(leg.from).find((edge) => edge.to === leg.to)?.points ??
     [settlementPos(world, leg.from), settlementPos(world, leg.to)];
 }
 

@@ -9,7 +9,7 @@ Gra toczy się na jednej mapie: scenariusz domyślny `azeroth` łączy oba konty
 - Edytor mapy pracuje na jednym pliku kontynentu (`editor.html?map=kalimdor`).
 
 ## Porty
-Porty morskie i ich wielkość są w `public/data/content/naval.json` (`harbors`). Port daje właścicielowi stały dochód (`portIncome`: mały 6 złota, wielki 12 złota i 1 dobro miesięcznie) bez budynków i załogi. Splądrowany port daje tylko część. Miejsca cumowania i zatoki wylicza `scripts/naval/harbors.py`; tam też jest lista portów.
+Porty morskie i ich wielkość są w `public/data/content/naval.json` (`harbors`). Port daje właścicielowi stały dochód (`portIncome`: mały 6 złota, wielki 12 złota i 1 dobro miesięcznie) bez budynków i załogi. Splądrowany port daje tylko część. Stocznie, statki, przeprawy i wyprawy opisuje [NAVAL.md](NAVAL.md). Miejsca cumowania i zatoki wylicza `scripts/naval/harbors.py`; tam też jest lista portów.
 
 ## Zasady podziału
 - Region (kraina) dzieli się na podregiony tak jak Elwynn i Westfall: jedno miejsce z lore = jeden podregion (komórka Woronoja), z rodzajem miejsca, terenem i jednym zdaniem opisu (`RegionDef.note`). Region ma opis klimatu (`AreaDef.climate`).

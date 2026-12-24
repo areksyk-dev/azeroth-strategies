@@ -13,6 +13,7 @@ import { citySpecializations, landObstacle, specializationBonus, type CitySpecia
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { itemIncome } from "./items";
+import { NavalSystem, type NavalCommand } from "./naval";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { WarSystem } from "./war";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
@@ -54,6 +55,7 @@ export type Command =
   | { type: "occupy"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number }
   | { type: "diplomacy"; faction: Id; act: DiplomacyAct }
+  | NavalCommand
   | WildsCommand;
 
 export interface CommandResult {
@@ -169,6 +171,7 @@ export class Engine {
   readonly companyById: ReadonlyMap<Id, CompanyDef>;
   /** Monsters, events, dungeons and bandit camps. */
   readonly wilds: WildsSystem;
+  readonly naval: NavalSystem;
   /** Battles in the campaign. */
   readonly war: WarSystem;
   /** Relations, treaties, claims, wars and peace (docs/systems/DIPLOMACY.md). */
@@ -195,6 +198,7 @@ export class Engine {
       this.pointsByCity.set(point.city, points);
     }
     this.wilds = new WildsSystem(this);
+    this.naval = new NavalSystem(this);
     this.war = new WarSystem(this);
     this.diplomacy = new DiplomacySystem(this);
     if (!state.wilds) this.wilds.initialize();
@@ -819,7 +823,8 @@ export class Engine {
   /** Cost of founding an outpost at a city: base cost plus more for every road stretch away from your land. */
   outpostCost(faction: Id, city: Id): ResourceBag {
     const rules = this.content.rules.outpost;
-    const hops = this.hopsFromOwned(faction).get(city) ?? 1;
+    // A port is as near as the fleet makes it.
+    const hops = Math.min(this.hopsFromOwned(faction).get(city) ?? 1, this.naval.reaches(faction, city) ? 3 : Infinity);
     const bag: Record<Id, number> = {};
     addBag(bag, rules.cost);
     addBag(bag, rules.costPerDistance, Math.max(0, hops - 1));
@@ -864,7 +869,7 @@ export class Engine {
     if (monster) return { ok: false, reason: `Najpierw pokonaj potwora: ${monster.name} (moc ${monster.strength}).` };
     if (this.wilds.campAt(city)) return { ok: false, reason: "Tu stoi obóz bandytów: najpierw go zniszcz." };
     if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
-    if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta." };
+    if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction) && !this.naval.reaches(faction, city)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta albo być portem, gdy sam masz port." };
     const nb = this.needBuilder(faction, city, unit);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, this.outpostCost(faction, city))) return { ok: false, reason: "Brak zasobów." };
@@ -1032,7 +1037,7 @@ export class Engine {
   orderMove(u: Unit, city: Id) {
     if (u.leg && city === u.leg.from && city !== u.leg.to) {
       // Turn back on the road.
-      u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: Math.max(1, u.leg.daysTotal - u.leg.daysLeft) };
+      u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: Math.max(1, u.leg.daysTotal - u.leg.daysLeft), ...(u.leg.sea ? { sea: { ...u.leg.sea, path: [...u.leg.sea.path].reverse() } } : {}) };
       u.route = [];
       return;
     }
@@ -1088,9 +1093,10 @@ export class Engine {
       if (!u.leg) continue;
       u.leg.daysLeft--;
       if (u.leg.daysLeft > 0) continue;
-      const from = u.leg.from;
+      const { from, sea } = u.leg;
       u.at = u.leg.to;
       u.leg = undefined;
+      if (sea) this.naval.landed(u, from, sea);
       if (this.war.encounter(u, from)) continue;
       if (u.kind === "scout") this.survey(u);
       if (u.kind === "raiders" && this.wilds.onArrive(u)) continue;
@@ -1262,6 +1268,8 @@ export class Engine {
       bag: { gold: -military.used * military.surcharge },
     });
     lines.push(...this.wilds.incomeLines(faction));
+    const fleet = this.naval.upkeep(faction);
+    if (fleet) lines.push({ label: "Utrzymanie okrętów", bag: { gold: -fleet } });
     const relics = itemIncome(this.content, this.state, faction);
     if (relics) lines.push({ label: "Relikty w skarbcu", bag: relics });
     lines.push(...this.diplomacy.incomeLines(faction));
@@ -1568,6 +1576,14 @@ export class Engine {
         f.income = this.monthlyBalance(cmd.faction).total;
         return { ok: true };
       }
+      case "shipyard":
+      case "buildShip":
+      case "expedition":
+      case "seaChoice":
+      case "recallShips":
+      case "sail":
+      case "ferryShips":
+        return this.naval.apply(cmd);
       case "slay":
       case "excavate":
       case "assault":
@@ -1612,6 +1628,7 @@ export class Engine {
     this.moveUnits();
     this.war.daily();
     this.wilds.daily();
+    this.naval.daily();
     for (const fid of s.factionOrder) this.progressProjects(s.factions[fid]);
     const cal = this.content.rules.calendar;
     s.date.day++;
@@ -1757,6 +1774,7 @@ export class Engine {
       }
     }
     this.wilds.monthly();
+    this.naval.monthly();
     this.war.monthly();
     this.diplomacy.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
@@ -1812,6 +1830,7 @@ export class Engine {
     if (!own.length) return;
     // The wilds (monsters, dig sites) take their own order, alongside the building below.
     this.wilds.aiTurn(fid);
+    this.naval.aiTurn(fid);
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;

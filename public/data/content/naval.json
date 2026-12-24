@@ -1,13 +1,4 @@
 {
- "portIncome": {
-  "1": {
-   "gold": 6
-  },
-  "2": {
-   "gold": 12,
-   "goods": 1
-  }
- },
  "harbors": {
   "s_stormwind_harbor": {
    "size": 2,
@@ -247,5 +238,630 @@
     17.5
    ]
   }
- }
+ },
+ "portIncome": {
+  "1": {
+   "gold": 6
+  },
+  "2": {
+   "gold": 12,
+   "goods": 1
+  }
+ },
+ "ships": [
+  {
+   "id": "transport",
+   "name": "Statek transportowy",
+   "many": "statków transportowych",
+   "text": "Szeroki kadłub, głęboka ładownia i cierpliwa załoga. Wozi wojsko między kontynentami i łupy z wypraw.",
+   "cost": {
+    "gold": 40,
+    "wood": 40
+   },
+   "days": 30,
+   "upkeep": 0.5,
+   "hold": 120
+  },
+  {
+   "id": "warship",
+   "name": "Okręt wojenny",
+   "many": "okrętów wojennych",
+   "text": "Dębowe burty, działa i żołnierze gotowi do abordażu. Broni wypraw przed piratami.",
+   "cost": {
+    "gold": 70,
+    "wood": 60,
+    "stone": 10
+   },
+   "days": 45,
+   "upkeep": 1,
+   "hold": 30
+  }
+ ],
+ "yards": [
+  {
+   "name": "Stocznia rybacka",
+   "cost": {
+    "gold": 70,
+    "wood": 70
+   },
+   "days": 60,
+   "slips": 1,
+   "pace": 1
+  },
+  {
+   "name": "Stocznia królewska",
+   "cost": {
+    "gold": 160,
+    "wood": 140,
+    "stone": 60
+   },
+   "days": 90,
+   "slips": 2,
+   "pace": 0.8
+  },
+  {
+   "name": "Wielki arsenał",
+   "cost": {
+    "gold": 320,
+    "wood": 260,
+    "stone": 150
+   },
+   "days": 120,
+   "slips": 3,
+   "pace": 0.65
+  }
+ ],
+ "expeditions": [
+  {
+   "id": "fishing",
+   "name": "Dalekie łowiska",
+   "text": "Rybacy mówią o wodach, w których sieci pękają od ciężaru. I o tym, że nie tylko ryby tam pływają.",
+   "tags": [
+    "open",
+    "fish"
+   ],
+   "range": [
+    300,
+    1100
+   ],
+   "cost": {
+    "gold": 10,
+    "food": 5
+   },
+   "costPerShip": {
+    "gold": 4,
+    "food": 5
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    8,
+    16
+   ],
+   "luck": 0.72,
+   "danger": 0.06,
+   "weight": 2
+  },
+  {
+   "id": "wrecks",
+   "name": "Cmentarzysko wraków",
+   "text": "Na płyciznach leżą kadłuby z trzech stuleci. Kto pierwszy, ten wybiera.",
+   "tags": [
+    "open",
+    "wreck"
+   ],
+   "range": [
+    500,
+    1800
+   ],
+   "cost": {
+    "gold": 20,
+    "food": 10
+   },
+   "costPerShip": {
+    "gold": 5,
+    "food": 5
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    10,
+    20
+   ],
+   "luck": 0.82,
+   "danger": 0.12,
+   "weight": 2
+  },
+  {
+   "id": "charting",
+   "name": "Białe plamy na mapach",
+   "text": "Kartografowie płacą za każdą wyspę, której jeszcze nie narysowali.",
+   "tags": [
+    "open",
+    "isle",
+    "stars"
+   ],
+   "range": [
+    1200,
+    3200
+   ],
+   "cost": {
+    "gold": 25,
+    "food": 15
+   },
+   "costPerShip": {
+    "gold": 5,
+    "food": 6
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    12,
+    24
+   ],
+   "luck": 0.8,
+   "danger": 0.08,
+   "weight": 2
+  },
+  {
+   "id": "isles",
+   "name": "Bezimienne wyspy",
+   "text": "Ktoś widział dym na horyzoncie, tam gdzie nie powinno być lądu.",
+   "tags": [
+    "open",
+    "isle"
+   ],
+   "range": [
+    900,
+    2600
+   ],
+   "cost": {
+    "gold": 25,
+    "food": 15
+   },
+   "costPerShip": {
+    "gold": 5,
+    "food": 6
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    12,
+    22
+   ],
+   "luck": 0.84,
+   "danger": 0.1,
+   "weight": 2
+  },
+  {
+   "id": "hunt",
+   "name": "Polowanie na piratów",
+   "text": "Kupcy zrzucili się na nagrodę. Piraci pewnie też już o tym wiedzą.",
+   "tags": [
+    "open",
+    "pirate"
+   ],
+   "range": [
+    400,
+    1700
+   ],
+   "cost": {
+    "gold": 25,
+    "food": 10
+   },
+   "costPerShip": {
+    "gold": 7,
+    "food": 6
+   },
+   "min": {
+    "transport": 0,
+    "warship": 2
+   },
+   "stay": [
+    8,
+    16
+   ],
+   "luck": 0.88,
+   "danger": 0.25,
+   "weight": 1.6
+  },
+  {
+   "id": "trade",
+   "name": "Kupiecki konwój",
+   "text": "Obcy handlarze czekają na umówionym kursie. Podobno mają towar, o który lepiej nie pytać.",
+   "tags": [
+    "open",
+    "trade"
+   ],
+   "range": [
+    700,
+    2400
+   ],
+   "cost": {
+    "gold": 40,
+    "food": 10
+   },
+   "costPerShip": {
+    "gold": 5,
+    "food": 5
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    8,
+    14
+   ],
+   "luck": 0.82,
+   "danger": 0.2,
+   "weight": 1.6
+  },
+  {
+   "id": "lost",
+   "name": "Śladem zaginionej wyprawy",
+   "text": "Trzy statki wypłynęły wiosną. Wróciła tylko beczka z listem.",
+   "tags": [
+    "open",
+    "wreck",
+    "mystery"
+   ],
+   "range": [
+    1200,
+    3200
+   ],
+   "cost": {
+    "gold": 30,
+    "food": 15
+   },
+   "costPerShip": {
+    "gold": 6,
+    "food": 6
+   },
+   "min": {
+    "transport": 1,
+    "warship": 1
+   },
+   "stay": [
+    12,
+    22
+   ],
+   "luck": 0.86,
+   "danger": 0.1
+  },
+  {
+   "id": "leviathan",
+   "name": "Łowy na lewiatana",
+   "text": "Coś wciąga wielorybników pod wodę. Nagroda rośnie z każdym pustym statkiem.",
+   "tags": [
+    "open",
+    "beast"
+   ],
+   "range": [
+    900,
+    2800
+   ],
+   "cost": {
+    "gold": 35,
+    "food": 15
+   },
+   "costPerShip": {
+    "gold": 7,
+    "food": 7
+   },
+   "min": {
+    "transport": 0,
+    "warship": 2
+   },
+   "stay": [
+    10,
+    20
+   ],
+   "luck": 0.86,
+   "danger": 0.06
+  },
+  {
+   "id": "fog",
+   "name": "Morze Mgieł",
+   "text": "Kompasy tam wariują, a echo odpowiada, zanim ktoś zawoła.",
+   "tags": [
+    "open",
+    "mystery",
+    "ghost"
+   ],
+   "range": [
+    1400,
+    3600
+   ],
+   "cost": {
+    "gold": 35,
+    "food": 20
+   },
+   "costPerShip": {
+    "gold": 6,
+    "food": 7
+   },
+   "min": {
+    "transport": 1,
+    "warship": 1
+   },
+   "stay": [
+    14,
+    26
+   ],
+   "luck": 0.86,
+   "danger": 0.05
+  },
+  {
+   "id": "deep",
+   "name": "Za krawędź mapy",
+   "text": "Dalej niż ktokolwiek wrócił. Załodze trzeba zapłacić z góry.",
+   "tags": [
+    "open",
+    "mystery",
+    "beast",
+    "isle"
+   ],
+   "range": [
+    3000,
+    5200
+   ],
+   "cost": {
+    "gold": 70,
+    "food": 40
+   },
+   "costPerShip": {
+    "gold": 9,
+    "food": 10
+   },
+   "min": {
+    "transport": 1,
+    "warship": 1
+   },
+   "stay": [
+    18,
+    32
+   ],
+   "luck": 0.92,
+   "danger": 0.12,
+   "great": true
+  },
+  {
+   "id": "ghosts",
+   "name": "Widmowe światła",
+   "text": "Od tygodnia na morzu palą się latarnie. Żaden port ich nie zapalił.",
+   "tags": [
+    "open",
+    "ghost"
+   ],
+   "range": [
+    700,
+    2300
+   ],
+   "cost": {
+    "gold": 25,
+    "food": 10
+   },
+   "costPerShip": {
+    "gold": 6,
+    "food": 6
+   },
+   "min": {
+    "transport": 1,
+    "warship": 1
+   },
+   "stay": [
+    10,
+    18
+   ],
+   "luck": 0.85,
+   "danger": 0.05
+  },
+  {
+   "id": "storms",
+   "name": "Szlak burz",
+   "text": "Za wiecznym sztormem leżą wody, których nikt nie łowił i nikt nie rabował.",
+   "tags": [
+    "open",
+    "storm"
+   ],
+   "range": [
+    1000,
+    3000
+   ],
+   "cost": {
+    "gold": 30,
+    "food": 15
+   },
+   "costPerShip": {
+    "gold": 6,
+    "food": 7
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    10,
+    20
+   ],
+   "luck": 0.85,
+   "danger": 0.06
+  },
+  {
+   "id": "smugglers",
+   "name": "Kurs przemytników",
+   "text": "Skrytka na skałach, hasło i brak pytań.",
+   "tags": [
+    "open",
+    "trade",
+    "pirate"
+   ],
+   "range": [
+    400,
+    1500
+   ],
+   "cost": {
+    "gold": 30,
+    "food": 5
+   },
+   "costPerShip": {
+    "gold": 6,
+    "food": 4
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    6,
+    12
+   ],
+   "luck": 0.84,
+   "danger": 0.25,
+   "ports": [
+    "s_booty_bay",
+    "s_ratchet",
+    "s_steamwheedle_port",
+    "s_lost_rigger_cove",
+    "s_keel_harbor",
+    "s_bogpaddle",
+    "s_faldirs_cove"
+   ]
+  },
+  {
+   "id": "north",
+   "name": "Lodowe wody północy",
+   "text": "Kry, foki i wrak, który co zimę podpływa bliżej.",
+   "tags": [
+    "open",
+    "ice"
+   ],
+   "range": [
+    600,
+    2600
+   ],
+   "cost": {
+    "gold": 30,
+    "food": 20
+   },
+   "costPerShip": {
+    "gold": 6,
+    "food": 8
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    12,
+    22
+   ],
+   "luck": 0.85,
+   "danger": 0.06,
+   "ports": [
+    "s_menethil_harbor",
+    "s_auberdine",
+    "s_ruttheran_village",
+    "s_valaars_berth",
+    "s_suns_reach_harbor",
+    "s_sunsail_anchorage",
+    "s_north_coast",
+    "s_southshore",
+    "s_keel_harbor"
+   ]
+  },
+  {
+   "id": "reefs",
+   "name": "Południowe rafy",
+   "text": "Ciepłe morze, perły i ostre skały tuż pod powierzchnią.",
+   "tags": [
+    "open",
+    "reef"
+   ],
+   "range": [
+    300,
+    2000
+   ],
+   "cost": {
+    "gold": 20,
+    "food": 10
+   },
+   "costPerShip": {
+    "gold": 5,
+    "food": 5
+   },
+   "min": {
+    "transport": 1,
+    "warship": 0
+   },
+   "stay": [
+    10,
+    20
+   ],
+   "luck": 0.85,
+   "danger": 0.12,
+   "ports": [
+    "s_booty_bay",
+    "s_gromgol",
+    "s_theramore_isle",
+    "s_ratchet",
+    "s_echo_isles",
+    "s_steamwheedle_port",
+    "s_lost_rigger_cove",
+    "s_surwich",
+    "s_feathermoon_stronghold",
+    "s_shadowprey_village",
+    "s_bogpaddle"
+   ]
+  }
+ ],
+ "foes": [
+  {
+   "id": "pirates",
+   "name": "Piraci",
+   "color": "#2b2b30",
+   "skill": 1
+  },
+  {
+   "id": "corsairs",
+   "name": "Korsarze z Czarnej Rafy",
+   "color": "#7a1f28",
+   "skill": 1.15
+  },
+  {
+   "id": "smugglers",
+   "name": "Przemytnicy",
+   "color": "#5d5230",
+   "skill": 0.85
+  },
+  {
+   "id": "ghosts",
+   "name": "Widmowa flota",
+   "color": "#7fd6c2",
+   "skill": 1.05,
+   "look": "ghost"
+  },
+  {
+   "id": "beast",
+   "name": "Morska bestia",
+   "color": "#3f6f5a",
+   "skill": 1,
+   "look": "beast"
+  },
+  {
+   "id": "raiders",
+   "name": "Łowcy wraków",
+   "color": "#8a5a2a",
+   "skill": 0.9
+  }
+ ]
 }

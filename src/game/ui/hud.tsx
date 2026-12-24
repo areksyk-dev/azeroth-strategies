@@ -1,5 +1,5 @@
 import { formatPower } from "../../core/battle/profiles";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { WildsSection } from "./WildsPanel";
 import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
 import { researchBag } from "../../core/data/research";
@@ -68,7 +68,7 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "tech", name: "Technologie", icon: "book", ready: true },
   { id: "traditions", name: "Tradycje", icon: "banner", ready: false },
   { id: "armies", name: "Armie", icon: "sword", ready: true },
-  { id: "fleets", name: "Floty", icon: "ship", ready: false },
+  { id: "fleets", name: "Floty", icon: "ship", ready: true },
   { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
   { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: true },
   { id: "politics", name: "Polityka", icon: "people", ready: true },
@@ -678,6 +678,10 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
         run: () => onCommand({ type: "moveGroup", faction: me, units: selectedUnits, city: id }),
       });
     } else if (sel) {
+      if (engine.harbor(id) && engine.harbor(sel.at) && sel.at !== id && !sel.leg) {
+        const way = engine.naval.crossing(me, sel.id, id);
+        items.push({ label: "Przepraw się morzem", sub: way.ok ? `${way.days} dni, statki transportowe: ${way.need}` : undefined, result: way, run: () => onCommand({ type: "sail", faction: me, unit: sel.id, city: id }) });
+      }
       items.push({ label: "Idź tutaj", result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
       if (sel.kind === "scout") {
         items.unshift({ label: "Zbadaj", sub: "rozpoznanie złóż i anomalii", result: known ? engine.canSurvey(me, id, sel.id) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: sel.id }) });
@@ -760,7 +764,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
     if (u.kind === "army" && standing && cs?.owner && cs.owner !== me && !engine.war.occupation(u.id)) {
       acts.push({ label: `Zajmij miasto: ${here?.name ?? ""}`, sub: `${engine.war.occupyDays(u.at)} dni postoju, bez wrogich oddziałów w mieście`, res: engine.war.canOccupy(me, u.id), run: () => onCommand({ type: "occupy", faction: me, unit: u.id }) });
     }
-    acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+    if (!u.leg?.sea) acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
     const home = engine.homeCity(me);
     if (home) acts.push({ label: "Wróć do stolicy", res: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
   }
@@ -785,8 +789,33 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
             {(a.sub || (!a.res.ok && a.res.reason)) && <span className="tiny muted">{!a.res.ok ? a.res.reason : a.sub}</span>}
           </button>
         ))}
+        {mine && standing && engine.harbor(u.at) && u.kind !== "raiders" && <SeaCrossing key={`${u.id}:${u.at}`} engine={engine} unit={u.id} at={u.at} onCommand={onCommand} />}
         <button className="ctx-item" onClick={onClose}><span>Odznacz (Esc)</span></button>
       </div>
+    </div>
+  );
+}
+
+/** Crossing the sea from the port a party stands in: pick a port, see the days, set sail. */
+function SeaCrossing({ engine, unit, at, onCommand }: { engine: Engine; unit: number; at: Id; onCommand: (c: Parameters<Engine["apply"]>[0]) => void }) {
+  const me = engine.state.player;
+  const [to, setTo] = useState("");
+  const from = engine.cityById.get(at)!.pos;
+  const ports = Object.keys(engine.content.naval?.harbors ?? {}).filter((id) => id !== at && engine.cityById.has(id))
+    .map((id) => { const c = engine.cityById.get(id)!; return { id, name: c.name, own: engine.ownerOf(id) === me, d: Math.hypot(c.pos[0] - from[0], c.pos[1] - from[1]) }; })
+    .sort((a, b) => Number(b.own) - Number(a.own) || a.d - b.d);
+  // The course is looked up on the sea chart, so only for the chosen port and only when something about it changes.
+  const lent = engine.naval.portsOf(me).map((c) => engine.naval.port(c).ships.transport).join();
+  const way = useMemo(() => (to ? engine.naval.crossing(me, unit, to) : undefined), [to, unit, me, lent]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="up-sea">
+      <label>Przepraw morzem do<select value={to} onChange={(e) => setTo(e.currentTarget.value)}>
+        <option value="">wybierz port</option>
+        {ports.map((p) => <option key={p.id} value={p.id}>{p.name}{p.own ? " (Twój)" : ""}</option>)}
+      </select></label>
+      {way && <button className="ctx-item" disabled={!way.ok} title={way.reason} onClick={() => onCommand({ type: "sail", faction: me, unit, city: to })}>
+        <span>Wejść na pokład</span><span className="tiny muted">{way.ok ? `${way.days} dni, statki transportowe: ${way.need}` : way.reason}</span>
+      </button>}
     </div>
   );
 }

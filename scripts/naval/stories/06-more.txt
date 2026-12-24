@@ -1,0 +1,183 @@
+== lost_convoy | Trzy statki z listu | wreck,mystery
+Trzy zaginione statki stoją na płyciźnie, całe i zdrowe. Załogi zbudowały na nich wioskę, z wiatrakiem i szkółką.
+> Namówić ich na powrót [60]
++ Połowa wraca, druga połowa macha. Jeden ze statków płynie z Wami. {t+1, !influence 6}
+- „A do czego?” zapytali i wszystkim zrobiło się trochę smutno. {!unity -2, food 15}
+> Handlować z wioską
++ Wędzone węgorze, ryby i pierwszorzędny wiatrak do obejrzenia. {food 30, goods 12, !eng 8}
+
+== barrel_letter | Drugi list w beczce | wreck
+„Nie szukajcie nas. Szukajcie tego, co nas goniło”. Papier jest nadgryziony.
+> Szukać tego, co goniło [50 +warships.08]
++ Rana na boku bestii była stara, a w ranie tkwiła skrzynia. {battle beast 1, gold 120}
+- Znalazło ich pierwsze. {battle beast 2, gold 150}
+> Szukać ich mimo wszystko [60]
++ Siedzą na skale, cali i zirytowani. „Przecież pisaliśmy”. {!manpower 3, !influence 7}
+- Na skale zostały tylko buty, ustawione parami. {!unity -4}
+
+== ghost_buoy | Boja, która woła po imieniu | ghost,stars
+Dzwonek boi układa się w imię sternika. Potem w imię jego matki. Potem w adres.
+> Odpowiedzieć [50]
++ Matka kazała przekazać, że piec dymi i że jest dumna. Dołożyła błogosławieństwo na drogę. {!unity 9, dmg -20}
+- To nie była matka. {dmg 40}
+> Owinąć dzwonek szmatą
++ Cisza. Pod boją, na łańcuchu, wisiał stary kufer. {gold 45}
+
+== star_fisher | Łowca gwiazd | stars,fish
+Stary człowiek na tratwie zarzuca sieć w odbicie nieba. Twierdzi, że wczoraj miał jedną, ale za małą, więc wypuścił.
+> Zarzucić sieć razem z nim [50]
++ Coś szarpnęło. W sieci leży kamyk, ciepły i świecący. {!magic 18, gold 25}
+- Złapali but. Ale jaki błyszczący. {gold 5}
+> Kupić jego mapę gwiazd [60]
++ Każda gwiazda ma na niej imię, wagę i smak. {!gold -20, item sea_star_chart}
+- Mapa pokazuje wyłącznie jego podwórko. {!gold -20}
+
+== compass_rose | Cztery wiatry grają w karty | stars,storm
+Na kamiennym blacie, na środku skały, leżą cztery talie. Wiatr z każdej strony przewraca swoje karty.
+> Dosiąść się [45]
++ Wiatr południowy blefuje fatalnie. Wypłacił pomyślną pogodą i drobnymi z cudzych kieszeni. {gold 65, !unity 5}
+- Wiatr północny nie lubi przegrywać ani wygrywać. {dmg 45}
+> Podpowiadać zachodniemu
++ Wygrał, zawył z radości i zaniósł statki dokładnie tam, gdzie chciały. {survey 2}
+
+== island_auction | Wyspa na sprzedaż | trade,isle
+Na palmie wisi tabliczka: „Sprzedam. Słoneczna, sucha, z widokiem”. Pod palmą śpi agent.
+> Kupić [55]
++ Pod wydmą była żyła miedzi. Agent udaje, że wiedział. {!gold -40, ore 40, gold 40}
+- W czasie przypływu wyspa znika. Umowa wspomina o tym drobnym drukiem. {!gold -40, !unity 2}
+> Zapytać, kto mieszkał tu wcześniej
++ „Były drobne problemy z sąsiadem”. Agent wskazał palcem w dół. >>under_neighbour
+
+== under_neighbour | Sąsiad z dołu | chain
+Spod piasku ktoś stuka kijem od szczotki. „Ciszej tam na górze!”
+> Przeprosić i zejść z ciastem
++ Sąsiad jest kretem wielkości wołu, kolekcjonuje monety i nie miał gości od wojny. {!food -5, gold 75}
+> Zatupać [50]
++ Wyniósł się z hałasem, porzucając połowę zbiorów. {gold 95}
+- Wyniósł się w górę. {!manpower -1, dmg 20}
+
+== fur_king | Król futer | ice,trade
+Gruby kupiec w dwudziestu futrach nie może wstać. Prosi, żeby ktoś kupił choć pięć.
+> Kupić pięć
++ Wstał, podziękował i odkryło się, że pod futrami był drugi, chudszy kupiec. Ten też sprzedaje. {!gold -15, goods 35}
+> Pomóc mu usiąść wygodniej
++ Z wdzięczności zdradził zatokę, gdzie foki same przynoszą ryby. {food 35, !unity 3}
+
+== frozen_waterfall | Zamarznięty wodospad | ice,isle
+Wodospad zamarzł w pół ruchu. W środku, jak w szybie, stoją drzwi.
+> Wykuć przejście [60]
++ Za drzwiami jest spiżarnia dawnych łowców: mięso, smalec i mrożone jagody, świeże jak w dniu zamknięcia. {food 55, goods 8}
+- Lód jęknął i przypomniał sobie, że jest wodą. {dmg 40}
+> Poczekać na słońce
++ Za drzwiami był tylko drugi wodospad. Ale jaki. {!unity 6, delay 3}
+
+== snow_owl_mail | Sowa z zaproszeniem | ice,mystery
+Biała sowa upuszcza kopertę: „Bal w Pałacu Szronu, dziś, stroje wieczorowe, broń w szatni”.
+> Iść na bal [55]
++ Lodowe damy tańczą lekko, a pamiątki z balu nie topnieją. {gold 70, !magic 12}
+- Kto tańczy do rana, ten zostaje do wiosny. {delay 6, !manpower -1}
+> Wysłać sam bosmana
++ Wrócił z orderem i odmawia wyjaśnień. {!influence 7}
+
+== coral_school | Szkoła pływania | reef,fish
+Stare żółwice uczą młode, jak omijać sieci. Wasza sieć służy za pomoc naukową.
+> Pozwolić na lekcję
++ Po lekcji żółwice pokazały w zamian, gdzie sieć jest potrzebna. {food 45}
+> Zaciągnąć sieć [70]
++ Obiad na tydzień. Nikt nie patrzy na talerz. {food 50, !unity -4}
+- Uczennice zdały celująco. Sieć jest w kawałkach. {dmg 10}
+
+== reef_organ | Rafa gra | reef,mystery
+Przypływ przeciska się przez dziury w koralu i rafa gra jak organy. Melodia zmienia się, gdy statki się zbliżają.
+> Zagrać na niej kotwicą [50]
++ Trafiony akord otworzył skałę. W środku leżały nuty w złotych okładkach. {gold 80, !soc 10}
+- Trafiony akord otworzył burtę. {dmg 45}
+> Wysłuchać do końca
++ Nikt nie umie powiedzieć, o czym to było, ale wszyscy płakali. {!unity 10}
+
+== sunk_garden_party | Przyjęcie podwodnych ogrodników | reef,trade
+Z wody wystają parasole. Pod parasolami, po szyję w wodzie, ktoś elegancki pije coś z muszli.
+> Dołączyć w ubraniu
++ Mokro, uprzejmie i owocnie. Zamówili stałe dostawy parasoli. {mod Parasole dla podwodnych|gold 4|10}
+> Zapytać o cenę muszli [65]
++ Oddali cały kosz, bo „te już niemodne”. {gold 55, item sea_singing_shell}
+- O pieniądzach przy stole się nie mówi. {!influence -3}
+
+== hail_of_iron | Grad z żelaza | storm
+Z chmury leci grad i brzęczy. Każda grudka to kulka żelaza, wciąż gorąca.
+> Rozpiąć żagle jak siatkę [55]
++ Pół ładowni kulek i jeden nowy sposób na robienie śrutu. {ore 40, alloys 8}
+- Żagle są teraz siatką na stałe. {dmg 40, ore 15}
+> Schować się pod pokładem
++ Brzęczało do wieczora. Rano zamieciono pokład, a śmieci sprzedano kowalowi. {ore 18}
+
+== wind_debt | Wiatr wystawia rachunek | storm,mystery
+O świcie na maszcie wisi rachunek: „Za usługi, dwanaście dni, wiatr północno-zachodni”. Podpis nieczytelny, pieczęć mokra.
+> Zapłacić monetą rzuconą pod wiatr
++ Pokwitowanie przyszło natychmiast. Wieje jak trzeba. {!gold -15, !unity 6}
+> Zakwestionować jeden dzień
++ Odpisał, że racja, i zwrócił różnicę, w cudzych kapeluszach. {gold 25}
+> Podrzeć [40]
++ Cisza, potem śmiech gdzieś wysoko. {!unity 5}
+- Usługa została wstrzymana. {delay 6}
+
+== pirate_school | Szkoła piratów | pirate,isle
+Na plaży dwunastu nastolatków z opaskami na oczach ćwiczy złowrogi śmiech. Nauczyciel jest bliski płaczu.
+> Dać im lekcję [75 +warships.05]
++ Praktyki trwały kwadrans. Nauczyciel poprosił o azyl. {!manpower 4, !unity 4}
+- Najzdolniejsza uczennica odcumowała Wam szalupę. {!gold -15, !unity 3}
+> Pochwalić śmiech
++ Uczniowie zdradzili z wdzięczności, gdzie szkoła trzyma „pomoce naukowe”. {gold 60, alloys 8}
+
+== corsair_queen | Królowa Czarnej Rafy | need warships>=2 | tags pirate | w=1.5
+Cztery żagle, czerwone latarnie i kobieta w srebrnym napierśniku. Nie strzela. Podnosi kielich.
+> Podnieść kielich
++ „Dziś nie walczę. Dziś mam urodziny”. Podarowała skrzynię i radę, żeby jutro już tu nie być. {gold 65, !influence 5}
+> Zaatakować, póki pije [50 +warships.07]
++ Kielich był pusty, a ona trzeźwa, ale to i tak za mało. {battle corsairs 2, gold 160, item sea_pirate_flag}
+- Kielich był sygnałem. {battle corsairs 5, gold 220, item sea_pirate_flag}
+> Zaproponować pojedynek kapitanów [45]
++ Trzy złożenia, jeden rozcięty pióropusz i uczciwie wypłacony zakład. {gold 110, !influence 8}
+- Trzy złożenia, jedna blizna i uczciwie wypłacony zakład. {!gold -40, !influence 3}
+
+== spy_glass_city | Miasto kupców na palach | trade | w=1.3
+Tysiąc domów na palach, most nad mostem i cło za cień rzucany na cudzy pomost.
+> Otworzyć tu przedstawicielstwo
++ Wynajęto pokój z widokiem na trzy banki. Zyski przychodzą co miesiąc. {!gold -35, mod Kantor na palach|gold 5|12}
+> Sprzedać wszystko, co nieprzybite
++ Kucharz wciąż szuka chochli. {gold 60}
+> Kupować od dzieci na dolnych pomostach [65]
++ Dzieci znajdują w mule rzeczy, których dorośli nie szukają. {!gold -15, gold 45, item sea_brass_compass}
+- Dzieci liczą lepiej niż intendent. {!gold -30}
+
+== weighing | Waga serc | mystery,isle
+W świątyni na skale stoi waga. Na jednej szali leży pióro, druga czeka. Strażnik ma głowę ptaka i mnóstwo czasu.
+> Położyć swoje serce, czyli powiedzieć prawdę [60 +stories.05]
++ Szale wyrównały się. „Rzadkość” mruknął strażnik i oddał pióro. {!unity 10, gold 50}
+- Szala opadła z hukiem. Wszyscy usłyszeli, co kapitan myśli o zupie. {!unity -4}
+> Położyć mieszek z monetami
++ Waga jest wagą. Strażnik wydał resztę, w starszej walucie. {gold 30}
+
+== glowing_tide | Świecący przypływ | fish,reef
+Każda fala świeci na błękitno. Kto zanurzy rękę, ten świeci do rana.
+> Płynąć nocą bez lamp [70]
++ Ławice widać jak na dłoni. {food 50, !magic 6}
+- Was też widać jak na dłoni. {battle pirates 2, gold 60}
+> Namalować tym znaki na burtach
++ Najładniejsza flota na wszystkich morzach, przynajmniej do pierwszego deszczu. {!unity 7}
+
+== harpooner | Harpunniczka bez statku | beast
+Siedzi na grzbiecie martwego potwora, dłubie w zębie i mówi, że to był ten mały.
+> Zabrać ją i popłynąć na dużego [55 +warships.07]
++ Rzuciła raz. Raz wystarczył. {battle beast 1, gold 130, item sea_kraken_beak}
+- Duży miał rodzinę. {battle beast 2, gold 170}
+> Kupić małego
++ Ma z osiem sążni. „Drobnica” mówi i liczy monety. {!gold -15, food 40, goods 15}
+
+== debt_of_sea | Morze oddaje | mystery | w=0.8
+Przy burcie wypływają rzeczy zgubione w dzieciństwie: drewniany konik, nożyk, czapka. Każdy poznaje swoje.
+> Pozwolić każdemu wyłowić, co jego
++ Nikt nie zapytał, skąd morze wie. {!unity 12}
+> Poszukać rzeczy zgubionych przez bogatszych [55]
++ Pewna hrabina zgubiła w dzieciństwie bardzo dużo. {gold 85}
+- Morze oddaje, ale nie lubi, gdy się przebiera. {dmg 35}

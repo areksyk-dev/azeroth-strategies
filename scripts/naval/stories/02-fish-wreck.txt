@@ -1,0 +1,347 @@
+== silver_shoal | Srebrna ławica | fish
+Woda gotuje się od ryb. Sieci trzeszczą, zanim ktokolwiek zdąży je zarzucić.
+> Łowić do pełna [75]
++ Pokład śliski, ręce krwawią, ładownie pełne. {food 80}
+- Sieć pękła pod ciężarem i zabrała ze sobą dźwig. {food 20, dmg 15}
+> Zostać dzień dłużej i solić na miejscu
++ Cała załoga pachnie solą i śledziem, ale ryba dojedzie do kraju. {food 60, goods 10, delay 3}
+
+== rival_fishers | Cudze łowisko | fish
+Sześć kutrów zagradza drogę. Starszyzna krzyczy, że ławica należy do ich dziadków, a teraz do nich.
+> Podzielić łowisko [70]
++ Dzielono uczciwie, liną z węzłami. Wieczorem wspólna zupa. {food 45, !unity 4}
+- Starszyzna nie umie dzielić, umie za to rzucać harpunem. {!manpower -1, food 10}
+> Przepędzić [70 +warships.1]
++ Kutry odpłynęły. W powietrzu zostało kilka słów, które trudno zapomnieć. {food 70, !influence -4}
+- Po kutry przypłynęli starsi bracia. {battle smugglers 2, food 60}
+> Kupić od nich połów
++ Uczciwa cena, uczciwa ryba. {!gold -20, food 55}
+
+== giant_crab | Krab w skrzyni | fish
+W sieci siedzi krab rozmiaru stołu. Pod odwłokiem kurczowo trzyma okutą skrzynkę i nie zamierza jej oddać.
+> Wymienić się na coś błyszczącego [65]
++ Oddał skrzynkę za mosiężny czajnik. Wygląda na zadowolonego. {gold 55}
+- Wziął czajnik i skrzynkę. {!gold -5}
+> Ugotować
++ Kolacja dla dwudziestu, a skrzynka na deser. {food 25, gold 30}
+> Zatrudnić jako strażnika ładowni
++ Szczurów nie ma od środy. {!unity 5, food 10}
+
+== oyster_bed | Ławica ostryg | fish,reef
+Dno na głębokości jednego oddechu usiane jest muszlami wielkimi jak talerze.
+> Nurkować na zmianę [70]
++ Trzy dni nurkowania, worek pereł i ani jednego rekina. {gold 75, item sea_pearl_string}
+- Był jeden rekin. {!manpower -1, gold 25}
+> Zebrać tylko z wierzchu
++ Niewiele, ale spokojnie. {gold 30, food 15}
+
+== talking_fish | Ryba z pierścieniem | fish
+W brzuchu dorsza leży pierścień z herbem. Kucharz przysięga, że ryba przed śmiercią westchnęła.
+> Oddać pierścień rodowi z herbu
++ Rodowa hrabina szukała go od czterdziestu lat i nie zapomina przysług. {!influence 10}
+> Sprzedać [80]
++ Jubiler nie pytał. {gold 50}
+- Jubiler zapytał. Pierścień jest z listy skradzionych. {!influence -4}
+> Rozciąć pozostałe dorsze
++ W całym połowie był jeszcze jeden guzik i łyżka z tym samym herbem. Ktoś wyrzucił do morza całą zastawę. >>table_silver
+
+== table_silver | Srebra hrabiny | chain
+Na mieliźnie, w metrze wody, błyszczy reszta zastawy: widelce, cukiernica, waza. Obok leży walizka i lina przywiązana do kotwicy.
+> Zebrać srebra
++ Komplet na dwadzieścia cztery osoby, brakuje jednej łyżki. Ją zjadł dorsz. {gold 85}
+> Pociągnąć za linę [55]
++ Na końcu liny była skrzynia, o której hrabina wolała nie wspominać. {gold 60, item sea_sunken_seal}
+- Na końcu liny był kamerdyner. {!unity -4}
+
+== net_mermaid | Coś w sieci mówi | fish,mystery
+Pół kobieta, pół tuńczyk, w całości wściekła. Żąda zwolnienia, odszkodowania i grzebienia.
+> Wypuścić i dać grzebień
++ Z wody wyleciał grad ryb, a na końcu grzebień. Z perłowej masy, znacznie lepszy. {food 40, gold 35}
+> Zażądać okupu od jej ludu [40 +warships.04]
++ Lud zapłacił. I zapamiętał. {gold 90, mark sea_folk_angry}
+- Lud nie zapłacił. Lud przegryzł stery. {dmg 45, mark sea_folk_angry}
+> Zapytać, co wie o tych wodach
++ Wie wszystko i mówi chętnie, głównie o sobie. Między zdaniami padło jednak miejsce. >>coral_gate
+
+== sea_folk_revenge | Morski lud pamięta | need +sea_folk_angry w=3
+Wokół statków wynurzają się głowy. Dziesiątki. Pośrodku znajoma twarz z grzebieniem.
+> Przeprosić i oddać okup
++ Policzyli monety, skinęli głowami i zniknęli. Woda zrobiła się jakby lżejsza. {!gold -40, !unity 6}
+> Stanąć do walki [50 +warships.07]
++ Odpłynęli, zostawiając włócznie z kości i muszlę, która nie przestaje śpiewać. {item sea_singing_shell, dmg 20}
+- Statki przybijali do dna własnymi kotwicami. {dmg 75}
+> Zagrać im coś na skrzypcach [60]
++ Okazało się, że lubią walca. {!unity 10}
+- Okazało się, że nie lubią walca. {dmg 35}
+
+== coral_gate | Koralowa brama | chain
+Dwa koralowe słupy i łuk. Po drugiej stronie woda jest cieplejsza, a ryby pływają w szeregach.
+> Wpłynąć do środka [60]
++ Ogrodnicy raf przyjęli gości z rezerwą i wypuścili z podarkiem. {item sea_coral_crown, food 25}
+- Szeregi ryb zwarły się za rufą. Wypłynięcie kosztowało sporo farby i trochę desek. {dmg 35}
+> Zostawić dar przy bramie
++ Rano dar zniknął, a na jego miejscu leżały perły. {!goods -5, gold 60}
+
+== cursed_catch | Połów, który patrzy | fish,ghost
+Wszystkie ryby w sieci mają ludzkie oczy. Żadna nie mruga.
+> Wyrzucić natychmiast
++ Sieć poleciała razem z nimi. Nikt nie żałował. {!gold -5}
+> Spojrzeć w oczy największej [45]
++ Zobaczono w nich statek, noc i miejsce, gdzie rzucono kotwicę. Miejsce jest niedaleko. >>drowned_anchor
+- Bosman odtąd nie mruga. {!unity -4}
+> Ugotować dla ochotników
++ Ochotnicy śnili o cudzych domach. Jeden zapamiętał, gdzie w kominku jest skrytka. {gold 40}
+
+== drowned_anchor | Kotwica topielców | chain
+Na dnie, przy łańcuchu, stoi cała załoga. Stoi, bo ma buty nalane ołowiem. Ktoś ich tak zostawił.
+> Pochować ich, jak należy
++ Trwało to cały dzień. Wieczorem przyszła lekka bryza i zapach domowego chleba. {!unity 12}
+> Zabrać skrzynię, której pilnują [55]
++ Nikt się nie poruszył. Skrzynia była pełna. {gold 95}
+- Jeden się poruszył. {!manpower -2, dmg 20}
+
+== fish_rain | Deszcz śledzi | fish,storm
+Z czystego nieba spadają śledzie. Świeże, żywe i wyraźnie zdziwione.
+> Podstawić beczki
++ Najkrótszy połów w historii floty. {food 55}
+> Płynąć tam, skąd nadciąga chmura [55]
++ Wir wodny podnosi ławicę, a z nią to, co leżało na dnie. Moneta trafiła kucharza w czoło. {gold 60, food 20}
+- Wir wodny podnosi wszystko. {dmg 50}
+
+== kelp_forest | Las wodorostów | fish
+Brunatne liście wysokie jak dęby oplatają stery. Między nimi coś krąży spokojnie i z namysłem.
+> Wyciąć drogę [70]
++ Suszone wodorosty aptekarze kupują na funty. {goods 18, gold 15}
+- Las odrasta szybciej, niż ludzie tną. {delay 5, dmg 10}
+> Zobaczyć, co krąży [60]
++ Foki. Wielka rodzina fok, która zagnała ławicę prosto w sieci. {food 50}
+- To nie była foka. >>bitten_nets
+
+== old_fisher | Rybak bez cienia | fish,mystery
+Stoi w łódce i zarzuca wędkę bez haczyka. Słońce świeci mocno, a pod nim na wodzie niczego nie widać.
+> Zapytać, co łowi
++ „Czas” odpowiedział i oddał kapitanowi dwa dni, których mu brakowało. {!unity 5, food 10}
+> Pożyczyć wędkę [50]
++ Wyciągnęli kieszonkowy zegar, który chodzi według czyjegoś innego morza. {item sea_tide_clock}
+- Wyciągnęli wczoraj. Trzeba było je przeżyć jeszcze raz. {delay 4}
+
+== salt_flats | Solne tarasy | fish,isle
+Ktoś dawno temu wykuł w skale baseny. Morze samo wlewa się i odparowuje, a sól bieleje w słońcu.
+> Zebrać sól
++ Sól jest biała, czysta i niczyja. {goods 20, food 10}
+> Odszukać tych, co to zbudowali [55]
++ Na ostatnim tarasie siedział dziad z łopatą i księgą. Miał dość pracy, chciał kupca. {item sea_salt_ledger, gold 20}
+- Znaleziono tylko łopaty, ustawione równo i po dwie. {}
+
+== eel_light | Węgorze jak błyskawice | fish
+Sieć świeci na niebiesko. Kto ją dotknie, siada i przez chwilę mówi wierszem.
+> Wyciągać drewnianymi hakami [70]
++ Uczeni chcą wszystkie, najlepiej żywe. {!eng 18, gold 20}
+- Zapomniano, że haki mają gwoździe. {!manpower -1}
+> Wypuścić
++ Odpłynęły jak błyskawica, która zmieniła zdanie. {}
+
+== shark_wedding | Kręgi rekinów | fish,beast
+Setka rekinów krąży w idealnym kole. W środku leży spokojna, jasna plama wody.
+> Wpłynąć do środka [50 +ships.03]
++ W środku unosiła się bryła szarej ambry wielka jak cielę. Rekiny patrzyły z wyrzutem. {gold 110}
+- Koło się zacisnęło. {dmg 45, !manpower -1}
+> Policzyć je i odpłynąć
++ Sto dwanaście. Rybacy zapłacą, żeby wiedzieć, gdzie nie łowić. {gold 20, !eng 6}
+
+== twin_boat | Kuter bliźniak | fish,mystery
+Naprzeciwko płynie taki sam statek z taką samą załogą. Tamten kapitan też właśnie podniósł lunetę.
+> Pomachać
++ Tamci odmachali z półsekundowym opóźnieniem i odpłynęli. Lewa strona pokładu jest teraz prawą. {!unity 3}
+> Zaproponować wymianę towarów [60]
++ Tamci mieli dokładnie to samo, tylko więcej. {goods 15, gold 25, food 15}
+- Tamci też chcieli oszukać. Remis. {}
+
+== hull_giant | Kadłub jak katedra | wreck
+Wrak jest tak wielki, że w ładowni urosły drzewa. Między żebrami gnieżdżą się mewy.
+> Rozebrać dębowe wręgi
++ Dąb leżał w słonej wodzie sto lat i jest twardy jak żelazo. {wood 55}
+> Szukać kajuty kapitana [55]
++ Drzwi były zabite gwoździami od środka. {gold 70, item sea_captains_astrolabe}
+- Podłoga katedry była zbutwiała. {!manpower -1, dmg 5}
+> Podążyć za światłem w głębi
++ To świetlik. Cały rój siedzi na czymś, co kiedyś było ładunkiem lamp. >>lamp_hold
+
+== lamp_hold | Ładownia lamp | chain
+Tysiąc szklanych lamp zawiniętych w słomę. Każda dziesiąta wciąż świeci, choć nikt jej nie zapalił.
+> Zabrać świecące
++ Uczeni wyrwą je sobie z rąk. {!magic 22, gold 20}
+> Zabrać wszystkie, jak leci [60 +transports.05]
++ Rozbiła się tylko połowa. {gold 60, goods 20}
+- Rozbiły się wszystkie naraz i przez chwilę było bardzo jasno. {dmg 40}
+
+== wreck_survivor | Ktoś stuka w kadłub | wreck
+Z odwróconego dnem do góry wraku dochodzi stukanie. Równe, cierpliwe, trzy razy i przerwa.
+> Wyrąbać otwór [65]
++ W kieszeni powietrza siedziały trzy osoby i papuga. Papuga zna sygnały floty przemytników. >>parrot
+- Powietrze uciekło szybciej, niż wchodziły topory. {!unity -5}
+> Odstukać
++ Stukanie zmieniło się w wesoły rytm. Rozbitkowie wypłynęli sami, tylko czekali na sygnał. {gold 35, !unity 5}
+
+== parrot | Papuga świadek | chain
+„Trzy w lewo, dwie w dół, uważaj na hak!” powtarza papuga i przekrzywia głowę, jakby czekała na pytanie.
+> Zrobić, co mówi [65]
++ Trzy skały w lewo, dwa sążnie w dół, hak ominięty. {goods 30, gold 60}
+- Lewo papugi to nie lewo ludzi. {dmg 30}
+> Sprzedać papugę
++ W trakcie licytacji ujawniła tajemnice trzech kupujących. Cena wzrosła. {gold 55}
+
+== salvage_race | Wyścig do wraku | wreck,pirate
+Do tego samego wraku pędzą trzy slupy łowców. Mają bliżej, Wy macie lepszy wiatr.
+> Ścigać się [55 +warships.03]
++ O długość bukszprytu. Kto pierwszy, ten wybiera. {gold 70, wood 20}
+- Wrak był pusty już w chwili, kiedy dopłynęli tamci. Wściekli szukają kogoś do bicia. {battle raiders 1, gold 30}
+> Dać salwę ostrzegawczą [60 +warships.1]
++ Slupy zawróciły. Wrak nie musi się spieszyć. {gold 60, stone 15}
+- Odpowiedzieli celniej. {battle raiders 3, gold 70}
+> Zaproponować spółkę
++ Dzielą na głowy, a głów mają mniej. {gold 45, goods 10}
+
+== cannon_cargo | Działa na dnie | wreck
+Na sześciu sążniach leżą równo ułożone lufy. Królewskie, z orłem, nigdy nieużyte.
+> Wyciągnąć kołowrotem [65 +transports.05]
++ Dwanaście dział wróci do służby, choć pod innym orłem. {alloys 25}
+- Trzynasta lufa zerwała linę i dwa pokłady. {alloys 10, dmg 35}
+> Sprawdzić, kto je zatopił [55]
++ W komorze są listy: arsenał zatopiono celowo, na rozkaz. Ktoś zapłaci, by ten rozkaz nie wypłynął. {gold 80}
+- Listy zmieniły się w papkę. {}
+
+== ship_in_bottle | Statek w butelce | wreck,mystery
+W kajucie wraku stoi butelka, w niej maleńki okręt. Na jego pokładzie coś się porusza.
+> Rozbić butelkę [45]
++ Huk, błysk i obok kołysze się pełnowymiarowy slup z bardzo zdziwioną załogą. Dołączyli z wdzięczności. {w+1}
+- Huk, błysk i chmura drzazg pełnego wymiaru. {dmg 60}
+> Zabrać w całości
++ Maleńka załoga dostała okruszek i nową nazwę kursu. {!magic 14, !unity 4}
+
+== diary | Dziennik okrętowy | wreck
+Ostatni wpis: „Skręcamy na wschód, mimo wszystko”. Poprzednie strony ktoś wyrwał, a potem włożył z powrotem w złej kolejności.
+> Ułożyć strony [70]
++ „Mimo wszystko” oznaczało mimo skarbu na pokładzie. Kurs jest jasny. >>east_anyway
+- Kolejność była dobra. To kapitan był pomieszany. {}
+> Oddać rodzinie kapitana
++ Wdowa czytała całą noc. Rano podpisała list polecający. {!influence 8}
+
+== east_anyway | Na wschód, mimo wszystko | chain
+Pod wschodnim urwiskiem leżą szczątki rufy i jedna całkiem sucha skrzynia na półce skalnej, wysoko nad wodą.
+> Wspiąć się [60]
++ Kapitan wspiął się tu ostatniego dnia i nie zszedł. Trzyma na kolanach mapę w srebrnej tubie. {gold 70, mark silence_a}
+- Półka była uczciwa tylko z wyglądu. {!manpower -1}
+> Zestrzelić skrzynię [55 +warships.06]
++ Jedna kula, jedna skrzynia, minimalne straty wśród zawartości. {gold 85}
+- Kula trafiła idealnie w środek. {gold 15}
+
+== sealed_hold | Zalutowana ładownia | wreck
+Luk zalano ołowiem. Na wierzchu wyryto pięcioma językami: „Nie”.
+> Otworzyć [45 +warships.04]
++ W środku spał ładunek przypraw, a ostrzeżenie miało zniechęcić celników. {goods 45}
+- W środku nic nie spało. {dmg 40, !manpower -2} >>loose_thing
+> Dopisać „Naprawdę nie” i odpłynąć
++ Szósty język, ładny charakter pisma. {!unity 4}
+> Zabrać sam ołów
++ Ołów to też towar. Luk pozostał zamknięty zwykłymi gwoździami. Chyba wystarczą. {ore 20}
+
+== loose_thing | To, co wyszło z ładowni | chain
+Nocą na pokładzie słychać mokre kroki. Rano brakuje świec, mydła i jednego oficera, który znajduje się dopiero na maszcie.
+> Zastawić pułapkę z mydłem [60]
++ Małe, futrzaste i bardzo lubi mydło. Zostało maskotką. {!unity 8}
+- Zjadło pułapkę. I liny. {dmg 25}
+> Zostawić mu szalupę pełną świec
++ Odpłynęło samo, wiosłując ogonem. {}
+
+== treasure_fleet | Trzy kadłuby w rzędzie | wreck
+Skarbowa flota leży tak, jak płynęła: gęsiego. Ostatni statek jest otwarty jak puszka. Pierwszy nie.
+> Zacząć od pierwszego [50 +transports.05]
++ Sztaby były pomalowane na czarno, żeby udawać balast. Udawały do dziś. {gold 140}
+- Zapadł się, jakby tylko na to czekał. {gold 30, dmg 25}
+> Zacząć od ostatniego
++ Resztki po resztkach, ale z trzech statków. {gold 50}
+> Sprawdzić, co otworzyło ostatni [55 +warships.05]
++ Ślady zębów prowadzą do jaskini. Mieszkaniec wyszedł, a w środku gromadził błyskotki. {gold 95, item sea_kraken_beak}
+- Mieszkaniec był w domu. {battle beast 1, gold 100}
+
+== figurehead | Galion, który płacze | wreck,ghost
+Drewniana kobieta z dzioba wraku ma mokre policzki, choć stoi wysoko nad wodą.
+> Zabrać ją na własny dziób
++ Od tej pory statek sam omija skały. {!unity 8, mark figurehead}
+> Zapytać, co się stało [55]
++ Szept trwał do świtu. Imię zdrajcy, zatoka i liczba skrzyń. >>traitor_bay
+- Milczy. Ale patrzy. {}
+
+== figurehead_guides | Galion odwraca głowę | need +figurehead w=2
+Drewniana kobieta na dziobie patrzy dziś w lewo. Wczoraj patrzyła prosto.
+> Skręcić w lewo
++ Za cyplem mgły stała przygotowana na Was zasadzka. Teraz to Wy zachodzicie ją od tyłu. {battle pirates 2, gold 90, goods 20}
+> Płynąć prosto [40]
++ Za rufą rozległ się huk. Cudza salwa trafiła w puste miejsce, gdzie Was nie było. {}
+- Należało skręcić w lewo. {dmg 45}
+
+== traitor_bay | Zatoka zdrajcy | chain
+Zdrajca zestarzał się w pięknym domu nad zatoką. Na widok żagli odkłada fajkę, jakby czekał.
+> Osądzić go [70 +warships.05]
++ Oddał skrzynie bez słowa i poprosił, żeby galion spojrzał w inną stronę. {gold 95, !unity 5}
+- Miał jeszcze przyjaciół. {battle corsairs 2, gold 90}
+> Wysłuchać jego wersji
++ Jego wersja ma sens i świadka. Skrzynie i tak oddał. {gold 60, !influence 6}
+
+== copper_nails | Miedziane dno | wreck
+Kadłub obito miedzią, zieloną jak trawa. Zdejmuje się ją płatami, jak skórkę z pomarańczy.
+> Zdjąć, ile się da
++ Pięć dni pracy, każdy ma zielone ręce. {ore 40, delay 3}
+> Obić nią własne statki [65]
++ Fale ześlizgują się po miedzi. Cieśla chodzi dumny jak paw. {dmg -40, !eng 6}
+- Gwoździe były za długie. {dmg 20}
+
+== wine_cellar | Piwnica winna pod wodą | wreck,trade
+Dwieście butelek dojrzewało na dnie w idealnej ciemności. Korki trzymają.
+> Zawieźć je do kraju
++ „Rocznik topielca” pójdzie po cenie okrętu. {goods 25, gold 40}
+> Spróbować jednej na miejscu [70]
++ Załoga zaśpiewała wszystkie zwrotki, nawet te, których nie zna nikt. {!unity 9, goods 10}
+- Spróbowali dwudziestu. {delay 4, goods 8}
+
+== bronze_giant | Brązowa dłoń | wreck,isle
+Z wody wystaje dłoń z brązu, każdy palec większy od człowieka. Reszta posągu stoi na dnie i patrzy w górę.
+> Odpiłować palec [60]
++ Najcięższy palec, jaki ktokolwiek przeniósł przez burtę. {ore 35, gold 20}
+- Dłoń się zacisnęła. Na szczęście powoli. {dmg 40}
+> Odczytać napis na nadgarstku [65]
++ „Trzymam się. A Ty?” Filozofowie będą zachwyceni. {!soc 20}
+- Glony mają na ten temat inne zdanie. {}
+
+== flotsam_trail | Ślad ze skrzynek | wreck
+Pojedyncza skrzynka, za sto metrów druga, potem trzecia. Jak okruchy zostawione dla kogoś w lesie.
+> Iść po śladzie [60]
++ Na końcu dryfuje kupiec na desce. Zrzucał skrzynki, żeby ktoś go znalazł. Zapłacił resztą. {goods 25, gold 35}
+- Na końcu był wystający z wody hak i ktoś, kto na nim łowi statki. {dmg 35, goods 15}
+> Zebrać te najbliższe
++ Trzy skrzynki herbaty, lekko słonej. {goods 15}
+
+== ghost_captain_debt | Dług z dna | wreck,ghost
+W sejfie wraku leży weksel. Wystawiony na nazwisko kapitana Waszej wyprawy. Z datą sprzed stu lat.
+> Zapłacić
++ Monety wpadły do wody i nie zrobiły pluska. Za to wiatr zrobił się bardzo uprzejmy. {!gold -20, !unity 8}
+> Podrzeć [50]
++ Papier zazgrzytał jak zęby. Nic więcej. {gold 30}
+- Wierzyciel przypłynął osobiście. {battle ghosts 2, gold 60}
+
+== twin_wrecks | Splecione statki | wreck
+Dwa wraki zderzyły się i zatonęły w uścisku. Na jednym bandera kupiecka, na drugim żadna.
+> Przeszukać kupca
++ Porządny, nudny, pełen ładunek. {goods 28}
+> Przeszukać tego bez bandery [55]
++ Kasa piratów, a w niej rejestr kryjówek. >>hideout_list
+- Kasa piratów, pusta. Wspólnicy byli szybsi. {}
+
+== hideout_list | Spis kryjówek | chain
+Rejestr wymienia pięć zatok. Cztery przekreślone. Przy piątej dopisek: „ciotka”.
+> Odwiedzić ciotkę [60 +warships.06]
++ Ciotka jest hersztem, ale zmęczonym. Oddała schowek w zamian za nową tożsamość i kota. {gold 100}
+- Ciotka jest hersztem. {battle pirates 3, gold 120}
+> Sprzedać spis straży portowej
++ Straż zapłaciła i zapomniała spytać, skąd spis. {gold 50, !influence 6}

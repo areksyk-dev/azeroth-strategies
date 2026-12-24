@@ -18,6 +18,9 @@ import { DiplomacyPanel } from "./ui/DiplomacyPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { EventPopup } from "./ui/WildsPanel";
+import { FleetPanel } from "./ui/FleetPanel";
+import { SeaStory } from "./ui/SeaStory";
+import { SeaBattleView } from "./battle/SeaBattleView";
 import { sandboxScenario } from "../shared/sandbox";
 import { TestBattle } from "./battle/TestBattle";
 import { TownView } from "./battle/TownView";
@@ -71,6 +74,8 @@ export function App({ data: rawData }: { data: GameData }) {
   const [toast, setToast] = useState<string | null>(notice);
   /** A campaign battle open in the battle view: the waiting one (deploying) or one fought earlier (replay). */
   const [fight, setFight] = useState<{ record: number; deploying: boolean } | null>(null);
+  /** A sea battle being watched, by its record. */
+  const [seaBattle, setSeaBattle] = useState<number | null>(null);
   const lastSpeed = useRef(1);
   const changeRegionView = useCallback((region: Id | null) => {
     setRegional(region);
@@ -158,6 +163,12 @@ export function App({ data: rawData }: { data: GameData }) {
     if (pendingBattle != null && client.speed > 0) setSpeed(0);
   }, [pendingBattle]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // So does an expedition that waits for an answer.
+  const seaQuestion = state.naval?.voyages.find((v) => v.faction === state.player && v.phase === "decision")?.id;
+  useEffect(() => {
+    if (seaQuestion != null && client.speed > 0) setSpeed(0);
+  }, [seaQuestion]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = async (toFile: boolean) => {
     const s = await client.save();
     if (toFile) {
@@ -185,6 +196,11 @@ export function App({ data: rawData }: { data: GameData }) {
   const openAlert = (target: CampaignAlertTarget) => {
     setAlertPanel((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
     setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : "realm");
+  };
+  const focusPoint = (x: number, y: number) => {
+    setRegional(null);
+    setTab(null);
+    setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
   const focusUnit = (id: number | null) => {
     setSelectedUnit(id);
@@ -218,7 +234,7 @@ export function App({ data: rawData }: { data: GameData }) {
         focus={focus}
         regional={regional}
         onRegionView={changeRegionView}
-        atlasOpen={elwynnOpen}
+        atlasOpen={elwynnOpen || seaBattle !== null}
         onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
         dayFraction={client.dayFraction}
         selectedUnits={selectedUnits}
@@ -231,6 +247,7 @@ export function App({ data: rawData }: { data: GameData }) {
         }}
         onOrder={(id, at) => setCtx({ ...at, city: id })}
         onContext={setCtx}
+        onFleets={() => { setAlertPanel(undefined); setTab("fleets"); }}
         onSelect={(id) => {
           setSelected(id);
           if (id) setTab("region");
@@ -256,6 +273,8 @@ export function App({ data: rawData }: { data: GameData }) {
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
+      {tab === "fleets" && <FleetPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
+        onFocusCity={focusCity} onFocusPoint={focusPoint} onBattle={setSeaBattle} />}
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
@@ -276,7 +295,12 @@ export function App({ data: rawData }: { data: GameData }) {
           {state.log[state.log.length - 1].text}
         </button>
       )}
-      {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onBattle={(record) => setFight({ record, deploying: false })} />}
+      {!fight && !newestNotice && !state.war?.pending && <SeaStory data={data} engine={engine} onCommand={onCommand} />}
+      {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onSeaBattle={setSeaBattle} onBattle={(record) => setFight({ record, deploying: false })} />}
+      {(() => {
+        const record = seaBattle == null ? undefined : state.naval?.battles.find((b) => b.id === seaBattle);
+        return record && <SeaBattleView data={data} record={record} onClose={() => setSeaBattle(null)} />;
+      })()}
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}

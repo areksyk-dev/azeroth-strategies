@@ -25,7 +25,7 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [content, campaign, research, wilds, diplomacy, naval, items] = await Promise.all([
+  const [content, campaign, research, wilds, diplomacy, naval, items, stories] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
@@ -33,12 +33,13 @@ export async function loadGameData(params = new URLSearchParams(location.search)
     json<DiplomacyDef>("content/diplomacy.json"),
     json<NavalDef>("content/naval.json"),
     json<ItemDef[]>("content/items.json"),
+    json<NavalDef["stories"]>("content/sea-stories.json"),
   ]);
   // ?realm=<faction id>: the realm the player leads (one of the scenario's playable ones).
   const realm = campaign.scenario.factions.find((f) => f.id === params.get("realm") && f.playable);
   const scenario = realm ? { ...campaign.scenario, playerFaction: realm.id } : campaign.scenario;
   content.items = items;
-  content.naval = naval;
+  content.naval = { ...naval, stories };
   content.diplomacy = diplomacy;
   content.research = research;
   content.wilds = wilds;
