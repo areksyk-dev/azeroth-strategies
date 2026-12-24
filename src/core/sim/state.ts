@@ -1,5 +1,6 @@
 import type { WarState } from "./war";
 import type { DiplomacyState } from "./diplomacy";
+import type { TradeState } from "./trade";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
@@ -195,6 +196,8 @@ export interface GameState {
   war?: WarState;
   /** Relations, treaties, claims, wars and peace. Created on first use. */
   diplomacy?: DiplomacyState;
+  /** Market prices, contracts and trade ties. Created on first use. */
+  trade?: TradeState;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {

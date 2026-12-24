@@ -1,0 +1,53 @@
+{
+  "name": "Wolny Rynek",
+  "trader": "Kantor w Booty Bay",
+  "desc": "Kantor kupi i sprzeda każdy towar każdemu, kto ma złoto. Kurs jest jeden dla całego świata: im więcej towaru trafia na rynek, tym jest tańszy.",
+  "defaultGood": { "price": 3, "depth": 200 },
+  "untradable": ["influence", "unity", "manpower", "research", "research_magic", "research_engineering", "research_society"],
+  "goods": {
+    "food": { "price": 1, "depth": 500 },
+    "wood": { "price": 1, "depth": 500 },
+    "stone": { "price": 1.2, "depth": 450 },
+    "ore": { "price": 1.5, "depth": 400 },
+    "goods": { "price": 2, "depth": 350 },
+    "alloys": { "price": 3.5, "depth": 250, "warGood": true },
+    "mana": { "price": 4, "depth": 200 },
+    "runestone": { "price": 4, "depth": 200, "usedBy": ["dwarf"] },
+    "firesalt": { "price": 4, "depth": 200, "usedBy": ["dwarf"], "warGood": true }
+  },
+  "rules": {
+    "minPrice": 0.2,
+    "maxPrice": 5,
+    "recovery": 0.06,
+    "historyMonths": 24,
+    "fee": 0.25,
+    "feeMin": 0.1,
+    "feePerMarket": 0.02,
+    "feeMarketMax": 0.06,
+    "feePerPort": 0.02,
+    "feePortMax": 0.06,
+    "feePerAgreement": 0.02,
+    "feeAgreementMax": 0.06,
+    "feeMerchants": 0.05,
+    "margin": {
+      "base": 10, "max": 200, "badOpinion": 0.2, "goodOpinion": 0.1, "goodOpinionMax": 10, "trust": 0.05, "badReputation": 0.5,
+      "opposedBloc": 20, "war": 60, "raiders": 25, "tradeAgreement": 5, "merchants": 5, "ties": 0.15
+    },
+    "refuseOpinion": -200,
+    "cityMinOpinion": -50,
+    "contractMonths": [12, 24, 60],
+    "contractDiscount": 0.9,
+    "contractMaxMissed": 3,
+    "tiesPerGold": 0.0667,
+    "tiesMaxPerDeal": 20,
+    "tiesDecay": 1,
+    "tiesOpinion": 0.3,
+    "cityYieldMonths": 24,
+    "cityInfluencePrice": 2,
+    "cityPort": 250,
+    "cityBuyer": 0.7,
+    "cityBuyerFar": 0.4,
+    "citySeller": 1.6
+  },
+  "ai": { "keep": 120, "sellShare": 0.25, "poor": 40, "keepPoor": 30, "low": 20, "buy": 20, "goldReserve": 120, "maxBuyPrice": 2 }
+}

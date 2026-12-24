@@ -28,6 +28,7 @@ const PROPOSAL_TITLES: Record<Proposal["kind"], string> = {
   fedVote: "Głosowanie w federacji",
   councilJoin: "Zaproszenie do Rady Azeroth",
   councilVote: "Głosowanie w Radzie Azeroth",
+  trade: "Propozycja wymiany",
 };
 
 const sign = (v: number) => (v > 0 ? `+${v}` : `${v}`);
@@ -80,11 +81,12 @@ function Confirm({ label, warn, onConfirm, disabled, danger }: { label: string; 
   </div>;
 }
 
-export function DiplomacyPanel({ data, engine, onCommand, onClose }: {
+export function DiplomacyPanel({ data, engine, onCommand, onClose, onTrade }: {
   data: GameData;
   engine: Engine;
   onCommand: (command: Command) => void;
   onClose: () => void;
+  onTrade: (partner: Id) => void;
 }) {
   const d = engine.diplomacy;
   const me = engine.state.player;
@@ -128,7 +130,7 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose }: {
             </li>;
           })}
         </ul>
-        {selected && <FactionView data={data} engine={engine} target={selected} act={act} goWars={() => setTab("wars")} />}
+        {selected && <FactionView data={data} engine={engine} target={selected} act={act} goWars={() => setTab("wars")} onTrade={onTrade} />}
       </div> : <p className="dip-empty">Nie znamy jeszcze żadnej frakcji. Wyślij zwiadowców: kontakt nawiązuje się, gdy zobaczymy ich miasta, obóz lub oddziały.</p>)}
       {tab === "wars" && <WarsView data={data} engine={engine} act={act} />}
       {tab === "inbox" && <InboxView data={data} engine={engine} act={act} />}
@@ -139,7 +141,7 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose }: {
   </aside>;
 }
 
-function FactionView({ data, engine, target, act, goWars }: { data: GameData; engine: Engine; target: Id; act: (a: DiplomacyAct) => void; goWars: () => void }) {
+function FactionView({ data, engine, target, act, goWars, onTrade }: { data: GameData; engine: Engine; target: Id; act: (a: DiplomacyAct) => void; goWars: () => void; onTrade: (partner: Id) => void }) {
   const d = engine.diplomacy;
   const me = engine.state.player;
   const prof = d.profile(target);
@@ -174,6 +176,7 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
       </div>
       <div className="dip-attitude"><small>Postawa wobec nas</small><b>{ATTITUDE_NAMES[d.attitude(target, me)]}</b>
         {war && <button type="button" className="dip-chip neg" onClick={goWars}>W stanie wojny</button>}
+        <button type="button" className="city-button" onClick={() => onTrade(target)}>Handluj</button>
         {truce && <span className="dip-chip">Rozejm: {truce.monthsLeft} mies.</span>}
       </div>
     </header>
@@ -467,6 +470,7 @@ function InboxView({ data, engine, act }: { data: GameData; engine: Engine; act:
     if (p.kind === "treaty" && p.inverse && p.treaty) body = `Proszą, byśmy przyjęli ich pod naszą opiekę: ${d.def.treaties[p.treaty].name}.`;
     if (p.kind === "fedFound") body = p.federation ? `Zaproszenie do federacji ${d.fed.all().find((x) => x.id === p.federation)?.name ?? ""}.` : `Propozycja założenia federacji${p.name ? ` „${p.name}”` : ""}.`;
     if (p.kind === "fedVote") { const v = d.fed.of(me)?.vote; body = v ? `Wniosek ${d.name(v.by)}: ${({ invite: "zaproszenie", expel: "wykluczenie", centralize: "centralizacja", succession: "zmiana sukcesji", warVote: "zmiana zasad wojny" } as const)[v.kind]}${v.target ? ` (${d.name(v.target)})` : ""}. Przyjmij = głos za.` : "Głosowanie zakończone."; }
+    if (p.kind === "trade" && p.offer) { const list = (items: typeof p.offer.give) => items.map((i) => engine.trade.itemName(i, p.offer!.months)).join(", "); body = `Dają nam: ${list(p.offer.give)}. Chcą: ${list(p.offer.take)}.`; }
     if (p.kind === "councilJoin") body = "Zasiądziemy w Radzie Azeroth: głos w sprawach świata, ale uchwały będą nas wiązać.";
     if (p.kind === "councilVote") { const v = d.council.state?.vote; body = v ? `${v.repeal ? "Uchylenie: " : ""}${d.def.resolutions[v.resolution]?.name}${v.target ? ` (${d.name(v.target)})` : ""}: ${d.def.resolutions[v.resolution]?.desc} Przyjmij = głos za.` : "Głosowanie zakończone."; }
     return <article key={p.id} className="dip-proposal parchment">

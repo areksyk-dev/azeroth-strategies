@@ -2,6 +2,7 @@ import type { Id, ResourceBag } from "../data/types";
 import type { DiplomacyDef, OneSidedAction, ProfileDef, TraitEffects, TreatyDef, TreatyKind } from "../data/diplomacy";
 import DEFAULT_DIPLOMACY from "../../../public/data/content/diplomacy.json";
 import type { CommandResult, Engine } from "./engine";
+import type { TradeOffer } from "./trade";
 import { addBag, canAfford, type GameDate } from "./state";
 import type { BattleRecord } from "./war";
 import { FederationSystem, type Federation, type FedAct } from "./federations";
@@ -104,7 +105,7 @@ export interface PeaceTerm {
   city?: Id;
 }
 
-export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum" | "fedFound" | "fedVote" | "councilJoin" | "councilVote";
+export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum" | "fedFound" | "fedVote" | "councilJoin" | "councilVote" | "trade";
 
 export interface Proposal {
   id: number;
@@ -116,6 +117,8 @@ export interface Proposal {
   terms?: PeaceTerm[];
   gold?: number;
   city?: Id;
+  /** An exchange, seen from the proposer's side. */
+  offer?: TradeOffer;
   /** The proposer would be the subject (a request for protection). */
   inverse?: boolean;
   /** Federation: a name for a new one, or the one we are invited to. */
@@ -543,6 +546,7 @@ export class DiplomacySystem {
     if (this.border(a, b) && !this.has(a, b, "nonAggression") && !this.has(a, b, "alliance")) push("Wspólna granica bez paktu", -10);
     const common = this.commonEnemies(a, b);
     if (common.length) push(`Wspólny wróg: ${common.map((x) => this.name(x)).join(", ")}`, 20);
+    push("Udane interesy", this.engine.trade.tiesOpinion(a, b));
     push("Zaufanie", this.trust(a, b) / 4);
     push(`Reputacja (${Math.round(this.reputation(b))})`, (this.reputation(b) - 50) * 0.4);
     if (this.infamy(b) > 5) push(`Postrach (${Math.round(this.infamy(b))})`, -this.infamy(b) * 0.5);
@@ -1202,6 +1206,7 @@ export class DiplomacySystem {
       fedVote: `Głosowanie w federacji`,
       councilJoin: `${this.name(p.from)} zwołuje Radę Azeroth`,
       councilVote: `Głosowanie w Radzie Azeroth`,
+      trade: `${this.name(p.from)} proponuje wymianę`,
     };
     this.notify(p.to, title[p.kind], "Odpowiedz w panelu Dyplomacji, zanim minie termin.", [`Termin: ${full.monthsLeft} mies.`]);
     return full;
@@ -1718,6 +1723,9 @@ export class DiplomacySystem {
         if (accept && c && !c.members.includes(p.to)) c.members.push(p.to);
         return;
       }
+      case "trade":
+        if (!accept || !this.engine.trade.conclude(p.from, p.to, p.offer!)) e.log(p.from, `${this.name(p.to)}: do wymiany nie doszło.`);
+        return;
       case "councilVote": {
         const c = this.council.state;
         if (c?.vote && c.vote.votes[p.to] === undefined) { c.vote.votes[p.to] = accept; this.council.tally(); }
