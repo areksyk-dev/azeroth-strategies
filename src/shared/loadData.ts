@@ -4,6 +4,7 @@ import type { WildsDef } from "../core/data/wilds";
 import type { DiplomacyDef } from "../core/data/diplomacy";
 import { migrateWorld } from "../core/data/migrate";
 import { readCampaign } from "../core/data/compose";
+import type { ItemDef } from "../core/data/items";
 import type { NavalDef } from "../core/data/naval";
 import { ensureCities } from "../core/geo/cities";
 import type { BattleSiteDef } from "../core/battle/field";
@@ -24,17 +25,19 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [content, campaign, research, wilds, diplomacy, naval] = await Promise.all([
+  const [content, campaign, research, wilds, diplomacy, naval, items] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
     json<WildsDef>("content/wilds.json"),
     json<DiplomacyDef>("content/diplomacy.json"),
     json<NavalDef>("content/naval.json"),
+    json<ItemDef[]>("content/items.json"),
   ]);
   // ?realm=<faction id>: the realm the player leads (one of the scenario's playable ones).
   const realm = campaign.scenario.factions.find((f) => f.id === params.get("realm") && f.playable);
   const scenario = realm ? { ...campaign.scenario, playerFaction: realm.id } : campaign.scenario;
+  content.items = items;
   content.naval = naval;
   content.diplomacy = diplomacy;
   content.research = research;

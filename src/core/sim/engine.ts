@@ -12,6 +12,7 @@ import { BASE_ARMY_CAPACITY, companyCommandCost, companyLevels, companyName, com
 import { citySpecializations, landObstacle, specializationBonus, type CitySpecialization } from "./cityPolicy";
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
+import { itemIncome } from "./items";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { WarSystem } from "./war";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
@@ -1261,6 +1262,8 @@ export class Engine {
       bag: { gold: -military.used * military.surcharge },
     });
     lines.push(...this.wilds.incomeLines(faction));
+    const relics = itemIncome(this.content, this.state, faction);
+    if (relics) lines.push({ label: "Relikty w skarbcu", bag: relics });
     lines.push(...this.diplomacy.incomeLines(faction));
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);

@@ -347,6 +347,8 @@ export interface ContentDef {
   /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
   wilds?: WildsDef;
   companies?: CompanyDef[];
+  /** Relics realms can own (content/items.json). */
+  items?: import("./items").ItemDef[];
   /** Ports and the sea (content/naval.json). */
   naval?: import("./naval").NavalDef;
   /** Relations, treaties and wars (content/diplomacy.json). */
