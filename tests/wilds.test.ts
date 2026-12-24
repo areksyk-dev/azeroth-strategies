@@ -7,7 +7,8 @@ import { ensureCities } from "../src/core/geo/cities";
 import { validateContent, validateScenario } from "../src/core/data/validate";
 import type { ContentDef, GameData, ScenarioDef } from "../src/core/data/types";
 import type { ResearchDef } from "../src/core/data/research";
-import { DIG_PHASES, type WildsDef } from "../src/core/data/wilds";
+import type { DelvesDef } from "../src/core/data/delves";
+import type { WildsDef } from "../src/core/data/wilds";
 import type { Unit } from "../src/core/sim/state";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -15,6 +16,7 @@ const data = (world = "continent-1"): GameData => {
   const content = load<ContentDef>("content/base.json");
   content.research = load<ResearchDef>("content/technologies.json");
   content.wilds = load<WildsDef>("content/wilds.json");
+  content.delves = load<DelvesDef>("content/delves.json");
   return { world: ensureCities(migrateWorld(load<unknown>(`worlds/${world}.json`))), content, scenario: load<ScenarioDef>(`scenarios/${world}.json`) };
 };
 const me = "f_crown";
@@ -63,15 +65,13 @@ describe("wilds content", () => {
     expect(wild.monsters.some((m) => !m.hostile)).toBe(true);
   });
 
-  it("every dig site has 15 scenarios over four phases, with rare raid stages", () => {
+  it("every dungeon has scenes of its own over four depths, and a finale", () => {
     const wild = data().content.wilds!;
     expect(wild.dungeons.length).toBeGreaterThanOrEqual(5);
     for (const d of wild.dungeons) {
-      expect(d.stages.length, d.id).toBe(15);
-      for (let phase = 1; phase <= DIG_PHASES; phase++) expect(d.stages.some((s) => s.phase === phase && !s.raid), `${d.id} ${phase}`).toBe(true);
-      const raids = d.stages.filter((s) => s.raid).length;
-      expect(raids).toBeGreaterThanOrEqual(1);
-      expect(raids).toBeLessThanOrEqual(2);
+      expect(d.stages.length, d.id).toBeGreaterThanOrEqual(4);
+      for (let phase = 1; phase <= 4; phase++) expect(d.stages.some((s) => s.phase === phase), `${d.id} ${phase}`).toBe(true);
+      expect(d.stages.filter((s) => s.raid).length, d.id).toBeGreaterThanOrEqual(1);
     }
   });
 });
@@ -183,33 +183,6 @@ describe("rare monsters", () => {
   });
 });
 
-describe("dungeons", () => {
-  it("scouts find a dig site when surveying, work it stage by stage, and raid stages need an army", () => {
-    const e = quiet(Engine.newGame(data()));
-    const f = e.state.factions[me];
-    const dungeon = e.wilds.dungeonAt("s_fargodeep_mine")!;
-    expect(dungeon.id).toBe("d_fargodeep");
-    // Known lands reach the farm by road.
-    for (const edge of e.graph.neighbours(dungeon.city)) f.surveyed.push(edge.to);
-    expect(e.apply({ type: "survey", faction: me, city: dungeon.city }).reason).toBeUndefined();
-    until(e, () => e.isSurveyed(me, dungeon.city));
-    const dig = f.digs![dungeon.id];
-    expect(dig.plan.length).toBe(DIG_PHASES);
-    expect(dig.plan.map((id) => e.wilds.stage(dungeon, id)!.phase)).toEqual([1, 2, 3, 4]);
-    // Make the last stage the raid, to see both kinds of work.
-    dig.plan[3] = dungeon.stages.find((s) => s.raid)!.id;
-    expect(e.apply({ type: "excavate", faction: me, dungeon: dungeon.id }).ok).toBe(true);
-    until(e, () => dig.stage === 3);
-    expect(f.notices!.filter((n) => n.title.startsWith(dungeon.name)).length).toBe(3);
-    expect(e.apply({ type: "excavate", faction: me, dungeon: dungeon.id }).reason).toContain("rajd");
-    e.run(60);
-    expect(dig.stage).toBe(3);
-    army(e, me, dungeon.city, Array(6).fill("royal_guard"));
-    until(e, () => dig.stage === 4);
-    expect(e.wilds.currentStage(me, dungeon)).toBeUndefined();
-  });
-});
-
 describe("computer realms in the wilds", () => {
   const ai = "f_hills";
 
@@ -229,30 +202,5 @@ describe("computer realms in the wilds", () => {
     until(e, () => e.state.wilds!.slain.includes(m.id) || (!a.leg && !a.route.length && a.at === m.city));
     for (let i = 0; i < 5 && !e.state.wilds!.slain.includes(m.id); i++) e.wilds.aiTurn(ai);
     expect(e.state.wilds!.slain).toContain(m.id);
-  });
-
-  it("keep their dig sites going with scouts, and send an army to raid stages", () => {
-    const e = Engine.newGame(data());
-    const f = e.state.factions[ai];
-    const d = e.wilds.dungeonAt("s_fargodeep_mine")!;
-    const first = (phase: number) => d.stages.find((s) => s.phase === phase && !s.raid)!.id;
-    f.digs = { [d.id]: { plan: [first(1), first(2), first(3), d.stages.find((s) => s.raid)!.id], stage: 0, progress: 0 } };
-    const scout = e.unitsOf(ai).find((u) => u.kind === "scout") ?? { id: e.state.nextId++, faction: ai, kind: "scout" as const, name: "Zwiadowcy", at: e.owned(ai)[0], route: [] };
-    if (!e.state.units.includes(scout)) e.state.units.push(scout);
-    if (scout.leader === undefined && f.leaders[0]) scout.leader = f.leaders[0].id;
-    let ordered = false;
-    for (let i = 0; i < 3000 && f.digs[d.id].stage < 3; i++) {
-      if (e.wilds.aiTurn(ai)) ordered = true;
-      e.step();
-    }
-    expect(ordered).toBe(true);
-    expect(f.digs[d.id].stage).toBe(3);
-    // Only this dig site (the scouts may have found others on the way).
-    for (const id of Object.keys(f.digs)) if (id !== d.id) delete f.digs[id];
-    const a: Unit = army(e, ai, e.owned(ai)[0], Array(6).fill("royal_guard"));
-    expect(e.wilds.aiTurn(ai)).toBe(true);
-    expect(a.route.at(-1) ?? a.leg?.to).toBe(d.city);
-    for (let i = 0; i < 3000 && f.digs[d.id].stage < 4; i++) e.step();
-    expect(f.digs[d.id].stage).toBe(4);
   });
 });

@@ -340,6 +340,8 @@ export interface ContentDef {
   research?: ResearchDef;
   /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
   wilds?: WildsDef;
+  /** Scout parties, gear and dungeon stories (content/delves.json). */
+  delves?: import("./delves").DelvesDef;
   companies?: CompanyDef[];
   /** Relations, treaties and wars (content/diplomacy.json). */
   diplomacy?: import("./diplomacy").DiplomacyDef;

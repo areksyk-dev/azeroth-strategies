@@ -33,6 +33,13 @@ export const ICON_PATHS: Record<string, string> = {
   flag: "M5 2h2v20H5zm2 1h12l-2 4l2 4H7z",
   compass: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm4 4l-2.5 7.5L6 18l2.5-7.5z",
   close: "M5 5l14 14M19 5L5 19",
+  gate: "M4 21V11a8 8 0 0 1 16 0v10h-4V11a4 4 0 0 0-8 0v10zM10 21v-9h4v9z",
+  heart: "M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2a5 5 0 0 1 10 2c0 4-3 7-10 13z",
+  mail: "M7 3l3 2h4l3-2l5 4l-3 5l-1-1v10H6V11l-1 1l-3-5z",
+  glove: "M7 21v-6l-3-4l2-2l2 2V4h2v5h1V3h2v6h1V4h2v6h1V6h2v9l-2 6z",
+  boot: "M7 2h7v11l6 3v5H6v-7z",
+  amulet: "M4 2h2c0 6 3 9 6 9s6-3 6-9h2c0 6-3 10-6.5 11L16 17l-4 5l-4-5l2.5-4C7 12 4 8 4 2z",
+  ring: "M9 2h6l2 3l-3 3a7.5 7.5 0 1 1-4 0L7 5zm3 8a5 5 0 1 0 0 10a5 5 0 1 0 0-10z",
   layers: "M12 3l10 5l-10 5L2 8zm-10 9l10 5l10-5m-20 4l10 5l10-5",
   road: "M8 2L4 22m12-20l4 20M12 3v3m0 4v4m0 4v3",
 };

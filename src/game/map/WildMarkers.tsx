@@ -18,8 +18,8 @@ const HEIGHT = 10;
 
 /**
  * Badges over the places of the map: rare monsters (red skull when hostile, amber paw when
- * neutral, with their strength), bandit camps, dig sites, anomalies and plundered towns.
- * Monsters and camps show once the place is in sight; dig sites and anomalies once surveyed.
+ * neutral, with their strength), bandit camps, dungeons, anomalies and plundered towns.
+ * Monsters and camps show once the place is in sight; dungeons and anomalies once surveyed.
  */
 export function WildMarkers({ data, state, seen }: { data: GameData; state: GameState; seen: Set<Id> }) {
   const me = state.factions[state.player];
@@ -42,8 +42,9 @@ export function WildMarkers({ data, state, seen }: { data: GameData; state: Game
       if (state.wilds?.plundered[s.id]) badges.push({ key: "plundered", kind: "plundered" });
       if (surveyed) {
         for (const d of wild?.dungeons ?? []) {
-          const dig = d.city === s.id ? me?.digs?.[d.id] : undefined;
-          if (dig) badges.push({ key: d.id, kind: dig.stage >= dig.plan.length ? "digDone" : "dig" });
+          const place = d.city === s.id ? me?.delves?.places[d.id] : undefined;
+          // Bright while it can be entered, dim until it opens again.
+          if (place) badges.push({ key: d.id, kind: place.ready > state.tick ? "digDone" : "dig" });
         }
         if (anomalyOf(data.content, data.scenario.seed, s.id)) badges.push({ key: "anomaly", kind: "anomaly" });
       }
