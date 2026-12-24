@@ -235,7 +235,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
         <div className="kv">
           <span>Właściciel</span>
           <b>{owner ? <><span className="chip" style={{ background: owner.color }} /> {owner.name}</> : "nikt"}</b>
-          {owner && !crossroads && <><span>Posterunek</span><b>{level ? `${level.name} (poz. ${level.level})` : "brak"}</b></>}
+          {owner && !crossroads && <><span>Posterunek</span><b>{level ? `${engine.races.outpostName(cs.owner ?? me, level.level)} (poz. ${level.level})` : "brak"}</b></>}
           {mine && !crossroads && <><span>Ludność</span><b>{engine.popOf(city)} / {engine.housing(city)}</b></>}
           <span>Rozpoznanie</span>
           <b>{surveyed ? "pełne" : "tylko z daleka"}</b>
@@ -250,7 +250,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
               <h4>Źródła badań</h4>
               <ul className="list compact">
                 {researchSites.map((site, index) => <li key={index}>
-                  <span>{site.building ? data.content.buildings.find((building) => building.id === site.building)?.name : "Badania lokalne"}</span>
+                  <span>{site.building ? data.content.buildings.find((building) => building.id === engine.races.building(me, site.building!))?.name : "Badania lokalne"}</span>
                   <span><Cost bag={researchBag(site.income!)} data={data} /> / mies.</span>
                 </li>)}
               </ul>
@@ -292,7 +292,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
           <h4>Punkty zainteresowania</h4>
           <ul className="list compact">
             {points.map((point) => {
-              const b = data.content.buildings.find((x) => x.id === point.building);
+              const b = point.building && data.content.buildings.find((x) => x.id === engine.races.building(me, point.building!)) || undefined;
               const recipe = b?.recipe;
               const built = !!b && cs.buildings.includes(b.id);
               const active = recipes.find((r) => r.city === city && r.building === b?.id);
@@ -349,7 +349,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
         <>
           <div className="muted tiny">Budynki miejskie (zbudują je budowniczowie):</div>
           <ul className="list compact">
-            {data.content.buildings.filter((b) => b.trains).map((b) => {
+            {engine.races.buildings(me).filter((b) => b.trains).map((b) => {
               const built = cs.buildings.includes(b.id);
               const inProgress = projects.find((p) => p.kind === "building" && p.building === b.id);
               return (
@@ -380,14 +380,14 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
             <Cost bag={data.content.rules.survey.cost} data={data} have={have} /> · po drodze
           </ActionButton>
         )}
-        {projects.filter((p) => p.kind !== "building").map((p) => <ProjectRow key={p.id} p={p} data={data} queued={engine.isProjectQueued(me, p)} paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes("barracks")} onCancel={() => onCommand({ type: "cancel", faction: me, project: p.id })} />)}
+        {projects.filter((p) => p.kind !== "building").map((p) => <ProjectRow key={p.id} p={p} data={data} queued={engine.isProjectQueued(me, p)} paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes(engine.races.building(state.player, "barracks"))} onCancel={() => onCommand({ type: "cancel", faction: me, project: p.id })} />)}
         {known && surveyed && !cs.owner && (
           <ActionButton label={crossroads ? "Zajmij skrzyżowanie" : `Załóż posterunek: ${def.name}`} result={engine.canClaim(me, city)} onClick={() => onCommand({ type: "claim", faction: me, city })}>
             <Cost bag={engine.outpostCost(me, city)} data={data} have={have} /> · {data.content.rules.outpost.days} dni
           </ActionButton>
         )}
         {mine && nextLevel && !crossroads && (
-          <ActionButton label={`Rozbuduj: ${nextLevel.name}`} result={engine.canUpgrade(me, city)} onClick={() => onCommand({ type: "upgrade", faction: me, city })}>
+          <ActionButton label={`Rozbuduj: ${engine.races.outpostName(me, nextLevel.level)}`} result={engine.canUpgrade(me, city)} onClick={() => onCommand({ type: "upgrade", faction: me, city })}>
             <Cost bag={nextLevel.upgradeCost} data={data} have={have} /> · {nextLevel.upgradeDays} dni
           </ActionButton>
         )}
@@ -406,7 +406,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek", clearLand: "Przygotowanie terenu" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean; paused?: boolean }) {
   const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
@@ -483,11 +483,10 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
       <Section id="territory" title="Terytorium" count={owned.length}>
         {owned.map((c) => {
           const def = data.world.settlements.find((x) => x.id === c)!;
-          const lvl = data.content.rules.outpostLevels.find((l) => l.level === state.cities[c].level);
           return (
             <button key={c} className="ol-row" onClick={() => onFocus(c)}>
               <span>{def.name}</span>
-              <span className="muted tiny">{lvl?.name}</span>
+              <span className="muted tiny">{engine.races.outpostName(state.player, state.cities[c].level)}</span>
             </button>
           );
         })}
@@ -497,7 +496,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
         {me.projects.map((p) => (
           <ProjectRow key={p.id} p={p} data={data}
             queued={engine.isProjectQueued(me.id, p)}
-            paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes("barracks")}
+            paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes(engine.races.building(state.player, "barracks"))}
             onFocus={() => onFocus(p.city)} onCancel={() => onCommand({ type: "cancel", faction: state.player, project: p.id })} />
         ))}
       </Section>
@@ -555,6 +554,8 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
   return (
     <Panel title={fdef.name} kind="Państwo" parchment onClose={onClose}>
       <div className="kv">
+        {fdef.race && <><span>Lud</span>
+        <b>{engine.races.of(state.player)?.name}{engine.races.clan(state.player) && ` · klan ${engine.races.clan(state.player)!.name}`}</b></>}
         <span>Stolica</span>
         <b>{data.world.settlements.find((c) => c.id === engine.capitalCity(state.player))?.name}</b>
         <span>Miasta w posiadaniu</span>
@@ -758,7 +759,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
       }
     }
     if (u.kind === "army" && standing && cs?.owner && cs.owner !== me && !engine.war.occupation(u.id)) {
-      acts.push({ label: `Zajmij miasto: ${here?.name ?? ""}`, sub: `${engine.war.occupyDays(u.at)} dni postoju, bez wrogich oddziałów w mieście`, res: engine.war.canOccupy(me, u.id), run: () => onCommand({ type: "occupy", faction: me, unit: u.id }) });
+      acts.push({ label: `Zajmij miasto: ${here?.name ?? ""}`, sub: `${engine.war.occupyDays(u.at, u)} dni postoju, bez wrogich oddziałów w mieście`, res: engine.war.canOccupy(me, u.id), run: () => onCommand({ type: "occupy", faction: me, unit: u.id }) });
     }
     acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
     const home = engine.homeCity(me);

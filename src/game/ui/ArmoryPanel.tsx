@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  acceptsGear, gearById, gearCatalogue, gearLevels, gearRequirements, gearSlotLabel,
+  acceptsGear, allGear, gearById, gearLevels, gearRequirements, gearSlotLabel,
   type CompanyTemplate, type Equipment, type GearLevel, type GearSlot,
 } from "../../core/data/armory";
 import type { CompanyDef, GameData, Id } from "../../core/data/types";
@@ -11,6 +11,7 @@ import type { Command, Engine } from "../../core/sim/engine";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import { CompanyPortrait } from "./Portraits";
+import { racePicture } from "./raceArt";
 
 const icons: Record<GearSlot, string> = { weapon: "sword", ammunition: "compass", offhand: "sword", armor: "shield", ward: "crystal", potion: "flask", doctrine: "book", utility: "gear", talent: "flag" };
 const leftSlots: GearSlot[] = ["weapon", "ammunition", "offhand", "armor", "ward"];
@@ -39,6 +40,8 @@ const gearIcons = new Map(iconAtlases.flatMap(({ ids, ...atlas }) => ids.map((id
 
 export function GearIcon({ id, slot }: { id?: Id; slot: GearSlot }) {
   const atlas = id === undefined ? undefined : gearIcons.get(id);
+  const picture = id && racePicture("dwarf", "gear", id);
+  if (picture) return <span className="gear-icon" aria-hidden="true" style={{ backgroundImage: `url(${picture})`, backgroundSize: "cover" }} />;
   if (!atlas) return <span className="gear-icon gear-icon-empty" aria-hidden="true"><Icon name={icons[slot]} size={26} /></span>;
   const x = (atlas.tile % atlas.columns) * 100 / (atlas.columns - 1);
   const y = Math.floor(atlas.tile / atlas.columns) * 100 / Math.max(1, atlas.rows - 1);
@@ -81,8 +84,8 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
     ...engine.unitsOf(faction.id).flatMap((unit) => unit.companies ?? []),
     ...faction.projects.flatMap((project) => project.kind === "company" && project.company ? [project.company] : []),
   ]);
-  const catalogue = [...engine.companyById.values()].filter((company) =>
-    company.recruitable !== false || legacyCompanies.has(company.id));
+  const own = new Set(engine.recruitableCompanies(faction.id).map((company) => company.id));
+  const catalogue = [...engine.companyById.values()].filter((company) => own.has(company.id) || legacyCompanies.has(company.id));
   const [companyId, setCompanyId] = useState<Id>(catalogue[0]?.id ?? "");
   const [templateId, setTemplateId] = useState<number>();
   const [name, setName] = useState("");
@@ -92,7 +95,7 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
   const company = engine.companyById.get(companyId);
   const completed = faction.research?.completed ?? [];
   const templates = faction.templates?.filter((item) => item.company === companyId) ?? [];
-  const techName = (id: Id) => engine.research.byId.get(id)?.name ?? id;
+  const techName = (id: Id) => engine.research.technology(faction.id, id)?.name ?? id;
   useEffect(() => {
     if (!submitted) return;
     const saved = faction.templates?.find((item) => item.company === companyId && item.name === submitted);
@@ -116,7 +119,7 @@ export function ArmoryPanel({ data, engine, onCommand }: { data: GameData; engin
   const base = profileOf(company);
   const modified = equippedCompany(company, gear);
   const combat = profileOf(modified);
-  const compatible = gearCatalogue.filter((item) => acceptsGear(company, item));
+  const compatible = allGear.filter((item) => acceptsGear(company, item));
   const ranged = isRanged(combat);
   const attack = ranged ? combat.ranged : combat.melee;
   const baseline = ranged ? base.ranged : base.melee;

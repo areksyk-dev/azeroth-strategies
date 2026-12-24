@@ -4,7 +4,7 @@ import type { Id } from "../../core/data/types";
 import type { Engine } from "../../core/sim/engine";
 import { Icon } from "./Icon";
 
-export type CampaignAlertTarget = { type: "research"; field: ResearchField; technology?: Id } | { type: "food" } | { type: "army" };
+export type CampaignAlertTarget = { type: "research"; field: ResearchField; technology?: Id } | { type: "food" } | { type: "army" } | { type: "clans" } | { type: "deeps"; city: Id };
 
 export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (target: CampaignAlertTarget) => void }) {
   const researchId = useId();
@@ -15,7 +15,12 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
   const foodBalance = faction.income.food ?? 0;
   const foodShortage = foodBalance < 0 && (faction.resources.food ?? 0) + foodBalance < 0;
   const unledArmies = engine.unitsOf(faction.id).filter((unit) => unit.kind === "army" && unit.leader == null).length;
-  if (!idleResearch.length && !foodShortage && !unledArmies) return null;
+  const race = engine.races.of(faction.id);
+  const openMoot = !!race?.clans && !faction.clan;
+  const threshold = race?.deeps?.threshold ?? Infinity;
+  const restless = engine.owned(faction.id).map((city) => ({ city, unrest: engine.races.deep(city)?.unrest ?? 0 }))
+    .filter((deep) => deep.unrest >= threshold).sort((a, b) => b.unrest - a.unrest);
+  if (!idleResearch.length && !foodShortage && !unledArmies && !openMoot && !restless.length) return null;
 
   const researchLabel = idleResearch.length === RESEARCH_AREAS.length ? "Brak aktywnych badań"
     : idleResearch.length === 1 ? "Bezczynna dziedzina badań" : "Bezczynne dziedziny badań";
@@ -50,6 +55,17 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
       aria-label={`${armyLabel} (${unledArmies})`} title={armyLabel} onClick={() => onOpen({ type: "army" })}>
       <Icon name="shield" size={21} />
       <span aria-hidden="true">{unledArmies}</span>
+    </button>}
+    {openMoot && <button type="button" className="campaign-alert" aria-label="Rada klanów czeka na wybór przewodniego klanu"
+      title="Wybierz klan, który poprowadzi radę" onClick={() => onOpen({ type: "clans" })}>
+      <Icon name="crown" size={21} />
+      <span aria-hidden="true">!</span>
+    </button>}
+    {restless.length > 0 && <button type="button" className="campaign-alert campaign-alert-food" aria-label={`Niespokojne głębie (${restless.length})`}
+      title={`Niespokojne głębie: ${restless.map(({ city }) => engine.cityById.get(city)?.name).join(", ")}`}
+      onClick={() => onOpen({ type: "deeps", city: restless[0].city })}>
+      <Icon name="ore" size={21} />
+      <span aria-hidden="true">{restless.length}</span>
     </button>}
   </aside>;
 }

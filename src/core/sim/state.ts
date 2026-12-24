@@ -1,6 +1,7 @@
 import type { WarState } from "./war";
 import type { DiplomacyState } from "./diplomacy";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
+import type { DeepStance } from "../data/races";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
 import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
@@ -14,7 +15,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve";
 
 export interface Project {
   id: number;
@@ -89,6 +90,8 @@ export interface FactionState {
   digs?: Record<Id, DigState>;
   /** Event pop-ups waiting for the player to read them. */
   notices?: WildNotice[];
+  /** The clan leading the moot, and the tick it took the lead (races with clans). */
+  clan?: { id: Id; since: number };
 }
 
 export interface ActiveModifier {
@@ -119,6 +122,20 @@ export interface WildNotice {
   city?: Id;
   /** A battle report: the battle can be watched again. */
   battle?: number;
+  /** A decision about the deeps under `city`: closed by choosing, not by dismissing. */
+  deep?: Id;
+}
+
+/** Halls dug under a town (races with deeps). They stay when the town changes hands. */
+export interface DeepState {
+  level: number;
+  /** 0..100: how much has been woken down there. */
+  unrest: number;
+  stance: DeepStance;
+  /** Months until something may stir again. */
+  quiet?: number;
+  /** One-time events that already happened here. */
+  seen?: Id[];
 }
 
 /** The wilds' shared state: slain monsters, bandit camps, plundered towns, deposits found by events. */
@@ -162,6 +179,7 @@ export interface CityState {
   automated?: boolean;
   clearedLand?: boolean;
   suspendedBuildings?: Id[];
+  deep?: DeepState;
 }
 
 export interface LogEntry {

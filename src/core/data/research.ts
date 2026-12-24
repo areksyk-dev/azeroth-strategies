@@ -11,6 +11,8 @@ export type ResearchField = keyof typeof RESEARCH_FIELDS;
 export const RESEARCH_AREAS = Object.keys(RESEARCH_FIELDS) as ResearchField[];
 export type ResearchPoints = Partial<Record<ResearchField, number>>;
 export type BonusTarget = "housing" | "growth" | "construction" | "training" | "claim" | "armyCapacity" | "militaryCapacity"
+  /** Speed of marching armies, days needed to take a town, yield of the deeps and how fast they stir. */
+  | "march" | "occupy" | "deepYield" | "deepUnrest"
   | `yield:${Id}` | `output:${Id}` | `research:${ResearchField}`;
 export type ResearchEffect =
   | { kind: "bonus"; target: BonusTarget; amount: number }
@@ -32,6 +34,9 @@ export interface TechnologyDef {
   discoveryOnly?: boolean;
   effects: ResearchEffect[];
 }
+
+export const PLAIN_BONUSES = ["housing", "growth", "construction", "training", "claim", "armyCapacity", "militaryCapacity",
+  "march", "occupy", "deepYield", "deepUnrest"] as const;
 
 export interface ResearchDef {
   choices: number;

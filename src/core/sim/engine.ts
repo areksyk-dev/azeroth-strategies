@@ -1,7 +1,7 @@
 import type { Equipment, EquippedKit } from "../data/armory";
 import { checkKit, copyEquipment, equippedCompany, kitSummary } from "./armory";
 import type { BuildingDef, BuildingLevelDef, CompanyDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
-import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type ResearchField } from "../data/research";
+import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type BonusTarget, type ResearchField } from "../data/research";
 import { CityGraph } from "../geo/cityGraph";
 import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
 import { regionCenter } from "../geo/geometry";
@@ -14,6 +14,8 @@ import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { WarSystem } from "./war";
+import { RaceSystem, type RaceCommand } from "./races";
+import { raceOfFaction } from "../data/races";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
 import type { Placement } from "../battle/sim";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Leader, type Project, type Unit } from "./state";
@@ -53,6 +55,7 @@ export type Command =
   | { type: "occupy"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number }
   | { type: "diplomacy"; faction: Id; act: DiplomacyAct }
+  | RaceCommand
   | WildsCommand;
 
 export interface CommandResult {
@@ -97,7 +100,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
   const engine = new Engine({ world, content, scenario }, state);
   for (const f of scenario.factions) {
     const resources: Record<Id, number> = {};
-    for (const res of content.resources) resources[res.id] = f.resources[res.id] ?? 0;
+    for (const res of content.resources) resources[res.id] = f.resources[res.id] ?? engine.races.of(f.id)?.start?.[res.id] ?? 0;
     factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [], leaders: [] };
     // A faction starts holding the main town of each of its starting subregions, fully built.
     // A nomadic faction holds nothing: it lives in its camp (set up by the wilds) and only raids.
@@ -109,16 +112,19 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       const c = regionCenter(world, rid);
       if (!c) continue;
       const level = rid === f.capital ? 2 : 1;
-      cities[c.id] = { owner: f.id, level, pop: startingPop({ world, content }, c, level), buildings: engine.deposits(c.id).map((d) => engine.buildingFor(d.resource)?.id).filter((x): x is Id => !!x) };
+      cities[c.id] = { owner: f.id, level, pop: startingPop({ world, content }, c, level), buildings: engine.deposits(c.id).map((d) => engine.buildingFor(d.resource, f.id)?.id).filter((x): x is Id => !!x) };
       factions[f.id].surveyed.push(c.id);
       // The capital starts with a builders' yard and a scouts' lodge.
-      if (rid === f.capital && !engine.isCrossroads(c.id)) for (const b of content.buildings) if (b.trains) cities[c.id].buildings.push(b.id);
+      const halls = engine.races.of(f.id)?.deeps;
+      if (halls && rid === f.capital && engine.races.diggable(f.id, c.id)) cities[c.id].deep = { level: 1, unrest: 0, stance: "steady" };
+      if (rid === f.capital && !engine.isCrossroads(c.id)) for (const b of engine.races.buildings(f.id)) if (b.trains) cities[c.id].buildings.push(b.id);
     }
     engine.research.initialize(factions[f.id], true);
     const cap = engine.capitalCity(f.id);
     if (cap) {
       const lid = state.nextId++;
-      const lname = LEADER_NAMES[(lid + state.factionOrder.indexOf(f.id)) % LEADER_NAMES.length];
+      const names = engine.scoutNames(f.id);
+      const lname = names[(lid + state.factionOrder.indexOf(f.id)) % names.length];
       factions[f.id].leaders.push({ id: lid, name: lname, birthYear: initialLeaderBirthYear(state.date.year) });
       state.units.push({ id: state.nextId++, faction: f.id, kind: "scout", name: `Zwiadowcy ${lname}`, leader: lid, at: cap, route: [] });
       state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: cap, route: [] });
@@ -172,6 +178,8 @@ export class Engine {
   readonly war: WarSystem;
   /** Relations, treaties, claims, wars and peace (docs/systems/DIPLOMACY.md). */
   readonly diplomacy: DiplomacySystem;
+  /** Traits, building sets, the deeps and the clan moot (docs/systems/DWARVES.md). */
+  readonly races: RaceSystem;
   readonly data: GameData;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
@@ -182,7 +190,7 @@ export class Engine {
     this.world = data.world;
     this.content = data.content;
     this.scenario = data.scenario;
-    this.research = new ResearchSystem(data.content.research, data.scenario.seed);
+    this.research = new ResearchSystem(data.content.research, data.scenario.seed, data.content, (faction) => raceOfFaction(data.content, data.scenario, faction));
     this.companyById = new Map(data.content.companies?.map((company) => [company.id, company]));
     this.state = state;
     this.graph = new CityGraph(data.world, data.content);
@@ -193,6 +201,7 @@ export class Engine {
       points.push(point);
       this.pointsByCity.set(point.city, points);
     }
+    this.races = new RaceSystem(this);
     this.wilds = new WildsSystem(this);
     this.war = new WarSystem(this);
     this.diplomacy = new DiplomacySystem(this);
@@ -204,6 +213,22 @@ export class Engine {
   }
 
   // ---------------------------------------------------------------- queries
+
+  /** A realm's bonus: what it has researched, what its people are like, and who leads them. */
+  bonus(faction: Id, target: BonusTarget): number {
+    return this.research.bonus(this.state.factions[faction], target) + this.races.bonus(faction, target);
+  }
+
+  scoutNames(faction: Id): string[] {
+    return this.races.of(faction)?.leaders?.scouts ?? LEADER_NAMES;
+  }
+
+  /** How a faction plays itself. A playable realm nobody plays looks after its own affairs. */
+  aiOf(faction: Id) {
+    const def = this.scenario.factions.find((f) => f.id === faction);
+    if (!def || faction === this.state.player) return "none";
+    return def.ai === "none" && def.id === (this.scenario.originalPlayer ?? this.scenario.playerFaction) ? "expander" : def.ai;
+  }
 
   /** Cities held by a faction. */
   owned(faction: Id): Id[] {
@@ -223,11 +248,6 @@ export class Engine {
   portIncome(city: Id): ResourceBag | undefined {
     const harbor = this.harbor(city);
     return harbor && this.content.naval?.portIncome[harbor.size];
-  }
-
-  /** How a computer realm behaves; "none" for the player and for realms that stand idle. */
-  private aiOf(faction: Id) {
-    return faction === this.state.player ? "none" : this.scenario.factions.find((f) => f.id === faction)?.ai ?? "none";
   }
 
   isCrossroads(city: Id): boolean {
@@ -270,6 +290,12 @@ export class Engine {
     let d = this.depositCache.get(city);
     if (!d) {
       d = depositsOf(this.world, this.content, this.scenario.seed, this.cityById.get(city)!);
+      const more = this.content.deposits?.[city];
+      if (more) {
+        d = d.map((x) => ({ resource: x.resource, amount: x.amount + (more[x.resource] ?? 0) }));
+        for (const [resource, amount] of Object.entries(more)) if (amount && !d.some((x) => x.resource === resource)) d.push({ resource, amount });
+        d.sort((a, b) => a.resource.localeCompare(b.resource));
+      }
       this.depositCache.set(city, d);
     }
     // Deposits found by events live in the state (the cache only holds what the map itself gives).
@@ -285,9 +311,13 @@ export class Engine {
     return anomalyOf(this.content, this.scenario.seed, city);
   }
 
+  trainerBuilding(faction: Id, kind: "scout" | "builder") {
+    return this.races.buildings(faction).find((b) => b.trains === kind);
+  }
+
   /** The held city that raises this kind of party: the capital first. */
   trainingCity(faction: Id, kind: "scout" | "builder"): Id | undefined {
-    const b = this.content.buildings.find((x) => x.trains === kind);
+    const b = this.trainerBuilding(faction, kind);
     if (!b) return undefined;
     const cap = this.capitalCity(faction);
     const has = (c: Id) => this.state.cities[c].buildings.includes(b.id);
@@ -296,7 +326,7 @@ export class Engine {
   }
 
   trainingDays(city: Id, kind: "scout" | "builder"): number {
-    const building = this.content.buildings.find((candidate) => candidate.trains === kind);
+    const building = this.trainerBuilding(this.ownerOf(city) ?? "", kind);
     const factor = building ? this.buildingProfile(city, building.id).training : 1;
     const bonus = this.trainingBonus(this.ownerOf(city) ?? "") + leaderBonus(this.governor(city), "training");
     const days = Math.ceil(this.content.rules[kind].days * factor);
@@ -304,12 +334,12 @@ export class Engine {
   }
 
   private trainingBonus(faction: Id) {
-    return this.research.bonus(this.state.factions[faction], "training") + leaderBonus(this.councillor(faction, "marshal"), "training");
+    return this.bonus(faction, "training") + leaderBonus(this.councillor(faction, "marshal"), "training");
   }
 
   companyDays(faction: Id, city: Id, company: CompanyDef) {
     const bonus = this.trainingBonus(faction) + leaderBonus(this.governor(city), "training");
-    return Math.max(1, Math.round(company.days * this.buildingProfile(city, "barracks").training / (1 + bonus)));
+    return Math.max(1, Math.round(company.days * this.buildingProfile(city, this.races.building(faction, "barracks")).training / (1 + bonus)));
   }
 
   armiesAt(faction: Id, city: Id) {
@@ -317,7 +347,7 @@ export class Engine {
   }
 
   armyCapacity(faction: Id, general?: Leader) {
-    return BASE_ARMY_CAPACITY + this.research.bonus(this.state.factions[faction], "armyCapacity") +
+    return BASE_ARMY_CAPACITY + this.bonus(faction, "armyCapacity") +
       (general ? leaderRank(general).level - 1 + (general.trait === "drillmaster" ? 1 : 0) : 0);
   }
 
@@ -330,14 +360,14 @@ export class Engine {
   }
 
   militaryCapacity(faction: Id) {
-    const state = this.state.factions[faction];
     const marshal = this.councillor(faction, "marshal");
+    const hall = this.races.building(faction, "barracks");
     const barracks = this.owned(faction).reduce((total, city) => {
       const settlement = this.state.cities[city];
-      return total + (settlement.buildings.includes("barracks") && !settlement.suspendedBuildings?.includes("barracks")
-        ? this.buildingProfile(city, "barracks").level * 2 : 0);
+      return total + (settlement.buildings.includes(hall) && !settlement.suspendedBuildings?.includes(hall)
+        ? this.buildingProfile(city, hall).level * 2 : 0);
     }, 0);
-    const limit = BASE_MILITARY_CAPACITY + barracks + this.research.bonus(state, "militaryCapacity") +
+    const limit = BASE_MILITARY_CAPACITY + barracks + this.bonus(faction, "militaryCapacity") +
       (marshal ? leaderRank(marshal).level * 2 + (marshal.trait === "recruiter" ? 2 : 0) : 0);
     const used = this.unitsOf(faction).filter((unit) => unit.kind === "army")
       .reduce((total, unit) => total + this.armyCommandCost(unit), 0);
@@ -431,16 +461,22 @@ export class Engine {
     });
   }
 
+  buildingName(id: Id) {
+    return this.content.buildings.find((b) => b.id === id)?.name ?? id;
+  }
+
   private canTrainAt(faction: Id, city: Id, company: CompanyDef): CommandResult {
     const f = this.state.factions[faction];
     const state = this.state.cities[city];
     if (!f || state?.owner !== faction) return { ok: false, reason: "Szkolenie wymaga własnej osady." };
-    if (!state.buildings.includes("barracks")) return { ok: false, reason: "Potrzebne są koszary." };
-    if (this.buildingProfile(city, "barracks").level < company.barracksLevel)
-      return { ok: false, reason: `Koszary wymagają poziomu ${company.barracksLevel}.` };
+    if ((company.race ?? "human") !== this.races.id(faction)) return { ok: false, reason: "Twój lud nie szkoli takich oddziałów." };
+    const hall = this.races.building(faction, "barracks");
+    if (!state.buildings.includes(hall)) return { ok: false, reason: `Potrzebny budynek: ${this.buildingName(hall)}.` };
+    if (this.buildingProfile(city, hall).level < company.barracksLevel)
+      return { ok: false, reason: `${this.buildingName(hall)}: potrzebny poziom ${company.barracksLevel}.` };
     const gates = this.research.companyGate(f, company.id);
     if (gates.length) return { ok: false, reason: `Wymaga technologii: ${gates.map((tech) => tech.name).join(" lub ")}.` };
-    if (state.suspendedBuildings?.includes("barracks")) return { ok: false, reason: "Koszary są zawieszone." };
+    if (state.suspendedBuildings?.includes(hall)) return { ok: false, reason: `${this.buildingName(hall)}: praca wstrzymana.` };
     return { ok: true };
   }
 
@@ -455,7 +491,7 @@ export class Engine {
     if (state.templates?.some((entry) => entry.id !== template && entry.company === companyId &&
       entry.name.toLocaleLowerCase("pl") === name.trim().toLocaleLowerCase("pl")))
       return { ok: false, reason: "Ten typ kompanii ma już szablon o tej nazwie." };
-    const reason = checkKit(company, gear, state.research?.completed ?? [], (id) => this.research.byId.get(id)?.name ?? id);
+    const reason = checkKit(company, gear, state.research?.completed ?? [], (id) => this.research.technology(faction, id)?.name ?? id);
     return reason ? { ok: false, reason } : { ok: true };
   }
 
@@ -478,8 +514,9 @@ export class Engine {
     if (!unit || !definition || !this.armiesAt(faction, unit.at).includes(unit) || this.ownerOf(unit.at) !== faction)
       return { ok: false, reason: "Przezbrojenie wymaga postoju we własnej osadzie." };
     const city = this.state.cities[unit.at];
-    if (!city.buildings.includes("armory") || city.suspendedBuildings?.includes("armory"))
-      return { ok: false, reason: "Potrzebna jest czynna zbrojownia w osadzie." };
+    const armory = this.races.building(faction, "armory");
+    if (!city.buildings.includes(armory) || city.suspendedBuildings?.includes(armory))
+      return { ok: false, reason: `Potrzebny czynny budynek w osadzie: ${this.buildingName(armory)}.` };
     const kit = template === null ? undefined : this.kitForTemplate(faction, definition.id, template);
     if (template !== null && !kit) return { ok: false, reason: "Brak szablonu dla tej kompanii." };
     const previous = unit.companyKits?.[slot]?.gear;
@@ -496,8 +533,10 @@ export class Engine {
     return { ok: true, cost };
   }
 
-  recruitableCompanies() {
-    return [...this.companyById.values()].filter((company) => company.recruitable !== false);
+  /** Companies a faction's people can raise at all (the player's when none is named). */
+  recruitableCompanies(faction: Id = this.state.player) {
+    const race = this.races.id(faction);
+    return [...this.companyById.values()].filter((company) => company.recruitable !== false && (company.race ?? "human") === race);
   }
 
   canRecruitCompany(faction: Id, city: Id, companyId: Id, target?: number, level = 1, template?: number): CommandResult {
@@ -567,7 +606,7 @@ export class Engine {
   canRecruit(faction: Id, kind: "scout" | "builder", leader?: number): CommandResult {
     const f = this.state.factions[faction];
     const rules = this.content.rules;
-    const b = this.content.buildings.find((x) => x.trains === kind);
+    const b = this.trainerBuilding(faction, kind);
     if (!this.trainingCity(faction, kind)) return { ok: false, reason: `Potrzebny budynek: ${b?.name ?? "?"}.` };
     if (f.projects.some((p) => p.kind === kind)) return { ok: false, reason: kind === "scout" ? "Zwiadowcy są już werbowani." : "Budowniczowie są już werbowani." };
     if (kind === "scout" && !this.freeLeader(faction, leader))
@@ -577,7 +616,7 @@ export class Engine {
   }
 
   leaderCandidates(faction: Id) {
-    return candidatesFor(this.state.date, this.state.factions[faction].leaders, this.scenario.startDate.year).filter((candidate) =>
+    return candidatesFor(this.state.date, this.state.factions[faction].leaders, this.scenario.startDate.year, this.races.of(faction)?.leaders).filter((candidate) =>
       candidate.rarity !== "epic" || !Object.values(this.state.factions).some((other) =>
         other.leaders.some((leader) => leader.candidate === candidate.key)),
     );
@@ -597,14 +636,14 @@ export class Engine {
       if (!canAfford(f.resources, candidate.cost)) return { ok: false, reason: "Brak zasobów." };
       return { ok: true };
     }
-    if (!this.trainingCity(faction, "scout")) return { ok: false, reason: `Potrzebny budynek: ${this.content.buildings.find((x) => x.trains === "scout")?.name ?? "?"}.` };
+    if (!this.trainingCity(faction, "scout")) return { ok: false, reason: `Potrzebny budynek: ${this.trainerBuilding(faction, "scout")?.name ?? "?"}.` };
     if (this.freeLeader(faction)) return { ok: false, reason: "Masz już wolnego przywódcę." };
     if (!canAfford(f.resources, this.content.rules.leader.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
-  buildingFor(resource: Id): BuildingDef | undefined {
-    return this.content.buildings.find((b) => b.resource === resource);
+  buildingFor(resource: Id, faction: Id = this.state.player): BuildingDef | undefined {
+    return this.races.buildings(faction).find((b) => b.resource === resource);
   }
 
   pointsOfInterest(faction: Id, city: Id): readonly PointOfInterestDef[] {
@@ -617,12 +656,13 @@ export class Engine {
     const points = this.pointsOfInterest(faction, city);
     const deposits = this.deposits(city);
     const terrain = this.world.regions.find((region) => region.id === this.regionOf(city))?.terrain;
-    return this.content.buildings.filter((b) => {
+    const barracks = this.races.building(faction, "barracks");
+    return this.races.buildings(faction).filter((b) => {
       if (b.district) return !b.district.terrains || b.district.terrains.some((id) => id === terrain);
       if (b.requiresDistrict) return this.districtSectors(city, b.requiresDistrict) > 0;
-      if (b.id === "barracks" && this.districtSectors(city, "district_military") > 0) return true;
+      if (b.id === barracks && this.districtSectors(city, this.races.building(faction, "district_military")) > 0) return true;
       if (b.recipe || b.housing != null) return points.some((p) => p.building === b.id);
-      if (b.id === "barracks" && this.companyById.size && (this.state.cities[city]?.level ?? 0) >= 2) return true;
+      if (b.id === barracks && this.companyById.size && (this.state.cities[city]?.level ?? 0) >= 2) return true;
       return b.trains || deposits.some((d) => d.resource === b.resource);
     });
   }
@@ -634,7 +674,7 @@ export class Engine {
     const queued = this.state.factions[state?.owner ?? ""]?.projects.filter((p) =>
       p.city === city && p.kind === "building" && !p.level && p.building != null && districtIds.has(p.building)).length ?? 0;
     const limit = (this.content.rules.outpostLevels.find((level) => level.level === state?.level)?.districtSlots ?? 0)
-      + (state?.clearedLand ? 1 : 0);
+      + (state?.clearedLand ? 1 : 0) + (this.races.tier(city)?.districtSlots ?? 0);
     return { built, queued, limit };
   }
 
@@ -666,6 +706,10 @@ export class Engine {
       pending: projects.filter((p) => p.building != null && !districtIds.has(p.building) && (p.district ?? null) === id),
     });
     const center = createZone(null, "Centrum osady", level?.centerBuildingSlots ?? 6);
+    // Works that dig another people's raw material stand at their pit, not in the town; halls below add room of their own.
+    const outlying = new Set(this.content.resources.filter((r) => r.usedBy).map((r) => r.id));
+    center.capacity += center.buildings.filter((id) => outlying.has(this.content.buildings.find((b) => b.id === id)?.resource ?? "")).length
+      + (this.races.tier(city)?.level ?? 0);
     const legacy = center.buildings.filter((id) => state.buildingDistricts?.[id] === undefined).length
       + center.pending.filter((p) => p.district === undefined).length;
     center.capacity = Math.max(center.capacity, legacy);
@@ -701,7 +745,7 @@ export class Engine {
 
   buildDays(city: Id, days: number) {
     const owner = this.ownerOf(city) ?? "";
-    const bonus = this.research.bonus(this.state.factions[owner], "construction")
+    const bonus = this.bonus(owner, "construction")
       + leaderBonus(this.councillor(owner, "steward"), "construction") + leaderBonus(this.governor(city), "construction");
     return Math.max(1, Math.round(Math.ceil(days) / (1 + bonus)));
   }
@@ -728,7 +772,7 @@ export class Engine {
     if (state?.owner !== faction || !definition || !state.buildings.includes(id))
       return { ok: false, reason: "Wybierz własny ukończony budynek." };
     const projects = this.state.factions[faction].projects.filter((project) => project.city === city);
-    if (projects.some((project) => project.building === id || (id === "barracks" && project.kind === "company")
+    if (projects.some((project) => project.building === id || (this.races.role(id) === "barracks" && project.kind === "company")
       || (definition.trains && project.kind === definition.trains)))
       return { ok: false, reason: "Poczekaj na ukończenie bieżących zleceń." };
     const zone = definition.district && this.buildingZones(city).find((quarter) => quarter.id === id);
@@ -741,7 +785,7 @@ export class Engine {
     const state = this.state.cities[city];
     const building = this.content.buildings.find((item) => item.id === id);
     return state?.owner === faction && state.buildings.includes(id)
-      && !!(building?.recipe || building?.resource) && id !== "barracks";
+      && !!(building?.recipe || building?.resource) && this.races.role(id) !== "barracks";
   }
 
   landObstacle(city: Id) {
@@ -777,7 +821,8 @@ export class Engine {
       const sectors = building?.district ? this.districtSectors(city, id) : 1;
       total += Math.round((building?.housing ?? 0) * this.buildingProfile(city, id).housing * sectors);
     }
-    return Math.round(total * (1 + this.research.bonus(this.state.factions[state?.owner ?? ""], "housing")));
+    total += this.races.tier(city)?.housing ?? 0;
+    return Math.round(total * (1 + this.bonus(state?.owner ?? "", "housing")));
   }
 
   /** Only a faction's own inhabitants and workplaces participate in its local workforce. */
@@ -789,6 +834,8 @@ export class Engine {
       if (this.regionOf(city) !== region) continue;
       const state = this.state.cities[city];
       pop += state.pop;
+      const deeps = this.races.workplace(city);
+      if (deeps) places.push(deeps);
       for (const id of [...state.buildings].sort()) {
         if (state.suspendedBuildings?.includes(id)) continue;
         const building = this.content.buildings.find((b) => b.id === id);
@@ -822,8 +869,8 @@ export class Engine {
     const bag: Record<Id, number> = {};
     addBag(bag, rules.cost);
     addBag(bag, rules.costPerDistance, Math.max(0, hops - 1));
-    const discount = this.research.bonus(this.state.factions[faction], "claim");
-    if (discount > 0) for (const id of Object.keys(bag)) bag[id] = Math.round(bag[id] / (1 + discount));
+    const discount = this.bonus(faction, "claim");
+    if (discount) for (const id of Object.keys(bag)) bag[id] = Math.round(bag[id] / (1 + discount));
     return bag;
   }
 
@@ -988,7 +1035,7 @@ export class Engine {
     return best;
   }
 
-  private needBuilder(faction: Id, city: Id, unit?: number, enqueue = false): CommandResult {
+  needBuilder(faction: Id, city: Id, unit?: number, enqueue = false): CommandResult {
     if (enqueue && unit === undefined && this.unitsOf(faction).some((party) =>
       party.kind === "builder" && (party.at === city || this.graph.path(party.at, city)))) return { ok: true };
     return this.pickBuilder(faction, city, unit) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
@@ -1066,7 +1113,8 @@ export class Engine {
   }
 
   private legDays(unit: Unit, cost: number) {
-    const speed = 1 + leaderBonus(this.unitLeader(unit), "travel") + this.armyMarchBonus(unit);
+    const speed = 1 + leaderBonus(this.unitLeader(unit), "travel") + this.armyMarchBonus(unit)
+      + (unit.kind === "army" ? this.races.bonus(unit.faction, "march") : 0);
     return Math.max(1, Math.round(cost * (this.content.rules.unitDaysFactor ?? 1) / speed));
   }
 
@@ -1122,7 +1170,7 @@ export class Engine {
       if (site.discovery) addBag(f.resources, researchBag(site.discovery), reward);
       if (site.unlock) {
         this.research.discover(f, site.unlock);
-        const technology = this.research.byId.get(site.unlock);
+        const technology = this.research.technology(u.faction, site.unlock);
         if (technology) text += ` Udostępniono badanie: ${technology.name}.`;
       }
     }
@@ -1135,28 +1183,29 @@ export class Engine {
 
   monthlyBalance(faction: Id): IncomeBreakdown {
     const research = this.content.research;
-    const state = this.state.factions[faction];
     const base = { ...this.content.rules.baseIncome };
     if (base.manpower) base.manpower *= 1 + leaderBonus(this.councillor(faction, "marshal"), "manpower");
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: base }];
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
-    const districtProduction: Record<Id, number> = {}, ports: Record<Id, number> = {};
+    const districtProduction: Record<Id, number> = {}, deepProduction: Record<Id, number> = {}, ports: Record<Id, number> = {};
     const science: Record<Id, number> = {};
     const recipes: RecipeStatus[] = [];
     const cityBalances: IncomeBreakdown["cities"] = {};
     const staffingByRegion = new Map<Id, Workplace[]>();
     const goldBonus = leaderBonus(this.councillor(faction, "steward"), "gold");
     const manpowerBonus = leaderBonus(this.councillor(faction, "marshal"), "manpower");
+    const smithing = leaderBonus(this.councillor(faction, "steward"), "smithing");
     const boost = (bag: ResourceBag) => {
-      for (const id of Object.keys(bag)) bag[id] = (bag[id] ?? 0) * (1 + this.research.bonus(state, `yield:${id}`));
+      for (const id of Object.keys(bag)) bag[id] = (bag[id] ?? 0) * (1 + this.bonus(faction, `yield:${id}`));
+      if (bag.alloys) bag.alloys *= 1 + smithing;
       if (bag.gold) bag.gold *= 1 + goldBonus;
       if (bag.manpower) bag.manpower *= 1 + manpowerBonus;
     };
     const boostScience = (bag: ResourceBag) => {
       for (const field of RESEARCH_AREAS) {
         const id = RESEARCH_FIELDS[field].resource;
-        if (bag[id]) bag[id] *= 1 + this.research.bonus(state, `research:${field}`) + leaderBonus(this.councillor(faction, "scholar"), field);
+        if (bag[id]) bag[id] *= 1 + this.bonus(faction, `research:${field}`) + leaderBonus(this.councillor(faction, "scholar"), field);
       }
     };
     for (const cid of this.owned(faction)) {
@@ -1164,13 +1213,18 @@ export class Engine {
       const city = this.cityById.get(cid)!;
       const local: Record<Id, number> = cityBalances[cid] = {};
       const localProduction: Record<Id, number> = {}, localDistricts: Record<Id, number> = {}, localScience: Record<Id, number> = {};
+      const terrainFactor = 1 + this.races.terrainFactor(faction, cid);
+      const suitLand = (bag: ResourceBag) => {
+        if (terrainFactor !== 1) for (const id of Object.keys(bag)) bag[id] = (bag[id] ?? 0) * terrainFactor;
+      };
       const governor = this.governor(cid);
       const specialization = citySpecializations[cs.specialization ?? "balanced"];
       const boostLocal = (bag: ResourceBag, district?: Id | null) => {
-        const specialized = !!specialization.district && district === specialization.district;
+        const specialized = !!specialization.district && !!district && this.races.role(district) === specialization.district;
         for (const id of specialized ? Object.keys(bag) : specialization.resources) if (bag[id]) bag[id] *= 1 + specializationBonus;
         if (bag.gold) bag.gold *= 1 + leaderBonus(governor, "gold");
         if (bag.manpower) bag.manpower *= 1 + leaderBonus(governor, "manpower");
+        if (bag.alloys) bag.alloys *= 1 + leaderBonus(governor, "smithing");
         for (const field of RESEARCH_AREAS) {
           const id = RESEARCH_FIELDS[field].resource;
           if (bag[id]) bag[id] *= 1 + leaderBonus(governor, field);
@@ -1202,7 +1256,7 @@ export class Engine {
         const place = places.find((p) => p.city === cid && p.building === bid);
         const staffing = b.jobs ? (place ? place.filled / place.capacity : 0) : 1;
         const productivity = staffing * profile.output;
-        const outputRate = productivity * (1 + this.research.bonus(state, `output:${bid}`));
+        const outputRate = productivity * (1 + this.bonus(faction, `output:${bid}`));
         const buildingResearch = research?.buildings[bid];
         if (buildingResearch && staffing > 0) addBag(localScience, researchBag(buildingResearch), outputRate);
         for (const site of sites) if (site.building === bid && staffing > 0) addBag(localScience, researchBag(site.income!), outputRate);
@@ -1225,8 +1279,13 @@ export class Engine {
         const dep = this.deposits(cid).find((d) => d.resource === b.resource);
         if (dep) localProduction[b.resource] = (localProduction[b.resource] ?? 0) + dep.amount * outputRate * this.wilds.outputShare(cid);
       }
+      const localDeeps: Record<Id, number> = { ...this.races.output(cid, places) as Record<Id, number> };
+      for (const id of Object.keys(localDeeps)) localDeeps[id] *= this.wilds.outputShare(cid);
+      suitLand(localProduction);
+      suitLand(localDistricts);
       boost(localProduction);
       boost(localDistricts);
+      boost(localDeeps);
       const society = RESEARCH_FIELDS.society.resource;
       if (research && localProduction.research) {
         localScience[society] = (localScience[society] ?? 0) + localProduction.research;
@@ -1234,11 +1293,13 @@ export class Engine {
       }
       boostLocal(localProduction);
       boostLocal(localDistricts);
+      boostLocal(localDeeps);
       boostLocal(localScience);
       boostScience(localScience);
-      for (const bag of [localProduction, localDistricts, localScience, localPort, localUpkeep]) addBag(local, bag);
+      for (const bag of [localProduction, localDistricts, localDeeps, localScience, localPort, localUpkeep]) addBag(local, bag);
       addBag(production, localProduction);
       addBag(districtProduction, localDistricts);
+      addBag(deepProduction, localDeeps);
       addBag(upkeep, localUpkeep);
       addBag(science, localScience);
     }
@@ -1254,6 +1315,7 @@ export class Engine {
     lines.push({ label: "Produkcja budynków (według obsady)", bag: production }, { label: "Utrzymanie posterunków i budynków", bag: upkeep }, { label: "Wyżywienie ludności", bag: eaten });
     if (Object.keys(ports).length) lines.push({ label: "Handel w portach (stały dochód)", bag: ports });
     if (Object.keys(districtProduction).length) lines.push({ label: "Produkcja dzielnic (według obsady)", bag: districtProduction });
+    if (Object.keys(deepProduction).length) lines.push({ label: "Wydobycie z Głębi (według obsady)", bag: deepProduction });
     const military = this.militaryCapacity(faction);
     if (military.used) lines.push({ label: "Utrzymanie armii", bag: { gold: -military.used } });
     if (military.surcharge > 0) lines.push({
@@ -1549,7 +1611,8 @@ export class Engine {
         addBag(f.resources, rules.leader.cost, -1);
         const id = this.state.nextId++;
         const taken = new Set(f.leaders.map((l) => l.name));
-        const name = LEADER_NAMES.find((n, i) => !taken.has(n) && i >= id % LEADER_NAMES.length) ?? LEADER_NAMES.find((n) => !taken.has(n)) ?? `Zwiadowca ${id}`;
+        const names = this.scoutNames(cmd.faction);
+        const name = names.find((n, i) => !taken.has(n) && i >= id % names.length) ?? names.find((n) => !taken.has(n)) ?? `Zwiadowca ${id}`;
         f.leaders.push({ id, name, birthYear: initialLeaderBirthYear(this.state.date.year) });
         this.log(cmd.faction, `Zatrudniono przywódcę zwiadowców: ${name}.`);
         return { ok: true };
@@ -1565,6 +1628,11 @@ export class Engine {
         f.income = this.monthlyBalance(cmd.faction).total;
         return { ok: true };
       }
+      case "delve":
+      case "deepStance":
+      case "deepChoice":
+      case "leadClan":
+        return this.races.apply(cmd);
       case "slay":
       case "excavate":
       case "assault":
@@ -1580,7 +1648,7 @@ export class Engine {
   }
 
   /** A building project run by the nearest idle builder party: it walks there first, the work starts on arrival. */
-  private addBuildProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}, only?: number, enqueue = false) {
+  addBuildProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}, only?: number, enqueue = false) {
     const builder = this.pickBuilder(f.id, city, only);
     this.addProject(f, kind, city, days, extra);
     const project = f.projects[f.projects.length - 1];
@@ -1652,9 +1720,10 @@ export class Engine {
     const training = new Map<Id, Project>();
     const shared: Project[] = [];
     const construction: Project[] = [];
+    const hall = this.races.building(f.id, "barracks");
     for (const project of f.projects) {
       if (project.kind === "company") {
-        if (!training.has(project.city) && !this.state.cities[project.city]?.suspendedBuildings?.includes("barracks"))
+        if (!training.has(project.city) && !this.state.cities[project.city]?.suspendedBuildings?.includes(hall))
           training.set(project.city, project);
       } else if (project.builder === undefined && !project.waitingForBuilder) shared.push(project);
       else if (project.builder !== undefined && onSite(project)) construction.push(project);
@@ -1700,6 +1769,7 @@ export class Engine {
         return;
       }
       cs.owner = f.id;
+      this.races.takeOver(p.city);
       cs.level = 1;
       cs.pop = Math.min(this.content.rules.pop.colonists, this.housing(p.city));
       this.log(f.id, this.isCrossroads(city.id) ? `Zajęto skrzyżowanie ${city.name}.` : `Założono posterunek w mieście ${city.name}.`, city.region);
@@ -1728,8 +1798,9 @@ export class Engine {
     } else if (p.kind === "upgrade") {
       if (cs.owner !== f.id) return;
       cs.level = Math.max(cs.level, p.level ?? cs.level + 1);
-      const lvl = this.content.rules.outpostLevels.find((l) => l.level === cs.level);
-      this.log(f.id, `Posterunek w mieście ${city.name} rozbudowano do poziomu: ${lvl?.name ?? cs.level}.`, city.region);
+      this.log(f.id, `Posterunek w mieście ${city.name} rozbudowano do poziomu: ${this.races.outpostName(f.id, cs.level)}.`, city.region);
+    } else if (p.kind === "delve") {
+      this.races.completeDelve(f, p);
     }
   }
 
@@ -1753,6 +1824,7 @@ export class Engine {
         if (this.state.cities[city].automated) this.automateCity(fid, city);
       }
     }
+    for (const fid of this.state.factionOrder) this.races.monthly(fid);
     this.wilds.monthly();
     this.war.monthly();
     this.diplomacy.monthly();
@@ -1764,10 +1836,11 @@ export class Engine {
     const state = this.state.cities[city];
     const specialization = citySpecializations[state.specialization ?? "balanced"];
     if (state.pop >= this.housing(city) * .9) {
-      if (this.apply({ type: "build", faction, city, building: "district_housing" }).ok) return;
-      if (this.apply({ type: "expandDistrict", faction, city, building: "district_housing" }).ok) return;
+      const homes = this.races.building(faction, "district_housing");
+      if (this.apply({ type: "build", faction, city, building: homes }).ok) return;
+      if (this.apply({ type: "expandDistrict", faction, city, building: homes }).ok) return;
     }
-    const district = specialization.district;
+    const district = specialization.district && this.races.building(faction, specialization.district);
     if (!district) return;
     if (!this.districtSectors(city, district)) {
       if (this.apply({ type: "build", faction, city, building: district }).ok) return;
@@ -1794,15 +1867,17 @@ export class Engine {
     const rules = this.content.rules.pop;
     const state = this.state.cities[city];
     const room = this.housing(city);
-    const growth = rules.growth * (1 + this.research.bonus(this.state.factions[state.owner ?? ""], "growth"));
+    const growth = rules.growth * (1 + this.bonus(state.owner ?? "", "growth") + leaderBonus(this.governor(city), "growth")
+      + leaderBonus(this.councillor(state.owner ?? "", "steward"), "growth"));
     if (starving) return Math.max(0, state.pop - Math.max(1, Math.floor(state.pop * rules.starvation)));
     if (state.pop < room) return Math.min(room, state.pop + Math.max(1, Math.round(state.pop * growth)));
     return state.pop > room ? state.pop - 1 : state.pop;
   }
 
   private runAi(fid: Id) {
+    const def = this.scenario.factions.find((f) => f.id === fid);
     const ai = this.aiOf(fid);
-    if (ai === "none") return;
+    if (!def || ai === "none") return;
     const f = this.state.factions[fid];
     const rules = this.content.rules;
     const own = this.owned(fid);
@@ -1822,10 +1897,11 @@ export class Engine {
     }
     for (const cid of own) {
       for (const d of this.deposits(cid)) {
-        const b = this.buildingFor(d.resource);
+        const b = this.buildingFor(d.resource, fid);
         if (b && this.canBuild(fid, cid, b.id).ok) return void this.apply({ type: "build", faction: fid, city: cid, building: b.id });
       }
     }
+    if (this.races.aiTurn(fid)) return;
     const frontier = [...new Set(own.flatMap((c) => this.graph.neighbours(c).map((e) => e.to)))].filter((c) => this.ownerOf(c) === null).sort();
     const claimable = frontier.filter((c) => this.canClaim(fid, c).ok);
     if (claimable.length) {

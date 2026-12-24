@@ -2,7 +2,8 @@ import { gearById, gearLevels, gearRequirements } from "./armory";
 import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
-import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
+import { PLAIN_BONUSES, RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
+import { raceTechnologies, type RaceDef } from "./races";
 import { DIG_PHASES, type WildEffect } from "./wilds";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
@@ -297,7 +298,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });
-  return [...out, ...validateResearch(c), ...validateWilds(c)];
+  return [...out, ...validateResearch(c), ...(c.races ?? []).flatMap((race) => [...validateRace(c, race), ...(race.research ? validateResearch(c, race) : [])]), ...validateWilds(c)];
 }
 
 function validateWilds(content: ContentDef): Issue[] {
@@ -334,15 +335,57 @@ function validateWilds(content: ContentDef): Issue[] {
   return out;
 }
 
-function validateResearch(content: ContentDef): Issue[] {
-  const data = content.research;
-  if (!data) return [];
+/** A race needs its own stand-in for every shared rule, and references that exist. */
+function validateRace(c: ContentDef, race: RaceDef): Issue[] {
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field: `races.${race.id}.${field}`, message });
+  const resources = new Set(c.resources.map((r) => r.id)), terrains = new Set(c.terrains.map((t) => t.id));
+  const shared = new Set(c.buildings.filter((b) => !b.race).map((b) => b.id));
+  const targets = new Set<string>([...PLAIN_BONUSES, ...RESEARCH_AREAS.map((f) => `research:${f}`), ...[...resources].map((id) => `yield:${id}`)]);
+  const bag = (field: string, amounts: Record<Id, number | undefined> = {}) => {
+    for (const id of Object.keys(amounts)) if (!resources.has(id)) err(field, `Nieznany zasób „${id}”.`);
+  };
+  for (const id of dupes(c.buildings.map((b) => b.id))) err("buildings", `Zdublowany budynek „${id}”.`);
+  const own = c.buildings.filter((b) => b.race === race.id);
+  for (const id of dupes(own.flatMap((b) => b.counterpart ?? []))) err("buildings", `Budynek „${id}” ma więcej niż jeden odpowiednik.`);
+  for (const b of own) if (b.counterpart && !shared.has(b.counterpart)) err(`buildings.${b.id}`, `Nieznany odpowiednik „${b.counterpart}”.`);
+  // Works that dig a race's raw material serve everyone.
+  const open = new Set(c.resources.filter((r) => r.usedBy).map((r) => r.id));
+  if (own.length) for (const b of c.buildings) {
+    if (!b.race && !open.has(b.resource ?? "") && (b.district || b.requiresDistrict || b.resource || b.trains) && !own.some((x) => x.counterpart === b.id))
+      err("buildings", `Brak odpowiednika budynku „${b.id}”.`);
+  }
+  for (const set of [...race.traits, ...race.clans?.list ?? []]) for (const bonus of set.bonuses)
+    if (!targets.has(bonus.target) || !Number.isFinite(bonus.amount) || !bonus.amount) err(set.id, "Nieprawidłowa premia.");
+  for (const t of [...race.terrain?.favoured ?? [], ...race.terrain?.poor ?? [], ...race.deeps?.terrains ?? []]) if (!terrains.has(t)) err("terrain", `Nieznany teren „${t}”.`);
+  const deeps = race.deeps;
+  if (deeps) {
+    if (!shared.has(deeps.calm.ward) && !own.some((b) => b.id === deeps.calm.ward)) err("deeps.calm", "Nieznany budynek.");
+    deeps.tiers.forEach((tier, i) => {
+      if (tier.level !== i + 1) err("deeps.tiers", "Poziomy muszą być kolejne od 1.");
+      bag(`deeps.tiers.${tier.level}`, { ...tier.cost, ...tier.output });
+    });
+    for (const event of deeps.events) for (const option of event.options) {
+      bag(`deeps.events.${event.id}`, option.cost);
+      if (option.risk && !option.failure) err(`deeps.events.${event.id}`, "Ryzykowna decyzja wymaga skutku porażki.");
+      for (const fx of [...option.success.effects, ...option.failure?.effects ?? []])
+        bag(`deeps.events.${event.id}`, fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {});
+    }
+  }
+  bag("clans", race.clans?.cost);
+  return out;
+}
+
+/** The tree is checked as each race sees it: a race hides, renames and adds cards. */
+function validateResearch(content: ContentDef, race?: RaceDef): Issue[] {
+  if (!content.research) return [];
+  const data = { ...content.research, technologies: raceTechnologies(content, race) };
   const out: Issue[] = [];
   const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
   const byId = new Map(data.technologies.map((technology) => [technology.id, technology]));
   const buildings = new Set(content.buildings.map((building) => building.id));
   const resources = new Set(content.resources.map((resource) => resource.id));
-  const targets = new Set(["housing", "growth", "construction", "training", "claim", "armyCapacity", "militaryCapacity",
+  const targets = new Set<string>([...PLAIN_BONUSES,
     ...RESEARCH_AREAS.map((field) => `research:${field}`), ...[...resources].map((id) => `yield:${id}`),
     ...content.buildings.filter((building) => building.resource || building.recipe || building.district?.output || data.buildings[building.id])
       .map((building) => `output:${building.id}`)]);
@@ -365,7 +408,7 @@ function validateResearch(content: ContentDef): Issue[] {
   for (const site of data.sites) {
     const field = `research.sites.${site.city}`;
     if (!site.city || (site.building && !buildings.has(site.building))) err(field, "Źródło wymaga miejsca i istniejącego budynku, jeśli go określono.");
-    if (site.unlock && !byId.get(site.unlock)?.discoveryOnly) err(field, "Odkrycie musi wskazywać technologię odkrywczą.");
+    if (site.unlock && !byId.get(site.unlock)?.discoveryOnly && !race) err(field, "Odkrycie musi wskazywać technologię odkrywczą.");
     if (site.income) checkBag(field, site.income);
     if (site.discovery) checkBag(field, site.discovery);
   }
@@ -382,7 +425,7 @@ function validateResearch(content: ContentDef): Issue[] {
     for (const effect of tech.effects) {
       if (effect.kind === "bonus") {
         const capacity = effect.target === "armyCapacity" || effect.target === "militaryCapacity";
-        if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0 || (capacity && !Number.isInteger(effect.amount)))
+        if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || (effect.target === "deepUnrest" ? effect.amount >= 0 : effect.amount <= 0) || (capacity && !Number.isInteger(effect.amount)))
           err(field, "Nieprawidłowy cel lub wartość premii.");
       }
       if (effect.kind === "gear") {

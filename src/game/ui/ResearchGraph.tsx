@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { RESEARCH_FIELDS, type ResearchField, type TechnologyDef } from "../../core/data/research";
 import type { Id } from "../../core/data/types";
 import { Icon } from "./Icon";
+import { racePicture } from "./raceArt";
 
 export const researchTiers = ["I", "II", "III", "IV", "V"];
 
@@ -12,7 +13,10 @@ const artworkOrder: Record<ResearchField, string[]> = {
 };
 
 export function ResearchArtwork({ technology }: { technology: TechnologyDef }) {
-  const index = artworkOrder[technology.field].indexOf(technology.artwork ?? technology.id.split(".")[1]);
+  const key = technology.artwork ?? technology.id.split(".")[1];
+  const index = artworkOrder[technology.field].indexOf(key);
+  const picture = index < 0 && racePicture("dwarf", "research", key);
+  if (picture) return <div className="research-art" aria-hidden="true"><span style={{ backgroundImage: `url(${picture})`, backgroundSize: "cover" }} /></div>;
   if (index < 0) return <div className="research-art research-art-fallback" aria-hidden="true"><Icon name={RESEARCH_FIELDS[technology.field].icon} /></div>;
   return <div className="research-art" aria-hidden="true">
     <span style={{

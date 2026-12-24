@@ -27,6 +27,12 @@ export function GameMenu(p: {
     url.hash = "";
     location.assign(url);
   };
+  const chooseRace = () => {
+    const url = new URL(location.href);
+    url.searchParams.delete("realm");
+    url.hash = "";
+    location.assign(url);
+  };
   useEffect(() => {
     menu.current?.showModal();
   }, []);
@@ -91,6 +97,7 @@ export function GameMenu(p: {
                 </select>
               </label>
               <button onClick={startNew}>Nowa gra</button>
+              {p.data.content.races && <button onClick={chooseRace}>Nowa gra: wybór rasy</button>}
             </div>
           </section>
           <p className="muted tiny">Spacja wstrzymuje grę, a klawisze 1–5 ustawiają prędkość. WASD i strzałki przesuwają mapę, kółko ją przybliża, a Home centruje widok.</p>

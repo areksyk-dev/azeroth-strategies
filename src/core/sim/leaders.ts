@@ -4,7 +4,8 @@ import type { GameDate, Leader } from "./state";
 export const councilSeats = ["marshal", "steward", "scholar"] as const;
 export type CouncilSeat = typeof councilSeats[number];
 export type LeaderCareer = "scout" | CouncilSeat;
-type LeaderBenefit = "travel" | "discoveries" | "training" | "manpower" | "gold" | "construction" | "magic" | "engineering" | "society";
+type LeaderBenefit = "travel" | "discoveries" | "training" | "manpower" | "gold" | "construction" | "magic" | "engineering" | "society"
+  | "smithing" | "growth" | "deeps";
 
 export const leaderTraits = {
   pathfinder: { label: "Tropiciel", benefit: "travel", amount: .12 },
@@ -16,11 +17,15 @@ export const leaderTraits = {
   arcanist: { label: "Badacz arkanów", benefit: "magic", amount: .15 },
   machinist: { label: "Mistrz mechaniki", benefit: "engineering", amount: .15 },
   chronicler: { label: "Kronikarz", benefit: "society", amount: .15 },
+  // Dwarven callings.
+  delver: { label: "Mistrz sztolni", benefit: "deeps", amount: .15 },
+  forgemaster: { label: "Mistrz kuźni", benefit: "smithing", amount: .12 },
+  brewmaster: { label: "Mistrz browaru", benefit: "growth", amount: .15 },
 } as const satisfies Record<string, { label: string; benefit: LeaderBenefit; amount: number }>;
 
 export type LeaderTrait = keyof typeof leaderTraits;
 
-interface Candidate {
+export interface LeaderCandidate {
   key: string;
   name: string;
   career: LeaderCareer;
@@ -31,7 +36,7 @@ interface Candidate {
   rarity?: "epic";
 }
 
-const candidates: Candidate[] = [
+const candidates: LeaderCandidate[] = [
   { key: "tamsin", name: "Tamsin Greenbough", career: "scout", trait: "pathfinder", startingAge: 25, xp: 0, cost: { gold: 25 } },
   { key: "corren", name: "Corren Flintmark", career: "scout", trait: "relic_hunter", startingAge: 33, xp: 12, cost: { gold: 43, influence: 4 } },
   { key: "maera", name: "Maera Ashbrook", career: "scout", trait: "pathfinder", startingAge: 38, xp: 30, cost: { gold: 65, influence: 8 } },
@@ -46,7 +51,7 @@ const candidates: Candidate[] = [
   { key: "aveline", name: "Aveline Starwell", career: "scholar", trait: "arcanist", startingAge: 43, xp: 30, cost: { gold: 74, influence: 10 } },
 ];
 
-const epicCandidates: Candidate[] = [
+const epicCandidates: LeaderCandidate[] = [
   { key: "bolvar_fordragon", name: "Bolvar Fordragon", career: "marshal", trait: "drillmaster", startingAge: 52, xp: 54, cost: { gold: 220, influence: 45 }, rarity: "epic" },
   { key: "khadgar", name: "Khadgar", career: "scholar", trait: "arcanist", startingAge: 66, xp: 54, cost: { gold: 250, influence: 55 }, rarity: "epic" },
   { key: "varian_wrynn", name: "Varian Wrynn", career: "steward", trait: "quartermaster", startingAge: 42, xp: 54, cost: { gold: 240, influence: 50 }, rarity: "epic" },
@@ -55,6 +60,10 @@ const epicCandidates: Candidate[] = [
   { key: "jaina_proudmoore", name: "Jaina Proudmoore", career: "scholar", trait: "arcanist", startingAge: 38, xp: 54, cost: { gold: 250, influence: 55 }, rarity: "epic" },
   { key: "althea_ebonlocke", name: "Althea Ebonlocke", career: "scout", trait: "pathfinder", startingAge: 47, xp: 54, cost: { gold: 210, influence: 45 }, rarity: "epic" },
 ];
+
+/** Who offers their service. Races other than humans bring their own (content/races.json). */
+export interface LeaderRoster { candidates: LeaderCandidate[]; epic: LeaderCandidate[] }
+const humanRoster: LeaderRoster = { candidates, epic: epicCandidates };
 
 const ranks = [0, 12, 30, 54, 84];
 
@@ -85,15 +94,15 @@ export function leaderEffect(leader: Pick<Leader, "trait" | "xp" | "rarity">) {
   return { ...trait, amount: trait.amount * (1 + .25 * (level - 1)) * rarityMultiplier };
 }
 
-export function candidatesFor(date: GameDate, leaders: Leader[], startingYear: number) {
+export function candidatesFor(date: GameDate, leaders: Leader[], startingYear: number, roster = humanRoster) {
   const hired = new Set(leaders.map((leader) => leader.candidate));
   const quarter = ((date.year - 1) * 4 + Math.floor((date.month - 1) / 3)) % 3;
   const offers = (["scout", ...councilSeats] as const).flatMap((career) => {
-    const roster = candidates.filter((candidate) => candidate.career === career);
-    return [...roster.slice(quarter), ...roster.slice(0, quarter)].filter(({ key }) => !hired.has(key)).slice(0, 2);
+    const people = roster.candidates.filter((candidate) => candidate.career === career);
+    return [...people.slice(quarter), ...people.slice(0, quarter)].filter(({ key }) => !hired.has(key)).slice(0, 2);
   });
-  if (date.month >= 4 && date.month <= 6) {
-    const epic = epicCandidates[(date.year - 1) % epicCandidates.length];
+  if (date.month >= 4 && date.month <= 6 && roster.epic.length) {
+    const epic = roster.epic[(date.year - 1) % roster.epic.length];
     if (!hired.has(epic.key)) offers.push(epic);
   }
   return offers.map(({ startingAge, ...candidate }) => ({ ...candidate, birthYear: startingYear - startingAge }));

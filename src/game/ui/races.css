@@ -1,0 +1,87 @@
+/* Races: the start screen, the deeps, clans, and drawn stand-ins for missing pictures. */
+.race-art { position: absolute; inset: 0; overflow: hidden; background: var(--deep); }
+.race-art svg { width: 100%; height: 100%; display: block; }
+.race-portrait { overflow: hidden; line-height: 0; background: #2b2523; }
+.race-portrait > svg { width: 100%; height: 100%; display: block; }
+.leadership-portrait.race-portrait { position: relative; }
+.army-recruit-art .leadership-portrait.race-portrait { position: absolute; }
+.race-portrait .company-portrait-rank { line-height: normal; }
+
+.bonus-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.bonus-list li { padding: 2px 7px; border-radius: 3px; background: rgba(74, 112, 40, .18); color: #2f4f16; }
+.bonus-list li[data-good="false"] { background: rgba(140, 40, 24, .15); color: #7c2413; }
+
+.clan-card { border-top-width: 4px; }
+.clan-card[data-leads="true"] { box-shadow: inset 0 0 0 2px #b08434; }
+.clan-card .city-button, .clan-leads { margin-top: auto; }
+.clan-leads { color: #6b4710; }
+.clan-shield { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #c9a15a; flex: none; }
+
+.deeps h4 { margin: 0 0 6px; }
+.deeps-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.deeps-shaft { margin: 0; padding: 0; list-style: none; border-radius: 6px; overflow: hidden; border: 1px solid var(--city-line); }
+.deeps-shaft li { display: flex; gap: 12px; padding: 11px 13px; min-height: 62px; color: #efe0c4; border-top: 1px solid rgba(0, 0, 0, .45); }
+.deeps-shaft li:nth-child(1) { background: linear-gradient(90deg, #54483d, #3c342e); }
+.deeps-shaft li:nth-child(2) { background: linear-gradient(90deg, #453c39, #302a29); }
+.deeps-shaft li:nth-child(3) { background: linear-gradient(90deg, #31424d, #22292f); }
+.deeps-shaft li:nth-child(4) { background: linear-gradient(90deg, #6b2f1c, #321a16); }
+.deeps-shaft li:nth-child(5) { background: linear-gradient(90deg, #4a1c2e, #180f16); }
+.deeps-shaft li[data-status="unknown"], .deeps-shaft li[data-status="next"] { filter: saturate(.35) brightness(.72); }
+.deeps-shaft li[data-current="true"] { box-shadow: inset 4px 0 0 #ffcf73; }
+.deeps-shaft b, .deeps-shaft small, .deeps-yield { display: block; }
+.deeps-shaft small { margin: 2px 0 5px; color: #cdbb9d; font-size: 12px; }
+.deeps-yield { font-size: 12.5px; }
+.deeps-depth { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #c9a15a; border-radius: 50%; font-weight: bold; }
+.deeps-side { display: grid; gap: 12px; }
+.deeps-unrest { padding: 10px 12px; border: 1px solid var(--city-line); border-left: 4px solid #7fae6a; border-radius: 6px; background: #1b1e23; }
+.deeps-unrest[data-tone="warn"] { border-left-color: #e3a83c; }
+.deeps-unrest[data-tone="danger"] { border-left-color: #d9482f; }
+.deeps-unrest h4 span { float: right; font-weight: normal; color: #e0c492; }
+.deeps-unrest progress { width: 100%; accent-color: #d9702f; }
+.deeps-unrest ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12.5px; }
+.deeps-unrest li { display: flex; justify-content: space-between; gap: 10px; }
+.deeps-unrest li b { color: #a8d08d; }
+.deeps-unrest li b[data-bad="true"] { color: #ffac9a; }
+.deeps-total { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--city-line); }
+.deeps-stances { display: grid; gap: 6px; }
+.deeps-stances button { display: block; padding: 8px 11px; text-align: left; border: 1px solid var(--city-line); border-radius: 5px; background: #20242a; color: var(--city-text); cursor: pointer; }
+.deeps-stances button:hover { background: #3b2b21; }
+.deeps-stances button[aria-pressed="true"] { border-color: #e3b973; background: #3d3024; }
+.deeps-stances small, .deeps-stances span { display: block; font-size: 12px; color: #c9b898; }
+.deeps-next { padding-top: 10px; border-top: 1px solid var(--city-line); }
+@media (max-width: 1100px) { .deeps-layout { grid-template-columns: minmax(0, 1fr); } }
+
+.deep-options { display: grid; gap: 8px; padding: 4px 14px 14px; }
+.deep-options button { display: block; width: 100%; padding: 9px 13px; text-align: left; }
+.deep-options button b, .deep-options button small { display: block; }
+.deep-options button small { margin-top: 2px; font-weight: normal; opacity: .85; }
+
+.start-screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: clamp(12px, 3vh, 40px) 20px 16px;
+  background: radial-gradient(circle at 50% -10%, #4a3a2c, #17120f 70%); color: #f0dfbf; }
+.start-screen header { text-align: center; }
+.start-screen h1 { margin: 0 0 6px; font-size: 34px; font-weight: normal; color: #ffdfa8; }
+.start-screen header p { margin: 0; color: #cbb891; }
+.start-races { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 22px; width: min(1240px, 100%); min-height: 0; overflow: auto; padding: 8px; }
+.start-race { position: relative; display: flex; flex-direction: column; padding: 8px; text-align: left; font: inherit; color: inherit; cursor: pointer; opacity: .8; transition: opacity .15s; }
+.start-race:hover, .start-race[aria-checked="true"] { opacity: 1; }
+.start-race[aria-checked="true"] { outline: 3px solid #ffcf73; outline-offset: 3px; }
+.start-crest { display: block; width: 100%; height: clamp(90px, 21vh, 230px); flex: none; }
+.start-race-body { display: flex; flex: 1; flex-direction: column; gap: 9px; padding: 16px 20px; color: #3f2817; line-height: 1.4; }
+.start-race-name { font-size: 25px; color: #4a2610; line-height: 1; }
+.start-race-seat { font-size: 13px; color: #6f5030; }
+.start-race-body ul { margin: 0; padding-left: 18px; }
+.start-race-body .bonus-list { padding: 0; }
+.start-bonuses { display: grid; gap: 6px; margin-top: auto; }
+.start-screen footer { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.start-go { padding: 12px 30px; font-size: 18px; }
+.start-screen footer .btn { width: auto; }
+
+/* A people with raw materials of its own has two more stores to show: a tighter ledger keeps them all in sight. */
+.game .resource-list:has(.res:nth-child(15)) .res { column-gap: 3px; padding: 1px 3px; }
+.game .resource-list:has(.res:nth-child(15)) .res-ico { width: 19px; height: 19px; }
+.game .resource-list:has(.res:nth-child(15)) .res-amount { font-size: 14px; }
+@media (max-width: 1700px) { .game .resource-list:has(.res:nth-child(15)) ~ .res-envoys .res-envoys-label { display: none; } }
+
+.research-art-fallback { background: radial-gradient(circle, #4a3a2c, #1c1614 75%); }
+.research-art-fallback svg { width: 42%; height: 42%; }
+img.start-crest { object-fit: cover; }

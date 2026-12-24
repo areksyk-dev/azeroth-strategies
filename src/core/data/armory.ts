@@ -19,7 +19,8 @@ export type GearLevel = typeof gearLevels[number];
 export type Equipment = Partial<Record<GearSlot, { id: Id; level: GearLevel }>>;
 export interface EquippedKit { name: string; gear: Equipment }
 export interface CompanyTemplate extends EquippedKit { id: number; company: Id }
-type Style = "pike" | "melee" | "rider" | "bow" | "magic" | "warlock" | "healer" | "siege";
+export type GearStyle = "pike" | "melee" | "rider" | "bow" | "magic" | "warlock" | "healer" | "siege" | "gun" | "shaman";
+type Style = GearStyle;
 type NumericStat = { [K in keyof CombatProfile]-?: NonNullable<CombatProfile[K]> extends number ? K : never }[keyof CombatProfile];
 type GearStats = Partial<Record<NumericStat, number>>;
 export interface GearDef {
@@ -28,6 +29,8 @@ export interface GearDef {
   name: string;
   style?: Style[];
   company?: Id;
+  /** Made only by this race's smiths and casters; missing: anyone may carry it. */
+  race?: Id;
   versus?: Partial<Record<Role, number>>;
   grantsMagic?: boolean;
   school?: string;
@@ -152,8 +155,52 @@ export const gearCatalogue: GearDef[] = [
     company: "field_priests", grantsMagic: true, versus: { support: .05 }, school: "Shadow" },
 ];
 
-export const gearById = new Map(gearCatalogue.map((item) => [item.id, item]));
+/** Human kit no other race makes. The rest of the catalogue is common ware. */
+const humanGear = new Set(["long_staves", "ember_orbs", "duel_wand", "piercing_shots", "field_bows", "healers_crooks", "mercy_icons", "sigil_robes", "astral_silk", "ranger_leathers", "ready_quiver", "hunters_mark", "yew_longbow", "bodkin_arrows", "explosive_shot", "barbed_shot", "shadow_bolt", "incinerate", "demon_skin", "cavalry_lances", "ash_spears", "hooked_pikes", "guard_blades", "mercy_censer", "prayer_of_healing", "entangling_roots", "moonfire", "rejuvenation", "mind_blast", "resurrection", "power_word_shield", "dispel_magic", "shattering_shot"]);
+for (const item of gearCatalogue) if (humanGear.has(item.id)) item.race = "human";
+
+const rifling: [Id, Id] = ["engineering.blackpowder.05", "engineering.blackpowder.09"];
+const runecraft: [Id, Id] = ["magic.runecraft.05", "magic.runecraft.09"];
+const ancestors: [Id, Id] = ["magic.ancestors.05", "magic.ancestors.09"];
+const brewing: [Id, Id] = ["society.brewing.05", "society.brewing.09"];
+const oaths: [Id, Id] = ["society.clan_moot.05", "society.clan_moot.09"];
+
+/** Dwarven kit: guns, totems, runes and strong drink (docs/systems/DWARVES.md). */
+export const dwarfGear: GearDef[] = [
+  gear("rifled_barrel", "weapon", "Rifled Long Barrel", "engineering.blackpowder.01", rifling, 1, { gold: 8, ore: 4 }, { range: 4, ranged: .08, melee: -.04 }, ["gun"]),
+  gear("breech_loader", "weapon", "Breech Loader", "engineering.blackpowder.03", rifling, 2, { gold: 12, alloys: 4 }, { ranged: .16, range: -2, speed: -.02 }, ["gun"]),
+  gear("steelcore_ball", "ammunition", "Steelcore Ball", "engineering.blackpowder.01", rifling, 2, { gold: 8, ore: 5 }, { armorPierce: .16, ranged: -.03 }, ["gun", "siege"]),
+  { ...gear("slag_shot", "ammunition", "Slag Shot", "engineering.blackpowder.02", rifling, 2, { gold: 7, ore: 4 }, { splash: .06, range: -2, ranged: .02 }, ["gun", "siege"]), versus: { infantry: .03 } },
+  gear("hook_bayonet", "offhand", "Hook Bayonet", "engineering.metallurgy.01", smithing, 1, { gold: 7, ore: 3 }, { closeShotRelief: .03, melee: .07 }, ["gun"]),
+  { ...gear("volley_by_ranks", "doctrine", "Volley by Ranks", "society.military.04", tactics, 1, { gold: 7, influence: 2 }, { ranged: .06, speed: -.03 }, ["gun"]), versus: { cavalry: .05 } },
+
+  { ...gear("storm_totem", "weapon", "Storm Totem", "magic.arcana.01", focus, 1, { gold: 9, mana: 4 }, { ranged: .07, shock: .09 }, ["shaman"]), school: "Storm" },
+  { ...gear("hearthfire_totem", "weapon", "Hearthfire Totem", "magic.battle.03", ["magic.battle.05", "magic.battle.09"], 2, { gold: 12, mana: 6 }, { ranged: .09, splash: .12, range: -2 }, ["shaman"]), school: "Fire" },
+  { ...gear("rime_totem", "weapon", "Rime Totem", "magic.arcana.03", focus, 1, { gold: 10, mana: 5 }, { chill: .06, ranged: -.05, range: 2 }, ["shaman"]), versus: { cavalry: .08 }, school: "Frost" },
+  gear("stormglass_lens", "offhand", "Stormglass Lens", "magic.ancestors.01", ancestors, 1, { gold: 9, mana: 5 }, { magicWardPierce: .15, ranged: .02, defense: -.03 }, ["shaman"]),
+  gear("ancestor_stone", "offhand", "Ancestor Stone", "magic.ancestors.01", ancestors, 1, { gold: 8, unity: 3 }, { heal: .012, morale: 2 }, ["healer"]),
+  gear("earthblood_staff", "weapon", "Earthblood Staff", "magic.arcana.01", focus, 1, { gold: 9, mana: 4 }, { heal: .02, rally: .015, speed: -.03 }, ["healer"]),
+  gear("weathered_hides", "armor", "Weathered Hides", "engineering.textiles.02", cloth, 1, { gold: 8, goods: 4 }, { defense: .1, magicGuard: .05 }, ["shaman", "healer", "gun"]),
+  { ...gear("renewal_chant", "talent", "Chant of Renewal", "magic.ancestors.03", ancestors, 2, { gold: 10, mana: 5 }, { heal: .022, rally: -.015 }, ["healer"]), school: "Earth" },
+
+  gear("runed_greathammer", "weapon", "Runed Greathammer", "magic.runecraft.01", runecraft, 2, { gold: 12, alloys: 4, mana: 2 }, { melee: .15, meleeArmorPierce: .1, speed: -.04 }, ["melee"]),
+  gear("hold_axes", "weapon", "Bearded Hold Axe", "engineering.metallurgy.01", smithing, 1, { gold: 8, ore: 4 }, { melee: .13, charge: .06 }, ["melee"]),
+  gear("ironcapped_tusks", "weapon", "Ironcapped Tusks", "engineering.metallurgy.01", smithing, 2, { gold: 9, ore: 5 }, { charge: .2, melee: .08, speed: -.02 }, ["rider"]),
+  gear("deepsteel_plate", "armor", "Deepsteel Plate", "magic.runecraft.03", runecraft, 3, { gold: 15, alloys: 6 }, { defense: .3, speed: -.07, magicGuard: .03 }, ["melee", "rider", "siege"]),
+  gear("grounding_rune", "ward", "Rune of Grounding", "magic.runecraft.01", runecraft, 1, { gold: 8, mana: 3 }, { magicGuard: .17 }),
+  gear("bulwark_rune", "ward", "Rune of the Bulwark", "magic.runecraft.02", runecraft, 2, { gold: 9, alloys: 3 }, { projectileGuard: .11, defense: .04, speed: -.02 }, ["melee", "rider"]),
+  gear("courage_stout", "potion", "Stout of Courage", "society.brewing.01", brewing, 1, { gold: 6, food: 5 }, { potionMorale: 7 }),
+  gear("ember_brandy", "potion", "Ember Brandy", "society.brewing.02", brewing, 1, { gold: 6, food: 4, goods: 2 }, { potionHeal: .034, potionMorale: 2 }),
+  gear("stone_stance", "doctrine", "Stance of Stone", "society.military.02", tactics, 1, { gold: 7, stone: 4 }, { brace: .1, defense: .05, speed: -.03 }, ["melee"]),
+  gear("clan_standard", "utility", "Clan Standard", "society.clan_moot.01", oaths, 1, { gold: 8, unity: 3 }, { morale: 6, rally: .02 }),
+  gear("oath_of_the_hold", "talent", "Oath of the Hold", "society.clan_moot.02", oaths, 1, { gold: 8, unity: 3 }, { morale: 5, melee: .03 }),
+];
+for (const item of dwarfGear) item.race = "dwarf";
+
+export const allGear: GearDef[] = [...gearCatalogue, ...dwarfGear];
+export const gearById = new Map(allGear.map((item) => [item.id, item]));
 export function gearStyle(company: CompanyDef): Style {
+  if (company.style) return company.style;
   if (company.id === "ash_pikemen") return "pike";
   if (company.role === "siege") return "siege";
   if (company.id === "cinder_hexers") return "warlock";
@@ -164,6 +211,7 @@ export function gearStyle(company: CompanyDef): Style {
 }
 
 export function acceptsGear(company: CompanyDef, definition: GearDef) {
+  if (definition.race && definition.race !== (company.race ?? "human")) return false;
   return (!definition.company || definition.company === company.id) && (!definition.style || definition.style.includes(gearStyle(company)) ||
     (gearStyle(company) === "warlock" && definition.style.includes("magic") && definition.slot !== "weapon"));
 }
@@ -176,6 +224,6 @@ export function gearRequirements(definition: GearDef, level: GearLevel) {
 export function gearSlotLabel(company: CompanyDef, slot: GearSlot) {
   if (slot !== "offhand") return gearSlots[slot];
   const style = gearStyle(company);
-  return style === "siege" ? "Przyrząd załogi" : style === "healer" ? "Przedmiot rytualny"
+  return style === "siege" ? "Przyrząd załogi" : style === "healer" || style === "shaman" ? "Przedmiot rytualny"
     : style === "pike" || style === "melee" || style === "rider" ? "Ochrona przedramienia" : "Broń dodatkowa";
 }

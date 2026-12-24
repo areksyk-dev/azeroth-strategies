@@ -15,6 +15,7 @@ export function GovernorPerk({ leader }: { leader: GovernorProfile }) {
     construction: "tempo budowy", gold: "produkcja złota", training: "tempo szkolenia",
     manpower: "rezerwy wojskowe", engineering: "badania inżynieryjne", magic: "badania magiczne",
     society: "badania społeczne", travel: "tempo marszu", discoveries: "nagrody z odkryć",
+    smithing: "wydajność kuźni", growth: "przyrost ludności", deeps: "wydobycie z Głębi",
   };
   return <span className="city-perk">{perk.label} · +{Math.round(perk.amount * 100)}% {effects[perk.benefit]}</span>;
 }

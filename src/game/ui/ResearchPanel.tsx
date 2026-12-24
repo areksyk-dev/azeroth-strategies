@@ -1,4 +1,4 @@
-import { gearById, gearCatalogue } from "../../core/data/armory";
+import { allGear, gearById } from "../../core/data/armory";
 import { useMemo, useState, type CSSProperties } from "react";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchEffect, type ResearchField, type TechnologyDef } from "../../core/data/research";
 import type { GameData, Id } from "../../core/data/types";
@@ -14,6 +14,10 @@ const bonusLabels: Record<string, string> = {
   armyCapacity: "limit dowodzenia armii",
   militaryCapacity: "limit wojskowy frakcji",
   claim: "wydajność zakładania posterunków",
+  march: "tempo marszu armii",
+  occupy: "tempo zajmowania osad",
+  deepYield: "wydobycie z Głębi",
+  deepUnrest: "niepokój Głębi",
 };
 
 function describeEffect(effect: ResearchEffect, data: GameData): string {
@@ -27,12 +31,13 @@ function describeEffect(effect: ResearchEffect, data: GameData): string {
     ? "produkcja · " + (data.content.resources.find((r) => r.id === id)?.name ?? id)
     : "tempo badań · " + (RESEARCH_FIELDS[id as ResearchField]?.name ?? id));
   if (type === "armyCapacity" || type === "militaryCapacity") return `+${effect.amount} pkt · ${label}`;
-  return "+" + Math.round(effect.amount * 100) + "% · " + label;
+  return (effect.amount < 0 ? "−" : "+") + Math.abs(Math.round(effect.amount * 100)) + "% · " + label;
 }
 
-function technologyEffects(tech: TechnologyDef, data: GameData) {
+function technologyEffects(tech: TechnologyDef, data: GameData, race: Id) {
   const labels = tech.effects.map((effect) => describeEffect(effect, data));
-  for (const gear of gearCatalogue) {
+  for (const gear of allGear) {
+    if (gear.race && gear.race !== race) continue;
     if (gear.unlock === tech.id) labels.push(`Zbrojownia · ${gear.name} I`);
     for (const [index, id] of gear.upgrades.entries()) if (id === tech.id) labels.push(`Zbrojownia · ${gear.name} ${index ? "III" : "II"}`);
   }
@@ -54,17 +59,20 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
   const [selectedId, setSelectedId] = useState(initialTechnology);
   const [query, setQuery] = useState("");
   const [onlyChoices, setOnlyChoices] = useState(false);
-  const [branch, setBranch] = useState(initialTechnology ? engine.research.byId.get(initialTechnology)?.branch ?? "" : "");
   const faction = engine.state.factions[engine.state.player];
+  const technology = (id: Id) => engine.research.technology(faction.id, id);
+  const own = engine.research.technologies(faction.id);
+  const race = engine.races.id(faction.id);
+  const [branch, setBranch] = useState(initialTechnology ? technology(initialTechnology)?.branch ?? "" : "");
   const rules = engine.research.data;
-  const technologies = useMemo(() => rules?.technologies.filter((tech) => tech.field === area) ?? [], [area, rules]);
+  const technologies = useMemo(() => own.filter((tech) => tech.field === area), [area, own]);
   const branches = useMemo(() => [...new Set(technologies.map((tech) => tech.branch))].sort(), [technologies]);
   const visibleTechnologies = useMemo(() => branch ? technologies.filter((tech) => tech.branch === branch) : technologies, [branch, technologies]);
   if (!faction.research || !rules) return null;
   const state = faction.research;
   const field = RESEARCH_FIELDS[area];
   const slot = state.slots[area];
-  const active = slot.active ? engine.research.byId.get(slot.active) : undefined;
+  const active = slot.active ? technology(slot.active) : undefined;
   const choices = engine.research.options(faction, area);
   const drawn = new Set(slot.cards);
   const drawnChoices = choices.filter((tech) => drawn.has(tech.id));
@@ -72,13 +80,13 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
   const offered = new Set(choices.map((tech) => tech.id));
   const completed = new Set(state.completed);
   const previousTier = rules.previousTier;
-  const chosen = selectedId ? engine.research.byId.get(selectedId) : undefined;
+  const chosen = selectedId ? technology(selectedId) : undefined;
   const selected = chosen?.field === area && (!branch || chosen.branch === branch) ? chosen
     : branch ? visibleTechnologies[0] : active ?? choices[0] ?? technologies[0];
   const known = technologies.filter((tech) => completed.has(tech.id)).length;
   const term = query.trim().toLocaleLowerCase("en");
   const matches = term || onlyChoices ? new Set(visibleTechnologies.filter((tech) => (!onlyChoices || offered.has(tech.id))
-    && [tech.name, tech.branch, ...technologyEffects(tech, data)]
+    && [tech.name, tech.branch, ...technologyEffects(tech, data, race)]
       .some((label) => label.toLocaleLowerCase("en").includes(term))).map((tech) => tech.id)) : undefined;
 
   function status(id: Id): NodeStatus {
@@ -88,7 +96,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
   }
 
   function focus(id: Id) {
-    const tech = engine.research.byId.get(id);
+    const tech = technology(id);
     if (!tech) return;
     setArea(tech.field);
     if (branch && branch !== tech.branch) {
@@ -105,7 +113,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
       {ids.map((id) => <li key={id}>
         <button type="button" onClick={() => focus(id)}>
           <span aria-hidden="true">{completed.has(id) ? "✓" : "◇"}</span>
-          {engine.research.byId.get(id)?.name ?? id}
+          {technology(id)?.name ?? id}
         </button>
       </li>)}
     </ul>;
@@ -126,7 +134,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
         </div>
         <section>
           <h4>Efekty</h4>
-          <ul>{technologyEffects(tech, data).map((label, index) => <li key={index}>{label}</li>)}</ul>
+          <ul>{technologyEffects(tech, data, race).map((label, index) => <li key={index}>{label}</li>)}</ul>
         </section>
         {(tech.tier > 1 || !!tech.requires?.length || !!tech.requiresAny?.length || tech.discoveryOnly) && (
           <section>
@@ -154,7 +162,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
         <div className="research-choice-body parchment">
           <p>{tech.branch} · Poziom {researchTiers[tech.tier - 1]}</p>
           <h4>{tech.name}</h4>
-          <ul>{technologyEffects(tech, data).map((label, index) => <li key={index}>{label}</li>)}</ul>
+          <ul>{technologyEffects(tech, data, race).map((label, index) => <li key={index}>{label}</li>)}</ul>
           <div className="research-detail-cost">
             <Icon name={field.icon} size={17} color={field.color} />
             <span>{researching || progress > 0 ? amount(progress) + " / " : ""}{tech.cost} pkt</span>

@@ -169,6 +169,8 @@ export interface ResourceDef {
   color: string;
   /** Shown in the top bar. */
   topBar: boolean;
+  /** Races that have a use for it. Others can only dig it up and sell it; missing: everyone. */
+  usedBy?: Id[];
 }
 
 export type ResourceBag = Partial<Record<Id, number>>;
@@ -314,6 +316,10 @@ export interface BuildingDef {
     /** Retired district ids merged into this one (old saves). */
     replaces?: Id[];
   };
+  /** Raised only by this race (content/races.json); missing: human or shared. */
+  race?: Id;
+  /** The human building this one stands in for: shared rules treat them alike, captured towns swap them. */
+  counterpart?: Id;
   /** Monthly inputs and outputs at full staffing. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
@@ -349,6 +355,10 @@ export interface ContentDef {
   companies?: CompanyDef[];
   /** Ports and the sea (content/naval.json). */
   naval?: import("./naval").NavalDef;
+  /** Extra deposits by settlement, on top of what the map gives (raw materials of the races). */
+  deposits?: Record<Id, ResourceBag>;
+  /** Playable races, merged in by core/data/races.ts. */
+  races?: import("./races").RaceDef[];
   /** Relations, treaties and wars (content/diplomacy.json). */
   diplomacy?: import("./diplomacy").DiplomacyDef;
   rules: RulesDef;
@@ -360,6 +370,10 @@ export interface CompanyDef {
   /** Names for levels 2–5. Level 1 uses name. */
   rankNames?: [string, string, string, string];
   role: "infantry" | "ranged" | "cavalry" | "support" | "siege";
+  /** Missing: human. */
+  race?: Id;
+  /** Equipment family, when the role and combat values do not tell it. */
+  style?: import("./armory").GearStyle;
   /** False for reserve designs that still exist in old armies and training queues. */
   recruitable?: boolean;
   /** Capacity points used by this company at every training level. Older content defaults to 1. */
@@ -369,6 +383,8 @@ export interface CompanyDef {
   barracksLevel: number;
   days: number;
   cost: ResourceBag;
+  /** Sappers: share by which this company shortens the taking of a town. */
+  sapping?: number;
   /** Battle values over the role's defaults (src/core/battle/profiles.ts). */
   combat?: Partial<import("../battle/profiles").CombatProfile>;
 }
@@ -379,6 +395,8 @@ export interface FactionDef {
   adjective: string;
   color: string;
   playable: boolean;
+  /** Missing: human. */
+  race?: Id;
   ai: "none" | "expander" | "turtle";
   capital: Id;
   regions: Id[];
@@ -398,6 +416,8 @@ export interface ScenarioDef {
   seed: number;
   factions: FactionDef[];
   playerFaction: Id;
+  /** The realm the scenario was written for, when the player chose another: it then plays itself. */
+  originalPlayer?: Id;
 }
 
 export interface GameData {

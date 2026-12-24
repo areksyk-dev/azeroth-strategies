@@ -3,7 +3,9 @@ import { mergeRetiredDistricts } from "./districtMigration";
 import { initialLeaderBirthYear } from "./leaders";
 import { createInitialState, Engine } from "./engine";
 import { ResearchSystem } from "./research";
-import { SAVE_SCHEMA_VERSION, type FactionState, type GameState } from "./state";
+import { HUMAN, raceOfFaction } from "../data/races";
+import { convertBuildings, convertProjects } from "./races";
+import { SAVE_SCHEMA_VERSION, type CityState, type FactionState, type GameState } from "./state";
 
 export interface SaveFile {
   format: "azeroth-strategies-save";
@@ -63,7 +65,13 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   for (const id of Object.keys(state.cities)) if (!data.world.settlements.some((s) => s.id === id)) delete state.cities[id];
   for (const s of data.world.settlements) if (!state.cities[s.id]) state.cities[s.id] = { owner: null, level: 0, pop: 0, buildings: [] };
   mergeRetiredDistricts(state, data.content);
-  const research = new ResearchSystem(data.content.research, data.scenario.seed);
+  const raceOf = (faction: string) => raceOfFaction(data.content, data.scenario, faction);
+  // Campaigns begun before a realm got its own race still hold human buildings there.
+  if (data.content.races) {
+    for (const cs of Object.values<CityState>(state.cities)) if (cs.owner) convertBuildings(data.content, raceOf(cs.owner)?.id ?? HUMAN, cs);
+    for (const f of Object.values<FactionState>(state.factions)) convertProjects(data.content, raceOf(f.id)?.id ?? HUMAN, f.projects);
+  }
+  const research = new ResearchSystem(data.content.research, data.scenario.seed, data.content, raceOf);
   for (const f of Object.values<FactionState>(state.factions)) {
     f.leaders ??= [];
     for (const leader of f.leaders) {

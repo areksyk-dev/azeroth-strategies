@@ -350,10 +350,12 @@ export class WarSystem {
   // ------------------------------------------------------------- taking a town
 
   /** Days an army needs to take a town over. */
-  occupyDays(city: Id) {
+  occupyDays(city: Id, unit?: Unit) {
     const level = Math.max(1, this.engine.state.cities[city]?.level ?? 1);
     const walled = this.field(city).site.features.some((f) => f.kind === "walls");
-    return (OCCUPY_BASE_DAYS + OCCUPY_DAYS_PER_LEVEL * level) * (walled ? 2 : 1);
+    const sappers = Math.max(0, ...(unit?.companies ?? []).map((id) => this.engine.companyById.get(id)?.sapping ?? 0));
+    const haste = sappers + (unit ? this.engine.bonus(unit.faction, "occupy") : 0);
+    return Math.max(1, Math.round((OCCUPY_BASE_DAYS + OCCUPY_DAYS_PER_LEVEL * level) * (walled ? 2 : 1) / (1 + haste)));
   }
 
   occupation(unit: number) {
@@ -386,7 +388,7 @@ export class WarSystem {
     if (!r.ok) return r;
     const e = this.engine;
     const u = e.state.units.find((x) => x.id === unitId)!;
-    const days = this.occupyDays(u.at);
+    const days = this.occupyDays(u.at, u);
     (this.state.occupations ??= []).push({ unit: u.id, city: u.at, daysLeft: days, daysTotal: days });
     const c = e.cityById.get(u.at)!;
     e.log(faction, `${u.name} zajmuje ${c.name} (${days} dni).`, c.region);
@@ -423,6 +425,7 @@ export class WarSystem {
     if (!cs || !c) return;
     const old = cs.owner;
     cs.owner = u.faction;
+    e.races.takeOver(city);
     delete cs.governor;
     e.diplomacy.onCapture(city, u.faction, old);
     const of = old ? e.state.factions[old] : undefined;

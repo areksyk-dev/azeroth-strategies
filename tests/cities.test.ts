@@ -330,7 +330,7 @@ describe("human armies (M3)", () => {
     const e = Engine.newGame(data);
     const city = e.capitalCity(me)!;
     const recruit = { type: "recruitCompany", faction: me, city, company: "footmen", level: 4 } as const;
-    expect(e.apply(recruit).reason).toContain("Koszary wymagają poziomu 4");
+    expect(e.apply(recruit).reason).toContain("Koszary: potrzebny poziom 4");
     (e.state.cities[city].buildingLevels ??= {}).barracks = 5;
     const resources = e.state.factions[me].resources;
     resources.gold = 500;

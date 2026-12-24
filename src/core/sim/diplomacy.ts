@@ -1652,6 +1652,7 @@ export class DiplomacySystem {
     const holder = cs.owner;
     const old = loser && loser !== to ? loser : holder !== to ? holder : null;
     cs.owner = to;
+    e.races.takeOver(city);
     delete cs.governor;
     if (holder && holder !== to && e.state.factions[holder]) e.state.factions[holder].projects = e.state.factions[holder].projects.filter((p) => p.city !== city);
     if (!returned && old) {

@@ -880,11 +880,12 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
     .filter((s) => surveyed.has(s.id))
     .map((s) => {
       const built = new Set(state.cities[s.id]?.buildings ?? []);
+      // A race's own building counts for the shared one it stands in for.
+      const has = (id: Id) => built.has(id) || data.content.buildings.some((b) => b.counterpart === id && built.has(b.id));
       const rows: Parameters<typeof yieldsTexture>[0] = depositsOf(data.world, data.content, data.scenario.seed, s).map((d) => {
         const resource = data.content.research && d.resource === "research" ? RESEARCH_FIELDS.society.resource : d.resource;
         const r = data.content.resources.find((x) => x.id === resource);
-        const b = data.content.buildings.find((x) => x.resource === d.resource);
-        return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: d.amount, built: !!b && built.has(b.id) };
+        return { icon: r?.icon ?? "coin", color: r?.color ?? "#888", value: d.amount, built: data.content.buildings.some((b) => b.resource === d.resource && built.has(b.id)) };
       });
       const harbor = data.content.naval?.harbors[s.id];
       if (harbor) for (const [id, value] of Object.entries(data.content.naval!.portIncome[harbor.size])) {
@@ -897,13 +898,13 @@ function SettlementYields({ data, state }: { data: GameData; state: GameState })
           const value = site.income[field];
           if (!value) continue;
           const { icon, color } = RESEARCH_FIELDS[field];
-          rows.push({ icon, color, value, built: !!state.cities[s.id]?.owner && (!site.building || built.has(site.building)) });
+          rows.push({ icon, color, value, built: !!state.cities[s.id]?.owner && (!site.building || has(site.building)) });
         }
       }
       for (const point of data.content.pointsOfInterest ?? []) {
         if (point.city !== s.id) continue;
         const building = data.content.buildings.find((b) => b.id === point.building);
-        rows.push({ icon: point.reward ? "scroll" : building?.housing ? "people" : "gear", color: "#e7bb72", built: !point.building || built.has(point.building) });
+        rows.push({ icon: point.reward ? "scroll" : building?.housing ? "people" : "gear", color: "#e7bb72", built: !point.building || has(point.building) });
       }
       if (!rows.length) return null;
       const { tex, aspect } = yieldsTexture(rows);
