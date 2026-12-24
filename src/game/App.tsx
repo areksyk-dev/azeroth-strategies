@@ -17,6 +17,7 @@ import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { DiplomacyPanel } from "./ui/DiplomacyPanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
+import { DelvePanel, DelveStoryWindow, pendingDelve } from "./ui/DelvePanel";
 import { EventPopup } from "./ui/WildsPanel";
 import { sandboxScenario } from "../shared/sandbox";
 import { TestBattle } from "./battle/TestBattle";
@@ -158,6 +159,14 @@ export function App({ data: rawData }: { data: GameData }) {
     if (pendingBattle != null && client.speed > 0) setSpeed(0);
   }, [pendingBattle]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // So does a decision in a dungeon, once per story; the player may put it off.
+  const delve = pendingDelve(client.view);
+  const delveKey = delve?.story ? `${delve.unit}:${delve.dungeon}:${delve.told.length}` : undefined;
+  const [putOff, setPutOff] = useState<string>();
+  useEffect(() => {
+    if (delveKey && client.speed > 0) setSpeed(0);
+  }, [delveKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = async (toFile: boolean) => {
     const s = await client.save();
     if (toFile) {
@@ -256,6 +265,8 @@ export function App({ data: rawData }: { data: GameData }) {
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
+      {tab === "delves" && <DelvePanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
+        onFocusUnit={(id) => { focusUnit(id); setTab(null); }} onFocusCity={focusCity} onOpenHeroes={() => setTab("heroes")} />}
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
@@ -277,6 +288,10 @@ export function App({ data: rawData }: { data: GameData }) {
         </button>
       )}
       {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onBattle={(record) => setFight({ record, deploying: false })} />}
+      {delve && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && (!delveKey || putOff !== delveKey) &&
+        <DelveStoryWindow engine={engine} run={delve} onCommand={onCommand} onLater={() => setPutOff(delveKey)} />}
+      {delve && delveKey && putOff === delveKey &&
+        <button type="button" className="btn delve-waiting" onClick={() => setPutOff(undefined)}>Drużyna czeka na decyzję</button>}
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}

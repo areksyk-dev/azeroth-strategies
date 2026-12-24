@@ -13,6 +13,7 @@ import { citySpecializations, landObstacle, specializationBonus, type CitySpecia
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
 import { WildsSystem, type WildsCommand } from "./wilds";
+import { DelveSystem, type DelveCommand } from "./delves";
 import { WarSystem } from "./war";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
 import type { Placement } from "../battle/sim";
@@ -53,7 +54,8 @@ export type Command =
   | { type: "occupy"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number }
   | { type: "diplomacy"; faction: Id; act: DiplomacyAct }
-  | WildsCommand;
+  | WildsCommand
+  | DelveCommand;
 
 export interface CommandResult {
   ok: boolean;
@@ -124,6 +126,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       state.units.push({ id: state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: cap, route: [] });
     }
   }
+  engine.delves.initialize();
   for (const fid of state.factionOrder) factions[fid].income = engine.monthlyBalance(fid).total;
   return state;
 }
@@ -168,6 +171,8 @@ export class Engine {
   readonly companyById: ReadonlyMap<Id, CompanyDef>;
   /** Monsters, events, dungeons and bandit camps. */
   readonly wilds: WildsSystem;
+  /** Scout parties and their dungeon expeditions. */
+  readonly delves: DelveSystem;
   /** Battles in the campaign. */
   readonly war: WarSystem;
   /** Relations, treaties, claims, wars and peace (docs/systems/DIPLOMACY.md). */
@@ -196,7 +201,9 @@ export class Engine {
     this.wilds = new WildsSystem(this);
     this.war = new WarSystem(this);
     this.diplomacy = new DiplomacySystem(this);
+    this.delves = new DelveSystem(this);
     if (!state.wilds) this.wilds.initialize();
+    this.delves.initialize();
   }
 
   static newGame(data: GameData): Engine {
@@ -967,7 +974,7 @@ export class Engine {
   pickScout(faction: Id, city: Id, only?: number): Unit | undefined {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
-      if (u.kind !== "scout" || u.leg || u.route.length || (only !== undefined && u.id !== only)) continue;
+      if (u.kind !== "scout" || u.leg || u.route.length || this.delves.busy(u) || (only !== undefined && u.id !== only)) continue;
       const p = this.graph.path(u.at, city);
       if (!p) continue;
       const days = p.days / (1 + leaderBonus(this.unitLeader(u), "travel"));
@@ -998,6 +1005,8 @@ export class Engine {
     const u = this.state.units.find((x) => x.id === unitId);
     if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twój oddział." };
     if (this.state.war?.pending) return { ok: false, reason: "Najpierw rozstrzygnij bitwę." };
+    const busy = this.delves.busy(u);
+    if (busy) return { ok: false, reason: busy };
     if (u.kind === "army" && this.state.factions[faction].projects.some((p) => p.kind === "company" && p.army === u.id && p.companySlot !== undefined))
       return { ok: false, reason: "Armia szkoli oddział w koszarach." };
     if (!this.cityById.has(city)) return { ok: false, reason: "Nieznane miejsce." };
@@ -1566,10 +1575,18 @@ export class Engine {
         return { ok: true };
       }
       case "slay":
-      case "excavate":
       case "assault":
       case "dismiss":
         return this.wilds.apply(cmd);
+      case "delve":
+      case "delveChoose":
+      case "delveAuto":
+      case "delveSeen":
+      case "hireHero":
+      case "assignHero":
+      case "equipHero":
+      case "equipParty":
+        return this.delves.apply(cmd);
       case "cancel": {
         const i = f.projects.findIndex((p) => p.id === cmd.project);
         if (i < 0) return { ok: false, reason: "Nie ma takiego projektu." };
@@ -1608,7 +1625,7 @@ export class Engine {
     s.tick++;
     this.moveUnits();
     this.war.daily();
-    this.wilds.daily();
+    this.delves.daily();
     for (const fid of s.factionOrder) this.progressProjects(s.factions[fid]);
     const cal = this.content.rules.calendar;
     s.date.day++;
@@ -1677,6 +1694,7 @@ export class Engine {
     } else if (p.kind === "scout") {
       const leader = f.leaders.find((l) => l.id === p.leader);
       this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: leader ? `Zwiadowcy ${leader.name}` : "Zwiadowcy", leader: p.leader, at: p.city, route: [] });
+      this.delves.onRaised(this.state.units[this.state.units.length - 1]);
       this.log(f.id, `Nowi zwiadowcy gotowi w mieście ${city.name}.`, city.region);
     } else if (p.kind === "company") {
       const company = this.companyById.get(p.company ?? "");
@@ -1754,6 +1772,7 @@ export class Engine {
       }
     }
     this.wilds.monthly();
+    this.delves.monthly();
     this.war.monthly();
     this.diplomacy.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
@@ -1807,8 +1826,9 @@ export class Engine {
     const rules = this.content.rules;
     const own = this.owned(fid);
     if (!own.length) return;
-    // The wilds (monsters, dig sites) take their own order, alongside the building below.
+    // The wilds (monsters, dungeons) take their own order, alongside the building below.
     this.wilds.aiTurn(fid);
+    this.delves.aiTurn(fid);
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;
@@ -1835,9 +1855,8 @@ export class Engine {
     const surveyable = frontier.filter((c) => this.canSurvey(fid, c).ok);
     if (surveyable.length) {
       const city = surveyable[Math.floor(nextRandom(this.state) * surveyable.length)];
-      // Scouts working a dig site stay at it.
-      const digging = this.wilds.diggers(fid);
-      const scout = this.unitsOf(fid).find((u) => u.kind === "scout" && !digging.has(u.id) && this.pickScout(fid, city, u.id));
+      // Scouts on their way to a dungeon stay on it.
+      const scout = this.unitsOf(fid).find((u) => u.kind === "scout" && !this.delves.run(fid, u.id) && this.pickScout(fid, city, u.id));
       if (scout) this.apply({ type: "survey", faction: fid, city, unit: scout.id });
     }
     void rules;

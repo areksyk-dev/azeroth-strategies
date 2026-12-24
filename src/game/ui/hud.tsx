@@ -10,6 +10,7 @@ import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
 import type { MapMenu, MapMode } from "../map/MapView";
 import { resourceSites, resourceStatus } from "../location/resourceSites";
+import { partyStatus } from "./DelvePanel";
 import { Icon } from "./Icon";
 import { ResourceLedger } from "./ResourceLedger";
 import { unitIconTexture } from "../map/meshes";
@@ -70,6 +71,7 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "armies", name: "Armie", icon: "sword", ready: true },
   { id: "fleets", name: "Floty", icon: "ship", ready: false },
   { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
+  { id: "delves", name: "Dungeony", icon: "gate", ready: true },
   { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: true },
   { id: "politics", name: "Polityka", icon: "people", ready: true },
   { id: "trade", name: "Handel", icon: "crate", ready: false },
@@ -456,10 +458,11 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
         {myUnits.map((u) => {
           const destination = u.route.at(-1) ?? u.leg?.to;
           const where = data.world.settlements.find((c) => c.id === (destination ?? u.at))?.name ?? "";
+          const scouts = u.kind === "scout" && engine.delves.of(u.faction) ? partyStatus(engine, u) : undefined;
           return (
             <button key={u.id} className={"ol-row" + (selectedUnits.includes(u.id) ? " sel" : "")} onClick={() => onSelectUnit(selectedUnits.length === 1 && selectedUnits[0] === u.id ? null : u.id)}>
               <span>{u.name}</span>
-              <span className="muted tiny">{destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`}</span>
+              <span className="muted tiny">{scouts ?? (destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`)}</span>
             </button>
           );
         })}
@@ -738,7 +741,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   const dest = data.world.settlements.find((c) => c.id === (u.route.at(-1) ?? u.leg?.to));
   const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
   const occ = engine.war.occupation(u.id);
-  const status = dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`;
+  const status = u.kind === "scout" && mine && engine.delves.of(me) ? partyStatus(engine, u) : dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`;
   const cs = state.cities[u.at];
   const standing = !u.leg && !u.route.length;
   type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };

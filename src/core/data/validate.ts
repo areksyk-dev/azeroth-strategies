@@ -3,7 +3,9 @@ import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
-import { DIG_PHASES, type WildEffect } from "./wilds";
+import type { WildEffect } from "./wilds";
+import { HERO_ROLES, PARTY_SIZE, RARITIES, SKILLS, SLOTS, STATS } from "./delves";
+import { validateStories } from "../sim/stories";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
 export interface Issue {
@@ -297,7 +299,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });
-  return [...out, ...validateResearch(c), ...validateWilds(c)];
+  return [...out, ...validateResearch(c), ...validateWilds(c), ...validateDelves(c)];
 }
 
 function validateWilds(content: ContentDef): Issue[] {
@@ -327,10 +329,36 @@ function validateWilds(content: ContentDef): Issue[] {
   }
   for (const d of data.dungeons) {
     for (const id of dupes(d.stages.map((s) => s.id))) err(`wilds.dungeons.${d.id}`, `Zdublowany etap „${id}”.`);
-    for (let phase = 1; phase <= DIG_PHASES; phase++)
-      if (!d.stages.some((s) => s.phase === phase)) err(`wilds.dungeons.${d.id}`, `Loch „${d.id}” nie ma etapu w fazie ${phase}.`);
+    if (!(d.level >= 1 && d.level <= 30)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” musi mieć poziom od 1 do 30.`);
+    if (!(d.stories >= 3 && d.stories <= 15)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” musi mieć od 3 do 15 wydarzeń.`);
+    if (!d.stages.some((s) => s.raid)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” nie ma sceny finałowej.`);
     for (const s of d.stages) effects(`wilds.dungeons.${d.id}.${s.id}`, s.effects);
   }
+  return out;
+}
+
+function validateDelves(content: ContentDef): Issue[] {
+  const data = content.delves;
+  if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  out.push(...validateStories("delves.stories", data.stories, SKILLS, (field, list) => {
+    for (const fx of list) {
+      const bag = fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {};
+      for (const k of Object.keys(bag)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`);
+    }
+  }));
+  const dungeons = new Set(content.wilds?.dungeons.map((d) => d.id));
+  for (const id of dupes([...data.items.map((i) => i.id), ...data.specs.map((s) => s.id)])) err(`delves.${id}`, `Zdublowany identyfikator „${id}”.`);
+  for (const i of data.items) {
+    const field = `delves.items.${i.id}`;
+    if (!SLOTS.includes(i.slot) || !RARITIES.includes(i.rarity) || !HERO_ROLES.includes(i.role)) err(field, `Przedmiot „${i.id}” ma nieznane miejsce, jakość lub rolę.`);
+    if (!Object.values(i.stats).some((v) => v > 0) || Object.keys(i.stats).some((k) => !(STATS as readonly string[]).includes(k))) err(field, `Przedmiot „${i.id}” ma błędne statystyki.`);
+    if (i.dungeon && content.wilds && !dungeons.has(i.dungeon)) err(field, `Nieznany dungeon „${i.dungeon}”.`);
+  }
+  for (const role of HERO_ROLES) if (!data.specs.some((s) => s.role === role)) err("delves.specs", `Brak specjalizacji dla roli „${role}”.`);
+  if (data.names.default.length < PARTY_SIZE) err("delves.names", "Za mało imion.");
   return out;
 }
 

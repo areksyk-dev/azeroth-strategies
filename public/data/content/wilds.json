@@ -5025,13 +5025,20 @@
       "name": "The Deadmines",
       "city": "s_moonbrook",
       "description": "Pod ruinami Moonbrook ciągną się stare chodniki kopalni. Mieszkańcy mówią, że nocą słychać z nich stukot młotów i skrzypienie lin, choć kopalnię zamknięto lata temu.",
+      "level": 4,
+      "stories": 4,
+      "tags": [
+        "mine",
+        "water",
+        "machine"
+      ],
+      "value": 130,
       "stages": [
         {
           "id": "dm1a",
           "phase": 1,
           "title": "Zawalony szyb",
           "text": "Zwiadowcy odkopują wejście w ruinach kuźni. Ktoś niedawno podparł strop nowymi belkami.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -5047,7 +5054,6 @@
           "phase": 1,
           "title": "Rozmowy w ciemności",
           "text": "Ukryci za wózkiem z rudą zwiadowcy podsłuchują strażników w czerwonych chustach. Mówią o „wielkim dniu” i o statku.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -5066,7 +5072,6 @@
           "phase": 1,
           "title": "Czujki w kapturach",
           "text": "Przy wejściu stoją wartownicy. Zwiadowcy czekają na zmianę warty i prześlizgują się do środka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -5085,7 +5090,6 @@
           "phase": 1,
           "title": "Stara kuźnia Moonbrook",
           "text": "W kuźni wciąż leżą narzędzia górnicze i kosze rudy. Wystarczy oczyścić stare wyrobisko, by znów dawało urobek.",
-          "days": 35,
           "effects": [
             {
               "kind": "deposit",
@@ -5100,7 +5104,6 @@
           "phase": 2,
           "title": "Goblińskie odlewnie",
           "text": "Głębiej pracowały gobliny. Ich piece wytapiają metal szybciej niż cokolwiek w Stormwind.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5119,7 +5122,6 @@
           "phase": 2,
           "title": "Wózki pełne rudy",
           "text": "Na bocznym torze stoi rząd wózków załadowanych rudą, czekających na transport, który nigdy nie nadjechał.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -5134,7 +5136,6 @@
           "phase": 2,
           "title": "Zalane chodniki",
           "text": "Woda wdarła się do niższych korytarzy. Zwiadowcy przechodzą po pas w lodowatej wodzie i tracą część zapasów.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5153,7 +5154,6 @@
           "phase": 2,
           "title": "Księga płac",
           "text": "W kantorku leży księga płac kamieniarzy, którzy odbudowywali Stormwind. Przy wielu nazwiskach widnieje dopisek: „niezapłacone”.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -5177,7 +5177,6 @@
           "phase": 3,
           "title": "Tartak w grocie",
           "text": "W ogromnej grocie stoi tartak napędzany podziemnym strumieniem. Leżą tam stosy gotowych desek okrętowych.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5192,7 +5191,6 @@
           "phase": 3,
           "title": "Arsenał",
           "text": "Skrzynie z kulami armatnimi, beczki prochu i kute okucia. Bractwo szykowało się do wojny.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5208,7 +5206,6 @@
           "phase": 3,
           "title": "Pułapki prochowe",
           "text": "Korytarz jest zaminowany. Najstarszy ze zwiadowców rozbraja zapalniki jeden po drugim, a reszta wstrzymuje oddech.",
-          "days": 45,
           "effects": [
             {
               "kind": "xp",
@@ -5226,8 +5223,7 @@
           "id": "dm3d",
           "phase": 3,
           "title": "Straż doków",
-          "text": "Przejście do zatoki broni oddział najlepszych ludzi Bractwa. Zwiadowcy nie przejdą, potrzebna jest armia.",
-          "days": 20,
+          "text": "Przejście do zatoki broni garstka najlepszych ludzi Bractwa. Innej drogi nie ma.",
           "effects": [
             {
               "kind": "resources",
@@ -5248,7 +5244,6 @@
           "phase": 4,
           "title": "Ukryta zatoka",
           "text": "Pod klifami leży podziemna zatoka, a w niej okręt w budowie. Jego kadłub to arcydzieło ciesielstwa.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -5267,7 +5262,6 @@
           "phase": 4,
           "title": "Skarbiec Bractwa",
           "text": "Za żelaznymi drzwiami leży skarbiec: złoto z napadów, srebrne puchary i weksle kupców ze Stormwind.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -5282,7 +5276,6 @@
           "phase": 4,
           "title": "Okręt flagowy",
           "text": "Na pokładzie okrętu czeka kapitan Bractwa ze swoją załogą. Bitwa w ciemnej zatoce rozstrzygnie, kto rządzi Westfall.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -5310,13 +5303,19 @@
       "name": "Fargodeep Mine",
       "city": "s_fargodeep_mine",
       "description": "Pod polami farmy Stonefield leży stara kopalnia złota. Koboldy zajęły ją dawno temu, a farmerzy zamurowali wejście. Teraz mur jest rozbity od środka.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "mine",
+        "cave"
+      ],
+      "value": 60,
       "stages": [
         {
           "id": "fd1a",
           "phase": 1,
           "title": "Rozbity mur",
           "text": "Zwiadowcy oglądają resztki muru. Cegły wypchnięto od wewnątrz, a na glinie widać ślady małych łap.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -5335,7 +5334,6 @@
           "phase": 1,
           "title": "Ogarki na progu",
           "text": "Wejście jest usiane ogarkami świec. Koboldy oznaczają tak swoje terytorium.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -5350,7 +5348,6 @@
           "phase": 1,
           "title": "Opowieść farmera",
           "text": "Stary farmer opowiada, jak kopalnię zamknięto po zawale. Pamięta, gdzie biegła główna sztolnia.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -5369,7 +5366,6 @@
           "phase": 1,
           "title": "Zapomniana szopa",
           "text": "W szopie przy wejściu leżą liny, haki i stara lampa górnicza. Przydadzą się w głębszych tunelach.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -5385,7 +5381,6 @@
           "phase": 2,
           "title": "Złota żyła",
           "text": "W bocznej sztolni połyskuje żyła złota, której koboldy nie zauważyły. Wystarczy ją odsłonić.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -5400,7 +5395,6 @@
           "phase": 2,
           "title": "Gniazdo pająków",
           "text": "Korytarz zasnuwają pajęczyny. Zwiadowcy wypalają je pochodniami, krok po kroku.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5419,7 +5413,6 @@
           "phase": 2,
           "title": "Kobold kartograf",
           "text": "Pojmany kobold w zamian za świecę rysuje mapę tuneli. Jest zaskakująco dokładna.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -5438,7 +5431,6 @@
           "phase": 2,
           "title": "Podziemne jeziorko",
           "text": "Tunel kończy się czystym jeziorkiem. Woda jest zimna i słodka, a w ciemności pływają ślepe ryby.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -5453,7 +5445,6 @@
           "phase": 3,
           "title": "Skład koboldów",
           "text": "Komnata pełna kradzionych rzeczy: kilofy, garnki, buty i jeden dzwon kościelny.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5469,7 +5460,6 @@
           "phase": 3,
           "title": "Podpory sztolni",
           "text": "Zwiadowcy oglądają podpory zbudowane przez dawnych górników. Ta technika mogłaby uratować niejedną kopalnię.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5488,7 +5478,6 @@
           "phase": 3,
           "title": "Zawał",
           "text": "Strop zawala się za plecami zwiadowców. Przez dwa dni przekopują się z powrotem.",
-          "days": 45,
           "effects": [
             {
               "kind": "xp",
@@ -5507,7 +5496,6 @@
           "phase": 3,
           "title": "Szept w skale",
           "text": "W najgłębszej komnacie skała jest ciepła i szepcze. Kapłani z opactwa każą to zapisać i więcej nie dotykać.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -5522,7 +5510,6 @@
           "phase": 4,
           "title": "Komnata wodza",
           "text": "Wódz koboldów siedzi na stosie świec jak na tronie. Ucieka, zostawiając cały swój skarb.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -5537,7 +5524,6 @@
           "phase": 4,
           "title": "Stary sztygar",
           "text": "W zawalonej komnacie leżą szczątki sztygara i jego dziennik. Opisuje w nim, gdzie biegną bogate żyły.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -5557,8 +5543,7 @@
           "id": "fd4c",
           "phase": 4,
           "title": "Matka gniazda",
-          "text": "Na dnie kopalni żyje coś wielkiego, co pożera koboldy. Bez wojska nie da się tam zejść.",
-          "days": 20,
+          "text": "Na dnie kopalni żyje coś wielkiego, co pożera koboldy. Słychać, jak przesuwa się w ciemności.",
           "effects": [
             {
               "kind": "resources",
@@ -5585,13 +5570,19 @@
       "name": "Vaults of the Tower of Azora",
       "city": "s_tower_of_azora",
       "description": "Pod wieżą maga, który od lat nie przyjmuje gości, ciągną się piwnice i krypty. Uczniowie z wieży szepczą, że w najniższych komnatach drzwi otwierają się same.",
+      "level": 5,
+      "stories": 5,
+      "tags": [
+        "arcane",
+        "crypt"
+      ],
+      "value": 150,
       "stages": [
         {
           "id": "az1a",
           "phase": 1,
           "title": "Zaproszenie",
           "text": "Zwiadowcy zostają wpuszczeni przez ucznia maga. Ten prosi, by nie dotykać niczego, co świeci.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -5606,7 +5597,6 @@
           "phase": 1,
           "title": "Biblioteka na schodach",
           "text": "Na schodach do piwnic stoją regały pełne ksiąg. Część jest pisana językiem, którego nikt nie zna.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -5622,7 +5612,6 @@
           "phase": 1,
           "title": "Strażnik z kamienia",
           "text": "U wejścia stoi kamienny strażnik. Odpowiada na zagadkę tylko temu, kto ukłoni się jak uczony.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -5635,7 +5624,6 @@
           "phase": 1,
           "title": "Pracownia ucznia",
           "text": "W pracowni leżą notatki o kalibracji kryształów. Uczeń chętnie je sprzeda, byle mistrz się nie dowiedział.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -5654,7 +5642,6 @@
           "phase": 2,
           "title": "Kryształowa grota",
           "text": "Ściany groty porastają kryształy many. Magowie z wieży pozwalają wydobywać tylko te, które same odpadły.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5669,7 +5656,6 @@
           "phase": 2,
           "title": "Krąg przyzwania",
           "text": "Na podłodze wyryto krąg przyzwania. Ktoś go niedawno używał, a kreda wciąż jest świeża.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5688,7 +5674,6 @@
           "phase": 2,
           "title": "Uciekające księgi",
           "text": "Księgi w tej komnacie fruwają i gryzą. Złapanie kilku zajmuje zwiadowcom cały tydzień.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -5707,7 +5692,6 @@
           "phase": 2,
           "title": "Lustro",
           "text": "W lustrze widać tę samą komnatę, tylko pełną ludzi w szatach sprzed wieków.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -5722,7 +5706,6 @@
           "phase": 3,
           "title": "Laboratorium alchemika",
           "text": "Retorty i kolby wciąż bulgoczą. Receptury na ścianach mogą zmienić pracę każdego zielarza.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5741,7 +5724,6 @@
           "phase": 3,
           "title": "Skarbiec maga",
           "text": "Złoto, kamienie i nieznane monety. Mag przyjmie zapłatę za milczenie, ale tylko część.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5756,7 +5738,6 @@
           "phase": 3,
           "title": "Źródło mocy",
           "text": "Pod wieżą bije źródło magii. Mag zgadza się podzielić nim z królestwem, w zamian za spokój.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -5771,7 +5752,6 @@
           "phase": 3,
           "title": "Pęknięta pieczęć",
           "text": "Jedna z pieczęci pękła i coś próbuje się przez nią przecisnąć. Zwiadowcy uciekają, zanim się uda.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -5790,7 +5770,6 @@
           "phase": 4,
           "title": "Komnata gwiazd",
           "text": "Sufit komnaty pokazuje niebo innego świata. Astrolodzy z wieży proszą o kopię każdej gwiazdy.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -5813,7 +5792,6 @@
           "phase": 4,
           "title": "Rozmowa z mistrzem",
           "text": "Mag wreszcie przyjmuje zwiadowców. Rozmawia z nimi do świtu i obiecuje pomoc koronie.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -5837,7 +5815,6 @@
           "phase": 4,
           "title": "Przyzwany strażnik",
           "text": "Z pękniętej pieczęci wyszedł demon pilnujący najniższej krypty. Trzeba go odesłać mieczem i ogniem.",
-          "days": 20,
           "effects": [
             {
               "kind": "resources",
@@ -5860,13 +5837,18 @@
       "name": "Barrow of the Stone Cairn",
       "city": "s_stone_cairn_lake",
       "description": "Nad jeziorem stoi kamienny kopiec, starszy niż Stormwind. Rybacy mówią, że to grób wodza z czasów Arathoru i że w mgliste noce świecą się w nim światła.",
+      "level": 3,
+      "stories": 4,
+      "tags": [
+        "crypt"
+      ],
+      "value": 105,
       "stages": [
         {
           "id": "sc1a",
           "phase": 1,
           "title": "Kamienne kręgi",
           "text": "Wokół kopca stoją kręgi głazów. Zwiadowcy przerysowują znaki wyryte na każdym z nich.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -5881,7 +5863,6 @@
           "phase": 1,
           "title": "Ofiary rybaków",
           "text": "U stóp kopca leżą świeże ofiary: ryby, chleb, rzeźbione amulety. Ktoś wciąż się tu modli.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -5900,7 +5881,6 @@
           "phase": 1,
           "title": "Wejście w zboczu",
           "text": "Za krzakami jarzębiny kryje się wąskie wejście. Kamień progu jest wytarty przez wieki stóp.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -5913,7 +5893,6 @@
           "phase": 1,
           "title": "Rozmowa z kapłanką",
           "text": "Stara kapłanka znad jeziora prosi, by nie zabierać kości. Mówi, że zdradzi, jak przejść przez pierwszą komnatę.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -5929,7 +5908,6 @@
           "phase": 2,
           "title": "Komnata tarcz",
           "text": "Ściany pokrywają tarcze dawnych wojowników. Herby na nich pasują do starych rodów Stormwind.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -5948,7 +5926,6 @@
           "phase": 2,
           "title": "Grobowy skarb",
           "text": "W niszach leżą złote zapinki i bransolety. Zwiadowcy biorą tylko to, co już leży na ziemi.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -5963,7 +5940,6 @@
           "phase": 2,
           "title": "Mgła w korytarzu",
           "text": "Mgła gęstnieje, a w niej słychać śpiew. Zwiadowcy idą za liną, żeby nie zabłądzić.",
-          "days": 40,
           "effects": [
             {
               "kind": "xp",
@@ -5982,7 +5958,6 @@
           "phase": 2,
           "title": "Tablica z prawami",
           "text": "Kamienna tablica opisuje prawa dawnego plemienia: jak dzielić ziemię i jak sądzić spory.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6001,7 +5976,6 @@
           "phase": 3,
           "title": "Kuźnia przodków",
           "text": "W głębi kopca stała kuźnia. Na kowadle leży nieskończone ostrze ze stali, jakiej już się nie robi.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6017,7 +5991,6 @@
           "phase": 3,
           "title": "Strażnicy w zbrojach",
           "text": "W bocznych niszach stoją szkielety w zbrojach. Jeden z nich odwraca głowę za zwiadowcami.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -6030,7 +6003,6 @@
           "phase": 3,
           "title": "Źródło pod kopcem",
           "text": "Pod komnatą płynie podziemne źródło. Woda leczy zmęczenie, a rybacy od wieków przychodzą tu po nią nocą.",
-          "days": 40,
           "effects": [
             {
               "kind": "modifier",
@@ -6048,7 +6020,6 @@
           "phase": 3,
           "title": "Zapieczętowane drzwi",
           "text": "Kamienne drzwi pokrywają runy ostrzegawcze. Kapłani z opactwa pomagają je odczytać.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6067,7 +6038,6 @@
           "phase": 4,
           "title": "Grób wodza",
           "text": "W sercu kopca leży wódz w złotym hełmie. Zwiadowcy zostawiają go w spokoju i wychodzą z pokłonem.",
-          "days": 45,
           "effects": [
             {
               "kind": "modifier",
@@ -6084,7 +6054,6 @@
           "phase": 4,
           "title": "Kronika plemienia",
           "text": "Na ścianach grobowca wyryto kronikę plemienia, od przybycia nad jezioro po ostatnią bitwę.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -6100,7 +6069,6 @@
           "phase": 4,
           "title": "Wódz się budzi",
           "text": "Martwy wódz wstaje ze swoją drużyną. Trzeba stoczyć bitwę w grobowcu, a potem pochować ich na nowo.",
-          "days": 20,
           "effects": [
             {
               "kind": "resources",
@@ -6127,13 +6095,19 @@
       "name": "Grottoes beneath the Lighthouse",
       "city": "s_westfall_lighthouse",
       "description": "Pod latarnią Westfall morze wydrążyło labirynt grot. Przemytnicy znali je od zawsze, a teraz z głębi dochodzi bulgotanie murloków.",
+      "level": 2,
+      "stories": 3,
+      "tags": [
+        "water",
+        "cave"
+      ],
+      "value": 85,
       "stages": [
         {
           "id": "lh1a",
           "phase": 1,
           "title": "Ścieżka przemytników",
           "text": "Zwiadowcy schodzą po wykutych w skale stopniach. Na ścianach widnieją znaki przemytników: strzałki, liczby, czaszki.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -6146,7 +6120,6 @@
           "phase": 1,
           "title": "Latarnik",
           "text": "Latarnik pokazuje, gdzie w czasie odpływu otwiera się przejście. Prosi tylko, żeby ktoś w końcu zrobił porządek z murlokami.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -6162,7 +6135,6 @@
           "phase": 1,
           "title": "Beczki na plaży",
           "text": "Fale wyrzuciły beczki z przemytu. W środku jest wino i solona ryba.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -6178,7 +6150,6 @@
           "phase": 1,
           "title": "Przypływ",
           "text": "Przypływ zamyka zwiadowców w grocie na całą noc. Rano wszyscy są przemoczeni, ale cali.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -6197,7 +6168,6 @@
           "phase": 2,
           "title": "Kryjówka przemytników",
           "text": "W suchej grocie stoją skrzynie z towarem i księga z nazwiskami kupców ze Stormwind.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6213,7 +6183,6 @@
           "phase": 2,
           "title": "Mapy wybrzeża",
           "text": "W skrzyni leżą mapy z płyciznami i rafami, których nie ma na mapach korony.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6232,7 +6201,6 @@
           "phase": 2,
           "title": "Murlocze malowidła",
           "text": "Ściany pokrywają malowidła murloków: fale, ryby i coś ogromnego z mackami.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6248,7 +6216,6 @@
           "phase": 2,
           "title": "Perłowa ławica",
           "text": "W płytkiej lagunie żyją małże perłowe. Nikt ich nie ruszał od pokoleń.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -6263,7 +6230,6 @@
           "phase": 3,
           "title": "Wrak w grocie",
           "text": "Pod sklepieniem stoi wrak statku, który utknął tu przy wysokiej fali sto lat temu. Ładownia jest nienaruszona.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6279,7 +6245,6 @@
           "phase": 3,
           "title": "Wylęgarnia",
           "text": "Groty pełne murloczego skrzeku. Zwiadowcy przechodzą po cichu, nie budząc strażników.",
-          "days": 40,
           "effects": [
             {
               "kind": "xp",
@@ -6292,7 +6257,6 @@
           "phase": 3,
           "title": "Słona studnia",
           "text": "W grocie bije źródło solanki. Warzelnia soli przy latarni wyżywi pół wybrzeża.",
-          "days": 40,
           "effects": [
             {
               "kind": "modifier",
@@ -6310,7 +6274,6 @@
           "phase": 3,
           "title": "Ołtarz pływów",
           "text": "Murloki czczą tu kamień, który świeci w rytm fal. Magowie chcieliby go zbadać.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6326,7 +6289,6 @@
           "phase": 4,
           "title": "Morska grota",
           "text": "Ostatnia grota otwiera się na morze. To idealne miejsce na ukrytą przystań dla floty.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -6349,7 +6311,6 @@
           "phase": 4,
           "title": "Skarb kapitana",
           "text": "W szczelinie leży skrzynia kapitana piratów z jego dziennikiem pełnym przekleństw.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -6363,8 +6324,7 @@
           "id": "lh4c",
           "phase": 4,
           "title": "Plemię przypływu",
-          "text": "Całe plemię murloków broni swojej świętej groty. Zwiadowcy wycofują się, sprawę musi zakończyć wojsko.",
-          "days": 20,
+          "text": "Całe plemię murloków broni swojej świętej groty. Wódz stoi na skale i liczy was palcami.",
           "effects": [
             {
               "kind": "resources",
@@ -6392,13 +6352,19 @@
       "name": "Sunwell Halls",
       "city": "s_sunwell_plateau",
       "description": "Pod złotym tarasem biegną komnaty, w których światło ma ciężar.",
+      "level": 30,
+      "stories": 15,
+      "tags": [
+        "arcane",
+        "temple"
+      ],
+      "value": 700,
       "stages": [
         {
           "id": "d_sunwell_halls_1",
           "phase": 1,
           "title": "Drzwi z zagadką",
           "text": "Drzwi pytają, co jest pośrodku nocy. Zwiadowca odpowiada: litera „c”.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -6411,7 +6377,6 @@
           "phase": 1,
           "title": "Zegar bez wskazówek",
           "text": "Zegar bije trzynaście razy, a potem uprzejmie przeprasza.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -6426,7 +6391,6 @@
           "phase": 1,
           "title": "Portier",
           "text": "Niewidzialny portier odbiera płaszcze. Zwraca je wyczyszczone.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -6445,7 +6409,6 @@
           "phase": 1,
           "title": "Pęknięta bariera",
           "text": "Bariera wciąż stoi, ale ktoś wyciął w niej wygodne przejście.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -6460,7 +6423,6 @@
           "phase": 2,
           "title": "Czytelnia",
           "text": "Książki same układają się tematami, a hałaśliwych gości wypraszają.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6475,7 +6437,6 @@
           "phase": 2,
           "title": "Sala luster",
           "text": "Odbicia spóźniają się o jedno mrugnięcie. Jedno nie wraca wcale.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -6488,7 +6449,6 @@
           "phase": 2,
           "title": "Uczta duchów",
           "text": "Goście przy stole proszą o dołączenie do toastu. Wino okazuje się prawdziwe.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6504,7 +6464,6 @@
           "phase": 2,
           "title": "Klatka z błyskawicą",
           "text": "W klatce śpi oswojona błyskawica. Inżynierowie proszą o klucz.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6519,7 +6478,6 @@
           "phase": 3,
           "title": "Obserwatorium",
           "text": "Teleskop patrzy na niebo, którego stąd nie widać.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -6534,7 +6492,6 @@
           "phase": 3,
           "title": "Skarbiec odczynników",
           "text": "Słoje opisano drobnym pismem. Jeden mruga.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6549,7 +6506,6 @@
           "phase": 3,
           "title": "Pokój ucznia",
           "text": "Pod łóżkiem leży pamiętnik ucznia, który wiedział o wszystkim za wcześnie.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6563,8 +6519,7 @@
           "id": "d_sunwell_halls_12",
           "phase": 3,
           "title": "Strażnicy pieczęci",
-          "text": "Konstrukty wstają z cokołów i zamykają drogę. Do ich rozbicia trzeba oddziałów.",
-          "days": 20,
+          "text": "Konstrukty wstają z cokołów i zamykają drogę. Każdy pilnuje jednej pieczęci.",
           "raid": 2180,
           "effects": [
             {
@@ -6585,7 +6540,6 @@
           "phase": 4,
           "title": "Ostatni wykład",
           "text": "Echo mistrza powtarza swój ostatni wykład. Magowie robią notatki przez trzy doby.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -6600,7 +6554,6 @@
           "phase": 4,
           "title": "Źródło linii mocy",
           "text": "Pod posadzką krzyżują się linie mocy. Ich splot da się bezpiecznie dotknąć.",
-          "days": 50,
           "effects": [
             {
               "kind": "deposit",
@@ -6614,8 +6567,7 @@
           "id": "d_sunwell_halls_15",
           "phase": 4,
           "title": "Gospodarz wieży",
-          "text": "Ten, kto tu mieszka, ma dość gości. Armia wchodzi po schodach, które zmieniają kierunek.",
-          "days": 25,
+          "text": "Ten, kto tu mieszka, ma dość gości. Schody, po których wchodzicie, zmieniają kierunek.",
           "raid": 3340,
           "effects": [
             {
@@ -6643,13 +6595,19 @@
       "name": "Terrace of the Magisters",
       "city": "s_magisters_terrace",
       "description": "Za ogrodami zaczynają się sale eksperymentów, których nikt nie dokończył.",
+      "level": 29,
+      "stories": 15,
+      "tags": [
+        "arcane",
+        "keep"
+      ],
+      "value": 680,
       "stages": [
         {
           "id": "d_terrace_of_the_magisters_1",
           "phase": 1,
           "title": "Drzwi z zagadką",
           "text": "Drzwi pytają, co jest pośrodku nocy. Zwiadowca odpowiada: litera „c”.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -6662,7 +6620,6 @@
           "phase": 1,
           "title": "Zegar bez wskazówek",
           "text": "Zegar bije trzynaście razy, a potem uprzejmie przeprasza.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -6677,7 +6634,6 @@
           "phase": 1,
           "title": "Portier",
           "text": "Niewidzialny portier odbiera płaszcze. Zwraca je wyczyszczone.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -6696,7 +6652,6 @@
           "phase": 1,
           "title": "Pęknięta bariera",
           "text": "Bariera wciąż stoi, ale ktoś wyciął w niej wygodne przejście.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -6711,7 +6666,6 @@
           "phase": 2,
           "title": "Czytelnia",
           "text": "Książki same układają się tematami, a hałaśliwych gości wypraszają.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6726,7 +6680,6 @@
           "phase": 2,
           "title": "Sala luster",
           "text": "Odbicia spóźniają się o jedno mrugnięcie. Jedno nie wraca wcale.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -6739,7 +6692,6 @@
           "phase": 2,
           "title": "Uczta duchów",
           "text": "Goście przy stole proszą o dołączenie do toastu. Wino okazuje się prawdziwe.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6755,7 +6707,6 @@
           "phase": 2,
           "title": "Klatka z błyskawicą",
           "text": "W klatce śpi oswojona błyskawica. Inżynierowie proszą o klucz.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6770,7 +6721,6 @@
           "phase": 3,
           "title": "Obserwatorium",
           "text": "Teleskop patrzy na niebo, którego stąd nie widać.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -6785,7 +6735,6 @@
           "phase": 3,
           "title": "Skarbiec odczynników",
           "text": "Słoje opisano drobnym pismem. Jeden mruga.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6800,7 +6749,6 @@
           "phase": 3,
           "title": "Pokój ucznia",
           "text": "Pod łóżkiem leży pamiętnik ucznia, który wiedział o wszystkim za wcześnie.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6814,8 +6762,7 @@
           "id": "d_terrace_of_the_magisters_12",
           "phase": 3,
           "title": "Strażnicy pieczęci",
-          "text": "Konstrukty wstają z cokołów i zamykają drogę. Do ich rozbicia trzeba oddziałów.",
-          "days": 20,
+          "text": "Konstrukty wstają z cokołów i zamykają drogę. Każdy pilnuje jednej pieczęci.",
           "raid": 1840,
           "effects": [
             {
@@ -6836,7 +6783,6 @@
           "phase": 4,
           "title": "Ostatni wykład",
           "text": "Echo mistrza powtarza swój ostatni wykład. Magowie robią notatki przez trzy doby.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -6851,7 +6797,6 @@
           "phase": 4,
           "title": "Źródło linii mocy",
           "text": "Pod posadzką krzyżują się linie mocy. Ich splot da się bezpiecznie dotknąć.",
-          "days": 50,
           "effects": [
             {
               "kind": "deposit",
@@ -6865,8 +6810,7 @@
           "id": "d_terrace_of_the_magisters_15",
           "phase": 4,
           "title": "Gospodarz wieży",
-          "text": "Ten, kto tu mieszka, ma dość gości. Armia wchodzi po schodach, które zmieniają kierunek.",
-          "days": 25,
+          "text": "Ten, kto tu mieszka, ma dość gości. Schody, po których wchodzicie, zmieniają kierunek.",
           "raid": 2800,
           "effects": [
             {
@@ -6894,13 +6838,19 @@
       "name": "Halls of Zul'Aman",
       "city": "s_zulaman",
       "description": "Za bramami bębnią cztery świątynie, każda poświęcona innej bestii.",
+      "level": 24,
+      "stories": 13,
+      "tags": [
+        "temple",
+        "wild"
+      ],
+      "value": 570,
       "stages": [
         {
           "id": "d_halls_of_zulaman_1",
           "phase": 1,
           "title": "Brama z zębami",
           "text": "Brama ma kształt paszczy. W kącikach leżą świeże owoce.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -6919,7 +6869,6 @@
           "phase": 1,
           "title": "Bębny za murem",
           "text": "Bębny milkną, gdy ktoś się zatrzyma, i wracają, gdy ruszy dalej.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -6932,7 +6881,6 @@
           "phase": 1,
           "title": "Tropiciel",
           "text": "Stary łowca zna boczną ścieżkę. Zapłaty nie chce, prosi tylko, by nie budzić węży.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -6947,7 +6895,6 @@
           "phase": 1,
           "title": "Zarośnięte schody",
           "text": "Zwiadowcy wycinają liany przez cały tydzień. Pod nimi jest droga szeroka na trzy wozy.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6962,7 +6909,6 @@
           "phase": 2,
           "title": "Plac masek",
           "text": "Setki masek wiszą na sznurach. Każda przedstawia inny strach.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -6977,7 +6923,6 @@
           "phase": 2,
           "title": "Zatopiony dziedziniec",
           "text": "W wodzie po pas leżą złote krążki i coś, co się porusza.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -6992,7 +6937,6 @@
           "phase": 2,
           "title": "Klatki",
           "text": "W klatkach siedzą jeńcy z pięciu różnych krain. Wszyscy mówią naraz.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -7008,7 +6952,6 @@
           "phase": 2,
           "title": "Zielnik kapłana",
           "text": "Suszone zioła wiszą w porządku znanym tylko kapłanowi. Alchemicy próbują go odgadnąć.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -7023,7 +6966,6 @@
           "phase": 3,
           "title": "Kalendarz z kamienia",
           "text": "Tarcza wielkości młyńskiego koła liczy dni do czegoś, co jeszcze nie nastąpiło.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -7038,7 +6980,6 @@
           "phase": 3,
           "title": "Skarbiec darów",
           "text": "Dary dla bóstw leżą warstwami: na dole kości, na wierzchu złoto.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7053,7 +6994,6 @@
           "phase": 3,
           "title": "Święta bestia",
           "text": "Oswojony drapieżnik śpi na progu. Zwiadowcy przechodzą nad nim, wstrzymując oddech.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -7065,8 +7005,7 @@
           "id": "d_halls_of_zulaman_12",
           "phase": 3,
           "title": "Straż świątyni",
-          "text": "Wojownicy w piórach zamykają krąg. Dalej przejdzie tylko wojsko.",
-          "days": 20,
+          "text": "Wojownicy w piórach zamykają krąg. Najstarszy wskazuje włócznią kapitana.",
           "raid": 1440,
           "effects": [
             {
@@ -7087,7 +7026,6 @@
           "phase": 4,
           "title": "Rozmowa z duchami",
           "text": "Kapłanka pozwala zadać jedno pytanie. Duchy odpowiadają trzema głosami.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -7111,7 +7049,6 @@
           "phase": 4,
           "title": "Kronika na ścianach",
           "text": "Malowidła opowiadają dzieje całego ludu, od gwiazd po ostatnią wojnę.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -7126,8 +7063,7 @@
           "id": "d_halls_of_zulaman_15",
           "phase": 4,
           "title": "Ofiara o północy",
-          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać. Armia musi zdążyć przed świtem.",
-          "days": 25,
+          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać przed świtem.",
           "raid": 2160,
           "effects": [
             {
@@ -7155,13 +7091,19 @@
       "name": "Burning Streets of Stratholme",
       "city": "s_stratholme",
       "description": "Miasto wciąż płonie, a w zaułkach dzwonią łańcuchy.",
+      "level": 20,
+      "stories": 11,
+      "tags": [
+        "crypt",
+        "fire"
+      ],
+      "value": 480,
       "stages": [
         {
           "id": "d_burning_streets_of_stratholme_1",
           "phase": 1,
           "title": "Zamurowana brama",
           "text": "Świeża zaprawa w starym murze. Ktoś bardzo chciał, by to miejsce zostało zamknięte.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -7176,7 +7118,6 @@
           "phase": 1,
           "title": "Dzwon bez serca",
           "text": "Dzwon nad wejściem nie ma serca, a jednak odzywa się, gdy ktoś przekracza próg.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -7189,7 +7130,6 @@
           "phase": 1,
           "title": "Ślady butów",
           "text": "W kurzu widać ślady wielu butów. Wszystkie prowadzą do środka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -7208,7 +7148,6 @@
           "phase": 1,
           "title": "Wózek grabarza",
           "text": "Na wózku leżą łopaty, lampy i zapłata, po którą nikt nie wrócił.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -7223,7 +7162,6 @@
           "phase": 2,
           "title": "Sala imion",
           "text": "Ściany pokrywają imiona zmarłych. Ostatnie jeszcze nie zaschło.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7238,7 +7176,6 @@
           "phase": 2,
           "title": "Zimne kadzie",
           "text": "W kadziach bulgocze szary płyn. Alchemicy proszą o próbkę i bardzo długie szczypce.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7253,7 +7190,6 @@
           "phase": 2,
           "title": "Rozmowa przez drzwi",
           "text": "Głos za drzwiami prosi o wieści ze świata. W zamian zdradza, gdzie podłoga jest zapadnięta.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -7266,7 +7202,6 @@
           "phase": 2,
           "title": "Kaplica w połowie czysta",
           "text": "Połowa kaplicy lśni, jakby ktoś ją co rano mył. Druga połowa jest czarna od pleśni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -7281,7 +7216,6 @@
           "phase": 3,
           "title": "Zbrojownia straży",
           "text": "Zbroje stoją w równym szeregu. Hełmy powoli obracają się za światłem pochodni.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7300,7 +7234,6 @@
           "phase": 3,
           "title": "Studnia szeptów",
           "text": "Ze studni dobiega szept. Kto odpowie, dostaje odpowiedź na pytanie, którego nie zadał.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -7315,7 +7248,6 @@
           "phase": 3,
           "title": "Skarbczyk rodu",
           "text": "Rodowe srebra spoczywają w ołowianych skrzyniach, spisane co do łyżeczki.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7329,8 +7261,7 @@
           "id": "d_burning_streets_of_stratholme_12",
           "phase": 3,
           "title": "Straż bez dowódcy",
-          "text": "Oddział nieumarłych wciąż broni korytarza. Bez wojska nikt tędy nie przejdzie.",
-          "days": 20,
+          "text": "Nieumarli wciąż bronią korytarza, choć ich dowódca dawno rozsypał się w proch.",
           "raid": 1320,
           "effects": [
             {
@@ -7351,7 +7282,6 @@
           "phase": 4,
           "title": "Księga ostatniego dnia",
           "text": "Kronikarz zapisywał wszystko do końca. Ostatnia strona wyjaśnia, jak to się zaczęło.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -7374,7 +7304,6 @@
           "phase": 4,
           "title": "Pieczęć i świece",
           "text": "Kapłani palą świece przez trzy noce. Czwartej nocy w podziemiach robi się po prostu cicho.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -7390,8 +7319,7 @@
           "id": "d_burning_streets_of_stratholme_15",
           "phase": 4,
           "title": "Pan tych murów",
-          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba stoczyć z nim bitwę.",
-          "days": 25,
+          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba się z nim zmierzyć.",
           "raid": 2080,
           "effects": [
             {
@@ -7419,13 +7347,19 @@
       "name": "Necropolis over Stratholme",
       "city": "s_acherus_watch",
       "description": "Latająca nekropolia rzuca cień na pola; jej dolna brama bywa otwarta.",
+      "level": 28,
+      "stories": 14,
+      "tags": [
+        "crypt",
+        "arcane"
+      ],
+      "value": 655,
       "stages": [
         {
           "id": "d_necropolis_over_stratholme_1",
           "phase": 1,
           "title": "Zamurowana brama",
           "text": "Świeża zaprawa w starym murze. Ktoś bardzo chciał, by to miejsce zostało zamknięte.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -7440,7 +7374,6 @@
           "phase": 1,
           "title": "Dzwon bez serca",
           "text": "Dzwon nad wejściem nie ma serca, a jednak odzywa się, gdy ktoś przekracza próg.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -7453,7 +7386,6 @@
           "phase": 1,
           "title": "Ślady butów",
           "text": "W kurzu widać ślady wielu butów. Wszystkie prowadzą do środka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -7472,7 +7404,6 @@
           "phase": 1,
           "title": "Wózek grabarza",
           "text": "Na wózku leżą łopaty, lampy i zapłata, po którą nikt nie wrócił.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -7487,7 +7418,6 @@
           "phase": 2,
           "title": "Sala imion",
           "text": "Ściany pokrywają imiona zmarłych. Ostatnie jeszcze nie zaschło.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7502,7 +7432,6 @@
           "phase": 2,
           "title": "Zimne kadzie",
           "text": "W kadziach bulgocze szary płyn. Alchemicy proszą o próbkę i bardzo długie szczypce.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7517,7 +7446,6 @@
           "phase": 2,
           "title": "Rozmowa przez drzwi",
           "text": "Głos za drzwiami prosi o wieści ze świata. W zamian zdradza, gdzie podłoga jest zapadnięta.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -7530,7 +7458,6 @@
           "phase": 2,
           "title": "Kaplica w połowie czysta",
           "text": "Połowa kaplicy lśni, jakby ktoś ją co rano mył. Druga połowa jest czarna od pleśni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -7545,7 +7472,6 @@
           "phase": 3,
           "title": "Zbrojownia straży",
           "text": "Zbroje stoją w równym szeregu. Hełmy powoli obracają się za światłem pochodni.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7564,7 +7490,6 @@
           "phase": 3,
           "title": "Studnia szeptów",
           "text": "Ze studni dobiega szept. Kto odpowie, dostaje odpowiedź na pytanie, którego nie zadał.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -7579,7 +7504,6 @@
           "phase": 3,
           "title": "Skarbczyk rodu",
           "text": "Rodowe srebra spoczywają w ołowianych skrzyniach, spisane co do łyżeczki.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7593,8 +7517,7 @@
           "id": "d_necropolis_over_stratholme_12",
           "phase": 3,
           "title": "Straż bez dowódcy",
-          "text": "Oddział nieumarłych wciąż broni korytarza. Bez wojska nikt tędy nie przejdzie.",
-          "days": 20,
+          "text": "Nieumarli wciąż bronią korytarza, choć ich dowódca dawno rozsypał się w proch.",
           "raid": 1320,
           "effects": [
             {
@@ -7615,7 +7538,6 @@
           "phase": 4,
           "title": "Księga ostatniego dnia",
           "text": "Kronikarz zapisywał wszystko do końca. Ostatnia strona wyjaśnia, jak to się zaczęło.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -7638,7 +7560,6 @@
           "phase": 4,
           "title": "Pieczęć i świece",
           "text": "Kapłani palą świece przez trzy noce. Czwartej nocy w podziemiach robi się po prostu cicho.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -7654,8 +7575,7 @@
           "id": "d_necropolis_over_stratholme_15",
           "phase": 4,
           "title": "Pan tych murów",
-          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba stoczyć z nim bitwę.",
-          "days": 25,
+          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba się z nim zmierzyć.",
           "raid": 2080,
           "effects": [
             {
@@ -7683,13 +7603,19 @@
       "name": "School of Caer Darrow",
       "city": "s_caer_darrow",
       "description": "W piwnicach zamku działa szkoła, której uczniowie nie potrzebują snu.",
+      "level": 20,
+      "stories": 11,
+      "tags": [
+        "crypt",
+        "arcane"
+      ],
+      "value": 480,
       "stages": [
         {
           "id": "d_school_of_caer_darrow_1",
           "phase": 1,
           "title": "Zamurowana brama",
           "text": "Świeża zaprawa w starym murze. Ktoś bardzo chciał, by to miejsce zostało zamknięte.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -7704,7 +7630,6 @@
           "phase": 1,
           "title": "Dzwon bez serca",
           "text": "Dzwon nad wejściem nie ma serca, a jednak odzywa się, gdy ktoś przekracza próg.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -7717,7 +7642,6 @@
           "phase": 1,
           "title": "Ślady butów",
           "text": "W kurzu widać ślady wielu butów. Wszystkie prowadzą do środka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -7736,7 +7660,6 @@
           "phase": 1,
           "title": "Wózek grabarza",
           "text": "Na wózku leżą łopaty, lampy i zapłata, po którą nikt nie wrócił.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -7751,7 +7674,6 @@
           "phase": 2,
           "title": "Sala imion",
           "text": "Ściany pokrywają imiona zmarłych. Ostatnie jeszcze nie zaschło.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7766,7 +7688,6 @@
           "phase": 2,
           "title": "Zimne kadzie",
           "text": "W kadziach bulgocze szary płyn. Alchemicy proszą o próbkę i bardzo długie szczypce.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7781,7 +7702,6 @@
           "phase": 2,
           "title": "Rozmowa przez drzwi",
           "text": "Głos za drzwiami prosi o wieści ze świata. W zamian zdradza, gdzie podłoga jest zapadnięta.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -7794,7 +7714,6 @@
           "phase": 2,
           "title": "Kaplica w połowie czysta",
           "text": "Połowa kaplicy lśni, jakby ktoś ją co rano mył. Druga połowa jest czarna od pleśni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -7809,7 +7728,6 @@
           "phase": 3,
           "title": "Zbrojownia straży",
           "text": "Zbroje stoją w równym szeregu. Hełmy powoli obracają się za światłem pochodni.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7828,7 +7746,6 @@
           "phase": 3,
           "title": "Studnia szeptów",
           "text": "Ze studni dobiega szept. Kto odpowie, dostaje odpowiedź na pytanie, którego nie zadał.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -7843,7 +7760,6 @@
           "phase": 3,
           "title": "Skarbczyk rodu",
           "text": "Rodowe srebra spoczywają w ołowianych skrzyniach, spisane co do łyżeczki.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -7857,8 +7773,7 @@
           "id": "d_school_of_caer_darrow_12",
           "phase": 3,
           "title": "Straż bez dowódcy",
-          "text": "Oddział nieumarłych wciąż broni korytarza. Bez wojska nikt tędy nie przejdzie.",
-          "days": 20,
+          "text": "Nieumarli wciąż bronią korytarza, choć ich dowódca dawno rozsypał się w proch.",
           "raid": 1660,
           "effects": [
             {
@@ -7879,7 +7794,6 @@
           "phase": 4,
           "title": "Księga ostatniego dnia",
           "text": "Kronikarz zapisywał wszystko do końca. Ostatnia strona wyjaśnia, jak to się zaczęło.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -7902,7 +7816,6 @@
           "phase": 4,
           "title": "Pieczęć i świece",
           "text": "Kapłani palą świece przez trzy noce. Czwartej nocy w podziemiach robi się po prostu cicho.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -7918,8 +7831,7 @@
           "id": "d_school_of_caer_darrow_15",
           "phase": 4,
           "title": "Pan tych murów",
-          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba stoczyć z nim bitwę.",
-          "days": 25,
+          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba się z nim zmierzyć.",
           "raid": 2620,
           "effects": [
             {
@@ -7947,13 +7859,19 @@
       "name": "Halls of the Scarlet Monastery",
       "city": "s_scarlet_monastery",
       "description": "Klasztor ma cztery skrzydła i jeden dzwon, który ostrzega przed każdym obcym.",
+      "level": 13,
+      "stories": 8,
+      "tags": [
+        "keep",
+        "cult"
+      ],
+      "value": 325,
       "stages": [
         {
           "id": "d_halls_of_the_scarlet_monastery_1",
           "phase": 1,
           "title": "Zmiana warty",
           "text": "Między zmianami wart jest sześćdziesiąt oddechów przerwy. Zwiadowcy policzyli dwa razy.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -7966,7 +7884,6 @@
           "phase": 1,
           "title": "Tylna furtka",
           "text": "Kucharz zostawia furtkę otwartą, bo nosi śmieci. Rozmowa z nim kosztuje kilka monet.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -7982,7 +7899,6 @@
           "phase": 1,
           "title": "Drabina w bluszczu",
           "text": "Pod bluszczem jest drabina. Brakuje w niej tylko co trzeciego szczebla.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -7995,7 +7911,6 @@
           "phase": 1,
           "title": "Porzucony transport",
           "text": "Wóz z zaopatrzeniem utknął w błocie. Eskorta poszła po pomoc.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -8011,7 +7926,6 @@
           "phase": 2,
           "title": "Rozkazy",
           "text": "W dyżurce leżą rozkazy na cały miesiąc. Zwiadowcy przepisują je i odkładają na miejsce.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -8026,7 +7940,6 @@
           "phase": 2,
           "title": "Lochy",
           "text": "Więźniowie znają zamek lepiej niż jego dowódca.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8042,7 +7955,6 @@
           "phase": 2,
           "title": "Skryptorium",
           "text": "Skrybowie skopiowali kronikę siedem razy, za każdym razem z innym zakończeniem.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8057,7 +7969,6 @@
           "phase": 2,
           "title": "Plac ćwiczeń",
           "text": "Ze strychu widać cały plac. Sierżant klnie w sposób godny zapisania.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -8070,7 +7981,6 @@
           "phase": 3,
           "title": "Zbrojownia",
           "text": "Miecze wiszą równo, naoliwione i policzone. Jutro rachunek się nie zgodzi.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8085,7 +7995,6 @@
           "phase": 3,
           "title": "Skarbnik",
           "text": "Skarbnik oferuje skrzynię za bezpieczny wyjazd i dobre słowo.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -8100,7 +8009,6 @@
           "phase": 3,
           "title": "Kaplica dowódcy",
           "text": "Za ołtarzem ukryto listy, po których połowa straży zmieniłaby stronę.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8115,8 +8023,7 @@
           "id": "d_halls_of_the_scarlet_monastery_12",
           "phase": 3,
           "title": "Dziedziniec",
-          "text": "Straż zamyka bramy i staje w szyku na dziedzińcu. Czas wezwać armię.",
-          "days": 20,
+          "text": "Straż zamyka bramy i staje w szyku na dziedzińcu. Odwrotu na razie nie ma.",
           "raid": 1660,
           "effects": [
             {
@@ -8137,7 +8044,6 @@
           "phase": 4,
           "title": "Plan twierdzy",
           "text": "Kompletny plan murów i tuneli. Budowniczowie studiują go tygodniami.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -8152,7 +8058,6 @@
           "phase": 4,
           "title": "Bunt załogi",
           "text": "Listy zrobiły swoje. Połowa załogi otwiera bramę i prosi o służbę.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -8174,8 +8079,7 @@
           "id": "d_halls_of_the_scarlet_monastery_15",
           "phase": 4,
           "title": "Wielka sala",
-          "text": "Dowódca czeka na podwyższeniu z najlepszymi ludźmi. Bitwa rozegra się między stołami.",
-          "days": 25,
+          "text": "Dowódca czeka na podwyższeniu z najlepszymi ludźmi. Walka rozegra się między stołami.",
           "raid": 2420,
           "effects": [
             {
@@ -8203,13 +8107,19 @@
       "name": "Towers of Shadowfang Keep",
       "city": "s_shadowfang_keep",
       "description": "Kręte schody zamku prowadzą przez jadalnię, w której kolacja wciąż jest ciepła.",
+      "level": 7,
+      "stories": 5,
+      "tags": [
+        "keep",
+        "crypt"
+      ],
+      "value": 195,
       "stages": [
         {
           "id": "d_towers_of_shadowfang_keep_1",
           "phase": 1,
           "title": "Zamurowana brama",
           "text": "Świeża zaprawa w starym murze. Ktoś bardzo chciał, by to miejsce zostało zamknięte.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -8224,7 +8134,6 @@
           "phase": 1,
           "title": "Dzwon bez serca",
           "text": "Dzwon nad wejściem nie ma serca, a jednak odzywa się, gdy ktoś przekracza próg.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -8237,7 +8146,6 @@
           "phase": 1,
           "title": "Ślady butów",
           "text": "W kurzu widać ślady wielu butów. Wszystkie prowadzą do środka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -8256,7 +8164,6 @@
           "phase": 1,
           "title": "Wózek grabarza",
           "text": "Na wózku leżą łopaty, lampy i zapłata, po którą nikt nie wrócił.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -8271,7 +8178,6 @@
           "phase": 2,
           "title": "Sala imion",
           "text": "Ściany pokrywają imiona zmarłych. Ostatnie jeszcze nie zaschło.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8286,7 +8192,6 @@
           "phase": 2,
           "title": "Zimne kadzie",
           "text": "W kadziach bulgocze szary płyn. Alchemicy proszą o próbkę i bardzo długie szczypce.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8301,7 +8206,6 @@
           "phase": 2,
           "title": "Rozmowa przez drzwi",
           "text": "Głos za drzwiami prosi o wieści ze świata. W zamian zdradza, gdzie podłoga jest zapadnięta.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -8314,7 +8218,6 @@
           "phase": 2,
           "title": "Kaplica w połowie czysta",
           "text": "Połowa kaplicy lśni, jakby ktoś ją co rano mył. Druga połowa jest czarna od pleśni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -8329,7 +8232,6 @@
           "phase": 3,
           "title": "Zbrojownia straży",
           "text": "Zbroje stoją w równym szeregu. Hełmy powoli obracają się za światłem pochodni.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8348,7 +8250,6 @@
           "phase": 3,
           "title": "Studnia szeptów",
           "text": "Ze studni dobiega szept. Kto odpowie, dostaje odpowiedź na pytanie, którego nie zadał.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -8363,7 +8264,6 @@
           "phase": 3,
           "title": "Skarbczyk rodu",
           "text": "Rodowe srebra spoczywają w ołowianych skrzyniach, spisane co do łyżeczki.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8377,8 +8277,7 @@
           "id": "d_towers_of_shadowfang_keep_12",
           "phase": 3,
           "title": "Straż bez dowódcy",
-          "text": "Oddział nieumarłych wciąż broni korytarza. Bez wojska nikt tędy nie przejdzie.",
-          "days": 20,
+          "text": "Nieumarli wciąż bronią korytarza, choć ich dowódca dawno rozsypał się w proch.",
           "raid": 1400,
           "effects": [
             {
@@ -8399,7 +8298,6 @@
           "phase": 4,
           "title": "Księga ostatniego dnia",
           "text": "Kronikarz zapisywał wszystko do końca. Ostatnia strona wyjaśnia, jak to się zaczęło.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -8422,7 +8320,6 @@
           "phase": 4,
           "title": "Pieczęć i świece",
           "text": "Kapłani palą świece przez trzy noce. Czwartej nocy w podziemiach robi się po prostu cicho.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -8438,8 +8335,7 @@
           "id": "d_towers_of_shadowfang_keep_15",
           "phase": 4,
           "title": "Pan tych murów",
-          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba stoczyć z nim bitwę.",
-          "days": 25,
+          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba się z nim zmierzyć.",
           "raid": 2220,
           "effects": [
             {
@@ -8467,13 +8363,20 @@
       "name": "Halls of Grim Batol",
       "city": "s_grim_batol",
       "description": "Pod górą ciągną się hale kowali i smocze wylęgarnie, a żar nie wygasa od pokoleń.",
+      "level": 27,
+      "stories": 14,
+      "tags": [
+        "fire",
+        "keep",
+        "mine"
+      ],
+      "value": 635,
       "stages": [
         {
           "id": "d_halls_of_grim_batol_1",
           "phase": 1,
           "title": "Gorący próg",
           "text": "Kamień przy wejściu parzy przez podeszwy. Zwiadowcy wracają po mokre skóry.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -8486,7 +8389,6 @@
           "phase": 1,
           "title": "Porzucone taczki",
           "text": "Przy bramie stoją taczki pełne rudy, jakby zmiana skończyła się przed chwilą.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -8501,7 +8403,6 @@
           "phase": 1,
           "title": "Znak cechu",
           "text": "Nad wejściem wyryto młot i trzy gwiazdy. Kowale rozpoznają znak dawnego cechu.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -8516,7 +8417,6 @@
           "phase": 1,
           "title": "Boczny szyb",
           "text": "Szyb wentylacyjny jest ciasny, lecz omija straże. Zwiadowcy zostawiają plecaki.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -8529,7 +8429,6 @@
           "phase": 2,
           "title": "Miechy olbrzyma",
           "text": "Skórzane miechy wielkości domu wciąż oddychają, poruszane kołem w podziemnej rzece.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8544,7 +8443,6 @@
           "phase": 2,
           "title": "Magazyn sztab",
           "text": "Sztaby leżą równo pod popiołem. Każda ma numer i podpis hutnika.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -8560,7 +8458,6 @@
           "phase": 2,
           "title": "Most łańcuchowy",
           "text": "Most nad lawą kołysze się przy każdym kroku. Przeprawa zajmuje cały dzień.",
-          "days": 40,
           "effects": [
             {
               "kind": "xp",
@@ -8573,7 +8470,6 @@
           "phase": 2,
           "title": "Strajk",
           "text": "Robotnicy odłożyli młoty i chętnie opowiedzą o nadzorcach, jeśli dostaną zupę.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -8589,7 +8485,6 @@
           "phase": 3,
           "title": "Sala form",
           "text": "W formach odlewniczych zostały kształty narzędzi, których nikt dziś nie umie nazwać.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8604,7 +8499,6 @@
           "phase": 3,
           "title": "Żyła w ścianie",
           "text": "Za piecem świeci żyła rudy. Można ją wydobyć bez wchodzenia głębiej.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -8619,7 +8513,6 @@
           "phase": 3,
           "title": "Skrytka nadzorcy",
           "text": "Nadzorca ukradł więcej, niż mógł unieść. Reszta leży pod obluzowaną płytą.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -8633,8 +8526,7 @@
           "id": "d_halls_of_grim_batol_12",
           "phase": 3,
           "title": "Wartownia z żelaza",
-          "text": "Pancerne drzwi otwierają się tylko od środka. Wojsko musi je wyważyć i utrzymać korytarz.",
-          "days": 20,
+          "text": "Pancerne drzwi otwierają się tylko od środka. Trzeba je wyważyć i utrzymać korytarz.",
           "raid": 2100,
           "effects": [
             {
@@ -8654,7 +8546,6 @@
           "phase": 4,
           "title": "Serce kuźni",
           "text": "Główny piec płonie bez paliwa. Mistrzowie przerysowują każdy zawór.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -8672,7 +8563,6 @@
           "phase": 4,
           "title": "Testament mistrza",
           "text": "Ostatni mistrz zostawił plany i prośbę, by nigdy nie kuć z nich broni.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -8687,8 +8577,7 @@
           "id": "d_halls_of_grim_batol_15",
           "phase": 4,
           "title": "Władca żaru",
-          "text": "W blasku lawy czeka gospodarz twierdzy z całą strażą. Tylko armia może rzucić mu wyzwanie.",
-          "days": 25,
+          "text": "W blasku lawy czeka gospodarz twierdzy. Zna już wasze imiona i nie robią na nim wrażenia.",
           "raid": 3220,
           "effects": [
             {
@@ -8716,13 +8605,18 @@
       "name": "Depths of Gnomeregan",
       "city": "s_gnomeregan",
       "description": "Winda zjeżdża do miasta zębatek, w którym alarm wyje bez przerwy.",
+      "level": 10,
+      "stories": 7,
+      "tags": [
+        "machine"
+      ],
+      "value": 260,
       "stages": [
         {
           "id": "d_depths_of_gnomeregan_1",
           "phase": 1,
           "title": "Winda w dół",
           "text": "Winda rusza sama i zjeżdża cztery piętra niżej, niż wskazuje tabliczka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -8735,7 +8629,6 @@
           "phase": 1,
           "title": "Alarm",
           "text": "Syrena wyje bez przerwy. Trzeciego dnia ktoś wreszcie znajduje wyłącznik.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -8750,7 +8643,6 @@
           "phase": 1,
           "title": "Świecąca kałuża",
           "text": "Zielona kałuża zjada podeszwy. Mostek z drzwi załatwia sprawę.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -8769,7 +8661,6 @@
           "phase": 1,
           "title": "Tablica ogłoszeń",
           "text": "Ogłoszenia sprzed katastrofy: zgubiony klucz, wolny pokój, prośba o ciszę.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -8784,7 +8675,6 @@
           "phase": 2,
           "title": "Linia montażowa",
           "text": "Taśma wciąż składa te same trzy części. Wystarczy odbierać je z drugiego końca.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8799,7 +8689,6 @@
           "phase": 2,
           "title": "Biuro patentowe",
           "text": "Tysiące szkiców w szufladach. Co dziesiąty nie wybucha.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8814,7 +8703,6 @@
           "phase": 2,
           "title": "Uszkodzony automat",
           "text": "Automat prosi o przepustkę. Zadowala go bilet na jarmark.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -8827,7 +8715,6 @@
           "phase": 2,
           "title": "Ogród pod lampami",
           "text": "Pod lampami rosną warzywa wielkości psa. Smakują zadziwiająco dobrze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -8842,7 +8729,6 @@
           "phase": 3,
           "title": "Rdzeń pary",
           "text": "Kotły trzymają ciśnienie od lat. Inżynierowie notują, nie oddychając.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -8857,7 +8743,6 @@
           "phase": 3,
           "title": "Skład części",
           "text": "Zębatki posortowane według rozmiaru, śruby według humoru magazyniera.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -8872,7 +8757,6 @@
           "phase": 3,
           "title": "Ukryte mieszkanie",
           "text": "Ocalała rodzina żyje za fałszywą ścianą i zna każdy przewód w tym mieście.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -8887,8 +8771,7 @@
           "id": "d_depths_of_gnomeregan_12",
           "phase": 3,
           "title": "Bunt maszyn",
-          "text": "Automaty bojowe przestały odróżniać swoich od obcych. Potrzebne jest wojsko.",
-          "days": 20,
+          "text": "Automaty bojowe przestały odróżniać swoich od obcych. Zostało ich sześć i idą równym krokiem.",
           "raid": 1940,
           "effects": [
             {
@@ -8908,7 +8791,6 @@
           "phase": 4,
           "title": "Główny zawór",
           "text": "Zawór daje się zakręcić. Powietrze w tunelach pierwszy raz pachnie zwyczajnie.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -8926,7 +8808,6 @@
           "phase": 4,
           "title": "Archiwum wynalazków",
           "text": "Najlepsze projekty zamknięto w sejfie z dopiskiem „jeszcze za wcześnie”.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -8940,8 +8821,7 @@
           "id": "d_depths_of_gnomeregan_15",
           "phase": 4,
           "title": "Samozwańczy zarządca",
-          "text": "Ktoś ogłosił się władcą ruin i dowodzi armią maszyn. Trzeba mu ją odebrać siłą.",
-          "days": 25,
+          "text": "Ktoś ogłosił się władcą ruin i dowodzi maszynami. Trzeba mu je odebrać siłą.",
           "raid": 3000,
           "effects": [
             {
@@ -8969,13 +8849,19 @@
       "name": "Vaults of Uldaman",
       "city": "s_uldaman",
       "description": "Archeolodzy odkopali wrota do sal, których budowniczowie byli z kamienia.",
+      "level": 14,
+      "stories": 8,
+      "tags": [
+        "temple",
+        "machine"
+      ],
+      "value": 350,
       "stages": [
         {
           "id": "d_vaults_of_uldaman_1",
           "phase": 1,
           "title": "Obóz badaczy",
           "text": "Przy wejściu stoi obóz z wciąż ciepłym garnkiem. Badacze odeszli w pośpiechu.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -8991,7 +8877,6 @@
           "phase": 1,
           "title": "Osypisko",
           "text": "Trzy dni kopania i pierwsza szczelina. Wieje z niej ciepłe powietrze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9006,7 +8891,6 @@
           "phase": 1,
           "title": "Malowana ściana",
           "text": "Na ścianie ktoś narysował plan jaskini. Brakuje w nim jednej sali.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -9019,7 +8903,6 @@
           "phase": 1,
           "title": "Lina w dół",
           "text": "Lina zwisa w ciemność. Na końcu ma węzeł z ostrzeżeniem.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -9032,7 +8915,6 @@
           "phase": 2,
           "title": "Kamienne rzeźby",
           "text": "Rzeźby są tak dokładne, że zwiadowcy mówią przy nich szeptem.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9047,7 +8929,6 @@
           "phase": 2,
           "title": "Skorupy",
           "text": "Podłogę zaściełają skorupy wielkie jak wanny. Kupcy wezmą każdą.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9062,7 +8943,6 @@
           "phase": 2,
           "title": "Podziemna rzeka",
           "text": "Rzeka wynosi drobinki złota i jeden zardzewiały hełm.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9077,7 +8957,6 @@
           "phase": 2,
           "title": "Świecące grzyby",
           "text": "Grzyby świecą mocniej, gdy ktoś śpiewa. Górnicy podchwytują melodię.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9093,7 +8972,6 @@
           "phase": 3,
           "title": "Sala echa",
           "text": "Echo odpowiada zdaniami, których nikt nie wypowiedział.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9108,7 +8986,6 @@
           "phase": 3,
           "title": "Żyła kruszcu",
           "text": "Żyła biegnie przez całą ścianę. Wystarczy zbudować pomost.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -9123,7 +9000,6 @@
           "phase": 3,
           "title": "Skrytka spiskowców",
           "text": "Listy, sztylety i lista nazwisk. Kilka z nich zna każdy na dworze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9137,8 +9013,7 @@
           "id": "d_vaults_of_uldaman_12",
           "phase": 3,
           "title": "Obrońcy gniazda",
-          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Potrzebne są tarcze i cała kompania.",
-          "days": 20,
+          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Zmieścić się w nim mogą najwyżej dwie osoby naraz.",
           "raid": 1340,
           "effects": [
             {
@@ -9158,7 +9033,6 @@
           "phase": 4,
           "title": "Komora początku",
           "text": "W ostatniej sali czas płynie inaczej. Świeca pali się tam od wieków.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -9174,7 +9048,6 @@
           "phase": 4,
           "title": "Milczący skarb",
           "text": "Skarb leży na widoku, bez straży i pułapek. Nikt nie wie dlaczego.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -9188,8 +9061,7 @@
           "id": "d_vaults_of_uldaman_15",
           "phase": 4,
           "title": "Pan jaskini",
-          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Armia musi wejść głębiej, żeby wyjść.",
-          "days": 25,
+          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Żeby wyjść, trzeba wejść głębiej.",
           "raid": 2360,
           "effects": [
             {
@@ -9217,13 +9089,19 @@
       "name": "Cells of Baradin Hold",
       "city": "s_baradin_hold",
       "description": "Pod twierdzą leżą poziomy cel, których nie ma na żadnym planie.",
+      "level": 9,
+      "stories": 6,
+      "tags": [
+        "keep",
+        "cult"
+      ],
+      "value": 240,
       "stages": [
         {
           "id": "d_cells_of_baradin_hold_1",
           "phase": 1,
           "title": "Zamurowana brama",
           "text": "Świeża zaprawa w starym murze. Ktoś bardzo chciał, by to miejsce zostało zamknięte.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -9238,7 +9116,6 @@
           "phase": 1,
           "title": "Dzwon bez serca",
           "text": "Dzwon nad wejściem nie ma serca, a jednak odzywa się, gdy ktoś przekracza próg.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -9251,7 +9128,6 @@
           "phase": 1,
           "title": "Ślady butów",
           "text": "W kurzu widać ślady wielu butów. Wszystkie prowadzą do środka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -9270,7 +9146,6 @@
           "phase": 1,
           "title": "Wózek grabarza",
           "text": "Na wózku leżą łopaty, lampy i zapłata, po którą nikt nie wrócił.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -9285,7 +9160,6 @@
           "phase": 2,
           "title": "Sala imion",
           "text": "Ściany pokrywają imiona zmarłych. Ostatnie jeszcze nie zaschło.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9300,7 +9174,6 @@
           "phase": 2,
           "title": "Zimne kadzie",
           "text": "W kadziach bulgocze szary płyn. Alchemicy proszą o próbkę i bardzo długie szczypce.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9315,7 +9188,6 @@
           "phase": 2,
           "title": "Rozmowa przez drzwi",
           "text": "Głos za drzwiami prosi o wieści ze świata. W zamian zdradza, gdzie podłoga jest zapadnięta.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -9328,7 +9200,6 @@
           "phase": 2,
           "title": "Kaplica w połowie czysta",
           "text": "Połowa kaplicy lśni, jakby ktoś ją co rano mył. Druga połowa jest czarna od pleśni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9343,7 +9214,6 @@
           "phase": 3,
           "title": "Zbrojownia straży",
           "text": "Zbroje stoją w równym szeregu. Hełmy powoli obracają się za światłem pochodni.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9362,7 +9232,6 @@
           "phase": 3,
           "title": "Studnia szeptów",
           "text": "Ze studni dobiega szept. Kto odpowie, dostaje odpowiedź na pytanie, którego nie zadał.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -9377,7 +9246,6 @@
           "phase": 3,
           "title": "Skarbczyk rodu",
           "text": "Rodowe srebra spoczywają w ołowianych skrzyniach, spisane co do łyżeczki.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9391,8 +9259,7 @@
           "id": "d_cells_of_baradin_hold_12",
           "phase": 3,
           "title": "Straż bez dowódcy",
-          "text": "Oddział nieumarłych wciąż broni korytarza. Bez wojska nikt tędy nie przejdzie.",
-          "days": 20,
+          "text": "Nieumarli wciąż bronią korytarza, choć ich dowódca dawno rozsypał się w proch.",
           "raid": 1780,
           "effects": [
             {
@@ -9413,7 +9280,6 @@
           "phase": 4,
           "title": "Księga ostatniego dnia",
           "text": "Kronikarz zapisywał wszystko do końca. Ostatnia strona wyjaśnia, jak to się zaczęło.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -9436,7 +9302,6 @@
           "phase": 4,
           "title": "Pieczęć i świece",
           "text": "Kapłani palą świece przez trzy noce. Czwartej nocy w podziemiach robi się po prostu cicho.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -9452,8 +9317,7 @@
           "id": "d_cells_of_baradin_hold_15",
           "phase": 4,
           "title": "Pan tych murów",
-          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba stoczyć z nim bitwę.",
-          "days": 25,
+          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba się z nim zmierzyć.",
           "raid": 2800,
           "effects": [
             {
@@ -9481,13 +9345,20 @@
       "name": "Depths of Blackrock",
       "city": "s_blackrock_mountain",
       "description": "Pod czarną górą leży miasto kuźni oplecione łańcuchami nad jeziorem lawy.",
+      "level": 18,
+      "stories": 10,
+      "tags": [
+        "fire",
+        "machine",
+        "keep"
+      ],
+      "value": 435,
       "stages": [
         {
           "id": "d_depths_of_blackrock_1",
           "phase": 1,
           "title": "Gorący próg",
           "text": "Kamień przy wejściu parzy przez podeszwy. Zwiadowcy wracają po mokre skóry.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -9500,7 +9371,6 @@
           "phase": 1,
           "title": "Porzucone taczki",
           "text": "Przy bramie stoją taczki pełne rudy, jakby zmiana skończyła się przed chwilą.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -9515,7 +9385,6 @@
           "phase": 1,
           "title": "Znak cechu",
           "text": "Nad wejściem wyryto młot i trzy gwiazdy. Kowale rozpoznają znak dawnego cechu.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -9530,7 +9399,6 @@
           "phase": 1,
           "title": "Boczny szyb",
           "text": "Szyb wentylacyjny jest ciasny, lecz omija straże. Zwiadowcy zostawiają plecaki.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -9543,7 +9411,6 @@
           "phase": 2,
           "title": "Miechy olbrzyma",
           "text": "Skórzane miechy wielkości domu wciąż oddychają, poruszane kołem w podziemnej rzece.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9558,7 +9425,6 @@
           "phase": 2,
           "title": "Magazyn sztab",
           "text": "Sztaby leżą równo pod popiołem. Każda ma numer i podpis hutnika.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9574,7 +9440,6 @@
           "phase": 2,
           "title": "Most łańcuchowy",
           "text": "Most nad lawą kołysze się przy każdym kroku. Przeprawa zajmuje cały dzień.",
-          "days": 40,
           "effects": [
             {
               "kind": "xp",
@@ -9587,7 +9452,6 @@
           "phase": 2,
           "title": "Strajk",
           "text": "Robotnicy odłożyli młoty i chętnie opowiedzą o nadzorcach, jeśli dostaną zupę.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -9603,7 +9467,6 @@
           "phase": 3,
           "title": "Sala form",
           "text": "W formach odlewniczych zostały kształty narzędzi, których nikt dziś nie umie nazwać.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9618,7 +9481,6 @@
           "phase": 3,
           "title": "Żyła w ścianie",
           "text": "Za piecem świeci żyła rudy. Można ją wydobyć bez wchodzenia głębiej.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -9633,7 +9495,6 @@
           "phase": 3,
           "title": "Skrytka nadzorcy",
           "text": "Nadzorca ukradł więcej, niż mógł unieść. Reszta leży pod obluzowaną płytą.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9647,8 +9508,7 @@
           "id": "d_depths_of_blackrock_12",
           "phase": 3,
           "title": "Wartownia z żelaza",
-          "text": "Pancerne drzwi otwierają się tylko od środka. Wojsko musi je wyważyć i utrzymać korytarz.",
-          "days": 20,
+          "text": "Pancerne drzwi otwierają się tylko od środka. Trzeba je wyważyć i utrzymać korytarz.",
           "raid": 1740,
           "effects": [
             {
@@ -9668,7 +9528,6 @@
           "phase": 4,
           "title": "Serce kuźni",
           "text": "Główny piec płonie bez paliwa. Mistrzowie przerysowują każdy zawór.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -9686,7 +9545,6 @@
           "phase": 4,
           "title": "Testament mistrza",
           "text": "Ostatni mistrz zostawił plany i prośbę, by nigdy nie kuć z nich broni.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -9701,8 +9559,7 @@
           "id": "d_depths_of_blackrock_15",
           "phase": 4,
           "title": "Władca żaru",
-          "text": "W blasku lawy czeka gospodarz twierdzy z całą strażą. Tylko armia może rzucić mu wyzwanie.",
-          "days": 25,
+          "text": "W blasku lawy czeka gospodarz twierdzy. Zna już wasze imiona i nie robią na nim wrażenia.",
           "raid": 2680,
           "effects": [
             {
@@ -9730,13 +9587,19 @@
       "name": "Spire of Blackrock",
       "city": "s_blackrock_stronghold",
       "description": "Górne poziomy twierdzy to labirynt ramp, koszar i smoczych zagród.",
+      "level": 19,
+      "stories": 10,
+      "tags": [
+        "fire",
+        "keep"
+      ],
+      "value": 460,
       "stages": [
         {
           "id": "d_spire_of_blackrock_1",
           "phase": 1,
           "title": "Zmiana warty",
           "text": "Między zmianami wart jest sześćdziesiąt oddechów przerwy. Zwiadowcy policzyli dwa razy.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -9749,7 +9612,6 @@
           "phase": 1,
           "title": "Tylna furtka",
           "text": "Kucharz zostawia furtkę otwartą, bo nosi śmieci. Rozmowa z nim kosztuje kilka monet.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -9765,7 +9627,6 @@
           "phase": 1,
           "title": "Drabina w bluszczu",
           "text": "Pod bluszczem jest drabina. Brakuje w niej tylko co trzeciego szczebla.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -9778,7 +9639,6 @@
           "phase": 1,
           "title": "Porzucony transport",
           "text": "Wóz z zaopatrzeniem utknął w błocie. Eskorta poszła po pomoc.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -9794,7 +9654,6 @@
           "phase": 2,
           "title": "Rozkazy",
           "text": "W dyżurce leżą rozkazy na cały miesiąc. Zwiadowcy przepisują je i odkładają na miejsce.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9809,7 +9668,6 @@
           "phase": 2,
           "title": "Lochy",
           "text": "Więźniowie znają zamek lepiej niż jego dowódca.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9825,7 +9683,6 @@
           "phase": 2,
           "title": "Skryptorium",
           "text": "Skrybowie skopiowali kronikę siedem razy, za każdym razem z innym zakończeniem.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9840,7 +9697,6 @@
           "phase": 2,
           "title": "Plac ćwiczeń",
           "text": "Ze strychu widać cały plac. Sierżant klnie w sposób godny zapisania.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -9853,7 +9709,6 @@
           "phase": 3,
           "title": "Zbrojownia",
           "text": "Miecze wiszą równo, naoliwione i policzone. Jutro rachunek się nie zgodzi.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9868,7 +9723,6 @@
           "phase": 3,
           "title": "Skarbnik",
           "text": "Skarbnik oferuje skrzynię za bezpieczny wyjazd i dobre słowo.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -9883,7 +9737,6 @@
           "phase": 3,
           "title": "Kaplica dowódcy",
           "text": "Za ołtarzem ukryto listy, po których połowa straży zmieniłaby stronę.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -9898,8 +9751,7 @@
           "id": "d_spire_of_blackrock_12",
           "phase": 3,
           "title": "Dziedziniec",
-          "text": "Straż zamyka bramy i staje w szyku na dziedzińcu. Czas wezwać armię.",
-          "days": 20,
+          "text": "Straż zamyka bramy i staje w szyku na dziedzińcu. Odwrotu na razie nie ma.",
           "raid": 2240,
           "effects": [
             {
@@ -9920,7 +9772,6 @@
           "phase": 4,
           "title": "Plan twierdzy",
           "text": "Kompletny plan murów i tuneli. Budowniczowie studiują go tygodniami.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -9935,7 +9786,6 @@
           "phase": 4,
           "title": "Bunt załogi",
           "text": "Listy zrobiły swoje. Połowa załogi otwiera bramę i prosi o służbę.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -9957,8 +9807,7 @@
           "id": "d_spire_of_blackrock_15",
           "phase": 4,
           "title": "Wielka sala",
-          "text": "Dowódca czeka na podwyższeniu z najlepszymi ludźmi. Bitwa rozegra się między stołami.",
-          "days": 25,
+          "text": "Dowódca czeka na podwyższeniu z najlepszymi ludźmi. Walka rozegra się między stołami.",
           "raid": 3280,
           "effects": [
             {
@@ -9986,13 +9835,18 @@
       "name": "Depths of the Molten Core",
       "city": "s_ashen_shaft",
       "description": "Szyb kończy się nad morzem magmy, w którym budzą się władcy ognia.",
+      "level": 24,
+      "stories": 13,
+      "tags": [
+        "fire"
+      ],
+      "value": 570,
       "stages": [
         {
           "id": "d_depths_of_the_molten_core_1",
           "phase": 1,
           "title": "Gorący próg",
           "text": "Kamień przy wejściu parzy przez podeszwy. Zwiadowcy wracają po mokre skóry.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -10005,7 +9859,6 @@
           "phase": 1,
           "title": "Porzucone taczki",
           "text": "Przy bramie stoją taczki pełne rudy, jakby zmiana skończyła się przed chwilą.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -10020,7 +9873,6 @@
           "phase": 1,
           "title": "Znak cechu",
           "text": "Nad wejściem wyryto młot i trzy gwiazdy. Kowale rozpoznają znak dawnego cechu.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -10035,7 +9887,6 @@
           "phase": 1,
           "title": "Boczny szyb",
           "text": "Szyb wentylacyjny jest ciasny, lecz omija straże. Zwiadowcy zostawiają plecaki.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -10048,7 +9899,6 @@
           "phase": 2,
           "title": "Miechy olbrzyma",
           "text": "Skórzane miechy wielkości domu wciąż oddychają, poruszane kołem w podziemnej rzece.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10063,7 +9913,6 @@
           "phase": 2,
           "title": "Magazyn sztab",
           "text": "Sztaby leżą równo pod popiołem. Każda ma numer i podpis hutnika.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10079,7 +9928,6 @@
           "phase": 2,
           "title": "Most łańcuchowy",
           "text": "Most nad lawą kołysze się przy każdym kroku. Przeprawa zajmuje cały dzień.",
-          "days": 40,
           "effects": [
             {
               "kind": "xp",
@@ -10092,7 +9940,6 @@
           "phase": 2,
           "title": "Strajk",
           "text": "Robotnicy odłożyli młoty i chętnie opowiedzą o nadzorcach, jeśli dostaną zupę.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -10108,7 +9955,6 @@
           "phase": 3,
           "title": "Sala form",
           "text": "W formach odlewniczych zostały kształty narzędzi, których nikt dziś nie umie nazwać.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10123,7 +9969,6 @@
           "phase": 3,
           "title": "Żyła w ścianie",
           "text": "Za piecem świeci żyła rudy. Można ją wydobyć bez wchodzenia głębiej.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -10138,7 +9983,6 @@
           "phase": 3,
           "title": "Skrytka nadzorcy",
           "text": "Nadzorca ukradł więcej, niż mógł unieść. Reszta leży pod obluzowaną płytą.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10152,8 +9996,7 @@
           "id": "d_depths_of_the_molten_core_12",
           "phase": 3,
           "title": "Wartownia z żelaza",
-          "text": "Pancerne drzwi otwierają się tylko od środka. Wojsko musi je wyważyć i utrzymać korytarz.",
-          "days": 20,
+          "text": "Pancerne drzwi otwierają się tylko od środka. Trzeba je wyważyć i utrzymać korytarz.",
           "raid": 2080,
           "effects": [
             {
@@ -10173,7 +10016,6 @@
           "phase": 4,
           "title": "Serce kuźni",
           "text": "Główny piec płonie bez paliwa. Mistrzowie przerysowują każdy zawór.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -10191,7 +10033,6 @@
           "phase": 4,
           "title": "Testament mistrza",
           "text": "Ostatni mistrz zostawił plany i prośbę, by nigdy nie kuć z nich broni.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -10206,8 +10047,7 @@
           "id": "d_depths_of_the_molten_core_15",
           "phase": 4,
           "title": "Władca żaru",
-          "text": "W blasku lawy czeka gospodarz twierdzy z całą strażą. Tylko armia może rzucić mu wyzwanie.",
-          "days": 25,
+          "text": "W blasku lawy czeka gospodarz twierdzy. Zna już wasze imiona i nie robią na nim wrażenia.",
           "raid": 3200,
           "effects": [
             {
@@ -10235,13 +10075,20 @@
       "name": "Lair of Blackwing",
       "city": "s_terror_wing_path",
       "description": "Smocza ścieżka prowadzi do laboratoriów i wylęgarni czarnego stada na szczycie góry.",
+      "level": 25,
+      "stories": 13,
+      "tags": [
+        "fire",
+        "arcane",
+        "keep"
+      ],
+      "value": 590,
       "stages": [
         {
           "id": "d_lair_of_blackwing_1",
           "phase": 1,
           "title": "Zmiana warty",
           "text": "Między zmianami wart jest sześćdziesiąt oddechów przerwy. Zwiadowcy policzyli dwa razy.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -10254,7 +10101,6 @@
           "phase": 1,
           "title": "Tylna furtka",
           "text": "Kucharz zostawia furtkę otwartą, bo nosi śmieci. Rozmowa z nim kosztuje kilka monet.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -10270,7 +10116,6 @@
           "phase": 1,
           "title": "Drabina w bluszczu",
           "text": "Pod bluszczem jest drabina. Brakuje w niej tylko co trzeciego szczebla.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -10283,7 +10128,6 @@
           "phase": 1,
           "title": "Porzucony transport",
           "text": "Wóz z zaopatrzeniem utknął w błocie. Eskorta poszła po pomoc.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -10299,7 +10143,6 @@
           "phase": 2,
           "title": "Rozkazy",
           "text": "W dyżurce leżą rozkazy na cały miesiąc. Zwiadowcy przepisują je i odkładają na miejsce.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10314,7 +10157,6 @@
           "phase": 2,
           "title": "Lochy",
           "text": "Więźniowie znają zamek lepiej niż jego dowódca.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10330,7 +10172,6 @@
           "phase": 2,
           "title": "Skryptorium",
           "text": "Skrybowie skopiowali kronikę siedem razy, za każdym razem z innym zakończeniem.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10345,7 +10186,6 @@
           "phase": 2,
           "title": "Plac ćwiczeń",
           "text": "Ze strychu widać cały plac. Sierżant klnie w sposób godny zapisania.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -10358,7 +10198,6 @@
           "phase": 3,
           "title": "Zbrojownia",
           "text": "Miecze wiszą równo, naoliwione i policzone. Jutro rachunek się nie zgodzi.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10373,7 +10212,6 @@
           "phase": 3,
           "title": "Skarbnik",
           "text": "Skarbnik oferuje skrzynię za bezpieczny wyjazd i dobre słowo.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10388,7 +10226,6 @@
           "phase": 3,
           "title": "Kaplica dowódcy",
           "text": "Za ołtarzem ukryto listy, po których połowa straży zmieniłaby stronę.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10403,8 +10240,7 @@
           "id": "d_lair_of_blackwing_12",
           "phase": 3,
           "title": "Dziedziniec",
-          "text": "Straż zamyka bramy i staje w szyku na dziedzińcu. Czas wezwać armię.",
-          "days": 20,
+          "text": "Straż zamyka bramy i staje w szyku na dziedzińcu. Odwrotu na razie nie ma.",
           "raid": 1760,
           "effects": [
             {
@@ -10425,7 +10261,6 @@
           "phase": 4,
           "title": "Plan twierdzy",
           "text": "Kompletny plan murów i tuneli. Budowniczowie studiują go tygodniami.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -10440,7 +10275,6 @@
           "phase": 4,
           "title": "Bunt załogi",
           "text": "Listy zrobiły swoje. Połowa załogi otwiera bramę i prosi o służbę.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -10462,8 +10296,7 @@
           "id": "d_lair_of_blackwing_15",
           "phase": 4,
           "title": "Wielka sala",
-          "text": "Dowódca czeka na podwyższeniu z najlepszymi ludźmi. Bitwa rozegra się między stołami.",
-          "days": 25,
+          "text": "Dowódca czeka na podwyższeniu z najlepszymi ludźmi. Walka rozegra się między stołami.",
           "raid": 2580,
           "effects": [
             {
@@ -10491,13 +10324,20 @@
       "name": "Sunken Temple of Atal'Hakkar",
       "city": "s_atal_hakkar",
       "description": "Schodkowa świątynia zapada się w jezioro, ale bębny w jej wnętrzu nie milkną.",
+      "level": 17,
+      "stories": 10,
+      "tags": [
+        "temple",
+        "water",
+        "cult"
+      ],
+      "value": 415,
       "stages": [
         {
           "id": "d_sunken_temple_of_atalhakkar_1",
           "phase": 1,
           "title": "Brama z zębami",
           "text": "Brama ma kształt paszczy. W kącikach leżą świeże owoce.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -10516,7 +10356,6 @@
           "phase": 1,
           "title": "Bębny za murem",
           "text": "Bębny milkną, gdy ktoś się zatrzyma, i wracają, gdy ruszy dalej.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -10529,7 +10368,6 @@
           "phase": 1,
           "title": "Tropiciel",
           "text": "Stary łowca zna boczną ścieżkę. Zapłaty nie chce, prosi tylko, by nie budzić węży.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -10544,7 +10382,6 @@
           "phase": 1,
           "title": "Zarośnięte schody",
           "text": "Zwiadowcy wycinają liany przez cały tydzień. Pod nimi jest droga szeroka na trzy wozy.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10559,7 +10396,6 @@
           "phase": 2,
           "title": "Plac masek",
           "text": "Setki masek wiszą na sznurach. Każda przedstawia inny strach.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10574,7 +10410,6 @@
           "phase": 2,
           "title": "Zatopiony dziedziniec",
           "text": "W wodzie po pas leżą złote krążki i coś, co się porusza.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10589,7 +10424,6 @@
           "phase": 2,
           "title": "Klatki",
           "text": "W klatkach siedzą jeńcy z pięciu różnych krain. Wszyscy mówią naraz.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -10605,7 +10439,6 @@
           "phase": 2,
           "title": "Zielnik kapłana",
           "text": "Suszone zioła wiszą w porządku znanym tylko kapłanowi. Alchemicy próbują go odgadnąć.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10620,7 +10453,6 @@
           "phase": 3,
           "title": "Kalendarz z kamienia",
           "text": "Tarcza wielkości młyńskiego koła liczy dni do czegoś, co jeszcze nie nastąpiło.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -10635,7 +10467,6 @@
           "phase": 3,
           "title": "Skarbiec darów",
           "text": "Dary dla bóstw leżą warstwami: na dole kości, na wierzchu złoto.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10650,7 +10481,6 @@
           "phase": 3,
           "title": "Święta bestia",
           "text": "Oswojony drapieżnik śpi na progu. Zwiadowcy przechodzą nad nim, wstrzymując oddech.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -10662,8 +10492,7 @@
           "id": "d_sunken_temple_of_atalhakkar_12",
           "phase": 3,
           "title": "Straż świątyni",
-          "text": "Wojownicy w piórach zamykają krąg. Dalej przejdzie tylko wojsko.",
-          "days": 20,
+          "text": "Wojownicy w piórach zamykają krąg. Najstarszy wskazuje włócznią kapitana.",
           "raid": 1580,
           "effects": [
             {
@@ -10684,7 +10513,6 @@
           "phase": 4,
           "title": "Rozmowa z duchami",
           "text": "Kapłanka pozwala zadać jedno pytanie. Duchy odpowiadają trzema głosami.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -10708,7 +10536,6 @@
           "phase": 4,
           "title": "Kronika na ścianach",
           "text": "Malowidła opowiadają dzieje całego ludu, od gwiazd po ostatnią wojnę.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -10723,8 +10550,7 @@
           "id": "d_sunken_temple_of_atalhakkar_15",
           "phase": 4,
           "title": "Ofiara o północy",
-          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać. Armia musi zdążyć przed świtem.",
-          "days": 25,
+          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać przed świtem.",
           "raid": 2360,
           "effects": [
             {
@@ -10752,13 +10578,19 @@
       "name": "Halls of Karazhan",
       "city": "s_karazhan",
       "description": "Wieża ma więcej pięter w środku niż na zewnątrz, a w sali balowej gra muzyka.",
+      "level": 26,
+      "stories": 13,
+      "tags": [
+        "arcane",
+        "keep"
+      ],
+      "value": 610,
       "stages": [
         {
           "id": "d_halls_of_karazhan_1",
           "phase": 1,
           "title": "Drzwi z zagadką",
           "text": "Drzwi pytają, co jest pośrodku nocy. Zwiadowca odpowiada: litera „c”.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -10771,7 +10603,6 @@
           "phase": 1,
           "title": "Zegar bez wskazówek",
           "text": "Zegar bije trzynaście razy, a potem uprzejmie przeprasza.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -10786,7 +10617,6 @@
           "phase": 1,
           "title": "Portier",
           "text": "Niewidzialny portier odbiera płaszcze. Zwraca je wyczyszczone.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -10805,7 +10635,6 @@
           "phase": 1,
           "title": "Pęknięta bariera",
           "text": "Bariera wciąż stoi, ale ktoś wyciął w niej wygodne przejście.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -10820,7 +10649,6 @@
           "phase": 2,
           "title": "Czytelnia",
           "text": "Książki same układają się tematami, a hałaśliwych gości wypraszają.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10835,7 +10663,6 @@
           "phase": 2,
           "title": "Sala luster",
           "text": "Odbicia spóźniają się o jedno mrugnięcie. Jedno nie wraca wcale.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -10848,7 +10675,6 @@
           "phase": 2,
           "title": "Uczta duchów",
           "text": "Goście przy stole proszą o dołączenie do toastu. Wino okazuje się prawdziwe.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10864,7 +10690,6 @@
           "phase": 2,
           "title": "Klatka z błyskawicą",
           "text": "W klatce śpi oswojona błyskawica. Inżynierowie proszą o klucz.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10879,7 +10704,6 @@
           "phase": 3,
           "title": "Obserwatorium",
           "text": "Teleskop patrzy na niebo, którego stąd nie widać.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -10894,7 +10718,6 @@
           "phase": 3,
           "title": "Skarbiec odczynników",
           "text": "Słoje opisano drobnym pismem. Jeden mruga.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -10909,7 +10732,6 @@
           "phase": 3,
           "title": "Pokój ucznia",
           "text": "Pod łóżkiem leży pamiętnik ucznia, który wiedział o wszystkim za wcześnie.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -10923,8 +10745,7 @@
           "id": "d_halls_of_karazhan_12",
           "phase": 3,
           "title": "Strażnicy pieczęci",
-          "text": "Konstrukty wstają z cokołów i zamykają drogę. Do ich rozbicia trzeba oddziałów.",
-          "days": 20,
+          "text": "Konstrukty wstają z cokołów i zamykają drogę. Każdy pilnuje jednej pieczęci.",
           "raid": 1900,
           "effects": [
             {
@@ -10945,7 +10766,6 @@
           "phase": 4,
           "title": "Ostatni wykład",
           "text": "Echo mistrza powtarza swój ostatni wykład. Magowie robią notatki przez trzy doby.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -10960,7 +10780,6 @@
           "phase": 4,
           "title": "Źródło linii mocy",
           "text": "Pod posadzką krzyżują się linie mocy. Ich splot da się bezpiecznie dotknąć.",
-          "days": 50,
           "effects": [
             {
               "kind": "deposit",
@@ -10974,8 +10793,7 @@
           "id": "d_halls_of_karazhan_15",
           "phase": 4,
           "title": "Gospodarz wieży",
-          "text": "Ten, kto tu mieszka, ma dość gości. Armia wchodzi po schodach, które zmieniają kierunek.",
-          "days": 25,
+          "text": "Ten, kto tu mieszka, ma dość gości. Schody, po których wchodzicie, zmieniają kierunek.",
           "raid": 2900,
           "effects": [
             {
@@ -11003,13 +10821,20 @@
       "name": "Temple City of Zul'Gurub",
       "city": "s_zul_gurub",
       "description": "Za kamiennymi bramami leży miasto świątyń, w którym nocą znów płoną ognie.",
+      "level": 22,
+      "stories": 12,
+      "tags": [
+        "temple",
+        "wild",
+        "cult"
+      ],
+      "value": 525,
       "stages": [
         {
           "id": "d_temple_city_of_zulgurub_1",
           "phase": 1,
           "title": "Brama z zębami",
           "text": "Brama ma kształt paszczy. W kącikach leżą świeże owoce.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -11028,7 +10853,6 @@
           "phase": 1,
           "title": "Bębny za murem",
           "text": "Bębny milkną, gdy ktoś się zatrzyma, i wracają, gdy ruszy dalej.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -11041,7 +10865,6 @@
           "phase": 1,
           "title": "Tropiciel",
           "text": "Stary łowca zna boczną ścieżkę. Zapłaty nie chce, prosi tylko, by nie budzić węży.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -11056,7 +10879,6 @@
           "phase": 1,
           "title": "Zarośnięte schody",
           "text": "Zwiadowcy wycinają liany przez cały tydzień. Pod nimi jest droga szeroka na trzy wozy.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11071,7 +10893,6 @@
           "phase": 2,
           "title": "Plac masek",
           "text": "Setki masek wiszą na sznurach. Każda przedstawia inny strach.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11086,7 +10907,6 @@
           "phase": 2,
           "title": "Zatopiony dziedziniec",
           "text": "W wodzie po pas leżą złote krążki i coś, co się porusza.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11101,7 +10921,6 @@
           "phase": 2,
           "title": "Klatki",
           "text": "W klatkach siedzą jeńcy z pięciu różnych krain. Wszyscy mówią naraz.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -11117,7 +10936,6 @@
           "phase": 2,
           "title": "Zielnik kapłana",
           "text": "Suszone zioła wiszą w porządku znanym tylko kapłanowi. Alchemicy próbują go odgadnąć.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11132,7 +10950,6 @@
           "phase": 3,
           "title": "Kalendarz z kamienia",
           "text": "Tarcza wielkości młyńskiego koła liczy dni do czegoś, co jeszcze nie nastąpiło.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -11147,7 +10964,6 @@
           "phase": 3,
           "title": "Skarbiec darów",
           "text": "Dary dla bóstw leżą warstwami: na dole kości, na wierzchu złoto.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11162,7 +10978,6 @@
           "phase": 3,
           "title": "Święta bestia",
           "text": "Oswojony drapieżnik śpi na progu. Zwiadowcy przechodzą nad nim, wstrzymując oddech.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -11174,8 +10989,7 @@
           "id": "d_temple_city_of_zulgurub_12",
           "phase": 3,
           "title": "Straż świątyni",
-          "text": "Wojownicy w piórach zamykają krąg. Dalej przejdzie tylko wojsko.",
-          "days": 20,
+          "text": "Wojownicy w piórach zamykają krąg. Najstarszy wskazuje włócznią kapitana.",
           "raid": 1780,
           "effects": [
             {
@@ -11196,7 +11010,6 @@
           "phase": 4,
           "title": "Rozmowa z duchami",
           "text": "Kapłanka pozwala zadać jedno pytanie. Duchy odpowiadają trzema głosami.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -11220,7 +11033,6 @@
           "phase": 4,
           "title": "Kronika na ścianach",
           "text": "Malowidła opowiadają dzieje całego ludu, od gwiazd po ostatnią wojnę.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -11235,8 +11047,7 @@
           "id": "d_temple_city_of_zulgurub_15",
           "phase": 4,
           "title": "Ofiara o północy",
-          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać. Armia musi zdążyć przed świtem.",
-          "days": 25,
+          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać przed świtem.",
           "raid": 2680,
           "effects": [
             {
@@ -11264,13 +11075,20 @@
       "name": "Temple of Blackfathom",
       "city": "s_blackfathom_depths",
       "description": "Pod klifem zalane korytarze prowadzą do świątyni, w której modli się coś z głębin.",
+      "level": 8,
+      "stories": 6,
+      "tags": [
+        "water",
+        "temple",
+        "cult"
+      ],
+      "value": 215,
       "stages": [
         {
           "id": "d_temple_of_blackfathom_1",
           "phase": 1,
           "title": "Odpływ",
           "text": "Wejście odsłania się na trzy godziny dziennie. Zwiadowcy uczą się liczyć fale.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -11283,7 +11101,6 @@
           "phase": 1,
           "title": "Kolumny w wodorostach",
           "text": "Pod wodorostami marmur jest biały jak w dniu, gdy go postawiono.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -11298,7 +11115,6 @@
           "phase": 1,
           "title": "Rozbita łódź",
           "text": "W łodzi leży kosz pereł i notatka: nie wracajcie po resztę.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -11313,7 +11129,6 @@
           "phase": 1,
           "title": "Chłodne światło",
           "text": "Ryby o świecących bokach pokazują drogę lepiej niż pochodnie.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -11328,7 +11143,6 @@
           "phase": 2,
           "title": "Kieszeń powietrza",
           "text": "W zatopionej sali została kieszeń powietrza, a w niej sucha biblioteka.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11343,7 +11157,6 @@
           "phase": 2,
           "title": "Ogród korali",
           "text": "Koral rośnie tu w równych rzędach. Ktoś go przycina.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11358,7 +11171,6 @@
           "phase": 2,
           "title": "Śpiew w rurach",
           "text": "Prąd gra na pękniętych rurach. Melodia zapada w pamięć i nie chce wyjść.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -11371,7 +11183,6 @@
           "phase": 2,
           "title": "Ołtarz muszli",
           "text": "Na muszlach zapisano modlitwy do czegoś, co nie ma imienia.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11386,7 +11197,6 @@
           "phase": 3,
           "title": "Śluza",
           "text": "Stara śluza wciąż działa. Po jej zamknięciu woda opada o dwa piętra.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -11401,7 +11211,6 @@
           "phase": 3,
           "title": "Skarb topielców",
           "text": "Na dnie basenu lśni złoto. Nurkowie schodzą po nie parami i na linie.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11416,7 +11225,6 @@
           "phase": 3,
           "title": "Źródło pod morzem",
           "text": "W głębi bije słodka woda. Rybacy budują do niej kładkę.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -11430,8 +11238,7 @@
           "id": "d_temple_of_blackfathom_12",
           "phase": 3,
           "title": "Straż przypływu",
-          "text": "Nagi i ich sługi bronią zatopionych schodów. Bez armii nie ma tu przejścia.",
-          "days": 20,
+          "text": "Nagi i ich sługi bronią zatopionych schodów. Woda sięga już pasa.",
           "raid": 1500,
           "effects": [
             {
@@ -11452,7 +11259,6 @@
           "phase": 4,
           "title": "Lustro głębin",
           "text": "Woda w ostatniej sali pokazuje inne brzegi. Kartografowie nie śpią przez tydzień.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -11468,7 +11274,6 @@
           "phase": 4,
           "title": "Milczące nabożeństwo",
           "text": "Wyznawcy odchodzą, gdy im pokazać, że ich bóstwo śpi. Zostawiają klucze.",
-          "days": 45,
           "effects": [
             {
               "kind": "modifier",
@@ -11485,8 +11290,7 @@
           "id": "d_temple_of_blackfathom_15",
           "phase": 4,
           "title": "To, co się obudziło",
-          "text": "Z basenu wynurza się bestia starsza niż świątynia. Armia czeka już na schodach.",
-          "days": 25,
+          "text": "Z basenu wynurza się bestia starsza niż świątynia. Schody za wami są mokre i strome.",
           "raid": 2240,
           "effects": [
             {
@@ -11514,13 +11318,20 @@
       "name": "Caverns of Maraudon",
       "city": "s_maraudon",
       "description": "W głębi pustyni kwitną podziemne ogrody, a w nich śpi coś z kamienia i korzeni.",
+      "level": 16,
+      "stories": 9,
+      "tags": [
+        "wild",
+        "cave",
+        "water"
+      ],
+      "value": 390,
       "stages": [
         {
           "id": "d_caverns_of_maraudon_1",
           "phase": 1,
           "title": "Zapach deszczu",
           "text": "W środku suszy ze szczeliny pachnie deszczem. Zwiadowcy idą za węchem.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -11539,7 +11350,6 @@
           "phase": 1,
           "title": "Śpiący przy wejściu",
           "text": "Człowiek śpi na mchu i nie daje się obudzić. Uśmiecha się.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -11554,7 +11364,6 @@
           "phase": 1,
           "title": "Korzenie jak schody",
           "text": "Korzenie układają się w schody, wygodne dla kogoś o bardzo długich nogach.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -11569,7 +11378,6 @@
           "phase": 1,
           "title": "Sadzawka",
           "text": "Woda w sadzawce leczy odciski i wspomnienia o nich.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -11582,7 +11390,6 @@
           "phase": 2,
           "title": "Jadalne ogrody",
           "text": "Owoce rosną tu przez cały rok, a każdy smakuje trochę inaczej niż poprzedni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11597,7 +11404,6 @@
           "phase": 2,
           "title": "Jaszczury we śnie",
           "text": "Wielkie jaszczury przebierają łapami przez sen. Wszystkie śnią to samo.",
-          "days": 40,
           "effects": [
             {
               "kind": "xp",
@@ -11610,7 +11416,6 @@
           "phase": 2,
           "title": "Krąg zielarzy",
           "text": "Zapomniany krąg wciąż rodzi zioła, których nie ma w żadnym zielniku.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11625,7 +11430,6 @@
           "phase": 2,
           "title": "Bursztynowa ściana",
           "text": "W bursztynie zastygły owady, liście i jeden but.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11641,7 +11445,6 @@
           "phase": 3,
           "title": "Strumień pod prąd",
           "text": "Strumień płynie w górę. Młynarze już kłócą się, co z tym zrobić.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -11656,7 +11459,6 @@
           "phase": 3,
           "title": "Kryształowe pnącza",
           "text": "Pnącza kwitną kryształem many. Zerwane odrastają w tydzień.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -11671,7 +11473,6 @@
           "phase": 3,
           "title": "Strażnik z gałęzi",
           "text": "Strażnik pyta o powód wizyty i długo rozważa odpowiedź.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11685,8 +11486,7 @@
           "id": "d_caverns_of_maraudon_12",
           "phase": 3,
           "title": "Skażony zakątek",
-          "text": "Część ogrodów zgniła, a jej mieszkańcy oszaleli. Wojsko musi oczyścić przejście.",
-          "days": 20,
+          "text": "Część ogrodów zgniła, a jej mieszkańcy oszaleli. Przejście prowadzi przez sam środek.",
           "raid": 1660,
           "effects": [
             {
@@ -11707,7 +11507,6 @@
           "phase": 4,
           "title": "Śniący",
           "text": "W sercu ogrodu ktoś śni ten świat. Druidzi siadają obok i nucą, aż sen łagodnieje.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -11725,7 +11524,6 @@
           "phase": 4,
           "title": "Nasiona",
           "text": "Każdy może zabrać jedno nasiono. Nikt nie wie, co z niego wyrośnie.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -11739,8 +11537,7 @@
           "id": "d_caverns_of_maraudon_15",
           "phase": 4,
           "title": "Matka korzeni",
-          "text": "Kamienna istota budzi się wściekła i zrywa sklepienia. Tylko armia może ją zatrzymać.",
-          "days": 25,
+          "text": "Kamienna istota budzi się wściekła i zrywa sklepienia. Trzeba ją zatrzymać, zanim zawali się wszystko.",
           "raid": 2560,
           "effects": [
             {
@@ -11768,13 +11565,19 @@
       "name": "Chasm of Ragefire",
       "city": "s_ragefire_chasm",
       "description": "Pod stolicą pęka skała, a w czerwonym świetle zbierają się spiskowcy.",
+      "level": 2,
+      "stories": 3,
+      "tags": [
+        "fire",
+        "cult"
+      ],
+      "value": 85,
       "stages": [
         {
           "id": "d_chasm_of_ragefire_1",
           "phase": 1,
           "title": "Obóz badaczy",
           "text": "Przy wejściu stoi obóz z wciąż ciepłym garnkiem. Badacze odeszli w pośpiechu.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -11790,7 +11593,6 @@
           "phase": 1,
           "title": "Osypisko",
           "text": "Trzy dni kopania i pierwsza szczelina. Wieje z niej ciepłe powietrze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11805,7 +11607,6 @@
           "phase": 1,
           "title": "Malowana ściana",
           "text": "Na ścianie ktoś narysował plan jaskini. Brakuje w nim jednej sali.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -11818,7 +11619,6 @@
           "phase": 1,
           "title": "Lina w dół",
           "text": "Lina zwisa w ciemność. Na końcu ma węzeł z ostrzeżeniem.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -11831,7 +11631,6 @@
           "phase": 2,
           "title": "Kamienne rzeźby",
           "text": "Rzeźby są tak dokładne, że zwiadowcy mówią przy nich szeptem.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11846,7 +11645,6 @@
           "phase": 2,
           "title": "Skorupy",
           "text": "Podłogę zaściełają skorupy wielkie jak wanny. Kupcy wezmą każdą.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11861,7 +11659,6 @@
           "phase": 2,
           "title": "Podziemna rzeka",
           "text": "Rzeka wynosi drobinki złota i jeden zardzewiały hełm.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11876,7 +11673,6 @@
           "phase": 2,
           "title": "Świecące grzyby",
           "text": "Grzyby świecą mocniej, gdy ktoś śpiewa. Górnicy podchwytują melodię.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11892,7 +11688,6 @@
           "phase": 3,
           "title": "Sala echa",
           "text": "Echo odpowiada zdaniami, których nikt nie wypowiedział.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -11907,7 +11702,6 @@
           "phase": 3,
           "title": "Żyła kruszcu",
           "text": "Żyła biegnie przez całą ścianę. Wystarczy zbudować pomost.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -11922,7 +11716,6 @@
           "phase": 3,
           "title": "Skrytka spiskowców",
           "text": "Listy, sztylety i lista nazwisk. Kilka z nich zna każdy na dworze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -11936,8 +11729,7 @@
           "id": "d_chasm_of_ragefire_12",
           "phase": 3,
           "title": "Obrońcy gniazda",
-          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Potrzebne są tarcze i cała kompania.",
-          "days": 20,
+          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Zmieścić się w nim mogą najwyżej dwie osoby naraz.",
           "raid": 1380,
           "effects": [
             {
@@ -11957,7 +11749,6 @@
           "phase": 4,
           "title": "Komora początku",
           "text": "W ostatniej sali czas płynie inaczej. Świeca pali się tam od wieków.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -11973,7 +11764,6 @@
           "phase": 4,
           "title": "Milczący skarb",
           "text": "Skarb leży na widoku, bez straży i pułapek. Nikt nie wie dlaczego.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -11987,8 +11777,7 @@
           "id": "d_chasm_of_ragefire_15",
           "phase": 4,
           "title": "Pan jaskini",
-          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Armia musi wejść głębiej, żeby wyjść.",
-          "days": 25,
+          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Żeby wyjść, trzeba wejść głębiej.",
           "raid": 2420,
           "effects": [
             {
@@ -12016,13 +11805,20 @@
       "name": "Caverns of Wailing",
       "city": "s_wailing_caverns",
       "description": "Pod oazą bujna zieleń rośnie z cudzego snu.",
+      "level": 5,
+      "stories": 5,
+      "tags": [
+        "wild",
+        "cave",
+        "water"
+      ],
+      "value": 150,
       "stages": [
         {
           "id": "d_caverns_of_wailing_1",
           "phase": 1,
           "title": "Zapach deszczu",
           "text": "W środku suszy ze szczeliny pachnie deszczem. Zwiadowcy idą za węchem.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -12041,7 +11837,6 @@
           "phase": 1,
           "title": "Śpiący przy wejściu",
           "text": "Człowiek śpi na mchu i nie daje się obudzić. Uśmiecha się.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -12056,7 +11851,6 @@
           "phase": 1,
           "title": "Korzenie jak schody",
           "text": "Korzenie układają się w schody, wygodne dla kogoś o bardzo długich nogach.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -12071,7 +11865,6 @@
           "phase": 1,
           "title": "Sadzawka",
           "text": "Woda w sadzawce leczy odciski i wspomnienia o nich.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -12084,7 +11877,6 @@
           "phase": 2,
           "title": "Jadalne ogrody",
           "text": "Owoce rosną tu przez cały rok, a każdy smakuje trochę inaczej niż poprzedni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12099,7 +11891,6 @@
           "phase": 2,
           "title": "Jaszczury we śnie",
           "text": "Wielkie jaszczury przebierają łapami przez sen. Wszystkie śnią to samo.",
-          "days": 40,
           "effects": [
             {
               "kind": "xp",
@@ -12112,7 +11903,6 @@
           "phase": 2,
           "title": "Krąg zielarzy",
           "text": "Zapomniany krąg wciąż rodzi zioła, których nie ma w żadnym zielniku.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12127,7 +11917,6 @@
           "phase": 2,
           "title": "Bursztynowa ściana",
           "text": "W bursztynie zastygły owady, liście i jeden but.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12143,7 +11932,6 @@
           "phase": 3,
           "title": "Strumień pod prąd",
           "text": "Strumień płynie w górę. Młynarze już kłócą się, co z tym zrobić.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -12158,7 +11946,6 @@
           "phase": 3,
           "title": "Kryształowe pnącza",
           "text": "Pnącza kwitną kryształem many. Zerwane odrastają w tydzień.",
-          "days": 40,
           "effects": [
             {
               "kind": "deposit",
@@ -12173,7 +11960,6 @@
           "phase": 3,
           "title": "Strażnik z gałęzi",
           "text": "Strażnik pyta o powód wizyty i długo rozważa odpowiedź.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12187,8 +11973,7 @@
           "id": "d_caverns_of_wailing_12",
           "phase": 3,
           "title": "Skażony zakątek",
-          "text": "Część ogrodów zgniła, a jej mieszkańcy oszaleli. Wojsko musi oczyścić przejście.",
-          "days": 20,
+          "text": "Część ogrodów zgniła, a jej mieszkańcy oszaleli. Przejście prowadzi przez sam środek.",
           "raid": 1360,
           "effects": [
             {
@@ -12209,7 +11994,6 @@
           "phase": 4,
           "title": "Śniący",
           "text": "W sercu ogrodu ktoś śni ten świat. Druidzi siadają obok i nucą, aż sen łagodnieje.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -12227,7 +12011,6 @@
           "phase": 4,
           "title": "Nasiona",
           "text": "Każdy może zabrać jedno nasiono. Nikt nie wie, co z niego wyrośnie.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -12241,8 +12024,7 @@
           "id": "d_caverns_of_wailing_15",
           "phase": 4,
           "title": "Matka korzeni",
-          "text": "Kamienna istota budzi się wściekła i zrywa sklepienia. Tylko armia może ją zatrzymać.",
-          "days": 25,
+          "text": "Kamienna istota budzi się wściekła i zrywa sklepienia. Trzeba ją zatrzymać, zanim zawali się wszystko.",
           "raid": 2100,
           "effects": [
             {
@@ -12270,13 +12052,19 @@
       "name": "Thorns of Razorfen",
       "city": "s_razorfen_kraul",
       "description": "Cierniowy labirynt, w którym ścieżki zarastają za wędrowcem.",
+      "level": 10,
+      "stories": 7,
+      "tags": [
+        "wild",
+        "temple"
+      ],
+      "value": 260,
       "stages": [
         {
           "id": "d_thorns_of_razorfen_1",
           "phase": 1,
           "title": "Brama z zębami",
           "text": "Brama ma kształt paszczy. W kącikach leżą świeże owoce.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -12295,7 +12083,6 @@
           "phase": 1,
           "title": "Bębny za murem",
           "text": "Bębny milkną, gdy ktoś się zatrzyma, i wracają, gdy ruszy dalej.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -12308,7 +12095,6 @@
           "phase": 1,
           "title": "Tropiciel",
           "text": "Stary łowca zna boczną ścieżkę. Zapłaty nie chce, prosi tylko, by nie budzić węży.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -12323,7 +12109,6 @@
           "phase": 1,
           "title": "Zarośnięte schody",
           "text": "Zwiadowcy wycinają liany przez cały tydzień. Pod nimi jest droga szeroka na trzy wozy.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12338,7 +12123,6 @@
           "phase": 2,
           "title": "Plac masek",
           "text": "Setki masek wiszą na sznurach. Każda przedstawia inny strach.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12353,7 +12137,6 @@
           "phase": 2,
           "title": "Zatopiony dziedziniec",
           "text": "W wodzie po pas leżą złote krążki i coś, co się porusza.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12368,7 +12151,6 @@
           "phase": 2,
           "title": "Klatki",
           "text": "W klatkach siedzą jeńcy z pięciu różnych krain. Wszyscy mówią naraz.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -12384,7 +12166,6 @@
           "phase": 2,
           "title": "Zielnik kapłana",
           "text": "Suszone zioła wiszą w porządku znanym tylko kapłanowi. Alchemicy próbują go odgadnąć.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12399,7 +12180,6 @@
           "phase": 3,
           "title": "Kalendarz z kamienia",
           "text": "Tarcza wielkości młyńskiego koła liczy dni do czegoś, co jeszcze nie nastąpiło.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -12414,7 +12194,6 @@
           "phase": 3,
           "title": "Skarbiec darów",
           "text": "Dary dla bóstw leżą warstwami: na dole kości, na wierzchu złoto.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12429,7 +12208,6 @@
           "phase": 3,
           "title": "Święta bestia",
           "text": "Oswojony drapieżnik śpi na progu. Zwiadowcy przechodzą nad nim, wstrzymując oddech.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -12441,8 +12219,7 @@
           "id": "d_thorns_of_razorfen_12",
           "phase": 3,
           "title": "Straż świątyni",
-          "text": "Wojownicy w piórach zamykają krąg. Dalej przejdzie tylko wojsko.",
-          "days": 20,
+          "text": "Wojownicy w piórach zamykają krąg. Najstarszy wskazuje włócznią kapitana.",
           "raid": 1520,
           "effects": [
             {
@@ -12463,7 +12240,6 @@
           "phase": 4,
           "title": "Rozmowa z duchami",
           "text": "Kapłanka pozwala zadać jedno pytanie. Duchy odpowiadają trzema głosami.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -12487,7 +12263,6 @@
           "phase": 4,
           "title": "Kronika na ścianach",
           "text": "Malowidła opowiadają dzieje całego ludu, od gwiazd po ostatnią wojnę.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -12502,8 +12277,7 @@
           "id": "d_thorns_of_razorfen_15",
           "phase": 4,
           "title": "Ofiara o północy",
-          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać. Armia musi zdążyć przed świtem.",
-          "days": 25,
+          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać przed świtem.",
           "raid": 2280,
           "effects": [
             {
@@ -12531,13 +12305,19 @@
       "name": "Barrows of Razorfen",
       "city": "s_razorfen_downs",
       "description": "Uschnięte ciernie skrywają kopce, z których zimno wychodzi nogami naprzód.",
+      "level": 12,
+      "stories": 8,
+      "tags": [
+        "crypt",
+        "wild"
+      ],
+      "value": 305,
       "stages": [
         {
           "id": "d_barrows_of_razorfen_1",
           "phase": 1,
           "title": "Zamurowana brama",
           "text": "Świeża zaprawa w starym murze. Ktoś bardzo chciał, by to miejsce zostało zamknięte.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -12552,7 +12332,6 @@
           "phase": 1,
           "title": "Dzwon bez serca",
           "text": "Dzwon nad wejściem nie ma serca, a jednak odzywa się, gdy ktoś przekracza próg.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -12565,7 +12344,6 @@
           "phase": 1,
           "title": "Ślady butów",
           "text": "W kurzu widać ślady wielu butów. Wszystkie prowadzą do środka.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -12584,7 +12362,6 @@
           "phase": 1,
           "title": "Wózek grabarza",
           "text": "Na wózku leżą łopaty, lampy i zapłata, po którą nikt nie wrócił.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -12599,7 +12376,6 @@
           "phase": 2,
           "title": "Sala imion",
           "text": "Ściany pokrywają imiona zmarłych. Ostatnie jeszcze nie zaschło.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12614,7 +12390,6 @@
           "phase": 2,
           "title": "Zimne kadzie",
           "text": "W kadziach bulgocze szary płyn. Alchemicy proszą o próbkę i bardzo długie szczypce.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12629,7 +12404,6 @@
           "phase": 2,
           "title": "Rozmowa przez drzwi",
           "text": "Głos za drzwiami prosi o wieści ze świata. W zamian zdradza, gdzie podłoga jest zapadnięta.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -12642,7 +12416,6 @@
           "phase": 2,
           "title": "Kaplica w połowie czysta",
           "text": "Połowa kaplicy lśni, jakby ktoś ją co rano mył. Druga połowa jest czarna od pleśni.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12657,7 +12430,6 @@
           "phase": 3,
           "title": "Zbrojownia straży",
           "text": "Zbroje stoją w równym szeregu. Hełmy powoli obracają się za światłem pochodni.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12676,7 +12448,6 @@
           "phase": 3,
           "title": "Studnia szeptów",
           "text": "Ze studni dobiega szept. Kto odpowie, dostaje odpowiedź na pytanie, którego nie zadał.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -12691,7 +12462,6 @@
           "phase": 3,
           "title": "Skarbczyk rodu",
           "text": "Rodowe srebra spoczywają w ołowianych skrzyniach, spisane co do łyżeczki.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12705,8 +12475,7 @@
           "id": "d_barrows_of_razorfen_12",
           "phase": 3,
           "title": "Straż bez dowódcy",
-          "text": "Oddział nieumarłych wciąż broni korytarza. Bez wojska nikt tędy nie przejdzie.",
-          "days": 20,
+          "text": "Nieumarli wciąż bronią korytarza, choć ich dowódca dawno rozsypał się w proch.",
           "raid": 1460,
           "effects": [
             {
@@ -12727,7 +12496,6 @@
           "phase": 4,
           "title": "Księga ostatniego dnia",
           "text": "Kronikarz zapisywał wszystko do końca. Ostatnia strona wyjaśnia, jak to się zaczęło.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -12750,7 +12518,6 @@
           "phase": 4,
           "title": "Pieczęć i świece",
           "text": "Kapłani palą świece przez trzy noce. Czwartej nocy w podziemiach robi się po prostu cicho.",
-          "days": 50,
           "effects": [
             {
               "kind": "modifier",
@@ -12766,8 +12533,7 @@
           "id": "d_barrows_of_razorfen_15",
           "phase": 4,
           "title": "Pan tych murów",
-          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba stoczyć z nim bitwę.",
-          "days": 25,
+          "text": "W najgłębszej sali czeka ten, dla którego zamknięto bramę. Dziś trzeba się z nim zmierzyć.",
           "raid": 2300,
           "effects": [
             {
@@ -12795,13 +12561,19 @@
       "name": "Lair of the Broodmother",
       "city": "s_onyxias_lair",
       "description": "Ściany jaskini są gładkie od łusek, a w bocznych komorach stygną skorupy jaj.",
+      "level": 23,
+      "stories": 12,
+      "tags": [
+        "fire",
+        "cave"
+      ],
+      "value": 545,
       "stages": [
         {
           "id": "d_lair_of_the_broodmother_1",
           "phase": 1,
           "title": "Obóz badaczy",
           "text": "Przy wejściu stoi obóz z wciąż ciepłym garnkiem. Badacze odeszli w pośpiechu.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -12817,7 +12589,6 @@
           "phase": 1,
           "title": "Osypisko",
           "text": "Trzy dni kopania i pierwsza szczelina. Wieje z niej ciepłe powietrze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12832,7 +12603,6 @@
           "phase": 1,
           "title": "Malowana ściana",
           "text": "Na ścianie ktoś narysował plan jaskini. Brakuje w nim jednej sali.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -12845,7 +12615,6 @@
           "phase": 1,
           "title": "Lina w dół",
           "text": "Lina zwisa w ciemność. Na końcu ma węzeł z ostrzeżeniem.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -12858,7 +12627,6 @@
           "phase": 2,
           "title": "Kamienne rzeźby",
           "text": "Rzeźby są tak dokładne, że zwiadowcy mówią przy nich szeptem.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12873,7 +12641,6 @@
           "phase": 2,
           "title": "Skorupy",
           "text": "Podłogę zaściełają skorupy wielkie jak wanny. Kupcy wezmą każdą.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12888,7 +12655,6 @@
           "phase": 2,
           "title": "Podziemna rzeka",
           "text": "Rzeka wynosi drobinki złota i jeden zardzewiały hełm.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12903,7 +12669,6 @@
           "phase": 2,
           "title": "Świecące grzyby",
           "text": "Grzyby świecą mocniej, gdy ktoś śpiewa. Górnicy podchwytują melodię.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12919,7 +12684,6 @@
           "phase": 3,
           "title": "Sala echa",
           "text": "Echo odpowiada zdaniami, których nikt nie wypowiedział.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -12934,7 +12698,6 @@
           "phase": 3,
           "title": "Żyła kruszcu",
           "text": "Żyła biegnie przez całą ścianę. Wystarczy zbudować pomost.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -12949,7 +12712,6 @@
           "phase": 3,
           "title": "Skrytka spiskowców",
           "text": "Listy, sztylety i lista nazwisk. Kilka z nich zna każdy na dworze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -12963,8 +12725,7 @@
           "id": "d_lair_of_the_broodmother_12",
           "phase": 3,
           "title": "Obrońcy gniazda",
-          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Potrzebne są tarcze i cała kompania.",
-          "days": 20,
+          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Zmieścić się w nim mogą najwyżej dwie osoby naraz.",
           "raid": 1320,
           "effects": [
             {
@@ -12984,7 +12745,6 @@
           "phase": 4,
           "title": "Komora początku",
           "text": "W ostatniej sali czas płynie inaczej. Świeca pali się tam od wieków.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -13000,7 +12760,6 @@
           "phase": 4,
           "title": "Milczący skarb",
           "text": "Skarb leży na widoku, bez straży i pułapek. Nikt nie wie dlaczego.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -13014,8 +12773,7 @@
           "id": "d_lair_of_the_broodmother_15",
           "phase": 4,
           "title": "Pan jaskini",
-          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Armia musi wejść głębiej, żeby wyjść.",
-          "days": 25,
+          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Żeby wyjść, trzeba wejść głębiej.",
           "raid": 2300,
           "effects": [
             {
@@ -13043,13 +12801,19 @@
       "name": "Halls of Dire Maul",
       "city": "s_dire_maul",
       "description": "Trzy skrzydła dawnej uczelni: biblioteka, ogród i arena.",
+      "level": 19,
+      "stories": 10,
+      "tags": [
+        "arcane",
+        "wild"
+      ],
+      "value": 460,
       "stages": [
         {
           "id": "d_halls_of_dire_maul_1",
           "phase": 1,
           "title": "Drzwi z zagadką",
           "text": "Drzwi pytają, co jest pośrodku nocy. Zwiadowca odpowiada: litera „c”.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -13062,7 +12826,6 @@
           "phase": 1,
           "title": "Zegar bez wskazówek",
           "text": "Zegar bije trzynaście razy, a potem uprzejmie przeprasza.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -13077,7 +12840,6 @@
           "phase": 1,
           "title": "Portier",
           "text": "Niewidzialny portier odbiera płaszcze. Zwraca je wyczyszczone.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -13096,7 +12858,6 @@
           "phase": 1,
           "title": "Pęknięta bariera",
           "text": "Bariera wciąż stoi, ale ktoś wyciął w niej wygodne przejście.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -13111,7 +12872,6 @@
           "phase": 2,
           "title": "Czytelnia",
           "text": "Książki same układają się tematami, a hałaśliwych gości wypraszają.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13126,7 +12886,6 @@
           "phase": 2,
           "title": "Sala luster",
           "text": "Odbicia spóźniają się o jedno mrugnięcie. Jedno nie wraca wcale.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -13139,7 +12898,6 @@
           "phase": 2,
           "title": "Uczta duchów",
           "text": "Goście przy stole proszą o dołączenie do toastu. Wino okazuje się prawdziwe.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13155,7 +12913,6 @@
           "phase": 2,
           "title": "Klatka z błyskawicą",
           "text": "W klatce śpi oswojona błyskawica. Inżynierowie proszą o klucz.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13170,7 +12927,6 @@
           "phase": 3,
           "title": "Obserwatorium",
           "text": "Teleskop patrzy na niebo, którego stąd nie widać.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -13185,7 +12941,6 @@
           "phase": 3,
           "title": "Skarbiec odczynników",
           "text": "Słoje opisano drobnym pismem. Jeden mruga.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13200,7 +12955,6 @@
           "phase": 3,
           "title": "Pokój ucznia",
           "text": "Pod łóżkiem leży pamiętnik ucznia, który wiedział o wszystkim za wcześnie.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13214,8 +12968,7 @@
           "id": "d_halls_of_dire_maul_12",
           "phase": 3,
           "title": "Strażnicy pieczęci",
-          "text": "Konstrukty wstają z cokołów i zamykają drogę. Do ich rozbicia trzeba oddziałów.",
-          "days": 20,
+          "text": "Konstrukty wstają z cokołów i zamykają drogę. Każdy pilnuje jednej pieczęci.",
           "raid": 2200,
           "effects": [
             {
@@ -13236,7 +12989,6 @@
           "phase": 4,
           "title": "Ostatni wykład",
           "text": "Echo mistrza powtarza swój ostatni wykład. Magowie robią notatki przez trzy doby.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -13251,7 +13003,6 @@
           "phase": 4,
           "title": "Źródło linii mocy",
           "text": "Pod posadzką krzyżują się linie mocy. Ich splot da się bezpiecznie dotknąć.",
-          "days": 50,
           "effects": [
             {
               "kind": "deposit",
@@ -13265,8 +13016,7 @@
           "id": "d_halls_of_dire_maul_15",
           "phase": 4,
           "title": "Gospodarz wieży",
-          "text": "Ten, kto tu mieszka, ma dość gości. Armia wchodzi po schodach, które zmieniają kierunek.",
-          "days": 25,
+          "text": "Ten, kto tu mieszka, ma dość gości. Schody, po których wchodzicie, zmieniają kierunek.",
           "raid": 3360,
           "effects": [
             {
@@ -13294,13 +13044,19 @@
       "name": "City of Zul'Farrak",
       "city": "s_zulfarrak",
       "description": "Po schodach piaskowej piramidy schodzą obrońcy, którzy zginęli wieki temu.",
+      "level": 15,
+      "stories": 9,
+      "tags": [
+        "temple",
+        "crypt"
+      ],
+      "value": 370,
       "stages": [
         {
           "id": "d_city_of_zulfarrak_1",
           "phase": 1,
           "title": "Brama z zębami",
           "text": "Brama ma kształt paszczy. W kącikach leżą świeże owoce.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -13319,7 +13075,6 @@
           "phase": 1,
           "title": "Bębny za murem",
           "text": "Bębny milkną, gdy ktoś się zatrzyma, i wracają, gdy ruszy dalej.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -13332,7 +13087,6 @@
           "phase": 1,
           "title": "Tropiciel",
           "text": "Stary łowca zna boczną ścieżkę. Zapłaty nie chce, prosi tylko, by nie budzić węży.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -13347,7 +13101,6 @@
           "phase": 1,
           "title": "Zarośnięte schody",
           "text": "Zwiadowcy wycinają liany przez cały tydzień. Pod nimi jest droga szeroka na trzy wozy.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13362,7 +13115,6 @@
           "phase": 2,
           "title": "Plac masek",
           "text": "Setki masek wiszą na sznurach. Każda przedstawia inny strach.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13377,7 +13129,6 @@
           "phase": 2,
           "title": "Zatopiony dziedziniec",
           "text": "W wodzie po pas leżą złote krążki i coś, co się porusza.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13392,7 +13143,6 @@
           "phase": 2,
           "title": "Klatki",
           "text": "W klatkach siedzą jeńcy z pięciu różnych krain. Wszyscy mówią naraz.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -13408,7 +13158,6 @@
           "phase": 2,
           "title": "Zielnik kapłana",
           "text": "Suszone zioła wiszą w porządku znanym tylko kapłanowi. Alchemicy próbują go odgadnąć.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13423,7 +13172,6 @@
           "phase": 3,
           "title": "Kalendarz z kamienia",
           "text": "Tarcza wielkości młyńskiego koła liczy dni do czegoś, co jeszcze nie nastąpiło.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -13438,7 +13186,6 @@
           "phase": 3,
           "title": "Skarbiec darów",
           "text": "Dary dla bóstw leżą warstwami: na dole kości, na wierzchu złoto.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13453,7 +13200,6 @@
           "phase": 3,
           "title": "Święta bestia",
           "text": "Oswojony drapieżnik śpi na progu. Zwiadowcy przechodzą nad nim, wstrzymując oddech.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -13465,8 +13211,7 @@
           "id": "d_city_of_zulfarrak_12",
           "phase": 3,
           "title": "Straż świątyni",
-          "text": "Wojownicy w piórach zamykają krąg. Dalej przejdzie tylko wojsko.",
-          "days": 20,
+          "text": "Wojownicy w piórach zamykają krąg. Najstarszy wskazuje włócznią kapitana.",
           "raid": 1540,
           "effects": [
             {
@@ -13487,7 +13232,6 @@
           "phase": 4,
           "title": "Rozmowa z duchami",
           "text": "Kapłanka pozwala zadać jedno pytanie. Duchy odpowiadają trzema głosami.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -13511,7 +13255,6 @@
           "phase": 4,
           "title": "Kronika na ścianach",
           "text": "Malowidła opowiadają dzieje całego ludu, od gwiazd po ostatnią wojnę.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -13526,8 +13269,7 @@
           "id": "d_city_of_zulfarrak_15",
           "phase": 4,
           "title": "Ofiara o północy",
-          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać. Armia musi zdążyć przed świtem.",
-          "days": 25,
+          "text": "Na szczycie piramidy trwa obrzęd, który trzeba przerwać przed świtem.",
           "raid": 2300,
           "effects": [
             {
@@ -13555,13 +13297,19 @@
       "name": "Paths of Time",
       "city": "s_caverns_of_time",
       "description": "Każdy korytarz jaskini prowadzi do innego stulecia.",
+      "level": 28,
+      "stories": 14,
+      "tags": [
+        "arcane",
+        "cave"
+      ],
+      "value": 655,
       "stages": [
         {
           "id": "d_paths_of_time_1",
           "phase": 1,
           "title": "Drzwi z zagadką",
           "text": "Drzwi pytają, co jest pośrodku nocy. Zwiadowca odpowiada: litera „c”.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -13574,7 +13322,6 @@
           "phase": 1,
           "title": "Zegar bez wskazówek",
           "text": "Zegar bije trzynaście razy, a potem uprzejmie przeprasza.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -13589,7 +13336,6 @@
           "phase": 1,
           "title": "Portier",
           "text": "Niewidzialny portier odbiera płaszcze. Zwraca je wyczyszczone.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -13608,7 +13354,6 @@
           "phase": 1,
           "title": "Pęknięta bariera",
           "text": "Bariera wciąż stoi, ale ktoś wyciął w niej wygodne przejście.",
-          "days": 30,
           "effects": [
             {
               "kind": "resources",
@@ -13623,7 +13368,6 @@
           "phase": 2,
           "title": "Czytelnia",
           "text": "Książki same układają się tematami, a hałaśliwych gości wypraszają.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13638,7 +13382,6 @@
           "phase": 2,
           "title": "Sala luster",
           "text": "Odbicia spóźniają się o jedno mrugnięcie. Jedno nie wraca wcale.",
-          "days": 35,
           "effects": [
             {
               "kind": "xp",
@@ -13651,7 +13394,6 @@
           "phase": 2,
           "title": "Uczta duchów",
           "text": "Goście przy stole proszą o dołączenie do toastu. Wino okazuje się prawdziwe.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13667,7 +13409,6 @@
           "phase": 2,
           "title": "Klatka z błyskawicą",
           "text": "W klatce śpi oswojona błyskawica. Inżynierowie proszą o klucz.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13682,7 +13423,6 @@
           "phase": 3,
           "title": "Obserwatorium",
           "text": "Teleskop patrzy na niebo, którego stąd nie widać.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -13697,7 +13437,6 @@
           "phase": 3,
           "title": "Skarbiec odczynników",
           "text": "Słoje opisano drobnym pismem. Jeden mruga.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13712,7 +13451,6 @@
           "phase": 3,
           "title": "Pokój ucznia",
           "text": "Pod łóżkiem leży pamiętnik ucznia, który wiedział o wszystkim za wcześnie.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13726,8 +13464,7 @@
           "id": "d_paths_of_time_12",
           "phase": 3,
           "title": "Strażnicy pieczęci",
-          "text": "Konstrukty wstają z cokołów i zamykają drogę. Do ich rozbicia trzeba oddziałów.",
-          "days": 20,
+          "text": "Konstrukty wstają z cokołów i zamykają drogę. Każdy pilnuje jednej pieczęci.",
           "raid": 1620,
           "effects": [
             {
@@ -13748,7 +13485,6 @@
           "phase": 4,
           "title": "Ostatni wykład",
           "text": "Echo mistrza powtarza swój ostatni wykład. Magowie robią notatki przez trzy doby.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -13763,7 +13499,6 @@
           "phase": 4,
           "title": "Źródło linii mocy",
           "text": "Pod posadzką krzyżują się linie mocy. Ich splot da się bezpiecznie dotknąć.",
-          "days": 50,
           "effects": [
             {
               "kind": "deposit",
@@ -13777,8 +13512,7 @@
           "id": "d_paths_of_time_15",
           "phase": 4,
           "title": "Gospodarz wieży",
-          "text": "Ten, kto tu mieszka, ma dość gości. Armia wchodzi po schodach, które zmieniają kierunek.",
-          "days": 25,
+          "text": "Ten, kto tu mieszka, ma dość gości. Schody, po których wchodzicie, zmieniają kierunek.",
           "raid": 2500,
           "effects": [
             {
@@ -13806,13 +13540,20 @@
       "name": "Temple of Ahn'Qiraj",
       "city": "s_ahnqiraj",
       "description": "Za murem leży miasto roju, a głębiej coś otwiera jedno oko.",
+      "level": 26,
+      "stories": 13,
+      "tags": [
+        "temple",
+        "cult",
+        "cave"
+      ],
+      "value": 610,
       "stages": [
         {
           "id": "d_temple_of_ahnqiraj_1",
           "phase": 1,
           "title": "Obóz badaczy",
           "text": "Przy wejściu stoi obóz z wciąż ciepłym garnkiem. Badacze odeszli w pośpiechu.",
-          "days": 25,
           "effects": [
             {
               "kind": "resources",
@@ -13828,7 +13569,6 @@
           "phase": 1,
           "title": "Osypisko",
           "text": "Trzy dni kopania i pierwsza szczelina. Wieje z niej ciepłe powietrze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13843,7 +13583,6 @@
           "phase": 1,
           "title": "Malowana ściana",
           "text": "Na ścianie ktoś narysował plan jaskini. Brakuje w nim jednej sali.",
-          "days": 25,
           "effects": [
             {
               "kind": "xp",
@@ -13856,7 +13595,6 @@
           "phase": 1,
           "title": "Lina w dół",
           "text": "Lina zwisa w ciemność. Na końcu ma węzeł z ostrzeżeniem.",
-          "days": 30,
           "effects": [
             {
               "kind": "xp",
@@ -13869,7 +13607,6 @@
           "phase": 2,
           "title": "Kamienne rzeźby",
           "text": "Rzeźby są tak dokładne, że zwiadowcy mówią przy nich szeptem.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13884,7 +13621,6 @@
           "phase": 2,
           "title": "Skorupy",
           "text": "Podłogę zaściełają skorupy wielkie jak wanny. Kupcy wezmą każdą.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13899,7 +13635,6 @@
           "phase": 2,
           "title": "Podziemna rzeka",
           "text": "Rzeka wynosi drobinki złota i jeden zardzewiały hełm.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13914,7 +13649,6 @@
           "phase": 2,
           "title": "Świecące grzyby",
           "text": "Grzyby świecą mocniej, gdy ktoś śpiewa. Górnicy podchwytują melodię.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13930,7 +13664,6 @@
           "phase": 3,
           "title": "Sala echa",
           "text": "Echo odpowiada zdaniami, których nikt nie wypowiedział.",
-          "days": 40,
           "effects": [
             {
               "kind": "resources",
@@ -13945,7 +13678,6 @@
           "phase": 3,
           "title": "Żyła kruszcu",
           "text": "Żyła biegnie przez całą ścianę. Wystarczy zbudować pomost.",
-          "days": 45,
           "effects": [
             {
               "kind": "deposit",
@@ -13960,7 +13692,6 @@
           "phase": 3,
           "title": "Skrytka spiskowców",
           "text": "Listy, sztylety i lista nazwisk. Kilka z nich zna każdy na dworze.",
-          "days": 35,
           "effects": [
             {
               "kind": "resources",
@@ -13974,8 +13705,7 @@
           "id": "d_temple_of_ahnqiraj_12",
           "phase": 3,
           "title": "Obrońcy gniazda",
-          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Potrzebne są tarcze i cała kompania.",
-          "days": 20,
+          "text": "Mieszkańcy jaskini bronią wąskiego przejścia. Zmieścić się w nim mogą najwyżej dwie osoby naraz.",
           "raid": 1280,
           "effects": [
             {
@@ -13995,7 +13725,6 @@
           "phase": 4,
           "title": "Komora początku",
           "text": "W ostatniej sali czas płynie inaczej. Świeca pali się tam od wieków.",
-          "days": 50,
           "effects": [
             {
               "kind": "resources",
@@ -14011,7 +13740,6 @@
           "phase": 4,
           "title": "Milczący skarb",
           "text": "Skarb leży na widoku, bez straży i pułapek. Nikt nie wie dlaczego.",
-          "days": 45,
           "effects": [
             {
               "kind": "resources",
@@ -14025,8 +13753,7 @@
           "id": "d_temple_of_ahnqiraj_15",
           "phase": 4,
           "title": "Pan jaskini",
-          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Armia musi wejść głębiej, żeby wyjść.",
-          "days": 25,
+          "text": "Gospodarz budzi się i blokuje jedyne wyjście. Żeby wyjść, trzeba wejść głębiej.",
           "raid": 2240,
           "effects": [
             {
@@ -14044,6 +13771,501 @@
                 "gold": 2
               },
               "months": 24
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_ice_hollow",
+      "name": "Hollow beneath the Ice",
+      "city": "s_helms_bed_lake",
+      "description": "Pod zamarzniętym jeziorem wiatr wydrążył komorę. Wędkarze mówią, że ryby uciekają stamtąd, a nie tam.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "cave",
+        "water"
+      ],
+      "value": 60,
+      "stages": [
+        {
+          "id": "d_ice_hollow_1",
+          "phase": 1,
+          "title": "Przerębel",
+          "text": "Ktoś wyrąbał w lodzie schody. Prowadzą w dół i są świeżo posypane piaskiem.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "d_ice_hollow_2",
+          "phase": 2,
+          "title": "Zamarznięty wędkarz",
+          "text": "W ścianie lodu tkwi wędkarz z wędką w dłoni. Haczyk wciąż się porusza.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_ice_hollow_3",
+          "phase": 3,
+          "title": "Komora świateł",
+          "text": "Lód przepuszcza słońce i maluje na ścianach kolory. W jednym promieniu coś błyszczy.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 20,
+                "mana": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_ice_hollow_4",
+          "phase": 4,
+          "title": "Właściciel przerębla",
+          "text": "Spod lodu wynurza się wąsaty łeb wielkości beczki. To jego schody i jego ryby.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 40,
+                "food": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_cold_cellars",
+      "name": "Cellars of the Cold Manor",
+      "city": "s_cold_hearth_manor",
+      "description": "Z dworu został komin i piwnice. W kominie nigdy nie pali się ogień, a jednak w piwnicach ktoś nakrywa do stołu.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "crypt",
+        "keep"
+      ],
+      "value": 60,
+      "stages": [
+        {
+          "id": "d_cold_cellars_1",
+          "phase": 1,
+          "title": "Spiżarnia",
+          "text": "Słoiki stoją równo, każdy podpisany datą śmierci zamiast daty zbioru.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_cold_cellars_2",
+          "phase": 2,
+          "title": "Dzwonki dla służby",
+          "text": "Na tablicy drży dzwonek z napisem „pokój dziecinny”. Pokój spłonął dawno temu.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12
+            }
+          ]
+        },
+        {
+          "id": "d_cold_cellars_3",
+          "phase": 3,
+          "title": "Album",
+          "text": "W skrzyni leży album. Na ostatnim portrecie jest piwnica, a w niej pięć osób z lampą.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_cold_cellars_4",
+          "phase": 4,
+          "title": "Pani domu",
+          "text": "Pani domu siedzi u szczytu stołu. Uprzejmie prosi, żebyście zostali na kolację, i zamyka drzwi.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_cracked_sanctum",
+      "name": "Cellars of the Cracked Sanctum",
+      "city": "s_east_sanctum",
+      "description": "Kryształ, który zasilał to miejsce, pękł. Od tego czasu w piwnicach czas i kurz osiadają nierówno.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "arcane"
+      ],
+      "value": 60,
+      "stages": [
+        {
+          "id": "d_cracked_sanctum_1",
+          "phase": 1,
+          "title": "Schody w górę i w dół",
+          "text": "Schody prowadzą jednocześnie w obie strony. Trzeba się tylko zdecydować.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12
+            }
+          ]
+        },
+        {
+          "id": "d_cracked_sanctum_2",
+          "phase": 2,
+          "title": "Miotły",
+          "text": "Trzy miotły zamiatają tę samą płytkę od lat. Płytka jest już bardzo cienka.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_cracked_sanctum_3",
+          "phase": 3,
+          "title": "Sala prób",
+          "text": "Na pulpitach leżą zadania uczniów. Ktoś wciąż je poprawia czerwonym atramentem.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_cracked_sanctum_4",
+          "phase": 4,
+          "title": "Rozlana magia",
+          "text": "Magia wyciekła z kryształu i zebrała się w jednym kącie. Teraz ma oczy i nie lubi gości.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 35,
+                "mana": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_village_roots",
+      "name": "Roots under the Village",
+      "city": "s_starbreeze_village",
+      "description": "Domy zapadły się, bo coś wyjadło ziemię pod nimi. Teraz między korzeniami otwierają się korytarze.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "wild",
+        "cave"
+      ],
+      "value": 60,
+      "stages": [
+        {
+          "id": "d_village_roots_1",
+          "phase": 1,
+          "title": "Dom do góry nogami",
+          "text": "Cały dom wisi na korzeniach dachem w dół. W kuchni wciąż coś się gotuje.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_village_roots_2",
+          "phase": 2,
+          "title": "Pajęcza kołyska",
+          "text": "Ktoś uplótł kołyskę z pajęczyny i kołysze ją, gdy myśli, że nikt nie patrzy.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12
+            }
+          ]
+        },
+        {
+          "id": "d_village_roots_3",
+          "phase": 3,
+          "title": "Serce korzenia",
+          "text": "Najgrubszy korzeń bije jak tętno. Obok leżą rzeczy, które wessał z domów.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "wood": 20,
+                "gold": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_village_roots_4",
+          "phase": 4,
+          "title": "Zjadacz ziemi",
+          "text": "Z tunelu wysuwa się ślepy pysk. To on wyjadł wioskę i wciąż jest głodny.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 40
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_echoing_burrow",
+      "name": "Echoing Burrows",
+      "city": "s_stillpine_hold",
+      "description": "Dawni mieszkańcy opuścili nory w jedną noc. Do dziś słychać w nich własne kroki sprzed tygodnia.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "cave",
+        "wild"
+      ],
+      "value": 60,
+      "stages": [
+        {
+          "id": "d_echoing_burrow_1",
+          "phase": 1,
+          "title": "Wczorajsze kroki",
+          "text": "Echo waszych kroków dochodzi z przodu, nie z tyłu.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12
+            }
+          ]
+        },
+        {
+          "id": "d_echoing_burrow_2",
+          "phase": 2,
+          "title": "Zapasy na zimę",
+          "text": "Nory są pełne orzechów i suszonych jagód, ułożonych według wielkości.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_echoing_burrow_3",
+          "phase": 3,
+          "title": "Malunki łapą",
+          "text": "Na ścianie są odciski łap wszystkich mieszkańców. Jeden odcisk jest za duży.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_echoing_burrow_4",
+          "phase": 4,
+          "title": "Za duży odcisk",
+          "text": "Właściciel odcisku wrócił i nie pamięta, żeby zapraszał gości.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 40,
+                "wood": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_wind_caves",
+      "name": "Windworn Caves",
+      "city": "s_palemane_rock",
+      "description": "Wiatr wyrzeźbił w skale setki okien. Kto stanie w odpowiednim, słyszy rozmowy z drugiego końca równiny.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "cave"
+      ],
+      "value": 60,
+      "stages": [
+        {
+          "id": "d_wind_caves_1",
+          "phase": 1,
+          "title": "Okno plotek",
+          "text": "Przez jedno z okien słychać, jak ktoś planuje napad, dokładnie i na głos.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_wind_caves_2",
+          "phase": 2,
+          "title": "Latawiec",
+          "text": "W szczelinie utknął latawiec z wiadomością. Data jest sprzed trzech pokoleń.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_wind_caves_3",
+          "phase": 3,
+          "title": "Przeciąg",
+          "text": "Korytarz ciągnie do środka tak mocno, że trzeba trzymać się ścian.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 14
+            }
+          ]
+        },
+        {
+          "id": "d_wind_caves_4",
+          "phase": 4,
+          "title": "Stado na półkach",
+          "text": "Drapieżniki czekają na skalnych półkach. Najstarszy schodzi pierwszy, bez pośpiechu.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 40,
+                "food": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_sunken_cellar",
+      "name": "The Sunken Customs House",
+      "city": "s_theramore_isle",
+      "description": "Stary dom celny osiadł w bagnie po sam dach. Cło w nim wciąż jest pobierane.",
+      "level": 2,
+      "stories": 3,
+      "tags": [
+        "water",
+        "keep"
+      ],
+      "value": 85,
+      "stages": [
+        {
+          "id": "d_sunken_cellar_1",
+          "phase": 1,
+          "title": "Okienko numer jeden",
+          "text": "Za okienkiem siedzi topielec i prosi o formularz. W trzech egzemplarzach.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 14
+            }
+          ]
+        },
+        {
+          "id": "d_sunken_cellar_2",
+          "phase": 2,
+          "title": "Magazyn zatrzymanych",
+          "text": "Towary leżą tu tak długo, że część zdążyła zakwitnąć.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_sunken_cellar_3",
+          "phase": 3,
+          "title": "Sejf pod wodą",
+          "text": "Sejf jest zamknięty, za to jego ściana już nie.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_sunken_cellar_4",
+          "phase": 4,
+          "title": "Naczelnik",
+          "text": "Naczelnik urzędu wypełnia sobą cały gabinet i od lat nie widział tak źle wypełnionych papierów.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 50,
+                "influence": 3
+              }
             }
           ]
         }

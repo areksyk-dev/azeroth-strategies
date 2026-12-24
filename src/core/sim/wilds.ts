@@ -1,27 +1,25 @@
 import type { Id, ResourceBag } from "../data/types";
-import { DIG_PHASES, type DigStageDef, type DungeonDef, type MonsterDef, type WildEffect, type WildEventDef, type WildsDef } from "../data/wilds";
+import { type DungeonDef, type MonsterDef, type WildEffect, type WildEventDef, type WildsDef } from "../data/wilds";
 import type { CommandResult, Engine } from "./engine";
 import { nextRandom } from "./engine";
-import { addBag, type DigState, type FactionState, type Unit, type WildsState } from "./state";
+import { addBag, type FactionState, type Unit, type WildsState } from "./state";
 
 /** Orders about the wilds. They go through Engine.apply like every other command. */
 export type WildsCommand =
   /** An army standing at the monster's city slays it. */
   | { type: "slay"; faction: Id; monster: Id; unit?: number }
-  /** A scout party goes to a found dungeon and works its stages. */
-  | { type: "excavate"; faction: Id; dungeon: Id; unit?: number }
   /** An army standing at a bandit camp storms it. */
   | { type: "assault"; faction: Id; camp: Id; unit?: number }
   /** The player has read an event pop-up. */
   | { type: "dismiss"; faction: Id; notice: number };
 
 const MAX_NOTICES = 12;
-/** Computer realms send an army after a monster or to a raid stage only this many days away. */
+/** Computer realms send an army after a monster only this many days away. */
 const AI_HUNT_DAYS = 120;
 
 /**
  * Monsters, events, dungeons and nomadic bandits. Pure logic over GameState.wilds and
- * the faction fields it owns (modifiers, digs, notices); the Engine calls its hooks.
+ * the faction fields it owns (modifiers, notices); the Engine calls its hooks.
  */
 export class WildsSystem {
   readonly def: WildsDef | undefined;
@@ -73,27 +71,6 @@ export class WildsSystem {
     return this.dungeons.find((d) => d.city === city);
   }
 
-  stage(dungeon: DungeonDef, id: Id): DigStageDef | undefined {
-    return dungeon.stages.find((s) => s.id === id);
-  }
-
-  /** The stage a faction's expedition works on now (undefined once finished or not found). */
-  currentStage(faction: Id, dungeon: DungeonDef) {
-    const dig = this.engine.state.factions[faction]?.digs?.[dungeon.id];
-    return dig ? this.stage(dungeon, dig.plan[dig.stage]) : undefined;
-  }
-
-  /** Days the current stage needs: experienced scout leaders dig faster. */
-  stageDays(faction: Id, dungeon: DungeonDef): number {
-    const dig = this.engine.state.factions[faction]?.digs?.[dungeon.id];
-    const stage = this.currentStage(faction, dungeon);
-    if (!dig || !stage) return 0;
-    const unit = this.engine.state.units.find((u) => u.id === dig.unit);
-    const leader = unit && this.engine.unitLeader(unit);
-    const speed = 1 + Math.min(0.5, (leader?.xp ?? 0) / 400);
-    return Math.max(5, Math.round(stage.days / speed));
-  }
-
   /** Output share of a plundered town (1 = untouched). */
   outputShare(city: Id) {
     return this.state.plundered[city] ? this.def?.bandits.plunderOutput ?? 0.5 : 1;
@@ -117,20 +94,6 @@ export class WildsSystem {
     if (!army) return { ok: false, reason: "Armia musi stać w tym miejscu." };
     const power = this.engine.armyPower(army);
     if (power < m.strength) return { ok: false, reason: `Za słaba armia: ${power} / ${m.strength}.` };
-    return { ok: true };
-  }
-
-  canExcavate(faction: Id, dungeonId: Id, unit?: number): CommandResult {
-    const d = this.dungeons.find((x) => x.id === dungeonId);
-    const dig = d && this.engine.state.factions[faction]?.digs?.[d.id];
-    if (!d || !dig) return { ok: false, reason: "Nie odkryto tego lochu." };
-    const stage = this.currentStage(faction, d);
-    if (!stage) return { ok: false, reason: "Loch został już zbadany do końca." };
-    if (stage.raid) return { ok: false, reason: `Ten etap to rajd: potrzebna armia o mocy ${stage.raid}.` };
-    const assigned = this.engine.state.units.find((u) => u.id === dig.unit && u.faction === faction);
-    if (assigned && !assigned.leg && !assigned.route.length && assigned.at === d.city && unit === undefined) return { ok: false, reason: "Zwiadowcy już prowadzą wykopaliska." };
-    const scout = unit !== undefined ? this.engine.unitsOf(faction).find((u) => u.id === unit && u.kind === "scout") : this.engine.pickScout(faction, d.city);
-    if (!scout || (scout.at !== d.city && !this.engine.graph.path(scout.leg?.to ?? scout.at, d.city))) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą na miejsce." };
     return { ok: true };
   }
 
@@ -177,16 +140,6 @@ export class WildsSystem {
         }
         return { ok: true };
       }
-      case "excavate": {
-        const r = this.canExcavate(cmd.faction, cmd.dungeon, cmd.unit);
-        if (!r.ok) return r;
-        const d = this.dungeons.find((x) => x.id === cmd.dungeon)!;
-        const scout = cmd.unit !== undefined ? e.unitsOf(cmd.faction).find((u) => u.id === cmd.unit)! : e.pickScout(cmd.faction, d.city)!;
-        const dig = f.digs![d.id];
-        dig.unit = scout.id;
-        if (scout.leg || scout.at !== d.city) e.orderMove(scout, d.city);
-        return { ok: true };
-      }
       case "assault": {
         const r = this.canAssault(cmd.faction, cmd.camp, cmd.unit);
         if (!r.ok) return r;
@@ -203,30 +156,13 @@ export class WildsSystem {
   // ------------------------------------------------------------- AI
 
   /**
-   * A computer realm's turn in the wilds: keep its dig sites going (scouts on scout stages,
-   * an army on raid stages), slay monsters its armies can beat and send an idle army after
+   * A computer realm's turn in the wilds: slay monsters its armies can beat and send an idle army after
    * the nearest such monster near its lands. Gives at most one order; true when it did.
    */
   aiTurn(fid: Id): boolean {
     const e = this.engine;
     const f = e.state.factions[fid];
     if (!f) return false;
-    for (const d of this.dungeons) {
-      const dig = f.digs?.[d.id];
-      const stage = dig && this.currentStage(fid, d);
-      if (!dig || !stage || this.working(fid, d, dig, stage)) continue;
-      if (stage.raid) {
-        if (this.aiSendArmy(fid, d.city, stage.raid)) return true;
-        continue;
-      }
-      const assigned = e.state.units.find((u) => u.id === dig.unit && u.faction === fid);
-      if (assigned && (assigned.leg || assigned.route.length) && (assigned.leg?.to === d.city || assigned.route.at(-1) === d.city)) continue; // on the way
-      // A scout already working another dig site stays there.
-      const busy = this.diggers(fid);
-      if (dig.unit !== undefined) busy.delete(dig.unit);
-      const scout = e.unitsOf(fid).find((u) => u.kind === "scout" && !busy.has(u.id) && e.pickScout(fid, d.city, u.id));
-      if (scout && this.canExcavate(fid, d.id, scout.id).ok && e.apply({ type: "excavate", faction: fid, dungeon: d.id, unit: scout.id }).ok) return true;
-    }
     const live = this.monsters.filter((m) => !this.state.slain.includes(m.id));
     for (const m of live) if (this.canSlay(fid, m.id).ok && e.apply({ type: "slay", faction: fid, monster: m.id }).ok) return true;
     // Hunt: monsters in its own towns or in free towns next to them, hostile ones first.
@@ -235,17 +171,6 @@ export class WildsSystem {
     const prey = live.filter((m) => near(m.city)).sort((a, b) => Number(b.hostile) - Number(a.hostile) || a.strength - b.strength || a.id.localeCompare(b.id));
     for (const m of prey) if (this.aiSendArmy(fid, m.city, m.strength)) return true;
     return false;
-  }
-
-  /** Scout parties working a dig site (raid stages need an army, so their scouts are free). */
-  diggers(fid: Id): Set<number> {
-    const out = new Set<number>();
-    for (const d of this.dungeons) {
-      const dig = this.engine.state.factions[fid]?.digs?.[d.id];
-      const stage = this.currentStage(fid, d);
-      if (dig?.unit !== undefined && stage && !stage.raid) out.add(dig.unit);
-    }
-    return out;
   }
 
   /** Sends the nearest idle army of at least this power to the city. */
@@ -270,13 +195,7 @@ export class WildsSystem {
   onSurvey(u: Unit, city: Id): string {
     const e = this.engine;
     const f = e.state.factions[u.faction];
-    let text = "";
-    const d = this.dungeonAt(city);
-    if (d && !f.digs?.[d.id]) {
-      (f.digs ??= {})[d.id] = { plan: this.drawPlan(d), stage: 0, progress: 0 };
-      text += ` Odkryto loch: ${d.name}.`;
-      this.notify(f, { title: `Odkryto loch: ${d.name}`, text: d.description, lines: ["Wykopaliska dostępne w panelu miejsca."], city, button: "Zbadamy go" });
-    }
+    let text = e.delves.onSurvey(f, city);
     const pool = this.def?.surveyEvents ?? [];
     if (pool.length && nextRandom(e.state) < (this.def?.surveyEventChance ?? 0)) {
       const ev = this.eventById.get(pool[Math.floor(nextRandom(e.state) * pool.length)]);
@@ -286,58 +205,6 @@ export class WildsSystem {
       }
     }
     return text;
-  }
-
-  /** One stage per phase, drawn when the dungeon is found (so a save always resumes the same expedition). */
-  private drawPlan(d: DungeonDef): Id[] {
-    const plan: Id[] = [];
-    for (let phase = 1; phase <= DIG_PHASES; phase++) {
-      const options = d.stages.filter((s) => s.phase === phase);
-      if (options.length) plan.push(options[Math.floor(nextRandom(this.engine.state) * options.length)].id);
-    }
-    return plan;
-  }
-
-  /** Every day: expeditions dig on. */
-  daily() {
-    const e = this.engine;
-    for (const fid of e.state.factionOrder) {
-      const f = e.state.factions[fid];
-      for (const [id, dig] of Object.entries(f.digs ?? {})) {
-        const d = this.dungeons.find((x) => x.id === id);
-        const stage = d && this.stage(d, dig.plan[dig.stage]);
-        if (!d || !stage) continue;
-        if (!this.working(fid, d, dig, stage)) continue;
-        dig.progress++;
-        if (dig.progress >= this.stageDays(fid, d)) this.finishStage(f, d, dig, stage);
-      }
-    }
-  }
-
-  /** Scout stages go on while the assigned party stands at the dungeon; raid stages while a strong enough army does. */
-  working(faction: Id, d: DungeonDef, dig: DigState, stage: DigStageDef): boolean {
-    if (stage.raid) {
-      const army = this.armyAt(faction, d.city);
-      return !!army && this.engine.armyPower(army) >= stage.raid;
-    }
-    const u = this.engine.state.units.find((x) => x.id === dig.unit);
-    return !!u && u.faction === faction && !u.leg && !u.route.length && u.at === d.city;
-  }
-
-  private finishStage(f: FactionState, d: DungeonDef, dig: DigState, stage: DigStageDef) {
-    const e = this.engine;
-    const party = stage.raid ? this.armyAt(f.id, d.city) : e.state.units.find((x) => x.id === dig.unit);
-    dig.stage++;
-    dig.progress = 0;
-    const last = dig.stage >= dig.plan.length;
-    if (last) dig.unit = undefined;
-    const city = e.cityById.get(d.city)!;
-    e.log(f.id, `${d.name}: ukończono etap „${stage.title}”.${last ? " Loch zbadany do końca." : ""}`, city.region);
-    const lines = this.applyEffects(f, stage.effects, d.city, party);
-    const next = last ? undefined : this.stage(d, dig.plan[dig.stage]);
-    if (next?.raid) lines.push(`Następny etap to rajd: potrzebna armia o mocy ${next.raid}.`);
-    if (last) lines.push("Wykopaliska zakończone.");
-    this.notify(f, { title: `${d.name} – etap ${dig.stage} z ${dig.plan.length}: ${stage.title}`, text: stage.text, lines, city: d.city });
   }
 
   /** Every month: event bonuses run out, plundered towns recover, bandits raid. */

@@ -3,6 +3,7 @@ import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
 import { wildBadgeTexture, type WildBadge } from "../map/wildIcons";
+import { DungeonCard } from "./DelvePanel";
 import "./wilds.css";
 
 /** The map badge as a small picture, so the panel speaks the same visual language as the map. */
@@ -22,7 +23,7 @@ function Act({ label, result, onClick, children }: { label: string; result: { ok
 }
 
 /**
- * What lives at a place besides its people: rare monsters, a bandit camp, a dig site,
+ * What lives at a place besides its people: rare monsters, a bandit camp, a dungeon,
  * and whether bandits plundered it. Shown in the subregion panel and in a held town's panel.
  */
 export function WildsSection({ data, engine, city, onCommand }: { data: GameData; engine: Engine; city: Id; onCommand: (c: Command) => void }) {
@@ -32,10 +33,10 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
   const camp = wilds.campAt(city);
   const plundered = engine.state.wilds?.plundered[city];
   const dungeon = wilds.dungeonAt(city);
-  const dig = dungeon ? engine.state.factions[me].digs?.[dungeon.id] : undefined;
+  const found = dungeon ? engine.delves.of(me)?.places[dungeon.id] : undefined;
   const armies = engine.armiesAt(me, city);
   const best = armies.reduce((a, u) => Math.max(a, engine.armyPower(u)), 0);
-  if (!monsters.length && !camp && !plundered && !dig) return null;
+  if (!monsters.length && !camp && !plundered && !found) return null;
   const armyNote = armies.length ? `najsilniejsza armia na miejscu: ⚔ ${best}` : "brak armii na miejscu";
 
   return (
@@ -63,46 +64,8 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
           </Act>
         </article>
       ))}
-      {dungeon && dig && <DigCard engine={engine} dungeonId={dungeon.id} onCommand={onCommand} />}
+      {dungeon && found && <DungeonCard engine={engine} dungeon={dungeon} onCommand={onCommand} />}
     </div>
-  );
-}
-
-function DigCard({ engine, dungeonId, onCommand }: { engine: Engine; dungeonId: Id; onCommand: (c: Command) => void }) {
-  const me = engine.state.player;
-  const wilds = engine.wilds;
-  const d = wilds.dungeons.find((x) => x.id === dungeonId)!;
-  const dig = engine.state.factions[me].digs![d.id];
-  const current = wilds.currentStage(me, d);
-  const done = !current;
-  const days = wilds.stageDays(me, d);
-  const working = current ? wilds.working(me, d, dig, current) : false;
-  const scout = engine.state.units.find((u) => u.id === dig.unit);
-  return (
-    <article className="wild-card wild-dig">
-      <header><Badge kind={done ? "digDone" : "dig"} /><div><b>{d.name}</b><small>wykopaliska · etap {Math.min(dig.stage + 1, dig.plan.length)} z {dig.plan.length}{done ? " · zbadane" : ""}</small></div></header>
-      <p>{d.description}</p>
-      <ol className="dig-stages">
-        {dig.plan.map((id, i) => {
-          const s = wilds.stage(d, id)!;
-          if (i < dig.stage) return <li key={id} className="dig-done">✓ {s.title}</li>;
-          if (i > dig.stage) return <li key={id} className="dig-next">Etap {i + 1}: ???</li>;
-          return (
-            <li key={id} className="dig-now">
-              <b>{s.title}</b>{s.raid ? <span className="dig-raid"> · rajd: armia o mocy ⚔ {s.raid}</span> : null}
-              <p>{s.text}</p>
-              <div className="dig-bar"><div style={{ width: `${Math.round((dig.progress / Math.max(1, days)) * 100)}%` }} /></div>
-              <small>{dig.progress} / {days} dni · {working ? (s.raid ? "armia szturmuje" : "zwiadowcy kopią") : s.raid ? `czeka na armię o mocy ${s.raid}` : scout ? (scout.leg || scout.route.length ? `${scout.name} w drodze` : `${scout.name} poza wykopaliskiem`) : "nikt nie pracuje"}</small>
-            </li>
-          );
-        })}
-      </ol>
-      {current && !current.raid && (
-        <Act label={scout ? "Wróć do wykopalisk / zmień zwiadowców" : "Wyślij zwiadowców na wykopaliska"} result={wilds.canExcavate(me, d.id)} onClick={() => onCommand({ type: "excavate", faction: me, dungeon: d.id })}>
-          etap trwa ok. {days} dni na miejscu · doświadczony przywódca kopie szybciej
-        </Act>
-      )}
-    </article>
   );
 }
 
