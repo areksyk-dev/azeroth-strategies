@@ -445,6 +445,20 @@ function validateResearch(content: ContentDef): Issue[] {
   return out;
 }
 
+/** Relics: unique ids, texts and known resources. */
+export function validateItems(content: ContentDef): Issue[] {
+  const out: Issue[] = [];
+  const known = new Set(content.resources.map((r) => r.id)), seen = new Set<Id>();
+  for (const item of content.items ?? []) {
+    const err = (message: string) => out.push({ severity: "error", file: "content", field: `items.${item.id}`, message });
+    if (seen.has(item.id)) err(`Zdublowany relikt „${item.id}”.`);
+    seen.add(item.id);
+    if (!item.name || !item.text) err(`Relikt „${item.id}” musi mieć nazwę i opis.`);
+    for (const r of Object.keys(item.income ?? {})) if (!known.has(r)) err(`Relikt „${item.id}”: nieznany surowiec „${r}”.`);
+  }
+  return out;
+}
+
 export function validateAll(world: WorldDef, content: ContentDef, scenario: ScenarioDef): Issue[] {
-  return [...validateContent(content), ...validateWorld(world, content), ...validateScenario(scenario, world, content)];
+  return [...validateContent(content), ...validateItems(content), ...validateWorld(world, content), ...validateScenario(scenario, world, content)];
 }

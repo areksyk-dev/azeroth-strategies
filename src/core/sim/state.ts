@@ -3,6 +3,7 @@ import type { StoryMemory } from "./stories";
 import type { WarState } from "./war";
 import type { DiplomacyState } from "./diplomacy";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
+import type { OwnedItem } from "../data/items";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
 import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
@@ -93,6 +94,10 @@ export interface FactionState {
   delves?: FactionDelves;
   /** Dungeons found in saves from before the expeditions; taken over into `delves` on load. */
   digs?: Record<Id, unknown>;
+  /** Dungeons this faction has found, by dungeon id. */
+  digs?: Record<Id, DigState>;
+  /** Relics in the treasury. */
+  items?: OwnedItem[];
   /** Event pop-ups waiting for the player to read them. */
   notices?: WildNotice[];
 }

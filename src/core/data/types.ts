@@ -349,6 +349,8 @@ export interface ContentDef {
   /** Scout parties, gear and dungeon stories (content/delves.json). */
   delves?: import("./delves").DelvesDef;
   companies?: CompanyDef[];
+  /** Relics realms can own (content/items.json). */
+  items?: import("./items").ItemDef[];
   /** Ports and the sea (content/naval.json). */
   naval?: import("./naval").NavalDef;
   /** Relations, treaties and wars (content/diplomacy.json). */
