@@ -217,6 +217,8 @@ export const tauren = {
   occupations: [{ id: "druid", name: "Druidzi" }, { id: "herder", name: "Pasterze" }],
   traits: [
     { id: "gentle_giants", name: "Łagodni olbrzymi", description: "Trudno się z nimi pokłócić, a jeszcze trudniej ich przesunąć.", bonuses: bonuses([["yield:influence", .1], ["yield:unity", .1]]) },
+    { id: "open_plains", name: "Równiny bez płotów", description: "Nową osadę zakłada się tam, gdzie stado się zatrzymało. Dom stawia się, kiedy dobry dzień.", bonuses: bonuses([["claim", .1], ["construction", -.08]]) },
+    { id: "few_but_old", name: "Niewielu, lecz doświadczeni", description: "Wojownik ma tu za sobą trzy pokolenia opowieści i jedno bardzo ciężkie ramię.", bonuses: bonuses([["experience", .15], ["militaryCapacity", -3]]) },
     { id: "herders", name: "Pasterze równin", description: "Stado żywi osadę, osada pilnuje stada.", bonuses: bonuses([["yield:food", .15], ["yield:goods", .05]]) },
     { id: "deep_lungs", name: "Uzdrowiciele", description: "Rany opatruje się tu ziołami, cierpliwością i mocnym uściskiem.", bonuses: bonuses([["recovery", .25], ["growth", .05]]) },
     { id: "wind_ears", name: "Słuchają wiatru", description: "Magia przychodzi do nich sama i zwykle punktualnie.", bonuses: bonuses([["yield:mana", .1], ["research:magic", .1]]) },

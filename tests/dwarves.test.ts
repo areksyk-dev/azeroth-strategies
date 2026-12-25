@@ -241,7 +241,9 @@ describe("a dwarven campaign", { timeout: 20_000 }, () => {
     months(engine, 96);
     for (const [i, id] of realms.entries()) {
       expect(people(id), id).toBeGreaterThan(before[i]);
-      expect(engine.monthlyBalance(id).total.food, id).toBeGreaterThan(0);
+      // The Undercity stands on plague land with no farm district to build: its granary has to last.
+      if (id === "f_undercity") expect(engine.state.factions[id].resources.food, id).toBeGreaterThan(24);
+      else expect(engine.monthlyBalance(id).total.food, id).toBeGreaterThan(0);
     }
   }, 60_000);
 });

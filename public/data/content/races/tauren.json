@@ -22,6 +22,18 @@
      "bonuses": [{"target":"yield:influence","amount":0.1},{"target":"yield:unity","amount":0.1}]
     },
     {
+     "id": "open_plains",
+     "name": "Równiny bez płotów",
+     "description": "Nową osadę zakłada się tam, gdzie stado się zatrzymało. Dom stawia się, kiedy dobry dzień.",
+     "bonuses": [{"target":"claim","amount":0.1},{"target":"construction","amount":-0.08}]
+    },
+    {
+     "id": "few_but_old",
+     "name": "Niewielu, lecz doświadczeni",
+     "description": "Wojownik ma tu za sobą trzy pokolenia opowieści i jedno bardzo ciężkie ramię.",
+     "bonuses": [{"target":"experience","amount":0.15},{"target":"militaryCapacity","amount":-3}]
+    },
+    {
      "id": "herders",
      "name": "Pasterze równin",
      "description": "Stado żywi osadę, osada pilnuje stada.",

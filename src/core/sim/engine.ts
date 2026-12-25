@@ -140,6 +140,9 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       if (rid === f.capital && !engine.isCrossroads(c.id)) for (const b of engine.races.buildings(f.id)) if (b.trains) cities[c.id].buildings.push(b.id);
     }
     engine.research.initialize(factions[f.id], true);
+    // The harbour a realm begins with: its yard and the ships already lying there.
+    if (f.harbor && cities[f.harbor.city]?.owner === f.id)
+      engine.naval.state.ports[f.harbor.city] = { yard: f.harbor.yard, ships: { ...f.harbor.ships }, orders: [], offers: [], nextOffer: 1 };
     const cap = engine.capitalCity(f.id);
     if (cap) {
       const lid = state.nextId++;

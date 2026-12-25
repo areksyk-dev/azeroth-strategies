@@ -28,6 +28,16 @@ Gracz może poprowadzić Orgrimmar (orkowie) albo Thunder Bluff (taureni). Każd
 - **Totemy żywiołów:** osada ma miejsce na jeden (ziemia, ogień, woda, wiatr). Sąsiednie osady czują go z połową siły. Komplet czterech daje krąg: 10% więcej wszystkiego.
 - 16 wydarzeń starszyzny, część tylko przy niskiej albo wysokiej harmonii.
 
+## Mocne i słabe strony ras
+
+| Dziedzina | Ludzie | Krasnoludy | Orkowie | Taureni |
+|---|---|---|---|---|
+| Miasta | szybki przyrost, tanie osady / ciasnota | szybka budowa, miejsce w skale / mało dzieci, drogie osady | szybka budowa, szybkie zajmowanie / ciasne obozy | tanie osady / wolna budowa, potrzebują miejsca |
+| Gospodarka | żywność / ruda i kamień | ruda, kamień, stopy / żywność | ruda i stopy / żywność i złoto | żywność / ruda |
+| Wojsko | szybki marsz / drogi żołd, ciasne kwatery | duży limit / wolny marsz i pobór | szybki pobór, duży limit / drogi żołd | leczenie, doświadczenie / mały limit, wolny pobór |
+| Flota | dużo dział / łatwo płonie | pancerz / wolna i droga | tania, dużo załogi / słabe kadłuby i działa | lata poza drogami / kruche, mało wojska |
+| Nauka i kultura | społeczeństwo, magia, wpływy / inżynieria | inżynieria, jedność / magia | inżynieria, jedność / społeczeństwo, wpływy | magia, wpływy, jedność / inżynieria |
+
 ## Złoża
 
 | Złoże | Używają | Do czego |

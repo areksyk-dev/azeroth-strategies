@@ -12,6 +12,7 @@ import { Icon } from "./Icon";
 import "./fleet.css";
 
 const ROLES: [ShipRole, string][] = [["transport", "Statki transportowe"], ["warship", "Okręty wojenne"]];
+const AIR: Record<ShipRole, string> = { transport: "Transport powietrzny", warship: "Sterowce bojowe" };
 const RARITY: Record<string, string> = { common: "zwykły", uncommon: "niezwykły", rare: "rzadki", epic: "wyjątkowy", legendary: "legendarny" };
 type View = "ports" | "voyages" | "relics" | "battles";
 
@@ -91,7 +92,7 @@ function nearestPorts(engine: Engine) {
 function Port({ city, ...props }: Props & { city: Id }) {
   const { engine, data, onCommand } = props;
   const me = engine.state.player, naval = engine.naval, have = engine.state.factions[me].resources;
-  const port = naval.port(city), harbor = engine.harbor(city)!, yard = naval.yardDef(port.yard), next = naval.yardDef(port.yard + 1);
+  const port = naval.port(city), harbor = engine.harbor(city), flies = naval.flies(me), yard = naval.yardDef(port.yard), next = naval.yardDef(port.yard + 1);
   const canYard = naval.canShipyard(me, city);
   const others = naval.portsOf(me).filter((c) => c !== city);
   const unlocked = naval.shipsOf(me).filter((s) => s.yard === port.yard + 1).map((s) => s.name);
@@ -99,16 +100,16 @@ function Port({ city, ...props }: Props & { city: Id }) {
   return (
     <section className="leadership-section fleet-port">
       <header>
-        <Icon name="anchor" size={20} color="#e2c481" />
+        <Icon name={flies ? "ship" : "anchor"} size={20} color="#e2c481" />
         <h3>{engine.cityById.get(city)?.name}</h3>
-        <span className="muted">{harbor.size === 2 ? "wielki port" : "mały port"} · stały dochód <Cost bag={data.content.naval!.portIncome[harbor.size]} data={data} /></span>
+        <span className="muted">{harbor ? <>{harbor.size === 2 ? "wielki port" : "mały port"} · stały dochód <Cost bag={data.content.naval!.portIncome[harbor.size]} data={data} /></> : "przystań powietrzna w głębi lądu"}</span>
         <button type="button" className="city-button" onClick={() => props.onFocusCity(city)}>Pokaż na mapie</button>
       </header>
       <p className="fleet-docked">W porcie: <strong>{fleetText(data.content.naval, port.ships)}</strong></p>
       <div className="leadership-grid">
         <article className="leadership-card parchment">
           <h4>{yard ? naval.yardName(me, port.yard) : "Bez stoczni"}</h4>
-          <p>{yard ? `Pochylnie: ${yard.slips}. Tyle statków powstaje naraz.` : "Stocznia pozwala budować statki transportowe i okręty wojenne."}</p>
+          <p>{yard ? `${flies ? "Stanowiska" : "Pochylnie"}: ${yard.slips}. Tyle statków powstaje naraz.` : flies ? "Przystań pozwala budować sterowce transportowe i bojowe." : "Stocznia pozwala budować statki transportowe i okręty wojenne."}</p>
           {next && !port.orders.some((o) => o.what === "yard") && <>
             <p><strong>{naval.yardName(me, port.yard + 1)}</strong> · {next.days} dni{port.yard ? ` · pochylnie: ${next.slips}, szybsza budowa` : ""}{unlocked.length ? ` · nowe statki: ${unlocked.join(", ")}` : ""}</p>
             <Cost bag={next.cost} data={data} have={have} />
@@ -117,8 +118,8 @@ function Port({ city, ...props }: Props & { city: Id }) {
           </>}
         </article>
       </div>
-      {ROLES.map(([role, title]) => <section key={role} className="fleet-yard" aria-label={title}>
-        <h4 className="fleet-sub">{title}</h4>
+      {ROLES.map(([role, title]) => <section key={role} className="fleet-yard" aria-label={flies ? AIR[role] : title}>
+        <h4 className="fleet-sub">{flies ? AIR[role] : title}</h4>
         <div className="leadership-grid">
           {naval.shipsOf(me).filter((s) => shipClass(s.id).role === role).map((s) => <ShipCard key={s.id} {...props} city={city} ship={s} />)}
         </div>

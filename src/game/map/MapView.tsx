@@ -1044,6 +1044,8 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const from = unit.leg?.from, to = unit.leg?.to;
+  const flies = !!data.content.naval?.styles && Object.entries(data.content.naval.styles).some(([style, def]) => def.flies
+    && (def.factions.includes(unit.faction) || (data.scenario.factions.find((f) => f.id === unit.faction) as { race?: Id } | undefined)?.race === style));
   const sea = unit.leg?.sea;
   // The course is rebuilt only when it changes, not with every day of the game.
   const line = useMemo(() => from && to ? travelLine(graph, data.world, { from, to, sea }) : [], [graph, data.world, from, to, !!sea]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1061,7 +1063,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   // The badge: same glossy style as the wild monsters, strength in a pill underneath.
   const shownPower = unit.kind === "raiders" ? unit.raid?.strength ?? 0 : power;
   const pill = shownPower ? formatPower(shownPower) : undefined;
-  const badge = useMemo(() => unitBadgeTexture(sea ? "ship" : unit.kind, color, sea ? undefined : pill), [!!sea, unit.kind, color, pill]); // eslint-disable-line react-hooks/exhaustive-deps
+  const badge = useMemo(() => unitBadgeTexture(sea ? (flies ? "airship" : "ship") : unit.kind, color, sea ? undefined : pill), [!!sea, flies, unit.kind, color, pill]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef(true);
   const heading = useRef<[number, number]>([0, 0]);
   useFrame(({ camera }, dt) => {

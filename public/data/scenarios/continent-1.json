@@ -23,7 +23,7 @@
       "capital": "r_stormwind",
       "regions": [
         "r_stormwind"
-      ],
+      , "r_stormwind_harbor"], "harbor": {"city": "s_stormwind_harbor", "yard": 1, "ships": {"transport": 1, "warship": 1}},
       "resources": {
         "gold": 150,
         "food": 100,
@@ -135,7 +135,7 @@
       "capital": "r_region_1_base",
       "regions": [
         "r_region_1_base"
-      ],
+      , "r_region_11"], "harbor": {"city": "s_menethil_harbor", "yard": 1, "ships": {"barge": 1, "ironclad": 1}},
       "resources": {
         "gold": 140,
         "food": 130,

@@ -216,6 +216,8 @@ export const orc = {
   traits: [
     { id: "march_born", name: "Urodzeni w marszu", description: "Pierwsze kroki stawia się tu od razu w szeregu.", bonuses: bonuses([["training", .15], ["militaryCapacity", 4]]) },
     { id: "red_anvils", name: "Czerwone kowadła", description: "Broń nie musi być ładna. Ma wrócić.", bonuses: bonuses([["yield:ore", .1], ["yield:alloys", .1]]) },
+    { id: "camp_towns", name: "Osady jak obozy", description: "Palisada staje w tydzień. O wygodach porozmawiamy po wojnie.", bonuses: bonuses([["construction", .12], ["housing", -.08]]) },
+    { id: "big_appetites", name: "Wilcze apetyty", description: "Żołd to jedno, a żeby wykarmić wilka, trzeba sprzedać dwa.", bonuses: bonuses([["upkeep", -.1], ["research:engineering", .05]]) },
     { id: "take_and_hold", name: "Brać i trzymać", description: "Zdobytą osadę zajmują szybko, z wprawą i bez zbędnych pytań.", bonuses: bonuses([["occupy", .2]]) },
     { id: "never_again", name: "Nigdy więcej", description: "Pamięć o obozach trzyma klany razem mocniej niż jakikolwiek traktat.", bonuses: bonuses([["yield:unity", .1], ["recovery", .15]]) },
     { id: "thin_soil", name: "Chuda ziemia", description: "Czerwony piasek rodzi głównie wojowników.", bonuses: bonuses([["yield:food", -.08], ["yield:gold", -.08]]) },

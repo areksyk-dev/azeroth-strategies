@@ -400,6 +400,30 @@ export function guns(k: CanvasRenderingContext2D, cls: ShipClass, ghost: boolean
   for (let g = 0; g < cls.guns; g++) for (const s of [-1, 1] as const) barrel(k, cls, ghost, gunAlong(cls, cls.guns, g) / SHIP_DRAW, s, back(g, s));
 }
 
+/** An airship carries gas bags where others carry sails: stitched hides, a band in the team colour. */
+function gasBag(k: CanvasRenderingContext2D, cls: ShipClass, color: string, half: number, torn: boolean, r: () => number) {
+  const rx = half * 1.12, ry = half * 0.82;
+  const shade = k.createRadialGradient(-rx * 0.25, -ry * 0.45, 1, 0, 0, rx * 1.1);
+  shade.addColorStop(0, "#f6e3b8"); shade.addColorStop(0.55, "#d3ac74"); shade.addColorStop(1, "#7d5530");
+  const shape = () => { k.beginPath(); k.ellipse(0, 0, rx, ry, 0, 0, 7); };
+  shape(); k.fillStyle = shade; k.fill();
+  k.save(); shape(); k.clip();
+  k.strokeStyle = "rgba(70,42,18,.55)"; k.lineWidth = 0.35;
+  for (const f of [-0.66, -0.3, 0.3, 0.66]) { k.beginPath(); k.ellipse(0, 0, rx * Math.abs(f), ry * 1.02, 0, 0, 7); k.stroke(); }
+  k.globalAlpha = 0.88; k.fillStyle = color; k.fillRect(-rx, -ry * 0.16, rx * 2, ry * 0.32);
+  k.globalAlpha = 0.95; hordeEmblem(k, cls, half * 0.9);
+  if (torn) {
+    k.globalAlpha = 1; k.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 7; i++) { k.beginPath(); k.ellipse((r() - 0.5) * rx * 1.5, (r() - 0.5) * ry * 1.5, 0.6 + r() * 1.6, 0.5 + r() * 1.2, r() * 3, 0, 7); k.fill(); }
+  }
+  k.restore();
+  shape(); k.strokeStyle = "#3b2310"; k.lineWidth = 0.8; k.stroke();
+  // Ropes down to the gondola.
+  k.lineWidth = 0.3; k.beginPath();
+  for (const s of [-1, 1]) for (const x of [-0.5, 0.5]) { k.moveTo(rx * x, s * ry * 0.86); k.lineTo(rx * x * 1.35, s * (ry + 2.6)); }
+  k.stroke();
+}
+
 /** One mast with its sail seen from above, the mast in the middle of the picture. */
 export function sailPicture(kind: ShipKind, mast: number, color: string, look: SeaLook, torn: boolean, canvas?: string) {
   return once(`sail:${kind}:${mast}:${color}:${look}:${torn}:${canvas}`, () => {
@@ -408,6 +432,10 @@ export function sailPicture(kind: ShipKind, mast: number, color: string, look: S
     k.scale(SCALE, SCALE);
     k.translate(size / 2, size / 2);
     const ghost = look === "ghost", belly = half * 0.56;
+    if (shipClass(kind).flies && !ghost) {
+      gasBag(k, shipClass(kind), color, half, torn, r);
+      return c;
+    }
     const base = ghost ? "#a9d8cc" : canvas ?? hordeSail(shipClass(kind)) ?? (kind === "fireship" ? "#a5583c" : kind === "cutter" ? "#e6e2d4" : "#efe2c2");
     const cloth = k.createLinearGradient(-1, 0, belly + 1, 0);
     cloth.addColorStop(0, tint(base, "#5a4a30", ghost ? 0.1 : 0.3));

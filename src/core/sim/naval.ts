@@ -193,6 +193,21 @@ export class NavalSystem {
     return "human";
   }
 
+  /** Airships: the realm's "ships" fly straight over land and sea, and need no harbour to board. */
+  flies(faction: Id) {
+    return !!this.def?.styles?.[this.style(faction)]?.flies;
+  }
+
+  /** Where a realm can keep a fleet: any sea port; airships also moor over their own capital. */
+  moorage(faction: Id, city: Id): { size: 1 | 2 } | undefined {
+    return this.engine.harbor(city) ?? (this.flies(faction) && city === this.engine.capitalCity(faction) ? { size: 2 } : undefined);
+  }
+
+  /** The way a fleet goes: round the land by sea, or straight through the air. */
+  course(faction: Id, from: Vec2, to: Vec2): Vec2[] | null {
+    return this.flies(faction) ? [from, to] : seaOf(this.engine.world).path(from, to);
+  }
+
   /** Ship types the realm's shipwrights know. */
   shipsOf(faction: Id): ShipDef[] {
     const style = this.style(faction);
@@ -225,15 +240,15 @@ export class NavalSystem {
     return (this.state.ports[city] ??= { yard: 0, ships: {}, orders: [], offers: [], nextOffer: 1 });
   }
 
-  /** Where ships moor at a port. */
+  /** Where ships moor at a port; airships hang over any town. */
   dock(city: Id): Vec2 | undefined {
     const harbor = this.engine.harbor(city), town = this.engine.cityById.get(city);
-    return harbor && town && [town.pos[0] + harbor.dock[0], town.pos[1] + harbor.dock[1]];
+    return town && [town.pos[0] + (harbor?.dock[0] ?? 0), town.pos[1] + (harbor?.dock[1] ?? 0)];
   }
 
-  /** The realm's own sea ports. */
+  /** The realm's own sea ports and mooring masts. */
   portsOf(faction: Id): Id[] {
-    return this.engine.owned(faction).filter((c) => this.engine.harbor(c));
+    return this.engine.owned(faction).filter((c) => this.moorage(faction, c));
   }
 
   /** A realm with a port can found an outpost in any free port. */
@@ -295,7 +310,7 @@ export class NavalSystem {
   }
 
   canShipyard(faction: Id, city: Id): CommandResult {
-    if (!this.engine.harbor(city)) return { ok: false, reason: "Stocznia może stanąć tylko w porcie morskim." };
+    if (!this.moorage(faction, city)) return { ok: false, reason: this.flies(faction) ? "Przystań statków powietrznych stoi w stolicy albo w porcie morskim." : "Stocznia może stanąć tylko w porcie morskim." };
     if (this.engine.ownerOf(city) !== faction) return { ok: false, reason: "To nie jest Twój port." };
     const port = this.port(city), next = this.yardDef(port.yard + 1);
     if (!next) return { ok: false, reason: port.yard ? "Stocznia ma już najwyższy poziom." : "Brak stoczni w danych gry." };
@@ -369,9 +384,11 @@ export class NavalSystem {
     if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twój oddział." };
     if (e.state.war?.pending) return { ok: false, reason: "Najpierw rozstrzygnij bitwę." };
     if (u.leg || u.route.length) return { ok: false, reason: "Oddział musi stać w porcie." };
-    const from = this.dock(u.at), to = this.dock(city);
+    // Airships take a party from any town to any town; ships only from harbour to harbour.
+    const flies = this.flies(faction);
+    const from = flies || e.harbor(u.at) ? this.dock(u.at) : undefined, to = flies || e.harbor(city) ? this.dock(city) : undefined;
     if (!from) return { ok: false, reason: "Oddział musi stać w porcie morskim." };
-    if (!to || u.at === city) return { ok: false, reason: "Wybierz inny port." };
+    if (!to || u.at === city) return { ok: false, reason: flies ? "Wybierz inne miejsce." : "Wybierz inny port." };
     if (e.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
     if (u.kind === "army" && e.state.factions[faction].projects.some((p) => p.kind === "company" && p.army === u.id && p.companySlot !== undefined))
       return { ok: false, reason: "Armia szkoli oddział w koszarach." };
@@ -380,20 +397,19 @@ export class NavalSystem {
     // Borders work as on land: an army may go ashore anywhere, at a price; a closed port turns the others away.
     if (e.borders.blocked(u, u.at, city)) return { ok: false, reason: "Granice są zamknięte: przejdzie tam tylko wojsko." };
     const warning = u.kind === "army" ? e.borders.warning(faction, [city], u.trespass) : undefined;
-    const sea = seaOf(e.world);
     const lenders = this.portsOf(faction).flatMap((c) => { const ships = this.transportsFor(u, this.port(c).ships); return ships ? [{ c, ships }] : []; })
       .map(({ c, ships }) => ({ c, ships, way: c === u.at ? 0 : Math.hypot(this.dock(c)![0] - from[0], this.dock(c)![1] - from[1]) }))
       .sort((a, b) => a.way - b.way || a.c.localeCompare(b.c));
-    if (!lenders.length) return { ok: false, reason: "Żaden z Twoich portów nie ma dość statków transportowych." };
+    if (!lenders.length) return { ok: false, reason: flies ? "Żadna z Twoich przystani nie ma dość powietrznych transportowców." : "Żaden z Twoich portów nie ma dość statków transportowych." };
     const { c: home, ships } = lenders[0], speed = SEA_SPEED * this.pace(ships);
-    const path = sea.path(from, to);
+    const path = this.course(faction, from, to);
     if (!path) return { ok: false, reason: "Nie ma drogi morskiej." };
-    const fetch = home === u.at ? 0 : polylineLength(sea.path(this.dock(home)!, from) ?? []);
+    const fetch = home === u.at ? 0 : polylineLength(this.course(faction, this.dock(home)!, from) ?? []);
     return { ok: true, ...(warning ? { warning } : {}), need: countShips(ships), ships, home, path, days: Math.max(2, Math.round((polylineLength(path) + fetch) / speed)) };
   }
 
   canFerry(faction: Id, from: Id, city: Id, ships: Ships): CommandResult {
-    if (this.engine.ownerOf(from) !== faction || this.engine.ownerOf(city) !== faction || !this.engine.harbor(city) || from === city) return { ok: false, reason: "Statki można przesunąć tylko między własnymi portami." };
+    if (this.engine.ownerOf(from) !== faction || this.engine.ownerOf(city) !== faction || !this.moorage(faction, city) || from === city) return { ok: false, reason: "Statki można przesunąć tylko między własnymi portami." };
     if (!orderly(ships)) return { ok: false, reason: "Wybierz statki." };
     if (Object.keys(ships).some((k) => ships[k] > (this.port(from).ships[k] ?? 0))) return { ok: false, reason: "W porcie nie ma tylu statków." };
     return { ok: true };
@@ -469,7 +485,7 @@ export class NavalSystem {
     add(port.ships, ships, -1);
     const days = this.daysOut(offer.length, ships);
     port.offers = port.offers.filter((o) => o !== offer);
-    const path = seaOf(e.world).path(this.dock(city)!, offer.target) ?? [this.dock(city)!, offer.target];
+    const path = this.course(faction, this.dock(city)!, offer.target) ?? [this.dock(city)!, offer.target];
     this.state.voyages.push({
       id: e.state.nextId++, faction, port: city, def: def.id, target: offer.target, path, sent: { ...ships }, ships: { ...ships },
       damage: 0, phase: "out", daysLeft: days, daysTotal: days, told: [], tags: [], hold: {}, items: [], diary: [],
@@ -485,7 +501,7 @@ export class NavalSystem {
 
   /** Empty ships sail to an own port. */
   private ferry(faction: Id, from: Vec2, to: Id, ships: Ships) {
-    const path = seaOf(this.engine.world).path(from, this.dock(to)!) ?? [from, this.dock(to)!];
+    const path = this.course(faction, from, this.dock(to)!) ?? [from, this.dock(to)!];
     const days = this.daysOut(polylineLength(path), ships);
     this.state.ferries.push({ id: this.engine.state.nextId++, faction, to, ships: { ...ships }, path, daysLeft: days, daysTotal: days });
   }
@@ -499,7 +515,7 @@ export class NavalSystem {
   landed(u: Unit, _from: Id, sea: SeaLeg) {
     const { ships } = sea;
     if (!countShips(ships)) return;
-    if (this.engine.ownerOf(u.at) === u.faction && this.engine.harbor(u.at)) {
+    if (this.engine.ownerOf(u.at) === u.faction && this.moorage(u.faction, u.at)) {
       add(this.touch(u.at).ships, ships);
       return;
     }
@@ -511,7 +527,7 @@ export class NavalSystem {
   /** An army beaten on the shore takes to the boats and sails back where it came from. */
   withdraw(u: Unit, to: Id) {
     const a = this.dock(u.at), b = this.dock(to);
-    const path = a && b && seaOf(this.engine.world).path(a, b);
+    const path = a && b && this.course(u.faction, a, b);
     if (!path) return;
     const days = Math.max(1, Math.round(polylineLength(path) / SEA_SPEED));
     u.leg = { from: u.at, to, daysLeft: days, daysTotal: days, sea: { path, ships: {}, home: to } };
@@ -558,10 +574,12 @@ export class NavalSystem {
   /** Every month: new offers turn up in the ports of living realms, old ones lapse. */
   monthly() {
     if (!this.def?.expeditions?.length) return;
-    for (const city of Object.keys(this.def.harbors)) {
+    // Sea ports, and the masts where flying realms keep their fleets inland.
+    const masts = this.engine.state.factionOrder.filter((f) => this.flies(f)).map((f) => this.engine.capitalCity(f));
+    for (const city of new Set([...Object.keys(this.def.harbors), ...masts.filter((c): c is Id => !!c)])) {
       const owner = this.engine.ownerOf(city);
-      if (!owner || !this.engine.cityById.has(city)) continue;
-      const port = this.touch(city), size = this.engine.harbor(city)!.size;
+      if (!owner || !this.engine.cityById.has(city) || !this.moorage(owner, city)) continue;
+      const port = this.touch(city), size = this.moorage(owner, city)!.size;
       for (const o of port.offers) o.monthsLeft--;
       port.offers = port.offers.filter((o) => o.monthsLeft > 0);
       if (--port.nextOffer > 0) continue;
@@ -573,7 +591,7 @@ export class NavalSystem {
   }
 
   private makeOffer(city: Id, port: PortState): PortOffer | undefined {
-    const size = this.engine.harbor(city)!.size;
+    const owner = this.engine.ownerOf(city)!, size = this.moorage(owner, city)!.size;
     const fits = this.def!.expeditions!.filter((d) => (!d.ports || d.ports.includes(city)) && (!d.great || size === 2) && !port.offers.some((o) => o.def === d.id));
     if (!fits.length) return undefined;
     // What only some ports offer turns up more often there: every port keeps its own character.
@@ -582,7 +600,7 @@ export class NavalSystem {
     const def = fits.find((d) => (roll -= weight(d)) < 0) ?? fits[fits.length - 1];
     const sea = seaOf(this.engine.world), dock = this.dock(city)!;
     const target = sea.randomSpot(dock, def.range, this.random);
-    const path = target && sea.path(dock, target);
+    const path = target && this.course(owner, dock, target);
     if (!path) return undefined;
     const length = polylineLength(path);
     return { id: this.engine.state.nextId++, def: def.id, target, length: Math.round(length), days: Math.max(4, Math.round(length / SEA_SPEED)), monthsLeft: 4 + Math.floor(this.random() * 4) };
@@ -1022,7 +1040,7 @@ export class NavalSystem {
   aiTurn(faction: Id) {
     if (!this.def?.ships || !this.def.expeditions) return;
     const e = this.engine, f = e.state.factions[faction];
-    const ports = this.portsOf(faction).sort((a, b) => this.port(b).yard - this.port(a).yard || e.harbor(b)!.size - e.harbor(a)!.size || a.localeCompare(b));
+    const ports = this.portsOf(faction).sort((a, b) => this.port(b).yard - this.port(a).yard || this.moorage(faction, b)!.size - this.moorage(faction, a)!.size || a.localeCompare(b));
     if (!ports.length) return;
     // The land comes first: ships are paid from what is left.
     const price = (cost: ResourceBag): ResourceBag => ({ gold: Math.round(Object.values(cost).reduce((a, n) => a! + n!, 0)! * AI_COST) });

@@ -27,6 +27,18 @@
      "bonuses": [{"target":"yield:ore","amount":0.1},{"target":"yield:alloys","amount":0.1}]
     },
     {
+     "id": "camp_towns",
+     "name": "Osady jak obozy",
+     "description": "Palisada staje w tydzień. O wygodach porozmawiamy po wojnie.",
+     "bonuses": [{"target":"construction","amount":0.12},{"target":"housing","amount":-0.08}]
+    },
+    {
+     "id": "big_appetites",
+     "name": "Wilcze apetyty",
+     "description": "Żołd to jedno, a żeby wykarmić wilka, trzeba sprzedać dwa.",
+     "bonuses": [{"target":"upkeep","amount":-0.1},{"target":"research:engineering","amount":0.05}]
+    },
+    {
      "id": "take_and_hold",
      "name": "Brać i trzymać",
      "description": "Zdobytą osadę zajmują szybko, z wprawą i bez zbędnych pytań.",

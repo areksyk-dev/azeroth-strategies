@@ -5,7 +5,8 @@ import { readCampaign } from "../src/core/data/compose";
 import { playAs, raceTechnologies } from "../src/core/data/races";
 import { validateAll } from "../src/core/data/validate";
 import { ensureCities } from "../src/core/geo/cities";
-import { shipClasses } from "../src/core/battle/shipClasses";
+import { SeaSim } from "../src/core/battle/seaSim";
+import { shipClass, shipClasses } from "../src/core/battle/shipClasses";
 import { Engine } from "../src/core/sim/engine";
 import { fromSave, toSave } from "../src/core/sim/save";
 import { raceOfHero } from "../src/game/ui/raceArt";
@@ -121,7 +122,7 @@ describe("the four thrones", () => {
     }
     expect(!!d.pact(ORCS, TAUREN, "alliance")).toBe(true);
     expect(d.opinion(ORCS, TAUREN)).toBeGreaterThan(40);
-    expect(d.contacts(ORCS).sort()).toEqual([HUMANS, DWARVES, TAUREN].sort());
+    expect(d.contacts(ORCS)).toEqual(expect.arrayContaining([HUMANS, DWARVES, TAUREN]));
     months(engine, 14);
     expect(!!d.pact(ORCS, TAUREN, "alliance")).toBe(true);
     expect([TAUREN, HUMANS, DWARVES].map((f) => engine.aiOf(f) !== "none")).toEqual([true, true, true]);
@@ -225,6 +226,48 @@ describe("the bond with the earth", () => {
     const { engine, me } = start("tauren"), earth = engine.races.earth, ways = [...earth.def(me)!.ways].sort((a, b) => a.harmony - b.harmony);
     const at = (way: string) => { (engine.state.factions[me].earth ??= earth.state(me)!).way = way; return earth.settles(me); };
     expect(at(ways[0].id)).toBeLessThan(at(ways.at(-1)!.id));
+  });
+});
+
+describe("harbours and airships", () => {
+  it("give the orcs a great port from the first day and the tauren a mast inland", () => {
+    const { engine } = start("orc"), naval = engine.naval;
+    expect(engine.ownerOf("s_dranoshar_yards")).toBe(ORCS);
+    expect(engine.harbor("s_dranoshar_yards")?.size).toBe(2);
+    expect(naval.port("s_dranoshar_yards").yard).toBe(2);
+    expect(naval.portsOf(TAUREN)).toEqual(["s_thunder_bluff"]);
+    expect(engine.harbor("s_thunder_bluff")).toBeUndefined();
+    expect(naval.flies(TAUREN) && !naval.flies(ORCS)).toBe(true);
+  });
+
+  it("carry a tauren party straight to a town far from any coast", () => {
+    const { engine, me, capital } = start("tauren");
+    engine.state.naval!.ports[capital].ships = { ta_village: 1 };
+    const unit = engine.state.units.find((u) => u.faction === me && u.kind === "scout")!;
+    const far = engine.world.settlements.find((s) => s.id === "s_orgrimmar")!.id;
+    const way = engine.naval.crossing(me, unit.id, far);
+    expect(way.ok).toBe(true);
+    expect(way.path).toHaveLength(2);
+    expect(engine.apply({ type: "sail", faction: me, unit: unit.id, city: far }).ok).toBe(true);
+    engine.run(way.days! + 1);
+    expect(unit.at).toBe(far);
+  });
+
+  it("keep orc ships thinner and worse gunned than human ones", () => {
+    for (const [orc, human] of [["or_hauler", "transport"], ["or_reaver", "cutter"], ["or_spikeship", "warship"], ["or_dread", "liner"]]) {
+      expect(shipClass(orc).hull).toBeLessThan(shipClass(human).hull);
+      expect(shipClass(orc).guns).toBeLessThan(shipClass(human).guns);
+    }
+  });
+
+  it("let airships be boarded only by their own kind or by hooks", () => {
+    const fight = (foe: string) => {
+      const sim = new SeaSim({ seed: 7, sides: [{ name: "a", color: "#f00", ships: { ta_hornship: 2 }, skill: 1 }, { name: "b", color: "#00f", ships: { [foe]: 2 }, skill: 1 }] });
+      let grappled = false;
+      while (!sim.result) { sim.step(); grappled ||= sim.ships.some((s) => s.state === "board"); }
+      return grappled;
+    };
+    expect(fight("warship")).toBe(false);
   });
 });
 

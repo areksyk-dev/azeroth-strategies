@@ -90,11 +90,13 @@ describe("market", () => {
   it("standing orders run monthly within their limit", () => {
     const e = game();
     trade(e, { kind: "order", order: { resource: "ore", side: "sell", amount: 50, limit: 0.8 } });
+    // What the towns dig themselves stays in the store.
+    const mined = e.monthlyBalance(e.state.player).total.ore ?? 0;
     months(e, 1);
-    expect(res(e).ore).toBe(450);
+    expect(res(e).ore).toBe(450 + mined);
     e.state.trade!.index.ore = Math.log(0.5);
     months(e, 1);
-    expect(res(e).ore).toBe(450);
+    expect(res(e).ore).toBe(450 + 2 * mined);
     trade(e, { kind: "order", order: { resource: "ore", side: "sell", amount: 0 } });
     expect(e.trade.orders(me)).toEqual([]);
   });

@@ -40,6 +40,8 @@ export interface ShipDef {
 /** A fleet of another style than the human one. */
 export interface ShipStyleDef {
   factions: Id[];
+  /** Airships: they fly over land, take troops from any town and can moor over the capital. */
+  flies?: boolean;
   /** Names of its shipyard levels. */
   yards: string[];
 }
