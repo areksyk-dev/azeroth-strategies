@@ -49,7 +49,13 @@ export interface BattleSiteDef {
   /** The zone it lies in (lower-case name, e.g. "westfall"): picks the look of the land. */
   look?: string;
   culture?: Culture;
+  /** A painted top-down picture stretched over the field (paths under public/), with its tree crowns. */
+  painted?: { map: string; canopy?: string };
+  /** The ground traced from that picture: one character per cell (see RASTER). Replaces the features' ground. */
+  raster?: { cell: number; rows: string[] };
 }
+
+const RASTER: Record<string, Ground> = { ".": "open", r: "road", f: "forest", W: "water", B: "building", R: "rock" };
 
 export const CELL = 4;
 /** Half the width of a gate in a town wall, metres. */
@@ -166,6 +172,11 @@ export function insideWalls(site: BattleSiteDef, p: Vec2) {
 /** Ground type at a point; later features win (a bridge over a river, a road through a forest). */
 export function siteGround(site: BattleSiteDef, p: Vec2): Ground {
   let g: Ground = "open";
+  if (site.raster) {
+    const { cell, rows } = site.raster;
+    const row = rows[Math.min(rows.length - 1, Math.max(0, Math.floor(p[1] / cell)))];
+    g = RASTER[row[Math.min(row.length - 1, Math.max(0, Math.floor(p[0] / cell)))]] ?? "open";
+  }
   for (const f of site.features) {
     switch (f.kind) {
       case "forest": if (inPoly(p, f.poly)) g = "forest"; break;

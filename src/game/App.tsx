@@ -70,7 +70,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
     return home && { x: home.pos[0], y: home.pos[1], n: 1 };
   });
   const [menu, setMenu] = useState(false);
-  const [battle, setBattle] = useState<Id | null>(() => (location.hash === "#bitwa" ? "s_goldshire" : null));
+  const [battle, setBattle] = useState<Id | null>(() => (/^#bitwa(=|$)/.test(location.hash) ? location.hash.slice(7) || "s_goldshire" : null));
   /** Town opened in 3D (double click on the map, or the button under a selected town). */
   const [town, setTown] = useState<Id | null>(() => (location.hash.startsWith("#osada=") ? location.hash.slice(7) : null));
   const [toast, setToast] = useState<string | null>(notice);
@@ -367,7 +367,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
           onFight={fight.deploying && record ? (deploy) => onCommand({ type: "fightBattle", faction: state.player, deploy }) : undefined}
           onClose={() => setFight(null)} />;
       })()}
-      {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
+      {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash.startsWith("#bitwa")) history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
           data={data}

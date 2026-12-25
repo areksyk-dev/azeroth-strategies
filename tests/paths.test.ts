@@ -9,7 +9,7 @@ import { townSite } from "../src/core/battle/places";
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const content = load<ContentDef>("content/base.json");
 const company = (id: string) => content.companies!.find((c) => c.id === id)!;
-const goldshire = buildField(load<BattleSiteDef>("battlesites/s_goldshire.json"));
+const goldshire = buildField(load<BattleSiteDef>("../../tests/battlefields/goldshire-river.json"));
 
 /** Walk from A to B step by step; every point on the way must be standing ground. */
 function walk(field: Field, from: [number, number], to: [number, number], step = 0.9, max = 2000) {

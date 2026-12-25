@@ -9,7 +9,7 @@ import { autoDeploy, deploymentInfo, inZone, runBattle, sideEdges, type BattleSe
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const content = load<ContentDef>("content/base.json");
 const company = (id: string) => content.companies!.find((c) => c.id === id)!;
-const goldshire = buildField(load<BattleSiteDef>("battlesites/s_goldshire.json"));
+const goldshire = buildField(load<BattleSiteDef>("../../tests/battlefields/goldshire-river.json"));
 const plain = buildField({ id: "plain", name: "Plain", size: [160, 110], features: [] });
 
 const army = (ids: string[]) => ids.map((id) => ({ company: company(id) }));

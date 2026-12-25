@@ -5,7 +5,7 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 ## Idea
 
 - Gdy dwie wrogie armie spotkają się w mieście (odpowiedniku systemu gwiezdnego), dochodzi do bitwy na polu bitwy tego miasta.
-- Wynik liczy symulacja: deterministycznie, w Web Workerze, bez udziału grafiki. Widok 3D tylko odtwarza zapisany przebieg (`frames`, `shots`, `log`).
+- Wynik liczy symulacja: deterministycznie, w Web Workerze, bez udziału grafiki. Widok z góry tylko odtwarza zapisany przebieg (`frames`, `shots`, `log`).
 - Gracz nie steruje oddziałami w trakcie bitwy. Decyduje wcześniej: skład armii, generał, miejsce i rozstawienie.
 
 ## Pole bitwy
@@ -24,6 +24,15 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
   - komórka siatki bitwy przy domie (do 1 m od ściany) liczy się jako zabudowa, a ruch tuż przy przeszkodzie kosztuje więcej, więc kompanie idą środkiem ulicy i przełęczy, nie po ścianach; po skosie nie przeciskają się między dwoma domami;
   - w odtwarzaniu każdy żołnierz idzie na swoje miejsce w szyku tylko po wolnym terenie, a miejsce w szyku za domem przesuwa się bliżej sztandaru.
 - Wygląd pola (trawa, drzewa, światło, niebo, woda lub lawa) zależy od strefy, w której leży miasto (`src/game/battle/looks.ts`). Wygląd nie zmienia wyniku.
+
+## Widok z góry
+
+Bitwę ogląda się prosto z góry (`src/game/battle/topdown/`), w oknie, które można przybliżać i przesuwać:
+
+- jeden żołnierz na ekranie to jeden żołnierz w symulacji; idzie, walczy, ucieka i pada osobno, a domy i wodę omija (`crowd.ts`, bez grafiki, testy w `tests/topdown.test.ts`);
+- pod wojskami poświata w kolorze strony (Twoja niebieska, wroga czerwona), nad nimi korony drzew;
+- miejsce z namalowaną mapą (dziś tylko Goldshire) używa obrazu, a teren pod nim jest zapisany w `raster` pliku z `battlesites/` (generuje go `tools/battlemaps/painted_field.py`);
+- pozostałe miejsca są rysowane kodem z tych samych elementów, po których chodzi symulacja (`paintField.ts`).
 
 ## Rozstawienie (opcjonalne)
 
@@ -69,5 +78,5 @@ Zasady uzgodnione z Arkiem 6.12.2026. Kod: `src/core/battle/` (pole bitwy, profi
 
 ## Kolejne kroki
 
-1. Scena 3D Goldshire: rozstawianie przeciąganiem z podpowiedziami i zasięgiem, odtwarzanie bitwy (salwy, szarże, padające figurki).
-2. Nowy widok bitew 2D z lotu ptaka i symulacja na poziomie figurek z rozkazami w trakcie bitwy (projekt: https://claude.ai/artifact/D9RNxaHMWg3xxe3pTLekyP).
+1. Namalowane mapy dla kolejnych miejsc (obraz i `raster`).
+2. Symulacja na poziomie figurek z rozkazami w trakcie bitwy (projekt: https://claude.ai/artifact/D9RNxaHMWg3xxe3pTLekyP).
