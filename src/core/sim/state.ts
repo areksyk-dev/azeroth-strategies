@@ -75,6 +75,10 @@ export interface Unit {
   route: Id[];
   /** The road it is walking now. */
   leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number; sea?: SeaLeg; /** Through a portal, not along a road. */ portal?: boolean };
+  /** A scout party surveying the place it stands in. */
+  survey?: { daysLeft: number; daysTotal: number };
+  /** Queued destinations on the way where a scout party stays to survey before going on. */
+  stops?: Id[];
   /** A raiding band of a nomadic faction: where it strikes, where it returns, how strong it is and what it carries. */
   raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
   /** Mercenaries: a hired army that leaves when its time or the gold runs out. */

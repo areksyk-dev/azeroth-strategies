@@ -6,7 +6,7 @@ import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
 import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
-import { MapView, type MapMenu, type MapMode } from "./map/MapView";
+import { MapView, type MapMenu, type MapMode, type OrderPoint } from "./map/MapView";
 import { ELWYNN_AREA, ElwynnPencilMap } from "./map/ElwynnPencilMap";
 import type { CameraFocus } from "./map/CameraRig";
 import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
@@ -122,6 +122,41 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
     const r = await client.command(c);
     if (!r.ok) say(r.reason ?? "Nie można wykonać polecenia.");
     else if ((c.type === "diplomacy" || c.type === "trade") && r.reason) say(r.reason);
+  };
+  /**
+   * A right click with parties picked is an order at once, as in Stellaris: scouts survey, everyone else marches.
+   * The list of orders opens when there is a choice to make (builders), a price to see or a reason to read, and with Alt.
+   */
+  const orderTo = async (city: Id, at: OrderPoint) => {
+    const engine = client.view, me = state.player;
+    const openMenu = () => setCtx({ x: at.x, y: at.y, city });
+    const units = selectedUnits.map((id) => state.units.find((u) => u.id === id)!).filter((u) => u.faction === me);
+    if (!units.length || at.menu) return openMenu();
+    const place = engine.seen(me).has(city) ? engine.cityById.get(city)!.name : "nieznane miejsce";
+    const send = async (commands: Command[], text: () => string) => {
+      setCtx(null);
+      for (const command of commands) {
+        const result = await client.command(command);
+        if (!result.ok) return say(result.reason ?? "Nie można wykonać polecenia.");
+      }
+      say(text());
+    };
+    if (at.queue) {
+      if (units.some((u) => !engine.canMove(me, u.id, city, true).ok)) return openMenu();
+      return send(units.map((u) => ({ type: "move", faction: me, unit: u.id, city, queue: true })), () => `Dodano do kolejki: ${place}.`);
+    }
+    if (units.length > 1) {
+      const check = engine.canMoveGroup(me, selectedUnits, city);
+      if (!check.ok || check.warning) return openMenu();
+      return send([{ type: "moveGroup", faction: me, units: selectedUnits, city }], () => `Oddziały (${units.length}) ruszają: ${place}.`);
+    }
+    const [unit] = units;
+    if (unit.kind === "scout" && engine.seen(me).has(city) && engine.canSurvey(me, city, unit.id).ok)
+      return send([{ type: "survey", faction: me, city, unit: unit.id }], () => `${unit.name}: rozpoznanie, ${place}.`);
+    const check = engine.canMove(me, unit.id, city);
+    const builds = unit.kind === "builder" && (engine.ownerOf(city) === me || engine.canClaim(me, city, unit.id).ok);
+    if (!check.ok || check.warning || builds) return openMenu();
+    return send([{ type: "move", faction: me, unit: unit.id, city }], () => `${unit.name}: marsz, ${place}.`);
   };
   const setSpeed = (s: number) => {
     if (s > 0) lastSpeed.current = s;
@@ -273,11 +308,12 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
           setSelectedCity(id);
           if (regional && id) setTab("region");
         }}
-        onOrder={(id, at) => setCtx({ ...at, city: id })}
+        onOrder={orderTo}
         onContext={setCtx}
         onFleets={() => { setAlertPanel(undefined); setTab("fleets"); }}
         onSelect={(id) => {
           setSelected(id);
+          setUnitSelection([]); // a plain click on the map lets the parties go, as in Stellaris
           if (id) setTab("region");
           else if (tab === "region") setTab(null);
         }}

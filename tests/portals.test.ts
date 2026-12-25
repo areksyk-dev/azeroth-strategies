@@ -134,7 +134,7 @@ describe("portals", () => {
     const scout = other.e.unitsOf(other.me).find((u) => u.kind === "scout")!;
     other.e.apply({ type: "survey", faction: other.me, city: "s_twilight_grove", unit: scout.id });
     other.e.apply({ type: "move", faction: other.me, unit: scout.id, city: "s_twilight_grove" });
-    for (let i = 0; i < 2000 && scout.at !== "s_twilight_grove"; i++) other.e.step();
+    for (let i = 0; i < 2000 && !other.e.isSurveyed(other.me, "s_twilight_grove"); i++) other.e.step();
     expect(other.e.state.factions[other.me].research!.slots.magic.discoveries).toContain(TECH);
   });
 

@@ -88,7 +88,7 @@ Punktem odniesienia dla klas, poziomów, cech i stanowisk rady jest oficjalny op
 
 Każdy podregion ma **miasto główne** (`role: "center"`) i może mieć **podlokacje** (`role: "site"`), np. farmy, winnice lub obozy. Stolica startowa jest rysowana na mapie jako duże miasto. Drogi mogą łączyć także podlokacje leżące na trasie.
 
-Symulacja M2 zapisuje właściciela każdego miejsca i pokazuje jego część podregionu na mapie. Zwiadowcy rozpoznają miejsce, a budowniczowie zakładają posterunek i stawiają budynki. Zajęcie miasta głównego obejmuje jego część podregionu. Zasady wojskowego przejęcia miasta i jego budynków wymagają doprecyzowania w M3.
+Symulacja M2 zapisuje właściciela każdego miejsca i pokazuje jego część podregionu na mapie. Zwiadowcy rozpoznają miejsce, a budowniczowie zakładają posterunek i stawiają budynki. Zajęcie miasta głównego obejmuje jego część podregionu. Zasady wojskowego przejęcia miasta i jego budynków wymagają doprecyzowania w M3. Rozpoznanie trwa `rules.survey.days` dni na miejscu (pasek postępu); odwołanie rozkazu przerywa je bez zachowania postępu. Rozkazy na mapie działają jak w Stellaris: prawy klik wydaje je od razu, Shift dodaje do kolejki, Alt otwiera listę.
 
 ## M1: kryteria odbioru
 
