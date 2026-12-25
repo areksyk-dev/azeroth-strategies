@@ -1,3 +1,4 @@
+import type { PaceDef } from "./pace";
 import type { ResearchDef } from "./research";
 import type { SpoilsDef } from "./spoils";
 import type { WildsDef } from "./wilds";
@@ -259,6 +260,8 @@ export interface RulesDef {
   centerShare: number;
   /** Units walk this many times slower than the road's nominal travel time (so their march is visible). */
   unitDaysFactor: number;
+  /** Stellaris-like durations: multipliers on the days and research costs in the content (see pace.ts). */
+  pace?: PaceDef;
   /** Raising a new scout party at the capital. */
   scout: { cost: ResourceBag; days: number };
   /** Hiring a leader (a named person) for a scout party. */

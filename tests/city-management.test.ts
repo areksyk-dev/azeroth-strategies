@@ -148,7 +148,7 @@ describe("city management", () => {
     expect(engine.apply({ type: "clearLand", faction, city }).ok).toBe(false);
     expect(engine.state.factions[faction].resources.gold).toBe(gold);
     expect(engine.districtSlots(city).limit).toBe(limit);
-    engine.run(24);
+    engine.run(190);
     expect(engine.districtSlots(city).limit).toBe(limit + 1);
     expect(engine.canClearLand(faction, city).ok).toBe(false);
   });
