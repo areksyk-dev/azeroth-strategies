@@ -1,0 +1,483 @@
+== door_at_sea | Drzwi na środku morza | mystery
+Dębowe drzwi stoją w ościeżnicy na małej tratwie. Klamka jest ciepła.
+> Otworzyć [50]
++ Za drzwiami jest kuchnia pewnej gospodyni w kraju. Podała przez próg świeży chleb i list od żony bosmana. {food 25, !unity 9}
+- Za drzwiami było morze, tylko trochę wyżej niż to. {dmg 40}
+> Zapukać
++ „Zajęte!” {!unity 3}
+> Zabrać drzwi
++ Stoją teraz w zamku. Czasem ktoś puka. {!magic 16, wood 3}
+
+== second_moon | Drugi księżyc | mystery,stars
+Odbicie księżyca w wodzie nie zgadza się z tym na niebie. Jest pełniejsze i patrzy.
+> Wrzucić w nie srebrną monetę
++ Odbicie zamknęło oko. Rano na pokładzie leżało czterdzieści srebrnych monet, mokrych i zimnych. {gold 50}
+> Zanurkować w odbicie [40]
++ Po drugiej stronie też jest niebo i rosną na nim perły. {gold 70, !magic 18}
+- Nurek wypłynął tydzień młodszy i niczego nie pamięta. {!unity -2}
+
+== time_slip | Wczorajszy dziennik | mystery
+Dziennik okrętowy ma wpis na jutro: „Skręciliśmy w prawo. Słusznie”. Charakter pisma jest kapitana.
+> Skręcić w prawo
++ Słusznie. {gold 55, !unity 4}
+> Skręcić w lewo [40]
++ Wpis zblakł i zmienił się w: „W lewo. No proszę”. {gold 85, !magic 10}
+- „A nie mówiłem” brzmi dalszy ciąg wpisu. {dmg 45}
+
+== sleeping_sailors | Wszyscy śpią | mystery
+Dziesięć statków różnych flot stoi burta w burtę. Na każdym załoga śpi i uśmiecha się przez sen.
+> Obudzić ich [50]
++ Śnili o jednej i tej samej wyspie. Każdy pamięta inny szczegół, razem wychodzi mapa. >>dream_island
+- Sen jest zaraźliwy. {delay 6, !food -10}
+> Przeszukać kieszenie, dopóki śpią
++ Mało elegancko, bardzo opłacalnie. {gold 60, !unity -5}
+> Położyć im koce i odpłynąć
++ Przez następne noce wszyscy na pokładzie spali znakomicie. {!unity 8}
+
+== tower_steps | Schody z wody | mystery,isle
+Z morza wyłaniają się schody. Dwadzieścia stopni w górę i koniec. Na ostatnim leży świeża róża.
+> Wejść na górę [60]
++ Z ostatniego stopnia widać rzeczy, których z pokładu nie widać. {survey 3, !magic 8}
+- Dwudziesty pierwszy stopień jest niewidzialny, ale tylko do połowy. {!manpower -1}
+> Zabrać różę [50]
++ Nie więdnie. Królowe się o nią pokłócą. {gold 60, !influence 5}
+- Schody zaczęły schodzić. {dmg 25}
+> Położyć obok drugi kwiat
++ Ktoś, gdziekolwiek jest, bardzo się ucieszył. Morze było gładkie przez tydzień. {!unity 7}
+
+== fog_market | Handel we mgle | mystery,trade
+We mgle głos proponuje wymianę: „Trzy wspomnienia za worek złota. Mogą być małe”.
+> Oddać trzy małe wspomnienia
++ Nikt nie wie, czego brakuje. Worek jest ciężki. {gold 90, !unity -4}
+> Oddać wspomnienie o ostatniej porażce
++ Głos zawahał się, przyjął i dopłacił. Marynarze chodzą dziwnie wyprostowani. {gold 40, !unity 5}
+> Zaproponować dowcip
++ Mgła trzęsła się ze śmiechu i rozeszła. {!unity 7}
+
+== mirror_isle | Wyspa z luster | mystery,isle
+Klify są gładkie jak szkło. W odbiciu Wasze statki mają podarte żagle i nikogo na pokładzie.
+> Rozbić lustro [40 +warships.05]
++ Odbicie rozsypało się, a za nim stoi grota pełna srebra. {gold 105}
+- Odbicie rozbiło się dokładnie tak, jak pokazywało. {dmg 65}
+> Naprawić żagle, zanim się podrą
++ Były naddarte dokładnie w tym miejscu. {dmg -30, !unity 4}
+> Pomachać do odbicia
++ Na pokładzie po drugiej stronie ktoś jednak odmachał. {!magic 9}
+
+== clockwork_gull | Mewa z mosiądzu | mystery
+Mewa siada na relingu i zgrzyta. W piersi ma otwór na kluczyk.
+> Nakręcić [65]
++ Wzbiła się i zaprowadziła prosto do warsztatu na skale, od lat bez właściciela. >>tinker_rock
+- Sprężyna pękła, a mewa wypowiedziała ostatnie słowo. Nieprzyzwoite. {!unity 3}
+> Rozebrać
++ Trzydzieści siedem kółek i ani jednej zbędnej śrubki. {!eng 16}
+
+== tinker_rock | Warsztat na skale | chain
+Na półkach stoją mechaniczne ryby, kraby i jeden mały, bardzo zmartwiony żołnierz. Wszystko w kurzu. Na drzwiach kartka: „Zaraz wracam”.
+> Zabrać plany
++ Rysunki są czytelne nawet dla bosmana. {!eng 28}
+> Nakręcić żołnierza [55]
++ Zasalutował, spakował walizkę i wsiadł na statek. Pilnuje teraz skarbca i nigdy nie śpi. {item sea_iron_lobster, !unity 4}
+- Zasalutował i wypowiedział wojnę szafie. Potem Wam. {dmg 35}
+> Dopisać na kartce: „Byliśmy”
++ Trzy mile dalej dogoniła Was mewa z podziękowaniem i sakiewką. {gold 45}
+
+== number_buoys | Boje z liczbami | mystery
+Dziewięć boi, na każdej liczba. Osiem maleje, dziewiąta rośnie.
+> Zaczekać, aż dojdą do zera [55]
++ O zerze z wody wyjechała platforma, a na niej skrzynia z napisem „Wygrana”. {gold 80, goods 15}
+- O zerze spod wody wyjechało coś, co było nakręcane. {dmg 55}
+> Zapisać liczby
++ Rachmistrze mówią, że to przepis na coś. Oby na ciasto. {!eng 14}
+> Przestawić dziewiątą [45]
++ Czas zrobił się wyraźnie dłuższy. Załoga wyspała się pierwszy raz od miesiąca. {!unity 9}
+- Czas zrobił się wyraźnie krótszy. {delay 5, !food -10}
+
+== empty_cradle | Kołyska na falach | mystery
+Rzeźbiona kołyska płynie pod prąd. Jest pusta, ale się kołysze, a kiedy ucichnie wiatr, słychać nucenie.
+> Nucić razem z nią
++ Morze ucichło w promieniu mili. Ktoś niewidzialny westchnął. {!unity 8, !magic 6}
+> Zabrać na pokład [50]
++ Rano leżała w niej perła owinięta w pieluszkę. {gold 75}
+- W nocy nikt nie spał. Coś płakało do rana i do rana też kołysało statkiem. {dmg 30}
+
+== map_changes | Mapa sama się rysuje | mystery,stars
+Na czystym pergaminie pojawia się linia brzegowa. Kreska po kresce, dokładnie w tempie, w jakim płyną statki.
+> Płynąć tam, gdzie kreska wyprzedza [60]
++ Kreska wyprzedziła o trzy wyspy i jeden wrak. {survey 2, gold 45}
+- Kreska zrobiła kleksa dokładnie tam, gdzie potem była skała. {dmg 35}
+> Dorysować wyspę samemu [35]
++ Nieduża, kwadratowa i trochę krzywa. Ale jest, i ma źródło. {!magic 20, food 25}
+- Pergamin wciągnął pióro i pół rękawa. {}
+
+== thirteenth | Trzynasty przy stole | mystery,ghost
+Kucharz gotuje dla dwunastu oficerów i dwanaście misek wraca brudnych. Oficerów jest jedenastu.
+> Policzyć jeszcze raz
++ Dwunastu. Ten nowy jest miły i zna się na gwiazdach. {!magic 10, !unity 3}
+> Postawić dodatkową miskę i zostawić list
++ W misce rano leżały trzy złote zęby i odpowiedź: „Dziękuję. Uważajcie na czwartek”. {gold 25} #thursday >>thursday
+> Zaczaić się w kuchni [55]
++ Chłopiec z poprzedniej wyprawy, wciąż głodny. Wysiadł przy pierwszej wyspie i pomachał. {!unity 7}
+- Kucharz oberwał patelnią. Od kogoś, kogo nie było. {}
+
+== thursday | Czwartek | chain
+Jest czwartek. Nikt nie chce o tym rozmawiać. O dziewiątej na horyzoncie pojawia się wir.
+> Mieć wszystko przywiązane i trzymać kurs
++ Ostrzeżenie się opłaciło. Wir przeszedł obok, zostawiając na pokładzie to, co wyrwał z dna. {gold 70}
+> Przeczekać czwartek w zatoce
++ W zatoce czekały już trzy statki. Wszystkie dostały to samo ostrzeżenie. Handlowano do piątku. {goods 22, delay 1}
+
+== tentacle | Macka na relingu | beast
+Jedna macka, gruba jak maszt, obejmuje reling i delikatnie obmacuje beczki.
+> Rąbać [60 +warships.07]
++ Macka cofnęła się, a potem na powierzchnię wypłynęło coś twardego i zakrzywionego. {food 30, item sea_kraken_beak}
+- Macki są trzy. Pięć. Osiem. {battle beast 1, gold 80, food 40}
+> Dać jej beczkę śledzi
++ Pogłaskała burtę i oddała beczkę wypolerowaną, z monetą w środku. {!food -8, gold 40}
+> Zamrzeć i nie oddychać
++ Po kwadransie zabrała kapelusz bosmana i odeszła. {!unity 2}
+
+== leviathan_wake | Garb na wodzie | beast
+Fala idzie pod wiatr, z grzbietem równym i ciemnym. Trwa to już pół dnia i nie widać końca.
+> Gonić z harpunami [45 +warships.08]
++ Stary, zmęczony, wielki. Zostawił po sobie łuskę jak tarcza. {battle beast 1, item sea_leviathan_scale}
+- Zawrócił. {battle beast 2, gold 150}
+> Płynąć w jego kilwaterze
++ Lewiatan nie zważał na rafy, a za nim woda była czysta. Trzy dni drogi w jeden. {!unity 6} >>whale_grave
+> Zapisać długość
++ „Od świtu do podwieczorku”. Uczeni proszą o jednostkę. {!eng 12}
+
+== whale_grave | Cmentarz olbrzymów | chain
+Tu przypływają umierać. Żebra jak łuki katedr, a między nimi cisza i zielone światło.
+> Zebrać kość i ambrę [70]
++ Wzięto tylko to, co leżało luzem. Nikt nie podniósł głosu. {gold 90, goods 20, item sea_whale_carving}
+- Jeden z nich jeszcze nie umarł. {dmg 55}
+> Oddać im cześć i odpłynąć
++ Pieśń towarzyszyła statkom trzy noce. {!unity 12}
+
+== hydra_choir | Trzy głowy, trzy zdania | beast
+Lewa głowa chce zjeść statek, prawa chce spać, a środkowa pyta, czy macie jakieś książki.
+> Dać książkę środkowej
++ Dwie pozostałe zasnęły przy drugim rozdziale. Środkowa pozwoliła przejść i poprosiła o ciąg dalszy. {!unity 7, gold 40, mark hydra_book}
+> Poprzeć prawą [60]
++ Kołysanka w trzech głosach. Pod śpiącym cielskiem leżał niezły stosik monet. {gold 85}
+- Lewa głowa nie lubi być przegłosowana. {battle beast 1, gold 80}
+> Strzelać [50 +warships.08]
++ Żadnej z głów nie spodobał się ten pomysł, ale odpłynęły wszystkie. {gold 60}
+- Środkowa głowa była rozczarowana najbardziej. {battle beast 1, gold 70}
+
+== hydra_returns | Ciąg dalszy | need +hydra_book w=2.5
+Środkowa głowa czeka od wczoraj i stuka pazurem w rafę. Pyta o drugi tom.
+> Dać drugi tom
++ W zamian dała coś, co znalazła w brzuchu lewej. {gold 95, item sea_coral_crown}
+> Przyznać, że drugiego tomu nie napisano [50]
++ „To napiszę sama” postanowiła. Poprosiła tylko o atrament. Kałamarnica już się zgłosiła. {!soc 22, !unity 6}
+- Trzy głowy zgodziły się po raz pierwszy. {battle beast 1, gold 90}
+
+== sea_serpent_tax | Wąż w kanale | beast
+Wąż morski leży w poprzek przesmyku i mruży oczy w słońcu. Omijanie zajmie tydzień.
+> Połaskotać go pod brodą [50]
++ Rozciągnął się, ziewnął i zrobił miejsce. Z łusek odpadły mu dwie monety i skrzynka. {gold 50, goods 8}
+- To nie była broda. {dmg 45}
+> Czekać, aż słońce zajdzie
++ O zmroku zsunął się do wody bez słowa. {delay 3}
+> Uderzyć salwą [55 +warships.07]
++ Zostawił skórę. Rymarze nazywają ją cudem. {goods 35}
+- Salwa go obudziła. {battle beast 1, goods 40}
+
+== jelly_field | Pole meduz | beast
+Tysiące meduz, każda jak spadochron i każda świeci innym kolorem. Drzemią na drodze statków.
+> Przejść powoli między nimi [70]
++ Jak spacer po ogrodzie o północy. Skryba zapisał kolory. {!magic 12, !unity 4}
+- Jedna była w złym humorze. Reszta z solidarności. {!manpower -2}
+> Złowić kilka do lamp
++ Najładniejsze lampy w kraju, choć trzeba je karmić. {gold 45}
+
+== nest_of_wyrms | Jaskinia pełna syku | beast,isle
+W jaskini przy linii wody leży kłębowisko młodych smoków morskich. Śpią na czymś, co brzęczy, gdy oddychają.
+> Wyciągać monety po jednej [50]
++ Dwieście sześć monet, zanim któryś otworzył oko. {gold 100}
+- Sto siedem monet. {gold 45, !manpower -2}
+> Poczekać, aż wypłyną na żer
++ Cierpliwość brzęczy najgłośniej. {gold 75, delay 5}
+
+== bosun_beast | Bestia chce negocjować | beast,mystery
+Z wody wynurza się łeb wielki jak kuter i mówi chrapliwie: „Wy macie sól. Ja mam wasz poprzedni statek”.
+> Wymienić sól na statek
++ Statek był w lepszym stanie niż kiedy tonął. {!goods -10, t+1}
+> Zapytać, co z załogą
++ „Grają w karty. Nie chcą wracać”. Bestia oddała ich listy i zaległe wypłaty. {gold 40, !unity 5}
+> Odmówić stanowczo [45 +warships.07]
++ Bestia uszanowała stanowczość i odpłynęła. {!influence 5}
+- Bestia nie uszanowała. {battle beast 1, gold 80}
+
+== feeding_time | Pora karmienia | beast,fish
+Woda pod statkami ciemnieje. Coś otwiera się tam powoli, szeroko i z ogromną cierpliwością.
+> Pełne żagle [65 +warships.03]
++ Zamknęło się tuż za rufą. Zostało po tym mnóstwo ogłuszonych ryb. {food 50}
+- Zamknęło się tuż przed rufą. {dmg 65}
+> Wrzucić beczkę pieprzu [60]
++ Kichnęło. Statki poleciały milę, a z głębi wyleciało wszystko, co kiedykolwiek połknięto. {gold 100, wood 15, !food -5}
+- Lubi pieprz. {dmg 50}
+
+== egg_ship | Jajo na pokładzie | beast
+Rano na pokładzie leży jajo. Mokre, zielone i cięższe niż działo. Nikt się nie przyznaje.
+> Wysiedzieć je
++ Kucharz siedział dziewięć dni. Mały wąż morski śpi teraz w beczce i broni jej przed każdym. {!unity 9, mark sea_pet}
+> Oddać morzu
++ Coś pod wodą zamruczało z ulgą. {!unity 5, gold 30}
+> Zrobić jajecznicę
++ Dla całej floty, na trzy dni. Matka się nie dowiedziała. Jeszcze. {food 45}
+
+== pet_grown | Mały wąż podrósł | need +sea_pet w=2
+Nie mieści się już w beczce. Ani w szalupie. Patrzy na kucharza z miłością i holuje statki, gdy nikt nie prosi.
+> Pozwolić mu polować
++ Wrócił z siecią, kutrem i rybakiem. Rybaka oddano, z przeprosinami. {food 55, goods 10}
+> Nauczyć go rozpoznawać piratów [65]
++ Uczy się szybko. Czarna bandera wróciła w jego pysku, razem z kasą. {gold 90, item sea_pirate_flag}
+- Uczy się na przykładach. Pierwszym był Wasz oficer. {!manpower -1}
+> Wypuścić go na wolność
++ Kucharz płakał. Wąż wracał przez trzy wieczory, żeby pomachać ogonem. {!unity 11}
+
+== phantom_watch | Druga wachta | ghost
+O północy na pokład wychodzi druga wachta. Przezroczysta, zdyscyplinowana i dużo lepsza w wiązaniu węzłów.
+> Pozwolić im pracować
++ Rano statek był wyczyszczony, liny splecione, a żagle połatane pajęczyną. {dmg -50, !unity 3}
+> Zapytać, czego chcą [60]
++ Chcą dokończyć ostatni rejs. Port docelowy jest niedaleko, choć od dawna nie ma go na mapach. >>last_port
+- Chcą ciszy. {!unity -3}
+> Przepędzić święconą wodą [50]
++ Odeszli bez urazy, ale z sekstansem. {!eng -5}
+- Odeszli i zabrali ze sobą maszt. {dmg 45}
+
+== last_port | Port, którego nie ma | chain
+Molo, latarnie, tłum czekający z chusteczkami. Widma schodzą po trapie i znikają w ramionach.
+> Zejść na ląd razem z nimi [50]
++ Burmistrz wręczył klucz do miasta i płomień z latarni, bo „nam już niepotrzebny”. {item sea_last_lighthouse}
+- Kto zje kolację w porcie, którego nie ma, ten zostaje na śniadanie. {!manpower -3}
+> Zaczekać na redzie
++ O świcie nie było ani portu, ani latarni. Na wodzie została skrzynka podpisana „Za transport”. {gold 85, !unity 8}
+
+== ghost_fleet | Flota we mgle | ghost
+Dwanaście okrętów płynie bez wiatru. Z dział cieknie zielona mgła. Ostatni podnosi sygnał: „Swój czy obcy?”
+> Odpowiedzieć „swój” [55]
++ Przepuścili i zasalutowali. Przeszli przez Was, dosłownie, i zrobiło się tylko trochę zimno. {!unity 7, !magic 8}
+- „Hasło” brzmiał następny sygnał. {battle ghosts 3, gold 110}
+> Odpowiedzieć „obcy” i nabić działa [50 +warships.08]
++ Lubią uczciwość i dobrą walkę. {battle ghosts 1, gold 80, !magic 10}
+- Lubią uczciwość i długą walkę. {battle ghosts 4, gold 140}
+> Opuścić banderę do połowy
++ Dwanaście bander zrobiło to samo. Mgła zabrała je bez dźwięku. {!unity 9}
+
+== widow_light | Światło w oknie | ghost
+Na skale stoi domek ze świecą w oknie. Kobieta w czerni pyta każdego kapitana o to samo nazwisko.
+> Skłamać, że żyje [50]
++ Uśmiechnęła się i zgasiła świecę. Skała opadła pod wodę, a w szalupie leżały jej oszczędności. {gold 70}
+- „Wiem, że nie. Sama go pochowałam”. Zrobiło się wyraźnie chłodniej. {dmg 30}
+> Powiedzieć prawdę
++ Skinęła głową. „Tylko Wy mówicie prawdę”. Świeca od tej pory wskazuje Wam mielizny. {!unity 8, !magic 6}
+> Zostać na herbacie
++ Herbata przelatywała przez filiżanki, ale ciasto było prawdziwe. {food 8, !unity 5}
+
+== bone_oars | Wiosła z kości | ghost
+Długa łódź płynie równo, przy wiosłach siedzą szkielety. Bębniarz ma jeszcze kapelusz.
+> Przebić bęben [60]
++ Bez rytmu rozsypali się w stos, bardzo porządny. Kapelusz pasuje bosmanowi. {gold 55, !unity 4}
+- Bębniarz ma też drugi bęben. {battle ghosts 2, gold 80}
+> Wybijać własny rytm [50]
++ Zgrali się. Statki pędziły całą noc za łodzią, która robiła to dla czystej przyjemności. {!unity 7, survey 1}
+- Zgrali się aż za dobrze. O świcie bosman nie chciał puścić wiosła. {delay 3}
+
+== drowned_letter | Poczta topielców | ghost
+Skrzynka na listy przybita do dryfującej belki. W środku setka mokrych kopert, wszystkie zaadresowane.
+> Dostarczyć je
++ Zajmie to miesiące. Pierwsza wdowa oddała przy odbiorze to, co mąż kazał przekazać. {!influence 8, !unity 7, mark ghost_mail}
+> Przeczytać kilka [55]
++ „Kochanie, złoto jest pod piecem, piec jest pod latarnią”. {gold 80}
+- Każdy list kończy się słowami „kto czyta, ten odpisuje”. {!unity -5}
+> Dopisać swój i zamknąć
++ Skrzynka zadzwoniła cicho, jak każda poczta. {!unity 3}
+
+== mail_reward | Listonosz umarłych | need +ghost_mail w=2.5
+Z mgły wypływa blada łódź z torbą na dziobie. Listonosz bez twarzy uchyla czapki i podaje paczkę. „Od adresatów”.
+> Otworzyć od razu
++ Drobiazgi od stu rodzin: medalion, dzwonek, bochenek i worek monet, uzbieranych po jednej. {gold 100, !unity 6}
+> Zapytać, czy jest coś do Was [55]
++ Był. Od siebie samych, z przyszłości: „Nie bierzcie środkowej drogi”. {!magic 15, dmg -30}
+- Był. Rachunek. {!gold -20}
+
+== sunken_bell | Dzwon bije pod wodą | ghost,wreck
+Bije dwanaście razy. Potem trzynasty. Na trzynaste uderzenie zgasły wszystkie lampy.
+> Zejść po dzwon [50]
++ Sznur trzymał chłopiec, który nie wiedział, że można już przestać. Teraz wie. {item sea_drowned_bell, !unity 6}
+- Sznur trzymał ktoś, kto wie doskonale. {battle ghosts 2, item sea_drowned_bell}
+> Zapalić lampy i liczyć dalej
++ Doliczono do dwudziestu. Przy dwudziestym pierwszym wzeszło słońce. {!unity 4}
+
+== gambler_ghost | Trup z talią kart | ghost
+Siedzi na beczce, ma dziurę w piersi i pięć asów w rękawie. „Jedna partyjka. Stawką jest godzina”.
+> Zagrać [45]
++ Wygrana godzina: nikt się nie zestarzał, a trup dorzucił sakiewkę za towarzystwo. {gold 65, !magic 8}
+- Każdy na pokładzie ma jeden siwy włos więcej. {delay 2, !unity -2}
+> Wytknąć mu piątego asa [55]
++ „Nareszcie ktoś patrzy” ucieszył się i zapłacił za wszystkie oszukane partie. {gold 90}
+- Wstał. Nie należało mu kazać wstawać. {dmg 35}
+> Dać mu własną talię
++ Z sześcioma asami. Był wzruszony. {!unity 6}
+
+== cold_dinner | Kolacja na wraku | ghost
+W mesie wraku nakryto do stołu. Srebra lśnią, a przy każdym talerzu leży wizytówka z nazwiskiem Waszego oficera.
+> Usiąść do stołu [50]
++ Dania były wyborne, rozmowa ożywiona, choć jednostronna. Srebra pozwolono zabrać. {gold 75, food 10}
+- Deser był o nich. {!manpower -2}
+> Zamienić wizytówki
++ Gospodarze pogubili się w protokole, a gości wypuszczono z przeprosinami i butelką. {goods 14, !unity 5}
+
+== eye_of_storm | Oko cyklonu | storm
+Ściana chmur dookoła, a w środku słońce, motyle i zupełna cisza. Oko przesuwa się powoli.
+> Płynąć razem z okiem [65]
++ Tydzień pięknej pogody i widok na dno odsłonięte przez wichry. {gold 60, delay 4, !unity 4}
+- Oko mrugnęło. {dmg 55}
+> Przebić się przez ścianę [55 +warships.04]
++ Wyszli po drugiej stronie bez farby, ale z rekordem. {!influence 5, survey 1}
+- Ściana była grubsza niż na oko. {dmg 65}
+
+== lightning_mast | Piorun w maszcie | storm
+Piorun uderzył w maszt i został. Siedzi na topie, trzeszczy i oświetla wszystko na niebiesko.
+> Zwabić go do butelki [50]
++ Korek wytrzymał. {item sea_storm_bottle}
+- Korek nie wytrzymał. {dmg 40}
+> Korzystać ze światła
++ Płynęli nocą jak w dzień i minęli trzy mielizny, których nikt nie widział. {!eng 10, survey 1}
+> Spuścić go po łańcuchu do wody
++ Wypłynęło mnóstwo ryb, ugotowanych na miękko. {food 40}
+
+== storm_child | Dziecko burzy | storm,mystery
+Na bukszprycie siedzi dziewczynka z deszczu. Płacze, bo zgubiła chmurę.
+> Pomóc szukać [65]
++ Chmura drzemała za cyplem. Dziewczynka uściskała maszt, a burze od tamtej pory grzecznie skręcają. {!unity 8, !magic 10}
+- Chmura szukała jej także. {dmg 45}
+> Rozśmieszyć ją
++ Śmieje się tęczą. Bosman twierdzi, że na jej końcu naprawdę stał garnek. {gold 60}
+> Wycisnąć do beczki
++ Świeża woda na miesiąc i wyrzuty sumienia na dłużej. {food 12, !unity -5}
+
+== waterspouts | Pięć trąb wodnych | storm
+Tańczą. Nie da się tego nazwać inaczej: parami, z ukłonem, a piąta nie ma pary.
+> Zatańczyć z piątą [40 +ships.03]
++ Statek zatoczył trzy pełne koła, ukłonił się i dostał od partnerki skrzynię z dna. {gold 110, !unity 6}
+- Nadepnęli jej na stopę. {dmg 70}
+> Przemknąć w przerwie między tańcami [65]
++ W powietrzu wisiało akurat sporo ryb. {food 25}
+- Orkiestra zagrała bis. {dmg 45}
+
+== storm_refuge | Zatoka w czasie burzy | storm
+Do jedynej spokojnej zatoki ciśnie się pięć statków, a miejsca jest na trzy.
+> Wpuścić mniejszych i zostać na wejściu [60 +warships.04]
++ Osłonili cztery załogi własnymi burtami. Takie rzeczy rozchodzą się po portach. {dmg 20, !influence 12}
+- Osłonili. Kosztowało to jeden z kadłubów. {dmg 65, !influence 12}
+> Zająć najlepsze miejsce [70 +warships.05]
++ Sucho, spokojnie i trochę wstyd. {!unity -3, goods 6}
+- Miejsce już ktoś uważał za swoje. {battle raiders 1, goods 20}
+> Zorganizować wspólną kuchnię
++ Pięć załóg, jeden kocioł i sto przepisów na zupę. {!unity 8, goods 10}
+
+== thunder_forge | Kuźnia piorunów | storm,isle
+Na szczycie skały coś kuje. Każde uderzenie to grzmot, a między nimi słychać fałszywe pogwizdywanie.
+> Wejść na górę [55]
++ Kowal bez twarzy oglądał ich broń, cmokał i kilka sztuk poprawił. {alloys 25, !eng 8}
+- Trafili na zmianę ognia. {!manpower -1, dmg 20}
+> Zbierać iskry na dole
++ Iskry zastygają w kawałki twardego, niebieskiego metalu. {ore 25, !magic 10}
+
+== broken_rudder | Ster odpłynął | storm
+Fala zabrała ster w całości, z kołkami. Płynie teraz obok, trochę szybciej od Was.
+> Gonić ster [55]
++ Dogonili go w zatoczce, gdzie morze najwyraźniej składa wszystko, co zabrało. {wood 25, gold 45}
+- Ster ma lepsze wyczucie wiatru. {delay 4}
+> Zrobić nowy z drzwi kajuty
++ Statek skręca, skrzypi i gdy się zapomni, otwiera się w prawo. {!eng 8, dmg 5}
+
+== rain_of_frogs | Trzy dni deszczu | storm
+Pada trzeci dzień. Szalupy są pełne wody, w kieszeniach pływają kijanki, a kucharz gotuje bez dolewania.
+> Napełnić wszystkie beczki
++ Świeżej wody będzie na dwie wyprawy. {food 25}
+> Sprawdzić, czemu chmura stoi w miejscu [60]
++ Zaczepiła o szczyt skały. Po odczepieniu poleciała dalej, a na skale zostało gniazdo pełne błyskotek. {gold 65}
+- Chmura nie lubi, gdy się ją popycha. {dmg 35}
+
+== st_elmo | Zimne ognie | storm,ghost
+Niebieskie płomyki tańczą po rejach. Jeden zeskoczył bosmanowi na palec i siedzi.
+> Zapytać go o pogodę
++ Mrugnął dwa razy na tak. Burza przyszła dokładnie o czasie, kiedy statki stały już w zatoce. {!unity 6, !magic 6}
+> Pozwolić mu prowadzić [55]
++ Do rana doprowadził ich do rozbitka z własną skrzynią i dobrym humorem. {gold 60, !unity 3}
+- Doprowadził ich do swoich krewnych. {dmg 40}
+
+== wave_wall | Ściana wody | storm
+Horyzont się podnosi. Nie chmura i nie ląd. Jest cicho, bo cały dźwięk jest po drugiej stronie.
+> Dziobem do fali [60 +warships.03]
++ W górę, w górę, w górę, a potem długo w dół. Na szczycie widać było pół świata. {survey 2, dmg 10, !unity 6}
+- W górę, w górę i na bok. {dmg 75}
+> Schować się za wyspą [70]
++ Fala przeszła bokiem i zostawiła na szczycie wyspy cały statek kupiecki, w całości. {goods 30, wood 25}
+- Fala uznała, że wyspa jest dekoracją. {dmg 60}
+
+== rival_greeting | Obca bandera | need +rival w=3
+Druga wyprawa stoi na kotwicy pół mili dalej. Tamten kapitan także patrzy przez lunetę i także nie wie, co dalej.
+> Wymienić nowiny i zapasy
++ Wymieniono mapy, suchary i trzy niecenzuralne dowcipy. {food 15, survey 1, !influence 5}
+> Zaproponować wspólne poszukiwania [65]
++ Cztery oczy, dwie sieci i jeden wrak do podziału. {gold 65}
+- Tamci zgodzili się szukać. Osobno i szybciej. {delay 3}
+> Podsłuchać ich nocą [55]
++ Szukają tego samego co Wy, tylko lepiej wiedzą gdzie. >>three_rocks
+- Oni przypłynęli podsłuchać Was. Spotkano się w połowie drogi i było niezręcznie. {!influence -2}
+
+== rival_wreck | Cudze kłopoty | need +rival w=2
+Statek obcej wyprawy siedzi na skałach. Druga załoga macha na przemian białą chustą i pięściami.
+> Ściągnąć ich ze skał [70 +transports.04]
++ Kapitan podarował beczkę najlepszego trunku i słowo, które może się kiedyś przydać. {goods 12, !influence 9}
+- Zeszli, a Wy weszliście. {dmg 40, !influence 6}
+> Kupić ich ładunek, póki nie zamókł
++ Sprzedali tanio i z ulgą. {!gold -15, goods 25, gold 30}
+> Życzyć szczęścia
++ Odpowiedź była długa i szczegółowa. {!influence -4}
+
+== leaving_map | Koniec mapy | need distance>=3
+Pergamin się skończył. Dalej jest już tylko stół. Sternik pyta, czy płynąć po stole.
+> Po stole [55 +ships.03]
++ Za krawędzią mapy leży ocean, którego nikt nie nazwał, i wyspa, która na to czekała. {gold 90, survey 3, !influence 6}
+- Za krawędzią jest krawędź. {dmg 60}
+> Dorysować kawałek i zawrócić w porządku
++ Mapa świata jest dziś o dłoń szersza. {!eng 16, !influence 6}
+
+== far_people | Ludzie zza wody | need distance>=3
+Łodzie z dziobami w kształcie ptaków otaczają statki. Ich przywódczyni dotyka burty i pyta o coś, co brzmi jak „nareszcie?”.
+> Odpowiedzieć „nareszcie” [70]
++ Czekali na kogokolwiek zza wody od siedmiu pokoleń. Mieli dużo czasu, żeby przygotować prezenty. {gold 80, goods 30, !influence 10}
+- Wymowa zmienia znaczenie. Bardzo. {!manpower -2, dmg 25}
+> Wymienić się mapami
++ Ich mapa zaczyna się tam, gdzie kończy się nasza. {survey 3, !eng 14}
+
+== deep_city | Miasto w głębinie | need distance>=3 | tags mystery
+Woda jest tak czysta, że widać dachy, place i procesję świateł, która właśnie zatrzymała się i patrzy w górę.
+> Spuścić dary na linach [65]
++ Liny wróciły z czymś innym na końcu. Zawsze trochę cenniejszym. {!goods -10, gold 100, item sea_sunken_seal}
+- Liny wróciły zawiązane w supeł, a supeł był obraźliwy. {!influence -3}
+> Zejść w dzwonie nurkowym [40]
++ Przyjęto ich jak gości z nieba. {item sea_tidemother_tear, !magic 20}
+- Gości z nieba się nie wypuszcza. {!manpower -4}
+> Zgasić światła i odpłynąć na wiosłach
++ Niektórych drzwi nie otwiera się za pierwszym razem. {!unity 6}
+
+== heavy_hold | Ładownia ciąży | need +laden
+Statki siedzą głęboko i czerpią wodę przy każdej większej fali. Bosman patrzy na ładunek, potem na horyzont.
+> Wyrzucić część towaru
++ Lżej, szybciej i trochę szkoda. {!gold -10, !unity 3}
+> Rozłożyć ciężar na nowo [70 +transports.05]
++ Trzy godziny przeklinania i wszystko leży, jak powinno. Znalazło się nawet miejsce na więcej. {goods 10}
+- Beczka wyrwała się w najgorszym momencie. {dmg 40}
+> Zbudować tratwę [55]
++ Płynie za rufą i wiezie to, co się nie zmieściło. {wood 15, gold 15}
+- Płynęła za rufą. Do wczoraj. {}

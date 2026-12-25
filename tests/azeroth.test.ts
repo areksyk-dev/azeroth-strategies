@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { readCampaign } from "../src/core/data/compose";
-import { validateAll } from "../src/core/data/validate";
+import { validateAll, validateItems } from "../src/core/data/validate";
 import { ensureCities } from "../src/core/geo/cities";
 import { pointInRing } from "../src/core/geo/geometry";
 import { Engine } from "../src/core/sim/engine";
 import { fromSave, toSave } from "../src/core/sim/save";
 import type { WildsDef } from "../src/core/data/wilds";
+import { grantItem } from "../src/core/sim/items";
 import type { GameData, WorldDef } from "../src/core/data/types";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -114,5 +115,19 @@ describe("dense lands", () => {
       for (const s of w.settlements) (expect(names.has(s.name), s.name).toBe(false), names.add(s.name));
       for (const r of w.regions) expect(w.settlements.filter((s) => s.region === r.id).length, r.id).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("relics", () => {
+  it("give a monthly income; a unique one is found only once", async () => {
+    const data = await campaign("azeroth");
+    data.content.items = load("content/items.json");
+    expect(validateItems(data.content)).toEqual([]);
+    const { state } = Engine.newGame(data), engine = new Engine(data, state);
+    const before = engine.monthlyBalance("f_crown").total.gold;
+    expect(grantItem(data.content, state, "f_crown", "sea_merchant_king_ring", "test")?.name).toBeTruthy();
+    expect(engine.monthlyBalance("f_crown").total.gold - before).toBe(6);
+    expect(grantItem(data.content, state, "f_orgrimmar", "sea_merchant_king_ring", "test")).toBeUndefined();
+    expect(grantItem(data.content, state, "f_orgrimmar", "sea_pearl_string", "test")).toBeDefined();
   });
 });

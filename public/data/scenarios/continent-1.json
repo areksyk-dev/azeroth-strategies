@@ -200,6 +200,34 @@
         "influence": 80,
         "manpower": 40
       }
+    },
+    {
+      "id": "f_steamwheedle",
+      "profile": "steamwheedle",
+      "name": "Steamwheedle Cartel",
+      "adjective": "Steamwheedle",
+      "color": "#3f9a7a",
+      "playable": false,
+      "ai": "none",
+      "capital": "r_region_30_iii",
+      "regions": [],
+      "resources": {
+        "gold": 800,
+        "food": 300,
+        "wood": 300,
+        "stone": 200,
+        "ore": 200,
+        "alloys": 100,
+        "goods": 200,
+        "mana": 80,
+        "research": 0,
+        "unity": 0,
+        "influence": 0,
+        "manpower": 0
+      },
+      "enclave": {
+        "city": "s_booty_bay"
+      }
     }
   ]
 }

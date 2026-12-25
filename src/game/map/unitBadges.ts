@@ -96,7 +96,9 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
     roundRect(ctx, x, y, w, h, 10); ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,0.12)";
     roundRect(ctx, x + 3, y + 3, w - 6, h / 2 - 3, 7); ctx.fill();
-    // Crossed swords, then the strength.
+    // Crossed swords, then the strength. Ships only show how many they are.
+    const swords = kind !== "ship";
+    if (swords) {
     ctx.save();
     ctx.translate(x + 19, y + h / 2);
     ctx.strokeStyle = mix(ring, "#ffffff", 0.3); ctx.lineWidth = 3.5;
@@ -106,11 +108,12 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
       ctx.restore();
     }
     ctx.restore();
+    }
     ctx.fillStyle = GLYPH;
-    ctx.font = `bold ${power.length > 4 ? 22 : 26}px Georgia, serif`;
+    ctx.font = `bold ${!swords ? 32 : power.length > 4 ? 22 : 26}px Georgia, serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(power, x + 64, y + h / 2 + 1);
+    ctx.fillText(power, swords ? x + 64 : cx, y + h / 2 + 1);
   }
   return c;
 }

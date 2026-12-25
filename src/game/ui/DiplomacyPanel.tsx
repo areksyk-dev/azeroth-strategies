@@ -6,6 +6,7 @@ import { formatDate } from "../../core/sim/engine";
 import { ATTITUDE_NAMES, type DiplomacyAct, type EnvoyTask, type Evaluation, type Line, type Pact, type PeaceTerm, type Proposal, type WarState } from "../../core/sim/diplomacy";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
+import { EnclaveSection } from "./EnclaveSection";
 import "./diplomacy.css";
 
 type Tab = "factions" | "wars" | "inbox" | "federation" | "council" | "realm";
@@ -28,6 +29,7 @@ const PROPOSAL_TITLES: Record<Proposal["kind"], string> = {
   fedVote: "Głosowanie w federacji",
   councilJoin: "Zaproszenie do Rady Azeroth",
   councilVote: "Głosowanie w Radzie Azeroth",
+  trade: "Propozycja wymiany",
 };
 
 const sign = (v: number) => (v > 0 ? `+${v}` : `${v}`);
@@ -80,11 +82,12 @@ function Confirm({ label, warn, onConfirm, disabled, danger }: { label: string; 
   </div>;
 }
 
-export function DiplomacyPanel({ data, engine, onCommand, onClose }: {
+export function DiplomacyPanel({ data, engine, onCommand, onClose, onTrade }: {
   data: GameData;
   engine: Engine;
   onCommand: (command: Command) => void;
   onClose: () => void;
+  onTrade: (partner: Id) => void;
 }) {
   const d = engine.diplomacy;
   const me = engine.state.player;
@@ -128,7 +131,7 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose }: {
             </li>;
           })}
         </ul>
-        {selected && <FactionView data={data} engine={engine} target={selected} act={act} goWars={() => setTab("wars")} />}
+        {selected && <FactionView data={data} engine={engine} target={selected} act={act} onCommand={onCommand} goWars={() => setTab("wars")} onTrade={onTrade} />}
       </div> : <p className="dip-empty">Nie znamy jeszcze żadnej frakcji. Wyślij zwiadowców: kontakt nawiązuje się, gdy zobaczymy ich miasta, obóz lub oddziały.</p>)}
       {tab === "wars" && <WarsView data={data} engine={engine} act={act} />}
       {tab === "inbox" && <InboxView data={data} engine={engine} act={act} />}
@@ -139,7 +142,7 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose }: {
   </aside>;
 }
 
-function FactionView({ data, engine, target, act, goWars }: { data: GameData; engine: Engine; target: Id; act: (a: DiplomacyAct) => void; goWars: () => void }) {
+function FactionView({ data, engine, target, act, goWars, onTrade, onCommand }: { onCommand: (command: Command) => void; data: GameData; engine: Engine; target: Id; act: (a: DiplomacyAct) => void; goWars: () => void; onTrade: (partner: Id) => void }) {
   const d = engine.diplomacy;
   const me = engine.state.player;
   const prof = d.profile(target);
@@ -160,12 +163,13 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
   const ourSubject = lord === me;
   const pacts = d.pactsBetween(me, target);
   const theirCities = engine.owned(target);
+  const enclave = d.enclave(target);
   return <div className="dip-detail">
     <header className="dip-head parchment">
       <span className="dip-swatch big" style={{ background: data.scenario.factions.find((x) => x.id === target)?.color }} />
       <div>
         <h3>{d.name(target)}</h3>
-        <p className="muted">{d.def.blocs[prof.bloc]?.name ?? prof.bloc}{prof.leader ? ` · przywódca: ${prof.leader}` : ""}{d.nomadic(target) ? " · koczownicy" : ""}
+        <p className="muted">{d.def.blocs[prof.bloc]?.name ?? prof.bloc}{prof.leader ? ` · przywódca: ${prof.leader}` : ""}{d.nomadic(target) ? " · koczownicy" : enclave ? " · neutralna enklawa" : ""}
           {lord ? ` · ${d.def.treaties[d.subjectPact(target)!.kind].name}: ${d.name(lord)}` : ""}{d.fed.of(target) ? ` · ${d.fed.of(target)!.name}` : ""}{d.council.member(target) ? " · Rada Azeroth" : ""}</p>
         {prof.desc && <p>{prof.desc}</p>}
         <div className="dip-traits">
@@ -174,6 +178,7 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
       </div>
       <div className="dip-attitude"><small>Postawa wobec nas</small><b>{ATTITUDE_NAMES[d.attitude(target, me)]}</b>
         {war && <button type="button" className="dip-chip neg" onClick={goWars}>W stanie wojny</button>}
+        <button type="button" className="city-button" onClick={() => onTrade(target)}>Handluj</button>
         {truce && <span className="dip-chip">Rozejm: {truce.monthsLeft} mies.</span>}
       </div>
     </header>
@@ -191,6 +196,8 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
       <div className="dip-meter"><div className="dip-meter-head"><Icon name="coins" size={14} /><span>Przysługi</span><b>{owed} / {d.favors(target, me)}</b></div><small className="muted">Winni nam / my winni im</small></div>
       {seeEconomy && <div className="dip-meter"><div className="dip-meter-head"><Icon name="castle" size={14} /><span>Miasta · siła</span><b>{theirCities.length} · {seeArmies ? d.power(target) : "?"}</b></div></div>}
     </section>
+
+    {enclave && <EnclaveSection data={data} engine={engine} enclave={target} onCommand={onCommand} />}
 
     {ourSubject && <section className="leadership-section">
       <h3>Nasz podległy</h3>
@@ -221,6 +228,7 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
           const check = d.canPropose(me, target, k);
           if (!check.ok && check.reason === "Ten układ już obowiązuje.") return null;
           if (k === "protection" && !d.hasTrait(target, "racketeer")) return null;
+          if (enclave && !engine.enclaves.def(target)?.treaties.includes(k)) return null;
           const ev = d.hasTrait(target, "noDiplomacy") ? undefined : d.evaluateTreaty(me, target, k, useFavors ? owed : 0);
           return <article key={k} className="dip-treaty parchment">
             <h4><Icon name={t.icon} size={15} /> {t.name}</h4>
@@ -253,12 +261,12 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
       <div className="dip-actions">
         <ActionCard data={data} engine={engine} target={target} action="gift" act={act} gold={gift}
           extra={<select value={gift} onChange={(e) => setGift(Number(e.currentTarget.value))} aria-label="Wartość daru">{[25, 50, 100, 200].map((g) => <option key={g} value={g}>{g} złota{g >= d.def.rules.giftFavorGold ? " (+przysługa)" : ""}</option>)}</select>} />
-        <ActionCard data={data} engine={engine} target={target} action={rel?.rival ? "unrival" : "rival"} act={act} />
+        {!enclave && <ActionCard data={data} engine={engine} target={target} action={rel?.rival ? "unrival" : "rival"} act={act} />}
         <ActionCard data={data} engine={engine} target={target} action={rel?.embargo ? "unembargo" : "embargo"} act={act} />
         <ActionCard data={data} engine={engine} target={target} action="insult" act={act} danger />
-        <ActionCard data={data} engine={engine} target={target} action="denounce" act={act} />
+        {!enclave && <ActionCard data={data} engine={engine} target={target} action="denounce" act={act} />}
         <ActionCard data={data} engine={engine} target={target} action="apologize" act={act} />
-        <ActionCard data={data} engine={engine} target={target} action="demandTribute" act={act} evaluation={d.evaluateDemand(me, target, "tribute")} danger />
+        {!enclave && <ActionCard data={data} engine={engine} target={target} action="demandTribute" act={act} evaluation={d.evaluateDemand(me, target, "tribute")} danger />}
         {d.claimsOn(me, target).length > 0 && <UltimatumCard data={data} engine={engine} target={target} act={act} />}
       </div>
       <div className="dip-envoy parchment">
@@ -271,9 +279,9 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
       </div>
     </section>
 
-    <SpySection data={data} engine={engine} target={target} act={act} />
+    {!enclave && <SpySection data={data} engine={engine} target={target} act={act} />}
     {d.hasTrait(target, "racketeer") && <MercenarySection data={data} engine={engine} band={target} act={act} />}
-    <FederationInvite engine={engine} target={target} act={act} />
+    {!enclave && <FederationInvite engine={engine} target={target} act={act} />}
 
     {!d.nomadic(target) && theirCities.length > 0 && <section className="leadership-section">
       <h3>Roszczenia</h3>
@@ -297,7 +305,7 @@ function FactionView({ data, engine, target, act, goWars }: { data: GameData; en
       {d.claimsOf(target).some((x) => engine.ownerOf(x.city) === me) && <p className="neg">Roszczą sobie nasze miasta: {d.claimsOn(target, me).map((x) => engine.cityById.get(x.city)?.name).join(", ")}.</p>}
     </section>}
 
-    {!war && <WarDeclaration data={data} engine={engine} target={target} act={act} />}
+    {!war && !enclave && <WarDeclaration data={data} engine={engine} target={target} act={act} />}
   </div>;
 }
 
@@ -467,6 +475,7 @@ function InboxView({ data, engine, act }: { data: GameData; engine: Engine; act:
     if (p.kind === "treaty" && p.inverse && p.treaty) body = `Proszą, byśmy przyjęli ich pod naszą opiekę: ${d.def.treaties[p.treaty].name}.`;
     if (p.kind === "fedFound") body = p.federation ? `Zaproszenie do federacji ${d.fed.all().find((x) => x.id === p.federation)?.name ?? ""}.` : `Propozycja założenia federacji${p.name ? ` „${p.name}”` : ""}.`;
     if (p.kind === "fedVote") { const v = d.fed.of(me)?.vote; body = v ? `Wniosek ${d.name(v.by)}: ${({ invite: "zaproszenie", expel: "wykluczenie", centralize: "centralizacja", succession: "zmiana sukcesji", warVote: "zmiana zasad wojny" } as const)[v.kind]}${v.target ? ` (${d.name(v.target)})` : ""}. Przyjmij = głos za.` : "Głosowanie zakończone."; }
+    if (p.kind === "trade" && p.offer) { const list = (items: typeof p.offer.give) => items.map((i) => engine.trade.itemName(i, p.offer!.months)).join(", "); body = `Dają nam: ${list(p.offer.give)}. Chcą: ${list(p.offer.take)}.`; }
     if (p.kind === "councilJoin") body = "Zasiądziemy w Radzie Azeroth: głos w sprawach świata, ale uchwały będą nas wiązać.";
     if (p.kind === "councilVote") { const v = d.council.state?.vote; body = v ? `${v.repeal ? "Uchylenie: " : ""}${d.def.resolutions[v.resolution]?.name}${v.target ? ` (${d.name(v.target)})` : ""}: ${d.def.resolutions[v.resolution]?.desc} Przyjmij = głos za.` : "Głosowanie zakończone."; }
     return <article key={p.id} className="dip-proposal parchment">

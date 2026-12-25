@@ -59,6 +59,15 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
     warnings.push("Zapis przeniesiono na wspólną mapę: drugi kontynent zaczyna od stanu początkowego.");
   } else if (save.worldDataVersion !== data.world.dataVersion)
     warnings.push(`Dane świata zmieniły się od zapisu (wersja ${save.worldDataVersion} → ${data.world.dataVersion}). Nowe miejsca dostały stan początkowy.`);
+  // A save from before the neutral enclaves: they move in now.
+  const enclaves = data.scenario.factions.filter((f) => f.enclave && !state.factions[f.id]);
+  if (enclaves.length) {
+    const fresh = createInitialState(data.world, data.content, data.scenario);
+    for (const { id } of enclaves) {
+      state.factions[id] = fresh.factions[id];
+      state.factionOrder.push(id);
+    }
+  }
   // Reconcile with the current world: drop removed cities, add new ones as unheld.
   for (const id of Object.keys(state.cities)) if (!data.world.settlements.some((s) => s.id === id)) delete state.cities[id];
   for (const s of data.world.settlements) if (!state.cities[s.id]) state.cities[s.id] = { owner: null, level: 0, pop: 0, buildings: [] };

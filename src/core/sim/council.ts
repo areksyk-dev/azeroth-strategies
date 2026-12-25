@@ -105,6 +105,7 @@ export class CouncilSystem {
     const lines: Line[] = [];
     const push = (label: string, value: number) => { if (Math.round(value)) lines.push({ label, value: Math.round(value) }); };
     push("Głos w sprawach świata", 15);
+    if (this.d.enclave(f)) push("Neutralna enklawa", -1000);
     push("Opinia o zwołującym", this.d.opinion(f, founder) / 4);
     if (this.d.traits(f).includes("isolationist")) push("Izolacja", -40);
     if (this.d.hasTrait(f, "outlaw")) push("Wyjęci spod prawa", -1000);
@@ -129,6 +130,7 @@ export class CouncilSystem {
     if (c.vote) return { ok: false, reason: "Trwa głosowanie." };
     const def = this.d.def.resolutions[resolution];
     if (!def) return { ok: false, reason: "Nieznana uchwała." };
+    if (target && this.d.enclave(target)) return { ok: false, reason: "Rada nie rozstrzyga o neutralnych enklawach." };
     if (def.needsTarget && (!target || !this.e.state.factions[target])) return { ok: false, reason: "Wskaż frakcję." };
     const exists = this.inForce(resolution, def.needsTarget ? target : undefined);
     if (repeal && !exists) return { ok: false, reason: "Ta uchwała nie obowiązuje." };

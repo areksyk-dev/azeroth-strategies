@@ -523,7 +523,7 @@ export class WildsSystem {
     e.state.units = e.state.units.filter((x) => x !== u);
   }
 
-  notify(f: FactionState, n: { title: string; text: string; lines: string[]; city?: Id; button?: string; battle?: number }) {
+  notify(f: FactionState, n: { title: string; text: string; lines: string[]; city?: Id; button?: string; battle?: number; seaBattle?: number }) {
     const e = this.engine;
     if (f.id !== e.state.player) return;
     const list = (f.notices ??= []);

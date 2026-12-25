@@ -1,3 +1,4 @@
+import { DEFAULT_ENCLAVES } from "../../core/sim/enclaves";
 import type { Engine } from "../../core/sim/engine";
 import { armyPower, formatPower } from "../../core/battle/profiles";
 import { equippedCompany } from "../../core/sim/armory";
@@ -5,6 +6,7 @@ import { companyProfile } from "../../core/sim/companies";
 import { leaderRank } from "../../core/sim/leaders";
 import { legProgress, pointAlong, remainingRoute, travelLine } from "../../core/geo/unitPos";
 import { unitBadgeTexture } from "./unitBadges";
+import { Course, Fleets, seaScale } from "./Fleets";
 import { WildMarkers } from "./WildMarkers";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
@@ -65,6 +67,8 @@ interface Props {
   onEnterCity?: (id: Id) => void;
   /** Right click on a city's territory. */
   onOrder?: (city: Id, at: { x: number; y: number }) => void;
+  /** A click on an own ship at sea. */
+  onFleets?: () => void;
   /** Right click on a unit. */
   onContext?: (m: MapMenu) => void;
 }
@@ -209,6 +213,7 @@ export function MapView(props: Props) {
           <SettlementYields data={props.data} state={props.state} />
           <SeaLabels world={props.data.world} />
           <Harbors data={props.data} state={props.state} />
+          <Fleets data={props.data} state={props.state} engine={props.engine} height={H.road + 1} dayFraction={props.dayFraction} onOpen={props.onFleets} />
           <AreaLabels data={props.data} terrain={props.mode === "terrain"} scenic={scenic} />
         </>
       </Canvas>
@@ -1038,7 +1043,9 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const from = unit.leg?.from, to = unit.leg?.to;
-  const line = useMemo(() => from && to ? travelLine(graph, data.world, { from, to }) : [], [graph, data.world, from, to]);
+  const sea = unit.leg?.sea;
+  // The course is rebuilt only when it changes, not with every day of the game.
+  const line = useMemo(() => from && to ? travelLine(graph, data.world, { from, to, sea }) : [], [graph, data.world, from, to, !!sea]); // eslint-disable-line react-hooks/exhaustive-deps
   const parked = data.world.settlements.find((city) => city.id === unit.at)?.pos ?? [0, 0];
   const target: Vec2 = [parked[0] + slot, parked[1] + 18];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
@@ -1046,19 +1053,20 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const leader = unit.leader != null ? state.factions[unit.faction]?.leaders.find((l) => l.id === unit.leader) : undefined;
   const power = unit.kind === "army" && unit.companies?.length
     ? armyPower(unit.companies.flatMap((id, slot) => {
-        const definition = data.content.companies?.find((company) => company.id === id);
+        const definition = (data.content.companies?.find((company) => company.id === id) ?? DEFAULT_ENCLAVES.companies.find((company) => company.id === id));
         return definition ? [{ company: equippedCompany(companyProfile(definition, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear), men: unit.companyMen?.[slot] }] : [];
       }), leader ? leaderRank(leader).level : 0)
     : 0;
   // The badge: same glossy style as the wild monsters, strength in a pill underneath.
   const shownPower = unit.kind === "raiders" ? unit.raid?.strength ?? 0 : power;
   const pill = shownPower ? formatPower(shownPower) : undefined;
-  const badge = useMemo(() => unitBadgeTexture(unit.kind, color, pill), [unit.kind, color, pill]);
+  const badge = useMemo(() => unitBadgeTexture(sea ? "ship" : unit.kind, color, sea ? undefined : pill), [!!sea, unit.kind, color, pill]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef(true);
   const heading = useRef<[number, number]>([0, 0]);
-  useFrame((_s, dt) => {
+  useFrame(({ camera }, dt) => {
     const g = ref.current;
     if (!g) return;
+    g.scale.setScalar(sea ? seaScale(camera.position.y) : 1);
     if (unit.leg) {
       const p = legProgress(unit.leg, dayFraction());
       const [x, z] = pointAlong(line, p);
@@ -1077,6 +1085,8 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   });
   const size = selected ? 29 : 24;
   return (
+    <>
+    {sea && unit.faction === state.player && <Course path={line} color="#ffe7a3" height={H.road + 1} />}
     <group
       ref={ref}
       name={unitMarkerName(unit.id)}
@@ -1097,7 +1107,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
           <meshBasicMaterial color="#ffe9a8" side={THREE.DoubleSide} depthTest={false} transparent />
         </mesh>
       )}
-      {(unit.kind === "army" || unit.kind === "raiders") && (
+      {(unit.kind === "army" || unit.kind === "raiders") && !sea && (
         <MarchingSquad companies={unit.companies?.length ?? 3} color={color} moving={() => !!unit.leg} heading={() => heading.current} />
       )}
       <mesh position={[0, 0, (size / badge.aspect - size) / 2]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={20}>
@@ -1105,6 +1115,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
         <meshBasicMaterial map={badge.tex} transparent depthTest={false} depthWrite={false} />
       </mesh>
     </group>
+    </>
   );
 }
 

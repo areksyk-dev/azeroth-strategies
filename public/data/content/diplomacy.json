@@ -826,8 +826,7 @@
     "greed": 0.9,
     "caution": 0.6,
     "loyalty": 0.4
-   },
-   "leader": "Trade Prince Gallywix"
+   }
   },
   "kaluak": {
    "name": "Kalu'ak",
@@ -1403,6 +1402,18 @@
   }
  ],
  "modifiers": {
+  "tradesWithEnemy": {
+   "name": "Handlują z naszym wrogiem",
+   "value": -10,
+   "months": 24,
+   "stack": 3
+  },
+  "brokeContract": {
+   "name": "Zerwali kontrakt handlowy",
+   "value": -20,
+   "months": 36,
+   "stack": 2
+  },
   "gift": {
    "name": "Dar",
    "value": 10,

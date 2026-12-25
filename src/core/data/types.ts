@@ -347,6 +347,8 @@ export interface ContentDef {
   /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
   wilds?: WildsDef;
   companies?: CompanyDef[];
+  /** Relics realms can own (content/items.json). */
+  items?: import("./items").ItemDef[];
   /** Ports and the sea (content/naval.json). */
   naval?: import("./naval").NavalDef;
   /** Relations, treaties and wars (content/diplomacy.json). */
@@ -385,6 +387,8 @@ export interface FactionDef {
   resources: ResourceBag;
   /** A nomadic faction (bandits) holds no land: one camp, from which it raids nearby towns. */
   nomadic?: { camp: Id };
+  /** A neutral enclave: lives in one town without owning it and stays there whoever holds it (content/enclaves.json). */
+  enclave?: { city: Id };
   /** Lore profile in content/diplomacy.json (bloc, ideology, traits). */
   profile?: Id;
 }

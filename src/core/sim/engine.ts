@@ -12,9 +12,13 @@ import { BASE_ARMY_CAPACITY, companyCommandCost, companyLevels, companyName, com
 import { citySpecializations, landObstacle, specializationBonus, type CitySpecialization } from "./cityPolicy";
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
+import { itemIncome } from "./items";
+import { NavalSystem, type NavalCommand } from "./naval";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { WarSystem } from "./war";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
+import { TradeSystem, type TradeAct } from "./trade";
+import { DEFAULT_ENCLAVES, EnclaveSystem, type EnclaveAct } from "./enclaves";
 import type { Placement } from "../battle/sim";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Leader, type Project, type Unit } from "./state";
 
@@ -53,6 +57,9 @@ export type Command =
   | { type: "occupy"; faction: Id; unit: number }
   | { type: "cancel"; faction: Id; project: number }
   | { type: "diplomacy"; faction: Id; act: DiplomacyAct }
+  | NavalCommand
+  | { type: "trade"; faction: Id; act: TradeAct }
+  | { type: "enclave"; faction: Id; act: EnclaveAct }
   | WildsCommand;
 
 export interface CommandResult {
@@ -61,6 +68,7 @@ export interface CommandResult {
 }
 
 const MAX_LOG = 200;
+const MERCENARY = "Najemnicy służą w swoim składzie: nie można ich dzielić, łączyć ani przezbrajać.";
 const BASE_MILITARY_CAPACITY = 12;
 
 const LEADER_NAMES = ["Aldric Voss", "Brenna Hale", "Corwin Ash", "Dara Finch", "Edric Thorn", "Fenna Marsh", "Garrick Lowe", "Hilda Crane", "Ivor Stone", "Jessa Reed", "Kellan Rook", "Lysa Dunn"];
@@ -101,7 +109,8 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
     factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [], leaders: [] };
     // A faction starts holding the main town of each of its starting subregions, fully built.
     // A nomadic faction holds nothing: it lives in its camp (set up by the wilds) and only raids.
-    if (f.nomadic) {
+    // So does a neutral enclave: it lives in a town that belongs to someone else, or to nobody.
+    if (f.nomadic || f.enclave) {
       engine.research.initialize(factions[f.id], true);
       continue;
     }
@@ -168,10 +177,15 @@ export class Engine {
   readonly companyById: ReadonlyMap<Id, CompanyDef>;
   /** Monsters, events, dungeons and bandit camps. */
   readonly wilds: WildsSystem;
+  readonly naval: NavalSystem;
   /** Battles in the campaign. */
   readonly war: WarSystem;
   /** Relations, treaties, claims, wars and peace (docs/systems/DIPLOMACY.md). */
   readonly diplomacy: DiplomacySystem;
+  /** The market and deals between factions (docs/systems/TRADE.md). */
+  readonly trade: TradeSystem;
+  /** Neutral enclaves and their mercenaries (docs/systems/ENCLAVES.md). */
+  readonly enclaves: EnclaveSystem;
   readonly data: GameData;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
@@ -183,7 +197,7 @@ export class Engine {
     this.content = data.content;
     this.scenario = data.scenario;
     this.research = new ResearchSystem(data.content.research, data.scenario.seed);
-    this.companyById = new Map(data.content.companies?.map((company) => [company.id, company]));
+    this.companyById = new Map([...DEFAULT_ENCLAVES.companies, ...(data.content.companies ?? [])].map((company) => [company.id, company]));
     this.state = state;
     this.graph = new CityGraph(data.world, data.content);
     this.cityById = new Map(data.world.settlements.map((s) => [s.id, s]));
@@ -194,8 +208,11 @@ export class Engine {
       this.pointsByCity.set(point.city, points);
     }
     this.wilds = new WildsSystem(this);
+    this.naval = new NavalSystem(this);
     this.war = new WarSystem(this);
     this.diplomacy = new DiplomacySystem(this);
+    this.trade = new TradeSystem(this);
+    this.enclaves = new EnclaveSystem(this);
     if (!state.wilds) this.wilds.initialize();
   }
 
@@ -236,7 +253,8 @@ export class Engine {
 
   /** The faction's capital: the main town of its capital subregion. */
   capitalCity(faction: Id): Id | undefined {
-    const rid = this.scenario.factions.find((f) => f.id === faction)?.capital;
+    const def = this.scenario.factions.find((f) => f.id === faction);
+    const rid = def?.enclave ? undefined : def?.capital;
     return rid ? regionCenter(this.world, rid)?.id : undefined;
   }
 
@@ -339,7 +357,7 @@ export class Engine {
     }, 0);
     const limit = BASE_MILITARY_CAPACITY + barracks + this.research.bonus(state, "militaryCapacity") +
       (marshal ? leaderRank(marshal).level * 2 + (marshal.trait === "recruiter" ? 2 : 0) : 0);
-    const used = this.unitsOf(faction).filter((unit) => unit.kind === "army")
+    const used = this.unitsOf(faction).filter((unit) => unit.kind === "army" && !unit.contract)
       .reduce((total, unit) => total + this.armyCommandCost(unit), 0);
     return { used, limit, surcharge: Math.max(0, used / limit - 1) };
   }
@@ -352,6 +370,8 @@ export class Engine {
     let reason: string | undefined;
     if (!source || !stationed.includes(source) || (targetId !== null && (!target || target === source)))
       reason = "Armie muszą pozostawać na postoju w tej samej osadzie.";
+    else if (source.contract || target?.contract)
+      reason = MERCENARY;
     else if (!slots.length || new Set(slots).size !== slots.length || slots.some((slot) => !Number.isInteger(slot) || slot < 0 || slot >= size))
       reason = "Zaznacz kompanie do przeniesienia.";
     else if (targetId === null && slots.length === size)
@@ -477,6 +497,7 @@ export class Engine {
     const definition = unit && this.companyById.get(unit.companies?.[slot] ?? "");
     if (!unit || !definition || !this.armiesAt(faction, unit.at).includes(unit) || this.ownerOf(unit.at) !== faction)
       return { ok: false, reason: "Przezbrojenie wymaga postoju we własnej osadzie." };
+    if (unit.contract) return { ok: false, reason: MERCENARY };
     const city = this.state.cities[unit.at];
     if (!city.buildings.includes("armory") || city.suspendedBuildings?.includes("armory"))
       return { ok: false, reason: "Potrzebna jest czynna zbrojownia w osadzie." };
@@ -518,6 +539,7 @@ export class Engine {
     if (target !== undefined) {
       const army = this.armiesAt(faction, city).find((unit) => unit.id === target);
       if (!army) return { ok: false, reason: "Armia musi stacjonować w mieście werbunku." };
+      if (army.contract) return { ok: false, reason: MERCENARY };
     }
     return canAfford(this.state.factions[faction].resources, company.cost) ? { ok: true } : { ok: false, reason: "Brak zasobów lub rezerw." };
   }
@@ -527,7 +549,7 @@ export class Engine {
     const definition = this.companyById.get(army?.companies?.[slot] ?? "");
     const currentLevel = army?.companyLevels?.[slot] ?? 1;
     const level = companyLevels.find((rank) => rank === currentLevel + 1);
-    if (!army || !definition || level === undefined) return undefined;
+    if (!army || army.contract || !definition || level === undefined) return undefined;
     const company = companyProfile(definition, level);
     const current = companyProfile(definition, currentLevel);
     const cost = Object.fromEntries(Object.entries(company.cost).map(([id, value]) => [id, value - (current.cost[id] ?? 0)]));
@@ -818,7 +840,8 @@ export class Engine {
   /** Cost of founding an outpost at a city: base cost plus more for every road stretch away from your land. */
   outpostCost(faction: Id, city: Id): ResourceBag {
     const rules = this.content.rules.outpost;
-    const hops = this.hopsFromOwned(faction).get(city) ?? 1;
+    // A port is as near as the fleet makes it.
+    const hops = Math.min(this.hopsFromOwned(faction).get(city) ?? 1, this.naval.reaches(faction, city) ? 3 : Infinity);
     const bag: Record<Id, number> = {};
     addBag(bag, rules.cost);
     addBag(bag, rules.costPerDistance, Math.max(0, hops - 1));
@@ -863,7 +886,7 @@ export class Engine {
     if (monster) return { ok: false, reason: `Najpierw pokonaj potwora: ${monster.name} (moc ${monster.strength}).` };
     if (this.wilds.campAt(city)) return { ok: false, reason: "Tu stoi obóz bandytów: najpierw go zniszcz." };
     if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
-    if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta." };
+    if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction) && !this.naval.reaches(faction, city)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta albo być portem, gdy sam masz port." };
     const nb = this.needBuilder(faction, city, unit);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, this.outpostCost(faction, city))) return { ok: false, reason: "Brak zasobów." };
@@ -1031,7 +1054,7 @@ export class Engine {
   orderMove(u: Unit, city: Id) {
     if (u.leg && city === u.leg.from && city !== u.leg.to) {
       // Turn back on the road.
-      u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: Math.max(1, u.leg.daysTotal - u.leg.daysLeft) };
+      u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: Math.max(1, u.leg.daysTotal - u.leg.daysLeft), ...(u.leg.sea ? { sea: { ...u.leg.sea, path: [...u.leg.sea.path].reverse() } } : {}) };
       u.route = [];
       return;
     }
@@ -1087,9 +1110,10 @@ export class Engine {
       if (!u.leg) continue;
       u.leg.daysLeft--;
       if (u.leg.daysLeft > 0) continue;
-      const from = u.leg.from;
+      const { from, sea } = u.leg;
       u.at = u.leg.to;
       u.leg = undefined;
+      if (sea) this.naval.landed(u, from, sea);
       if (this.war.encounter(u, from)) continue;
       if (u.kind === "scout") this.survey(u);
       if (u.kind === "raiders" && this.wilds.onArrive(u)) continue;
@@ -1261,7 +1285,13 @@ export class Engine {
       bag: { gold: -military.used * military.surcharge },
     });
     lines.push(...this.wilds.incomeLines(faction));
+    const fleet = this.naval.upkeep(faction);
+    if (fleet) lines.push({ label: "Utrzymanie okrętów", bag: { gold: -fleet } });
+    const relics = itemIncome(this.content, this.state, faction);
+    if (relics) lines.push({ label: "Relikty w skarbcu", bag: relics });
     lines.push(...this.diplomacy.incomeLines(faction));
+    lines.push(...this.trade.incomeLines(faction));
+    lines.push(...this.enclaves.incomeLines(faction));
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     if (recipes.length) {
@@ -1335,6 +1365,13 @@ export class Engine {
         return this.war.occupy(cmd.faction, cmd.unit);
       case "diplomacy": {
         const r = this.diplomacy.apply(cmd.faction, cmd.act);
+        f.income = this.monthlyBalance(cmd.faction).total;
+        return r;
+      }
+      case "trade":
+        return this.trade.apply(cmd.faction, cmd.act);
+      case "enclave": {
+        const r = this.enclaves.apply(cmd.faction, cmd.act);
         f.income = this.monthlyBalance(cmd.faction).total;
         return r;
       }
@@ -1565,6 +1602,14 @@ export class Engine {
         f.income = this.monthlyBalance(cmd.faction).total;
         return { ok: true };
       }
+      case "shipyard":
+      case "buildShip":
+      case "expedition":
+      case "seaChoice":
+      case "recallShips":
+      case "sail":
+      case "ferryShips":
+        return this.naval.apply(cmd);
       case "slay":
       case "excavate":
       case "assault":
@@ -1609,6 +1654,8 @@ export class Engine {
     this.moveUnits();
     this.war.daily();
     this.wilds.daily();
+    this.naval.daily();
+    this.enclaves.daily();
     for (const fid of s.factionOrder) this.progressProjects(s.factions[fid]);
     const cal = this.content.rules.calendar;
     s.date.day++;
@@ -1734,6 +1781,7 @@ export class Engine {
   }
 
   private monthly() {
+    this.trade.beginMonth();
     for (const fid of this.state.factionOrder) {
       const f = this.state.factions[fid];
       const bal = this.monthlyBalance(fid);
@@ -1754,8 +1802,11 @@ export class Engine {
       }
     }
     this.wilds.monthly();
+    this.naval.monthly();
     this.war.monthly();
     this.diplomacy.monthly();
+    this.trade.monthly();
+    this.enclaves.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 
@@ -1809,6 +1860,7 @@ export class Engine {
     if (!own.length) return;
     // The wilds (monsters, dig sites) take their own order, alongside the building below.
     this.wilds.aiTurn(fid);
+    this.naval.aiTurn(fid);
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;

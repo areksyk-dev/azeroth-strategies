@@ -344,7 +344,8 @@ export class WarSystem {
       const ways = e.graph.neighbours(city).map((x) => x.to).filter((id) => !e.isImpassable(id));
       to = ways.find((id) => e.ownerOf(id) === u.faction) ?? ways[0];
     }
-    if (to && to !== city) e.orderMove(u, to);
+    if (to && to !== city && !e.graph.path(city, to)) e.naval.withdraw(u, to); // it had landed from the sea
+    else if (to && to !== city) e.orderMove(u, to);
   }
 
   // ------------------------------------------------------------- taking a town
