@@ -41,6 +41,8 @@ export function WildMarkers({ data, state, seen }: { data: GameData; state: Game
       const monsters = foes.filter((m) => m.city === s.id).sort((a, b) => Number(b.hostile) - Number(a.hostile));
       for (const m of monsters) badges.push({ key: m.id, kind: isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral", power: m.strength });
       if (state.wilds?.plundered[s.id]) badges.push({ key: "plundered", kind: "plundered" });
+      const raids = data.content.raids?.raids.filter((r) => r.city === s.id) ?? [];
+      if (raids.length) badges.push({ key: "raid", kind: "raid", power: Math.min(...raids.map((r) => r.power)) });
       if (surveyed) {
         for (const d of wild?.dungeons ?? []) {
           const place = d.city === s.id ? me?.delves?.places[d.id] : undefined;

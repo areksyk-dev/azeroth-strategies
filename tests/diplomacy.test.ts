@@ -127,15 +127,55 @@ describe("diplomacy: nothing is iron", () => {
 });
 
 describe("diplomacy: war and peace", () => {
-  it("an army may not cross foreign lands without access, but may at war", () => {
+  it("an army may cross foreign lands without leave, at the price of goodwill, and is warned first", () => {
     const e = game();
     meet(e, me, hills);
     const town = e.owned(hills)[0];
     const near = e.graph.neighbours(town).map((n) => n.to).find((c) => !e.ownerOf(c) && !e.isImpassable(c))!;
     const mine = army(e, me, near, ["footmen"]);
-    expect(e.canMove(me, mine.id, town).ok).toBe(false);
+    const before = e.diplomacy.opinion(hills, me), check = e.canMove(me, mine.id, town);
+    expect(check).toMatchObject({ ok: true, warning: expect.stringMatching(/Naruszymy granice/) });
+    expect(e.apply({ type: "move", faction: me, unit: mine.id, city: town }).ok).toBe(true);
+    while (mine.leg) e.step();
+    expect(e.diplomacy.opinion(hills, me)).toBeLessThanOrEqual(before - 20);
+    expect(e.diplomacy.rel(hills, me).grievances?.some((g) => g.cb === "borderViolation")).toBe(true);
+    // The same land costs once per visit, not once per town.
+    const paid = e.diplomacy.opinion(hills, me);
+    e.borders.arrive(mine);
+    expect(e.diplomacy.opinion(hills, me)).toBe(paid);
+  });
+
+  it("closed borders stop everyone but armies, and make the army's trespass dearer", () => {
+    const e = game();
+    meet(e, me, hills);
+    const town = e.owned(hills)[0];
+    const near = e.graph.neighbours(town).map((n) => n.to).find((c) => !e.ownerOf(c) && !e.isImpassable(c))!;
+    const scout: Unit = { id: e.state.nextId++, faction: me, kind: "scout", name: "Zwiad", at: near, route: [] };
+    e.state.units.push(scout);
+    expect(e.canMove(me, scout.id, town).ok).toBe(true);
+    expect(act(e, hills, { kind: "action", target: me, action: "closeBorders" }).ok).toBe(true);
+    expect(e.canMove(me, scout.id, town)).toMatchObject({ ok: false, reason: expect.stringMatching(/zamknięte/) });
+    const mine = army(e, me, near, ["footmen"]);
+    expect(e.canMove(me, mine.id, town).warning).toMatch(/granica zamknięta/);
+    const before = e.diplomacy.opinion(hills, me);
+    mine.at = town;
+    e.borders.arrive(mine);
+    expect(e.diplomacy.opinion(hills, me)).toBeLessThanOrEqual(before - 30);
+    expect(act(e, hills, { kind: "action", target: me, action: "openBorders" }).ok).toBe(true);
+    expect(e.canMove(me, scout.id, town).ok).toBe(true);
+  });
+
+  it("in war every subregion of the enemy is hostile ground for the army that enters it", () => {
+    const e = game();
+    meet(e, me, hills);
+    const town = e.owned(hills)[0];
+    const mine = army(e, me, e.graph.neighbours(town)[0].to, Array(5).fill("footmen"));
     expect(act(e, me, { kind: "declareWar", target: hills, cb: "none", goal: "humiliation" }).ok).toBe(true);
-    expect(e.canMove(me, mine.id, town).ok).toBe(true);
+    const men = e.armyStrength(mine);
+    mine.at = town;
+    e.borders.arrive(mine);
+    expect(e.armyStrength(mine)).toBeLessThan(men);
+    expect(e.borders.hostileGround(mine)).toBe(true);
   });
 
   it("war without a reason costs infamy and reputation; occupied towns go back at a white peace; a truce follows", () => {

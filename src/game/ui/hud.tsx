@@ -72,6 +72,7 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "fleets", name: "Floty", icon: "ship", ready: false },
   { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
   { id: "delves", name: "Dungeony", icon: "gate", ready: true },
+  { id: "raids", name: "Rajdy", icon: "torch", ready: true },
   { id: "hunt", name: "Łowy", icon: "skull", ready: true },
   { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: true },
   { id: "politics", name: "Polityka", icon: "people", ready: true },
@@ -164,7 +165,7 @@ export function Occupations({ data, workforce, onPriority }: { data: GameData; w
   );
 }
 
-export function RegionPanel({ data, state, engine, id, selectedCity, onClose, onCommand, selectedUnit }: { data: GameData; state: GameState; engine: Engine; id: Id; selectedCity?: Id | null; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null }) {
+export function RegionPanel({ data, state, engine, id, selectedCity, onClose, onCommand, selectedUnit, onOpenRaid }: { data: GameData; state: GameState; engine: Engine; id: Id; selectedCity?: Id | null; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null; onOpenRaid?: (raid: Id) => void }) {
   const region = data.world.regions.find((r) => r.id === id);
   if (!region) return null;
   const terrain = data.content.terrains.find((t) => t.id === region.terrain);
@@ -206,13 +207,13 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
       {terrain?.impassable && <p className="muted">Teren nie do przebycia.</p>}
       {!terrain?.impassable &&
         cities.map((c) => (
-          <CityBlock key={c.id} data={data} state={state} engine={engine} city={c.id} main={c.id === center?.id} known={seen.has(c.id)} selected={c.id === selectedCity} selectedUnit={selectedUnit} onCommand={onCommand} recipes={recipes} workplaces={workforce.places.filter((place) => place.city === c.id)} />
+          <CityBlock key={c.id} data={data} state={state} engine={engine} city={c.id} main={c.id === center?.id} known={seen.has(c.id)} selected={c.id === selectedCity} selectedUnit={selectedUnit} onCommand={onCommand} onOpenRaid={onOpenRaid} recipes={recipes} workplaces={workforce.places.filter((place) => place.city === c.id)} />
         ))}
     </Panel>
   );
 }
 
-function CityBlock({ data, state, engine, city, main, known, selected, selectedUnit, onCommand, recipes, workplaces }: { data: GameData; state: GameState; engine: Engine; city: Id; main: boolean; known: boolean; selected: boolean; selectedUnit?: number | null; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; recipes: RecipeStatus[]; workplaces: Workplace[] }) {
+function CityBlock({ data, state, engine, city, main, known, selected, selectedUnit, onCommand, onOpenRaid, recipes, workplaces }: { data: GameData; state: GameState; engine: Engine; city: Id; main: boolean; known: boolean; selected: boolean; selectedUnit?: number | null; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onOpenRaid?: (raid: Id) => void; recipes: RecipeStatus[]; workplaces: Workplace[] }) {
   const me = state.player;
   const def = data.world.settlements.find((s) => s.id === city)!;
   const cs = state.cities[city];
@@ -371,7 +372,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
         </>
       )}
       {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby odkryć złoża, anomalie, lochy i punkty zainteresowania.</p>}
-      {known && <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} />}
+      {known && <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} onOpenRaid={onOpenRaid} />}
       <div className="actions">
         {selectedUnit != null && known && (
           <ActionButton label="Wyślij tu zaznaczony oddział" result={engine.canMove(me, selectedUnit, city)} onClick={() => onCommand({ type: "move", faction: me, unit: selectedUnit, city })}>
@@ -463,7 +464,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
           return (
             <button key={u.id} className={"ol-row" + (selectedUnits.includes(u.id) ? " sel" : "")} onClick={() => onSelectUnit(selectedUnits.length === 1 && selectedUnits[0] === u.id ? null : u.id)}>
               <span>{u.name}</span>
-              <span className="muted tiny">{scouts ?? (destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`)}</span>
+              <span className="muted tiny">{scouts ?? engine.raids.busy(u) ?? (destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`)}</span>
             </button>
           );
         })}
@@ -614,7 +615,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
   onClose: () => void;
 }) {
   const me = state.player;
-  type Item = { label: string; sub?: string; result: { ok: boolean; reason?: string }; run: () => void };
+  type Item = { label: string; sub?: string; result: { ok: boolean; reason?: string; warning?: string }; run: () => void };
   const items: Item[] = [];
   let title = "";
   if (menu.unit != null) {
@@ -724,6 +725,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
           <button key={i} className="ctx-item" disabled={!it.result.ok} title={it.result.reason} onClick={() => (it.run(), onClose())}>
             <span>{it.label}</span>
             {(it.sub || (!it.result.ok && it.result.reason)) && <span className="tiny muted">{!it.result.ok ? it.result.reason : it.sub}</span>}
+            {it.result.ok && it.result.warning && <span className="tiny ctx-warning">{it.result.warning}</span>}
           </button>
         ))}
       </div>
@@ -742,7 +744,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   const dest = data.world.settlements.find((c) => c.id === (u.route.at(-1) ?? u.leg?.to));
   const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
   const occ = engine.war.occupation(u.id);
-  const status = u.kind === "scout" && mine && engine.delves.of(me) ? partyStatus(engine, u) : dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`;
+  const status = u.kind === "scout" && mine && engine.delves.of(me) ? partyStatus(engine, u) : engine.raids.busy(u) ?? (dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`);
   const cs = state.cities[u.at];
   const standing = !u.leg && !u.route.length;
   type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };

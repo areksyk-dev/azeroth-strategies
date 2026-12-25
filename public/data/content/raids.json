@@ -533,7 +533,7 @@
       "name": "Dekret budowniczych",
       "bonuses": {
        "construction": 0.7,
-       "output:mine": 0.2,
+       "yield:stone": 0.2,
        "housing": 0.1
       },
       "months": 12

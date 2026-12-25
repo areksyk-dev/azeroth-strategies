@@ -5,6 +5,8 @@ import { formatDate } from "../../core/sim/engine";
 import type { MonsterDef } from "../../core/data/wilds";
 import { isElder } from "../../core/data/spoils";
 import { wildBadgeTexture, type WildBadge } from "../map/wildIcons";
+import { raidState } from "./raids/RaidPanel";
+import { RaidScene } from "./raids/RaidScene";
 import { DungeonCard } from "./DelvePanel";
 import "./wilds.css";
 
@@ -37,7 +39,7 @@ function FoeState({ engine, monster }: { engine: Engine; monster: MonsterDef }) 
  * What lives at a place besides its people: rare monsters, a bandit camp, a dungeon,
  * and whether bandits plundered it. Shown in the subregion panel and in a held town's panel.
  */
-export function WildsSection({ data, engine, city, onCommand }: { data: GameData; engine: Engine; city: Id; onCommand: (c: Command) => void }) {
+export function WildsSection({ data, engine, city, onCommand, onOpenRaid }: { data: GameData; engine: Engine; city: Id; onCommand: (c: Command) => void; onOpenRaid?: (raid: Id) => void }) {
   const me = engine.state.player;
   const wilds = engine.wilds;
   const monsters = wilds.monstersAt(city);
@@ -48,7 +50,8 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
   const armies = engine.armiesAt(me, city);
   const joined = armies.reduce((a, u) => a + engine.armyPower(u), 0);
   const best = armies.reduce((a, u) => Math.max(a, engine.armyPower(u)), 0);
-  if (!monsters.length && !camp && !plundered && !found) return null;
+  const raids = engine.raids.raidsAt(city);
+  if (!raids.length && !monsters.length && !camp && !plundered && !found) return null;
   const armyNote = armies.length ? `najsilniejsza armia na miejscu: ⚔ ${best}` : "brak armii na miejscu";
 
   return (
@@ -82,6 +85,13 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
               </Act>
               <p className="tiny">Po zwycięstwie zawsze czeka wydarzenie. Pokonany boss znika na zawsze.</p>
             </>}
+        </article>
+      ))}
+      {raids.map((r) => (
+        <article key={r.id} className="wild-card raid-card"><RaidScene theme={r.theme} still />
+          <header><Badge kind="raid" power={r.power} /><div><b>{r.name}</b><small>rajd dla armii · {raidState(engine, r).word}</small></div></header>
+          <p>{r.tagline}</p>
+          {onOpenRaid && <button type="button" className="action" onClick={() => onOpenRaid(r.id)}><span className="action-label">Otwórz okno rajdu</span><span className="action-cost">sugerowana moc na pierwszego bossa ⚔ {r.power}</span></button>}
         </article>
       ))}
       {dungeon && found && <DungeonCard engine={engine} dungeon={dungeon} onCommand={onCommand} />}

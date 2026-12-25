@@ -19,6 +19,8 @@ import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { HuntPanel, TaleWindow } from "./ui/HuntPanel";
 import { DelvePanel, DelveStoryWindow, pendingDelve } from "./ui/DelvePanel";
+import { RaidPanel } from "./ui/raids/RaidPanel";
+import { raidCall, RaidCallWindow, RaidWatch } from "./ui/raids/RaidWatch";
 import { EventPopup } from "./ui/WildsPanel";
 import { sandboxScenario } from "../shared/sandbox";
 import { TestBattle } from "./battle/TestBattle";
@@ -175,6 +177,14 @@ export function App({ data: rawData }: { data: GameData }) {
     if (tale && !tale.result && client.speed > 0) setSpeed(0);
   }, [tale?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A raid stops the clock whenever the army waits for a word: an event, the end of a battle, a boss's door.
+  const raidNow = raidCall(client.view);
+  const [raidLater, setRaidLater] = useState<string>();
+  const [raidId, setRaidId] = useState<Id>();
+  useEffect(() => {
+    if (raidNow && client.speed > 0) setSpeed(0);
+  }, [raidNow?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = async (toFile: boolean) => {
     const s = await client.save();
     if (toFile) {
@@ -194,6 +204,8 @@ export function App({ data: rawData }: { data: GameData }) {
   };
 
   const engine = client.view;
+  /** A window of the raid to read, unlike an army that only stands at a door. */
+  const raidTalk = !!raidNow && !!(raidNow.run.story || raidNow.run.report || raidNow.run.answer), raidOpen = raidTalk && raidLater !== raidNow!.key;
   const changeMapStyle = (style: MapStyle) => {
     setMapStyle(style);
     setMode("terrain");
@@ -213,10 +225,14 @@ export function App({ data: rawData }: { data: GameData }) {
     if (viewed && !pointInRegion(data.world, viewed, point)) setRegional(null);
     setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
+  const openRaid = (id: Id) => {
+    setRaidId(id);
+    setTab("raids");
+  };
   const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
   const panel =
     tab === "region" && selected && !managedCity ? (
-      <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} />
+      <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} onOpenRaid={openRaid} />
     ) : tab === "realm" ? (
       <RealmPanel data={data} state={state} engine={engine} onClose={() => setTab(null)} />
     ) : tab === "chronicle" ? (
@@ -266,7 +282,7 @@ export function App({ data: rawData }: { data: GameData }) {
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
+        onOpenRaid={openRaid} onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
         onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
       {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}
         initialArea={alertPanel?.target.type === "research" ? alertPanel.target.field : undefined}
@@ -277,6 +293,9 @@ export function App({ data: rawData }: { data: GameData }) {
       {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "delves" && <DelvePanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
         onFocusUnit={(id) => { focusUnit(id); setTab(null); }} onFocusCity={focusCity} onOpenHeroes={() => setTab("heroes")} />}
+      {tab === "raids" && <RaidPanel key={raidId} data={data} engine={engine} initial={raidId} onCommand={onCommand} onClose={() => setTab(null)}
+        onFocusCity={focusCity} onFocusUnit={(id) => { focusUnit(id); setTab(null); }} />}
+      <RaidWatch engine={engine} onCommand={onCommand} onOpen={openRaid} />
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
@@ -298,9 +317,13 @@ export function App({ data: rawData }: { data: GameData }) {
         </button>
       )}
       {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onBattle={(record) => setFight({ record, deploying: false })} />}
-      {tale && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && taleLater !== tale.id &&
+      {raidTalk && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && raidLater !== raidNow!.key &&
+        <RaidCallWindow data={data} engine={engine} run={raidNow!.run} onCommand={onCommand} onLater={() => setRaidLater(raidNow!.key)} onBattle={(record) => setFight({ record, deploying: false })} />}
+      {raidTalk && raidLater === raidNow!.key &&
+        <button type="button" className="btn delve-waiting raid-waiting" onClick={() => setRaidLater(undefined)}>Rajd czeka na decyzję</button>}
+      {tale && !raidOpen && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && taleLater !== tale.id &&
         <TaleWindow data={data} engine={engine} tale={tale} onCommand={onCommand} onLater={() => setTaleLater(tale.id)} />}
-      {delve && !fight && (!tale || taleLater === tale.id) && !state.war?.pending && !state.factions[state.player]?.notices?.length && (!delveKey || putOff !== delveKey) &&
+      {delve && !raidOpen && !fight && (!tale || taleLater === tale.id) && !state.war?.pending && !state.factions[state.player]?.notices?.length && (!delveKey || putOff !== delveKey) &&
         <DelveStoryWindow engine={engine} run={delve} onCommand={onCommand} onLater={() => setPutOff(delveKey)} />}
       {delve && delveKey && putOff === delveKey &&
         <button type="button" className="btn delve-waiting" onClick={() => setPutOff(undefined)}>Drużyna czeka na decyzję</button>}

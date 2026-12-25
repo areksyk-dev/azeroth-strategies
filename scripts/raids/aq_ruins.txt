@@ -17,7 +17,7 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 ! Ring of the Unscarred | Kto go nosi, tego omijają gałęzie, krople i pytania. | refill=6% | Bez jednej rysy | refill=120% war=12% | 8 | i45 g60 | 40
 ! Obsidian Heart of Moam | Czarne serce, które pije zaklęcia. Magowie kłaniają mu się z daleka. | yield:mana=5% | Głód obsydianu | yield:mana=60% research:magic=40% | 12 | i40 m60 | 44
 ! Silithid War Horn | Róg z chityny. Słychać go bardziej w kościach niż w uszach. | armyCapacity=1 | Rój maszeruje | armyCapacity=3 upkeep=30% training=30% | 10 | i50 g80 | 42
-! Tablet of the Anubisath | Kamienna tablica z prawami, których nikt nie złamał, bo nikt nie umiał przeczytać. | construction=6% | Dekret budowniczych | construction=70% output:mine=20% housing=10% | 12 | i40 s60 | 42
+! Tablet of the Anubisath | Kamienna tablica z prawami, których nikt nie złamał, bo nikt nie umiał przeczytać. | construction=6% | Dekret budowniczych | construction=70% yield:stone=20% housing=10% | 12 | i40 s60 | 42
 == 1
 # Piasek w bucie | Piasek jest w butach, w chlebie i w planach. Kucharz twierdzi, że zawsze tak smakowało.
 > Trzepać wszystko co godzinę | Dyscyplina, porządek, suche skarpety. | heal10

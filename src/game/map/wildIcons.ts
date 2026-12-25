@@ -7,7 +7,7 @@ import * as THREE from "three";
  * gold = dig site), a flat light glyph and, for anything you would fight, its strength in a
  * pill underneath. Drawn on a canvas: original art, no image files.
  */
-export type WildBadge = "hostile" | "neutral" | "pack" | "elder" | "camp" | "dig" | "digDone" | "anomaly" | "plundered";
+export type WildBadge = "hostile" | "neutral" | "pack" | "elder" | "camp" | "dig" | "digDone" | "raid" | "anomaly" | "plundered";
 
 const RING: Record<WildBadge, string> = {
   hostile: "#e0412f",
@@ -17,6 +17,7 @@ const RING: Record<WildBadge, string> = {
   camp: "#c8262b",
   dig: "#e7bb72",
   digDone: "#7fc77a",
+  raid: "#ff9d3c",
   anomaly: "#a77bff",
   plundered: "#f08a2c",
 };
@@ -60,6 +61,7 @@ export function wildBadgeTexture(kind: WildBadge, power?: number): { tex: THREE.
   else if (kind === "neutral") paw(ctx);
   else if (kind === "camp") daggers(ctx);
   else if (kind === "dig" || kind === "digDone") pickAndShovel(ctx, kind === "digDone");
+  else if (kind === "raid") portal(ctx);
   else if (kind === "anomaly") question(ctx);
   else flame(ctx);
   ctx.restore();
@@ -174,6 +176,15 @@ function pickAndShovel(ctx: CanvasRenderingContext2D, done: boolean) {
     ctx.strokeStyle = "#7fc77a"; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.moveTo(8, 22); ctx.lineTo(17, 31); ctx.lineTo(34, 12); ctx.stroke();
   }
+}
+
+/** A great gate with fire behind it: a raid. */
+function portal(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath();
+  ctx.moveTo(-29, 28); ctx.lineTo(-29, -6); ctx.arc(0, -6, 29, Math.PI, 0); ctx.lineTo(29, 28); ctx.lineTo(18, 28); ctx.lineTo(18, -4);
+  ctx.arc(0, -4, 18, 0, Math.PI, true); ctx.lineTo(-18, 28);
+  ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.translate(0, 9); ctx.scale(0.62, 0.66); flame(ctx); ctx.restore();
 }
 
 function question(ctx: CanvasRenderingContext2D) {

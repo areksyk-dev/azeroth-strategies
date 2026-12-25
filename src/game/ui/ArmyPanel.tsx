@@ -149,7 +149,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                 <p>Limit dowodzenia <strong>{engine.armyCommandCost(army)}/{capacity} pkt</strong> · {companies.length} kompanii
                   {general && capacity > engine.armyCapacity(faction.id) && <small> · +{capacity - engine.armyCapacity(faction.id)} od generała</small>}
                 </p>
-                <p>{destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`}</p>
+                <p>{engine.raids.busy(army) ?? (destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`)}</p>
                 <ul className="army-roster">{companies.map((company, slot) => {
                   if (!company) return <li key={slot}>{army.companies?.[slot]}</li>;
                   const upgrade = engine.companyUpgrade(faction.id, army.id, slot);
