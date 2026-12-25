@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
+import { Cost } from "./hud";
 import { wildBadgeTexture, type WildBadge } from "../map/wildIcons";
 import "./wilds.css";
 
@@ -113,6 +114,7 @@ export function EventPopup({ data, engine, onCommand, onFocus, onBattle, onSeaBa
   const n = notices[0];
   if (!n) return null;
   const city = n.city ? data.world.settlements.find((s) => s.id === n.city) : undefined;
+  const deep = n.deep ? engine.races.event(me, n.deep) : undefined;
   return (
     <div className="wild-event-wrap">
       <div className="wild-event wframe" role="dialog" aria-label={n.title}>
@@ -122,13 +124,21 @@ export function EventPopup({ data, engine, onCommand, onFocus, onBattle, onSeaBa
           <p className="wild-event-text">{n.text}</p>
           {n.lines.length > 0 && <ul className="wild-event-lines">{n.lines.map((l, i) => <li key={i} className={l.startsWith("-") ? "neg" : l.startsWith("+") ? "pos" : ""}>{l}</li>)}</ul>}
         </div>
+        {deep && city && <div className="deep-options">{deep.options.map((option, index) => {
+          const check = engine.races.canChoose(me, deep, index);
+          return <button type="button" className="btn" key={option.label} disabled={!check.ok} title={check.reason} autoFocus={index === 0}
+            onClick={() => onCommand({ type: "deepChoice", faction: me, notice: n.id, option: index })}>
+            <b>{option.label}{option.risk && ` · ${Math.round(engine.races.optionChance(me, city.id, deep, index) * 100)}% szans`}</b>
+            <small>{option.hint}{option.cost && <> Koszt: <Cost bag={option.cost} data={data} have={engine.state.factions[me].resources} /></>}</small>
+          </button>;
+        })}</div>}
         <div className="wild-event-buttons">
           {city && <button type="button" className="btn wild-ghost" onClick={() => onFocus(city.id)}>Pokaż na mapie</button>}
           {n.battle != null && onBattle && engine.war.state.history.some((b) => b.id === n.battle) &&
             <button type="button" className="btn wild-ghost" onClick={() => onBattle(n.battle!)}>Zobacz bitwę</button>}
           {n.seaBattle != null && onSeaBattle && engine.state.naval?.battles.some((b) => b.id === n.seaBattle) &&
             <button type="button" className="btn" onClick={() => onSeaBattle(n.seaBattle!)}>Zobacz bitwę</button>}
-          <button type="button" className="btn" autoFocus onClick={() => onCommand({ type: "dismiss", faction: me, notice: n.id })}>{n.button ?? "Rozumiem"}</button>
+          {!deep && <button type="button" className="btn" autoFocus onClick={() => onCommand({ type: "dismiss", faction: me, notice: n.id })}>{n.button ?? "Rozumiem"}</button>}
         </div>
       </div>
     </div>

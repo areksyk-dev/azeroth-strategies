@@ -46,16 +46,16 @@ describe("research", () => {
     expect(game.monthlyBalance(faction).cities[city].unity).toBe(baselineUnity + 5);
   });
 
-  it("loads all 695 reachable cards and draws deterministic hands for all three fields", () => {
+  it("loads all 1176 reachable cards and draws deterministic hands for all three fields", () => {
     const data = dataFor("continent-1");
     const catalogue = data.content.research!.technologies;
     expect(validateAll(data.world, data.content, data.scenario).filter((issue) => issue.severity === "error")).toEqual([]);
-    expect(catalogue).toHaveLength(695);
+    expect(catalogue).toHaveLength(1176);
     expect(new Set(catalogue.map((tech) => tech.name)).size).toBe(catalogue.length);
     const game = Engine.newGame(data);
     expect(stateHash(game.state)).toBe(stateHash(Engine.newGame(data).state));
     const faction = game.state.factions[game.state.player];
-    const sizes = { magic: 177, engineering: 203, society: 315 };
+    const sizes = { magic: 297, engineering: 345, society: 534 };
     for (const field of RESEARCH_AREAS) {
       expect(catalogue.filter((tech) => tech.field === field)).toHaveLength(sizes[field]);
       expect(game.research.options(faction, field)).toHaveLength(3);
@@ -78,7 +78,7 @@ describe("research", () => {
     game.run(game.content.rules.calendar.daysPerMonth);
     const restored = new Engine(data, fromSave(toSave(game.state), data).state!);
     expect(restored.state.factions[faction.id].research).toEqual(faction.research);
-    expect(restored.research.byId.size).toBe(695);
+    expect(restored.research.byId.size).toBe(1176);
   });
 
   it("runs three projects together, pauses one, and resumes the same progress after load", () => {
@@ -184,6 +184,37 @@ describe("research", () => {
     expect(improved.outputs.goods).toBeCloseTo((baseline.outputs.goods ?? 0) * 1.15);
     expect(game.apply({ type: "cityPolicy", faction: faction.id, city, specialization: "agriculture", automated: false }).ok).toBe(true);
     expect(mill().outputs.goods).toBeCloseTo((improved.outputs.goods ?? 0) * 1.15);
+  });
+
+  it("offers endless studies again, dearer and stronger each time", () => {
+    const data = dataFor();
+    const game = Engine.newGame(data);
+    const faction = game.state.factions[game.state.player];
+    const tech = data.content.research!.technologies.find((card) => card.kind === "repeatable" && card.field === "magic")!;
+    const effect = tech.effects[0] as { kind: "bonus"; target: "yield:mana"; amount: number };
+    const before = game.research.bonus(faction, effect.target);
+    const slot = faction.research!.slots.magic;
+    const price = game.research.cost(faction, tech);
+    for (let round = 0; round < 2; round++) {
+      slot.cards = [tech.id];
+      expect(game.apply({ type: "research", faction: faction.id, field: "magic", technology: tech.id }).ok).toBe(true);
+      faction.resources.research_magic = 5000;
+      game.run(game.content.rules.calendar.daysPerMonth);
+      expect(slot.active).toBeNull();
+    }
+    expect(faction.research!.repeats).toEqual({ [tech.id]: 2 });
+    expect(faction.research!.completed.filter((id) => id === tech.id)).toHaveLength(1);
+    expect(game.research.bonus(faction, effect.target)).toBeCloseTo(before + 2 * effect.amount);
+    expect(game.research.cost(faction, tech)).toBe(Math.round(price * 1.44));
+  });
+
+  it("ties branches and fields together with breakthroughs", () => {
+    const cards = dataFor().content.research!.technologies;
+    const byId = new Map(cards.map((card) => [card.id, card]));
+    const leaps = cards.filter((card) => card.kind === "breakthrough");
+    expect(leaps.length).toBeGreaterThan(40);
+    expect(leaps.every((card) => new Set(card.requires!.map((id) => byId.get(id)!.branch)).size === 2)).toBe(true);
+    expect(leaps.some((card) => new Set(card.requires!.map((id) => byId.get(id)!.field)).size === 2)).toBe(true);
   });
 
   it("migrates general knowledge and recovers a known site card without granting the old reward again", () => {

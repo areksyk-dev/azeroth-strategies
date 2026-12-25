@@ -5,6 +5,7 @@ import type { TradeState } from "./trade";
 import type { Contract, EnclaveState } from "./enclaves";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { OwnedItem } from "../data/items";
+import type { DeepStance } from "../data/races";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
 import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
@@ -18,7 +19,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve";
 
 export interface Project {
   id: number;
@@ -97,6 +98,10 @@ export interface FactionState {
   items?: OwnedItem[];
   /** Event pop-ups waiting for the player to read them. */
   notices?: WildNotice[];
+  /** The clan leading the moot, and the tick it took the lead (races with clans). */
+  clan?: { id: Id; since: number };
+  /** Parliament of the estates (races with estates). */
+  court?: CourtState;
 }
 
 export interface ActiveModifier {
@@ -129,6 +134,33 @@ export interface WildNotice {
   battle?: number;
   /** A sea battle report: the battle can be watched. */
   seaBattle?: number;
+  /** A decision (the deeps under `city`, or a petition of the estates): closed by choosing, not by dismissing. */
+  deep?: Id;
+}
+
+/** The estates of the realm: their favour, the laws in force and the sitting of Parliament. */
+export interface CourtState {
+  /** 0..100 per estate. */
+  favour: Record<Id, number>;
+  laws: Id[];
+  /** The open sitting: the bills on the table and the estates already won over with a pledge. */
+  session?: { bills: Id[]; pledged: Id[] };
+  /** Tick of the last vote. */
+  last?: number;
+  /** Months before anyone petitions again. */
+  quiet?: number;
+}
+
+/** Halls dug under a town (races with deeps). They stay when the town changes hands. */
+export interface DeepState {
+  level: number;
+  /** 0..100: how much has been woken down there. */
+  unrest: number;
+  stance: DeepStance;
+  /** Months until something may stir again. */
+  quiet?: number;
+  /** One-time events that already happened here. */
+  seen?: Id[];
 }
 
 /** The wilds' shared state: slain monsters, bandit camps, plundered towns, deposits found by events. */
@@ -172,6 +204,9 @@ export interface CityState {
   automated?: boolean;
   clearedLand?: boolean;
   suspendedBuildings?: Id[];
+  /** The charter a human town holds. */
+  charter?: Id;
+  deep?: DeepState;
 }
 
 export interface LogEntry {

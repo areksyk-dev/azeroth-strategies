@@ -28,7 +28,7 @@ import { TownView } from "./battle/TownView";
 import { BattlePrompt, CampaignBattle } from "./battle/CampaignBattle";
 
 /** One quick save per world, so a game in Kalimdor does not replace the one in the Eastern Kingdoms. */
-const saveKey = (world: string) => (world === "kalimdor" ? "azs.save.quick.kalimdor" : "azs.save.quick");
+export const saveKey = (world: string) => (world === "kalimdor" ? "azs.save.quick.kalimdor" : "azs.save.quick");
 // A new key: the engraved atlas became the main map style, so earlier choices start over from it.
 const MAP_STYLE_KEY = "azs.map.style.v2";
 
@@ -37,7 +37,7 @@ function storedMapStyle(): MapStyle {
   catch { return "pencil"; }
 }
 
-export function App({ data: rawData }: { data: GameData }) {
+export function App({ data: rawData, save: initialSave }: { data: GameData; save?: SaveFile }) {
   // A world drawn in the editor may not match the shipped scenario: fall back to a sandbox start.
   const { data, notice } = useMemo(() => {
     const errs = validateScenario(rawData.scenario, rawData.world, rawData.content).filter((i) => i.severity === "error");
@@ -45,7 +45,7 @@ export function App({ data: rawData }: { data: GameData }) {
     return { data: { ...rawData, scenario: sandboxScenario(rawData.world, rawData.content) }, notice: "Mapa z edytora nie pasuje do scenariusza – uruchomiono tryb piaskownicy." };
   }, [rawData]);
 
-  const client = useMemo(() => new GameClient(data), [data]);
+  const client = useMemo(() => new GameClient(data, initialSave), [data]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => client.dispose(), [client]);
   // Dev hook for automated checks (screenshots of campaign battles).
   useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __game?: GameClient }).__game = client; }, [client]);
@@ -68,7 +68,12 @@ export function App({ data: rawData }: { data: GameData }) {
   const [tradePartner, setTradePartner] = useState<Id>();
   const [mode, setMode] = useState<MapMode>("terrain");
   const [mapStyle, setMapStyle] = useState<MapStyle>(storedMapStyle);
-  const [focus, setFocus] = useState<CameraFocus>();
+  const [focus, setFocus] = useState<CameraFocus | undefined>(() => {
+    // The map opens over the realm its scenario was written for; anyone else is taken home.
+    if (client.state.player === (data.scenario.originalPlayer ?? data.scenario.playerFaction)) return undefined;
+    const home = client.view.cityById.get(client.view.capitalCity(client.state.player) ?? "");
+    return home && { x: home.pos[0], y: home.pos[1], n: 1 };
+  });
   const [menu, setMenu] = useState(false);
   const [battle, setBattle] = useState<Id | null>(() => (location.hash === "#bitwa" ? "s_goldshire" : null));
   /** Town opened in 3D (double click on the map, or the button under a selected town). */
@@ -197,7 +202,8 @@ export function App({ data: rawData }: { data: GameData }) {
   };
   const openAlert = (target: CampaignAlertTarget) => {
     setAlertPanel((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
-    setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : "realm");
+    if (target.type === "deeps") focusCity(target.city);
+    else setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : target.type === "clans" ? "politics" : "realm");
   };
   const focusPoint = (x: number, y: number) => {
     setRegional(null);
@@ -215,6 +221,7 @@ export function App({ data: rawData }: { data: GameData }) {
     setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
   const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
+  const deepAlert = alertPanel?.target.type === "deeps" && alertPanel.target.city === managedCity ? alertPanel.sequence : 0;
   const panel =
     tab === "region" && selected && !managedCity ? (
       <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} />
@@ -266,7 +273,7 @@ export function App({ data: rawData }: { data: GameData }) {
         setTab(t === "region" && !selected ? "realm" : t);
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
-      {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
+      {managedCity && <CityPanel key={`${managedCity}.${deepAlert}`} initialTab={deepAlert ? "deeps" : undefined} data={data} engine={engine} city={managedCity} onCommand={onCommand}
         onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
         onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
       {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}

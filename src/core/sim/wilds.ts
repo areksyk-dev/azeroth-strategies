@@ -194,6 +194,8 @@ export class WildsSystem {
         return { ok: true };
       }
       case "dismiss": {
+        // What stirs in the deeps wants an answer.
+        if (f.notices?.some((n) => n.id === cmd.notice && n.deep && e.ownerOf(n.city ?? "") === cmd.faction)) return { ok: false, reason: "Ta sprawa wymaga decyzji." };
         f.notices = (f.notices ?? []).filter((n) => n.id !== cmd.notice);
         return { ok: true };
       }
@@ -475,7 +477,7 @@ export class WildsSystem {
         (f.modifiers ??= []).push({ name: fx.name, income: fx.income, monthsLeft: fx.months });
         lines.push(`${fx.name}: ${this.bagText(fx.income).map((t) => `${t}/mies.`).join(", ")} przez ${fx.months} mies.`);
       } else if (fx.kind === "tech") {
-        const tech = e.research.byId.get(fx.id);
+        const tech = e.research.technology(f.id, fx.id);
         if (tech && !f.research?.completed.includes(fx.id)) {
           e.research.discover(f, fx.id);
           lines.push(`Nowa technologia do zbadania: ${tech.name}`);
@@ -523,7 +525,7 @@ export class WildsSystem {
     e.state.units = e.state.units.filter((x) => x !== u);
   }
 
-  notify(f: FactionState, n: { title: string; text: string; lines: string[]; city?: Id; button?: string; battle?: number; seaBattle?: number }) {
+  notify(f: FactionState, n: { title: string; text: string; lines: string[]; city?: Id; button?: string; battle?: number; seaBattle?: number; deep?: Id }) {
     const e = this.engine;
     if (f.id !== e.state.player) return;
     const list = (f.notices ??= []);

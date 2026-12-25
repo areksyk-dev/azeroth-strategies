@@ -2,6 +2,7 @@ import type { ContentDef, GameData, WorldDef } from "../core/data/types";
 import type { ResearchDef } from "../core/data/research";
 import type { WildsDef } from "../core/data/wilds";
 import type { DiplomacyDef } from "../core/data/diplomacy";
+import { mergeRaces, playAs, type RacesFile } from "../core/data/races";
 import { migrateWorld } from "../core/data/migrate";
 import { readCampaign } from "../core/data/compose";
 import type { ItemDef } from "../core/data/items";
@@ -25,7 +26,7 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [content, campaign, research, wilds, places, diplomacy, naval, items, stories] = await Promise.all([
+  const [base, campaign, research, wilds, places, diplomacy, naval, items, stories, races] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
@@ -35,15 +36,15 @@ export async function loadGameData(params = new URLSearchParams(location.search)
     json<NavalDef>("content/naval.json"),
     json<ItemDef[]>("content/items.json"),
     json<NavalDef["stories"]>("content/sea-stories.json"),
+    json<RacesFile>("content/races.json"),
   ]);
+  const content = mergeRaces({
+    ...base, diplomacy, research, items,
+    wilds: { ...wilds, monsters: [...wilds.monsters, ...places.monsters] },
+    naval: { ...naval, stories },
+  }, races);
   // ?realm=<faction id>: the realm the player leads (one of the scenario's playable ones).
-  const realm = campaign.scenario.factions.find((f) => f.id === params.get("realm") && f.playable);
-  const scenario = realm ? { ...campaign.scenario, playerFaction: realm.id } : campaign.scenario;
-  content.items = items;
-  content.naval = { ...naval, stories };
-  content.diplomacy = diplomacy;
-  content.research = research;
-  content.wilds = { ...wilds, monsters: [...wilds.monsters, ...places.monsters] };
+  const scenario = playAs(campaign.scenario, params.get("realm") ?? campaign.scenario.playerFaction);
   let world: WorldDef;
   if (params.get("world") === "editor" && localStorage.getItem(LOCAL_WORLD_KEY)) {
     world = ensureCities(migrateWorld(JSON.parse(localStorage.getItem(LOCAL_WORLD_KEY)!)));

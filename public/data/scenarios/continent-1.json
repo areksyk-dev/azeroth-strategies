@@ -13,6 +13,7 @@
   "factions": [
     {
       "id": "f_crown",
+      "race": "human",
       "profile": "stormwind",
       "name": "Królestwo Stormwind",
       "adjective": "Stormwind",
@@ -68,6 +69,7 @@
     },
     {
       "id": "f_hills",
+      "race": "human",
       "profile": "hill_clan",
       "name": "Hill Clan",
       "adjective": "clan",
@@ -95,6 +97,7 @@
     },
     {
       "id": "f_coast",
+      "race": "human",
       "profile": "coastmen",
       "name": "Coastmen",
       "adjective": "coastal",
@@ -124,6 +127,7 @@
       "id": "f_ironforge",
       "profile": "ironforge",
       "name": "Ironforge",
+      "race": "dwarf",
       "adjective": "Ironforge",
       "color": "#8c6a3a",
       "playable": true,
@@ -133,18 +137,18 @@
         "r_region_1_base"
       ],
       "resources": {
-        "gold": 120,
-        "food": 80,
-        "wood": 60,
-        "stone": 60,
-        "ore": 0,
+        "gold": 140,
+        "food": 130,
+        "wood": 90,
+        "stone": 100,
+        "ore": 30,
         "alloys": 0,
         "goods": 0,
         "mana": 0,
         "research": 0,
         "unity": 0,
-        "influence": 80,
-        "manpower": 40
+        "influence": 90,
+        "manpower": 45
       }
     },
     {

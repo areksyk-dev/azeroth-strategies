@@ -22,7 +22,7 @@ export function resourceSites(engine: Engine, faction: Id, city: Id): ResourceSi
   const projects = engine.state.factions[faction]?.projects ?? [];
   return engine.deposits(city).map(({ resource, amount }) => {
     const def = engine.content.resources.find((entry) => entry.id === resource);
-    const building = engine.buildingFor(resource);
+    const building = engine.buildingFor(resource, faction);
     const project = building && projects.find((entry) => entry.city === city && entry.building === building.id);
     const built = building && state?.buildings.includes(building.id);
     const paused = built && state?.suspendedBuildings?.includes(building.id);
