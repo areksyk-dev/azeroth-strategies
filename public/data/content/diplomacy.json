@@ -826,8 +826,7 @@
     "greed": 0.9,
     "caution": 0.6,
     "loyalty": 0.4
-   },
-   "leader": "Trade Prince Gallywix"
+   }
   },
   "kaluak": {
    "name": "Kalu'ak",

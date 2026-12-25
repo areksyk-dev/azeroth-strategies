@@ -6,6 +6,7 @@ import type { BuildingZone, Command, Engine } from "../../core/sim/engine";
 import { citySpecializations } from "../../core/sim/cityPolicy";
 import { Cost, Occupations } from "./hud";
 import { Icon } from "./Icon";
+import { EnclaveSection } from "./EnclaveSection";
 import { BuildingArtwork, hasLevelArtwork } from "./BuildingArtwork";
 import { CityGovernment, GovernorPerk } from "./CityGovernment";
 import { HeroPortrait } from "./Portraits";
@@ -338,6 +339,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
           {tab === "government" && <CityGovernment data={data} city={city} engine={engine} onCommand={onCommand} />}
           {tab === "places" && (
             <section>
+              {engine.enclaves.at(city) && <EnclaveSection data={data} engine={engine} enclave={engine.enclaves.at(city)!} onCommand={onCommand} />}
               {obstacle && <div className="city-obstacle">
                 <h3>Teren pod zabudowę</h3>
                 <h4>{state.clearedLand ? "Teren przygotowany" : obstacle.name}</h4>

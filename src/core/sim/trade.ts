@@ -164,6 +164,7 @@ export class TradeSystem {
     const agreements = d.pactsOf(f).filter((p) => p.kind === "tradeAgreement").length;
     push(`Umowy handlowe (${agreements})`, Math.min(r.feeAgreementMax, agreements * r.feePerAgreement));
     if (d.traits(f).includes("mercantile")) push("Cecha: Kupcy", r.feeMerchants);
+    for (const cut of e.enclaves.marketCuts(f)) push(cut.label, cut.share);
     return lines;
   }
 
@@ -373,6 +374,7 @@ export class TradeSystem {
     const no = (reason: string): CommandResult => ({ ok: false, reason });
     if (e.ownerOf(city) !== seller) return no(`${name} nie należy do sprzedającego.`);
     if (e.capitalCity(seller) === city) return no("Stolicy nie można sprzedać.");
+    if (d.enclave(buyer)) return no("Neutralna enklawa nie przyjmuje miast.");
     if (d.nomadic(buyer)) return no("Koczownicy nie osiedlają się w miastach.");
     if (d.wars().some((w) => w.occupied[city] || w.targets?.includes(city))) return no(`O ${name} toczy się wojna.`);
     if (this.delves?.loanAt?.(city)) return no(`${name}: wejścia do lochu są sprzedane, trzeba poczekać.`);
@@ -387,6 +389,7 @@ export class TradeSystem {
   canSellEntries(seller: Id, buyer: Id, dungeon: Id, entries = 1): CommandResult {
     const d = this.engine.diplomacy, max = this.def.rules.entriesMax;
     if (!this.delves) return { ok: false, reason: "Tym nie można jeszcze handlować." };
+    if (d.enclave(buyer)) return { ok: false, reason: "Neutralna enklawa nie wysyła wypraw do lochów." };
     if (d.nomadic(buyer)) return { ok: false, reason: "Koczownicy nie kupują wejść do lochów." };
     if (d.atWar(seller, buyer)) return { ok: false, reason: "W czasie wojny nie sprzedaje się wejść do lochów." };
     if (!Number.isInteger(entries) || entries < 1 || entries > max) return { ok: false, reason: `Jedna umowa to od 1 do ${max} wejść.` };

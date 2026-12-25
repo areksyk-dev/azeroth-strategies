@@ -9,7 +9,7 @@ Każdy może kupować i sprzedawać w kantorze, także bez kontaktu z innymi.
 - **Jeden kurs dla świata.** Cena = zwykła cena × e^indeks. Sprzedaż `q` sztuk obniża indeks o `q / depth`, kupno go podnosi. Granice: 20–500% zwykłej ceny.
 - Kwota to całka po zmieniającym się kursie, więc dzielenie zlecenia na małe nic nie daje.
 - **Powrót:** co miesiąc indeks zbliża się do zera o 6% (połowa drogi w około 11 miesięcy).
-- **Prowizja** 25% przy kupnie i sprzedaży. Obniżają ją place targowe (2 p.p. każdy, do 6), porty (2 p.p. za wielkość, do 6), umowy handlowe (2 p.p. każda, do 6) i cecha Kupcy (5 p.p.). Minimum 10%.
+- **Prowizja** 25% przy kupnie i sprzedaży. Obniżają ją place targowe (2 p.p. każdy, do 6), porty (2 p.p. za wielkość, do 6), umowy handlowe (2 p.p. każda, do 6) cecha Kupcy (5 p.p.) i goszczenie Steamwheedle Cartel ([ENCLAVES.md](ENCLAVES.md), 5 p.p.). Minimum 10%.
 - **Zlecenia stałe** kupują albo sprzedają co miesiąc, opcjonalnie tylko do podanego kursu.
 - Nie handluje się Wpływami, Jednością, rezerwami wojskowymi ani badaniami. Surowiec bez wpisu w `goods` dostaje cenę `defaultGood`.
 

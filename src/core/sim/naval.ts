@@ -273,8 +273,15 @@ export class NavalSystem {
     return { ok: true };
   }
 
+  /** Price of a ship for this realm: the goblins of a neutral enclave build cheaper for the host of their town. */
+  shipCost(faction: Id, kind: ShipKind): ResourceBag {
+    const { cost } = this.engine.enclaves.shipTerms(faction, kind);
+    return Object.fromEntries(Object.entries(this.ship(kind)?.cost ?? {}).map(([id, n]) => [id, Math.ceil((n ?? 0) * cost)]));
+  }
+
   shipDays(city: Id, kind: ShipKind) {
-    return Math.max(1, Math.round((this.ship(kind)?.days ?? 30) * (this.yardDef(this.port(city).yard)?.pace ?? 1)));
+    const owner = this.engine.ownerOf(city);
+    return Math.max(1, Math.round((this.ship(kind)?.days ?? 30) * (owner ? this.engine.enclaves.shipTerms(owner, kind).days : 1) * (this.yardDef(this.port(city).yard)?.pace ?? 1)));
   }
 
   canBuildShip(faction: Id, city: Id, kind: ShipKind): CommandResult {
@@ -284,7 +291,7 @@ export class NavalSystem {
     const port = this.port(city);
     if (!port.yard) return { ok: false, reason: "Najpierw zbuduj stocznię." };
     if (port.orders.filter((o) => o.what !== "yard").length >= 8) return { ok: false, reason: "Stocznia ma już pełną kolejkę." };
-    if (!canAfford(this.engine.state.factions[faction].resources, def.cost)) return { ok: false, reason: "Brak zasobów." };
+    if (!canAfford(this.engine.state.factions[faction].resources, this.shipCost(faction, kind))) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
   }
 
@@ -364,7 +371,7 @@ export class NavalSystem {
       case "buildShip": {
         const r = this.canBuildShip(cmd.faction, cmd.city, cmd.ship);
         if (!r.ok) return r;
-        addBag(f.resources, this.ship(cmd.ship)!.cost, -1);
+        addBag(f.resources, this.shipCost(cmd.faction, cmd.ship), -1);
         const days = this.shipDays(cmd.city, cmd.ship);
         this.touch(cmd.city).orders.push({ what: cmd.ship, daysLeft: days, daysTotal: days });
         return r;
@@ -970,7 +977,7 @@ export class NavalSystem {
     for (const o of port.orders) if (o.what !== "yard") fleet[o.what]++;
     for (const v of away) for (const k of KINDS) fleet[k] += v.ships[k];
     const kind: ShipKind | undefined = fleet.transport < 1 ? "transport" : fleet.warship < 2 ? "warship" : fleet.transport < 2 ? "transport" : fleet.warship < 4 ? "warship" : undefined;
-    if (!kind || port.orders.length || !pay(this.ship(kind)!.cost)) return;
+    if (!kind || port.orders.length || !pay(this.shipCost(faction, kind))) return;
     const days = this.shipDays(home, kind);
     this.touch(home).orders.push({ what: kind, daysLeft: days, daysTotal: days });
   }

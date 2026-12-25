@@ -198,6 +198,7 @@ export const ATTITUDE_NAMES: Record<Attitude, string> = {
 };
 
 const BIG = 1000;
+const NEUTRAL = "To neutralna enklawa: nie zawiera sojuszy, nie bierze stron i nikt z nią nie walczy.";
 const MAX_TRUST = 100;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const round = (v: number) => Math.round(v * 10) / 10;
@@ -274,8 +275,19 @@ export class DiplomacySystem {
     return !!this.factionDef(f)?.nomadic;
   }
 
+  /** A neutral enclave in someone's town: no wars, no sides, only business. */
+  enclave(f: Id) {
+    return !!this.factionDef(f)?.enclave;
+  }
+
+  /** Holds no towns by nature: nobody can take, sell or claim any from it. */
+  landless(f: Id) {
+    return this.nomadic(f) || this.enclave(f);
+  }
+
   /** Factions still in the game (holding a town, or a camp for a nomadic one). */
   alive(f: Id) {
+    if (this.enclave(f)) return true;
     return this.nomadic(f) ? !!this.engine.state.wilds?.camps[f] : this.engine.owned(f).length > 0;
   }
 
@@ -291,6 +303,10 @@ export class DiplomacySystem {
     for (const c of seen) if (this.engine.ownerOf(c) === b) return true;
     const camp = this.engine.state.wilds?.camps[b];
     if (camp && seen.has(camp.city)) return true;
+    // An enclave is known to whoever has seen its town, and its merchants call at every sea port.
+    for (const [x, y] of [[a, b], [b, a]]) if (this.enclave(y)) {
+      if ((x === a ? seen : this.engine.seen(x)).has(this.engine.enclaves.seat(y)!) || this.engine.owned(x).some((c) => this.engine.harbor(c))) return true;
+    }
     return this.engine.state.units.some((u) => u.faction === b && seen.has(u.at));
   }
 
@@ -591,6 +607,7 @@ export class DiplomacySystem {
   /** How much A fears B. */
   fearLines(a: Id, b: Id): Line[] {
     const lines: Line[] = [];
+    if (this.enclave(a) || this.enclave(b)) return lines;
     const ratio = this.power(b) / Math.max(1, this.power(a));
     const byPower = clamp((ratio - 0.6) * 40, 0, 60);
     if (byPower) lines.push({ label: `Siła (×${round(ratio)})`, value: Math.round(byPower) });
@@ -628,7 +645,7 @@ export class DiplomacySystem {
 
   /** What A may see about B in the panel. */
   sees(a: Id, b: Id, what: keyof DiplomacyDef["rules"]["intelLevels"]) {
-    return a === b || this.intel(a, b) >= this.def.rules.intelLevels[what];
+    return a === b || this.enclave(b) || this.intel(a, b) >= this.def.rules.intelLevels[what];
   }
 
   trustCap(a: Id, b: Id) {
@@ -986,6 +1003,7 @@ export class DiplomacySystem {
     if (!t) return { ok: false, reason: "Nieznany układ." };
     if (inverse && t.shape !== "directed") return { ok: false, reason: "Tego układu nie da się odwrócić." };
     if (f === target || !this.engine.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
+    for (const x of [f, target]) if (this.enclave(x) && !this.engine.enclaves.def(x)?.treaties.includes(kind)) return { ok: false, reason: NEUTRAL };
     const lord = this.overlordOf(f);
     if (lord && lord !== target && !this.subjectTerms(this.subjectPact(f)!.kind).ownTreaties) return { ok: false, reason: `Polityką zagraniczną kieruje nasz senior: ${this.name(lord)}.` };
     const theirLord = this.overlordOf(target);
@@ -1033,6 +1051,7 @@ export class DiplomacySystem {
       return this.canClaim(f, city);
     }
     if (f === target || !e.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
+    if (this.enclave(target) && !this.engine.enclaves.def(target)?.actions.includes(action)) return { ok: false, reason: NEUTRAL };
     if (!this.contact(f, target)) return { ok: false, reason: "Nie nawiązaliśmy jeszcze kontaktu." };
     if (this.hasTrait(target, "noDiplomacy") && action !== "rival" && action !== "denounce") return { ok: false, reason: "Plaga nie słucha." };
     const cd = this.peek(f, target)?.cooldowns?.[action];
@@ -1079,6 +1098,7 @@ export class DiplomacySystem {
   canDeclareWar(f: Id, target: Id, cb: Id, goal: Id, targets?: Id[]): CommandResult & { breaks?: Pact[]; truce?: boolean } {
     const e = this.engine;
     if (f === target || !e.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
+    if (this.enclave(target) || this.enclave(f)) return { ok: false, reason: NEUTRAL };
     if (this.atWar(f, target)) return { ok: false, reason: "Już jesteśmy w stanie wojny." };
     if (!this.contact(f, target)) return { ok: false, reason: "Nie nawiązaliśmy jeszcze kontaktu." };
     if (this.hasTrait(f, "noDiplomacy")) return { ok: true };

@@ -2,6 +2,7 @@ import type { WarState } from "./war";
 import type { DiplomacyState } from "./diplomacy";
 import type { NavalState, SeaLeg } from "./naval";
 import type { TradeState } from "./trade";
+import type { Contract, EnclaveState } from "./enclaves";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { OwnedItem } from "../data/items";
 import type { Id, ResourceBag } from "../data/types";
@@ -69,6 +70,8 @@ export interface Unit {
   leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number; sea?: SeaLeg };
   /** A raiding band of a nomadic faction: where it strikes, where it returns, how strong it is and what it carries. */
   raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
+  /** Mercenaries: a hired army that leaves when its time or the gold runs out. */
+  contract?: Contract;
 }
 
 export interface FactionState {
@@ -206,6 +209,8 @@ export interface GameState {
   diplomacy?: DiplomacyState;
   /** Market prices, contracts and trade ties. Created on first use. */
   trade?: TradeState;
+  /** Neutral enclaves, by faction. Created on first use. */
+  enclaves?: Record<Id, EnclaveState>;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {

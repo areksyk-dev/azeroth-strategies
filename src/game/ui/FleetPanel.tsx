@@ -116,13 +116,14 @@ function Port({ city, ...props }: Props & { city: Id }) {
           </>}
         </article>
         {(data.content.naval?.ships ?? []).map((s) => {
-          const can = naval.canBuildShip(me, city, s.id);
+          const can = naval.canBuildShip(me, city, s.id), terms = engine.enclaves.shipTerms(me, s.id);
           return (
             <article key={s.id} className="leadership-card parchment">
               <h4>{s.name}</h4>
               <p>{s.text}</p>
               <p>Ładownia {s.hold} · utrzymanie {s.upkeep.toLocaleString("pl-PL")} złota mies. · {naval.shipDays(city, s.id)} dni</p>
-              <Cost bag={s.cost} data={data} have={have} />
+              {terms.cost < 1 && <p className="pos">Zniżka szkutników Kartelu: −{Math.round((1 - terms.cost) * 100)}%</p>}
+              <Cost bag={naval.shipCost(me, s.id)} data={data} have={have} />
               <button type="button" className="city-button" disabled={!can.ok} title={can.reason} aria-label={`Zbuduj: ${s.name}`} onClick={() => onCommand({ type: "buildShip", faction: me, city, ship: s.id })}>Zbuduj</button>
               {!can.ok && <small>{can.reason}</small>}
             </article>

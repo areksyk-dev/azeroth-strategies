@@ -1,3 +1,4 @@
+import { DEFAULT_ENCLAVES } from "../../core/sim/enclaves";
 import type { Engine } from "../../core/sim/engine";
 import { armyPower, formatPower } from "../../core/battle/profiles";
 import { equippedCompany } from "../../core/sim/armory";
@@ -1044,7 +1045,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const leader = unit.leader != null ? state.factions[unit.faction]?.leaders.find((l) => l.id === unit.leader) : undefined;
   const power = unit.kind === "army" && unit.companies?.length
     ? armyPower(unit.companies.flatMap((id, slot) => {
-        const definition = data.content.companies?.find((company) => company.id === id);
+        const definition = (data.content.companies?.find((company) => company.id === id) ?? DEFAULT_ENCLAVES.companies.find((company) => company.id === id));
         return definition ? [{ company: equippedCompany(companyProfile(definition, unit.companyLevels?.[slot] ?? 1), unit.companyKits?.[slot]?.gear), men: unit.companyMen?.[slot] }] : [];
       }), leader ? leaderRank(leader).level : 0)
     : 0;

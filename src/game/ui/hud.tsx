@@ -11,6 +11,7 @@ import type { GameState, Project } from "../../core/sim/state";
 import type { MapMenu, MapMode } from "../map/MapView";
 import { resourceSites, resourceStatus } from "../location/resourceSites";
 import { Icon } from "./Icon";
+import { EnclaveSection } from "./EnclaveSection";
 import { ResourceLedger } from "./ResourceLedger";
 import { unitIconTexture } from "../map/meshes";
 import { ArmyPortrait, HeroPortrait } from "./Portraits";
@@ -256,6 +257,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
               </ul>
             </section>
           )}
+          {engine.enclaves.at(city) && <EnclaveSection data={data} engine={engine} enclave={engine.enclaves.at(city)!} onCommand={onCommand} compact />}
           {engine.portIncome(city) && (
             <p><Icon name="anchor" size={14} /> <b>{engine.harbor(city)!.size === 2 ? "Wielki port handlowy" : "Port morski"}</b> · stały dochód właściciela, bez budynków i załogi: <Cost bag={engine.portIncome(city)!} data={data} /> / mies.</p>
           )}
@@ -512,7 +514,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
                 <span>
                   <span className="chip" style={{ background: f.color }} /> {f.name}
                 </span>
-                <span className="muted tiny">{n} miast</span>
+                <span className="muted tiny">{f.enclave ? "neutralna enklawa" : `${n} miast`}</span>
               </button>
             );
           })}

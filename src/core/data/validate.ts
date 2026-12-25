@@ -164,7 +164,10 @@ export function validateScenario(s: ScenarioDef, world: WorldDef, content: Conte
   for (const d of dupes(s.factions.map((f) => f.id))) err({ kind: "faction", record: d, message: `Zdublowana frakcja „${d}”.` });
   for (const f of s.factions) {
     if (!regionIds.has(f.capital)) err({ kind: "faction", record: f.id, field: "capital", message: `Stolica frakcji „${f.id}” („${f.capital}”) nie istnieje.` });
-    if (f.nomadic) {
+    if (f.enclave) {
+      if (!world.settlements.some((c) => c.id === f.enclave!.city)) err({ kind: "faction", record: f.id, field: "enclave", message: `Miasto enklawy „${f.id}” („${f.enclave.city}”) nie istnieje.` });
+      if (f.regions.length) err({ kind: "faction", record: f.id, field: "regions", message: `Enklawa „${f.id}” nie może posiadać podregionów.` });
+    } else if (f.nomadic) {
       // Bandits hold no land: the camp must be a real place, and the "capital" is just the subregion of the camp.
       const camp = world.settlements.find((c) => c.id === f.nomadic!.camp);
       if (!camp) err({ kind: "faction", record: f.id, field: "nomadic", message: `Obóz frakcji „${f.id}” („${f.nomadic.camp}”) nie istnieje.` });

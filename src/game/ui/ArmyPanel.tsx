@@ -8,6 +8,7 @@ import { companyCommandCost, companyLevels, companyName } from "../../core/sim/c
 import { leaderAge, leaderCareer, leaderRank } from "../../core/sim/leaders";
 import { Cost, ProjectRow } from "./hud";
 import { ArmoryPanel, CompanyRefit } from "./ArmoryPanel";
+import { ContractRow } from "./EnclaveSection";
 import { Icon } from "./Icon";
 import { ArmyPortrait, CompanyPortrait, HeroPortrait } from "./Portraits";
 
@@ -157,7 +158,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                     <div className="army-company-row"><CompanyPortrait company={company} />
                       <span>{company.name} · poz. {company.level} · {engine.armyCommandCost(army, [slot])} pkt</span>
                     </div>
-                    <CompanyRefit data={data} engine={engine} army={army.id} slot={slot} company={company} onCommand={onCommand} />
+                    {!army.contract && <CompanyRefit data={data} engine={engine} army={army.id} slot={slot} company={company} onCommand={onCommand} />}
                     {upgrade && <div className="army-company-training">
                       <Cost bag={upgrade.cost} data={data} have={faction.resources} /> <small>{upgrade.days} dni</small>
                       <button type="button" className="city-button" disabled={!upgrade.check.ok} title={upgrade.check.reason}
@@ -176,7 +177,8 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                   <HeroPortrait leader={general} year={engine.state.date.year} /> {general.name} · wiek {leaderAge(general, engine.state.date.year)}
                 </p>}
                 {army.leader != null && <small>+{Math.round(100 * engine.armyMarchBonus(army))}% do tempa marszu</small>}
-                {!destination && <ArmyTransfer key={JSON.stringify([army.companies, army.companyLevels, army.companyKits])}
+                {army.contract && <ContractRow data={data} engine={engine} army={army} onCommand={onCommand} />}
+                {!destination && !army.contract && <ArmyTransfer key={JSON.stringify([army.companies, army.companyLevels, army.companyKits])}
                   army={army} engine={engine} onCommand={onCommand} />}
                 <button type="button" className="city-button" onClick={() => onFocus(army.id)}>Pokaż na mapie</button>
               </article>;
