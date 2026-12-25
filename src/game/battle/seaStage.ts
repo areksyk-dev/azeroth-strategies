@@ -430,7 +430,8 @@ export class SeaStage {
   /** Foam, steam, smoke and flames of one ship. */
   private weather(s: SeaShip, i: number, p: Place, dt: number, long: number, wide: number) {
     const moving = s.state === "fight" || s.state === "flee";
-    if (moving && s.look !== "beast") {
+    // Nothing that flies leaves foam behind.
+    if (moving && s.look !== "beast" && !s.cls.flies) {
       const wake = this.wakes[i], last = wake[wake.length - 1];
       const x = p.x - Math.cos(p.dir) * long * 0.6, y = p.y - Math.sin(p.dir) * long * 0.6;
       if (!last || Math.hypot(last.x - x, last.y - y) > 5) wake.push({ x, y, dir: p.dir });
@@ -585,7 +586,7 @@ export class SeaStage {
   private rays(k: CanvasRenderingContext2D, places: Place[]) {
     k.lineCap = "round";
     this.sim.ships.forEach((s, i) => {
-      if (s.cls.special !== "rune" || (s.state !== "fight" && s.state !== "board" && s.state !== "flee")) return;
+      if ((s.cls.special !== "rune" && s.cls.special !== "storm") || (s.state !== "fight" && s.state !== "board" && s.state !== "flee")) return;
       // The crystal gathers light before it strikes.
       const [x, y] = this.spot(places[i], 3, 0), r = (5 + 9 * clamp01(1 - s.special / 6)) * (1 + Math.sin(this.time * 9) * 0.07);
       k.globalAlpha = 0.35 + 0.6 * clamp01(1 - s.special / 6); k.drawImage(this.art.blue, x - r, y - r, r * 2, r * 2);
@@ -685,8 +686,10 @@ export class SeaStage {
 
   private ship(k: CanvasRenderingContext2D, s: SeaShip, i: number, places: Place[]) {
     const p = places[i], color = this.colors[s.side], { long, wide } = s.cls, d = s.state === "sinking" ? Math.min(1, s.sinking / SINK_TIME) : 0;
+    // An airship hangs over the sea, rising and falling; shot down, it drops towards its shadow.
+    const height = s.cls.flies ? (1 - d) : 0;
     k.save();
-    k.translate(p.x, p.y + Math.sin(this.time * 1.1 + s.phase) * 0.5);
+    k.translate(p.x, p.y + Math.sin(this.time * 1.1 + s.phase) * (s.cls.flies ? 1.8 : 0.5));
     k.rotate(p.dir);
     // Glow of the side, as under the soldiers on land.
     if (s.state !== "taken") { k.globalAlpha = Math.max(0, 1 - d * 1.6) * 0.55; k.drawImage(this.glow[s.side], -long * 1.05, -wide * 1.9, long * 2.1, wide * 3.8); }
@@ -694,8 +697,8 @@ export class SeaStage {
     k.scale(SHIP_DRAW, SHIP_DRAW * (1 + Math.sin(this.time * 1.4 + s.phase) * 0.018 - Math.min(0.12, Math.abs(this.reel[i]))));
     // Shadow on the water.
     k.globalAlpha = 1 - d;
-    k.save(); k.rotate(-p.dir); k.translate(2.4, 4); k.rotate(p.dir);
-    k.fillStyle = "rgba(2,20,30,.38)"; k.beginPath(); k.ellipse(0, 0, long * 0.54, wide * 0.58, 0, 0, TAU); k.fill(); k.restore();
+    k.save(); k.rotate(-p.dir); k.translate(2.4 + height * 17, 4 + height * 24); k.rotate(p.dir);
+    k.fillStyle = s.cls.flies ? "rgba(2,20,30,.3)" : "rgba(2,20,30,.38)"; k.beginPath(); k.ellipse(0, 0, long * (0.54 - height * 0.08), wide * (0.58 - height * 0.08), 0, 0, TAU); k.fill(); k.restore();
     const ghost = s.look === "ghost" ? 0.72 + Math.sin(this.time * 2.2 + s.phase) * 0.12 : 1;
     k.rotate(this.reel[i] * 0.25);
     if (!d) { k.globalAlpha = ghost; this.deck(k, s, i, -0.5, 0.5); this.rigging(k, s, ghost); }
@@ -801,9 +804,10 @@ export class SeaStage {
         k.strokeStyle = "#7a5430"; k.lineWidth = 0.7; k.beginPath(); k.moveTo(-0.3, 0); k.lineTo(-0.3, side * l); k.stroke();
         k.fillStyle = "#d3a86c"; k.beginPath(); k.arc(0, 0, 1.1, 0, TAU); k.fill();
       } else {
-        const furled = s.state === "taken" ? 0.35 : s.state === "board" ? 0.6 : 0.88 + Math.sin(this.time * 1.9 + s.phase + m) * 0.06;
+        // Gas bags stay full: nobody takes them in for a fight.
+        const furled = s.cls.flies ? 1 : s.state === "taken" ? 0.35 : s.state === "board" ? 0.6 : 0.88 + Math.sin(this.time * 1.9 + s.phase + m) * 0.06;
         // During hand-to-hand fighting the sails are half lowered and thin, so the deck can be seen.
-        k.globalAlpha = ghost * dry * (s.state === "board" ? 0.34 : s.state === "taken" ? 0.5 : 0.88);
+        k.globalAlpha = ghost * dry * (s.state === "board" ? 0.34 : s.state === "taken" ? 0.5 : s.cls.flies ? 0.8 : 0.88);
         k.translate(0, s.list * down * half * 0.9);
         k.rotate(Math.sin(this.time * 0.6 + s.phase + m) * 0.05 + down * s.list * 0.5);
         k.scale(1 + Math.sin(this.time * 2.3 + s.phase + m * 2) * 0.05, furled * (1 - down * 0.4));
@@ -811,7 +815,7 @@ export class SeaStage {
       }
       k.restore();
     }
-    if (rig.masts && s.look !== "beast" && !down && to >= 0.5 && s.state !== "board") {
+    if (rig.masts && !s.cls.flies && s.look !== "beast" && !down && to >= 0.5 && s.state !== "board") {
       // Jib: a small three-cornered sail at the bow.
       const fill = Math.sin(this.time * 2 + s.phase) * 0.5;
       k.globalAlpha = ghost * (s.fallen.length === s.cls.masts ? 0 : 0.9); k.fillStyle = s.look === "ghost" ? "rgba(169,216,204,.7)" : sails ?? "#f4e9cc";

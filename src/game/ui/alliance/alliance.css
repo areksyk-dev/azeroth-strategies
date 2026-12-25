@@ -1,0 +1,96 @@
+/* Alliances and their senates. Each chamber has its own colours: --hall (background), --edge (trim). */
+.senate-head { --hall: #1c2a44; --edge: #c9a75a; display: grid; grid-template-columns: minmax(240px, 1.2fr) minmax(230px, 300px) minmax(210px, .9fr); gap: 16px; align-items: center;
+  padding: 14px 16px; border: 1px solid var(--edge); background: linear-gradient(160deg, var(--hall), #14110f 85%); box-shadow: inset 0 0 0 3px #0006; }
+.senate-crowns .senate-head { --hall: #1f3a68; --edge: #d9bb6a; }
+.senate-horde .senate-head { --hall: #5a1712; --edge: #8b6a4a; }
+.senate-guild .senate-head { --hall: #4d3a12; --edge: #e0bb58; }
+.senate-war .senate-head { --hall: #45261c; --edge: #a08a72; }
+.senate-temple .senate-head { --hall: #57502f; --edge: #f0dfa0; }
+.senate-tower .senate-head { --hall: #35285e; --edge: #a48fe0; }
+.senate-throne .senate-head { --hall: #38243f; --edge: #c08fb8; }
+.senate-grove .senate-head { --hall: #25401f; --edge: #9cba6a; }
+.dip-realm .senate-head h3, .dip-realm .ally-head h3 { margin: 0; font-size: 22px; color: #f6e3b0; }
+.senate-head p, .ally-head p { margin: 4px 0; }
+.dip-realm .senate-seatline { color: #d8bc84; font-size: 13px; }
+.senate-hall { width: 100%; height: auto; }
+.senate-seat { stroke: #f5e6c2; stroke-width: 1; }
+.senate-seat.no { fill-opacity: .25; stroke: #e2614a; }
+.senate-seat.abstain { fill-opacity: .5; stroke: #9b8d76; }
+.senate-table { fill: #6b4a2a; stroke: #d8b36a; }
+.senate-hearth { fill: #2a1a14; stroke: #8b6a4a; stroke-width: 3; }
+.senate-fire { fill: #f08a35; }
+.senate-roll, .senate-queue, .senate-ballots { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.senate-roll li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #f1e2c0; }
+.senate-name { display: inline-flex; align-items: center; gap: 6px; }
+.senate-name > i { width: 10px; height: 16px; border: 1px solid #d8b36a; flex: none; }
+.senate-sub { margin: 12px 0 6px; color: #e2c481; }
+.senate-queue li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 9px; border: 1px solid #5c4628; color: #f1e2c0; }
+.senate-queue small { color: #c9b898; }
+.senate-debate { display: grid; gap: 9px; padding: 13px 15px; border: 1px solid #977545; }
+.senate-debate header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; }
+.senate-debate h4 { display: flex; gap: 7px; align-items: center; margin: 0; font-size: 18px; color: #512e16; }
+.senate-debate p { margin: 0; }
+.senate-exchange { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.senate-exchange > div { min-width: 0; }
+.senate-exchange small { display: block; color: #6d5030; border-bottom: 1px solid #b7975f; margin-bottom: 3px; }
+.senate-exchange .bonus-list { margin: 0; }
+.senate-score { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; }
+.senate-score .yes { color: #345720; }
+.senate-score .no { color: #852818; }
+.senate-bar { position: relative; display: flex; height: 16px; background: #cbb78c; border: 1px solid #6e5432; }
+.senate-score.small .senate-bar { height: 10px; }
+.senate-bar .yes { background: #55802f; }
+.senate-bar .no { background: #a53a26; }
+.senate-bar b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #2c1a0d; }
+.senate-cast .city-button[aria-pressed="true"] { outline: 2px solid #f0cf7c; outline-offset: 1px; }
+.senate-ballots li { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(100px, auto) minmax(190px, auto); gap: 8px; align-items: center; padding: 4px 0; border-top: 1px dotted #a98d5a; }
+.senate-lobby { display: flex; flex-wrap: wrap; gap: 5px; }
+.senate-laws, .senate-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 9px; }
+.senate-laws [data-broken="true"] { box-shadow: inset 0 0 0 2px #a8382a; }
+.senate-lines { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+.senate-lines button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; color: #f1e2c0; background: linear-gradient(#2b221c, #1d1714); border: 1px solid #6e5432; }
+.senate-lines button[aria-selected="true"] { border-color: #e2c481; background: linear-gradient(#4a3824, #2b2016); }
+.senate-pips { display: inline-flex; gap: 3px; }
+.senate-pips i { width: 7px; height: 7px; border: 1px solid #c9a565; transform: rotate(45deg); }
+.senate-pips i[data-on="true"] { background: #e7c77f; }
+.senate-price { color: #e9d9b4; }
+.senate-step .city-button { align-self: start; }
+.senate-step[data-state="on"] { box-shadow: inset 0 0 0 2px #6f8f3c; }
+.senate-step[data-state="far"], .senate-step[data-state="past"] { opacity: .68; }
+.senate-tier { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border: 1px solid #977545; background: #512e16; color: #f3e2bd; font-size: 12px; }
+.senate-lean { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.ally-head { display: grid; grid-template-columns: auto 1fr minmax(190px, 240px); gap: 16px; align-items: center; padding: 14px 16px; border: 1px solid #c9a565;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--ally) 55%, #14110f), #17130f 75%); }
+.ally-crest { display: grid; place-items: center; width: 74px; height: 84px; background: var(--ally); border: 2px solid #d8b36a; clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
+.ally-crest.small { width: 28px; height: 32px; border-width: 1px; }
+.ally-level { display: grid; gap: 4px; color: #f1e2c0; }
+.ally-level b { font-size: 20px; color: #f3d48a; }
+.ally-level progress, .ally-cohesion { width: 100%; accent-color: #e0b95e; }
+.ally-perks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ally-perks > li { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; border: 1px solid #6e5432; border-top: 4px solid var(--ally); background: #241c17; color: #f1e2c0; }
+.ally-perks > li[data-on="false"] { opacity: .55; border-top-color: #6e5432; }
+.ally-perks small { color: #c9b898; }
+.ally-perks .bonus-list { margin: 0; font-size: 13px; }
+.ally-lead { margin-top: auto; padding-top: 5px; border-top: 1px dotted #a98d5a; opacity: .75; }
+.ally-lead.mine { opacity: 1; }
+.ally-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.ally-challenge { max-width: 560px; }
+.ally-statutes { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; margin-top: 9px; color: #f1e2c0; }
+.ally-statutes select { padding: 4px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
+.ally-reform { flex-basis: 100%; }
+.ally-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.ally-types > article { border-top: 4px solid var(--ally); }
+.ally-types .ally-perks { grid-template-columns: 1fr; margin-top: 6px; }
+.ally-types .city-button { margin-top: auto; align-self: start; }
+@media (max-width: 1000px) { .senate-head, .ally-head, .ally-two { grid-template-columns: 1fr; } .ally-perks { grid-template-columns: 1fr 1fr; } .senate-ballots li { grid-template-columns: 1fr; } }
+.dip-realm .senate-debate > p:not(.muted, .neg, .pos), .dip-realm .dip-action.parchment > p:not(.muted, .neg, .pos) { color: #43280f; }
+.ally-perks > li > .bonus-list li, .ally-perks .ally-lead .bonus-list li { background: rgba(126, 168, 78, .16); color: #c3dd94; }
+.ally-perks > li .bonus-list li[data-good="false"] { background: rgba(190, 70, 48, .2); color: #f0a48f; }
+.ally-law h5 { margin: 10px 0 5px; font-size: 15px; color: #f1e2c0; }
+.ally-law h5 small { color: #c9b898; font-weight: normal; }
+.ally-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 9px; }
+.ally-options > article { display: flex; flex-direction: column; gap: 5px; }
+.ally-options > article[data-on="true"] { box-shadow: inset 0 0 0 2px #6f8f3c; }
+.ally-options .city-button { margin-top: auto; align-self: start; }
+.ally-options .law-pass { margin-top: auto; }

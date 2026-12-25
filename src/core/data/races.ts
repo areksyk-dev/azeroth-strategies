@@ -124,7 +124,13 @@ export type DeepEffect =
   /** The lowest tier caves in. */
   | { kind: "collapse" }
   /** An estate of the realm is won over or offended. */
-  | { kind: "favour"; estate: Id; amount: number };
+  | { kind: "favour"; estate: Id; amount: number }
+  /** Orcs: how hot the blood runs, glory won or lost, a trophy for the poles. */
+  | { kind: "blood"; amount: number }
+  | { kind: "glory"; amount: number }
+  | { kind: "trophy"; trophy: Id }
+  /** Tauren: harmony with the land. */
+  | { kind: "harmony"; amount: number };
 
 export interface DeepOptionDef {
   label: string;
@@ -159,6 +165,76 @@ export interface DeepDef {
   threshold: number;
   events: DeepEventDef[];
 }
+
+/** Something that comes up for the whole realm to decide. `when`: only while the meter is low or high. */
+export interface RealmEventDef {
+  id: Id;
+  title: string;
+  text: string;
+  weight: number;
+  when?: "low" | "high";
+  once?: boolean;
+  options: DeepOptionDef[];
+}
+
+export interface RealmEvents { chance: number; quietMonths: number; low: number; high: number; list: RealmEventDef[] }
+
+/** A stretch of a 0..100 meter, from `from` up to the next one. */
+export interface BandDef { from: number; name: string; description: string; bonuses: RaceBonus[] }
+
+export type Deed = "battleWon" | "battleLost" | "townTaken" | "townLost" | "beast" | "boss" | "dungeon" | "raid" | "seaBattle";
+
+/** Orcs (sim/warpath.ts): blood that heats and cools, glory spent on war cries, trophies in the towns. */
+export interface WarpathDef {
+  max: number;
+  start: number;
+  /** Share of the glory forgotten each month. */
+  decay: number;
+  deeds: Record<Deed, { name: string; glory: number; blood: number; trophy?: Id }>;
+  trophyChance: Partial<Record<Deed, number>>;
+  /** What each level of the arena adds each month. */
+  arena: { building: Id; glory: number; blood: number };
+  /** Blood settles at `rest`, `step` a month; a war pushes it up by `war`. */
+  drift: { rest: number; step: number; war: number };
+  bands: BandDef[];
+  customs: { id: Id; name: string; description: string; blood: number; upkeep: ResourceBag }[];
+  cries: { slots: number; list: CryDef[] };
+  trophies: { slotsPerLevel: number[]; start: Id[]; set: { kinds: number; name: string; output: ResourceBag }; list: TrophyDef[] };
+  events: RealmEvents;
+}
+export interface CryDef { id: Id; name: string; shout: string; description: string; cost: { glory: number } & ResourceBag; months: number; blood: number; bonuses: RaceBonus[] }
+export interface TrophyDef { id: Id; name: string; icon: string; description: string; output: ResourceBag }
+
+/** Tauren (sim/earth.ts): harmony with the land, the rites of the year and the totems of the elements. */
+export interface EarthDef {
+  start: number;
+  base: number;
+  step: number;
+  /** What each level of a building (each sector of a district) does to harmony; spread over the towns, times `perTown`, within ±`limit`. */
+  weights: Record<Id, number>;
+  perTown: number;
+  limit: number;
+  /** For each different element raised, and for a war. */
+  totem: number;
+  war: number;
+  bands: (BandDef & { rites: number; totems: number })[];
+  ways: { id: Id; name: string; description: string; harmony: number; bonuses: RaceBonus[] }[];
+  changeWait: number;
+  rites: { months: number; list: RiteDef[] };
+  totems: {
+    cost: ResourceBag;
+    changeMonths: number;
+    /** Strength felt in the realm's towns up to `reach` roads away. */
+    neighbour: number;
+    reach: number;
+    circle: { name: string; share: number };
+    list: TotemDef[];
+  };
+  events: RealmEvents;
+}
+/** Seasons: 0 winter (from the twelfth month), 1 spring, 2 summer, 3 autumn. */
+export interface RiteDef { id: Id; season: number; name: string; description: string; cost: ResourceBag; bonuses: RaceBonus[] }
+export interface TotemDef { id: Id; name: string; description: string; color: string; output: ResourceBag; share: ResourceBag }
 
 export interface RaceDef {
   id: Id;
@@ -197,6 +273,8 @@ export interface RaceDef {
   deeps?: DeepDef;
   estates?: EstatesDef;
   clans?: { cost: ResourceBag; cooldownMonths: number; list: ClanDef[] };
+  warpath?: WarpathDef;
+  earth?: EarthDef;
 }
 
 export interface RacesFile {
@@ -205,11 +283,44 @@ export interface RacesFile {
   shared?: { resources: ResourceDef[]; buildings: BuildingDef[]; deposits: Record<Id, ResourceBag> };
 }
 
+type RacePart = Pick<RaceDef, "id"> & Partial<RaceDef>;
+
+/** Joins races.json with the files under races/: new races, and additions to one already known. */
+export function joinRaces(base: RacesFile, ...more: (Omit<RacesFile, "races"> & { races: RacePart[] })[]): RacesFile {
+  const races = new Map(base.races.map((race) => [race.id, race]));
+  for (const part of more.flatMap((file) => file.races)) {
+    const known = races.get(part.id);
+    races.set(part.id, known ? {
+      ...known,
+      buildings: [...known.buildings ?? [], ...part.buildings ?? []],
+      companies: [...known.companies ?? [], ...part.companies ?? []],
+      research: known.research && {
+        ...known.research,
+        technologies: [...known.research.technologies, ...part.research?.technologies ?? []],
+        buildings: { ...known.research.buildings, ...part.research?.buildings },
+      },
+    } : part as RaceDef);
+  }
+  const deposits: Record<Id, ResourceBag> = {};
+  for (const file of [base, ...more]) for (const [city, bag] of Object.entries(file.shared?.deposits ?? {})) deposits[city] = { ...deposits[city], ...bag };
+  const files = [base, ...more];
+  return {
+    races: [...races.values()],
+    shared: { resources: files.flatMap((file) => file.shared?.resources ?? []), buildings: files.flatMap((file) => file.shared?.buildings ?? []), deposits },
+  };
+}
+
+/** Files under content/races/. */
+export const RACE_FILES = ["orc", "tauren", "human"] as const;
+
 /** Adds the races' buildings, companies and trades to the shared content. */
 export function mergeRaces(content: ContentDef, file: RacesFile): ContentDef {
   const races = file.races;
   const own = <T extends object>(race: RaceDef, list: T[] | undefined) => (list ?? []).map((item) => ({ ...item, race: race.id }));
-  const buildings = [...content.buildings, ...file.shared?.buildings ?? [], ...races.flatMap((race) => own(race, race.buildings))];
+  // New works of a race may ask for a shared district: that district then takes them in.
+  const guests = (district: Id) => races.flatMap((race) => (race.buildings ?? []).filter((b) => b.requiresDistrict === district).map((b) => b.id));
+  const common = content.buildings.map((b) => b.district?.accepts ? { ...b, district: { ...b.district, accepts: [...b.district.accepts, ...guests(b.id)] } } : b);
+  const buildings = [...common, ...file.shared?.buildings ?? [], ...races.flatMap((race) => own(race, race.buildings))];
   const research = content.research && {
     ...content.research,
     buildings: {

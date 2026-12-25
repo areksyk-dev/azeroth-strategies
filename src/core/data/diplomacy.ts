@@ -80,7 +80,7 @@ export interface BlocDef {
   /** Blocs that stand against this one. */
   opposes?: Id[];
   /** A bloc that is a federation from the start when two of its members are in play. */
-  federation?: { name: string; succession: Succession; warVote: WarVote; centralization: number; leaderTag?: Id };
+  federation?: { name: string; type: Id; succession: Succession; warVote: WarVote; centralization: number; leaderTag?: Id };
 }
 
 export type Succession = "strongest" | "rotation" | "fixed";
@@ -108,18 +108,6 @@ export interface OperationDef {
   difficulty: number;
   /** Base chance to be caught. */
   detection: number;
-}
-
-export interface ResolutionDef {
-  name: string;
-  desc: string;
-  effect: "opinion" | "commonDefense" | "trade" | "civilians" | "sanctions" | "magic" | "recognize";
-  /** For "opinion": "trait:<id>" whose holders it is about. */
-  target?: string;
-  needsTarget?: boolean;
-  value: number;
-  /** How factions lean: "trait:<id>", "bloc:<id>" or "*" → weight. */
-  prefer: Record<string, number>;
 }
 
 export interface LoreRelationDef {
@@ -251,13 +239,9 @@ export interface DiplomacyRules {
   integrateLoyalty: number;
   integrateMonths: number;
   integrateCost: ResourceBag;
-  federationFoundCost: ResourceBag;
   federationVoteMonths: number;
   federationBudgetShare: number[];
   federationCentralizeCost: ResourceBag;
-  councilFoundCost: ResourceBag;
-  councilMinMembers: number;
-  councilVoteMonths: number;
   networkGrowth: number;
   networkDecay: number;
   mercenaryGold: number;
@@ -271,6 +255,8 @@ export interface DiplomacyDef {
   traits: Record<Id, TraitDef>;
   profiles: Record<Id, ProfileDef>;
   lore: LoreRelationDef[];
+  /** How a campaign begins, by profile: sworn enemies (rivals of each other, not at war yet) and full allies. */
+  start?: { rivals: [Id, Id][]; allies: [Id, Id][] };
   modifiers: Record<Id, OpinionModifierDef>;
   treaties: Record<TreatyKind, TreatyDef>;
   actions: Record<OneSidedAction, ActionDef>;
@@ -281,5 +267,4 @@ export interface DiplomacyDef {
   federationLevels: { level: number; name: string; desc: string }[];
   federationLaws: { succession: Record<Succession, string>; warVote: Record<WarVote, string> };
   operations: Record<Id, OperationDef>;
-  resolutions: Record<Id, ResolutionDef>;
 }

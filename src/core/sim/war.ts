@@ -308,6 +308,9 @@ export class WarSystem {
     if (!winner.foe) e.log(winner.faction, `Zwycięstwo pod ${city.name} nad ${loser.name}.`, city.region);
     if (!loser.foe) e.log(loser.faction, `Klęska pod ${city.name}: ${winner.name} wygrywa.`, city.region);
 
+    if (!winner.foe) e.races.warpath.deed(winner.faction, !loser.foe ? "battleWon" : e.spoils.foeById.get(loser.foe)?.pack ? "beast" : "boss", rec.city);
+    if (!loser.foe) e.races.warpath.deed(loser.faction, "battleLost", rec.city);
+
     // The camp.
     if (loser.camp) e.wilds.campFalls(winner.faction, loser.camp, units(w)[0]);
     else if (winner.camp) {
@@ -520,6 +523,8 @@ export class WarSystem {
     const old = cs.owner;
     cs.owner = u.faction;
     e.races.takeOver(city);
+    e.races.warpath.deed(u.faction, "townTaken", city);
+    if (old) e.races.warpath.deed(old, "townLost", city);
     delete cs.governor;
     e.diplomacy.onCapture(city, u.faction, old);
     const of = old ? e.state.factions[old] : undefined;

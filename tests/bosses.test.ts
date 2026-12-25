@@ -20,6 +20,7 @@ beforeAll(async () => {
     wilds: load("content/wilds.json"), delves: load("content/delves.json"), spoils: load("content/spoils.json"), diplomacy: load("content/diplomacy.json"),
     research: load("content/technologies.json"), items: [...load<[]>("content/items.json"), ...load<[]>("content/relics.json")],
   });
+  content.wilds!.monsters.push(...load<NonNullable<ContentDef["wilds"]>>("content/wilds-places.json").monsters);
   data = { world: ensureCities(campaign.world), content, scenario: campaign.scenario };
 });
 

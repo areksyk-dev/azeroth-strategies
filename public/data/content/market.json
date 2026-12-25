@@ -13,7 +13,12 @@
     "alloys": { "price": 3.5, "depth": 250, "warGood": true },
     "mana": { "price": 4, "depth": 200 },
     "runestone": { "price": 4, "depth": 200, "usedBy": ["dwarf"] },
-    "firesalt": { "price": 4, "depth": 200, "usedBy": ["dwarf"], "warGood": true }
+    "firesalt": { "price": 4, "depth": 200, "usedBy": ["dwarf"], "warGood": true },
+    "bloodiron": { "price": 4, "depth": 200, "usedBy": ["orc"], "warGood": true },
+    "ochre": { "price": 3, "depth": 200, "usedBy": ["orc"] },
+    "windstone": { "price": 4, "depth": 200, "usedBy": ["tauren"] },
+    "ancestor_sage": { "price": 4, "depth": 200, "usedBy": ["tauren"] },
+    "brightsilver": { "price": 5, "depth": 180, "usedBy": ["human"] }
   },
   "rules": {
     "minPrice": 0.2,

@@ -21,6 +21,7 @@ interface Sailing {
   at: (fraction: number) => Vec2;
   target?: Vec2;
   waiting?: boolean;
+  flies?: boolean;
 }
 
 /** Expeditions and empty ships under way: a ship sign, its course and the spot it makes for. */
@@ -36,6 +37,7 @@ export function Fleets({ data, state, engine, height, dayFraction, onOpen }: { d
     for (const x of naval.ferries) if (x.faction === me) {
       out.push({ id: x.id, faction: me, path: x.path, ships: countShips(x.ships), at: (f) => pointAlong(x.path, 1 - (x.daysLeft - f) / Math.max(1, x.daysTotal)) });
     }
+    for (const s of out) s.flies = engine.naval.flies(s.faction);
     return out;
   }, [naval, engine, me]);
   return <group name="fleets">
@@ -68,7 +70,7 @@ function dotted(path: Vec2[], width: number, step: number, height: number) {
 
 function Sailer({ sailing, own, color, height, dayFraction, onOpen }: { sailing: Sailing; own: boolean; color: string; height: number; dayFraction: () => number; onOpen?: () => void }) {
   const ref = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null);
-  const badge = useMemo(() => unitBadgeTexture("ship", color, sailing.waiting ? "!" : String(sailing.ships)), [color, sailing.waiting, sailing.ships]);
+  const badge = useMemo(() => unitBadgeTexture(sailing.flies ? "airship" : "ship", color, sailing.waiting ? "!" : String(sailing.ships)), [color, sailing.flies, sailing.waiting, sailing.ships]);
   useFrame(({ camera, clock }) => {
     const k = seaScale(camera.position.y), [x, z] = sailing.at(dayFraction());
     ref.current?.position.set(x, height + 3.5, z);

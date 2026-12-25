@@ -56,7 +56,7 @@ describe("portals", () => {
     expect(e.canMove(me, u.id, FAR).ok).toBe(true);
     e.state.cities[FAR].buildings = [];
     expect(e.canMove(me, u.id, FAR).ok).toBe(false);
-    wake(e, FAR, "f_theramore"); // awake, but foreign
+    wake(e, FAR, "f_orgrimmar"); // awake, but held by the other side
     expect(e.portals.obstacle(me, FAR)).toMatch(/sojusz/);
     expect(e.canMove(me, u.id, FAR).ok).toBe(false);
   });

@@ -15,7 +15,9 @@ const artworkOrder: Record<ResearchField, string[]> = {
 /** Signs of the branches only one race knows, until they have pictures of their own. */
 const branchIcons: Record<string, string> = {
   parliament: "crown", town_charters: "scroll", chivalry: "helm", church_militant: "banner", conjuration: "crystal", high_masonry: "castle", royal_arsenal: "sword",
-  runecraft: "stone", ancestors: "people", deepdelving: "ore", blackpowder: "flask", brewing: "wheat", clan_moot: "shield", steamworks: "gear", stoneshaping: "stone", vaultkeeping: "coins",
+  runecraft: "stone", ancestors: "people", deepdelving: "ore", blackpowder: "flask", brewing: "wheat", clan_moot: "shield", steamworks: "gear", stoneshaping: "stone", vaultkeeping: "coins", silverwork: "ring",
+  warpath: "sword", glory: "horns", wolf_kennels: "paw", red_forges: "anvil", palisades: "castle", arena: "shield", spirit_wolves: "flame", war_paint: "glove", wreckers: "gear",
+  great_circle: "sun", totemcraft: "layers", wildshape: "paw", herds: "horns", lodge_building: "tent", herbalism: "wheat", wandering: "road", elders: "scroll", hidework: "boot",
 };
 
 export function ResearchArtwork({ technology }: { technology: TechnologyDef }) {

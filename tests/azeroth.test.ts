@@ -47,7 +47,7 @@ describe("Azeroth: both continents on one map", () => {
     const engine = Engine.newGame(await campaign("azeroth", "f_orgrimmar"));
     engine.run(360 * 2);
     expect(engine.state.player).toBe("f_orgrimmar");
-    expect(engine.owned("f_orgrimmar")).toEqual(["s_orgrimmar"]);
+    expect(engine.owned("f_orgrimmar")).toEqual(["s_dranoshar_yards", "s_orgrimmar"]);
     expect(engine.state.factions.f_crown.surveyed.length + engine.state.factions.f_crown.projects.length).toBeGreaterThan(1);
   }, 20_000);
 });
@@ -75,10 +75,11 @@ describe("ports", () => {
     const engine = Engine.newGame(await campaign("azeroth"));
     const before = engine.monthlyBalance("f_crown").total.gold;
     engine.state.cities.s_booty_bay = { owner: "f_crown", level: 1, pop: 0, buildings: [] };
+    const trade = 12 * (1 + engine.bonus("f_crown", "yield:gold")); // the Alliance's open roads add to it
     const gain = engine.monthlyBalance("f_crown").total.gold - before;
-    expect(gain).toBe(11); // 12 from trade, 1 for the outpost's upkeep
+    expect(gain).toBeCloseTo(trade - 1); // 12 from trade, 1 for the outpost's upkeep
     engine.state.wilds!.plundered.s_booty_bay = 3;
-    expect(engine.monthlyBalance("f_crown").total.gold - before).toBe(5);
+    expect(engine.monthlyBalance("f_crown").total.gold - before).toBeCloseTo(trade / 2 - 1);
   });
 });
 
@@ -95,7 +96,7 @@ describe("saves of a single continent", () => {
       expect(new Set(state!.units.map((u) => u.id)).size).toBe(state!.units.length);
       expect(state!.wilds!.camps.f_bandits).toBeDefined();
       const engine = new Engine(joined, state!);
-      expect(engine.owned(other)).toHaveLength(1);
+      expect(engine.owned(other)).toHaveLength(2);
       engine.run(120);
       expect(engine.state.worldId).toBe("azeroth");
     });

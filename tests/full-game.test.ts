@@ -25,12 +25,12 @@ function army(e: Engine, city: string, n: number, more: Partial<Unit> = {}): Uni
 }
 
 describe("the whole game together", () => {
-  it.each(["f_crown", "f_ironforge", "f_orgrimmar"])("has valid data, lives through a year and a save: %s", async (realm) => {
+  it.each(["f_crown", "f_ironforge", "f_orgrimmar", "f_thunder_bluff"])("has valid data, lives through a year and a save: %s", async (realm) => {
     const data = await load(realm);
     expect(validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error")).toEqual([]);
     const e = Engine.newGame(data);
     expect(e.state.player).toBe(realm);
-    for (const system of [e.trade, e.naval, e.enclaves, e.races, e.delves, e.spoils, e.raids, e.borders]) expect(system).toBeDefined();
+    for (const system of [e.trade, e.naval, e.enclaves, e.races, e.delves, e.spoils, e.raids, e.borders, e.diplomacy.senate]) expect(system).toBeDefined();
     const pass = (x: Engine, days: number) => { for (let d = 0; d < days; d++) { if (x.war.pending) x.apply({ type: "fightBattle", faction: realm }); x.step(); } };
     pass(e, 300);
     const { state } = fromSave(JSON.parse(JSON.stringify(toSave(e.state))), data), copy = new Engine(data, state!);
@@ -76,6 +76,24 @@ describe("the whole game together", () => {
     expect(e.naval.crossing(me, u.id, "s_booty_bay").ok).toBe(false);
   }, 60_000);
 
+  it("a tauren army flies over the sea straight to a raid, and the Horde sits together", async () => {
+    const data = await load("f_thunder_bluff");
+    data.scenario = { ...data.scenario, factions: data.scenario.factions.map((f) => ({ ...f, ai: "none" as const })) };
+    const e = Engine.newGame(data), me = "f_thunder_bluff", home = e.capitalCity(me)!, raid = e.raids.byId.get("zul_gurub")!;
+    expect(e.diplomacy.fed.of(me)).toBe(e.diplomacy.fed.of("f_orgrimmar"));
+    // Alliance resolutions, technologies and the people of the race all count towards the march.
+    const u = army(e, home, 10);
+    expect(e.armyMarchBonus(u)).toBeCloseTo(e.bonus(me, "march"));
+    e.naval.state.ports[home] = { yard: 3, ships: Object.fromEntries(e.naval.shipsOf(me).filter((x) => x.troops).map((x) => [x.id, 10])), orders: [], offers: [], nextOffer: 99 };
+    expect(e.apply({ type: "sail", faction: me, unit: u.id, city: raid.city })).toMatchObject({ ok: true });
+    for (let d = 0; d < 1000 && (u.at !== raid.city || u.leg); d++) {
+      if (e.war.pending) e.apply({ type: "fightBattle", faction: me });
+      e.step();
+    }
+    expect(u.at).toBe(raid.city);
+    expect(e.apply({ type: "raidEnter", faction: me, raid: raid.id, armies: [u.id], difficulty: "normal" })).toEqual({ ok: true });
+  }, 60_000);
+
   it("landing in a foreign port follows the rules of the borders", async () => {
     const data = await load("f_theramore"), e = Engine.newGame(data), me = "f_theramore";
     e.naval.state.ports.s_theramore_isle = { yard: 1, ships: { transport: 9 }, orders: [], offers: [], nextOffer: 99 };
@@ -94,11 +112,22 @@ describe("the whole game together", () => {
     expect(e.canBuild(me, "s_ironforge", keep)).toEqual({ ok: true });
     for (const c of ["s_ironforge", far]) e.state.cities[c].buildings.push(keep);
     const u = army(e, "s_ironforge", 3);
-    expect(e.canMove(me, u.id, far).ok).toBe(false);
-    e.diplomacy.signPact("alliance", me, "f_theramore");
+    // No treaty of their own is needed: the two sit in the same alliance.
     expect(e.canMove(me, u.id, far)).toEqual({ ok: true });
     e.apply({ type: "move", faction: me, unit: u.id, city: far });
     for (let i = 0; i < 5; i++) e.step();
     expect(u.at).toBe(far);
+  });
+
+  it("the Alliance and the Horde sit in senates of their own, and neutral enclaves stay outside", async () => {
+    const e = Engine.newGame(await load("f_crown")), d = e.diplomacy;
+    const alliance = d.fed.of("f_crown")!, horde = d.fed.of("f_orgrimmar")!;
+    expect([alliance.type, horde.type]).toEqual(["crowns", "blood_oath"]);
+    const enclaves = e.state.factionOrder.filter((f) => d.enclave(f));
+    expect(enclaves.length).toBeGreaterThan(0);
+    for (const f of enclaves) {
+      expect(d.fed.of(f)).toBeUndefined();
+      expect(d.senate.targets(alliance, "outsider", "f_crown")).not.toContain(f);
+    }
   });
 });

@@ -79,7 +79,7 @@ Rozgrywka odbywa się w czasie rzeczywistym z możliwością zatrzymania czasu, 
 | Origins | Pochodzenie frakcji |
 | Leaders | Bohaterowie i przywódcy |
 | Federations | Sojusze i konfederacje |
-| Galactic Community | Rada Azeroth |
+| Galactic Community | Senaty sojuszy |
 | Galactic Market | Światowy rynek handlowy |
 | Fallen Empires | Starożytne potęgi |
 | Marauders | Piraci, agresywne klany i bandy |
@@ -789,9 +789,11 @@ Działania: pakty o nieagresji, sojusze obronne i ofensywne, umowy handlowe, dos
 
 Bloki posiadają przywódcę, członków, poziom centralizacji, wspólną politykę, zasady głosowania, wspólny budżet oraz możliwość tworzenia wspólnych armii ekspedycyjnych. Państwa mogą opuścić sojusz, zostać wykluczone lub dążyć do całkowitego zjednoczenia.
 
-## 18.2. Rada Azeroth
+## 18.2. Senaty sojuszy
 
-Odpowiednik Galactic Community. Nie istnieje automatycznie na początku; może zostać powołana w toku kampanii. Uchwały: zakaz nekromancji, ochrona środowiska, handel, wspólna obrona przed kryzysami, sankcje, ochrona ludności cywilnej, wykorzystanie niebezpiecznej magii, uznawanie nowych państw. Siła głosu zależy od gospodarki, wojska, populacji i prestiżu.
+Każdy sojusz ma własny senat w stylu swojej strony; zastąpiły one jedną Radę Azeroth opisaną niżej. Szczegóły: [ALLIANCES.md](systems/ALLIANCES.md).
+
+Pierwotny zamysł: Odpowiednik Galactic Community. Nie istnieje automatycznie na początku; może zostać powołana w toku kampanii. Uchwały: zakaz nekromancji, ochrona środowiska, handel, wspólna obrona przed kryzysami, sankcje, ochrona ludności cywilnej, wykorzystanie niebezpiecznej magii, uznawanie nowych państw. Siła głosu zależy od gospodarki, wojska, populacji i prestiżu.
 
 # 19. Wojny, roszczenia i okupacja
 

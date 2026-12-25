@@ -27,6 +27,8 @@ const benefitNames = {
   smithing: "wydajność kuźni",
   growth: "przyrost ludności",
   deeps: "wydobycie z Głębi",
+  glory: "chwała z czynów",
+  rites: "siła rytuałów",
 };
 
 function Trait({ leader }: { leader: Pick<Leader, "xp" | "trait" | "rarity"> }) {
@@ -46,7 +48,7 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
   const candidates = engine.leaderCandidates(faction.id);
   const year = engine.state.date.year;
   const race = engine.races.of(faction.id);
-  const council = race?.clans ? "Rada klanów" : "Rada królestwa";
+  const council = race?.clans ? "Rada klanów" : race?.warpath ? "Wojenna Ścieżka" : race?.earth ? "Starsi i ziemia" : "Rada królestwa";
   const careers = { ...defaultCareers };
   for (const seat of councilSeats) careers[seat] = { ...careers[seat], office: race?.offices?.[seat] ?? careers[seat].office };
   return <aside className="leadership-panel wframe" aria-label="Bohaterowie i rada">

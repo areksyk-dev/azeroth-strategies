@@ -11,17 +11,32 @@ Zasady: `src/core/sim/naval.ts` (`engine.naval`). Dane: `public/data/content/nav
 
 ## Typy statków
 
-Ludzie i krasnoludy mają osobne floty (`style`). Cena, czas, ładownia i opis są w `naval.json` (`ships`), a cechy bojowe i rozmiar pod tym samym id w `src/core/battle/shipClasses.ts`.
+Każda z czterech ras ma osobną flotę (`style`). Cena, czas, ładownia i opis są w `naval.json` (`ships`), a cechy bojowe i rozmiar pod tym samym id w `src/core/battle/shipClasses.ts`.
 
-| Rola | Ludzie | Krasnoludy |
-|---|---|---|
-| transportowe | statek transportowy, karawela (szybka, mała), galeon kupiecki (wielka ładownia, działa) | barka kuźniana, parowiec klanowy (szybki, mały), żelazna arka (największa ładownia) |
-| wojenne | kuter bojowy (szybki, tani), okręt wojenny, okręt ogniowy (miota ogień), okręt liniowy (najwięcej dział) | taran parowy (uderza dziobem), pancernik, okręt moździerzowy (bije daleko), runowa twierdza (runiczne działo) |
+| Rola | Ludzie | Krasnoludy | Orkowie | Taureni |
+|---|---|---|---|---|
+| transportowe | statek transportowy, karawela (szybka, mała), galeon kupiecki (wielka ładownia, działa) | barka kuźniana, parowiec klanowy (szybki, mały), żelazna arka (największa ładownia) | łajba klanowa, wilcza łódź (szybka, mała), pływający obóz (siedem kompanii) | podniebna barka, mały balon (najszybszy), latająca wioska |
+| wojenne | kuter bojowy (szybki, tani), okręt wojenny, okręt ogniowy (miota ogień), okręt liniowy (najwięcej dział) | taran parowy (uderza dziobem), pancernik, okręt moździerzowy (bije daleko), runowa twierdza (runiczne działo) | szkuner łupieżców (haki), okręt kolczasty, pływająca katapulta (bije daleko), Czerwony Postrach (haki, 118 ludzi) | jastrzębi sterowiec (szybki, tani), rogaty sterowiec (zrzuca głazy), sterowiec totemowy (piorun), Latająca Skała (najtwardsza, głazy) |
 
 - Krasnoludzkie statki mają pancerz, trudniej je podpalić i nie zależą od żagli, za to mają mniej dział i są zwykle wolniejsze. Utrata komina szkodzi im mniej niż ludziom utrata masztu.
-- Flotę krasnoludzką budują frakcje z `naval.styles.dwarf.factions` oraz każda z `race: "dwarf"`. Pozostałe budują ludzką. Nowa rasa potrzebuje wpisu w `styles`, statków w `ships`, klas w `shipClasses.ts` i rysunku w `seaArt.ts` (`RIGS`, `hullPicture`).
+- Okręty orków są tanie i szybko budowane, ale słabsze od ludzkich: cieńsze kadłuby, mniej dział i łatwiej płoną. Przegrywają pojedynek na kule i muszą dojść do abordażu; haki (`hooks`) pozwalają wejść na pokład z prawie dwa razy większej odległości.
+- Taureni nie mają okrętów, tylko sterowce (niżej). Totem burzy (`storm`) razi piorunem, który przeskakuje na sąsiedni statek, podpala i na chwilę zatrzymuje.
+- Flotę krasnoludzką budują frakcje z `naval.styles.dwarf.factions` oraz każda z `race: "dwarf"`. Pozostałe budują ludzką. Nowa rasa potrzebuje wpisu w `styles`, statków w `ships`, klas w `shipClasses.ts` i rysunku w `seaArt.ts` (`RIGS`, `hullPicture`; orkowie i taureni w `hordeShips.ts`).
 - Flota płynie tak szybko jak jej najwolniejszy statek (`speed`), a wojsko mieści się według `troops`.
 - Wydarzenia i wymagania wypraw liczą tylko role: ile statków transportowych i ile okrętów wojennych.
+
+## Porty startowe
+
+Frakcja w scenariuszu może mieć `harbor`: miasto, poziom stoczni i statki na start. Stormwind ma Stormwind Harbor, Ironforge ma Menethil Harbor, Orgrimmar ma wielki port Dranosh'ar Yards ze stocznią drugiego poziomu, a Thunder Bluff maszt w stolicy.
+
+## Sterowce
+
+Styl floty z `flies: true` to statki powietrzne (taureni).
+
+- Przystań stoi w stolicy, choć ta leży w głębi lądu, albo w każdym własnym porcie. Maszt w głębi lądu nie daje dochodu portowego.
+- Przeprawa zaczyna się w dowolnym mieście i kończy w dowolnym mieście, lotem po prostej nad lądem i morzem, bez dróg. Obowiązują te same zasady granic co na morzu. Na liście celów w oknie oddziału są porty i własne miasta, pozostałe cele wybiera się prawym przyciskiem na mapie.
+- Wyprawy, spotkania i bitwy są takie same jak dla statków.
+- W bitwie (`flies` w `shipClasses.ts`) sterowiec przelatuje nad skałami i kadłubami. Z pokładu trudniej w niego trafić, a moździerze, ogień miotany i głazy go nie sięgają. Abordaż między sterowcem a statkiem na wodzie jest możliwy tylko hakami. Kadłub ma kruchy, łatwo płonie i zabiera mało wojska.
 
 ## Przeprawy
 

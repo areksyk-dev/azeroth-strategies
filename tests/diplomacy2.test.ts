@@ -186,22 +186,3 @@ describe("espionage, mercenaries, mediation", () => {
     expect(e.state.diplomacy!.hired![defias]).toBe(victims[0]);
   });
 });
-
-describe("Council of Azeroth", () => {
-  it("is called by a court with embassies, votes by weight, and its resolutions bind members", () => {
-    const e = game();
-    meetAll(e);
-    const d = e.diplomacy;
-    sign(e, "embassy", me, hills); sign(e, "embassy", me, coast);
-    for (const f of [hills, coast]) d.rel(f, me).mods = [{ id: "bigGift", value: 100 }];
-    expect(act(e, me, { kind: "council", op: "found" }).ok).toBe(true);
-    const c = d.council.state!;
-    expect(c.members.length).toBeGreaterThanOrEqual(3);
-    expect(act(e, me, { kind: "council", op: "propose", resolution: "commonDefense" }).ok).toBe(true);
-    expect(d.council.inForce("commonDefense")).toBe(true);
-    expect(d.hasAccess(hills, coast)).toBe(true);
-    // Leaving is always possible.
-    expect(act(e, coast, { kind: "council", op: "leave" }).ok).toBe(true);
-    expect(d.council.member(coast)).toBe(false);
-  });
-});

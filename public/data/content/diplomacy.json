@@ -55,9 +55,6 @@
   "integrateCost": {
    "influence": 150
   },
-  "federationFoundCost": {
-   "influence": 100
-  },
   "federationVoteMonths": 3,
   "federationBudgetShare": [
    0,
@@ -70,11 +67,6 @@
   "federationCentralizeCost": {
    "influence": 80
   },
-  "councilFoundCost": {
-   "influence": 120
-  },
-  "councilMinMembers": 3,
-  "councilVoteMonths": 4,
   "networkGrowth": 3,
   "networkDecay": 1,
   "mercenaryGold": 120,
@@ -128,6 +120,7 @@
    ],
    "federation": {
     "name": "Przymierze",
+    "type": "crowns",
     "succession": "strongest",
     "warVote": "majority",
     "centralization": 2,
@@ -143,6 +136,7 @@
    ],
    "federation": {
     "name": "Horda",
+    "type": "blood_oath",
     "succession": "fixed",
     "warVote": "leader",
     "centralization": 3,
@@ -1401,6 +1395,17 @@
    "oneWay": true
   }
  ],
+ "start": {
+  "rivals": [
+   ["orgrimmar", "stormwind"],
+   ["orgrimmar", "ironforge"],
+   ["thunder_bluff", "stormwind"],
+   ["thunder_bluff", "ironforge"]
+  ],
+  "allies": [
+   ["orgrimmar", "thunder_bluff"]
+  ]
+ },
  "modifiers": {
   "tradesWithEnemy": {
    "name": "Handlują z naszym wrogiem",
@@ -1561,11 +1566,11 @@
    "months": 120
   },
   "federationBrother": {
-   "name": "Członek federacji",
+   "name": "Członek sojuszu",
    "value": 30
   },
   "leftFederation": {
-   "name": "Opuścili federację",
+   "name": "Opuścili sojusz",
    "value": -30,
    "months": 60,
    "stack": 2
@@ -1592,9 +1597,22 @@
    "value": 25,
    "months": 60
   },
-  "councilSanctioned": {
-   "name": "Sankcje Rady",
-   "value": -20
+  "challengedUs": {
+   "name": "Rzucili nam wyzwanie",
+   "value": -25,
+   "months": 120
+  },
+  "vetoedUs": {
+   "name": "Zawetowali naszą uchwałę",
+   "value": -15,
+   "months": 36,
+   "stack": 2
+  },
+  "decreed": {
+   "name": "Rządzą rozkazem",
+   "value": -15,
+   "months": 60,
+   "stack": 2
   },
   "votedAgainstUs": {
    "name": "Głosowali przeciw nam",
@@ -2251,8 +2269,8 @@
    "reputation": 0
   },
   "councilSanctions": {
-   "name": "Wyrok Rady",
-   "desc": "Rada Azeroth obłożyła ich sankcjami.",
+   "name": "Wyrok senatu",
+   "desc": "Senat naszego sojuszu obłożył ich sankcjami.",
    "goals": [
     "humiliation",
     "reparations",
@@ -2504,83 +2522,6 @@
    "months": 5,
    "difficulty": 30,
    "detection": 0.4
-  }
- },
- "resolutions": {
-  "banNecromancy": {
-   "name": "Zakaz nekromancji",
-   "desc": "Nekromancja wyjęta spod prawa. Nieumarli członkowie tracą opinię wszystkich; łamiący dają powód do wojny.",
-   "effect": "opinion",
-   "target": "trait:forsaken",
-   "value": -20,
-   "prefer": {
-    "trait:forsaken": -80,
-    "trait:light_faithful": 40,
-    "trait:crusader": 40,
-    "trait:zealot": 60
-   }
-  },
-  "commonDefense": {
-   "name": "Wspólna obrona przed Plagą",
-   "desc": "Członkowie stają razem przeciw Pladze: +20 opinii między sobą, dostęp wojskowy wszędzie.",
-   "effect": "commonDefense",
-   "value": 20,
-   "prefer": {
-    "trait:crusader": 50,
-    "*": 15
-   }
-  },
-  "tradeCharter": {
-   "name": "Karta handlowa",
-   "desc": "Umowy handlowe członków dają o połowę więcej.",
-   "effect": "trade",
-   "value": 0.5,
-   "prefer": {
-    "trait:mercantile": 50,
-    "*": 10
-   }
-  },
-  "protectCivilians": {
-   "name": "Ochrona ludności",
-   "desc": "Okupant płaci: okupacja męczy go podwójnie, a napaść bez powodu na członka kosztuje dwa razy więcej postrachu.",
-   "effect": "civilians",
-   "value": 2,
-   "prefer": {
-    "trait:mediator": 40,
-    "*": 5,
-    "trait:outlaw": -60
-   }
-  },
-  "sanctions": {
-   "name": "Sankcje",
-   "desc": "Wskazana frakcja: embargo wszystkich członków, −20 opinii, powód do wojny „Wyrok Rady”.",
-   "effect": "sanctions",
-   "needsTarget": true,
-   "value": -20,
-   "prefer": {
-    "*": 0
-   }
-  },
-  "magicLimits": {
-   "name": "Ograniczenie groźnej magii",
-   "desc": "Członkowie produkują 20% mniej many, ale zyskują 1 Jedność miesięcznie.",
-   "effect": "magic",
-   "value": 0.2,
-   "prefer": {
-    "trait:arcane_pride": -50,
-    "trait:guardians_of_nature": 30,
-    "*": 0
-   }
-  },
-  "recognize": {
-   "name": "Uznanie państwa",
-   "desc": "Wskazana frakcja zyskuje +25 opinii członków i +10 reputacji.",
-   "effect": "recognize",
-   "needsTarget": true,
-   "value": 25,
-   "prefer": {
-    "*": 0
-   }
   }
  }
 }

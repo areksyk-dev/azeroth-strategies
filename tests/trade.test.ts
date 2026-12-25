@@ -90,11 +90,13 @@ describe("market", () => {
   it("standing orders run monthly within their limit", () => {
     const e = game();
     trade(e, { kind: "order", order: { resource: "ore", side: "sell", amount: 50, limit: 0.8 } });
+    // What the towns dig themselves stays in the store.
+    const mined = e.monthlyBalance(e.state.player).total.ore ?? 0;
     months(e, 1);
-    expect(res(e).ore).toBe(450);
+    expect(res(e).ore).toBe(450 + mined);
     e.state.trade!.index.ore = Math.log(0.5);
     months(e, 1);
-    expect(res(e).ore).toBe(450);
+    expect(res(e).ore).toBe(450 + 2 * mined);
     trade(e, { kind: "order", order: { resource: "ore", side: "sell", amount: 0 } });
     expect(e.trade.orders(me)).toEqual([]);
   });
@@ -357,12 +359,11 @@ describe("relics", () => {
     const buy: TradeOffer = { give: [goods("gold", 400)], take: [{ kind: "relic", relic: relic.id }] };
     expect(trade(e, { kind: "offer", target: hills, offer: buy }).ok).toBe(false);
     e.state.factions[hills].items = [{ id: relic.id, date: { ...e.state.date }, from: "Morze" }];
-    const before = e.monthlyBalance(me).total.gold;
     expect(e.trade.evaluate(me, hills, { ...buy, give: [goods("gold", 100)] }).accept).toBe(false);
     expect(trade(e, { kind: "offer", target: hills, offer: buy }).ok).toBe(true);
     expect(e.state.factions[hills].items).toEqual([]);
     expect(e.trade.relics(me)).toEqual([relic.id]);
-    expect(e.monthlyBalance(me).total.gold).toBeCloseTo(before + 3);
+    expect(e.monthlyBalance(me).lines.find((l) => l.label === "Relikty w skarbcu")?.bag.gold).toBe(3);
     expect(e.trade.itemValue(hills, me, { kind: "relic", relic: relic.id }, true)).toBe(80);
   });
 });

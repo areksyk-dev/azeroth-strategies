@@ -5,7 +5,7 @@ import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
 import { FLAT_BONUSES, PLAIN_BONUSES, RESEARCH_TIERS, RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
-import { raceTechnologies, type RaceDef } from "./races";
+import { raceTechnologies, type RaceDef, type RealmEvents } from "./races";
 import type { WildEffect } from "./wilds";
 import { foesOf } from "./spoils";
 import { RAID_BONUS_KEYS } from "./raids";
@@ -363,13 +363,60 @@ function validateRace(c: ContentDef, race: RaceDef): Issue[] {
   for (const b of own) if (b.counterpart && !shared.has(b.counterpart)) err(`buildings.${b.id}`, `Nieznany odpowiednik „${b.counterpart}”.`);
   // Works that dig a race's raw material serve everyone.
   const open = new Set(c.resources.filter((r) => r.usedBy).map((r) => r.id));
-  if (own.length) for (const b of c.buildings) {
+  // A race with stand-ins needs all of them; the humans only add a few works to the shared set.
+  if (own.some((b) => b.counterpart)) for (const b of c.buildings) {
     if (!b.race && !open.has(b.resource ?? "") && (b.district || b.requiresDistrict || b.resource || b.trains) && !own.some((x) => x.counterpart === b.id))
       err("buildings", `Brak odpowiednika budynku „${b.id}”.`);
   }
   for (const set of [...race.traits, ...race.clans?.list ?? []]) for (const bonus of set.bonuses)
     if (!targets.has(bonus.target) || !Number.isFinite(bonus.amount) || !bonus.amount) err(set.id, "Nieprawidłowa premia.");
   for (const t of [...race.terrain?.favoured ?? [], ...race.terrain?.poor ?? [], ...race.deeps?.terrains ?? []]) if (!terrains.has(t)) err("terrain", `Nieznany teren „${t}”.`);
+  const bonusSets = (where: string, sets: { bonuses: { target: string; amount: number }[] }[]) => {
+    for (const set of sets) for (const bonus of set.bonuses) if (!targets.has(bonus.target) || !Number.isFinite(bonus.amount) || !bonus.amount) err(where, `Nieprawidłowa premia „${bonus.target}”.`);
+  };
+  const standing = new Set(c.buildings.map((b) => b.id));
+  const bands = (where: string, list: { from: number }[]) => {
+    if (list[0]?.from !== 0 || list.some((b, i) => i && b.from <= list[i - 1].from)) err(where, "Progi muszą zaczynać się od 0 i rosnąć.");
+  };
+  const realmEvents = (where: string, events: RealmEvents, trophies: { id: Id }[] = []) => {
+    for (const id of dupes(events.list.map((ev) => ev.id))) err(where, `Zdublowane wydarzenie „${id}”.`);
+    for (const ev of events.list) for (const o of ev.options) {
+      bag(`${where}.${ev.id}`, o.cost);
+      if (o.risk && !o.failure) err(`${where}.${ev.id}`, "Ryzykowna decyzja musi mieć opis niepowodzenia.");
+      for (const fx of [...o.success.effects, ...o.failure?.effects ?? []]) {
+        if (fx.kind === "resources" || fx.kind === "deposit") bag(`${where}.${ev.id}`, fx.bag);
+        if (fx.kind === "modifier") bag(`${where}.${ev.id}`, fx.income);
+        if (fx.kind === "trophy" && !trophies.some((t) => t.id === fx.trophy)) err(`${where}.${ev.id}`, `Nieznane trofeum „${fx.trophy}”.`);
+      }
+    }
+  };
+  const warpath = race.warpath;
+  if (warpath) {
+    bands("warpath.bands", warpath.bands);
+    bonusSets("warpath", [...warpath.bands, ...warpath.cries.list]);
+    for (const custom of warpath.customs) bag("warpath.customs", custom.upkeep);
+    for (const { cost: { glory, ...rest }, id } of warpath.cries.list) {
+      if (!(glory > 0 && glory <= warpath.max)) err(`warpath.${id}`, "Okrzyk musi kosztować chwałę.");
+      bag(`warpath.${id}`, rest);
+    }
+    for (const t of warpath.trophies.list) bag(`warpath.${t.id}`, t.output);
+    bag("warpath.set", warpath.trophies.set.output);
+    if (!standing.has(warpath.arena.building)) err("warpath.arena", "Nieznany budynek areny.");
+    for (const t of [...warpath.trophies.start, ...Object.values(warpath.deeds).flatMap((d) => d.trophy ?? [])])
+      if (!warpath.trophies.list.some((x) => x.id === t)) err("warpath.trophies", `Nieznane trofeum „${t}”.`);
+    realmEvents("warpath.events", warpath.events, warpath.trophies.list);
+  }
+  const earth = race.earth;
+  if (earth) {
+    bands("earth.bands", earth.bands);
+    bonusSets("earth", [...earth.bands, ...earth.ways, ...earth.rites.list]);
+    for (const id of Object.keys(earth.weights)) if (!standing.has(id)) err("earth.weights", `Nieznany budynek „${id}”.`);
+    for (const season of [0, 1, 2, 3]) if (!earth.rites.list.some((r) => r.season === season)) err("earth.rites", "Każda pora roku potrzebuje rytuału.");
+    for (const r of earth.rites.list) bag(`earth.${r.id}`, r.cost);
+    bag("earth.totems", earth.totems.cost);
+    for (const t of earth.totems.list) { bag(`earth.${t.id}`, t.output); bag(`earth.${t.id}`, t.share); }
+    realmEvents("earth.events", earth.events);
+  }
   const estates = race.estates;
   if (estates) {
     const known = new Set(estates.list.map((estate) => estate.id));
