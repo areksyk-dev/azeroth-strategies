@@ -114,6 +114,32 @@ describe("parties of five", () => {
     expect(e.canMove(me, u.id, near).ok).toBe(true);
   });
 
+  it("a party walks to the dungeon along the roads and enters only once it is there", () => {
+    const e = game();
+    const u = scouts(e);
+    const start = u.at;
+    const far = data().content.wilds!.dungeons.find((d) => d.city !== start && !e.ownerOf(d.city) && (e.graph.path(start, d.city)?.cities.length ?? 0) > 3)!;
+    own(e).places[far.id] = { ready: 0, cleared: 0 };
+    const march = e.travelDaysTo(u, far.city)!;
+    const road = e.graph.path(start, far.city)!.cities;
+    // Known ground: surveying on the way would teach the captain to march faster.
+    e.state.factions[me].surveyed = e.world.settlements.map((c) => c.id);
+    expect(march).toBeGreaterThanOrEqual(road.length - 1);
+    expect(e.apply({ type: "delve", faction: me, dungeon: far.id, unit: u.id, auto: true }).ok).toBe(true);
+    expect(e.travelDaysRemaining(u)).toBe(march);
+    const seen = [u.at];
+    let walked = 0;
+    while (e.delves.run(me, u.id)!.phase === "travel" && walked <= march + 1) {
+      e.step();
+      walked++;
+      if (u.at !== seen.at(-1)) seen.push(u.at);
+      if (e.delves.run(me, u.id)!.phase === "inside") expect(u.at).toBe(far.city);
+    }
+    expect(walked).toBe(march);
+    expect(seen).toEqual(road);
+    expect(e.delves.run(me, u.id)!.phase).toBe("inside");
+  });
+
   it("a second party starts with its captain alone; hired scouts fill it", () => {
     const e = game();
     const f = e.state.factions[me];

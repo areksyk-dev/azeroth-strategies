@@ -1194,6 +1194,15 @@ export class Engine {
     return days;
   }
 
+  /** How long the unit would march to a town by road; undefined when no road leads there. */
+  travelDaysTo(unit: Unit, city: Id): number | undefined {
+    const leg = unit.leg;
+    if (leg && city === leg.from) return Math.max(1, leg.daysTotal - leg.daysLeft);
+    const from = leg?.to ?? unit.at;
+    const path = from === city ? { cities: [from] } : this.graph.path(from, city);
+    return path ? this.travelDaysRemaining({ ...unit, route: path.cities.slice(1) }) : undefined;
+  }
+
   private moveUnits() {
     for (const u of this.state.units) {
       if (!u.leg) continue;

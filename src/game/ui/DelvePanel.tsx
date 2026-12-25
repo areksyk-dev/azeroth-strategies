@@ -335,6 +335,7 @@ export function DungeonCard({ engine, dungeon: d, onCommand, onFocus }: { engine
   const can = unit ? engine.delves.canDelve(me, d.id, unit.id) : nearest;
   const party = unit ? engine.delves.party(me, unit.id) : [];
   const run = engine.delves.of(me)?.runs.find((r) => r.dungeon === d.id);
+  const march = unit && engine.travelDaysTo(unit, d.city);
   const loan = engine.delves.loan(d.id);
   const band = difficultyOf(d.level);
   const town = engine.world.settlements.find((s) => s.id === d.city)?.name;
@@ -356,6 +357,7 @@ export function DungeonCard({ engine, dungeon: d, onCommand, onFocus }: { engine
         <AutoToggle engine={engine} run={run} onCommand={onCommand} />
       </> : <>
         {parties.length > 1 && <label className="delve-pick">Drużyna <select value={unit?.id} onChange={(e) => setPicked(Number(e.currentTarget.value))}>{parties.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>}
+        {march !== undefined && <p>{march ? <>Marsz drogami na miejsce: <b>{dayWord(march)}</b></> : "Drużyna stoi u wejścia."}</p>}
         {odds !== undefined && <p>Szansa tej drużyny w przeciętnym wydarzeniu: <b>{chance(odds)}</b></p>}
         {(place.home.length > 0 || place.dread.length > 0) && <p className="delve-place">{place.home.length > 0 && <span className="good">U siebie: {place.home.map((c) => c.name).join(", ")}. </span>}{place.dread.length > 0 && <span className="bad">Źle się tu czuje: {place.dread.map((c) => c.name).join(", ")}.</span>}</p>}
         <label className="delve-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} /> Kapitan decyduje sam</label>
