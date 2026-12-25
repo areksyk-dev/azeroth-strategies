@@ -303,6 +303,8 @@ export interface BuildingDef {
   /** Occupation of workers at this building. */
   occupation?: Id;
   upkeep: ResourceBag;
+  /** Wakes the old portal of its place; days a passage takes at each building level. */
+  portal?: { days: number[] };
   /** Additional residents this building can house. */
   housing?: number;
   /** Basic structures unlocked by a completed district. */

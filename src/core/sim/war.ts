@@ -430,13 +430,15 @@ export class WarSystem {
   private retreat(u: Unit, back: Id | undefined, city: Id) {
     const e = this.engine;
     u.route = [];
-    let to = back;
-    if (!to) {
-      const ways = e.graph.neighbours(city).map((x) => x.to).filter((id) => !e.isImpassable(id));
-      to = ways.find((id) => e.ownerOf(id) === u.faction) ?? ways[0];
+    if (back && back !== city) {
+      if (e.borders.path(u, city, back)) return e.orderMove(u, back);
+      e.naval.withdraw(u, back); // it had landed from the sea
+      if (u.leg) return;
     }
-    if (to && to !== city && !e.graph.path(city, to)) e.naval.withdraw(u, to); // it had landed from the sea
-    else if (to && to !== city) e.orderMove(u, to);
+    // No way back (a portal may have gone dark behind it): anywhere out of the fight.
+    const ways = e.graph.neighbours(city).map((x) => x.to).filter((id) => !e.isImpassable(id));
+    const to = ways.find((id) => e.ownerOf(id) === u.faction) ?? ways[0];
+    if (to) e.orderMove(u, to);
   }
 
   // ------------------------------------------------------------- taking a town

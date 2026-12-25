@@ -551,7 +551,8 @@ describe("scout and builder parties (M2)", () => {
 describe("points of interest in Regions 18 and 27", () => {
   it("uses the same eight authored points in the separate maps and the combined campaign", () => {
     const data = kraina();
-    const points = data.content.pointsOfInterest!;
+    // The old portals (docs/systems/PORTALS.md) came later and have tests of their own.
+    const points = data.content.pointsOfInterest!.filter((point) => point.building !== "portal_keep");
     const originalCities = new Set(["kraina-18", "kraina-27"].flatMap((id) =>
       migrateWorld(load<unknown>(`worlds/${id}.json`)).settlements.map((city) => city.id)));
     const originalPoints = points.filter((point) => originalCities.has(point.city));
@@ -563,7 +564,7 @@ describe("points of interest in Regions 18 and 27", () => {
       const engine = Engine.newGame({ ...data, world, scenario });
       const faction = scenario.playerFaction;
       engine.state.factions[faction].surveyed.push(...world.settlements.map((city) => city.id));
-      expect(world.settlements.filter((city) => originalCities.has(city.id)).flatMap((city) => engine.pointsOfInterest(faction, city.id)), id).toHaveLength(count);
+      expect(world.settlements.filter((city) => originalCities.has(city.id)).flatMap((city) => engine.pointsOfInterest(faction, city.id)).filter((point) => point.building !== "portal_keep"), id).toHaveLength(count);
     }
     expect(validateContent(data.content)).toEqual([]);
     originalPoints[0].building = "missing";

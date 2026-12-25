@@ -104,7 +104,19 @@
         "society": 10
       },
       "unlock": "society.chronicles.02"
-    }
+    },
+    { "city": "s_twilight_grove", "unlock": "magic.portal_attunement" },
+    { "city": "s_seradane", "unlock": "magic.portal_attunement" },
+    { "city": "s_dalaran_crater", "unlock": "magic.portal_attunement" },
+    { "city": "s_karazhan_gate", "unlock": "magic.portal_attunement" },
+    { "city": "s_thorium_point", "unlock": "magic.portal_attunement" },
+    { "city": "s_lights_hope_chapel", "unlock": "magic.portal_attunement" },
+    { "city": "s_nethergarde_keep", "unlock": "magic.portal_attunement" },
+    { "city": "s_bough_shadow", "unlock": "magic.portal_attunement" },
+    { "city": "s_dream_bough", "unlock": "magic.portal_attunement" },
+    { "city": "s_nighthaven", "unlock": "magic.portal_attunement" },
+    { "city": "s_caverns_of_time", "unlock": "magic.portal_attunement" },
+    { "city": "s_cenarion_hold", "unlock": "magic.portal_attunement" }
   ],
   "technologies": [
     {"id": "magic.arcana.01", "name": "Mana Calibration", "field": "magic", "branch": "Arcana", "tier": 1, "cost": 22, "weight": 15, "effects": [{"kind": "bonus", "target": "research:magic", "amount": 0.02}, {"kind": "building", "id": "mage_tower"}, {"kind": "bonus", "target": "output:district_magic", "amount": 0.08}]},
@@ -186,6 +198,7 @@
     {"id": "magic.passages.07", "name": "Permanent Cargo Gates", "field": "magic", "branch": "Portals", "tier": 4, "cost": 180, "weight": 10, "requires": ["magic.passages.05"], "effects": [{"kind": "bonus", "target": "claim", "amount": 0.05}]},
     {"id": "magic.passages.08", "name": "Gate Control Posts", "field": "magic", "branch": "Portals", "tier": 4, "cost": 192, "weight": 6, "requiresAny": ["magic.passages.05", "magic.passages.06"], "effects": [{"kind": "bonus", "target": "construction", "amount": 0.05}]},
     {"id": "magic.passages.09", "name": "Realm Gateway Network", "field": "magic", "branch": "Portals", "tier": 5, "cost": 300, "weight": 10, "requires": ["magic.passages.07"], "effects": [{"kind": "bonus", "target": "claim", "amount": 0.06}]},
+    {"id":"magic.portal_attunement","name":"Portal Attunement","field":"magic","branch":"Portals","tier":4,"cost":260,"weight":1,"discoveryOnly":true,"effects":[{"kind":"building","id":"portal_keep"},{"kind":"bonus","target":"claim","amount":0.03}]},
     {"id": "magic.passages.10", "name": "Rapid Field Transport", "field": "magic", "branch": "Portals", "tier": 5, "cost": 315, "weight": 6, "requiresAny": ["magic.passages.07", "magic.passages.08"], "effects": [{"kind": "bonus", "target": "construction", "amount": 0.06}]},
     {"id": "magic.anomalies.01", "name": "Record of Ancient Traces", "field": "magic", "branch": "Anomalies", "tier": 1, "cost": 22, "weight": 10, "effects": [{"kind": "bonus", "target": "research:magic", "amount": 0.02}]},
     {"id": "magic.anomalies.02", "name": "Expedition Wards", "field": "magic", "branch": "Anomalies", "tier": 1, "cost": 25, "weight": 6, "effects": [{"kind": "bonus", "target": "research:society", "amount": 0.02}]},

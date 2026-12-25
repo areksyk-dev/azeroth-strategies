@@ -4,7 +4,7 @@ import type { BuildingDef, GameData, Id } from "../../core/data/types";
 import { researchBag, type TechnologyDef } from "../../core/data/research";
 import type { BuildingZone, Command, Engine } from "../../core/sim/engine";
 import { citySpecializations } from "../../core/sim/cityPolicy";
-import { Cost, Occupations } from "./hud";
+import { Cost, Occupations, PortalStatus } from "./hud";
 import { Icon } from "./Icon";
 import { EnclaveSection } from "./EnclaveSection";
 import { BuildingArtwork, hasLevelArtwork } from "./BuildingArtwork";
@@ -368,6 +368,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                 <ul className="city-places">
                   {points.map((point) => (
                     <li key={point.id}><b>{point.name}</b><p>{point.description}</p>
+                      {point.building && point.building === engine.portals.building?.id && <><PortalStatus engine={engine} city={city} />{state.owner === player && <div className="city-portal">{renderBuilding(engine.portals.building)}</div>}</>}
                       {point.reward && <Cost bag={point.reward} data={data} />}
                     </li>
                   ))}

@@ -8,6 +8,7 @@ import { legProgress, pointAlong, remainingRoute, travelLine } from "../../core/
 import { unitBadgeTexture } from "./unitBadges";
 import { Course, Fleets, seaScale } from "./Fleets";
 import { WildMarkers } from "./WildMarkers";
+import { Portals } from "./Portals";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
 import { seenCities } from "../../core/sim/vision";
@@ -139,9 +140,10 @@ export function MapView(props: Props) {
   }, [props.data, props.engine]);
   const routes = useMemo(() => props.state.units.flatMap((unit) => {
     if (unit.faction !== props.state.player || !props.selectedUnits.includes(unit.id)) return [];
-    const path = remainingRoute(graph, props.data.world, unit, props.dayFraction());
-    return path.length >= 2 ? [{ unit: unit.id, paths: [path], destination: path.at(-1) }] : [];
-  }), [graph, props.data.world, props.state, props.selectedUnits, props.dayFraction]);
+    const paths = remainingRoute(graph, props.data.world, unit, props.dayFraction(), (a, b) => !!props.engine.portals.step(unit, a, b)?.portal);
+    const last = unit.route.at(-1) ?? unit.leg?.to;
+    return last ? [{ unit: unit.id, paths, destination: props.data.world.settlements.find((s) => s.id === last)?.pos }] : [];
+  }), [graph, props.data.world, props.state, props.engine, props.selectedUnits, props.dayFraction]);
   const selectedRegion = props.data.world.regions.find((entry) => entry.id === props.selected);
   const { onRegionView } = props;
   const zoomIn = useCallback((point: Vec2) => {
@@ -207,6 +209,7 @@ export function MapView(props: Props) {
           <Settlements data={props.data} state={props.state} scenic={scenic} aerial={aerial} pencil={pencil} />
           <Outposts data={props.data} state={props.state} />
           <WildMarkers data={props.data} state={props.state} seen={seen} />
+          <Portals data={props.data} state={props.state} engine={props.engine} seen={seen} selected={props.selectedCity ?? null} selectedUnits={props.selectedUnits} />
           <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
           <Labels data={props.data} state={props.state} pencil={pencil} />
           <SettlementLabels data={props.data} terrain={props.mode === "terrain"} pencil={pencil} />
@@ -1044,9 +1047,9 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const from = unit.leg?.from, to = unit.leg?.to;
-  const sea = unit.leg?.sea;
+  const sea = unit.leg?.sea, portal = unit.leg?.portal;
   // The course is rebuilt only when it changes, not with every day of the game.
-  const line = useMemo(() => from && to ? travelLine(graph, data.world, { from, to, sea }) : [], [graph, data.world, from, to, !!sea]); // eslint-disable-line react-hooks/exhaustive-deps
+  const line = useMemo(() => from && to ? travelLine(graph, data.world, { from, to, sea, portal }) : [], [graph, data.world, from, to, !!sea, portal]); // eslint-disable-line react-hooks/exhaustive-deps
   const parked = data.world.settlements.find((city) => city.id === unit.at)?.pos ?? [0, 0];
   const target: Vec2 = [parked[0] + slot, parked[1] + 18];
   const color = data.scenario.factions.find((f) => f.id === unit.faction)?.color ?? "#ccc";
@@ -1070,6 +1073,13 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
     g.scale.setScalar(sea ? seaScale(camera.position.y) : 1);
     if (unit.leg) {
       const p = legProgress(unit.leg, dayFraction());
+      if (unit.leg.portal) {
+        // Gone in at one end, and in the second half of the passage already coming out at the other.
+        const [x, z] = line[p < 0.5 ? 0 : line.length - 1] ?? parked;
+        g.position.set(x, H.label, z + 18);
+        first.current = false;
+        return;
+      }
       const [x, z] = pointAlong(line, p);
       const [ax, az] = pointAlong(line, Math.min(1, p + 0.02));
       if (ax !== x || az !== z) heading.current = [ax - x, az - z];

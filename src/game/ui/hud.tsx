@@ -311,6 +311,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
                     <b><Icon name={point.reward ? "scroll" : b?.housing ? "people" : "gear"} size={14} /> {point.name}</b>
                     <div className="muted tiny">{point.description}</div>
                     {point.reward && <div className="tiny">Znalezisko · <Cost bag={point.reward} data={data} /></div>}
+                    {b?.portal && <PortalStatus engine={engine} city={city} />}
                     {b?.housing != null && <div className="tiny">{built ? "Mieszkania" : "Po ukończeniu"} · +{b.housing} miejsc{!cs.owner && " · wymaga własnego posterunku"}</div>}
                     {recipe && (
                       <div className="tiny">
@@ -645,6 +646,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
       if (crossroads) return "fortyfikacje";
       if (b.district) return "dzielnica";
       if (b.housing != null) return `mieszkania dla ${b.housing} osób`;
+      if (b.portal) return "budzi stary portal";
       if (b.recipe) return "placówka produkcyjna";
       return b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych";
     };
@@ -690,7 +692,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
         const way = engine.naval.crossing(me, sel.id, id);
         items.push({ label: "Przepraw się morzem", sub: way.ok ? `${way.days} dni, statki transportowe: ${way.need}` : undefined, result: way, run: () => onCommand({ type: "sail", faction: me, unit: sel.id, city: id }) });
       }
-      items.push({ label: "Idź tutaj", result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
+      items.push({ label: "Idź tutaj", sub: engine.portals.describe(sel, id), result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
       if (sel.kind === "scout") {
         items.unshift({ label: "Zbadaj", sub: "rozpoznanie złóż i anomalii", result: known ? engine.canSurvey(me, id, sel.id) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: sel.id }) });
       } else if (sel.kind === "builder") {
@@ -740,6 +742,16 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
   );
 }
 
+/** What an old portal is waiting for, or where it leads. */
+export function PortalStatus({ engine, city }: { engine: Engine; city: Id }) {
+  const me = engine.state.player, { portals } = engine;
+  const obstacle = portals.obstacle(me, city);
+  if (obstacle) return <div className="tiny">Portal · {obstacle}</div>;
+  const name = (id: Id) => engine.cityById.get(id)?.name ?? id;
+  const links = portals.links(me, city);
+  return <div className="tiny">Portal działa · {links.length ? `prowadzi do: ${links.map((to) => `${name(to)} (${portals.days(city, to)} dn.)`).join(", ")}` : "czeka na drugi działający portal, Twój albo sojusznika."}</div>;
+}
+
 /** The selected party's panel in the corner, like a ship's in Stellaris: who leads it, where it is, what it can do. */
 export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { data: GameData; state: GameState; engine: Engine; unit: number; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onClose: () => void }) {
   const u = state.units.find((x) => x.id === unit);
@@ -766,7 +778,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
           if (cs.buildings.includes(b.id)) continue;
           const res = engine.canBuild(me, u.at, b.id);
           if (!b.trains && res.reason === "Tu nie ma takiego złoża.") continue;
-          acts.push({ label: `Zbuduj: ${b.name}`, sub: crossroads ? "fortyfikacje" : b.trains ? (b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych") : "na złożu", res, run: () => onCommand({ type: "build", faction: me, city: u.at, building: b.id }) });
+          acts.push({ label: `Zbuduj: ${b.name}`, sub: crossroads ? "fortyfikacje" : b.trains ? (b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych") : b.portal ? "budzi stary portal" : "na złożu", res, run: () => onCommand({ type: "build", faction: me, city: u.at, building: b.id }) });
         }
       }
     }

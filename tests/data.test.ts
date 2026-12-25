@@ -235,7 +235,7 @@ describe("Deadwind Pass", () => {
       if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
     }
     const points = content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city));
-    expect(points).toHaveLength(4);
+    expect(points).toHaveLength(5);
     expect(points).toContainEqual(expect.objectContaining({ id: "deadwind_karazhan_archive", city: route[3] }));
   });
 });
@@ -358,7 +358,7 @@ describe("Blasted Lands", () => {
       if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
     }
     expect(graph.neighbours("s_dark_portal").map((edge) => edge.to)).toEqual(expect.arrayContaining(["s_portal_crossroads", "s_red_reaches"]));
-    expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(6);
+    expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(7);
   });
 });
 

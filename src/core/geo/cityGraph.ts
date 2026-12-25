@@ -128,8 +128,8 @@ export class CityGraph {
     return this.adj.get(id) ?? [];
   }
 
-  /** Fastest route (Dijkstra on travel days): city ids from start to goal, never along a road that is `shut`. */
-  path(start: Id, goal: Id, shut?: (from: Id, to: Id) => boolean): { cities: Id[]; days: number } | null {
+  /** Fastest route (Dijkstra on travel days): city ids from start to goal, never along a road that is `shut`. `jumps` adds ways that are not roads (portals). */
+  path(start: Id, goal: Id, shut?: (from: Id, to: Id) => boolean, jumps?: (from: Id) => { to: Id; cost: number }[]): { cities: Id[]; days: number } | null {
     if (!this.adj.has(start) || !this.adj.has(goal)) return null;
     const dist = new Map<Id, number>([[start, 0]]);
     const prev = new Map<Id, Id>();
@@ -139,7 +139,8 @@ export class CityGraph {
       for (const id of open) if (cur === null || dist.get(id)! < dist.get(cur)! || (dist.get(id) === dist.get(cur) && id < cur)) cur = id;
       open.delete(cur!);
       if (cur === goal) break;
-      for (const e of this.neighbours(cur!)) {
+      const ways = jumps?.(cur!);
+      for (const e of ways?.length ? [...this.neighbours(cur!), ...ways] : this.neighbours(cur!)) {
         if (shut?.(cur!, e.to)) continue;
         const nd = dist.get(cur!)! + e.cost;
         if (nd < (dist.get(e.to) ?? Infinity)) {

@@ -1196,6 +1196,11 @@
       "description": "Uczeni zużywają manę, by utrwalać zaklęcia i rozwijać badania.",
       "cost": { "gold": 30, "wood": 12, "stone": 6 }, "days": 24, "jobs": 3, "occupation": "scholar", "upkeep": { "gold": 0.6 },
       "recipe": { "inputs": { "mana": 2 }, "outputs": { "research_magic": 3 } }
+    },
+    {
+      "id": "portal_keep", "name": "Strażnica portalu", "portal": { "days": [5, 4, 3, 2, 1] },
+      "description": "Magowie i straż pilnują obudzonego portalu. Oddziały przechodzą stąd do każdego innego działającego portalu, własnego albo sojusznika. Wyższy poziom skraca przejście.",
+      "cost": { "gold": 160, "stone": 90, "mana": 40 }, "days": 90, "jobs": 0, "upkeep": { "gold": 2, "mana": 2 }
     }
   ],
   "pointsOfInterest": [
@@ -1470,6 +1475,132 @@
       "name": "Dziennik latarnika",
       "description": "Dziennik opisuje szlaki przybrzeżne. Zwiadowcy zdobywają dzięki niemu badania i wpływy.",
       "reward": { "research": 12, "influence": 6 }
+    },
+    {
+      "id": "portal_stormwind", "city": "s_stormwind",
+      "name": "Portal w Mage Quarter",
+      "description": "Kamienny łuk pod wieżą magów w Mage Quarter. Zgasł po wojnach, ale runy wciąż są ciepłe w dotyku.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_ironforge", "city": "s_ironforge",
+      "name": "Portal w Mystic Ward",
+      "description": "Krąg run wykuty w skale Mystic Ward. Krasnoludy trzymają w nim beczki, bo tam zawsze jest sucho.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_undercity", "city": "s_undercity",
+      "name": "Portal w Magic Quarter",
+      "description": "Popękany łuk z czasów Lordaeronu stoi nad zielonym kanałem. Aptekarze przysięgają, że nocą szepcze.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_silvermoon_city", "city": "s_silvermoon_city",
+      "name": "Portal w Court of the Sun",
+      "description": "Smukła brama elfów, przygasła odkąd skażono Sunwell. Kryształy nad nią nadal się obracają.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_twilight_grove", "city": "s_twilight_grove",
+      "name": "Wielkie Drzewo w Twilight Grove",
+      "description": "Między korzeniami Wielkiego Drzewa lśni przejście, którym chodzili druidzi. Dziś porasta je mech.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_seradane", "city": "s_seradane",
+      "name": "Wielkie Drzewo w Seradane",
+      "description": "Zielona poświata w pniu Wielkiego Drzewa zna drogę przez sen. Trzeba ją tylko obudzić.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_dalaran_crater", "city": "s_dalaran_crater",
+      "name": "Fundamenty bram Dalaranu",
+      "description": "Gdy miasto magów odleciało, w kraterze zostały progi jego bram. Magia nadal szuka po nich drogi.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_karazhan_gate", "city": "s_karazhan_gate",
+      "name": "Portal u stóp Karazhanu",
+      "description": "Pod wieżą krzyżują się żyły magii. Ktoś dawno temu postawił tu bramę i nigdy jej nie zamknął do końca.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_thorium_point", "city": "s_thorium_point",
+      "name": "Kuty portal w Thorium Point",
+      "description": "Portal z ciemnego żelaza, wyrwany z bruku w Searing Gorge. Bractwo rozpala przy nim ognisko, bo ciągnie ciepłem.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_lights_hope_chapel", "city": "s_lights_hope_chapel",
+      "name": "Portal pod Light's Hope",
+      "description": "Za kaplicą stoi pielgrzymi portal. Zaraza omija go szerokim łukiem.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_nethergarde_keep", "city": "s_nethergarde_keep",
+      "name": "Portal magów Nethergarde",
+      "description": "Magowie Dalaranu sprowadzali tędy zapasy do twierdzy strzegącej The Dark Portal.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_orgrimmar", "city": "s_orgrimmar",
+      "name": "Portal w Valley of Spirits",
+      "description": "Bramę z kości i kamienia postawili tu szamani. Duchy podobno proszą o klucz.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_thunder_bluff", "city": "s_thunder_bluff",
+      "name": "Portal na Spirit Rise",
+      "description": "Totemy na Spirit Rise otaczają pusty krąg. Kiedy wieje z zachodu, słychać w nim morze.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_darnassus", "city": "s_darnassus",
+      "name": "Portal w Temple Gardens",
+      "description": "Księżycowa brama nad sadzawką. Kapłanki dbają o nią, choć od lat nikt nią nie przeszedł.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_the_exodar", "city": "s_the_exodar",
+      "name": "Portal w Vault of Lights",
+      "description": "Kryształowy krąg ocalał z katastrofy statku. Naaru zostawił w nim jedną nutę.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_theramore_isle", "city": "s_theramore_isle",
+      "name": "Portal w wieży Theramore",
+      "description": "W piwnicy wieży magów stoi portal, przez który miało przypłynąć wsparcie zza morza.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_bough_shadow", "city": "s_bough_shadow",
+      "name": "Wielkie Drzewo w Bough Shadow",
+      "description": "Przejście w pniu Wielkiego Drzewa. Smoki strzegły go tak długo, że zapomniały po co.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_dream_bough", "city": "s_dream_bough",
+      "name": "Wielkie Drzewo w Dream Bough",
+      "description": "Światło między konarami układa się w bramę, gdy ktoś zaśnie pod drzewem.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_nighthaven", "city": "s_nighthaven",
+      "name": "Druidyczny krąg w Nighthaven",
+      "description": "Krąg kamieni nad jeziorem, w którym spotykali się druidzi z całego świata.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_caverns_of_time", "city": "s_caverns_of_time",
+      "name": "Brama w Caverns of Time",
+      "description": "Piach wokół bramy sypie się czasem w górę. Prowadzi w dobre miejsce, trzeba tylko dopilnować, by i w dobry dzień.",
+      "building": "portal_keep"
+    },
+    {
+      "id": "portal_cenarion_hold", "city": "s_cenarion_hold",
+      "name": "Polowy portal w Cenarion Hold",
+      "description": "Krąg wojenny z czasów marszu na Ahn'Qiraj. Silithydy podgryzły podstawę, runy są całe.",
+      "building": "portal_keep"
     }
   ],
   "anomalies": [

@@ -21,7 +21,8 @@ export function pointAlong(pts: Vec2[], t: number): Vec2 {
 }
 
 /** The exact road stretch used by the simulation, oriented in the direction of travel. */
-export function travelLine(graph: CityGraph, world: WorldDef, leg: Pick<NonNullable<Unit["leg"]>, "from" | "to" | "sea">): Vec2[] {
+export function travelLine(graph: CityGraph, world: WorldDef, leg: Pick<NonNullable<Unit["leg"]>, "from" | "to" | "sea" | "portal">): Vec2[] {
+  if (leg.portal) return [settlementPos(world, leg.from), settlementPos(world, leg.to)];
   return leg.sea?.path ?? graph.neighbours(leg.from).find((edge) => edge.to === leg.to)?.points ??
     [settlementPos(world, leg.from), settlementPos(world, leg.to)];
 }
@@ -35,27 +36,36 @@ export function legProgress(leg: NonNullable<Unit["leg"]>, dayFraction: number) 
 /** Where a unit is drawn: in its city, or along the road at a fractional game day. */
 export function unitPos(graph: CityGraph, world: WorldDef, u: Pick<Unit, "at" | "leg">, dayFraction = 0): Vec2 {
   if (!u.leg) return settlementPos(world, u.at);
+  if (u.leg.portal) return settlementPos(world, legProgress(u.leg, dayFraction) < 0.5 ? u.leg.from : u.leg.to);
   return pointAlong(travelLine(graph, world, u.leg), legProgress(u.leg, dayFraction));
 }
 
-/** Road geometry for the untraveled part of the current order, including all queued legs. */
-export function remainingRoute(graph: CityGraph, world: WorldDef, unit: Pick<Unit, "at" | "leg" | "route">, dayFraction = 0): Vec2[] {
-  const path: Vec2[] = [];
-  if (unit.leg) {
+/**
+ * Road geometry for the untraveled part of the current order, including all queued legs. One line per
+ * stretch of road: a passage through a portal (`portal`) breaks the line.
+ */
+export function remainingRoute(graph: CityGraph, world: WorldDef, unit: Pick<Unit, "at" | "leg" | "route">, dayFraction = 0, portal: (from: Id, to: Id) => boolean = () => false): Vec2[][] {
+  const paths: Vec2[][] = [[]];
+  const add = (...points: Vec2[]) => {
+    const path = paths[paths.length - 1];
+    for (const p of points) if (!path.length || p[0] !== path[path.length - 1][0] || p[1] !== path[path.length - 1][1]) path.push(p);
+  };
+  if (unit.leg && !unit.leg.portal) {
     const line = travelLine(graph, world, unit.leg);
     const progress = Math.max(0, Math.min(1, legProgress(unit.leg, dayFraction)));
-    path.push(pointAlong(line, progress));
+    add(pointAlong(line, progress));
     const passed = polylineLength(line) * progress;
     let distance = 0;
     for (let i = 1; i < line.length; i++) {
       distance += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
-      if (distance > passed) path.push(line[i]);
+      if (distance > passed) add(line[i]);
     }
   }
   let from = unit.leg?.to ?? unit.at;
   for (const to of unit.route) {
-    path.push(...travelLine(graph, world, { from, to }));
+    if (portal(from, to)) paths.push([]);
+    else add(...travelLine(graph, world, { from, to }));
     from = to;
   }
-  return path.filter((point, index) => !index || point[0] !== path[index - 1][0] || point[1] !== path[index - 1][1]);
+  return paths.filter((path) => path.length >= 2);
 }

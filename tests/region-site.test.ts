@@ -66,7 +66,7 @@ describe("regional 3D terrain", () => {
     };
     const graph = new CityGraph(world, data.content);
     const unit = { at: "a", leg: { from: "a", to: "b", daysLeft: 1, daysTotal: 4 }, route: ["c"] };
-    expect(remainingRoute(graph, world, unit)).toEqual([[60, 30], [60, 60], [120, 60]]);
+    expect(remainingRoute(graph, world, unit)).toEqual([[[60, 30], [60, 60], [120, 60]]]);
     expect(remainingRoute(graph, world, { at: "b", route: [] })).toEqual([]);
   });
 });
