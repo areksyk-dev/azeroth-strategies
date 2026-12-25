@@ -224,7 +224,7 @@ export function validateContent(c: ContentDef): Issue[] {
     if (profile.level !== index + 1 || factors.some((factor) => !Number.isFinite(factor) || factor <= 0))
       out.push({ severity: "error", file: "content", field: `rules.buildingLevels[${index}]`, message: "Poziomy budynków muszą być kolejne od 1 i mieć dodatnie mnożniki." });
   }
-  const localBuildingIds = new Set(c.buildings.filter((b) => !b.district && (b.recipe || b.housing != null)).map((b) => b.id));
+  const localBuildingIds = new Set(c.buildings.filter((b) => !b.district && (b.recipe || b.housing != null || b.portal)).map((b) => b.id));
   const companies = c.companies ?? [];
   for (const id of dupes(companies.map((company) => company.id)))
     out.push({ severity: "error", file: "content", field: "companies", message: `Zdublowany oddział „${id}”.` });
@@ -264,6 +264,8 @@ export function validateContent(c: ContentDef): Issue[] {
     if (b.housing != null && (!Number.isInteger(b.housing) || b.housing <= 0 || b.resource || b.trains || b.recipe)) {
       out.push({ severity: "error", file: "content", field: `buildings.${b.id}.housing`, message: "Budynek mieszkalny wymaga dodatniej całkowitej pojemności i jest osobną placówką." });
     }
+    if (b.portal && (b.portal.days.length !== (c.rules.buildingLevels?.length ?? 1) || b.portal.days.some((d) => !Number.isInteger(d) || d < 1) || b.resource || b.trains || b.recipe || b.district))
+      out.push({ severity: "error", file: "content", field: `buildings.${b.id}.portal`, message: "Portal wymaga liczby dni przejścia dla każdego poziomu i jest osobną placówką." });
     if (b.district) {
       const field = `buildings.${b.id}.district`;
       if (b.district.output) checkAmounts(`${field}.output`, b.district.output);

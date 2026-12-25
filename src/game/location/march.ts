@@ -36,6 +36,7 @@ export function lengthInside(line: Vec2[], [x0, y0, W, H]: [number, number, numb
 export function placeUnit(unit: Pick<Unit, "at" | "leg">, loc: LocationData, graph: CityGraph, data: GameData, dayFraction: number): Placement | null {
   const leg = unit.leg;
   if (!leg) return unit.at === loc.place ? { parked: true } : null;
+  if (leg.portal) return (legProgress(leg, dayFraction) < 0.5 ? leg.from : leg.to) === loc.place ? { parked: true } : null;
   const outbound = leg.from === loc.place;
   if (!outbound && leg.to !== loc.place) return null;
   const line = travelLine(graph, data.world, leg);

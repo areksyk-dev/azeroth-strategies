@@ -232,3 +232,5 @@
 @media (max-width: 380px) {
   .city-quarter-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.city-portal { max-width: 340px; margin-top: 8px; }

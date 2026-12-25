@@ -1,6 +1,6 @@
 # Technologie i badania
 
-Drzewo jest jedno dla wszystkich i ma 1018 wspólnych kart. Do tego każda rasa ma własne karty, których nikt inny nie zbada: ludzie 281, krasnoludy 251. Gracz widzi więc 1299 kart jako ludzie i 1269 jako krasnoludy. Dziedziny mają po osiem poziomów. [Katalog technologii](TECHNOLOGY_CATALOG.md) wymienia wszystkie.
+Drzewo jest jedno dla wszystkich i ma 1019 wspólnych kart. Do tego każda rasa ma własne karty, których nikt inny nie zbada: ludzie 281, krasnoludy 251. Gracz widzi więc 1300 kart jako ludzie i 1270 jako krasnoludy. Dziedziny mają po osiem poziomów. [Katalog technologii](TECHNOLOGY_CATALOG.md) wymienia wszystkie.
 
 ## Co wspólne, co rasowe
 

@@ -20,6 +20,7 @@ import { SpoilsSystem, type SpoilsCommand } from "./spoils";
 import { WarSystem } from "./war";
 import { RaceSystem, type RaceCommand } from "./races";
 import { raceOfFaction } from "../data/races";
+import { PortalSystem, type PortalStep } from "./portals";
 import { BorderSystem } from "./borders";
 import { RaidSystem, type RaidCommand } from "./raids";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
@@ -215,6 +216,8 @@ export class Engine {
   readonly races: RaceSystem;
   /** Crossed and closed borders. */
   readonly borders: BorderSystem;
+  /** Old portals between far places (docs/systems/PORTALS.md). */
+  readonly portals: PortalSystem;
   /** Strongholds only armies can take (docs/systems/RAIDS.md). */
   readonly raids: RaidSystem;
   readonly data: GameData;
@@ -247,6 +250,7 @@ export class Engine {
     this.borders = new BorderSystem(this);
     this.trade = new TradeSystem(this);
     this.enclaves = new EnclaveSystem(this);
+    this.portals = new PortalSystem(this);
     this.raids = new RaidSystem(this);
     this.delves = new DelveSystem(this);
     if (!state.wilds) this.wilds.initialize();
@@ -716,7 +720,7 @@ export class Engine {
       if (b.district) return !b.district.terrains || b.district.terrains.some((id) => id === terrain);
       if (b.requiresDistrict) return this.districtSectors(city, b.requiresDistrict) > 0;
       if (b.id === barracks && this.districtSectors(city, this.races.building(faction, "district_military")) > 0) return true;
-      if (b.recipe || b.housing != null) return points.some((p) => p.building === b.id);
+      if (b.recipe || b.housing != null || b.portal) return points.some((p) => p.building === b.id);
       if (b.id === barracks && this.companyById.size && (this.state.cities[city]?.level ?? 0) >= 2) return true;
       return b.trains || deposits.some((d) => d.resource === b.resource);
     });
@@ -769,6 +773,9 @@ export class Engine {
     const legacy = center.buildings.filter((id) => state.buildingDistricts?.[id] === undefined).length
       + center.pending.filter((p) => p.district === undefined).length;
     center.capacity = Math.max(center.capacity, legacy);
+    // A portal stands on ground of its own and never takes a parcel from the town.
+    const portal = this.portals.building?.id;
+    if (portal && (center.buildings.includes(portal) || center.pending.some((p) => p.building === portal))) center.capacity++;
     return [center, ...districts.filter((b) => state.buildings.includes(b.id)).map((b) => {
       const zone = createZone(b.id, b.name, (b.district?.buildingSlots ?? 2) + this.districtSectors(city, b.id) - 1
         + Math.floor((this.buildingProfile(city, b.id).level - 1) / 2), b.district?.accepts);
@@ -778,6 +785,7 @@ export class Engine {
   }
 
   private availableZone(city: Id, building: Id, requested?: Id | null) {
+    if (building === this.portals.building?.id) return this.buildingZones(city)[0];
     const required = this.content.buildings.find((item) => item.id === building)?.requiresDistrict;
     const zones = this.buildingZones(city).filter((zone) =>
       (!required || zone.id === required) && (!zone.accepts || zone.accepts.includes(building))
@@ -1000,7 +1008,7 @@ export class Engine {
       if (this.isCrossroads(city)) return { ok: false, reason: "Na skrzyżowaniu można budować tylko fortyfikacje." };
       return { ok: false, reason: b.district ? "Teren nie pozwala na tę dzielnicę."
         : b.requiresDistrict ? "Najpierw zbuduj wymaganą dzielnicę."
-        : b.recipe || b.housing != null ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
+        : b.portal ? "Nie ma tu portalu." : b.recipe || b.housing != null ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
     }
     const gates = this.research.buildingGate(f, buildingId);
     if (gates.length) return { ok: false, reason: `Wymaga technologii: ${gates.map((tech) => tech.name).join(" lub ")}.` };
@@ -1152,14 +1160,19 @@ export class Engine {
   private startLeg(u: Unit) {
     while (!u.leg && u.route.length) {
       const next = u.route[0];
-      const e = this.graph.neighbours(u.at).find((x) => x.to === next);
+      const e = this.portals.step(u, u.at, next);
       if (!e || this.borders.blocked(u, u.at, next)) {
-        u.route = []; // the road is gone, or the border was closed meanwhile
+        // The border was closed meanwhile, or a portal went dark: then look for another way.
+        const goal = u.route[u.route.length - 1];
+        const other = e || goal === u.at ? null : this.borders.path(u, u.at, goal);
+        if (!e) this.log(u.faction, `${u.name}: portal nie działa, ${other ? "szukamy innej drogi" : "nie ma innej drogi"}.`, this.regionOf(u.at));
+        u.route = other?.cities.slice(1) ?? [];
+        if (other) continue;
         return;
       }
       u.route.shift();
-      const days = this.legDays(u, e.cost);
-      u.leg = { from: u.at, to: next, daysLeft: days, daysTotal: days };
+      const days = this.stepDays(u, u.at, next, e);
+      u.leg = { from: u.at, to: next, daysLeft: days, daysTotal: days, ...(e.portal ? { portal: true } : {}) };
     }
   }
 
@@ -1175,6 +1188,11 @@ export class Engine {
     return Math.max(1, Math.round(cost * (this.content.rules.unitDaysFactor ?? 1) / speed));
   }
 
+  /** Days of one step of a route: a march along a road, or a portal, where nobody hurries. */
+  private stepDays(unit: Unit, from: Id, to: Id, step: PortalStep) {
+    return step.portal ? this.portals.days(from, to) : this.legDays(unit, step.cost);
+  }
+
   /** Days a unit would need to reach a city, or undefined when no road leads there. */
   marchDays(unit: Unit, city: Id): number | undefined {
     const from = unit.leg?.to ?? unit.at;
@@ -1186,20 +1204,20 @@ export class Engine {
     let from = unit.leg?.to ?? unit.at;
     let days = unit.leg?.daysLeft ?? 0;
     for (const to of unit.route) {
-      const leg = this.graph.neighbours(from).find((edge) => edge.to === to);
-      if (!leg) break;
-      days += this.legDays(unit, leg.cost);
+      const step = this.portals.step(unit, from, to);
+      if (!step) break;
+      days += this.stepDays(unit, from, to, step);
       from = to;
     }
     return days;
   }
 
-  /** How long the unit would march to a town by road; undefined when no road leads there. */
+  /** How long the unit would march to a town by road and portal; undefined when no way leads there. */
   travelDaysTo(unit: Unit, city: Id): number | undefined {
     const leg = unit.leg;
     if (leg && city === leg.from) return Math.max(1, leg.daysTotal - leg.daysLeft);
     const from = leg?.to ?? unit.at;
-    const path = from === city ? { cities: [from] } : this.graph.path(from, city);
+    const path = from === city ? { cities: [from] } : this.borders.path(unit, from, city);
     return path ? this.travelDaysRemaining({ ...unit, route: path.cities.slice(1) }) : undefined;
   }
 
@@ -1974,6 +1992,7 @@ export class Engine {
     for (const fid of this.state.factionOrder) this.races.monthly(fid);
     this.wilds.monthly();
     this.naval.monthly();
+    this.portals.monthly();
     this.delves.monthly();
     this.raids.monthly();
     this.spoils.monthly();
@@ -2043,6 +2062,7 @@ export class Engine {
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;
+    if (this.portals.aiTurn(fid)) return;
     const need = (cid: Id) => (hungry && this.deposits(cid).some((d) => d.resource === "food") ? 5 : 0) + (poor && this.deposits(cid).some((d) => d.resource === "gold") ? 5 : 0);
     const value = (cid: Id) => need(cid) + this.deposits(cid).reduce((a, d) => a + d.amount, 0) + (this.portIncome(cid)?.gold ?? 0) + nextRandom(this.state); // random tie-break, deterministic
 

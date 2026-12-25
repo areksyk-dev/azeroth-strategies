@@ -13,7 +13,7 @@ const atlasRows = {
 const buildingImages = new Map(Object.entries(atlasRows).flatMap(([atlas, buildings]) =>
   buildings.flatMap((id, row) => id ? [[id, { atlas, row, rows: buildings.length }] as const] : [])));
 
-const civicArtwork: Record<string, string> = { town_hall: "embassy", civic_archive: "library" };
+const civicArtwork: Record<string, string> = { town_hall: "embassy", civic_archive: "library", portal_keep: "mage_tower" };
 
 const districtTiles = [
   "district_military", "district_magic", "grain_barn", "windmill",

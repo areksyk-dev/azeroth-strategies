@@ -225,7 +225,7 @@ export class WildsSystem {
     let best: Unit[] | undefined, bestDays = Infinity;
     for (const [at, units] of camps) {
       if (units.reduce((a, u) => a + e.armyPower(u), 0) < power) continue;
-      const path = e.graph.path(at, city), days = path?.days ?? Infinity;
+      const path = e.borders.path(units[0], at, city), days = path?.days ?? Infinity;
       // Monsters are not worth a quarrel with a neighbour.
       if (!path || e.borders.crossing(fid, path.cities.slice(1)).trespass.length) continue;
       if (days < bestDays) { best = units; bestDays = days; }

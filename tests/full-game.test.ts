@@ -86,4 +86,19 @@ describe("the whole game together", () => {
     expect(e.naval.crossing(me, u.id, "s_booty_bay").warning).toContain("granica zamknięta");
     expect(e.naval.crossing(me, scout.id, "s_booty_bay").ok).toBe(false);
   });
+
+  it("dwarves wake their portal and march through it to a friend's one over the sea", async () => {
+    const e = Engine.newGame(await load("f_ironforge")), me = "f_ironforge", keep = "portal_keep", far = "s_theramore_isle";
+    e.state.factions[me].research!.completed.push("magic.portal_attunement");
+    Object.assign(e.state.factions[me].resources, { gold: 999, stone: 999, mana: 999 });
+    expect(e.canBuild(me, "s_ironforge", keep)).toEqual({ ok: true });
+    for (const c of ["s_ironforge", far]) e.state.cities[c].buildings.push(keep);
+    const u = army(e, "s_ironforge", 3);
+    expect(e.canMove(me, u.id, far).ok).toBe(false);
+    e.diplomacy.signPact("alliance", me, "f_theramore");
+    expect(e.canMove(me, u.id, far)).toEqual({ ok: true });
+    e.apply({ type: "move", faction: me, unit: u.id, city: far });
+    for (let i = 0; i < 5; i++) e.step();
+    expect(u.at).toBe(far);
+  });
 });

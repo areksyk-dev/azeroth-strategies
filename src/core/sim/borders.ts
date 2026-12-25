@@ -53,9 +53,9 @@ export class BorderSystem {
     return !!this.shut(u.faction, u.kind)?.(from, to);
   }
 
-  /** The way a party would take: past closed borders, unless it is an army. */
+  /** The way a party would take, by road and through portals: past closed borders, unless it is an army. */
   path(u: Pick<Unit, "faction" | "kind">, from: Id, to: Id) {
-    return this.engine.graph.path(from, to, this.shut(u.faction, u.kind));
+    return this.engine.graph.path(from, to, this.shut(u.faction, u.kind), this.engine.portals.jumps(u));
   }
 
   private foreign(faction: Id, city: Id): Id | undefined {
