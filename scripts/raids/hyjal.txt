@@ -1,34 +1,34 @@
 @raid hyjal | Hyjal Summit | s_caverns_of_time | time | 6200 | 20
 tagline: Bitwa, która już była. Musimy ją wygrać jeszcze raz.
-desc: Caverns of Time w Tanaris prowadzą pod górę Hyjal, do dnia, w którym Archimonde wspinał się na World Tree. Bronze Dragonflight prosi, żeby historia skończyła się tak, jak powinna. Obozy Jainy, Thralla i Tyrande stoją jeden za drugim.
+desc: Caverns of Time w Tanaris prowadzą pod górę Hyjal, do dnia, w którym Burning Legion wspinał się na World Tree. Bronze Dragonflight prosi, żeby historia skończyła się tak, jak powinna. Obozy ludzi, orków i nocnych elfów stoją jeden za drugim.
 guards: Ghule Scourge | Siewcy zagłady
-* winterchill | Rage Winterchill | undead | Do obozu Jainy zbliża się lisz w płaszczu ze szronu. Przed nim osiem fal nieumarłych, a za nim zima. | Szron topnieje na trawie i widać, że pod spodem są stokrotki.
-% Filakterium Winterchilla | Puste. Sprawdzaliśmy. Trzy razy dziennie sprawdza ktoś inny. | research:magic=6%
-* anetheron | Anetheron | demon | Władca grozy składa skrzydła jak parasol. „Jesteście obrońcami skazanego świata”. | Chmura nietoperzy rozpada się i odlatuje w nieistniejącą już noc.
-% Skrzydła Anetherona | Rozpięte nad schodami. Goście mówią, że w pałacu jest za ciemno. Taki był plan. | training=6% i1
-* kazrogal | Kaz'rogal | demon | Doomguard tupie kopytem i wszystkim naraz słabną kolana. Wypija manę, jakby to była zupa. | Kopyto uderza ostatni raz i ziemia pod Hyjal oddycha.
-% Topór Kaz'rogala | Dwóch strażników, żeby go podnieść. Czterech, żeby odłożyć. | war=4%
-* azgalor | Azgalor | demon | Pit Lord wchodzi do obozu Thralla razem z deszczem ognia i nie zamierza go wyłączać. | Deszcz ognia przestaje padać. Thrall opiera młot o ziemię i kiwa nam głową.
-% Kolec Azgalora | Wbity w dziedzińcu. Dzieci mierzą przy nim wzrost. | growth=5% war=2%
-* archimonde | Archimonde | demon | Defiler stoi u stóp World Tree i wyciąga dłoń. „Wasz opór jest bez znaczenia!” Powietrze zaczyna płonąć. | Tysiące światełek wisps wzlatują z lasu i otaczają demona. Potem jest bardzo cicho i pachnie żywicą.
-! Bulwark of Azzinoth | Tarcza demona, który nie zdążył się za nią schować. | refill=8% war=2% | Mur Hyjal | refill=120% war=25% | 8 | i70 a40 | 46
-! Tempest of Chaos | Miecz, na którym wciąż płoną litery obcego alfabetu. Uczony czyta je i prosi o urlop. | research:magic=4% war=2% | Burza chaosu | war=30% research:magic=50% | 8 | i70 m80 | 46
-! Antonidas's Aegis of Rapt Concentration | Tarcza arcymaga. W jej pobliżu nie da się myśleć o niczym głupim. | research:society=4% research:magic=4% | Wykład Antonidasa | research:magic=55% research:society=55% research:engineering=55% | 12 | i50 m100 | 48
-! Acorn of the World Tree | Żołądź, w którym słychać szum liści. Ogrodnicy mówią do niego „proszę pana”. | growth=4% yield:wood=5% | Cień Nordrassil | growth=60% yield:food=50% yield:wood=50% | 14 | i60 u80 | 48
-! Cataclysm's Edge | Ostrze, o którym mówi się, że wykuto je na koniec świata. Na razie czeka. | war=4% | Krawędź świata | war=40% upkeep=20% | 6 | i80 g100 | 46
+* malgrave | Malgrave the Frostbinder | undead | Lisz kataloguje płatki śniegu i nie znosi dwóch jednakowych. Ludzie wydają mu się zbyt podobni do siebie. | Szron topnieje na trawie i widać, że pod spodem są stokrotki.
+% Szkatułka Malgrave'a | Pusta. Sprawdzaliśmy. Trzy razy dziennie sprawdza ktoś inny. | research:magic=6%
+* velkurath | Velkurath, the Folded Night | demon | Demon rozkłada skrzydła i nad obozem robi się noc. Składa je i dzień nie wraca. | Noc pęka wzdłuż szwu, a przez dziurę wpada popołudnie.
+% Skrzydła Velkuratha | Rozpięte nad schodami. Goście mówią, że w pałacu jest za ciemno. Taki był plan. | training=6% i1
+* drazhul | Drazhul the Drinker | demon | Demon wypija manę z powietrza, z różdżek i z magów. Prosi o słomkę. | Drazhul czka na fioletowo, przewraca się i cała góra dostaje zaklęcia z powrotem.
+% Kubek Drazhula | Wielkości wanny. Dwóch strażników, żeby go podnieść, czterech, żeby odłożyć. | war=4%
+* ghurmokh | Ghurmokh, the Red Weather | demon | Najpierw przychodzi zapach siarki, potem wiatr, potem deszcz ognia, a na końcu on sam, z parasolem z tarcz. | Czerwone chmury rozchodzą się z ociąganiem, a na trawę spada zwyczajna, mokra kropla.
+% Kieł Ghurmokha | Wbity w dziedzińcu. Dzieci mierzą przy nim wzrost. | growth=5% war=2%
+* krozeth | Kroz'eth the Climber | demon | Wódz natarcia jest już w połowie drogi na World Tree i ogląda się na nas z niecierpliwością kogoś, komu przerwano wspinaczkę. | Tysiące światełek wzlatują z lasu i otaczają demona. Potem jest bardzo cicho i pachnie żywicą.
+! Bulwark of the Third Camp | Tarcza zbita z trzech bram. Każdy obóz dał jedną i żaden nie prosi o zwrot. | refill=8% war=2% | Mur Hyjal | refill=120% war=25% | 8 | i70 a40 | 46
+! Sword of Borrowed Thunder | Miecz, na którym wciąż płoną litery obcego alfabetu. Uczony czyta je i prosi o urlop. | research:magic=4% war=2% | Cudza burza | war=30% research:magic=50% | 8 | i70 m80 | 46
+! The Attentive Shield | Tarcza ze szkolnej tablicy. W jej pobliżu nie da się myśleć o niczym głupim. | research:society=4% research:magic=4% | Najdłuższy wykład | research:magic=55% research:society=55% research:engineering=55% | 12 | i50 m100 | 48
+! Acorn of the World Tree | Żołądź, w którym słychać szum liści. Ogrodnicy mówią do niego „proszę pana”. | growth=4% yield:wood=5% | Cień wielkiego drzewa | growth=60% yield:food=50% yield:wood=50% | 14 | i60 u80 | 48
+! Yesterday's Edge | Ostrze, którym wygrano bitwę, zanim się zaczęła. Zawsze jest już po cięciu. | war=4% | Wczoraj wygraliśmy | war=40% upkeep=20% | 6 | i80 g100 | 46
 == 1
 # Bronze Dragon przy ognisku | Mały chłopiec o bardzo starych oczach siedzi przy naszym ogniu i mówi, że „wczoraj byliście szybsi”.
 > Zapytać, co zrobiliśmy wczoraj | „Skręciliście w lewo”. Skręcamy. | days-2 weak4
 > Poczęstować go zupą | „Jutro też będzie dobra”. Zostawia złotą łuskę. | f-3 g45
-# Jaina | Młoda czarodziejka dowodzi obozem i nie wie jeszcze, kim będzie. Prosi o ludzi na wschodni wał.
-> Dać kompanię | Wschodni wał trzyma. Jaina zapamięta, choć będzie myślała, że to sen. | xp10 weak6
+# Młoda czarodziejka | Młoda czarodziejka Elsbet dowodzi obozem i nie wie jeszcze, kim będzie. Prosi o ludzi na wschodni wał.
+> Dać kompanię | Wschodni wał trzyma. Elsbet zapamięta, choć będzie myślała, że to sen. | xp10 weak6
 > Dać radę | Milczymy o przyszłości, za to mówimy o fosie. | weak8
 # Trawa pod szronem | Szron cofa się tam, gdzie stały nasze ogniska. Medyczki zbierają spod niego zioła.
 > Rozpalić ogniska wzdłuż całej linii | Zima tu dziś nie nocuje. | w-15 weak8 heal6
 > Pozbierać zioła | Rosną tylko na tej górze i tylko w tym roku. | heal18
 # Nietoperze nad obozem | Po zachodzie nad namiotami krążą wielkie cienie. Kto na nie patrzy, śpi z otwartymi oczami.
 > Budzić się nawzajem parami | Straszna noc, żywy poranek. | heal6 xp6
-> Zawiesić sieci ?60 | Rano w sieciach wiszą trzy gacki i jeden bardzo zły Dreadlord junior. | weak10 | Sieci były z magazynu, magazyn był z oszczędności. | hurt5
+> Zawiesić sieci ?60 | Rano w sieciach wiszą trzy gacki i jeden bardzo zły demon, na szczęście mały. | weak10 | Sieci były z magazynu, magazyn był z oszczędności. | hurt5
 # Dziadek sierżanta | Sierżant poznaje w szeregach własnego dziadka, młodszego od siebie o dziesięć lat.
 > Pozwolić im pogadać | Nie mówi, kim jest. Dziadek mówi: „Masz oczy mojej żony”. | u15 heal8
 > Postawić ich obok siebie na wale | Biją się dokładnie tak samo. | might9
@@ -42,14 +42,14 @@ guards: Ghule Scourge | Siewcy zagłady
 > Trzymać się rozkładu | Wojna punktualna to wojna znośna. | heal10
 > Uderzyć pomiędzy falami ?55 | Dopadamy ich przy formowaniu. Nie byli jeszcze uformowani. | weak10 xp5 | Między falami była fala. | hurt6
 == 2
-# Obóz Hordy | Drugi obóz to namioty Thralla. Orkowie patrzą na nasze sztandary, potem na demony, potem robią nam miejsce.
+# Obóz Hordy | Drugi obóz to namioty orków. Gospodarze patrzą na nasze sztandary, potem na demony, potem robią nam miejsce.
 > Usiąść przy ich ogniu | Ich gulasz pali w język. Nikt nie prosi o wodę, bo wszyscy patrzą. | heal14 u6
 > Wymienić się bronią na jeden dzień | Topory są cięższe, miecze szybsze, śmiechu dużo. | might8
-# Młody wódz | Thrall pyta, czy tam, skąd jesteśmy, orkowie i ludzie nadal walczą.
+# Młody wódz | Wódz Karrgash pyta, czy tam, skąd jesteśmy, orkowie i ludzie nadal walczą.
 > „Czasami” | „To znaczy, że czasami nie”. Wydaje się pocieszony. | u20 might3
 > Zmienić temat na demony | Dostajemy jego najlepszych zwiadowców. | weak8
 # Głód many | Magowie skarżą się, że mana im ucieka, jakby ktoś pił przez słomkę.
-> Zakopać kryształy głęboko | Kaz'rogal wciąga i nic mu nie leci. | weak9
+> Zakopać kryształy głęboko | Drazhul wciąga i nic mu nie leci. | weak9
 > Oddać manę kapłanom ?60 | Zanim wypije, zdążyli ją zamienić na uzdrowienia. | m-15 heal22 | Zdążył wypić i kapłanów boli głowa. | m-15 hurt3
 # Wilki Frostwolf | Trzy białe wilki krążą między naszymi namiotami i liczą ludzi. Brakuje im dwóch.
 > Iść za wilkami | Znajdują dwóch zagubionych, zanim zrobi to kto inny. | heal10
@@ -70,12 +70,12 @@ guards: Ghule Scourge | Siewcy zagłady
 # Deszcz bez chmur | Zaczyna padać ogień, choć niebo jest czyste. Ktoś otwiera parasol i natychmiast żałuje.
 > Dachy z mokrych skór | Skwierczy, ale nie przecieka. | heal10
 > Szukać schronu w jaskini ?60 | Jaskinia jest sucha i ma niedźwiedzia, który też nie lubi deszczu. | days-1 heal8 | Niedźwiedź nie lubi też gości. | hurt5
-# Naznaczony | Jeden z żołnierzy ma na czole płonący znak. Lekarz mówi, że zostało mu trochę czasu i dużo odwagi.
-> Trzymać go blisko kapłanów ?60 | Znak gaśnie o świcie. Żołnierz pyta, czy jest zupa. | heal10 u10 | Zostawia po sobie list i strażnika zagłady. | hurt6
+# Naznaczony | Jeden z żołnierzy ma na dłoni czerwoną kreskę, która co godzinę robi się krótsza. Lekarz mówi, żeby się nie spieszyć i nie zwlekać.
+> Trzymać go blisko kapłanów ?60 | Kreska znika o świcie. Żołnierz pyta, czy jest zupa. | heal10 u10 | Kreska przechodzi na trzech następnych. | hurt6
 > Pozwolić mu iść przodem | Idzie z uśmiechem i nikt tego nigdy nie zapomni. | weak11 u15 hurt2
-# Zagroda kodo | Z zagrody uciekły kodo i biegną dokładnie tam, gdzie zaraz będzie Azgalor.
-> Zagonić je z powrotem | Pół dnia, dwa siniaki i dozgonna przyjaźń Tauren Chieftaina. | heal6 u12
-> Otworzyć im drogę ?55 | Pit Lord pierwszy raz spotyka stado, które się nie zatrzymuje. | weak12 | Stado zawraca. | hurt6
+# Zagroda kodo | Z zagrody uciekły kodo i biegną dokładnie tam, gdzie zaraz będzie Ghurmokh.
+> Zagonić je z powrotem | Pół dnia, dwa siniaki i dozgonna przyjaźń wodza taurenów. | heal6 u12
+> Otworzyć im drogę ?55 | Ghurmokh pierwszy raz spotyka stado, które się nie zatrzymuje. | weak12 | Stado zawraca. | hurt6
 # Kowal z Orgrimmaru | Stary ork ostrzy topory i mruczy, że człowiecza stal jest dobra, tylko nikt jej o tym nie mówi.
 > Pozwolić mu ostrzyć nasze | Mówi do każdego miecza osobno. Pomaga. | might10
 > Kupić jego osełkę | Zejdzie na nią trzy pokolenia kowali. | g-10 mod(Osełka z Hyjal;a2,o2;16)
@@ -86,8 +86,8 @@ guards: Ghule Scourge | Siewcy zagłady
 > Zażądać odsetek | Dostajemy wtorek i pół środy. | days-3
 > Machnąć ręką | „Mało kto tak potrafi”. Zostawia nam klepsydrę do jajek. | u10 heal6
 # Zwiad na skrzydłach | Troll z włócznią proponuje przelot na wywernie. Wywerna wygląda, jakby proponowała coś innego.
-> Polecieć ?60 | Z góry widać, że Azgalor zostawia za sobą odsłoniętą tylną straż. | weak10 | Wywerna ma słaby żołądek i silny charakter. | hurt4
-> Posłać z trollem list do Tyrande | Odpowiedź przychodzi w kwiatach. „Czekamy”. | i4 days-1
+> Polecieć ?60 | Z góry widać, że Ghurmokh zostawia za sobą odsłoniętą tylną straż. | weak10 | Wywerna ma słaby żołądek i silny charakter. | hurt4
+> Posłać z trollem list do elfów | Odpowiedź przychodzi w kwiatach. „Czekamy”. | i4 days-1
 # Ostatni wóz | Ostatni wóz z zaopatrzeniem jest pusty, a woźnica dumny: przywiózł wszystko, rozdał po drodze.
 > Pochwalić go | Rano pod obozem stoi dziewiętnastu obdarowanych. Zostają. | heal20
 > Posłać go po drugi | Wraca. Tym razem rozdał tylko połowę. | f30
@@ -95,18 +95,18 @@ guards: Ghule Scourge | Siewcy zagłady
 # Pod drzewem | World Tree zasłania pół nieba. Żołnierze mówią szeptem, chociaż nikt nie kazał.
 > Dotknąć kory | Ciepła. Przez chwilę nic nikogo nie boli. | heal20
 > Stanąć tyłem do pnia | Nikt nie zajdzie nas od tyłu. Drzewo nie pozwoli. | might8
-# Wisps | Między drzewami unoszą się tysiące światełek. Malfurion mówi, że czekają na jedno słowo.
+# Wisps | Między drzewami unoszą się tysiące światełek. Druidzi mówią, że czekają na jedno słowo.
 > Osłonić im drogę ?60 | Setka więcej zdąży dolecieć. | weak11 | Osłoniliśmy je własnymi plecami. | hurt6 weak6
 > Podziękować im już teraz | Światełka drżą. Potem jest dziwnie jasno, choć jest noc. | u15 might6
-# Tyrande na stoku | Kapłanka Elune pyta, ilu nas zostało. Potem mówi, że to dobra liczba.
+# Kapłanka na stoku | Kapłanka Syrael pyta, ilu nas zostało. Potem mówi, że to dobra liczba.
 > Zapytać dlaczego | „Bo to są ci, którzy przyszli”. | might9
 > Poprosić o światło księżyca | Srebrny promień idzie od namiotu do namiotu jak pielęgniarka. | heal18
-# Cisza przed katastrofą | Archimonde idzie pod górę i mówi do siebie. Ziemia drży z każdym słowem.
-> Liczyć słowa ?55 | Po „żałośni” zawsze unosi lewą rękę. | weak11 | Powiedział „teraz”. | hurt7
+# Cisza przed katastrofą | Kroz'eth wspina się i mówi do siebie. Ziemia drży z każdym słowem.
+> Liczyć słowa ?55 | Po „jeszcze trochę” zawsze zmienia rękę. | weak11 | Powiedział „teraz”. | hurt7
 > Zapchać uszy i kopać | Rowy są głębokie, sprawiedliwe i dla każdego. | heal8 weak4
-# Łzy Tyrande | W fiolkach od kapłanek są krople, które łagodzą upadek. Dosłownie: kto spada, ten ląduje miękko.
-> Rozdać wszystkim | Demon lubi podrzucać ludzi. Trochę się dziś rozczaruje. | weak10
-> Wypróbować ze skały ?65 | Kapral ląduje jak piórko i chce jeszcze raz. | xp8 might6 | Kapral pomylił fiolki. | hurt3
+# Puch z World Tree | Drzewo gubi puch. Kto ma go w kieszeni, spada powoli i z godnością.
+> Rozdać wszystkim | Kto strąci nas z gałęzi, ten się dziś rozczaruje. | weak10
+> Wypróbować ze skały ?65 | Kapral ląduje jak piórko i chce jeszcze raz. | xp8 might6 | Kapral miał w kieszeni chusteczkę. | hurt3
 # Kto pamięta | Chłopiec o starych oczach znów siedzi przy ogniu. „Za każdym razem boicie się tak samo i za każdym razem idziecie”.
 > Zapytać, ile było razy | „Dosyć”, mówi. „Ale ten mi się podoba”. | might8 heal4
 > Poprosić o podpowiedź | „Nie stójcie w ogniu”. Najstarsza rada świata. | weak8

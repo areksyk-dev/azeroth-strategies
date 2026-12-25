@@ -1,39 +1,39 @@
 @raid molten_core | Molten Core | s_ashen_shaft | fire | 4000 | 20
 tagline: Pod górą płonie coś starszego niż góra.
-desc: Najgłębsza kuźnia świata, w której Dark Iron Dwarves obudzili Władcę Ognia i zostali jego sługami. Podłoga stygnie tu tylko na kilka kroków, a każdy kolejny strażnik stoi bliżej samego Ragnarosa.
+desc: Najgłębsza kuźnia świata, w której Dark Iron Dwarves dokopali się do pierwszego ognia i zostali jego służbą. Podłoga stygnie tu tylko na kilka kroków, a każdy kolejny strażnik stoi bliżej źródła żaru.
 guards: Strażnicy ognia | Zaklinacze płomienia
-* lucifron | Lucifron | elemental | Wódz Flamewakerów czeka na skalnej półce w kłębach fioletowego dymu. Klątwa dociera do szeregów wcześniej niż jego głos. | Lucifron osuwa się na skałę, a klątwa schodzi z żołnierzy jak zły sen.
-% Pierścień z dymu Lucifrona | Kółko z zastygłego dymu. Kto przez nie spojrzy, widzi pomieszczenie bez ludzi, którzy kłamią. | research:magic=5%
-* magmadar | Magmadar | beast | Dwugłowy ogar wielkości stodoły unosi oba łby. Ziemia drży od samego warczenia. | Oba łby opadają jednocześnie. Szczeniaki core houndów rozbiegają się po jaskini.
-% Obroża Magmadara | Łańcuch dłuższy niż ulica. Kowale stoją przed nim i kręcą głowami. | war=3%
-* gehennas | Gehennas | elemental | Pośród deszczu iskier stoi mówca Flamewakerów. Jego klątwa sprawia, że rany nie chcą się goić. | Deszcz iskier ustaje i pierwszy raz od godziny widać sufit.
-% Parasol z łusek | Zrobili go nasi żołnierze z tego, co zostało po deszczu ognia. Działa. | refill=10%
-* garr | Garr | elemental | Olbrzym z czarnego kamienia obraca się powoli, a wokół niego krąży osiem mniejszych. Na nadgarstkach ma pęknięte okowy. | Garr rozpada się na kamienie, a każdy z nich jest cieplejszy niż powinien.
-% Okowa Garra | Pół żelaznej bransolety z wytartym runem. Druga połowa podobno wciąż kogoś trzyma. | yield:stone=8%
-* geddon | Baron Geddon | elemental | Baron krąży po swoim korytarzu jak burza po polu. Ci, na których wskaże, zaczynają się świecić. | Ostatni wybuch wypala na ścianie zarys korony.
-% Popiół Barona | Urna, której nie można postawić na drewnie. Trzecia półka nauczyła nas ostrożności. | yield:ore=8%
-* shazzrah | Shazzrah | elemental | Między filarami miga smukła postać. Jest tu, tam i za plecami drugiej linii jednocześnie. | Shazzrah mignął ostatni raz i nie pojawił się już nigdzie.
-% Lustro Shazzraha | Pokazuje pokój sprzed trzech sekund. Straż pałacowa poprosiła o drugie. | research:magic=4% training=4%
-* sulfuron | Sulfuron Harbinger | elemental | Kapłan Ragnarosa stoi z włócznią pośród czterech uzdrowicieli. To oni są tu prawdziwym murem. | Włócznia Sulfurona gaśnie, a modlitwa urywa się w pół słowa.
-% Włócznia Sulfurona | Wbita w podłogę galerii. Nikt nie potrafi jej wyjąć i nikt nie przyznaje się, kto ją wbił. | war=3% training=4%
-* golemagg | Golemagg the Incinerator | elemental | Chodząca góra lawy z dwoma ogarami u nóg. Broń topi się od samych uderzeń w jego bok. | Góra przestaje chodzić. Ogary siadają obok i wyją.
-% Rdzeń Golemagga | Kula, która nie stygnie. Łaźnia miejska złożyła już dwa podania. | growth=6%
-* majordomo | Majordomo Executus | elemental | Zarządca Ragnarosa ustawił swoją świtę w równym półkolu. Bardzo nie chce, żebyśmy szli dalej. | Majordomo składa broń, zanim padnie, i obiecuje przywołać pana. Brzmi to jak groźba.
-% Księga gości Majordoma | Wpisani wszyscy, którzy chcieli widzieć Ragnarosa. Przy większości jest dopisek „nie wyszedł”. | u3 i1
-* ragnaros | Ragnaros the Firelord | elemental | Z jeziora lawy powoli wstaje sam Władca Ognia, a za nim jego młot. „Zbyt wcześnie mnie obudziłeś, Executusie”. Potem patrzy na nas. | Ragnaros zapada się w lawę z rykiem, który słychać w Blackrock Mountain do rana. Na brzegu zostaje jego skarb.
-! Eye of Sulfuras | Kryształ, w którym wciąż mruga oko Władcy Ognia. Nie lubi, gdy się na nie patrzy. | war=3% | Spojrzenie Ragnarosa | war=30% raid=10% | 8 | i60 m80 | 48
-! Bindings of the Windseeker | Dwie okowy, które kiedyś trzymały księcia wiatru. W przeciągu dzwonią. | march=5% | Oddech Thunderaana | march=50% war=15% | 10 | i50 u60 | 40
-! Essence of the Firelord | Kropla ognia, która zapala piece bez drewna. Przechowujemy ją w misce, w misce, w misce. | yield:ore=5% yield:alloys=5% | Żar głębin | yield:ore=45% yield:alloys=45% output:barracks=20% | 12 | i50 m60 | 48
-! Core of Everburning Iron | Żelazo, które nigdy nie stygnie. Kowale Dark Iron oddaliby za nie brodę. | training=5% | Kuźnia bez snu | training=50% upkeep=25% refill=50% | 10 | i50 a30 | 44
-! Hearthflame of Thaurissan | Pierwszy ogień, od którego zapalono resztę. Zimą cała stolica udaje, że ma sprawę w skarbcu. | growth=5% | Wielkie palenisko | growth=60% yield:food=35% housing=15% | 14 | i40 u60 | 48
+* veltha | Ashmother Veltha | elemental | Stara kobieta z popiołu siedzi na skalnej półce i zapisuje dymem cudze długi. Przy naszym nazwisku stawia trzy wykrzykniki. | Dym rozwiewa się, a z nim wszystkie długi. Kwatermistrz ma łzy w oczach.
+% Pierścień z dymu Velthy | Kto przez niego spojrzy, widzi pomieszczenie bez ludzi, którzy kłamią. | research:magic=5%
+* cinderjaw | Old Cinderjaw | beast | Matka wszystkich core houndów podnosi się z legowiska i trwa to dłużej, niż powinno. Ziemia drży od samego warczenia. | Oba łby opadają jednocześnie, a szczeniaki rozbiegają się po jaskini.
+% Obroża Cinderjaw | Łańcuch dłuższy niż ulica. Kowale stoją przed nim i kręcą głowami. | war=3%
+* pyrrhax | Pyrrhax the Rainmaker | elemental | Zaklinacz pogody zna tylko jedną pogodę. Otwiera parasol, uśmiecha się i zaczyna padać ogień. | Deszcz iskier ustaje i pierwszy raz od godziny widać sufit.
+% Parasol Pyrrhaxa | Wciąż ciepły. Pod nim nie pada nawet to, co powinno. | refill=10%
+* brannoth | Brannoth, the Walking Quarry | elemental | Kamieniołom wstaje i rusza na nas razem z rusztowaniem. Na rusztowaniu ktoś zostawił drugie śniadanie. | Olbrzym rozpada się na równe bloki, każdy cieplejszy, niż powinien.
+% Okowa Brannotha | Pół żelaznej bransolety z wytartym runem. Druga połowa podobno wciąż kogoś trzyma. | yield:stone=8%
+* emberic | Emberic the Lamplighter | elemental | Latarnik chodzi po ciemnym korytarzu z długą tyczką. Latarni dawno zabrakło, więc zapala ludzi. | Latarnik gaśnie, a wraz z nim wszyscy, którzy się od rana świecili.
+% Tyczka latarnika | Oparta o ścianę z kamienia. O drewnianą oparliśmy ją tylko raz. | yield:ore=8%
+* zhyx | Zhyx, Who Was Just Here | elemental | Między filarami jest ktoś, kto właśnie wyszedł. Wszędzie zastajemy tylko jego ślady i świeże poparzenia. | Zhyx pierwszy raz zostaje tam, gdzie go widać.
+% Lustro Zhyxa | Pokazuje pokój sprzed trzech sekund. Straż pałacowa poprosiła o drugie. | research:magic=4% training=4%
+* ignavar | Choirmaster Ignavar | elemental | Dyrygent stoi pośród czterech śpiewaków z żaru. Przy wysokich nutach topią się hełmy, a on właśnie daje znak sopranom. | Pieśń urywa się w pół taktu. Z sufitu odpowiada echo i też milknie.
+% Batuta Ignavara | Wbita w podłogę galerii. Nikt nie potrafi jej wyjąć i nikt nie przyznaje się, kto ją wbił. | war=3% training=4%
+* hrodgrim | Hrodgrim, the Cooling Giant | elemental | Ostatni z olbrzymów lawy stygnie i bardzo się tego boi. Przytula wszystko, co ciepłe, a my jesteśmy ciepli. | Olbrzym zastyga na siedząco, a jego pies kładzie mu łeb na stopie.
+% Serce Hrodgrima | Kula, która nie stygnie. Łaźnia miejska złożyła już dwa podania. | growth=6%
+* vossik | Chamberlain Vossik | elemental | Szambelan ma notes, listę i minę kogoś, kto nas na tej liście nie widzi. Za nim stoi świta w równym rządku. | Szambelan skreśla coś w notesie, poprawia mankiety i gaśnie zgodnie z protokołem.
+% Księga audiencji | Wpisani wszyscy, którzy chcieli rozmawiać z ogniem. Przy większości jest dopisek „nie wyszedł”. | u3 i1
+* surthalion | Surthalion, the First Ember | elemental | Pierwsza iskra świata nigdy nie zgasła, tylko rosła. Wstaje z jeziora lawy powoli, bo nic nigdy nie kazało jej się spieszyć. | Ogień maleje do ogniska, do świecy i do iskry, a iskra mruga i zostaje w kamieniu. Na brzegu leży wszystko, co kiedykolwiek mu ofiarowano.
+! Eye of the First Ember | Kryształ, w którym coś mruga. Nie lubi, gdy się na nie patrzy. | war=3% | Spojrzenie ognia | war=30% raid=10% | 8 | i60 m80 | 48
+! Bellows of the Deep Wind | Miech, w którym utknął wiatr. Prosi, żeby go wypuścić, i zawsze wraca. | march=5% | Wiatr spod góry | march=50% war=15% | 10 | i50 u60 | 40
+! The Unspilled Drop | Kropla ognia, która zapala piece bez drewna. Przechowujemy ją w misce, w misce, w misce. | yield:ore=5% yield:alloys=5% | Żar głębin | yield:ore=45% yield:alloys=45% output:barracks=20% | 12 | i50 m60 | 48
+! Anvil That Never Slept | Kowadło, które dzwoni nawet w święta. Kowale Dark Iron oddaliby za nie brodę. | training=5% | Kuźnia bez snu | training=50% upkeep=25% refill=50% | 10 | i50 a30 | 44
+! Grandmother's Hearthstone | Kamień z pierwszego paleniska pod górą. Zimą cała stolica udaje, że ma sprawę w skarbcu. | growth=5% | Wielkie palenisko | growth=60% yield:food=35% housing=15% | 14 | i40 u60 | 48
 == 1
 # Mostek z czarnej skały | Przez strumień lawy prowadzi zakrzepły mostek. Jest wąski, ciepły i ma w środku wyraźne pęknięcie.
 > Przebiec po jednym ?70 | Ostatni żołnierz zeskakuje w chwili, gdy środek mostka znika. | days-2 xp5 | Pęknięcie wybrało środek kolumny. | hurt5
 > Obejść brzegiem jaskini | Dłużej, ale po podłodze, która jest podłogą. | days+2 heal10
-# Klątwa w kieszeni | Kapral wciąż nosi na sobie klątwę Lucifrona. Każda moneta, której dotknie, robi się zielona.
+# Klątwa w kieszeni | Kapral wciąż jest zapisany w dymnej księdze Velthy. Każda moneta, której dotknie, robi się zielona.
 > Oddać go kapelanowi | Po godzinie modlitw monety znów mają kolor monet. | heal10
 > Dać mu do liczenia fałszywki ?60 | Fałszywe monety nie zielenieją. Kwatermistrz właśnie dostał najlepsze narzędzie życia. | g45 | Zielenieją wszystkie. Teraz także kwatermistrz. | hurt3
-# Runa Hydraxisa | Na ścianie płonie runa, a obok ktoś dopisał wodorostem: „Lać tutaj. Hydraxian Waterlords”.
+# Mokry podpis | Na ścianie płonie runa, a obok ktoś dopisał wodorostem: „Lać tutaj. Pozdrawia rzeka”.
 > Polać ją wodą z manierek | Runa syczy i gaśnie, a gdzieś w głębi ktoś jęczy z bólu. | weak6
 > Zachować wodę dla ludzi | W tym upale to też jest słuszna decyzja. | heal12
 # Szczeniak core hounda | Zza skały wychodzi szczeniak core hounda. Ma dwa łby i oba chcą się bawić.
@@ -52,14 +52,14 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Zbadać, jak chodzi ?60 | Zawsze skręca w lewo, bo prawy łeb jest starszy. Bardzo cenna wiadomość. | weak8 | Badanie przerywa ryk z bardzo bliska. | strong4
 > Rozbić w śladzie obóz | Zaciszny, równy i ciepły. Najlepszy nocleg od tygodnia. | heal10
 == 2
-# Kły na handel | Z zabitego Magmadara sterczy kieł długości włóczni. Dwóch sierżantów już się o niego kłóci.
+# Kły na handel | W legowisku Cinderjaw sterczy kieł długości włóczni. Dwóch sierżantów już się o niego kłóci.
 > Sprzedać go i podzielić | Nikt nie jest zachwycony, więc podział musiał być uczciwy. | g40
 > Oprawić jako drzewce | Kieł wchodzi w pancerz jak w masło. | might8
 # Deszcz iskier | Z sufitu zaczyna padać drobny ogień. Iskry są ładne, dopóki nie trafią za kołnierz.
 > Podnieść tarcze nad głowy | Kolumna idzie jak wielki żółw i klnie jak dwa. | heal6 days+1
 > Szukać miejsca, skąd padają ?55 | Nad nami siedzi trzech zaklinaczy. Siedziało. | weak8 xp6 | Iskry znają drogę lepiej niż my. | hurt5
-# List do Gehennasa | Na zwłokach posłańca leży zapieczętowany list. Pieczęć jest z lawy i wciąż gorąca.
-> Otworzyć szczypcami | „Klątwa działa tylko na tych, którzy stoją blisko siebie”. Dziękujemy. | weak7
+# List do Pyrrhaxa | Na zwłokach posłańca leży zapieczętowany list. Pieczęć jest z lawy i wciąż gorąca.
+> Otworzyć szczypcami | „Pada najmocniej tam, gdzie ktoś patrzy w górę”. Dziękujemy. | weak7
 > Dostarczyć z naszą pocztą | W środku jest teraz zaproszenie na ćwiczenia z oddychania. Strażnik parska śmiechem i schodzi z posterunku. | days-2
 # Studnia, która dymi | Ktoś wykuł studnię w samym środku jaskini. Na dnie coś się świeci, ale nie jest to woda.
 > Spuścić wiadro na łańcuchu ?50 | Wiadro wraca roztopione, a w nim krople czystego złota. | g65 | Wiadro nie wraca. Łańcuch za to wraca bardzo szybko. | hurt4
@@ -67,8 +67,8 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 # Kapelan i ogień | Kapelan prosi o godzinę. Twierdzi, że ogień w tej jaskini szepcze czyjeś imiona i że warto je zapisać.
 > Dać mu godzinę | Lista ma czterdzieści imion Dark Iron Dwarves. Ich rodziny zapłacą za tę wiadomość. | u25
 > Kazać zapisać w marszu | Lista kończy się na czwartym imieniu i poparzonym palcu. | u8 days-1
-# Płyta Rhyolitha | Pod popiołem leży kamienna tablica z planem jaskiń. Ktoś zaznaczył na niej osiem kół.
-> Przepisać plan | Osiem kół to osiem run. Teraz wiemy, gdzie ich szukać. | weak5 re15
+# Tablica z planem | Pod popiołem leży kamienna tablica z planem jaskiń. Ktoś zaznaczył na niej sześć kół.
+> Przepisać plan | Sześć kół to sześć run. Teraz wiemy, gdzie ich szukać. | weak5 re15
 > Zabrać tablicę | Waży tyle co wół, za to akademia płaci od wagi. | g35 days+1
 # Strażnik, który śpi | Olbrzym z lawy stoi w przejściu i chrapie. Przy każdym oddechu przejście robi się na chwilę wolne.
 > Przechodzić na wdechu ?65 | Cała armia oddycha razem z nim. Przeszliśmy. | days-2 xp6 | Ktoś kichnął. | hurt6 xp10
@@ -80,15 +80,15 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 # Kamienie, które chodzą | Za kolumną toczą się trzy głazy. Zatrzymujemy się, a one też.
 > Zapytać, czego chcą | Nudziło im się. Pokazują przejście obok straży. | days-2
 > Rozbić kilofami | W środku każdego jest żyłka rudy i trochę żalu. | o40 hurt2
-# Okowy na ścianie | Na ścianie wisi osiem par żelaznych okuć. Siedem jest pustych, w ósmych tkwi kamienna dłoń.
-> Zakuć w nie własne tarcze | Żelazo pamięta, że miało trzymać Garra. Będzie nas słuchać. | weak8
+# Okowy na ścianie | Na ścianie wisi pięć par żelaznych okuć. Cztery są puste, w piątych tkwi kamienna dłoń.
+> Zakuć w nie własne tarcze | Żelazo pamięta, że miało trzymać Brannotha. Będzie nas słuchać. | weak8
 > Oddać do przetopienia | Dobre, stare żelazo. Ma tylko zwyczaj ściskać kowala za rękę. | o25 a10
-# Echo klątwy | Nasi ranni nie zdrowieją, choć Gehennas nie żyje. Klątwa chodzi od posłania do posłania.
-> Spalić stare bandaże | Klątwa idzie z dymem. Lekarz prosi, żeby zapisać, że to on wpadł na ten pomysł. | heal18
-> Przegnać ją dzwonkiem ?60 | Klątwy nie znoszą fałszowania. Nasz trębacz jest bezcenny. | heal15 u10 | Klątwa okazuje się muzykalna. | hurt4
+# Niedobry popiół | Nasi ranni nie zdrowieją, choć Pyrrhax nie żyje. Jego popiół chodzi od posłania do posłania.
+> Spalić stare bandaże | Popiół idzie z dymem. Lekarz prosi, żeby zapisać, że to on wpadł na ten pomysł. | heal18
+> Przegnać go trąbką ?60 | Zły popiół nie znosi fałszowania. Nasz trębacz jest bezcenny. | heal15 u10 | Popiół okazuje się muzykalny. | hurt4
 # Rudowęglarze | Trzej Dark Iron Dwarves pchają pusty wózek i udają, że nas nie widzą.
 > Udać, że ich nie widzimy | Po godzinie wózek stoi na naszej drodze. W środku jest zapłata za milczenie. | g45
-> Zapytać o Garra | Mówią dwa słowa: „Kruszy się”. Potem trzecie: „Od lewej”. | weak6
+> Zapytać o Brannotha | Mówią dwa słowa: „Kruszy się”. Potem trzecie: „Od lewej”. | weak6
 # Most na łańcuchach | Żeliwny most wisi nad jeziorem lawy, a z drugiej strony ktoś właśnie odkręca śrubę.
 > Rzucić się naprzód ?60 | Chochlik ze śrubą w ręce wygląda na bardzo zaskoczonego. | days-1 xp8 | Most i chochlik mają teraz tę samą przyszłość. | hurt6
 > Strzelać z daleka | Śruba zostaje na miejscu, chochlik nie. | xp5 days+1
@@ -102,22 +102,22 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Zapłacić za zakład i kopać | Pod spodem leży sztaba dawno zapomnianego kruszcu. | a18 g15
 > Zapłacić za dentystę | Dentysta też jest z zakładu. | heal6
 == 4
-# Osiem kamieni | Osiem mniejszych żywiołaków Garra wciąż krąży wokół jego szczątków. Nie wiedzą, że już po wszystkim.
-> Powiedzieć im | Zatrzymują się jeden po drugim. Ostatni jakby skinął głową. | u25
-> Zaprząc do wozów ?50 | Krążą teraz wokół naszych wozów. Bardzo wydajnie. | mod(Krążące kamienie;s3,o2;14) | Kamienie mają swoje zdanie o uprzęży. | hurt5
+# Rusztowanie | Rusztowanie Brannotha dalej chodzi w kółko i go szuka. Nie wie, że już po wszystkim.
+> Powiedzieć mu | Zatrzymuje się deska po desce. Ostatnia jakby skinęła głową. | u25
+> Zaprząc do wozów ?50 | Nosi teraz nasze bloki i belki. Bardzo wydajnie. | mod(Chodzące rusztowanie;s3,o2;14) | Rusztowanie ma swoje zdanie o uprzęży. | hurt5
 # Temperatura | Lekarz ma termometr z Gnomereganu. Rtęć wyszła z niego górą i nie wróciła.
 > Marsz tylko nocą | Nie ma tu nocy, ale ludzie dostają przydziałowe wiadro i cień. | heal12 days+2
 > Przyspieszyć | Im szybciej, tym krócej gorąco. Logika bez zarzutu, nogi mniej. | days-2 hurt3
 # Żołnierz, który świeci | Szeregowy od rana lekko świeci. Kolega czyta przy nim list.
-> Odsunąć go od kolumny | O zmierzchu robi wielkie bum, ale tylko z własnej tabakiery. | xp6
-> Zapytać go, co widzi ?55 | Widzi Barona i drogę, którą chodzi: zawsze tę samą pętlę. | weak8 | Widzi tylko jasność. My po chwili też. | hurt5
+> Dać mu lampion do ręki | Ludzie idą za nim jak za latarnią. Do wieczora sam przygasa. | xp6
+> Zapytać go, co widzi ?55 | Widzi latarnika i drogę, którą chodzi: zawsze tę samą pętlę. | weak8 | Widzi tylko jasność. My po chwili też. | hurt5
 # Pułapka na ogary | Ktoś zostawił w przejściu wnyki tak wielkie, że złapałyby wóz.
-> Przestawić je na drogę Barona | Ogień się w nie nie złapie, ale jego straż już tak. | weak6
+> Przestawić je na drogę latarnika | Ogień się w nie nie złapie, ale jego straż już tak. | weak6
 > Rozebrać na żelazo | Sprężyna jest lepsza niż wszystkie nasze razem. | o30 re12
 # Kąpielisko | W skalnej misie bulgocze czysta, gorąca woda. To pierwsza woda od bardzo dawna, która nie płonie.
 > Kąpiel dla wszystkich | Godzina ciszy, para i ktoś, kto śpiewa. Potem ktoś, kto prosi, żeby nie śpiewał. | heal20 days+1
 > Napełnić beczki | Woda z Molten Core. Uzdrowiska dopłacą za sam napis. | g30 heal5
-# Runa z odciskiem dłoni | Kolejna runa Flamewakerów. Tym razem w środku jest odcisk ludzkiej dłoni.
+# Runa z odciskiem dłoni | Kolejna płonąca runa. Tym razem w środku jest odcisk ludzkiej dłoni.
 > Przyłożyć własną ?50 | Runa gaśnie i oddaje całą moc temu, kto był dość odważny. | might10 | Teraz są tam dwa odciski. | hurt5
 > Rozkuć młotem | Skuteczne i bez poezji. | weak5
 # Handlarz chłodem | Goblin w azbestowym fraku sprzedaje lód. Lód jest prawdziwy, a cena jeszcze prawdziwsza.
@@ -127,11 +127,11 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Wypolerować nim zbroje | Błyszczą tak, że żywiołaki mrużą to, co mają zamiast oczu. | might6
 > Zebrać do worków | Kowale nazywają to „solą”. Płacą jak za sól królewską. | a14 g10
 == 5
-# Zarys korony | Na ścianie, gdzie padł Baron, zostało wypalone koło. Mag mówi, że to nadal pokrętło.
+# Gorący cień | Na ścianie, gdzie zgasł latarnik, został wypalony ślad w kształcie pokrętła. Mag mówi, że to nadal pokrętło.
 > Przekręcić w lewo ?55 | Ogień w korytarzu przygasa i w półmroku widać ukryte drzwi. | days-2 g30 | To było w prawo. | hurt6
 > Nie dotykać | Mag jest rozczarowany, za to ma wszystkie palce. | u8
 # Znikający prowiant | Skrzynka sucharów znika i pojawia się dwadzieścia kroków dalej, lżejsza o połowę.
-> Usiąść na skrzynce ?60 | Siedzący mignął razem z nią i zobaczył, gdzie Shazzrah układa swoje znaki. | weak8 | Siedzący wrócił bez skrzynki i bez butów. | f-10 hurt2
+> Usiąść na skrzynce ?60 | Siedzący mignął razem z nią i zobaczył, gdzie Zhyx układa swoje znaki. | weak8 | Siedzący wrócił bez skrzynki i bez butów. | f-10 hurt2
 > Dosypać do sucharów pieprzu | Gdzieś w oddali ktoś kicha i miga jak popsuta latarnia. | weak5
 # Portal bez drugiej strony | W powietrzu wisi szczelina. Można w nią włożyć rękę i podrapać się po plecach.
 > Przesłać przez nią zwiad ?55 | Wracają z tyłu, z mapą i lekkimi mdłościami. | days-2 rm15 | Wracają z tyłu, ale w innej kolejności. | hurt4
@@ -147,17 +147,17 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Oddać ją karawanie | Żyła dostaje numer, podpis i strażnika. | mod(Żyła w popiele;g4;12)
 # Zimny kąt | W jednym rogu jaskini jest zimno, i to nieprzyjemnie. Leży tam szron, którego nie powinno być.
 > Przespać się w szronie | Ludzie budzą się rześcy i lekko przymarznięci. | heal14
-> Kopać pod szronem ?50 | Pod lodem tkwi kryształowa kolba z napisem „Aqual Quintessence”. Pełna. | weak9 | Pod lodem jest więcej lodu. | days+1
+> Kopać pod szronem ?50 | Pod lodem tkwi kryształowa kolba z napisem „Deszcz, rocznik nieznany”. Pełna. | weak9 | Pod lodem jest więcej lodu. | days+1
 # Trzy cienie | Każdy żołnierz ma tu trzy cienie. Trzeci porusza się odrobinę wcześniej niż reszta.
 > Patrzeć na trzeci cień | Kto umie go czytać, uchyla się przed ciosem, zanim padnie. | might9
 > Zgasić pochodnie | Bez światła nie ma cieni. Nie ma też drogi. | days+2 xp6
 == 6
-# Czterech lekarzy | W szpitalu polowym zjawia się czterech uzdrowicieli Sulfurona. Chcą odejść ze służby.
-> Przyjąć ich | Leczą ogniem. Boli, ale działa. | heal20 weak5
-> Odesłać z kwitkiem | Zostawiają kapłanowi wypowiedzenie, tym razem na piśmie. | weak8
-# Kazanie w ogniu | Zza ściany słychać kazanie. Ludzie z czwartej kompanii zaczynają kiwać głowami.
-> Zagłuszyć je bębnami | Kazanie kontra dobosz. Dobosz wygrywa przez nokaut. | might6
-> Wysłuchać do końca ?50 | Kapłan przypadkiem wymienia słabe punkty swojej gwardii. | weak9 | Trzech ludzi prosi o urlop w ogniu. | hurt4
+# Czterech chórzystów | W szpitalu polowym zjawia się czterech śpiewaków Ignavara. Mają dość prób o świcie i chcą odejść.
+> Przyjąć ich | Śpiewają rannym cicho i ciepło. Rany słuchają. | heal20 weak5
+> Odesłać z kwitkiem | Zostawiają dyrygentowi wypowiedzenie, tym razem na piśmie. | weak8
+# Chór za ścianą | Zza ściany słychać próbę chóru. Ludzie z czwartej kompanii zaczynają kiwać głowami.
+> Zagłuszyć je bębnami | Chór kontra dobosz. Dobosz wygrywa przez nokaut. | might6
+> Wysłuchać do końca ?50 | Dyrygent głośno poprawia każdego, kto fałszuje. Wiemy już, kto. | weak9 | Trzech ludzi zapisało się do altów. | hurt4
 # Święta oliwa | W kamiennej kadzi stoi oliwa, którą zapalano ołtarze. Pachnie rozmarynem i pożarem.
 > Przelać do granatów | Rozmarynowy pożar przyda się za następnymi drzwiami. | might8
 > Zawieźć do kuchni | Zupa jest najlepsza od lat i trochę świeci. | f25 heal8
@@ -169,17 +169,17 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Wysłać raport | Suche liczby i trochę popiołu w kopercie. | i4
 # Zapadnia | Podłoga pod trzecią kompanią odzywa się głuchym dźwiękiem. Wszyscy zamierają w pół kroku.
 > Przepełznąć na brzuchu ?70 | Podłoga trzyma. Duma oddziału trochę mniej. | days-1 xp5 | Podłoga nie trzyma. | hurt6
-> Wysadzić ją celowo | Pod spodem jest skład broni Flamewakerów. | might5 o15
-# Dłużnik Ragnarosa | Dark Iron Dwarf w rozpiętym kaftanie prosi o azyl. Mówi, że przegrał z Władcą Ognia w kości.
+> Wysadzić ją celowo | Pod spodem jest skład broni strażników ognia. | might5 o15
+# Dłużnik ognia | Dark Iron Dwarf w rozpiętym kaftanie prosi o azyl. Mówi, że przegrał z ogniem w kości.
 > Dać mu płaszcz i chleb | W zamian oddaje mapę sal i jedną pewną kostkę. | days-2 g15
 > Zapytać, jak się gra z ogniem | „Nie na pieniądze”. Zapamiętamy. | u15 weak3
 # Pieśń pod młot | Skądś dobiega równe uderzanie młota. Ludzie mimowolnie maszerują w jego rytmie.
 > Iść w rytm | Marsz idzie sam. Dopiero po godzinie zauważamy, że młot przyspieszył. | days-2
 > Znaleźć młot ?55 | Bije sam, bez kowala. Teraz bije dla nas. | item | Bije sam i ma dobrego cela. | hurt5
 == 7
-# Pierwszy ogar | Na drodze leży jeden z ogarów Golemagga. Nie śpi, tylko pilnuje, i patrzy na nas z wyrzutem.
+# Pies olbrzyma | Na drodze leży stary core hound Hrodgrima. Nie śpi, tylko pilnuje, i patrzy na nas z wyrzutem.
 > Zostawić mu mięso | Bierze je i odwraca głowę w drugą stronę. Umowa stoi. | f-15 weak8
-> Zaatakować ?55 | Golemagg zostaje z jednym psem. | weak10 | Drugi pies był bliżej, niż myśleliśmy. | hurt7
+> Zaatakować ?55 | Hrodgrim nie ma już kogo przytulić. | weak10 | Pies miał dwa łby i oba były w formie. | hurt7
 # Stopione miecze | Skrzynia zapasowych mieczy zmieniła się po drodze w jeden, bardzo brzydki miecz.
 > Kazać go przekuć | Zostają z niego groty, które pamiętają ogień. | might7
 > Postawić jako pomnik | Podpis: „Ku pamięci dobrych chęci”. Ludzie się śmieją. | u20
@@ -202,13 +202,13 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Zdeptać | Sprawa załatwiona, buty do wyrzucenia. | xp6
 > Zamknąć w skrzyni ?60 | Stuka od środka bardzo miarowo. Zegarmistrz chce ją kupić. | g50 | Skrzynia była drewniana. | hurt5
 == 8
-# Półkole straży | Zwiadowca przynosi szkic: ośmiu strażników w równym półkolu, a pośrodku Majordomo z notesem.
+# Równy rządek | Zwiadowca przynosi szkic: świta stoi w równym rządku, a pośrodku Vossik z notesem.
 > Ćwiczyć szturm na kredzie | Po dziesiątym razie nawet kucharz wie, dokąd biec. | might9 days+1
-> Zakraść się i pomieszać ustawienie ?50 | Dwóch strażników stoi teraz plecami do drzwi. | weak9 | Notes Majordoma jest bardzo dokładny. | hurt5 strong4
+> Zakraść się i pomieszać ustawienie ?50 | Dwóch strażników stoi teraz plecami do drzwi. | weak9 | Notes szambelana jest bardzo dokładny. | hurt5 strong4
 # Zaproszenie na audiencję | Na progu leży koperta: „Jego Płomienność przyjmuje wyłącznie po wcześniejszym umówieniu”.
 > Umówić się na dziś | Kancelaria jest zaskoczona. Nikt dotąd nie odpisał. | weak6 u10
 > Podrzeć | Strzępy same układają się w słowo „żałuj”. | xp8
-# Skrytka z podatkami | Majordomo ściąga podatki od żywiołaków. W skrytce leżą drogie kamienie i pokwitowania.
+# Skrytka z podatkami | Szambelan ściąga podatki od żywiołaków. W skrytce leżą drogie kamienie i pokwitowania.
 > Zająć skrytkę | Pokwitowania też bierzemy, na wszelki wypadek. | g70
 > Oddać je żywiołakom | Kilku płatników rezygnuje dziś ze służby. | weak8
 # Tarcza, która oddaje | Na stojaku wisi tarcza. Kto ją uderzy, dostaje dokładnie tyle samo.
@@ -218,7 +218,7 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Zastawić pułapkę ?55 | To nie zdrajca, to chłopak, który bał się zgubić. Dostaje kredę i awans. | u20 xp5 | Znaki czytał jeszcze ktoś. | hurt5
 > Zetrzeć znaki i iść | Nikt już nie wie, skąd przyszliśmy. My też. | days+1 heal5
 # Sala prób | W pustej sali stoją kukły naszych żołnierzy. Ktoś ćwiczył na nich od dawna.
-> Zbadać, gdzie bił | Straż Majordoma zawsze zaczyna od lewej kostki. | weak8
+> Zbadać, gdzie bił | Świta Vossika zawsze zaczyna od lewej kostki. | weak8
 > Podpalić kukły | Płoną dziwnie długo, jakby się upierały. | might4 xp5
 # Kamerdyner | Chochlik we fraku pyta, czy armia życzy sobie wody, wina czy odwrotu.
 > Wody | Przynosi czystą i zimną. Nikt nie wie skąd. | heal16
@@ -227,25 +227,25 @@ guards: Strażnicy ognia | Zaklinacze płomienia
 > Kazać śpiewać | Czterdzieści gardeł i jedna stara piosenka o deszczu. | might7 u8
 > Iść po cichu | Słychać tylko serca i czyjś kaszel. | days-2
 == 9
-# Wezwanie | Majordomo stoi na brzegu jeziora i woła swojego pana. Lawa zaczyna krążyć, coraz szybciej.
-> Przerwać mu ?50 | Pan przychodzi, ale niedobudzony i w złym humorze. | weak10 | Pan przychodzi w bardzo złym humorze. | strong6
-> Zająć w tym czasie dobre pozycje | Każda kompania wie, za którą skałą się schować. | might9
-# Ostatnie wiadro | Zostało nam jedno wiadro wody od Hydraxian Waterlords. Wszyscy patrzą na nie jak na relikwię.
-> Zachować na Ragnarosa | Jedno wiadro to śmiesznie mało. Chyba że trafi w oko. | weak8
+# Gorąca linia | Na brzegu jeziora stoi mosiężna tuba z tabliczką „Do Pana”. Z drugiej strony słychać powolny oddech.
+> Zatkać tubę ?50 | Ogień wstanie jutro niedobudzony i w złym humorze. | weak10 | Wstał dziś, w bardzo złym humorze. | strong6
+> Zająć po cichu dobre pozycje | Każda kompania wie, za którą skałą się schować. | might9
+# Ostatnie wiadro | Zostało nam jedno wiadro wody z powierzchni. Wszyscy patrzą na nie jak na relikwię.
+> Zachować dla Surthaliona | Jedno wiadro to śmiesznie mało. Chyba że trafi w oko. | weak8
 > Podzielić między ludzi | Po łyku na głowę. Najlepszy łyk w życiu. | heal18
 # Rachunek sumienia | Kapelan chodzi między ogniskami i słucha. Najdłużej siedzi przy najgłośniejszych.
 > Dać ludziom wieczór | Rano wszyscy mają prostsze plecy. | heal10 might5
 > Ruszać od razu | Kto ma sumienie, załatwi to w biegu. | days-2
-# Synowie płomienia | Z lawy wychodzą mali synowie płomienia i ustawiają się w kolejce, jakby na próbę.
-> Pobić ich teraz, póki mali ?60 | Ośmiu mniej na jutro. | weak9 xp8 | Mali, ale bardzo gorący. | hurt7
-> Policzyć i zapamiętać | Ośmiu, zawsze ośmiu, zawsze z tej samej strony. | weak5
+# Szkółka ogników | Z lawy wychodzą małe ogniki i ustawiają się parami, jak na wycieczce. Prowadzi je największy.
+> Zgasić je, póki małe ?60 | Cała klasa mniej na jutro. | weak9 xp8 | Małe, ale bardzo gorące. | hurt7
+> Pójść za wycieczką | Zwiedzają brzeg i pokazują nam każdą kryjówkę. | weak5
 # Pieczęć wyjścia | Za nami opada kamienna płyta. Ktoś dopilnował, żeby nie było odwrotu tą samą drogą.
 > Podeprzeć ją belkami | Zanim dotknie ziemi, stoi na sześciu belkach i słowie saperów. | w-10 heal6 u10
 > Niech opada | Nikt i tak nie planował wracać z pustymi rękami. | might8
 # Zbrojmistrz na brzegu | Zbrojmistrz zanurza hartowane groty w samym brzegu jeziora i bardzo stara się nie spaść.
 > Pozwolić mu ?65 | Groty świecą jak małe słońca. | might11 | Zbrojmistrz przeżył, groty nie, fartuch też nie. | hurt4
 > Odciągnąć go za fartuch | Marudzi, ale żyje. Zimne groty też kłują. | heal6
-# Oferta Władcy Ognia | Z jeziora dobiega głos: „Klęknijcie, a dam wam królestwo”. Kilku ludzi pyta, które.
+# Oferta ognia | Z jeziora dobiega głos: „Dołóżcie do mnie, a nigdy nie będzie wam zimno”. Kilku ludzi się zastanawia.
 > Odmówić głośno | Echo powtarza odmowę sześć razy i za każdym razem brzmi lepiej. | u25 might4
 > Targować się dla zysku czasu ?50 | W trakcie rozmowy saperzy kończą swoje. | weak8 | On też grał na czas. | strong5
 # List na wypadek | Pisarz zbiera listy do rodzin. Stos jest wysoki, a pisarz zapisał już oba rękawy.

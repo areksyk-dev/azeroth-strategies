@@ -1,33 +1,33 @@
 @raid karazhan | Karazhan | s_karazhan | tower | 3400 | 10
 tagline: Wieża zaprasza na kolację. Goście nie wychodzą.
-desc: Dom Medivha, ostatniego Strażnika, w Deadwind Pass. Czas chodzi tu po schodach w obie strony, duchy wciąż podają kolację, a na szczycie ktoś zostawił otwarte drzwi do innego świata.
+desc: Opuszczona wieża ostatniego Strażnika w Deadwind Pass. Gospodarz dawno wyszedł i nie powiedział tego gościom. Czas chodzi tu po schodach w obie strony, duchy wciąż podają kolację, a na szczycie ktoś zostawił otwarte okno do innego świata.
 guards: Upiorni goście | Widmowa służba
-* attumen | Attumen the Huntsman | undead | W stajni stoi czarny koń o płonących oczach. Midnight. Jeździec pojawia się dopiero, gdy zrobimy koniowi krzywdę. | Koń kładzie łeb na ziemi i wreszcie zamyka oczy, a jeździec opada obok.
-% Podkowa Midnighta | Zimna. Konie w stajni odwracają się od niej, a potem biegają szybciej. | march=5%
-* moroes | Moroes | undead | Kamerdyner nakrył do stołu dla dwudziestu. „Nieoczekiwani goście. Trzeba się przygotować”. | Moroes odkłada serwetkę, kłania się i rozsypuje w kurz.
-% Zegarek Moroesa | Spóźnia się o jedno stulecie. Poza tym chodzi bez zarzutu. | construction=6%
-* maiden | Maiden of Virtue | construct | Kamienna strażniczka cnoty stoi w kaplicy. „Wasze zachowanie nie będzie tolerowane”. | Kamień pęka od korony po stopy, a kaplica robi się jakby cieplejsza.
-% Aureola strażniczki | Świeci, gdy ktoś w pokoju skłamie. Rada przeniosła obrady gdzie indziej. | u3
-* opera | Opera Event | construct | Kurtyna idzie w górę. Dziś grają bajkę o wilku, o czarownicy albo o miłości. Nie wiadomo, o czym, wiadomo, że my gramy główną rolę. | Kurtyna opada, a pusta widownia bije brawo. Bardzo długo.
+* harrow | Oswin Harrow, the Ostler | undead | Stajenny siodła właśnie czyjś koszmar. Klacz z dymu tupie, a on prosi, żeby nie robić gwałtownych ruchów, bo dopiero ją uspokoił. | Klacz rozwiewa się w poranną mgłę, a stajenny wiesza siodło i pierwszy raz idzie spać.
+% Podkowa dymnej klaczy | Zimna. Konie w stajni odwracają się od niej, a potem biegają szybciej. | march=5%
+* perpetua | Lady Perpetua Vane, the Hostess | undead | Gospodyni usadza gości od dwudziestu lat i wreszcie wie, gdzie nas posadzić. Krzesła same podsuwają się pod kolana. | Lady Perpetua odkłada serwetkę, przeprasza za bałagan i rozsypuje się w kurz.
+% Notes gospodyni | Kto, gdzie i obok kogo. Budowniczowie pożyczają go do planowania ulic. | construction=6%
+* caryatid | The Weeping Caryatid | construct | Kamienna kobieta trzyma strop kaplicy i wszystkie cudze grzechy. Dziś postanowiła jedno z nich opuścić. | Kamień pęka od korony po stopy, a strop o dziwo zostaje na miejscu.
+% Łza kariatydy | Świeci, gdy ktoś w pokoju skłamie. Rada przeniosła obrady gdzie indziej. | u3
+* valdric | Maestro Valdric, the Last Director | undead | „Spóźnieni!”, krzyczy duch z tubą i rzuca nam scenariusz. Wszystkie role są już obsadzone, zostały tylko ofiary. | Kurtyna opada, a pusta widownia bije brawo. Bardzo długo.
 % Program przedstawienia | Podpisany przez całą obsadę. W obsadzie jesteśmy my. | u2 growth=3%
-* curator | The Curator | construct | „Galeria jest tylko dla gości”. Mechaniczny kustosz unosi się i rozsyła iskry po całej sali. | Kustosz klęka i oddaje klucze, zanim zgaśnie mu ostatnie światło.
-% Katalog kustosza | Spis wszystkiego, co ma Karazhan. Jesteśmy już w suplemencie. | research:magic=4% research:engineering=4%
-* illhoof | Terestian Illhoof | demon | Czarnoksiężnik otworzył tylne drzwi wieży, a przez nie wychodzą impy. Ich imion nikt już nie liczy. | Krąg gaśnie, a ostatni imp zamyka za sobą drzwi. Nawet grzecznie.
-% Kopyto Illhoofa | Szewc nie wie, co z nim zrobić, więc zrobił przycisk do papieru. | yield:mana=8%
-* aran | Shade of Aran | undead | W bibliotece siedzi cień Nielasa Arana, ojca Medivha. „Proszę, dość! Mój syn wróci!” | Cień odkłada księgę i pierwszy raz od lat patrzy na okno, a nie na drzwi.
-% Okulary Arana | Kto je założy, czyta trzy razy szybciej i dwa razy smutniej. | research:magic=6%
-* netherspite | Netherspite | dragonkin | Na tarasie leży smok z pustki, poprzetykany promieniami w trzech kolorach. | Promienie gasną po kolei, a smok rozwiewa się jak dym.
-% Promień Netherspite'a | Zamknięty w słoju. Czerwony na wojnę, zielony na zdrowie, niebieski na egzaminy. | refill=8% research:magic=3%
-* chess | Chess Event | construct | Na wielkiej szachownicy czekają figury wielkości ludzi. Po drugiej stronie siedzi echo Medivha i poprawia kołnierz. | „Szach”, mówi echo Medivha, choć to nie on wygrał. Potem mówi: „Mat” i kłania się.
+* cataloguer | The Cataloguer | construct | Mechaniczny kustosz mierzy generała, waży dobosza i przykleja każdemu numer. Brakuje mu tylko gabloty na czterysta osób. | Kustosz klęka i oddaje klucze, zanim zgaśnie mu ostatnie światło.
+% Katalog wieży | Spis wszystkiego, co ma Karazhan. Jesteśmy już w suplemencie. | research:magic=4% research:engineering=4%
+* kreznak | Kreznak, the Tenant Below | demon | Lokator z piwnicy nie płaci czynszu od stu lat i podnajął pokój czterdziestu impom. Myśli, że przyszliśmy po zaległości. | Krąg gaśnie, a ostatni imp zamyka za sobą drzwi. Nawet grzecznie.
+% Umowa najmu | Trzymamy ją pod kluczem, bo wciąż próbuje się przedłużyć. | yield:mana=8%
+* rooke | Benedikt Rooke, the Archivist | undead | Bibliotekarz prosi o ciszę, a potem egzekwuje ją zamiecią, ogniem i trzecim tomem encyklopedii. | Cień odkłada księgę i pierwszy raz od lat patrzy na okno, a nie na drzwi.
+% Okulary archiwisty | Kto je założy, czyta trzy razy szybciej i dwa razy smutniej. | research:magic=6%
+* ulthessa | Ulthessa, the Void Moth | beast | Ćma wielkości statku przysiadła na tarasie i zjada światło z okien. Zaczęła od gwiazd, teraz przyszła kolej na nasze pochodnie. | Ćma rozsypuje się w srebrny pył i każda gwiazda wraca na swoje miejsce.
+% Pył z jej skrzydeł | Zamknięty w słoju. Lekarze przykładają słój do ran, uczeni do nosa. | refill=8% research:magic=3%
+* bray | Cornelius Bray and the Unfinished Game | undead | Mistrz szachowy umarł w połowie partii i od tamtej pory czeka na ruch przeciwnika. Figury są wielkości ludzi. Teraz przeciwnikiem jesteśmy my. | „Mat”, mówi mistrz z zachwytem, kłania się i wreszcie wstaje od stołu.
 % Biały hetman | Stoi na stole narad. Nikt nie siada na jego miejscu. | training=5% i1
-* nightbane | Nightbane | undead | Nad balkonem krąży kościany smok, który kiedyś miał inne imię i lepszą opinię. | Kości spadają na balkon jak popsuty instrument, a noc nad Deadwind Pass robi się zwykła.
-% Kość skrzydła Nightbane'a | Flet z niej gra tylko jedną melodię. Koty wychodzą wtedy z domu. | war=4%
-* malchezaar | Prince Malchezaar | demon | Na szczycie wieży, gdzie sufitem jest obcy świat, stoi książę Eredarów. „Wszystkie rzeczywistości, wszystkie wymiary są dla mnie otwarte”. | Obce niebo zamyka się nad wieżą i widać zwykłe gwiazdy, w dobrych miejscach.
-! Gorehowl | Topór Grommasha Hellscreama. Nuci, gdy jest w ruchu, i mruczy, gdy nie jest. | war=4% | Pieśń topora | war=34% | 6 | i60 g60 | 42
-! Atiesh, Greatstaff of the Guardian | Laska ostatniego Strażnika z krukiem na czubku. Kruk czasem przekrzywia głowę. | research:magic=6% | Mądrość Strażnika | research:magic=80% research:society=30% yield:mana=40% | 12 | i60 m100 | 48
-! Medivh's Diary | Dziennik, w którym strony dopisują się same. Ostatni wpis: „Czytają”. | i1 | Proroctwo | i12 research:society=50% research:engineering=30% | 12 | i20 m80 | 46
-! Violet Signet | Pierścień Violet Eye. Magowie wstają, gdy ktoś z nim wchodzi, i sami nie wiedzą, dlaczego. | research:magic=3% yield:gold=3% | Opieka Kirin Tor | yield:gold=35% research:magic=35% claim=25% | 12 | i50 m60 | 44
-! Hourglass of the Guardian | Klepsydra, w której piasek spada w górę. Kucharze oddaliby za nią wszystko. | construction=5% training=5% | Pożyczony czas | construction=60% training=60% march=20% | 10 | i60 m80 | 46
+* crake | Tobias Crake and the Bone Carillon | undead | Dzwonnik nie miał dzwonów, więc zbudował sobie ptaka z kości, który gra na wietrze. Ptak umie też latać. | Kości spadają na balkon jak popsuty instrument, a noc nad Deadwind Pass robi się zwykła.
+% Najcieńsza kość ptaka | Flet z niej gra tylko jedną melodię. Koty wychodzą wtedy z domu. | war=4%
+* azhmareth | Azh'mareth, the Guest from Beyond | demon | Na szczycie, gdzie sufitem jest obcy świat, siedzi ktoś, kto przyszedł w gości i już mierzy zasłony. „Zostanę”, mówi. „Wy też”. | Obce niebo zamyka się nad wieżą i widać zwykłe gwiazdy, w dobrych miejscach.
+! Mournhum, the Singing Axe | Topór, który nuci, gdy jest w ruchu, i mruczy, gdy nie jest. Po kolacji woli mruczeć. | war=4% | Pieśń topora | war=34% | 6 | i60 g60 | 42
+! The Crooked Stave | Laska, którą ktoś oparł o ścianę wieży na chwilę, dwadzieścia lat temu. Wciąż pamięta, dokąd szedł. | research:magic=6% | Mądrość wieży | research:magic=80% research:society=30% yield:mana=40% | 12 | i60 m100 | 48
+! The Book That Reads Back | Księga, w której strony dopisują się same. Ostatni wpis: „Czytają”. | i1 | Proroctwo | i12 research:society=50% research:engineering=30% | 12 | i20 m80 | 46
+! Signet of the Absent Host | Sygnet gospodarza. Magowie wstają, gdy ktoś z nim wchodzi, i sami nie wiedzą, dlaczego. | research:magic=3% yield:gold=3% | W imieniu gospodarza | yield:gold=35% research:magic=35% claim=25% | 12 | i50 m60 | 44
+! The Upward Hourglass | Klepsydra, w której piasek spada w górę. Kucharze oddaliby za nią wszystko. | construction=5% training=5% | Pożyczony czas | construction=60% training=60% march=20% | 10 | i60 m80 | 46
 == 1
 # Płaszcze gości | W przedpokoju wiszą płaszcze gości sprzed dwudziestu lat. W kieszeniach są bilety, karmelki i jeden sztylet.
 > Zajrzeć do kieszeni | Karmelki są nadal dobre. Sztylet też. | item
@@ -38,7 +38,7 @@ guards: Upiorni goście | Widmowa służba
 # Dzwonek na służbę | Na ścianie wisi rząd dzwonków: „Salon”, „Biblioteka”, „Lochy”, „Pan”.
 > Zadzwonić z salonu ?60 | Pół służby biegnie do salonu. Nas tam nie ma. | weak9 | Służba jest szybka i przyniosła noże. | hurt5
 > Zdjąć serce z dzwonka „Pan” | Nikt go już nie wezwie. | weak4 u6
-# Portret w holu | Portret Medivha śledzi nas wzrokiem. Gdy się zatrzymujemy, udaje, że patrzy na wazon.
+# Portret w holu | Portret gospodarza śledzi nas wzrokiem. Gdy się zatrzymujemy, udaje, że patrzy na wazon.
 > Zapytać go o drogę | Wzdycha i wskazuje brodą lewe schody. | days-2
 > Odwrócić do ściany | Teraz wzdycha do ściany. | heal4 u5
 # Schody bez końca | Idziemy w górę godzinę i mijamy trzeci raz tę samą popielniczkę.
@@ -54,11 +54,11 @@ guards: Upiorni goście | Widmowa służba
 > Iść za śladem ?60 | Bose dziecko, duch, pokazuje nam spiżarnię i znika ze śmiechem. | f25 g15 | Ślad kończy się pod sufitem. | hurt5
 > Zamieść | Wieża jakby westchnęła. Służba odwzajemnia uprzejmość. | heal8 weak3
 == 2
-# Podwiązka i szal | Moroes został z listą gości i jedną podwiązką w kieszeni. Nikt nie chce tego komentować.
+# Lista gości | Po gospodyni została lista gości i jedna podwiązka. Nikt nie chce tego komentować.
 > Zabrać listę gości | Połowa nazwisk żyje i chętnie zapłaci, żeby jej nie było. | g55
 > Oddać rzeczy duchom | Zza kotary dobiega rumieniec. Da się go usłyszeć. | u15
-# Kaplica z ławkami | W kaplicy ławki ustawione są tyłem do ołtarza. Ktoś wolał nie patrzeć strażniczce w oczy.
-> Odwrócić ławki | W kaplicy robi się jaśniej, a w strażniczce ciszej. | weak8
+# Kaplica z ławkami | W kaplicy ławki ustawione są tyłem do ołtarza. Ktoś wolał nie patrzeć kariatydzie w oczy.
+> Odwrócić ławki | W kaplicy robi się jaśniej, a kariatyda przestaje na chwilę płakać. | weak8
 > Usiąść jak wszyscy | Tyłem nie widać, że się modlimy. Ale się modlimy. | heal10
 # Spowiedź | Z konfesjonału dobiega głos: „Następny”. Ustawia się kolejka.
 > Pozwolić | Każdy wychodzi lżejszy. Konfesjonał wygląda na zmęczonego. | heal14
@@ -82,12 +82,12 @@ guards: Upiorni goście | Widmowa służba
 # Orkiestra bez muzyków | W kanale orkiestry instrumenty stroją się same. Skrzypce są nadąsane.
 > Zadyrygować ?55 | Grają nam marsz, a potem bis, na stojąco. | might8 u6 | Skrzypce nie uznają dyrygenta. | hurt4
 > Zabrać jedną trąbkę | Trąbka gra tylko sygnały do natarcia. Pasuje. | might6
-# Garderoba | W garderobie wiszą kostiumy: wilk, czarownica, zakochani. Metka: „Dzisiejsza obsada: do ustalenia”.
-> Zabrać kostium wilka | Jeśli to miał być wilk, dziś wilka nie będzie. | weak8
+# Garderoba | W garderobie wiszą kostiumy: rycerz, ryba i burza z piorunami. Metka: „Dzisiejsza obsada: do ustalenia”.
+> Zabrać kostium rycerza | Jeśli dziś miał grać rycerz, to rycerza nie będzie. | weak8
 > Przebrać zwiad za maszynistów | Zapadnia sceny jest teraz nasza. | weak9
 # Suflerka | W budce suflera siedzi duch i szepcze kwestie. Nasze też już ma.
 > Zapytać o zakończenie ?55 | „Na końcu główny bohater robi krok w lewo”. | weak10 | „Bez spojlerów”. | u5
-> Zmienić mu kartki | Boss dostaje dziś kwestię konia. | weak7
+> Zmienić mu kartki | Maestro dostaje dziś kwestię konia. | weak7
 # Kasa biletowa | Kasjer nie wpuszcza bez biletu. Bilet kosztuje „jedną prawdziwą historię”.
 > Opowiedzieć o Blackrock Mountain | Kasjer daje całą lożę i dwa programy. | days-2 u8
 > Zapłacić złotem | Kasjer patrzy na monetę z litością, ale otwiera drzwi. | g-10 days-1
@@ -106,15 +106,15 @@ guards: Upiorni goście | Widmowa służba
 == 4
 # Autograf | Przy wyjściu artystów czeka tłum duchów z notesami. Chcą naszych podpisów.
 > Podpisywać do rana | Zostajemy ulubieńcami wieży. Ktoś przynosi herbatę. | heal10 u12
-> Wymknąć się bocznym wyjściem | Bocznym wyjściem chodził sam Medivh. | days-2
+> Wymknąć się bocznym wyjściem | Bocznym wyjściem chodził sam gospodarz. | days-2
 # Menażeria | W gablotach stoją dziwne stworzenia. Tabliczki proszą, żeby nie pukać, i gabloty też.
 > Nie pukać | Dziwne stworzenia oddychają z ulgą. | days-1 u6
 > Otworzyć najmniejszą ?50 | Tęczowy wąż w okularach chce iść z nami. | mod(Tęczowy wąż;rm4;14) | Najmniejsza gablota, największe zęby. | hurt5
-# Bilet wstępu | Tabliczka: „Galeria tylko dla zaproszonych”. Pod spodem miejsce na pieczątkę.
+# Bilet wstępu | Tabliczka przy drzwiach: „Eksponaty wchodzą bez kolejki”. Pod spodem miejsce na pieczątkę.
 > Wyciąć pieczątkę z ziemniaka ?60 | Kustosz długo ogląda ziemniaka i kiwa głową. | weak9 | „Falsyfikat”. Miał rację. | hurt5
 > Poszukać prawdziwej | Leży w szufladzie razem z kluczem i pastą do butów. | weak6 days+1
-# Iskry w kloszu | Pod szklanym kloszem fruwają trzy iskry. Kiedy jest ich dziesięć, kustosz się męczy.
-> Wypuścić wszystkie | Kustosz będzie dziś przeładowany. | weak9
+# Iskry w kloszu | Pod szklanym kloszem fruwają trzy iskry. Kustosz nakręca się nimi co wieczór jak zegar.
+> Wypuścić wszystkie | Kustosz chodzi dziś o trzy iskry wolniej. | weak9
 > Zabrać klosz do obozu | Noc bez strachu przed ciemnością. | heal8 m15
 # Eksponat numer zero | Na końcu galerii stoi pusty postument z podpisem: „Armia, wiek obecny”.
 > Postawić na nim ławkę | Każdy może przez chwilę być sztuką. | heal7 u8
@@ -135,7 +135,7 @@ guards: Upiorni goście | Widmowa służba
 # Kontrakt | Na podłodze leży kontrakt z demonem, niepodpisany. Drobny druk jest naprawdę drobny.
 > Przeczytać drobny druk ?55 | Klauzula dziewiąta: „Demon odpowiada za szkody”. Skorzystamy. | weak10 | Klauzula dziesiąta: „Czytanie oznacza zgodę”. | hurt6
 > Spalić | Płonie na fioletowo i krzyczy po prawniczemu. | u12
-# Impy na gigancie | Trzy impy chcą się przyłączyć. Podobno Illhoof nie płaci za nadgodziny.
+# Impy na gigancie | Trzy impy chcą się przyłączyć. Podobno Kreznak nie płaci za nadgodziny.
 > Zatrudnić | Kradną, kłamią i podpalają. Ale już nie u nas. | weak8 g15
 > Odesłać z ulotką o prawach pracy | W piwnicy wybucha strajk. | weak10
 # Krąg z kredy | Ktoś narysował krąg przywołań i pomylił jeden znak. Zamiast demona przywołuje kaczki.
@@ -146,7 +146,7 @@ guards: Upiorni goście | Widmowa służba
 > Zostać takimi | Straże przy następnych drzwiach biorą nas za swoich. | weak7
 # Świeca z czarnego wosku | Świeca pali się w dół i w górę jednocześnie. Kto przy niej usiądzie, przypomina sobie, co zgubił.
 > Posiedzieć przy niej | Ktoś przypomina sobie, gdzie jest kasa pułkowa. | g50
-> Zdmuchnąć | Dym układa się w twarz Illhoofa. Jest niezadowolona. | weak6
+> Zdmuchnąć | Dym układa się w twarz Kreznaka. Jest niezadowolona. | weak6
 # Sala tortur na emeryturze | Kat duch przebranżowił się i robi masaże. Ma wszystkie narzędzia.
 > Zaufać mu ?65 | Pół kompanii odzyskuje plecy. | heal20 | Stare nawyki. | hurt5
 > Podziękować uprzejmie | Daje wizytówkę i maść. | heal8
@@ -162,18 +162,18 @@ guards: Upiorni goście | Widmowa służba
 > Zdradzić mu zakończenie | „Ach. To ten ogrodnik”. Odchodzi w spokoju. | u15 days-1
 # Cisza w bibliotece | Gdy tylko ktoś mówi głośniej, z półek spada na niego encyklopedia. Zawsze celnie.
 > Rozmawiać na migi | Przy okazji uczymy się dowodzić bez głosu. | xp10
-> Krzyknąć przy straży Arana | Encyklopedie mają swoje zasady wobec wszystkich. | weak8
+> Krzyknąć przy straży biblioteki | Encyklopedie mają swoje zasady wobec wszystkich. | weak8
 # Atrament ze światła | W kałamarzu świeci atrament. Mapy nim rysowane same się poprawiają.
 > Przerysować mapy | Połowa naszych dróg była narysowana z optymizmem. | days-3
 > Podpisać nim pakty | Kto podpisze, temu trudniej skłamać. Dyplomaci zachwyceni. | i5
-# Śnieżyca w korytarzu | Zza drzwi biblioteki wieje śniegiem. Aran ćwiczy zimę.
+# Śnieżyca w korytarzu | Zza drzwi biblioteki wieje śniegiem. Archiwista ćwiczy zimę.
 > Ogień i koce | Bałwan przy drzwiach dostaje hełm i imię. | heal9 u5
 > Iść, gdy przerywa na obrót strony ?60 | Strona, bieg, strona, bieg. | days-2 weak4 | Trafił na krótki rozdział. | hurt5
-# Zakładka | Z książki wypada zakładka: rysunek chłopca i ojca przy teleskopie. „Dla taty. M.”
-> Zanieść Aranowi | Cień długo trzyma ją w dłoniach. Walczy potem, jakby nie chciał wygrać. | weak12
+# Zakładka | Z książki wypada zakładka: rysunek dziewczynki i pana w okularach, oboje czytają. „Dla taty. Lila”.
+> Zanieść archiwiście | Cień długo trzyma ją w dłoniach. Walczy potem, jakby nie chciał wygrać. | weak12
 > Zachować | Niektóre rzeczy trzeba oddać komuś, kto wie, co z nimi zrobić. Odda ją historyk. | rs25
-# Kruk na schodach | Kruk siedzi na poręczy i mówi: „Nie ruszaj się, gdy zapłonie krąg”. Potem kracze jak zwykły kruk.
-> Zapisać na tarczach | Każdy ma przed oczami trzy słowa. | weak10
+# Kruk na schodach | Kruk siedzi na poręczy i mówi: „Gdy zgaśnie lampa, nie sięgaj po książkę”. Potem kracze jak zwykły kruk.
+> Zapisać na tarczach | Każdy ma tę radę przed oczami. | weak10
 > Zaprosić kruka na chleb | Zostaje. Mówi rzadko, ale zawsze na temat. | mod(Kruk doradca;i1,rm2;16)
 # Lekcja z ducha | Widmowy nauczyciel pisze na tablicy zaklęcie i czeka, aż ktoś poprawi błąd.
 > Wysłać naszą magiczkę ?60 | Poprawia dwa. Nauczyciel wstaje i bije brawo. | m30 might5 | Poprawiła dobre. | hurt4
@@ -182,11 +182,11 @@ guards: Upiorni goście | Widmowa służba
 # Taras w pustce | Drzwi na taras prowadzą na taras, tylko niebo jest nie nasze. Gwiazdy mają złe miejsca.
 > Narysować te gwiazdy | Astronomowie rzucają się na kartkę jak wilki. | rm30
 > Nie patrzeć w górę | Kto nie patrzył, tego nie boli szyja. | heal6
-# Trzy promienie | Z krawędzi tarasu strzelają trzy promienie. Zielony grzeje, niebieski dzwoni, czerwony boli.
-> Stanąć w zielonym | Rany zamykają się jak listy. | heal18
-> Stanąć w czerwonym ?55 | Boli, ale ramiona robią się z żelaza. | might12 | Boli i nic więcej. | hurt6
-# Zagubiony smok | Na balustradzie siedzi mały smok z błękitnego stada. Szukał tu brata i boi się powiedzieć, że go znalazł.
-> Usiąść obok niego | Opowiada, jaki Netherspite był kiedyś. I gdzie ma bliznę. | weak9 u8
+# Dwa księżyce | Nad tarasem wiszą dwa księżyce. Srebrny grzeje, miedziany parzy i oba patrzą z ciekawością.
+> Stanąć w srebrnym świetle | Rany zamykają się jak listy. | heal18
+> Stanąć w miedzianym ?55 | Boli, ale ramiona robią się z żelaza. | might12 | Boli i nic więcej. | hurt6
+# Zagubiony smok | Na balustradzie siedzi mały smok z błękitnego stada. Pomylił niebo i wstydzi się zapytać o drogę.
+> Usiąść obok niego | Widział ćmę z góry. Lewe skrzydło ma cieńsze niż bibuła. | weak9 u8
 > Odprowadzić go do domu | Błękitne stado nie zapomina. | m40
 # Grawitacja na przepustce | Wszystko lekkie unosi się nad ziemią. Hełmy, kubki i jeden dobosz.
 > Skakać | Trzy piętra w trzech susach. | days-3
@@ -194,10 +194,10 @@ guards: Upiorni goście | Widmowa służba
 # Okruchy pustki | Na płytach leżą fioletowe okruchy. Ciążą w dłoni i ciągną ku krawędzi.
 > Zbierać z liną w pasie ?60 | Dwie skrzynki okruchów. Lina też się przydała. | m45 | Lina była z promocji. | hurt5
 > Zepchnąć je w dół | Gdzieś pod nami ktoś dostaje niespodziewany deszcz. | weak5
-# Echo rozmowy | Na tarasie wciąż słychać rozmowę Medivha z kimś, kto odpowiadał bez słów.
-> Podsłuchiwać ?50 | Ktoś obiecywał mu władzę. Medivh zapytał: „A co z lampką w kuchni?” | rs20 rm20 | Ktoś odpowiedział i nam. | hurt6
+# Echo rozmowy | Na tarasie wciąż słychać rozmowę gospodarza z kimś, kto odpowiadał bez słów.
+> Podsłuchiwać ?50 | Ktoś obiecywał mu władzę. Gospodarz zapytał: „A co z lampką w kuchni?” | rs20 rm20 | Ktoś odpowiedział i nam. | hurt6
 > Mówić głośniej od nich | Śpiewamy o praczce z Goldshire. Echo jest zgorszone. | might6 u6
-# Smocza kołysanka | Netherspite czasem odlatuje w głąb pustki, żeby odpocząć. Wtedy można spokojnie przejść.
+# Kołysanka dla ćmy | Ulthessa co noc odlatuje ku gwiazdom na kolację. Wtedy można spokojnie przejść.
 > Poczekać na ten moment | Ryzykujemy tylko odciski. | days+1 weak7
 > Zanucić mu coś ?45 | Śpi teraz dłużej, niż powinien. | weak11 | Nie lubi fałszu. | hurt5
 # Most ze światła | Między wieżą a wieżyczką jest most ze światła. Świeci tylko pod stopami tych, którzy w niego wierzą.
@@ -206,7 +206,7 @@ guards: Upiorni goście | Widmowa służba
 == 8
 # Pionek | Na schodach leży kamienny pionek wielkości człowieka i chrapie.
 > Obudzić | „Koniec partii?”. Dowiaduje się, że nie, i idzie z nami. | heal8 weak5
-> Postawić na naszej stronie | Medivh gra dziś z jednym mniej. | weak9
+> Postawić na naszej stronie | Mistrz gra dziś z jednym mniej. | weak9
 # Reguły na ścianie | Reguły gry wyryto w ścianie. Dopisano ołówkiem: „On oszukuje”.
 > Nauczyć się, jak oszukuje ?60 | Przestawia, gdy nikt nie patrzy. Będziemy patrzeć. | weak10 | Ołówek też oszukuje. | days+1
 > Oszukiwać tak samo | Sędzia jest duchem i był nieobecny. | weak8
@@ -220,28 +220,28 @@ guards: Upiorni goście | Widmowa służba
 > Nie wahać się | Ruszamy bez planu i jesteśmy zaskakująco szybcy. | days-2 might4
 > Położyć klepsydrę na boku | Czas położył się razem z nią. Nikt nie wie, ile spaliśmy. | heal18
 # Podpowiedź z pudełka | W pudełku po figurach leży kartka: „Zacznij od konia. Zawsze zaczyna źle, gdy zaczynasz od konia”.
-> Zaufać kartce ?60 | To charakter pisma Moroesa. Kamerdyner nie znosił przegranych. | weak9 | To charakter pisma Medivha. | strong5
+> Zaufać kartce ?60 | To charakter pisma gospodyni. Nie znosiła przegranych. | weak9 | To charakter pisma mistrza. | strong5
 > Zacząć od pionka | Klasycznie i porządnie. | weak4 heal4
 # Brakująca wieża | Na planszy brakuje jednej wieży. Zwiadowca zauważa, że właśnie w niej stoimy.
-> Zagrać Karazhanem | „To nie fair”, mówi echo i uśmiecha się po raz pierwszy. | weak8 u10
+> Zagrać Karazhanem | „To nie fair”, mówi mistrz i uśmiecha się po raz pierwszy. | weak8 u10
 > Podstawić beczkę | Beczka porusza się na wprost i na skos. Specyficznie. | weak5 f10
 # Widzowie | Wokół szachownicy zbierają się duchy z całej wieży i obstawiają. Kurs na nas jest obraźliwy.
 > Postawić na siebie | Jutro ktoś w zaświatach zbankrutuje. | g40 might5
 > Rozdać publiczności chorągiewki | Doping robi swoje, także zza grobu. | might9
 == 9
-# Balkon mistrza | Na balkonie stoi urna, a obok kartka: „Nie zapalać. Poważnie. M.”
-> Przygotować się i zapalić | Smok przylatuje tam, gdzie czekamy, a nie tam, gdzie śpimy. | weak9
-> Wysypać popiół za barierkę ?45 | Smok zjawia się skołowany i bez połowy ogona. | weak12 | Popiół poleciał pod wiatr. | hurt6
+# Sznur na balkonie | Na balkonie wisi sznur od dzwonu, którego nie widać. Obok kartka: „Nie ciągnąć. Poważnie”.
+> Przygotować się i pociągnąć | Ptak przylatuje tam, gdzie czekamy, a nie tam, gdzie śpimy. | weak9
+> Odciąć sznur ?45 | Gdzieś w górze spada coś ciężkiego i ptak gra dziś bez basów. | weak12 | Na sznurze coś wisiało. | hurt6
 # Kości na poręczy | Na poręczy suszą się kości. Ktoś je starannie poukładał i nie jest to pies.
-> Pozamieniać kolejność | Smok złoży się dziś z błędem. | weak9
+> Pozamieniać kolejność | Ptak złoży się dziś z błędem. | weak9
 > Zostawić i podwoić straże | Straże patrzą tylko w górę i wpadają na siebie. | heal5 xp5
 # Nocny koncert | Wiatr gra na dziurawych kościach nad wieżą. Melodia jest ładna, dopóki nie pomyśleć.
 > Nie myśleć | Kto dziś nie myśli, ten śpi. | heal12
 > Zapisać nuty | Kapelmistrz gra to na paradzie. Damy mdleją, tak jak miało być. | u22
-# Dawne imię | Na płycie w bibliotece znajdujemy dawne imię smoka: Arcanagos. Był tu gościem.
-> Zawołać go po imieniu ?55 | Na chwilę przestaje bić skrzydłami i patrzy. To wystarczy. | weak12 | Nie chce, żeby mu przypominać. | strong6
-> Wyryć je na balkonie | Ktoś powinien pamiętać. | u20 weak3
-# Rzeźnik z Deadwind | Pustelnik z przełęczy przyniósł beczkę smoły. „Na kościaka. Lepi się do żeber”.
+# Imię dzwonnika | Pod parapetem ktoś wydrapał: „Tobias, lat dziewięć, kiedyś będę miał dzwony”.
+> Zawołać go po imieniu ?55 | Dzwonnik na chwilę przestaje grać i patrzy. To wystarczy. | weak12 | Nie chce, żeby mu przypominać. | strong6
+> Zawiesić pod parapetem prawdziwy dzwon | Mały, z kuchni polowej. Ktoś powinien pamiętać. | u20 weak3
+# Rzeźnik z Deadwind | Pustelnik z przełęczy przyniósł beczkę smoły. „Na kościane ptaszysko. Lepi się do żeber”.
 > Kupić smołę | Lepi się do żeber. Dokładnie tak, jak mówił. | g-20 weak11
 > Kupić radę zamiast beczki | „Jak spada deszcz kości, stójcie pod rynną”. | g-5 weak6
 # Zimne ognisko | Ognisko pali się na niebiesko i mrozi garnek od spodu.
@@ -252,7 +252,7 @@ guards: Upiorni goście | Widmowa służba
 > Powiesić z okna | Bezpieczniej i też łopocze. | u14
 # Ciekawski księżyc | Dziś księżyc jest większy, niż powinien, i wygląda, jakby zaglądał przez ramię.
 > Rozbić obóz w jego świetle | Miękko, jasno i zupełnie nieprawdziwie. | heal12
-> Zaczaić się w cieniu ?60 | Smok patrzy w stronę księżyca. My patrzymy na smoka. | weak9 | On patrzył także w cienie. | hurt5
+> Zaczaić się w cieniu ?60 | Ptak patrzy w stronę księżyca. My patrzymy na ptaka. | weak9 | On patrzył także w cienie. | hurt5
 == 10
 # Schody w niebo | Ostatnie schody nie mają ścian. Po bokach jest tylko obca noc.
 > Związać się liną | Kto się potknie, tego trzyma dwudziestu. | heal6 xp5
@@ -260,21 +260,21 @@ guards: Upiorni goście | Widmowa służba
 # Głos zza drzwi | Demon wita każdego po imieniu i wymienia jego największy wstyd. Większość to drobiazgi.
 > Przyznać się głośno | Wstydu nie da się użyć drugi raz. | might9
 > Zagłuszyć bębnem | Dobosz ma dziś najważniejsze zadanie w armii. | weak6 u6
-# Deszcz głazów | Z obcego nieba spadają głazy i zostają tam, gdzie spadły. Plansza robi się coraz ciaśniejsza.
+# Deszcz mebli | Z obcego nieba spadają cudze meble i zostają tam, gdzie spadły. Gość najwyraźniej się wprowadza.
 > Narysować mapę upadków | Jest wzór. Zwykle jest. | weak9
-> Wykorzystać jako osłony ?60 | Demoniczne kamienie, porządne barykady. | might8 | Kamienie były ciepłe z jakiegoś powodu. | hurt6
+> Wykorzystać jako osłony ?60 | Obce szafy, porządne barykady. | might8 | Jedna szafa była zamieszkana. | hurt6
 # Kuchenna lampka | W całej wieży świeci już tylko jedna mała lampka, w kuchni, w samym dole.
 > Zostawić ją zapaloną | Kiedy będziemy schodzić, trafimy do domu. | heal12 u8
-> Zanieść ją na szczyt | Demon mruży oczy. To światło zapalała czyjaś matka. | weak10
-# Szafa Strażnika | W szafie wisi zapasowy płaszcz Medivha. W kieszeni jest bilet na statek, którego nigdy nie użył.
+> Zanieść ją na szczyt | Demon mruży oczy. To światło mówi, że ktoś tu już mieszka. | weak10
+# Szafa Strażnika | W szafie wisi zapasowy płaszcz Strażnika. W kieszeni jest bilet na statek, którego nigdy nie użył.
 > Dać płaszcz naszej magiczce | Pasuje. Nikt nie wie, jak to możliwe. | might9
 > Zabrać bilet | Kapitan w Menethil mówi, że bilet jest ważny. „Na jeden raz”. | i5 g15
 # Toast duchów | Służba, goście i orkiestra stoją na schodach z pustymi kieliszkami. Czekają na toast.
 > „Za gospodarza” | Pierwszy raz od dwudziestu lat ktoś wypił za niego. Wieża staje po naszej stronie. | weak11
 > „Za wolne” | Wiwat niesie się po piętrach. Służba dostała urlop. | heal14 u8
 # Przeciąg z innego świata | Przez pęknięcie w suficie wieje suchym, czerwonym wiatrem.
-> Zatkać je sztandarami ?55 | Książę zostaje bez posiłków. | weak11 | Wiatr miał ręce. | hurt7
+> Zatkać je sztandarami ?55 | Gość zostaje bez reszty bagażu. | weak11 | Wiatr miał ręce. | hurt7
 > Nabrać czerwonego piasku | Alchemicy będą mieli co robić przez rok. | m35 rm15
-# Ostatni stopień | Na ostatnim stopniu ktoś wyrył: „Jeśli to czytasz, to jesteś już spóźniony. M.”
+# Ostatni stopień | Na ostatnim stopniu ktoś wyrył: „Jeśli to czytasz, to jesteś już spóźniony”.
 > Dopisać: „Ważne, że jesteśmy” | Kamień robi się pod dłonią cieplejszy. | might8 u8
 > Pobiec | Spóźnieni i wściekli to najlepszy rodzaj armii. | days-2 might5

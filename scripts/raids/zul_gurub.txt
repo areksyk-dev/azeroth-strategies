@@ -1,31 +1,31 @@
 @raid zul_gurub | Zul'Gurub | s_zul_gurub | jungle | 2600 | 12
 tagline: Dżungla modli się do krwi.
-desc: Świątynne miasto Gurubashi Trolls w Stranglethorn. Kapłani zwierzęcych loa mieli powstrzymać Hakkara, Boga Krwi, a skończyli jako jego słudzy. Najlepsza pierwsza wyprawa dla armii.
+desc: Świątynne miasto Gurubashi Trolls w Stranglethorn. Kapłani karmili tu coś pod piramidą, aż przestało prosić i zaczęło żądać. Najlepsza pierwsza wyprawa dla armii.
 guards: Wojownicy Gurubashi | Kapłani krwi
-* jeklik | High Priestess Jeklik | humanoid | Pod sklepieniem świątyni wisi kapłanka nietoperza, głową w dół, i liczy nas szeptem. | Nietoperze wylatują przez dach, a świątynia pierwszy raz jest cicha.
-% Skrzydła Jeklik | Peleryna z błony nietoperza. Kto ją nosi, zasypia dopiero o świcie. | march=4%
-* venoxis | High Priest Venoxis | humanoid | Kapłan węża siedzi pośród syczących kobr i uśmiecha się samymi zębami. | Węże wracają do traw, a trawa jeszcze długo faluje.
-% Jad Venoxisa | Fiolka z zielonym jadem. Apteka płaci za to, że w ogóle może na nią patrzeć. | research:society=5%
-* marli | High Priestess Mar'li | spider | Kapłanka pająka schodzi po nitce tak cienkiej, że wygląda, jakby stała w powietrzu. | Nitka pęka i dopiero teraz widać, ile jej tu było.
-% Szpula Mar'li | Nić, której nie przecina nic poza cierpliwością. Krawcy się o nią modlą. | yield:goods=8%
-* mandokir | Bloodlord Mandokir | humanoid | Bloodlord wjeżdża na raptorze Ohgan. „Mam na ciebie oko”. I naprawdę patrzy na każdego po kolei. | Ohgan kładzie łeb na piersi swojego pana. Nikt nie wiwatuje przez dobrą chwilę.
-% Siodło Ohgana | Pasuje tylko na raptora i na bardzo odważnego konia. | war=3%
-* madness | Edge of Madness | humanoid | Przy urnach czeka jeden z czterech szaleńców dawnej dżungli. Nigdy nie wiadomo który, on też nie wie. | Szept w urnach milknie i ktoś z nas mówi „nareszcie”, choć nikt nie pamięta kto.
-% Urna szaleństwa | Kto w niej posłucha szumu, słyszy własne pomysły, tylko lepsze. | research:magic=4%
-* thekal | High Priest Thekal | beast | Kapłan tygrysa ma u boku dwóch braci. Kiedy jeden pada, pozostali go podnoszą. | Wszyscy trzej padają w jednej chwili, tak jak mówi zakład.
-% Kły Thekala | Dwa sztylety z tygrysich kłów. Zawsze leżą tak, żeby było je widać z drzwi. | training=6%
-* gahzranka | Gahz'ranka | aquatic | Woda w rzece się podnosi, a potem wychodzi na brzeg i ma zęby. | Bestia opada na dno. Rybacy przysięgają, że poziom rzeki spadł o łokieć.
-% Łuska Gahz'ranki | Można z niej zrobić dach. Zrobiliśmy. | yield:food=7%
-* arlokk | High Priestess Arlokk | beast | Kapłanka pantery znika, zanim zdążymy ją policzyć. Za to panter przybywa. | Pantery siadają i zaczynają się myć, jakby nic się nie stało.
-% Gong Arlokk | Kto w niego uderzy, ten zostaje zauważony. Idealny do jadalni. | growth=5%
-* jindo | Jin'do the Hexxer | humanoid | Szaman w masce tańczy między totemami. Zaczarowani żołnierze już tańczą razem z nim. | Maska pęka na dwoje i każda połówka robi inną minę.
-% Maska Jin'do | Zmienia minę, gdy ktoś kłamie. Kupcy proszą o drugie wejście do galerii. | yield:gold=5%
-* hakkar | Hakkar the Soulflayer | undead | Na szczycie piramidy unosi się Bóg Krwi. „Duma zwiastuje upadek waszego świata”. | Krew Boga wsiąka w stopnie, a z całej dżungli odzywa się naraz każdy ptak.
-! Heart of Hakkar | Serce boga w skrzyni z żelaza. Rzucone w morze w Yojamba Isle poniosłoby się echem po całym świecie. | refill=8% | Spirit of Zandalar | war=20% march=35% refill=50% | 8 | i50 u60 | 40
-! Zin'rokh, Destroyer of Worlds | Miecz większy od posła, który go odbierał. Poseł nadal ma ukłon do ziemi. | war=3% | Upadek światów | war=32% | 6 | i60 g60 | 40
-! Primal Hakkari Idol | Bożek, który patrzy zawsze na najbogatszego w pokoju. | yield:gold=4% | Danina Gurubashi | yield:gold=45% g15 | 10 | i50 m40 | 42
-! Zandalarian Hero Charm | Naszyjnik od trolli z Zandalar. „Dla bohaterów”. W liczbie mnogiej, bardzo proszę. | xp=10% | Pieśń bohaterów | xp=80% training=40% growth=20% | 12 | i40 u70 | 42
-! Pristine Enchanted Zuldazar Clay | Glina, z której kiedyś lepiono miasta. Naczynia z niej nigdy nie są puste do końca. | construction=5% yield:food=3% | Glina miast | construction=55% housing=15% yield:food=30% | 12 | i40 s60 | 42
+* kazramel | Kazra'mel, the Ninth Drum | humanoid | Stary troll siedzi między ośmioma bębnami i gra na wszystkich naraz. Dziewiątym są nasze serca. | Bębny milkną po kolei, a ostatnie serce wraca do własnego rytmu.
+% Pałeczki Kazra'mela | Kto trzyma je w kieszeni, chodzi szybciej i nie wie dlaczego. | march=4%
+* issiltha | Issil'tha the Shed Skin | humanoid | Kapłanka zrzuca skórę po każdym pytaniu i za każdym razem jest o dziesięć lat młodsza. | Z ostatniej skóry wychodzi mała dziewczynka, kłania się i ucieka w trawę.
+% Siódma skóra Issil'thy | Lekka, sucha i trochę pachnie latem. Apteka płaci za to, że może ją oglądać. | research:society=5%
+* nizabba | Ni'zabba the Weaver | spider | Tkaczka o ośmiu cierpliwych rękach ma na krośnie całą naszą drogę. Właśnie dochodzi do dzisiejszego dnia. | Krosno pęka, a z płótna wysypują się guziki, monety i trzy zaginione drogowskazy.
+% Szpula Ni'zabby | Nić, której nie przecina nic poza cierpliwością. Krawcy się o nią modlą. | yield:goods=8%
+* razgorim | Raz'gorim the Headcount | humanoid | Wódz liczy nas z siodła starej raptorzycy Tikki, każdego osobno i na głos. Przy ostatnim uśmiecha się i sięga po farbę. | Tikka kładzie łeb na piersi swojego pana. Nikt nie wiwatuje przez dobrą chwilę.
+% Siodło Tikki | Pasuje tylko na raptora i na bardzo odważnego konia. | war=3%
+* fourth_urn | The Voice in the Fourth Urn | undead | Trzy urny są puste, a z czwartej ktoś wychodzi, choć jest za duży, żeby się w niej zmieścić. | Głos wraca do urny i prosi, żeby zakręcić.
+% Czwarta urna | Zakręcona. Kto przyłoży ucho, słyszy własne pomysły, tylko lepsze. | research:magic=4%
+* zulrahi | The Zul'rahi Brothers | humanoid | Trzej łowcy jedzą z jednej miski i walczą jedną myślą. Trzeba je rozdzielić, zanim one rozdzielą nas. | Miska pęka na trzy równe części. Każdy dostaje swoją pierwszy raz w życiu.
+% Miska trzech braci | Sklejona. Rekruci jedzą z niej w dniu przysięgi i przestają się kłócić. | training=6%
+* gobluun | Gob'luun, the River's Appetite | aquatic | Rzeka przestaje płynąć i patrzy. Potem wychodzi na brzeg i ma zęby. | Bestia opada na dno. Rybacy przysięgają, że poziom rzeki spadł o łokieć.
+% Łuska Gob'luuna | Można z niej zrobić dach. Zrobiliśmy. | yield:food=7%
+* shokiri | Sho'kiri of the Quiet Paws | beast | Łowczyni pożycza cienie od swoich panter i nosi je po trzy naraz. Nie wiadomo, który z nich ma nóż. | Cienie wracają do właścicielek, a pantery siadają i zaczynają się myć.
+% Dzwonek Sho'kiri | Jedyny, którego nie słychać. Idealny do jadalni. | growth=5%
+* mezzdolan | Mezz'dolan, the Lender of Faces | humanoid | Czarownik zdejmuje twarz z haka i zakłada ją jak kapelusz. Wygląda teraz jak ktoś, kogo lubimy. | Maska pęka na dwoje i każda połówka robi inną minę.
+% Zapasowa twarz | Zmienia minę, gdy ktoś kłamie. Kupcy proszą o drugie wejście do galerii. | yield:gold=5%
+* xulmora | Xul'mora, the Thirst Below | undead | Szczyt piramidy otwiera się jak usta. Tego, co przez wieki poili kapłani, nie zadowala już kielich, tylko rzeka. | Pragnienie zapada się w głąb piramidy, a z całej dżungli odzywa się naraz każdy ptak.
+! Cup of the Last Offering | Kielich, który od środka jest zawsze suchy. Trzymamy go z daleka od lazaretu. | refill=8% | Oddany dług | war=20% march=35% refill=50% | 8 | i50 u60 | 40
+! Zan'thuul, the Long Argument | Miecz większy od posła, który go odbierał. Poseł nadal ma ukłon do ziemi. | war=3% | Ostatnie słowo | war=32% | 6 | i60 g60 | 40
+! Idol of the Greedy Moon | Bożek, który patrzy zawsze na najbogatszego w pokoju. | yield:gold=4% | Danina księżyca | yield:gold=45% g15 | 10 | i50 m40 | 42
+! Necklace of Nine Songs | Dziewięć kłów i dziewięć pieśni. Ósmej nikt nie śpiewa przy dzieciach. | xp=10% | Dziewiąta pieśń | xp=80% training=40% growth=20% | 12 | i40 u70 | 42
+! Clay of the First Stair | Glina, z której ulepiono pierwszy stopień piramidy. Naczynia z niej nigdy nie są puste do końca. | construction=5% yield:food=3% | Glina miast | construction=55% housing=15% yield:food=30% | 12 | i40 s60 | 42
 == 1
 # Guano na wagę | Podłoga świątyni to stopa nietoperzego guana. Kwatermistrz patrzy na nie z czułością.
 > Załadować worki | Ogrodnicy stolicy przysyłają kwiaty z podziękowaniem. | f30 g15
@@ -60,32 +60,32 @@ guards: Wojownicy Gurubashi | Kapłani krwi
 > Puścić przodem pochodnie | Syczy, skwierczy i już nic nie łaskocze. | weak5
 # Kokony | Pod drzewem wisi siedem kokonów. Jeden chrapie.
 > Rozciąć wszystkie | Dwóch kupców, jeden poborca i czterech wdzięcznych. Poborcę przepraszamy. | g40 u10
-> Rozciąć tylko chrapiący | To zwiadowczyni Hemeta Nesingwary. Pyta, czy ktoś widział jej strzelbę. | scout
+> Rozciąć tylko chrapiący | To zwiadowczyni z obozu myśliwych. Pyta, czy ktoś widział jej strzelbę. | scout
 # Odtrutka | Lekarz ma antidotum dla pięćdziesięciu ludzi. Ludzi jest więcej, a lekarz uczciwy.
 > Rozcieńczyć ?60 | Działa trochę słabiej, ale na wszystkich. | heal16 | Teraz nie działa na nikogo. | hurt4
 > Losowanie | Przegrani idą w środku kolumny i mają dobre humory. | heal9
 # Szept w trzcinie | Trzcina syczy słowa. „Sss-zły brzeg”. Potem: „Sss-lepszy brzeg”.
-> Posłuchać | Pierwszy brzeg zapada się godzinę później. Wężom też zależy, żeby ktoś zrobił porządek z Mar'li. | days-2 weak4
+> Posłuchać | Pierwszy brzeg zapada się godzinę później. Wężom też zależy, żeby ktoś zrobił porządek z tkaczką. | days-2 weak4
 > Wyciąć trzcinę na strzały | Lekkie, proste i trochę syczą w locie. | might7 w10
 # Taniec deszczu | Trzej starzy trolle tańczą o deszcz i proszą, żeby im nie przeszkadzać.
-> Zatańczyć z nimi | Pada całą noc. Pajęczyny Mar'li wiszą jak mokre pranie. | weak8 u6
+> Zatańczyć z nimi | Pada całą noc. Sieci Ni'zabby wiszą jak mokre pranie. | weak8 u6
 > Obejść bokiem | Deszcz i tak przychodzi. Na nas. | days+1 f8
 # Zielony obóz | Rano cały obóz jest porośnięty winoroślą. Namioty kwitną.
 > Zostać na śniadanie | Są owoce, w tym takie, których nie zna nikt i które są pyszne. | f28 heal6
 > Wyciąć się i ruszać | Trochę szkoda. Jeden namiot dalej kwitnie, już w stolicy. | days-1 u8
 # Pajęcza kołyska | W zrobionej z nici kołysce leży złoty bożek zawinięty jak niemowlę.
 > Zabrać i uciekać ?55 | Goni nas osiem nóg. Potem szesnaście. Potem już tylko echo. | g65 | Kołyska miała dzwoneczek. | hurt6
-> Podmienić na bochenek | Mar'li długo nie zauważa. Kołysze. | g50 weak3
+> Podmienić na bochenek | Tkaczka długo nie zauważa. Kołysze. | g50 weak3
 == 3
 # Kurz na drodze | Nad drogą wisi kurz, którego nie zrobiliśmy my. To raptory ćwiczą szarżę.
 > Wbić pale | Raptor w biegu nie ogląda się pod nogi. | weak9 w-10
 > Policzyć jeźdźców ?60 | Liczba, imiona i najsłabsze kolano. | weak7 xp5 | Oni też liczyli. | hurt5
-# Czaszka z numerem | Mandokir zbiera głowy i numeruje je farbą. Ostatni numer jest świeży.
+# Czaszka z numerem | Raz'gorim zbiera głowy i numeruje je farbą. Ostatni numer jest świeży.
 > Pochować je | Pogrzeb trwa do rana, potem wszyscy stoją prościej. | u25 might4
 > Zapamiętać numery | Obiecujemy, że następny będzie jego. | might8
-# Jajo raptora | W gnieździe leży jedno jajo i kartka: „NIE RUSZAĆ. Ohgan”. Pisane pazurem.
-> Zostawić obok kawał mięsa | Ohgan je i zastanawia się nad swoim życiem. | f-8 weak8
-> Zabrać jajo ?50 | Pierwszy raptor w naszych stajniach. Konie składają skargę. | mod(Raptor w stajni;i1,f2;16) | Ohgan umie liczyć do jednego. | hurt7
+# Jajo raptora | W gnieździe leży jedno jajo i kartka: „NIE RUSZAĆ. Tikka”. Pisane pazurem.
+> Zostawić obok kawał mięsa | Tikka je i zastanawia się nad swoim życiem. | f-8 weak8
+> Zabrać jajo ?50 | Pierwszy raptor w naszych stajniach. Konie składają skargę. | mod(Raptor w stajni;i1,f2;16) | Tikka umie liczyć do jednego. | hurt7
 # Arena w lesie | Na leśnej arenie dwóch Gurubashi szuka trzeciego do bójki. Są bardzo uprzejmi.
 > Wystawić najlepszego ?60 | Wraca bez zęba, z trofeum i z dwoma nowymi kolegami. | xp14 u8 | Wraca bez zęba. | hurt3 xp6
 > Postawić na jednego z nich | Kwatermistrz ma oko do trolli. | g35
@@ -94,7 +94,7 @@ guards: Wojownicy Gurubashi | Kapłani krwi
 > Wystawić kukłę | Przez trzy dni patrzy na kukłę. Kukła znosi to dzielnie. | weak5 heal5
 # Spalona wioska | W wiosce zostały tylko progi domów. Ktoś zamiótł je dziś rano.
 > Zostawić zapasy na progach | Wieczorem na drodze leżą trzy mapy i wianek. | f-15 days-2 u10
-> Poszukać zamiatającego ?55 | Staruszek opowiada o jedynym wzgórzu, na którym Mandokir nie skręca. | weak8 | Uciekł, a my się zgubiliśmy. | days+2
+> Poszukać zamiatającego ?55 | Staruszek opowiada o jedynym wzgórzu, na którym Raz'gorim nie skręca. | weak8 | Uciekł, a my się zgubiliśmy. | days+2
 # Pieśń z klatek | Z klatek słychać śpiew. Jeńcy ze wszystkich stron świata uzgodnili jedną melodię.
 > Otworzyć klatki | Trzydzieści osób, siedem języków i jeden cel. | heal18 u8
 > Najpierw nauczyć się melodii | Straż myśli, że to tylko jeszcze jedna zwrotka. | days-1 heal12
@@ -150,7 +150,7 @@ guards: Wojownicy Gurubashi | Kapłani krwi
 > Zostawić pole w spokoju | Gospodarze wracają do niego dzień po nas. Pamiętają, kto nie ruszył. | u24
 # Miejsce po ognisku | Ognisko jest jeszcze ciepłe. Ktoś siedział tu i patrzył na nas całą noc.
 > Zostawić chleb | Rano chleb znika, a na jego miejscu leży zwój z mapą. | f-4 days-2
-> Zastawić sidła ?50 | Łapiemy zwiadowcę Thekala. Bardzo chciał porozmawiać. | weak8 | Łapiemy własnego kapitana. | hurt2 u6
+> Zastawić sidła ?50 | Łapiemy zwiadowcę trzech braci. Bardzo chciał porozmawiać. | weak8 | Łapiemy własnego kapitana. | hurt2 u6
 == 6
 # Wędkarski raj | Rzeka aż gęsta od ryb. Trzech żołnierzy płacze ze wzruszenia, dwóch już zarzuca.
 > Dać im popołudnie | Kolacja historyczna. Jedna ryba ugryzła kapitana, zjedliśmy ją jako pierwszą. | f45 heal6
@@ -188,8 +188,8 @@ guards: Wojownicy Gurubashi | Kapłani krwi
 > Wysuszyć i sprzedać | Właściciele kotów płacą jak za przyprawy. | g40
 # Znikający wartownicy | Dwóch wartowników zniknęło. Wracają rano, rozczochrani, i mówią, że „ktoś ich nosił w zębach, ale delikatnie”.
 > Dać im wolne | Do końca życia będą mieć najlepszą historię w karczmie. | heal6 u12
-> Zapytać, dokąd ich zaniosło | Pod samo legowisko Arlokk. Trzecia palma, w prawo. | weak8
-# Malowidło | Na ścianie widać Arlokk, jak bawi się z małymi trollami. To było przed Hakkarem.
+> Zapytać, dokąd ich zaniosło | Pod samo legowisko Sho'kiri. Trzecia palma, w prawo. | weak8
+# Malowidło | Na ścianie widać Sho'kiri, jak uczy małe trolle chodzić bez szelestu. To było, zanim piramida zaczęła pić.
 > Pokazać jeńcom | Milczą. Potem dwóch prosi o broń, po naszej stronie. | heal10 weak4
 > Przerysować | Akademia prosi o więcej i przysyła farby. | rs25
 # Przejście nad dachami | Po dachach świątyni można przejść od końca do końca. Dachówki mają swoje lata.
@@ -204,13 +204,13 @@ guards: Wojownicy Gurubashi | Kapłani krwi
 == 8
 # Maska na kiju | Na środku drogi stoi maska na kiju. Kto ją minie, zaczyna iść trochę w takt.
 > Tańczyć i minąć | Wstyd, ale urok trafia obok tych, co już tańczą. | weak6 days-1
-> Odwrócić ją twarzą do wroga ?55 | Straże Jin'do pląsają w dół schodów. | weak10 | Maska ma dwie twarze. | hurt5
+> Odwrócić ją twarzą do wroga ?55 | Straże Mezz'dolana pląsają w dół schodów. | weak10 | Maska ma dwie twarze. | hurt5
 # Totemy na polanie | Pięć totemów, dziesięć znaków. Jeden wyraźnie nie pasuje do reszty.
 > Rozwalić niepasujący | Pozostałe cztery gasną z ulgą. | weak9
 > Wykopać wszystkie | Ciężkie, śliczne i chodliwe wśród kolekcjonerów. | g45 days+1
 # Podmieniony sierżant | Dwóch identycznych sierżantów wydaje sprzeczne rozkazy. Obaj znają imię żony.
 > Zapytać o rocznicę ślubu | Prawdziwy nie pamięta. Fałszywy odpowiada bez wahania i już wiemy. | weak8
-> Zatrzymać obu ?40 | Drugi okazuje się mimem i świetnym zwiadowcą. | scout | Drugi okazuje się Jin'do. | hurt8
+> Zatrzymać obu ?40 | Drugi okazuje się mimem i świetnym zwiadowcą. | scout | Drugi okazuje się Mezz'dolanem. | hurt8
 # Klątwa czkawki | Cały oddział ma czkawkę. Równo, co siódmy krok.
 > Nauczyć się iść w rytm | Wróg słyszy ziemię, która czka, i ucieka. | weak6
 > Przestraszyć wszystkich naraz ?65 | Generał przebiera się za poborcę. Działa natychmiast. | heal10 u6 | Teraz mają czkawkę i siwe włosy. | hurt3
@@ -224,30 +224,30 @@ guards: Wojownicy Gurubashi | Kapłani krwi
 > Nauczyć się od cienia kroków | Od dziś nikt tak nie robi uników. | might8
 > Przykryć go płaszczem | Cień wierci się i zasypia. Żołnierz też. | heal8
 # Znajomy z karczmy | Przy drodze siedzi troll z Booty Bay, któremu ktoś z nas jest winien za trzy piwa.
-> Zapłacić z odsetkami | Troll rysuje na piasku całą świątynię Jin'do. | g-8 weak9
+> Zapłacić z odsetkami | Troll rysuje na piasku całą świątynię Mezz'dolana. | g-8 weak9
 > Zagrać o dług ?50 | Teraz to on nam jest winien. Płaci mapą i czapką. | weak9 g10 | Teraz jesteśmy mu winni za dziewięć. | g-20
 == 9
 # Czerwone schody | Schody piramidy są mokre i czerwone. Im wyżej, tym głośniej słychać czyjś puls.
 > Sypać popiół i piach | Nikt się nie poślizgnie, choć tak wygląda to jeszcze gorzej. | weak5 heal5
-> Liczyć uderzenia | Raz na siedem serce boga gubi rytm. Wtedy uderzymy. | weak9
-# Synowie Hakkara | Pod schodami śpią skrzydlate węże. Ich krew jest trucizną, także dla ich ojca.
-> Upuścić im krwi ?55 | Hakkar wypije jutro coś, co mu zaszkodzi. | weak12 | Węże mają lekki sen. | hurt8
+> Liczyć uderzenia | Raz na siedem coś pod piramidą gubi rytm. Wtedy uderzymy. | weak9
+# Skrzydlate węże | Pod schodami śpią skrzydlate węże. Pilnują koryta, którym na szczyt płynie to, co płynie.
+> Zatkać koryto ?55 | Na szczycie ktoś budzi się dziś z suchym gardłem. | weak12 | Węże mają lekki sen. | hurt8
 > Zostawić w spokoju i odejść na palcach | Czterysta par palców. Udało się. | days-1 heal3
 # Kapłani wracają | Kapłani, których pokonaliśmy, stoją przy ścieżce jako cienie. Mówią, że wreszcie są wolni.
-> Poprosić o błogosławieństwo | Nietoperz, wąż, pająk, tygrys i pantera przechodzą między szeregami. | might10
+> Poprosić o błogosławieństwo | Bęben, nić, cień i maska przechodzą między szeregami. | might10
 > Poprosić o radę | „On się boi tylko jednego: że przestaną się go bać”. | weak8
-# Kropla do kropli | Każda kropla krwi, którą ktoś uroni, toczy się pod górę, w stronę szczytu.
-> Zabandażować wszystko, nawet zadrapania | Bóg jest dziś trochę bardziej głodny. | heal8 weak6
-> Podrzucić wino ?55 | Bóg jest dziś trochę pijany. | f-10 weak11 | Bóg zna się na winach. | hurt5
+# Kropla do kropli | Każda kropla krwi, którą ktoś uroni, wsiąka w kamień i znika, jakby ktoś ją połknął.
+> Zabandażować wszystko, nawet zadrapania | Dziś nikt go nie napoi. | heal8 weak6
+> Podrzucić wino ?55 | Pragnienie jest dziś trochę pijane. | f-10 weak11 | Pragnienie zna się na winach. | hurt5
 # Poselstwo z Zandalar | Trolle w błękitnych szatach czekają na nas od tygodnia. Dziwią się, że tak długo.
 > Przyjąć ich pomoc | Zioła, pieśni i trzech bardzo starych czarowników. | heal20
-> Kupić od nich wiedzę | Sprzedają sekret Boga Krwi i, za dopłatą, jego drugie imię. | g-30 weak13
+> Kupić od nich wiedzę | Sprzedają słabość Xul'mory i, za dopłatą, jej drugie imię. | g-30 weak13
 # Ostatnia noc w dżungli | Dżungla milknie. Nawet komary gdzieś poleciały.
 > Rozpalić jedno wielkie ognisko | Widać je na szczycie. I dobrze, niech wie. | might9
 > Spać | Najlepszy rozkaz tej wojny. | heal16
 # Ofiarny stół | Na stole ofiarnym leżą dary: złoto, kły i czyjś list miłosny.
 > Zabrać złoto, oddać list | List trafia po latach do adresatki. Jest w bardzo dobrym zdrowiu. | g50 u12
 > Rozbić stół ?60 | Szczyt piramidy pęka z trzaskiem słyszalnym w Booty Bay. | weak9 | Stół był twardszy od młota i od saperów. | hurt4
-# Dziecko na schodach | Mały troll siedzi na stopniu i mówi, że pilnuje, żeby bóg nie zszedł. Sam tak postanowił.
+# Dziecko na schodach | Mały troll siedzi na stopniu i mówi, że pilnuje, żeby nic nie zeszło na dół. Sam tak postanowił.
 > Zmienić go na warcie | Salutuje i idzie spać do naszych taborów. | u20 might5
-> Posiedzieć z nim chwilę | Dowiadujemy się, że bóg schodzi zawsze lewą stroną. | weak8
+> Posiedzieć z nim chwilę | Dowiadujemy się, że to coś zawsze zaczyna od lewej strony. | weak8

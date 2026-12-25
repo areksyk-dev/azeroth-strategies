@@ -1,23 +1,23 @@
 @raid zul_aman | Zul'Aman | s_zulaman | temple | 4000 | 10
-tagline: Zul'jin liczy dni od straconego oka.
-desc: Leśna stolica Amani Trolls w Ghostlands. Czterech wodzów przyjęło w siebie dusze zwierzęcych bogów, a bębny grają tu od świtu do świtu.
+tagline: Bębny liczą dni do naszego przyjścia.
+desc: Leśna stolica Amani Trolls w Ghostlands. Miasto nigdy się nie poddało, tylko przestało odpowiadać na listy, a jego bębny grają od świtu do świtu.
 guards: Wojownicy Amani | Oszczepnicy Amani
-* akilzon | Akil'zon | humanoid | Na szczycie schodów czeka wódz z duszą orła. Nad świątynią kręci się burza, która słucha jego gwizdu. | Burza rozchodzi się na wszystkie strony i nagle widać niebo.
-% Pióropusz Akil'zona | Każde pióro wskazuje, skąd jutro będzie wiało. Rybacy przychodzą rano i patrzą. | yield:food=8%
-* nalorakk | Nalorakk | humanoid | Wódz z duszą niedźwiedzia schodzi do nas sam, schodek po schodku, i na każdym ryczy. | Niedźwiedź odchodzi z ciała wodza i bez pośpiechu znika w lesie.
-% Futro Nalorakka | Leży przed kominkiem w galerii. Czasem jest cieplejsze, niż powinno być futro. | refill=12%
-* janalai | Jan'alai | humanoid | Na placu płoną koła, a pośród smoczych jaj tańczy wódz z duszą smoczego jastrzębia. | Ogniste koła gasną, a jaja stygną z cichym trzaskiem.
-% Skrzydło Jan'alaia | Wachlarz, od którego świece zapalają się same. Służba go nie lubi. | research:magic=5%
-* halazzi | Halazzi | humanoid | Wódz i ryś są tu jednym. Potem dwoma, potem znów jednym, a pazurów przybywa. | Ryś kładzie się obok wodza i oboje zamykają oczy.
-% Pazur Halazziego | Tnie wszystko poza rękawiczką, w której go przyniesiono. | war=3%
-* malacrass | Hex Lord Malacrass | undead | Chudy szaman ma na sobie czaszki tych, których pokonał. Jego magia zna nasze zaklęcia lepiej niż my. | Czaszki na pasie Malacrassa po kolei się zamykają.
-% Laska Malacrassa | Szepcze imiona. Odkąd stoi w galerii, zna też imię kustosza. | research:magic=4% u2
-* zuljin | Zul'jin | humanoid | Jednooki i jednoręki wódz Amani siedzi na stopniach. „Wielu się we mnie wpatrywało. Wszyscy już nie patrzą”. | Zul'jin pada z ręką na swojej świątyni. Las cichnie pierwszy raz od czasów wojen.
-! Zul'jin's Blindfold | Opaska na jedno oko. Kto ją założy, widzi tym drugim zaskakująco dużo. | war=3% | Oko Amani | war=28% march=30% | 8 | i50 u60 | 42
-! Amani Hexstick | Kij, od którego ludzie zaczynają kumkać. Straż celna chce mieć drugi. | i1 u1 | Wielki urok | yield:gold=30% i8 u10 | 12 | i40 m60 | 44
-! Drum of the Four Beasts | Bęben z czterech skór. Gdy bije, cała ulica idzie w jednym rytmie. | march=5% | Rytm czterech bestii | march=60% refill=100% armyCapacity=1 | 10 | i50 f120 | 42
-! Tome of the Loa | Księga z kory. Strony przewracają się same, jeśli zostawić obok rybę. | research:society=5% | Mądrość loa | research:society=60% growth=30% | 12 | i50 u70 | 46
-! Heart of the Amani Forest | Nasienie, które zakwita w dłoni. Ogrodnicy podchodzą do niego na kolanach. | yield:wood=6% yield:food=4% | Puszcza się budzi | yield:wood=70% yield:food=40% | 12 | i40 w80 | 44
+* talzira | Tal'zira, Keeper of Jarred Winds | humanoid | Na szczycie schodów stoi trollica pośród glinianych dzbanów. W każdym siedzi jeden wiatr i każdy ma jej za złe. | Dzbany pękają, wiatry rozchodzą się na wszystkie strony i nagle widać niebo.
+% Dzban z zachodnim wiatrem | Zakorkowany. Rybacy przychodzą rano i przykładają ucho. | yield:food=8%
+* grummjal | Grumm'jal the Stairkeeper | humanoid | Dozorca zna tu każdy stopień po imieniu i od sześćdziesięciu lat schodzi gościom naprzeciw. Żaden jeszcze nie wszedł. | Grumm'jal siada na najniższym stopniu i mówi, że teraz nasza zmiana.
+% Futro dozorcy | Leży przed kominkiem w galerii. Czasem jest cieplejsze, niż powinno być futro. | refill=12%
+* sazzika | Firedancer Sazz'ika | humanoid | Tancerka rysuje stopą ogniste litery. Jeśli dokończy zdanie, spłonie cały plac. | Zdanie urywa się w połowie i gaśnie z cichym trzaskiem.
+% Wachlarz Sazz'iki | Świece zapalają się od niego same. Służba go nie lubi. | research:magic=5%
+* vekhlin | Vekh'lin and Her Shadow | beast | Łowczyni przyszła sama, ale jej cień ma cztery łapy i pędzelki na uszach. | Cień kładzie się obok swojej pani i oboje zamykają oczy.
+% Pazur cienia | Tnie wszystko poza rękawiczką, w której go przyniesiono. | war=3%
+* yarmok | Yar'mok the Borrower | undead | Chudy czarownik nie zna ani jednego własnego zaklęcia. Zna za to wszystkie nasze i obiecuje oddać. | Pożyczone zaklęcia wracają do właścicieli, każde trochę zawstydzone.
+% Laska Yar'moka | Szepcze imiona wierzycieli. Odkąd stoi w galerii, zna też imię kustosza. | research:magic=4% u2
+* amarzul | Amar'zul, the Last Drum | humanoid | Stary wódz odkłada koronę, siada do największego bębna i uderza raz. Las robi krok w naszą stronę. | Pałeczka wypada mu z dłoni. Las cichnie pierwszy raz od czasów wojen i cofa się o krok.
+! Crown Left on the Drum | Korona, którą odłożono do bębnienia. Kto ją założy, słyszy, kto w pokoju się boi. | war=3% | Las robi krok | war=28% march=30% | 8 | i50 u60 | 42
+! Yar'mok's Promissory Note | Weksel na wszystko, co kiedykolwiek pożyczono. Bankierzy bledną i proszą o kopię. | i1 u1 | Czas zwrotów | yield:gold=30% i8 u10 | 12 | i40 m60 | 44
+! The Walking Drum | Bęben na czterech nogach. Gdy bije, cała ulica idzie w jednym rytmie. | march=5% | Rytm lasu | march=60% refill=100% armyCapacity=1 | 10 | i50 f120 | 42
+! Bark-Bound Almanac | Księga z kory. Strony przewracają się same, jeśli zostawić obok rybę. | research:society=5% | Mądrość kory | research:society=60% growth=30% | 12 | i50 u70 | 46
+! Seed of the Unbowed Forest | Nasienie, które zakwita w dłoni. Ogrodnicy podchodzą do niego na kolanach. | yield:wood=6% yield:food=4% | Puszcza się budzi | yield:wood=70% yield:food=40% | 12 | i40 w80 | 44
 == 1
 # Bębny w lesie | Bębny nie przestają. Dobosz twierdzi, że to rozmowa i że właśnie mówią o nas.
 > Dołączyć się ?55 | Nasz dobosz mówi im, że jesteśmy na drugim końcu lasu. | weak9 | Nasz dobosz przypadkiem ogłosił święto. | hurt5
@@ -30,7 +30,7 @@ guards: Wojownicy Amani | Oszczepnicy Amani
 > Otworzyć i zaprosić | Zabiera książkę i klatkę. „Dobre drewno”. | scout w15
 # Ziarno za talizman | Stara trollica przy ścieżce wymienia ziarno na talizmany. Mówi, że wojna jej nie obchodzi, a handel tak.
 > Kupić kilkanaście | Od tej chwili strzały jakoś nas omijają. | f-20 weak7
-> Zapytać o wodza ?60 | „Nalorakk schodzi zawsze sam. Za bardzo lubi schody”. | weak9 | „Pytanie kosztuje”. Kosztowało. | g-15
+> Zapytać o wodza ?60 | „Dozorca schodzi zawsze sam. Nikomu nie ufa ze schodami”. | weak9 | „Pytanie kosztuje”. Kosztowało. | g-15
 # Ślepy zaułek | Ścieżka kończy się przy totemie. Totem ma dziurę na wysokości ust i pachnie żywicą.
 > Wrzucić monetę | Totem mlaska i odsuwa się od przejścia. | g-3 days-3
 > Szarpnąć go ?50 | Pod spodem jest schowek myśliwych. | item | Pod spodem są myśliwi. | hurt6
@@ -39,12 +39,12 @@ guards: Wojownicy Amani | Oszczepnicy Amani
 > Nieść w hełmie do kapelana | Do wieczora przechodzi. Muchy lubi do dziś. | heal4 xp5
 # Miód z drzewa | Z pękniętego pnia cieknie miód, a pszczoły są zajęte kłótnią z niedźwiedziem.
 > Podstawić wiadra | Niedźwiedź też bierze jedno. Sprawiedliwie. | f35 heal5
-> Pomóc niedźwiedziowi | Nalorakk poczuje się dziś mniej kochany. | weak7
+> Pomóc niedźwiedziowi | Okazuje się, że służył w straży schodów. Dziś bierze wolne. | weak7
 # Kamień z dawnych wojen | Na polanie stoi elfi obelisk z wyliczonymi latami wojen z trollami. Kolumn jest za dużo.
 > Dopisać dzisiejszy rok | Kamieniarz robi to ładnie i bez triumfu. | u20
 > Przepisać daty | Historycy kłócą się o nie do dziś. | rs30
 == 2
-# Schody w dół | Nalorakk schodził do nas sam, więc na górze wszystko zostało otwarte.
+# Schody w dół | Grumm'jal schodził do nas z kluczami w ręku, więc na górze wszystko zostało otwarte.
 > Wejść i rozejrzeć się | Spiżarnie, skóry i bardzo dużo łososia. | f40 d15
 > Biec, póki otwarte ?65 | Straż zatrzaskuje drzwi za nami, nie przed nami. | days-3 | Zatrzaskuje w samą porę. | hurt5
 # Tropy w popiele | Na ścieżce leży popiół z rytuału. Odcisnęły się w nim ślady wielu małych stóp.
@@ -53,13 +53,13 @@ guards: Wojownicy Amani | Oszczepnicy Amani
 # Ogniste koło | Ktoś narysował na placu krąg z olejem i zapomniał podpalić.
 > Przerysować go gdzie indziej | Tancerz ognia wejdzie jutro w złe miejsce. | weak9
 > Podpalić dla próby ?55 | Teraz wiemy, jak szybko biegnie ogień. Szybciej niż kapral. | weak6 xp6 | Olej był też na naszych butach. | hurt6
-# Jaja smoczych jastrzębi | Cały stos jaj, jeszcze ciepłych, przygotowanych na bitwę. Pilnuje ich senny troll z łopatą.
+# Jaja smoczych jastrzębi | Kosz jaj, jeszcze ciepłych, wyniesionych z gniazd na ognisty pokaz. Pilnuje ich senny troll z łopatą.
 > Zabrać jaja po cichu ?60 | Troll wzrusza ramionami. Jemu też się nie podobał ten plan. | weak10 | Wykluły się w workach. | hurt6
-> Schłodzić wodą ze strumienia | Nie wyklują się dziś. Może nigdy. | weak6
+> Odnieść do gniazd | Smocze jastrzębie patrzą nam na ręce, a potem przestają patrolować. | weak6
 # Hamak | Między drzewami wisi hamak tak dobry, że żołnierze ustawiają się w kolejkę.
 > Kwadrans dla każdego | Kolejka porusza się wolno i z chrapaniem. | heal16 days+1
 > Zabrać hamak do lazaretu | Lekarz twierdzi, że to on jest najbardziej chory. | heal8
-# Opowieść o Zul'jinie | Jeniec opowiada, jak Zul'jin sam odciął sobie rękę, żeby uciec z niewoli.
+# Opowieść o wodzu | Jeniec opowiada, jak mały Amar'zul bębnił trzy dni i trzy noce, aż do oblężonej wioski przyszła pomoc.
 > Zapisać | Wróg, który ma historię, bije mocniej. Lepiej ją znać. | rs20 weak3
 > Dać mu jeść i puścić | Opowie dalej także o nas. | u16
 # Spór o łuk | Dwie kompanie znalazły jeden łuk Amani, piękny jak grzech.
@@ -71,12 +71,12 @@ guards: Wojownicy Amani | Oszczepnicy Amani
 == 3
 # Rysie na gałęziach | Cztery rysie idą nad nami po gałęziach. Zatrzymują się, gdy my się zatrzymujemy.
 > Rzucić rybę | Od tej pory idą przed nami. | f-8 days-2
-> Patrzeć im w oczy ?50 | Mrugają pierwsze. Halazzi poczuł to w kościach. | weak9 | Mrugnęliśmy. | hurt5
+> Patrzeć im w oczy ?50 | Mrugają pierwsze. Vekh'lin poczuła to w kościach. | weak9 | Mrugnęliśmy. | hurt5
 # Maść z pokrzywy | Zielarka z taborów znalazła roślinę, która goi rany i swędzi jak sumienie.
 > Smarować wszystkich | Obóz drapie się całą noc. Rano nikt nie kuleje. | heal20
 > Zachować na handel | Aptekarze biorą całość i pytają, gdzie rośnie. | g30 rs10
-# Dwa cienie rysia | Na ścianie świątyni namalowano wodza i rysia. Farba jest świeża tylko na rysiu.
-> Zdrapać rysia | Halazzi będzie dziś trochę bardziej człowiekiem. | weak8
+# Dwa cienie rysia | Na ścianie świątyni namalowano łowczynię i rysia. Farba jest świeża tylko na rysiu.
+> Zdrapać rysia | Vekh'lin będzie dziś trochę bardziej sama. | weak8
 > Domalować trzecią postać | To my. Wyszliśmy korzystnie. | might7
 # Pająk w namiocie | W namiocie dowódcy siedzi pająk wielkości pieska. Jest spokojny. Dowódca mniej.
 > Zostawić pająka | Tej nocy w całym obozie nie ma ani jednego komara. | heal9
@@ -95,17 +95,17 @@ guards: Wojownicy Amani | Oszczepnicy Amani
 > Zdjąć wszystkie ?45 | Szósta maska przynosi szczęście temu, kto się nie boi. | g60 item | Szósta maska gryzie. | hurt7
 == 4
 # Czaszka z gębą | Przy drodze stoi czaszka na kiju. Mówi: „Dalej nie”. Potem: „No dobrze, ale nie mówcie, że ode mnie”.
-> Zapytać o Malacrassa | „Kradnie sztuczki. Nie pokazujcie mu najlepszych”. | weak9
+> Zapytać o Yar'moka | „Pożycza sztuczki. Nie pokazujcie mu najlepszych”. | weak9
 > Zabrać ze sobą | Gada całą drogę. Morale o dziwo rośnie. | might5 u8
 # Kradziony ogień | Nasz mag zgubił zaklęcie. Dosłownie: pamiętał je rano, a teraz pstryka palcami i nic.
-> Szukać złodzieja ?50 | Uczeń Hex Lorda ma pełną torbę cudzych zaklęć. Oddaje z nawiązką. | m40 weak5 | Uczeń ma też naszą ognistą kulę. | hurt6
+> Szukać złodzieja ?50 | Uczeń Yar'moka ma pełną torbę cudzych zaklęć. Oddaje z nawiązką. | m40 weak5 | Uczeń ma też naszą ognistą kulę. | hurt6
 > Nauczyć maga od nowa | Trzy dni przyspieszone do jednego. Mag chce podwyżki. | days+1 might5
 # Sadzawka odbić | W sadzawce odbijają się nasze twarze, tylko starsze. Wszyscy mają mniej włosów.
 > Nie patrzeć | Kilku patrzyło. Kupują teraz kapelusze. | heal6
 > Patrzeć do końca ?55 | Na dnie leżą ofiary złożone loa: monety i kły. | g55 | Odbicie sierżanta wyszło na brzeg. Szkoda opowiadać. | hurt5
 # Laleczki | Na sznurku wiszą laleczki. Jedna ma hełm naszego generała i szpilkę w plecach.
 > Wyjąć szpilkę | Generał prostuje się i pyta, czemu wszyscy się na niego gapią. | heal12
-> Zrobić laleczkę Malacrassa ?50 | Krzywa, ale jego. Szpilek mamy dużo. | weak10 | Ktoś pomylił laleczki. | hurt6
+> Zrobić laleczkę Yar'moka ?50 | Krzywa, ale jego. Szpilek mamy dużo. | weak10 | Ktoś pomylił laleczki. | hurt6
 # Deszcz żab | Pada deszcz. Żab. Każda kumka coś, co brzmi jak nazwisko.
 > Pozbierać do beczek | Kucharz nie pyta, tylko ostrzy nóż. | f35
 > Przeczekać pod tarczami | Bębnienie żab o tarcze przechodzi do legendy pułku. | heal6 u10
@@ -121,9 +121,9 @@ guards: Wojownicy Amani | Oszczepnicy Amani
 == 5
 # Cztery ołtarze | Przed świątynią stoją cztery ołtarze: orła, niedźwiedzia, jastrzębia i rysia. Wszystkie puste i niecierpliwe.
 > Złożyć na każdym chleb | Bogowie Amani nie wiedzą, po czyjej stronie dziś są. | f-15 weak9
-> Przewrócić je ?50 | Zul'jin zostaje bez połowy swoich postaci. | weak11 | Bogowie zauważyli. | hurt6 strong4
-# Oko na sznurku | Jeniec przysięga, że Zul'jin trzyma na sznurku swoje dawne oko i czasem z nim rozmawia.
-> Podejść od strony ślepego oka | Nikt nie nazwie tego rycerskim, ale wszyscy nazwą skutecznym. | weak9
+> Zabrać z nich bębenki ?50 | Amar'zul woła swoich bogów i nikt nie słyszy. | weak11 | Bogowie zauważyli. | hurt6 strong4
+# Głuche ucho | Jeniec przysięga, że Amar'zul od lat nie słyszy na lewe ucho. Za dużo bębnów, za blisko.
+> Podejść od lewej | Nikt nie nazwie tego rycerskim, ale wszyscy nazwą skutecznym. | weak9
 > Nie wykorzystywać tego | Armia lubi mieć dowódcę, którego można lubić. | might8 u10
 # Bitwa na wyzwiska | Z murów Amani krzyczą o naszych matkach. Mają zaskakująco dokładne informacje.
 > Odpowiedzieć ?60 | Nasza kucharka wygrywa trzy rundy. Na murach słychać brawa. | might9 | Nasza kucharka się rozpłakała. Ich wina. | hurt3 might4
@@ -141,5 +141,5 @@ guards: Wojownicy Amani | Oszczepnicy Amani
 > Mieszać w prawo | Wywar odwagi, przepis na odwrocie. | might8
 > Mieszać w lewo ?35 | Wywar czegoś dużo lepszego. | might14 heal10 | Napis miał rację. | hurt7
 # Ostatni bęben | Bębny milkną wszystkie naraz. Został tylko jeden, powolny, jak serce.
-> Odnaleźć bębniarza ?55 | To stary troll. Oddaje pałeczki bez słowa. Teraz nic nie bije dla Zul'jina. | weak10 | Znalazł nas pierwszy. | hurt5
+> Odnaleźć bębniarza ?55 | To stary troll. Oddaje pałeczki bez słowa. Teraz nic nie bije dla Amar'zula. | weak10 | Znalazł nas pierwszy. | hurt5
 > Iść w ten rytm | Wchodzimy pod świątynię jak jego własna armia. | days-1 might6

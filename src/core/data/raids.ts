@@ -56,7 +56,7 @@ export interface RaidDef {
   name: string;
   city: Id;
   /** Picks the look of the raid window and of the battlefield. */
-  theme: "fire" | "dragon" | "jungle" | "sand" | "tower" | "sun" | "time" | "temple" | "cave";
+  theme: "fire" | "dragon" | "jungle" | "sand" | "tower" | "sun" | "time" | "temple" | "hive" | "cave";
   tagline: string;
   description: string;
   /** Suggested army power for the first boss on Normal. */

@@ -1,5 +1,5 @@
 /* Raids: one drawn stage per raid, its halls on a winding way down, and the light of the place on everything. */
-.raid-panel { position: absolute; z-index: 8; inset: var(--hud-top) 12px 18px var(--panel-left); display: flex; flex-direction: column; overflow: hidden; }
+.game .raid-panel { position: absolute; z-index: 8; inset: var(--hud-top) 12px 18px var(--panel-left); display: flex; flex-direction: column; overflow: hidden; }
 .raid-none { padding: 30px; }
 .raid-cols { display: grid; grid-template-columns: 236px minmax(0, 1fr); flex: 1; min-height: 0; }
 .raid-list { display: flex; flex-direction: column; gap: 5px; padding: 8px; overflow: auto; background: #0b0908; border-right: 1px solid #5d4529; }
@@ -125,7 +125,7 @@
 .raid-empty { display: grid; place-items: center; min-height: 96px; font-size: 13px; color: #a89474; border: 1px dashed #6b573b; border-radius: 4px; }
 
 /* The window in the corner. */
-.raid-watch { position: absolute; right: 12px; bottom: 84px; z-index: 6; width: 262px; max-height: 46vh; overflow: hidden auto; }
+.game .raid-watch { position: absolute; right: 12px; bottom: 104px; z-index: 6; width: 262px; max-height: 46vh; overflow: hidden auto; }
 .raid-watch > .titlebar { width: 100%; padding: 3px 10px; font: inherit; font-size: 13px; color: var(--brass-hi); border: 0; cursor: pointer; }
 .raid-watch > .titlebar span { margin-left: auto; font-size: 17px; }
 .raid-watch section { padding: 0 9px 9px; border-top: 1px solid #0008; }
@@ -141,10 +141,10 @@
 .raid-watch-orders button { padding: 5px 4px; font: inherit; font-size: 13px; color: #ffe9b8; background: linear-gradient(#5c3a22, #3a2415); border: 1px solid #a9781f; border-radius: 3px; cursor: pointer; }
 .raid-watch-orders button:hover:not(:disabled) { background: #7a4c2b; }
 .raid-watch-orders button:disabled { color: #aa9c86; background: #2d2723; border-color: #554a3e; cursor: not-allowed; }
-.game:has(> .raid-watch) > .outliner { max-height: calc(100% - var(--hud-top) - 350px); }
+.game:has(> .raid-watch) > .outliner { max-height: calc(100% - var(--hud-top) - 370px); }
 
 /* Events inside a raid carry its stage; the end of a battle has a window of its own. */
-.story-picture:has(> .raid-scene) { position: relative; height: 150px; margin: -12px -20px 12px; border-bottom: 1px solid #5d3d1c; }
+.story-picture:has(> .raid-scene) { position: relative; height: 150px; margin: 4px -20px 12px; border-top: 1px solid #5d3d1c; border-bottom: 1px solid #5d3d1c; }
 .raid-report { width: min(640px, 100%); overflow: hidden; color: var(--ink); }
 .raid-report-top { position: relative; display: grid; justify-items: center; align-content: end; min-height: 235px; padding: 22px 20px 14px; text-align: center; }
 .raid-report-top > :is(span, h2, p) { position: relative; text-shadow: 0 2px 6px #000, 0 0 14px #000; }
@@ -183,7 +183,7 @@
 @media (max-width: 700px) {
   .raid-halls b { display: none; }
   .raid-medal { width: 34px; height: 34px; }
-  .raid-watch { bottom: 52px; }
+  .game .raid-watch { bottom: 52px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .raid-light, .raid-sparks i, .raid-halls .next .raid-medal, .raid-torch, .raid-pedestal.awake .raid-relic, .raid-report .raid-medal.big, .raid-prize { animation: none; }

@@ -11,6 +11,8 @@ const LABELS: Record<string, string> = {
   armyCapacity: "pkt limitu dowodzenia armii", militaryCapacity: "pkt limitu wojskowego",
 };
 
+const num = (x: number) => x.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
+
 /** What a trophy or an artifact gives, line by line. `mul` is the Heroic share. */
 export function giftLines(content: ContentDef, gift: { bonuses?: RaidBonuses; income?: ResourceBag }, mul = 1): string[] {
   const pct = (x: number) => `${Math.round(x * mul * 100)}%`;
@@ -18,13 +20,13 @@ export function giftLines(content: ContentDef, gift: { bonuses?: RaidBonuses; in
     ...Object.entries(gift.bonuses ?? {}).map(([key, v]) => {
       const [kind, id] = key.split(":");
       if (key === "upkeep") return `−${pct(v)} kosztu utrzymania armii`;
-      if (key === "armyCapacity" || key === "militaryCapacity") return `+${v * mul} ${LABELS[key]}`;
+      if (key === "armyCapacity" || key === "militaryCapacity") return `+${num(v * mul)} ${LABELS[key]}`;
       if (kind === "yield") return `+${pct(v)} produkcja: ${content.resources.find((r) => r.id === id)?.name ?? id}`;
       if (kind === "output") return `+${pct(v)} wydajność: ${content.buildings.find((b) => b.id === id)?.name ?? id}`;
       if (kind === "research") return `+${pct(v)} tempo badań: ${RESEARCH_FIELDS[id as ResearchField]?.name ?? id}`;
       return `+${pct(v)} ${LABELS[key] ?? key}`;
     }),
-    ...Object.entries(gift.income ?? {}).map(([k, v]) => `+${(v ?? 0) * mul} ${content.resources.find((r) => r.id === k)?.name ?? k} co miesiąc`),
+    ...Object.entries(gift.income ?? {}).map(([k, v]) => `+${num((v ?? 0) * mul)} ${content.resources.find((r) => r.id === k)?.name ?? k} co miesiąc`),
   ];
 }
 

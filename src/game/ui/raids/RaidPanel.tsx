@@ -120,7 +120,7 @@ export function spots(n: number): [number, number][] {
   if (n === 1) return [[66, 56]];
   return Array.from({ length: n }, (_, i) => {
     const t = i / (n - 1);
-    return [9 + t * 82, 40 + t * 22 + (i % 2 ? 13 : -11)];
+    return [9 + t * 82, 43 + t * 19 + (i % 2 ? 13 : -9)];
   });
 }
 
@@ -131,7 +131,7 @@ function Descent({ engine, raid, run }: { engine: Engine; raid: RaidDef; run?: R
   const line = (pts: [number, number][]) => pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("");
   // Where the torch is: on the way it moves on day by day.
   const from = all[Math.min(boss, all.length - 1)], to = all[Math.min(boss + 1, all.length - 1)];
-  const way = run?.phase === "way" ? Math.max(0.12, Math.min(0.8, 1 - daysLeft(run) / 20)) : 0.82;
+  const way = run?.phase === "way" ? Math.max(0.12, Math.min(0.8, 1 - daysLeft(run) / 20)) : 0.7;
   const here = [from[0] + (to[0] - from[0]) * way, from[1] + (to[1] - from[1]) * way];
   const shown = open === undefined ? undefined : raid.bosses[open];
   return (

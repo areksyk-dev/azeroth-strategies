@@ -54,7 +54,7 @@
    "city": "s_zul_gurub",
    "theme": "jungle",
    "tagline": "Dżungla modli się do krwi.",
-   "description": "Świątynne miasto Gurubashi Trolls w Stranglethorn. Kapłani zwierzęcych loa mieli powstrzymać Hakkara, Boga Krwi, a skończyli jako jego słudzy. Najlepsza pierwsza wyprawa dla armii.",
+   "description": "Świątynne miasto Gurubashi Trolls w Stranglethorn. Kapłani karmili tu coś pod piramidą, aż przestało prosić i zaczęło żądać. Najlepsza pierwsza wyprawa dla armii.",
    "power": 2600,
    "room": 12,
    "guards": [
@@ -63,44 +63,44 @@
    ],
    "bosses": [
     {
-     "id": "jeklik",
-     "name": "High Priestess Jeklik",
+     "id": "kazramel",
+     "name": "Kazra'mel, the Ninth Drum",
      "kind": "humanoid",
-     "text": "Pod sklepieniem świątyni wisi kapłanka nietoperza, głową w dół, i liczy nas szeptem.",
-     "fall": "Nietoperze wylatują przez dach, a świątynia pierwszy raz jest cicha.",
+     "text": "Stary troll siedzi między ośmioma bębnami i gra na wszystkich naraz. Dziewiątym są nasze serca.",
+     "fall": "Bębny milkną po kolei, a ostatnie serce wraca do własnego rytmu.",
      "trophy": {
-      "id": "t_jeklik",
-      "name": "Skrzydła Jeklik",
-      "text": "Peleryna z błony nietoperza. Kto ją nosi, zasypia dopiero o świcie.",
+      "id": "t_kazramel",
+      "name": "Pałeczki Kazra'mela",
+      "text": "Kto trzyma je w kieszeni, chodzi szybciej i nie wie dlaczego.",
       "bonuses": {
        "march": 0.04
       }
      }
     },
     {
-     "id": "venoxis",
-     "name": "High Priest Venoxis",
+     "id": "issiltha",
+     "name": "Issil'tha the Shed Skin",
      "kind": "humanoid",
-     "text": "Kapłan węża siedzi pośród syczących kobr i uśmiecha się samymi zębami.",
-     "fall": "Węże wracają do traw, a trawa jeszcze długo faluje.",
+     "text": "Kapłanka zrzuca skórę po każdym pytaniu i za każdym razem jest o dziesięć lat młodsza.",
+     "fall": "Z ostatniej skóry wychodzi mała dziewczynka, kłania się i ucieka w trawę.",
      "trophy": {
-      "id": "t_venoxis",
-      "name": "Jad Venoxisa",
-      "text": "Fiolka z zielonym jadem. Apteka płaci za to, że w ogóle może na nią patrzeć.",
+      "id": "t_issiltha",
+      "name": "Siódma skóra Issil'thy",
+      "text": "Lekka, sucha i trochę pachnie latem. Apteka płaci za to, że może ją oglądać.",
       "bonuses": {
        "research:society": 0.05
       }
      }
     },
     {
-     "id": "marli",
-     "name": "High Priestess Mar'li",
+     "id": "nizabba",
+     "name": "Ni'zabba the Weaver",
      "kind": "spider",
-     "text": "Kapłanka pająka schodzi po nitce tak cienkiej, że wygląda, jakby stała w powietrzu.",
-     "fall": "Nitka pęka i dopiero teraz widać, ile jej tu było.",
+     "text": "Tkaczka o ośmiu cierpliwych rękach ma na krośnie całą naszą drogę. Właśnie dochodzi do dzisiejszego dnia.",
+     "fall": "Krosno pęka, a z płótna wysypują się guziki, monety i trzy zaginione drogowskazy.",
      "trophy": {
-      "id": "t_marli",
-      "name": "Szpula Mar'li",
+      "id": "t_nizabba",
+      "name": "Szpula Ni'zabby",
       "text": "Nić, której nie przecina nic poza cierpliwością. Krawcy się o nią modlą.",
       "bonuses": {
        "yield:goods": 0.08
@@ -108,14 +108,14 @@
      }
     },
     {
-     "id": "mandokir",
-     "name": "Bloodlord Mandokir",
+     "id": "razgorim",
+     "name": "Raz'gorim the Headcount",
      "kind": "humanoid",
-     "text": "Bloodlord wjeżdża na raptorze Ohgan. „Mam na ciebie oko”. I naprawdę patrzy na każdego po kolei.",
-     "fall": "Ohgan kładzie łeb na piersi swojego pana. Nikt nie wiwatuje przez dobrą chwilę.",
+     "text": "Wódz liczy nas z siodła starej raptorzycy Tikki, każdego osobno i na głos. Przy ostatnim uśmiecha się i sięga po farbę.",
+     "fall": "Tikka kładzie łeb na piersi swojego pana. Nikt nie wiwatuje przez dobrą chwilę.",
      "trophy": {
-      "id": "t_mandokir",
-      "name": "Siodło Ohgana",
+      "id": "t_razgorim",
+      "name": "Siodło Tikki",
       "text": "Pasuje tylko na raptora i na bardzo odważnego konia.",
       "bonuses": {
        "war": 0.03
@@ -123,44 +123,44 @@
      }
     },
     {
-     "id": "madness",
-     "name": "Edge of Madness",
-     "kind": "humanoid",
-     "text": "Przy urnach czeka jeden z czterech szaleńców dawnej dżungli. Nigdy nie wiadomo który, on też nie wie.",
-     "fall": "Szept w urnach milknie i ktoś z nas mówi „nareszcie”, choć nikt nie pamięta kto.",
+     "id": "fourth_urn",
+     "name": "The Voice in the Fourth Urn",
+     "kind": "undead",
+     "text": "Trzy urny są puste, a z czwartej ktoś wychodzi, choć jest za duży, żeby się w niej zmieścić.",
+     "fall": "Głos wraca do urny i prosi, żeby zakręcić.",
      "trophy": {
-      "id": "t_madness",
-      "name": "Urna szaleństwa",
-      "text": "Kto w niej posłucha szumu, słyszy własne pomysły, tylko lepsze.",
+      "id": "t_fourth_urn",
+      "name": "Czwarta urna",
+      "text": "Zakręcona. Kto przyłoży ucho, słyszy własne pomysły, tylko lepsze.",
       "bonuses": {
        "research:magic": 0.04
       }
      }
     },
     {
-     "id": "thekal",
-     "name": "High Priest Thekal",
-     "kind": "beast",
-     "text": "Kapłan tygrysa ma u boku dwóch braci. Kiedy jeden pada, pozostali go podnoszą.",
-     "fall": "Wszyscy trzej padają w jednej chwili, tak jak mówi zakład.",
+     "id": "zulrahi",
+     "name": "The Zul'rahi Brothers",
+     "kind": "humanoid",
+     "text": "Trzej łowcy jedzą z jednej miski i walczą jedną myślą. Trzeba je rozdzielić, zanim one rozdzielą nas.",
+     "fall": "Miska pęka na trzy równe części. Każdy dostaje swoją pierwszy raz w życiu.",
      "trophy": {
-      "id": "t_thekal",
-      "name": "Kły Thekala",
-      "text": "Dwa sztylety z tygrysich kłów. Zawsze leżą tak, żeby było je widać z drzwi.",
+      "id": "t_zulrahi",
+      "name": "Miska trzech braci",
+      "text": "Sklejona. Rekruci jedzą z niej w dniu przysięgi i przestają się kłócić.",
       "bonuses": {
        "training": 0.06
       }
      }
     },
     {
-     "id": "gahzranka",
-     "name": "Gahz'ranka",
+     "id": "gobluun",
+     "name": "Gob'luun, the River's Appetite",
      "kind": "aquatic",
-     "text": "Woda w rzece się podnosi, a potem wychodzi na brzeg i ma zęby.",
+     "text": "Rzeka przestaje płynąć i patrzy. Potem wychodzi na brzeg i ma zęby.",
      "fall": "Bestia opada na dno. Rybacy przysięgają, że poziom rzeki spadł o łokieć.",
      "trophy": {
-      "id": "t_gahzranka",
-      "name": "Łuska Gahz'ranki",
+      "id": "t_gobluun",
+      "name": "Łuska Gob'luuna",
       "text": "Można z niej zrobić dach. Zrobiliśmy.",
       "bonuses": {
        "yield:food": 0.07
@@ -168,29 +168,29 @@
      }
     },
     {
-     "id": "arlokk",
-     "name": "High Priestess Arlokk",
+     "id": "shokiri",
+     "name": "Sho'kiri of the Quiet Paws",
      "kind": "beast",
-     "text": "Kapłanka pantery znika, zanim zdążymy ją policzyć. Za to panter przybywa.",
-     "fall": "Pantery siadają i zaczynają się myć, jakby nic się nie stało.",
+     "text": "Łowczyni pożycza cienie od swoich panter i nosi je po trzy naraz. Nie wiadomo, który z nich ma nóż.",
+     "fall": "Cienie wracają do właścicielek, a pantery siadają i zaczynają się myć.",
      "trophy": {
-      "id": "t_arlokk",
-      "name": "Gong Arlokk",
-      "text": "Kto w niego uderzy, ten zostaje zauważony. Idealny do jadalni.",
+      "id": "t_shokiri",
+      "name": "Dzwonek Sho'kiri",
+      "text": "Jedyny, którego nie słychać. Idealny do jadalni.",
       "bonuses": {
        "growth": 0.05
       }
      }
     },
     {
-     "id": "jindo",
-     "name": "Jin'do the Hexxer",
+     "id": "mezzdolan",
+     "name": "Mezz'dolan, the Lender of Faces",
      "kind": "humanoid",
-     "text": "Szaman w masce tańczy między totemami. Zaczarowani żołnierze już tańczą razem z nim.",
+     "text": "Czarownik zdejmuje twarz z haka i zakłada ją jak kapelusz. Wygląda teraz jak ktoś, kogo lubimy.",
      "fall": "Maska pęka na dwoje i każda połówka robi inną minę.",
      "trophy": {
-      "id": "t_jindo",
-      "name": "Maska Jin'do",
+      "id": "t_mezzdolan",
+      "name": "Zapasowa twarz",
       "text": "Zmienia minę, gdy ktoś kłamie. Kupcy proszą o drugie wejście do galerii.",
       "bonuses": {
        "yield:gold": 0.05
@@ -198,25 +198,25 @@
      }
     },
     {
-     "id": "hakkar",
-     "name": "Hakkar the Soulflayer",
+     "id": "xulmora",
+     "name": "Xul'mora, the Thirst Below",
      "kind": "undead",
-     "text": "Na szczycie piramidy unosi się Bóg Krwi. „Duma zwiastuje upadek waszego świata”.",
-     "fall": "Krew Boga wsiąka w stopnie, a z całej dżungli odzywa się naraz każdy ptak."
+     "text": "Szczyt piramidy otwiera się jak usta. Tego, co przez wieki poili kapłani, nie zadowala już kielich, tylko rzeka.",
+     "fall": "Pragnienie zapada się w głąb piramidy, a z całej dżungli odzywa się naraz każdy ptak."
     }
    ],
    "artifacts": [
     {
-     "id": "a_heart_of_hakkar",
-     "name": "Heart of Hakkar",
-     "text": "Serce boga w skrzyni z żelaza. Rzucone w morze w Yojamba Isle poniosłoby się echem po całym świecie.",
+     "id": "a_cup_of_the_last_offering",
+     "name": "Cup of the Last Offering",
+     "text": "Kielich, który od środka jest zawsze suchy. Trzymamy go z daleka od lazaretu.",
      "passive": {
       "bonuses": {
        "refill": 0.08
       }
      },
      "active": {
-      "name": "Spirit of Zandalar",
+      "name": "Oddany dług",
       "bonuses": {
        "war": 0.2,
        "march": 0.35,
@@ -231,8 +231,8 @@
      "cooldown": 40
     },
     {
-     "id": "a_zin_rokh_destroyer_of_worlds",
-     "name": "Zin'rokh, Destroyer of Worlds",
+     "id": "a_zan_thuul_the_long_argument",
+     "name": "Zan'thuul, the Long Argument",
      "text": "Miecz większy od posła, który go odbierał. Poseł nadal ma ukłon do ziemi.",
      "passive": {
       "bonuses": {
@@ -240,7 +240,7 @@
       }
      },
      "active": {
-      "name": "Upadek światów",
+      "name": "Ostatnie słowo",
       "bonuses": {
        "war": 0.32
       },
@@ -253,8 +253,8 @@
      "cooldown": 40
     },
     {
-     "id": "a_primal_hakkari_idol",
-     "name": "Primal Hakkari Idol",
+     "id": "a_idol_of_the_greedy_moon",
+     "name": "Idol of the Greedy Moon",
      "text": "Bożek, który patrzy zawsze na najbogatszego w pokoju.",
      "passive": {
       "bonuses": {
@@ -262,7 +262,7 @@
       }
      },
      "active": {
-      "name": "Danina Gurubashi",
+      "name": "Danina księżyca",
       "bonuses": {
        "yield:gold": 0.45
       },
@@ -278,16 +278,16 @@
      "cooldown": 42
     },
     {
-     "id": "a_zandalarian_hero_charm",
-     "name": "Zandalarian Hero Charm",
-     "text": "Naszyjnik od trolli z Zandalar. „Dla bohaterów”. W liczbie mnogiej, bardzo proszę.",
+     "id": "a_necklace_of_nine_songs",
+     "name": "Necklace of Nine Songs",
+     "text": "Dziewięć kłów i dziewięć pieśni. Ósmej nikt nie śpiewa przy dzieciach.",
      "passive": {
       "bonuses": {
        "xp": 0.1
       }
      },
      "active": {
-      "name": "Pieśń bohaterów",
+      "name": "Dziewiąta pieśń",
       "bonuses": {
        "xp": 0.8,
        "training": 0.4,
@@ -302,9 +302,9 @@
      "cooldown": 42
     },
     {
-     "id": "a_pristine_enchanted_zuldazar_clay",
-     "name": "Pristine Enchanted Zuldazar Clay",
-     "text": "Glina, z której kiedyś lepiono miasta. Naczynia z niej nigdy nie są puste do końca.",
+     "id": "a_clay_of_the_first_stair",
+     "name": "Clay of the First Stair",
+     "text": "Glina, z której ulepiono pierwszy stopień piramidy. Naczynia z niej nigdy nie są puste do końca.",
      "passive": {
       "bonuses": {
        "construction": 0.05,
@@ -343,14 +343,14 @@
    ],
    "bosses": [
     {
-     "id": "kurinnaxx",
-     "name": "Kurinnaxx",
+     "id": "tshakkar",
+     "name": "Tshakkar, the Dune That Walks",
      "kind": "spider",
-     "text": "Z piasku wychodzi pająkowaty kolos i strzepuje z grzbietu wydmę.",
-     "fall": "Kolos zagrzebuje się w piasek ostatni raz, tym razem niecały.",
+     "text": "Wydma wstaje, strzepuje z grzbietu dwie palmy i okazuje się mieć szczypce.",
+     "fall": "Wydma kładzie się ostatni raz i tym razem jest już tylko wydmą.",
      "trophy": {
-      "id": "t_kurinnaxx",
-      "name": "Szczypce Kurinnaxxa",
+      "id": "t_tshakkar",
+      "name": "Szczypce Tshakkara",
       "text": "Otwierają każdą beczkę i kilka drzwi, których nie trzeba było.",
       "bonuses": {
        "yield:stone": 0.08
@@ -358,14 +358,14 @@
      }
     },
     {
-     "id": "rajaxx",
-     "name": "General Rajaxx",
+     "id": "zikkhesh",
+     "name": "Warmaster Zikkhesh",
      "kind": "humanoid",
-     "text": "Generał nie wychodzi sam. Najpierw siedem fal jego oficerów, każda z innego powodu wściekła.",
-     "fall": "Generał upada, a jego armia pierwszy raz nie wie, dokąd iść.",
+     "text": "Generał siedzi przy pięciu ogniskach naraz i przy każdym jest innym sobą. Najpierw wstaje ten najbardziej obrażony.",
+     "fall": "Ogniska gasną, a armia pierwszy raz nie wie, dokąd iść.",
      "trophy": {
-      "id": "t_rajaxx",
-      "name": "Buława Rajaxxa",
+      "id": "t_zikkhesh",
+      "name": "Buława Zikkhesha",
       "text": "Z jej pomocą nasi oficerowie uciszają zebrania.",
       "bonuses": {
        "training": 0.06
@@ -373,14 +373,14 @@
      }
     },
     {
-     "id": "moam",
-     "name": "Moam",
+     "id": "umm",
+     "name": "Umm, the Thirsting Stone",
      "kind": "construct",
-     "text": "Obsydianowy strażnik śpi pośrodku dziedzińca. Każde zaklęcie w okolicy go karmi.",
-     "fall": "Obsydian matowieje i strażnik zamienia się w to, czym był: w bardzo drogi kamień.",
+     "text": "Pośrodku dziedzińca stoi czarny głaz z twarzą kogoś, kto od wieków nie dostał szklanki wody.",
+     "fall": "Głaz wzdycha, matowieje i zostaje tym, czym był: bardzo drogim kamieniem.",
      "trophy": {
-      "id": "t_moam",
-      "name": "Rdzeń Moama",
+      "id": "t_umm",
+      "name": "Rdzeń Umm",
       "text": "Wciąga manę z całego piętra. Magowie proszą, żeby go wystawić na dwór.",
       "bonuses": {
        "yield:mana": 0.07
@@ -388,14 +388,14 @@
      }
     },
     {
-     "id": "buru",
-     "name": "Buru the Gorger",
+     "id": "ghorrash",
+     "name": "Ghorrash, Who Follows",
      "kind": "beast",
-     "text": "Żarłok goni jednego człowieka naraz i nie zatrzymuje się na nic. Chyba że trafi na jajo.",
-     "fall": "Pancerz Buru pęka na pół, a w środku nie ma nic, tylko głód.",
+     "text": "Bestia wybiera jeden zapach i idzie za nim, aż go dogoni. Dziś wybrała zapach naszej kuchni.",
+     "fall": "Pancerz pęka na pół, a w środku nie ma nic, tylko głód.",
      "trophy": {
-      "id": "t_buru",
-      "name": "Skorupa Buru",
+      "id": "t_ghorrash",
+      "name": "Skorupa Ghorrasha",
       "text": "Wanna dla całej kompanii. Woda długo trzyma ciepło.",
       "bonuses": {
        "refill": 0.09
@@ -403,14 +403,14 @@
      }
     },
     {
-     "id": "ayamiss",
-     "name": "Ayamiss the Hunter",
+     "id": "vizzara",
+     "name": "Vizzara, Queen of Noon",
      "kind": "spider",
-     "text": "Osa wielkości statku wisi nad ołtarzem i wybiera, kogo złoży w ofierze.",
-     "fall": "Skrzydła milkną. Dopiero teraz słychać, jak głośne były.",
+     "text": "Osa wielkości statku wisi dokładnie między nami a słońcem i to ona decyduje, kiedy będzie południe.",
+     "fall": "Skrzydła milkną, a południe wreszcie mija.",
      "trophy": {
-      "id": "t_ayamiss",
-      "name": "Żądło Ayamiss",
+      "id": "t_vizzara",
+      "name": "Żądło Vizzary",
       "text": "Kopia dla olbrzyma albo maszt dla kutra. Wybraliśmy gablotę.",
       "bonuses": {
        "march": 0.04
@@ -418,18 +418,18 @@
      }
     },
     {
-     "id": "ossirian",
-     "name": "Ossirian the Unscarred",
+     "id": "khepat",
+     "name": "Khepat, the Unfinished",
      "kind": "construct",
-     "text": "Strażnik o głowie sokoła, bez jednej rysy. „Piaski powstają, by was pochłonąć”.",
-     "fall": "Pierwsza rysa w historii Ossiriana jest zarazem ostatnią."
+     "text": "Budowniczowie rzeźbili go tysiąc lat i nie skończyli jednej stopy. Kolos nie lubi, gdy się na nią patrzy.",
+     "fall": "Kolos siada, ogląda swoją stopę i zostaje w tej pozie na zawsze."
     }
    ],
    "artifacts": [
     {
-     "id": "a_head_of_ossirian",
-     "name": "Head of Ossirian",
-     "text": "Kamienna głowa. Kiedy idzie burza, obraca się w jej stronę o palec.",
+     "id": "a_chisel_of_the_thousand_years",
+     "name": "Chisel of the Thousand Years",
+     "text": "Dłuto, którym ostatni raz uderzono tysiąc lat temu. Jest jeszcze ciepłe.",
      "passive": {
       "bonuses": {
        "march": 0.04,
@@ -451,8 +451,8 @@
      "cooldown": 40
     },
     {
-     "id": "a_ring_of_the_unscarred",
-     "name": "Ring of the Unscarred",
+     "id": "a_ring_without_a_shadow",
+     "name": "Ring Without a Shadow",
      "text": "Kto go nosi, tego omijają gałęzie, krople i pytania.",
      "passive": {
       "bonuses": {
@@ -460,7 +460,7 @@
       }
      },
      "active": {
-      "name": "Bez jednej rysy",
+      "name": "Nikt nas nie widział",
       "bonuses": {
        "refill": 1.2,
        "war": 0.12
@@ -474,8 +474,8 @@
      "cooldown": 40
     },
     {
-     "id": "a_obsidian_heart_of_moam",
-     "name": "Obsidian Heart of Moam",
+     "id": "a_heart_of_the_thirsting_stone",
+     "name": "Heart of the Thirsting Stone",
      "text": "Czarne serce, które pije zaklęcia. Magowie kłaniają mu się z daleka.",
      "passive": {
       "bonuses": {
@@ -483,7 +483,7 @@
       }
      },
      "active": {
-      "name": "Głód obsydianu",
+      "name": "Głód kamienia",
       "bonuses": {
        "yield:mana": 0.6,
        "research:magic": 0.4
@@ -497,8 +497,8 @@
      "cooldown": 44
     },
     {
-     "id": "a_silithid_war_horn",
-     "name": "Silithid War Horn",
+     "id": "a_horn_of_the_underdune",
+     "name": "Horn of the Underdune",
      "text": "Róg z chityny. Słychać go bardziej w kościach niż w uszach.",
      "passive": {
       "bonuses": {
@@ -521,8 +521,8 @@
      "cooldown": 42
     },
     {
-     "id": "a_tablet_of_the_anubisath",
-     "name": "Tablet of the Anubisath",
+     "id": "a_the_unread_law",
+     "name": "The Unread Law",
      "text": "Kamienna tablica z prawami, których nikt nie złamał, bo nikt nie umiał przeczytać.",
      "passive": {
       "bonuses": {
@@ -552,7 +552,7 @@
    "city": "s_karazhan",
    "theme": "tower",
    "tagline": "Wieża zaprasza na kolację. Goście nie wychodzą.",
-   "description": "Dom Medivha, ostatniego Strażnika, w Deadwind Pass. Czas chodzi tu po schodach w obie strony, duchy wciąż podają kolację, a na szczycie ktoś zostawił otwarte drzwi do innego świata.",
+   "description": "Opuszczona wieża ostatniego Strażnika w Deadwind Pass. Gospodarz dawno wyszedł i nie powiedział tego gościom. Czas chodzi tu po schodach w obie strony, duchy wciąż podają kolację, a na szczycie ktoś zostawił otwarte okno do innego świata.",
    "power": 3400,
    "room": 10,
    "guards": [
@@ -561,14 +561,14 @@
    ],
    "bosses": [
     {
-     "id": "attumen",
-     "name": "Attumen the Huntsman",
+     "id": "harrow",
+     "name": "Oswin Harrow, the Ostler",
      "kind": "undead",
-     "text": "W stajni stoi czarny koń o płonących oczach. Midnight. Jeździec pojawia się dopiero, gdy zrobimy koniowi krzywdę.",
-     "fall": "Koń kładzie łeb na ziemi i wreszcie zamyka oczy, a jeździec opada obok.",
+     "text": "Stajenny siodła właśnie czyjś koszmar. Klacz z dymu tupie, a on prosi, żeby nie robić gwałtownych ruchów, bo dopiero ją uspokoił.",
+     "fall": "Klacz rozwiewa się w poranną mgłę, a stajenny wiesza siodło i pierwszy raz idzie spać.",
      "trophy": {
-      "id": "t_attumen",
-      "name": "Podkowa Midnighta",
+      "id": "t_harrow",
+      "name": "Podkowa dymnej klaczy",
       "text": "Zimna. Konie w stajni odwracają się od niej, a potem biegają szybciej.",
       "bonuses": {
        "march": 0.05
@@ -576,29 +576,29 @@
      }
     },
     {
-     "id": "moroes",
-     "name": "Moroes",
+     "id": "perpetua",
+     "name": "Lady Perpetua Vane, the Hostess",
      "kind": "undead",
-     "text": "Kamerdyner nakrył do stołu dla dwudziestu. „Nieoczekiwani goście. Trzeba się przygotować”.",
-     "fall": "Moroes odkłada serwetkę, kłania się i rozsypuje w kurz.",
+     "text": "Gospodyni usadza gości od dwudziestu lat i wreszcie wie, gdzie nas posadzić. Krzesła same podsuwają się pod kolana.",
+     "fall": "Lady Perpetua odkłada serwetkę, przeprasza za bałagan i rozsypuje się w kurz.",
      "trophy": {
-      "id": "t_moroes",
-      "name": "Zegarek Moroesa",
-      "text": "Spóźnia się o jedno stulecie. Poza tym chodzi bez zarzutu.",
+      "id": "t_perpetua",
+      "name": "Notes gospodyni",
+      "text": "Kto, gdzie i obok kogo. Budowniczowie pożyczają go do planowania ulic.",
       "bonuses": {
        "construction": 0.06
       }
      }
     },
     {
-     "id": "maiden",
-     "name": "Maiden of Virtue",
+     "id": "caryatid",
+     "name": "The Weeping Caryatid",
      "kind": "construct",
-     "text": "Kamienna strażniczka cnoty stoi w kaplicy. „Wasze zachowanie nie będzie tolerowane”.",
-     "fall": "Kamień pęka od korony po stopy, a kaplica robi się jakby cieplejsza.",
+     "text": "Kamienna kobieta trzyma strop kaplicy i wszystkie cudze grzechy. Dziś postanowiła jedno z nich opuścić.",
+     "fall": "Kamień pęka od korony po stopy, a strop o dziwo zostaje na miejscu.",
      "trophy": {
-      "id": "t_maiden",
-      "name": "Aureola strażniczki",
+      "id": "t_caryatid",
+      "name": "Łza kariatydy",
       "text": "Świeci, gdy ktoś w pokoju skłamie. Rada przeniosła obrady gdzie indziej.",
       "income": {
        "unity": 3
@@ -606,13 +606,13 @@
      }
     },
     {
-     "id": "opera",
-     "name": "Opera Event",
-     "kind": "construct",
-     "text": "Kurtyna idzie w górę. Dziś grają bajkę o wilku, o czarownicy albo o miłości. Nie wiadomo, o czym, wiadomo, że my gramy główną rolę.",
+     "id": "valdric",
+     "name": "Maestro Valdric, the Last Director",
+     "kind": "undead",
+     "text": "„Spóźnieni!”, krzyczy duch z tubą i rzuca nam scenariusz. Wszystkie role są już obsadzone, zostały tylko ofiary.",
      "fall": "Kurtyna opada, a pusta widownia bije brawo. Bardzo długo.",
      "trophy": {
-      "id": "t_opera",
+      "id": "t_valdric",
       "name": "Program przedstawienia",
       "text": "Podpisany przez całą obsadę. W obsadzie jesteśmy my.",
       "bonuses": {
@@ -624,14 +624,14 @@
      }
     },
     {
-     "id": "curator",
-     "name": "The Curator",
+     "id": "cataloguer",
+     "name": "The Cataloguer",
      "kind": "construct",
-     "text": "„Galeria jest tylko dla gości”. Mechaniczny kustosz unosi się i rozsyła iskry po całej sali.",
+     "text": "Mechaniczny kustosz mierzy generała, waży dobosza i przykleja każdemu numer. Brakuje mu tylko gabloty na czterysta osób.",
      "fall": "Kustosz klęka i oddaje klucze, zanim zgaśnie mu ostatnie światło.",
      "trophy": {
-      "id": "t_curator",
-      "name": "Katalog kustosza",
+      "id": "t_cataloguer",
+      "name": "Katalog wieży",
       "text": "Spis wszystkiego, co ma Karazhan. Jesteśmy już w suplemencie.",
       "bonuses": {
        "research:magic": 0.04,
@@ -640,29 +640,29 @@
      }
     },
     {
-     "id": "illhoof",
-     "name": "Terestian Illhoof",
+     "id": "kreznak",
+     "name": "Kreznak, the Tenant Below",
      "kind": "demon",
-     "text": "Czarnoksiężnik otworzył tylne drzwi wieży, a przez nie wychodzą impy. Ich imion nikt już nie liczy.",
+     "text": "Lokator z piwnicy nie płaci czynszu od stu lat i podnajął pokój czterdziestu impom. Myśli, że przyszliśmy po zaległości.",
      "fall": "Krąg gaśnie, a ostatni imp zamyka za sobą drzwi. Nawet grzecznie.",
      "trophy": {
-      "id": "t_illhoof",
-      "name": "Kopyto Illhoofa",
-      "text": "Szewc nie wie, co z nim zrobić, więc zrobił przycisk do papieru.",
+      "id": "t_kreznak",
+      "name": "Umowa najmu",
+      "text": "Trzymamy ją pod kluczem, bo wciąż próbuje się przedłużyć.",
       "bonuses": {
        "yield:mana": 0.08
       }
      }
     },
     {
-     "id": "aran",
-     "name": "Shade of Aran",
+     "id": "rooke",
+     "name": "Benedikt Rooke, the Archivist",
      "kind": "undead",
-     "text": "W bibliotece siedzi cień Nielasa Arana, ojca Medivha. „Proszę, dość! Mój syn wróci!”",
+     "text": "Bibliotekarz prosi o ciszę, a potem egzekwuje ją zamiecią, ogniem i trzecim tomem encyklopedii.",
      "fall": "Cień odkłada księgę i pierwszy raz od lat patrzy na okno, a nie na drzwi.",
      "trophy": {
-      "id": "t_aran",
-      "name": "Okulary Arana",
+      "id": "t_rooke",
+      "name": "Okulary archiwisty",
       "text": "Kto je założy, czyta trzy razy szybciej i dwa razy smutniej.",
       "bonuses": {
        "research:magic": 0.06
@@ -670,15 +670,15 @@
      }
     },
     {
-     "id": "netherspite",
-     "name": "Netherspite",
-     "kind": "dragonkin",
-     "text": "Na tarasie leży smok z pustki, poprzetykany promieniami w trzech kolorach.",
-     "fall": "Promienie gasną po kolei, a smok rozwiewa się jak dym.",
+     "id": "ulthessa",
+     "name": "Ulthessa, the Void Moth",
+     "kind": "beast",
+     "text": "Ćma wielkości statku przysiadła na tarasie i zjada światło z okien. Zaczęła od gwiazd, teraz przyszła kolej na nasze pochodnie.",
+     "fall": "Ćma rozsypuje się w srebrny pył i każda gwiazda wraca na swoje miejsce.",
      "trophy": {
-      "id": "t_netherspite",
-      "name": "Promień Netherspite'a",
-      "text": "Zamknięty w słoju. Czerwony na wojnę, zielony na zdrowie, niebieski na egzaminy.",
+      "id": "t_ulthessa",
+      "name": "Pył z jej skrzydeł",
+      "text": "Zamknięty w słoju. Lekarze przykładają słój do ran, uczeni do nosa.",
       "bonuses": {
        "refill": 0.08,
        "research:magic": 0.03
@@ -686,13 +686,13 @@
      }
     },
     {
-     "id": "chess",
-     "name": "Chess Event",
-     "kind": "construct",
-     "text": "Na wielkiej szachownicy czekają figury wielkości ludzi. Po drugiej stronie siedzi echo Medivha i poprawia kołnierz.",
-     "fall": "„Szach”, mówi echo Medivha, choć to nie on wygrał. Potem mówi: „Mat” i kłania się.",
+     "id": "bray",
+     "name": "Cornelius Bray and the Unfinished Game",
+     "kind": "undead",
+     "text": "Mistrz szachowy umarł w połowie partii i od tamtej pory czeka na ruch przeciwnika. Figury są wielkości ludzi. Teraz przeciwnikiem jesteśmy my.",
+     "fall": "„Mat”, mówi mistrz z zachwytem, kłania się i wreszcie wstaje od stołu.",
      "trophy": {
-      "id": "t_chess",
+      "id": "t_bray",
       "name": "Biały hetman",
       "text": "Stoi na stole narad. Nikt nie siada na jego miejscu.",
       "bonuses": {
@@ -704,14 +704,14 @@
      }
     },
     {
-     "id": "nightbane",
-     "name": "Nightbane",
+     "id": "crake",
+     "name": "Tobias Crake and the Bone Carillon",
      "kind": "undead",
-     "text": "Nad balkonem krąży kościany smok, który kiedyś miał inne imię i lepszą opinię.",
+     "text": "Dzwonnik nie miał dzwonów, więc zbudował sobie ptaka z kości, który gra na wietrze. Ptak umie też latać.",
      "fall": "Kości spadają na balkon jak popsuty instrument, a noc nad Deadwind Pass robi się zwykła.",
      "trophy": {
-      "id": "t_nightbane",
-      "name": "Kość skrzydła Nightbane'a",
+      "id": "t_crake",
+      "name": "Najcieńsza kość ptaka",
       "text": "Flet z niej gra tylko jedną melodię. Koty wychodzą wtedy z domu.",
       "bonuses": {
        "war": 0.04
@@ -719,18 +719,18 @@
      }
     },
     {
-     "id": "malchezaar",
-     "name": "Prince Malchezaar",
+     "id": "azhmareth",
+     "name": "Azh'mareth, the Guest from Beyond",
      "kind": "demon",
-     "text": "Na szczycie wieży, gdzie sufitem jest obcy świat, stoi książę Eredarów. „Wszystkie rzeczywistości, wszystkie wymiary są dla mnie otwarte”.",
+     "text": "Na szczycie, gdzie sufitem jest obcy świat, siedzi ktoś, kto przyszedł w gości i już mierzy zasłony. „Zostanę”, mówi. „Wy też”.",
      "fall": "Obce niebo zamyka się nad wieżą i widać zwykłe gwiazdy, w dobrych miejscach."
     }
    ],
    "artifacts": [
     {
-     "id": "a_gorehowl",
-     "name": "Gorehowl",
-     "text": "Topór Grommasha Hellscreama. Nuci, gdy jest w ruchu, i mruczy, gdy nie jest.",
+     "id": "a_mournhum_the_singing_axe",
+     "name": "Mournhum, the Singing Axe",
+     "text": "Topór, który nuci, gdy jest w ruchu, i mruczy, gdy nie jest. Po kolacji woli mruczeć.",
      "passive": {
       "bonuses": {
        "war": 0.04
@@ -750,16 +750,16 @@
      "cooldown": 42
     },
     {
-     "id": "a_atiesh_greatstaff_of_the_guardian",
-     "name": "Atiesh, Greatstaff of the Guardian",
-     "text": "Laska ostatniego Strażnika z krukiem na czubku. Kruk czasem przekrzywia głowę.",
+     "id": "a_the_crooked_stave",
+     "name": "The Crooked Stave",
+     "text": "Laska, którą ktoś oparł o ścianę wieży na chwilę, dwadzieścia lat temu. Wciąż pamięta, dokąd szedł.",
      "passive": {
       "bonuses": {
        "research:magic": 0.06
       }
      },
      "active": {
-      "name": "Mądrość Strażnika",
+      "name": "Mądrość wieży",
       "bonuses": {
        "research:magic": 0.8,
        "research:society": 0.3,
@@ -774,9 +774,9 @@
      "cooldown": 48
     },
     {
-     "id": "a_medivh_s_diary",
-     "name": "Medivh's Diary",
-     "text": "Dziennik, w którym strony dopisują się same. Ostatni wpis: „Czytają”.",
+     "id": "a_the_book_that_reads_back",
+     "name": "The Book That Reads Back",
+     "text": "Księga, w której strony dopisują się same. Ostatni wpis: „Czytają”.",
      "passive": {
       "income": {
        "influence": 1
@@ -800,9 +800,9 @@
      "cooldown": 46
     },
     {
-     "id": "a_violet_signet",
-     "name": "Violet Signet",
-     "text": "Pierścień Violet Eye. Magowie wstają, gdy ktoś z nim wchodzi, i sami nie wiedzą, dlaczego.",
+     "id": "a_signet_of_the_absent_host",
+     "name": "Signet of the Absent Host",
+     "text": "Sygnet gospodarza. Magowie wstają, gdy ktoś z nim wchodzi, i sami nie wiedzą, dlaczego.",
      "passive": {
       "bonuses": {
        "research:magic": 0.03,
@@ -810,7 +810,7 @@
       }
      },
      "active": {
-      "name": "Opieka Kirin Tor",
+      "name": "W imieniu gospodarza",
       "bonuses": {
        "yield:gold": 0.35,
        "research:magic": 0.35,
@@ -825,8 +825,8 @@
      "cooldown": 44
     },
     {
-     "id": "a_hourglass_of_the_guardian",
-     "name": "Hourglass of the Guardian",
+     "id": "a_the_upward_hourglass",
+     "name": "The Upward Hourglass",
      "text": "Klepsydra, w której piasek spada w górę. Kucharze oddaliby za nią wszystko.",
      "passive": {
       "bonuses": {
@@ -856,8 +856,8 @@
    "name": "Zul'Aman",
    "city": "s_zulaman",
    "theme": "temple",
-   "tagline": "Zul'jin liczy dni od straconego oka.",
-   "description": "Leśna stolica Amani Trolls w Ghostlands. Czterech wodzów przyjęło w siebie dusze zwierzęcych bogów, a bębny grają tu od świtu do świtu.",
+   "tagline": "Bębny liczą dni do naszego przyjścia.",
+   "description": "Leśna stolica Amani Trolls w Ghostlands. Miasto nigdy się nie poddało, tylko przestało odpowiadać na listy, a jego bębny grają od świtu do świtu.",
    "power": 4000,
    "room": 10,
    "guards": [
@@ -866,29 +866,29 @@
    ],
    "bosses": [
     {
-     "id": "akilzon",
-     "name": "Akil'zon",
+     "id": "talzira",
+     "name": "Tal'zira, Keeper of Jarred Winds",
      "kind": "humanoid",
-     "text": "Na szczycie schodów czeka wódz z duszą orła. Nad świątynią kręci się burza, która słucha jego gwizdu.",
-     "fall": "Burza rozchodzi się na wszystkie strony i nagle widać niebo.",
+     "text": "Na szczycie schodów stoi trollica pośród glinianych dzbanów. W każdym siedzi jeden wiatr i każdy ma jej za złe.",
+     "fall": "Dzbany pękają, wiatry rozchodzą się na wszystkie strony i nagle widać niebo.",
      "trophy": {
-      "id": "t_akilzon",
-      "name": "Pióropusz Akil'zona",
-      "text": "Każde pióro wskazuje, skąd jutro będzie wiało. Rybacy przychodzą rano i patrzą.",
+      "id": "t_talzira",
+      "name": "Dzban z zachodnim wiatrem",
+      "text": "Zakorkowany. Rybacy przychodzą rano i przykładają ucho.",
       "bonuses": {
        "yield:food": 0.08
       }
      }
     },
     {
-     "id": "nalorakk",
-     "name": "Nalorakk",
+     "id": "grummjal",
+     "name": "Grumm'jal the Stairkeeper",
      "kind": "humanoid",
-     "text": "Wódz z duszą niedźwiedzia schodzi do nas sam, schodek po schodku, i na każdym ryczy.",
-     "fall": "Niedźwiedź odchodzi z ciała wodza i bez pośpiechu znika w lesie.",
+     "text": "Dozorca zna tu każdy stopień po imieniu i od sześćdziesięciu lat schodzi gościom naprzeciw. Żaden jeszcze nie wszedł.",
+     "fall": "Grumm'jal siada na najniższym stopniu i mówi, że teraz nasza zmiana.",
      "trophy": {
-      "id": "t_nalorakk",
-      "name": "Futro Nalorakka",
+      "id": "t_grummjal",
+      "name": "Futro dozorcy",
       "text": "Leży przed kominkiem w galerii. Czasem jest cieplejsze, niż powinno być futro.",
       "bonuses": {
        "refill": 0.12
@@ -896,29 +896,29 @@
      }
     },
     {
-     "id": "janalai",
-     "name": "Jan'alai",
+     "id": "sazzika",
+     "name": "Firedancer Sazz'ika",
      "kind": "humanoid",
-     "text": "Na placu płoną koła, a pośród smoczych jaj tańczy wódz z duszą smoczego jastrzębia.",
-     "fall": "Ogniste koła gasną, a jaja stygną z cichym trzaskiem.",
+     "text": "Tancerka rysuje stopą ogniste litery. Jeśli dokończy zdanie, spłonie cały plac.",
+     "fall": "Zdanie urywa się w połowie i gaśnie z cichym trzaskiem.",
      "trophy": {
-      "id": "t_janalai",
-      "name": "Skrzydło Jan'alaia",
-      "text": "Wachlarz, od którego świece zapalają się same. Służba go nie lubi.",
+      "id": "t_sazzika",
+      "name": "Wachlarz Sazz'iki",
+      "text": "Świece zapalają się od niego same. Służba go nie lubi.",
       "bonuses": {
        "research:magic": 0.05
       }
      }
     },
     {
-     "id": "halazzi",
-     "name": "Halazzi",
-     "kind": "humanoid",
-     "text": "Wódz i ryś są tu jednym. Potem dwoma, potem znów jednym, a pazurów przybywa.",
-     "fall": "Ryś kładzie się obok wodza i oboje zamykają oczy.",
+     "id": "vekhlin",
+     "name": "Vekh'lin and Her Shadow",
+     "kind": "beast",
+     "text": "Łowczyni przyszła sama, ale jej cień ma cztery łapy i pędzelki na uszach.",
+     "fall": "Cień kładzie się obok swojej pani i oboje zamykają oczy.",
      "trophy": {
-      "id": "t_halazzi",
-      "name": "Pazur Halazziego",
+      "id": "t_vekhlin",
+      "name": "Pazur cienia",
       "text": "Tnie wszystko poza rękawiczką, w której go przyniesiono.",
       "bonuses": {
        "war": 0.03
@@ -926,15 +926,15 @@
      }
     },
     {
-     "id": "malacrass",
-     "name": "Hex Lord Malacrass",
+     "id": "yarmok",
+     "name": "Yar'mok the Borrower",
      "kind": "undead",
-     "text": "Chudy szaman ma na sobie czaszki tych, których pokonał. Jego magia zna nasze zaklęcia lepiej niż my.",
-     "fall": "Czaszki na pasie Malacrassa po kolei się zamykają.",
+     "text": "Chudy czarownik nie zna ani jednego własnego zaklęcia. Zna za to wszystkie nasze i obiecuje oddać.",
+     "fall": "Pożyczone zaklęcia wracają do właścicieli, każde trochę zawstydzone.",
      "trophy": {
-      "id": "t_malacrass",
-      "name": "Laska Malacrassa",
-      "text": "Szepcze imiona. Odkąd stoi w galerii, zna też imię kustosza.",
+      "id": "t_yarmok",
+      "name": "Laska Yar'moka",
+      "text": "Szepcze imiona wierzycieli. Odkąd stoi w galerii, zna też imię kustosza.",
       "bonuses": {
        "research:magic": 0.04
       },
@@ -944,25 +944,25 @@
      }
     },
     {
-     "id": "zuljin",
-     "name": "Zul'jin",
+     "id": "amarzul",
+     "name": "Amar'zul, the Last Drum",
      "kind": "humanoid",
-     "text": "Jednooki i jednoręki wódz Amani siedzi na stopniach. „Wielu się we mnie wpatrywało. Wszyscy już nie patrzą”.",
-     "fall": "Zul'jin pada z ręką na swojej świątyni. Las cichnie pierwszy raz od czasów wojen."
+     "text": "Stary wódz odkłada koronę, siada do największego bębna i uderza raz. Las robi krok w naszą stronę.",
+     "fall": "Pałeczka wypada mu z dłoni. Las cichnie pierwszy raz od czasów wojen i cofa się o krok."
     }
    ],
    "artifacts": [
     {
-     "id": "a_zul_jin_s_blindfold",
-     "name": "Zul'jin's Blindfold",
-     "text": "Opaska na jedno oko. Kto ją założy, widzi tym drugim zaskakująco dużo.",
+     "id": "a_crown_left_on_the_drum",
+     "name": "Crown Left on the Drum",
+     "text": "Korona, którą odłożono do bębnienia. Kto ją założy, słyszy, kto w pokoju się boi.",
      "passive": {
       "bonuses": {
        "war": 0.03
       }
      },
      "active": {
-      "name": "Oko Amani",
+      "name": "Las robi krok",
       "bonuses": {
        "war": 0.28,
        "march": 0.3
@@ -976,9 +976,9 @@
      "cooldown": 42
     },
     {
-     "id": "a_amani_hexstick",
-     "name": "Amani Hexstick",
-     "text": "Kij, od którego ludzie zaczynają kumkać. Straż celna chce mieć drugi.",
+     "id": "a_yar_mok_s_promissory_note",
+     "name": "Yar'mok's Promissory Note",
+     "text": "Weksel na wszystko, co kiedykolwiek pożyczono. Bankierzy bledną i proszą o kopię.",
      "passive": {
       "income": {
        "influence": 1,
@@ -986,7 +986,7 @@
       }
      },
      "active": {
-      "name": "Wielki urok",
+      "name": "Czas zwrotów",
       "bonuses": {
        "yield:gold": 0.3
       },
@@ -1003,16 +1003,16 @@
      "cooldown": 44
     },
     {
-     "id": "a_drum_of_the_four_beasts",
-     "name": "Drum of the Four Beasts",
-     "text": "Bęben z czterech skór. Gdy bije, cała ulica idzie w jednym rytmie.",
+     "id": "a_the_walking_drum",
+     "name": "The Walking Drum",
+     "text": "Bęben na czterech nogach. Gdy bije, cała ulica idzie w jednym rytmie.",
      "passive": {
       "bonuses": {
        "march": 0.05
       }
      },
      "active": {
-      "name": "Rytm czterech bestii",
+      "name": "Rytm lasu",
       "bonuses": {
        "march": 0.6,
        "refill": 1,
@@ -1027,8 +1027,8 @@
      "cooldown": 42
     },
     {
-     "id": "a_tome_of_the_loa",
-     "name": "Tome of the Loa",
+     "id": "a_bark_bound_almanac",
+     "name": "Bark-Bound Almanac",
      "text": "Księga z kory. Strony przewracają się same, jeśli zostawić obok rybę.",
      "passive": {
       "bonuses": {
@@ -1036,7 +1036,7 @@
       }
      },
      "active": {
-      "name": "Mądrość loa",
+      "name": "Mądrość kory",
       "bonuses": {
        "research:society": 0.6,
        "growth": 0.3
@@ -1050,8 +1050,8 @@
      "cooldown": 46
     },
     {
-     "id": "a_heart_of_the_amani_forest",
-     "name": "Heart of the Amani Forest",
+     "id": "a_seed_of_the_unbowed_forest",
+     "name": "Seed of the Unbowed Forest",
      "text": "Nasienie, które zakwita w dłoni. Ogrodnicy podchodzą do niego na kolanach.",
      "passive": {
       "bonuses": {
@@ -1081,7 +1081,7 @@
    "city": "s_ashen_shaft",
    "theme": "fire",
    "tagline": "Pod górą płonie coś starszego niż góra.",
-   "description": "Najgłębsza kuźnia świata, w której Dark Iron Dwarves obudzili Władcę Ognia i zostali jego sługami. Podłoga stygnie tu tylko na kilka kroków, a każdy kolejny strażnik stoi bliżej samego Ragnarosa.",
+   "description": "Najgłębsza kuźnia świata, w której Dark Iron Dwarves dokopali się do pierwszego ognia i zostali jego służbą. Podłoga stygnie tu tylko na kilka kroków, a każdy kolejny strażnik stoi bliżej źródła żaru.",
    "power": 4000,
    "room": 20,
    "guards": [
@@ -1090,29 +1090,29 @@
    ],
    "bosses": [
     {
-     "id": "lucifron",
-     "name": "Lucifron",
+     "id": "veltha",
+     "name": "Ashmother Veltha",
      "kind": "elemental",
-     "text": "Wódz Flamewakerów czeka na skalnej półce w kłębach fioletowego dymu. Klątwa dociera do szeregów wcześniej niż jego głos.",
-     "fall": "Lucifron osuwa się na skałę, a klątwa schodzi z żołnierzy jak zły sen.",
+     "text": "Stara kobieta z popiołu siedzi na skalnej półce i zapisuje dymem cudze długi. Przy naszym nazwisku stawia trzy wykrzykniki.",
+     "fall": "Dym rozwiewa się, a z nim wszystkie długi. Kwatermistrz ma łzy w oczach.",
      "trophy": {
-      "id": "t_lucifron",
-      "name": "Pierścień z dymu Lucifrona",
-      "text": "Kółko z zastygłego dymu. Kto przez nie spojrzy, widzi pomieszczenie bez ludzi, którzy kłamią.",
+      "id": "t_veltha",
+      "name": "Pierścień z dymu Velthy",
+      "text": "Kto przez niego spojrzy, widzi pomieszczenie bez ludzi, którzy kłamią.",
       "bonuses": {
        "research:magic": 0.05
       }
      }
     },
     {
-     "id": "magmadar",
-     "name": "Magmadar",
+     "id": "cinderjaw",
+     "name": "Old Cinderjaw",
      "kind": "beast",
-     "text": "Dwugłowy ogar wielkości stodoły unosi oba łby. Ziemia drży od samego warczenia.",
-     "fall": "Oba łby opadają jednocześnie. Szczeniaki core houndów rozbiegają się po jaskini.",
+     "text": "Matka wszystkich core houndów podnosi się z legowiska i trwa to dłużej, niż powinno. Ziemia drży od samego warczenia.",
+     "fall": "Oba łby opadają jednocześnie, a szczeniaki rozbiegają się po jaskini.",
      "trophy": {
-      "id": "t_magmadar",
-      "name": "Obroża Magmadara",
+      "id": "t_cinderjaw",
+      "name": "Obroża Cinderjaw",
       "text": "Łańcuch dłuższy niż ulica. Kowale stoją przed nim i kręcą głowami.",
       "bonuses": {
        "war": 0.03
@@ -1120,29 +1120,29 @@
      }
     },
     {
-     "id": "gehennas",
-     "name": "Gehennas",
+     "id": "pyrrhax",
+     "name": "Pyrrhax the Rainmaker",
      "kind": "elemental",
-     "text": "Pośród deszczu iskier stoi mówca Flamewakerów. Jego klątwa sprawia, że rany nie chcą się goić.",
+     "text": "Zaklinacz pogody zna tylko jedną pogodę. Otwiera parasol, uśmiecha się i zaczyna padać ogień.",
      "fall": "Deszcz iskier ustaje i pierwszy raz od godziny widać sufit.",
      "trophy": {
-      "id": "t_gehennas",
-      "name": "Parasol z łusek",
-      "text": "Zrobili go nasi żołnierze z tego, co zostało po deszczu ognia. Działa.",
+      "id": "t_pyrrhax",
+      "name": "Parasol Pyrrhaxa",
+      "text": "Wciąż ciepły. Pod nim nie pada nawet to, co powinno.",
       "bonuses": {
        "refill": 0.1
       }
      }
     },
     {
-     "id": "garr",
-     "name": "Garr",
+     "id": "brannoth",
+     "name": "Brannoth, the Walking Quarry",
      "kind": "elemental",
-     "text": "Olbrzym z czarnego kamienia obraca się powoli, a wokół niego krąży osiem mniejszych. Na nadgarstkach ma pęknięte okowy.",
-     "fall": "Garr rozpada się na kamienie, a każdy z nich jest cieplejszy niż powinien.",
+     "text": "Kamieniołom wstaje i rusza na nas razem z rusztowaniem. Na rusztowaniu ktoś zostawił drugie śniadanie.",
+     "fall": "Olbrzym rozpada się na równe bloki, każdy cieplejszy, niż powinien.",
      "trophy": {
-      "id": "t_garr",
-      "name": "Okowa Garra",
+      "id": "t_brannoth",
+      "name": "Okowa Brannotha",
       "text": "Pół żelaznej bransolety z wytartym runem. Druga połowa podobno wciąż kogoś trzyma.",
       "bonuses": {
        "yield:stone": 0.08
@@ -1150,29 +1150,29 @@
      }
     },
     {
-     "id": "geddon",
-     "name": "Baron Geddon",
+     "id": "emberic",
+     "name": "Emberic the Lamplighter",
      "kind": "elemental",
-     "text": "Baron krąży po swoim korytarzu jak burza po polu. Ci, na których wskaże, zaczynają się świecić.",
-     "fall": "Ostatni wybuch wypala na ścianie zarys korony.",
+     "text": "Latarnik chodzi po ciemnym korytarzu z długą tyczką. Latarni dawno zabrakło, więc zapala ludzi.",
+     "fall": "Latarnik gaśnie, a wraz z nim wszyscy, którzy się od rana świecili.",
      "trophy": {
-      "id": "t_geddon",
-      "name": "Popiół Barona",
-      "text": "Urna, której nie można postawić na drewnie. Trzecia półka nauczyła nas ostrożności.",
+      "id": "t_emberic",
+      "name": "Tyczka latarnika",
+      "text": "Oparta o ścianę z kamienia. O drewnianą oparliśmy ją tylko raz.",
       "bonuses": {
        "yield:ore": 0.08
       }
      }
     },
     {
-     "id": "shazzrah",
-     "name": "Shazzrah",
+     "id": "zhyx",
+     "name": "Zhyx, Who Was Just Here",
      "kind": "elemental",
-     "text": "Między filarami miga smukła postać. Jest tu, tam i za plecami drugiej linii jednocześnie.",
-     "fall": "Shazzrah mignął ostatni raz i nie pojawił się już nigdzie.",
+     "text": "Między filarami jest ktoś, kto właśnie wyszedł. Wszędzie zastajemy tylko jego ślady i świeże poparzenia.",
+     "fall": "Zhyx pierwszy raz zostaje tam, gdzie go widać.",
      "trophy": {
-      "id": "t_shazzrah",
-      "name": "Lustro Shazzraha",
+      "id": "t_zhyx",
+      "name": "Lustro Zhyxa",
       "text": "Pokazuje pokój sprzed trzech sekund. Straż pałacowa poprosiła o drugie.",
       "bonuses": {
        "research:magic": 0.04,
@@ -1181,14 +1181,14 @@
      }
     },
     {
-     "id": "sulfuron",
-     "name": "Sulfuron Harbinger",
+     "id": "ignavar",
+     "name": "Choirmaster Ignavar",
      "kind": "elemental",
-     "text": "Kapłan Ragnarosa stoi z włócznią pośród czterech uzdrowicieli. To oni są tu prawdziwym murem.",
-     "fall": "Włócznia Sulfurona gaśnie, a modlitwa urywa się w pół słowa.",
+     "text": "Dyrygent stoi pośród czterech śpiewaków z żaru. Przy wysokich nutach topią się hełmy, a on właśnie daje znak sopranom.",
+     "fall": "Pieśń urywa się w pół taktu. Z sufitu odpowiada echo i też milknie.",
      "trophy": {
-      "id": "t_sulfuron",
-      "name": "Włócznia Sulfurona",
+      "id": "t_ignavar",
+      "name": "Batuta Ignavara",
       "text": "Wbita w podłogę galerii. Nikt nie potrafi jej wyjąć i nikt nie przyznaje się, kto ją wbił.",
       "bonuses": {
        "war": 0.03,
@@ -1197,14 +1197,14 @@
      }
     },
     {
-     "id": "golemagg",
-     "name": "Golemagg the Incinerator",
+     "id": "hrodgrim",
+     "name": "Hrodgrim, the Cooling Giant",
      "kind": "elemental",
-     "text": "Chodząca góra lawy z dwoma ogarami u nóg. Broń topi się od samych uderzeń w jego bok.",
-     "fall": "Góra przestaje chodzić. Ogary siadają obok i wyją.",
+     "text": "Ostatni z olbrzymów lawy stygnie i bardzo się tego boi. Przytula wszystko, co ciepłe, a my jesteśmy ciepli.",
+     "fall": "Olbrzym zastyga na siedząco, a jego pies kładzie mu łeb na stopie.",
      "trophy": {
-      "id": "t_golemagg",
-      "name": "Rdzeń Golemagga",
+      "id": "t_hrodgrim",
+      "name": "Serce Hrodgrima",
       "text": "Kula, która nie stygnie. Łaźnia miejska złożyła już dwa podania.",
       "bonuses": {
        "growth": 0.06
@@ -1212,15 +1212,15 @@
      }
     },
     {
-     "id": "majordomo",
-     "name": "Majordomo Executus",
+     "id": "vossik",
+     "name": "Chamberlain Vossik",
      "kind": "elemental",
-     "text": "Zarządca Ragnarosa ustawił swoją świtę w równym półkolu. Bardzo nie chce, żebyśmy szli dalej.",
-     "fall": "Majordomo składa broń, zanim padnie, i obiecuje przywołać pana. Brzmi to jak groźba.",
+     "text": "Szambelan ma notes, listę i minę kogoś, kto nas na tej liście nie widzi. Za nim stoi świta w równym rządku.",
+     "fall": "Szambelan skreśla coś w notesie, poprawia mankiety i gaśnie zgodnie z protokołem.",
      "trophy": {
-      "id": "t_majordomo",
-      "name": "Księga gości Majordoma",
-      "text": "Wpisani wszyscy, którzy chcieli widzieć Ragnarosa. Przy większości jest dopisek „nie wyszedł”.",
+      "id": "t_vossik",
+      "name": "Księga audiencji",
+      "text": "Wpisani wszyscy, którzy chcieli rozmawiać z ogniem. Przy większości jest dopisek „nie wyszedł”.",
       "income": {
        "unity": 3,
        "influence": 1
@@ -1228,25 +1228,25 @@
      }
     },
     {
-     "id": "ragnaros",
-     "name": "Ragnaros the Firelord",
+     "id": "surthalion",
+     "name": "Surthalion, the First Ember",
      "kind": "elemental",
-     "text": "Z jeziora lawy powoli wstaje sam Władca Ognia, a za nim jego młot. „Zbyt wcześnie mnie obudziłeś, Executusie”. Potem patrzy na nas.",
-     "fall": "Ragnaros zapada się w lawę z rykiem, który słychać w Blackrock Mountain do rana. Na brzegu zostaje jego skarb."
+     "text": "Pierwsza iskra świata nigdy nie zgasła, tylko rosła. Wstaje z jeziora lawy powoli, bo nic nigdy nie kazało jej się spieszyć.",
+     "fall": "Ogień maleje do ogniska, do świecy i do iskry, a iskra mruga i zostaje w kamieniu. Na brzegu leży wszystko, co kiedykolwiek mu ofiarowano."
     }
    ],
    "artifacts": [
     {
-     "id": "a_eye_of_sulfuras",
-     "name": "Eye of Sulfuras",
-     "text": "Kryształ, w którym wciąż mruga oko Władcy Ognia. Nie lubi, gdy się na nie patrzy.",
+     "id": "a_eye_of_the_first_ember",
+     "name": "Eye of the First Ember",
+     "text": "Kryształ, w którym coś mruga. Nie lubi, gdy się na nie patrzy.",
      "passive": {
       "bonuses": {
        "war": 0.03
       }
      },
      "active": {
-      "name": "Spojrzenie Ragnarosa",
+      "name": "Spojrzenie ognia",
       "bonuses": {
        "war": 0.3,
        "raid": 0.1
@@ -1260,16 +1260,16 @@
      "cooldown": 48
     },
     {
-     "id": "a_bindings_of_the_windseeker",
-     "name": "Bindings of the Windseeker",
-     "text": "Dwie okowy, które kiedyś trzymały księcia wiatru. W przeciągu dzwonią.",
+     "id": "a_bellows_of_the_deep_wind",
+     "name": "Bellows of the Deep Wind",
+     "text": "Miech, w którym utknął wiatr. Prosi, żeby go wypuścić, i zawsze wraca.",
      "passive": {
       "bonuses": {
        "march": 0.05
       }
      },
      "active": {
-      "name": "Oddech Thunderaana",
+      "name": "Wiatr spod góry",
       "bonuses": {
        "march": 0.5,
        "war": 0.15
@@ -1283,8 +1283,8 @@
      "cooldown": 40
     },
     {
-     "id": "a_essence_of_the_firelord",
-     "name": "Essence of the Firelord",
+     "id": "a_the_unspilled_drop",
+     "name": "The Unspilled Drop",
      "text": "Kropla ognia, która zapala piece bez drewna. Przechowujemy ją w misce, w misce, w misce.",
      "passive": {
       "bonuses": {
@@ -1308,9 +1308,9 @@
      "cooldown": 48
     },
     {
-     "id": "a_core_of_everburning_iron",
-     "name": "Core of Everburning Iron",
-     "text": "Żelazo, które nigdy nie stygnie. Kowale Dark Iron oddaliby za nie brodę.",
+     "id": "a_anvil_that_never_slept",
+     "name": "Anvil That Never Slept",
+     "text": "Kowadło, które dzwoni nawet w święta. Kowale Dark Iron oddaliby za nie brodę.",
      "passive": {
       "bonuses": {
        "training": 0.05
@@ -1332,9 +1332,9 @@
      "cooldown": 44
     },
     {
-     "id": "a_hearthflame_of_thaurissan",
-     "name": "Hearthflame of Thaurissan",
-     "text": "Pierwszy ogień, od którego zapalono resztę. Zimą cała stolica udaje, że ma sprawę w skarbcu.",
+     "id": "a_grandmother_s_hearthstone",
+     "name": "Grandmother's Hearthstone",
+     "text": "Kamień z pierwszego paleniska pod górą. Zimą cała stolica udaje, że ma sprawę w skarbcu.",
      "passive": {
       "bonuses": {
        "growth": 0.05
@@ -1363,7 +1363,7 @@
    "city": "s_terror_wing_path",
    "theme": "dragon",
    "tagline": "Na szczycie góry smok hoduje nowe smoki.",
-   "description": "W twierdzy pod samym szczytem Blackrock Mountain Nefarian, syn Deathwinga, krzyżuje krew wszystkich smoczych stad. W jego laboratoriach dojrzewają kolory, których natura nie przewidziała.",
+   "description": "W twierdzy pod samym szczytem Blackrock Mountain czarny smok prowadzi pracownię. Krzyżuje krew wszystkich smoczych stad i notuje wyniki, a w jego słojach dojrzewają kolory, których natura nie przewidziała.",
    "power": 5000,
    "room": 20,
    "guards": [
@@ -1372,13 +1372,13 @@
    ],
    "bosses": [
     {
-     "id": "razorgore",
-     "name": "Razorgore the Untamed",
+     "id": "skarrix",
+     "name": "Broodwarden Skarrix",
      "kind": "dragonkin",
-     "text": "W wylęgarni czerwony strażnik pilnuje trzydziestu jaj i kuli, która każe mu ich pilnować. Zza ścian już biegną orki.",
-     "fall": "Kula gaśnie. Ostatnie, co Razorgore zrobił z własnej woli, to skinął nam głową.",
+     "text": "Strażnik wylęgarni nosi najmniejsze jajo pod pachą i walczy drugą ręką. Prosi, żebyśmy mówili ciszej.",
+     "fall": "Skarrix odkłada jajo na słomę, przykrywa je i dopiero wtedy pada.",
      "trophy": {
-      "id": "t_razorgore",
+      "id": "t_skarrix",
       "name": "Skorupa czarnego jaja",
       "text": "Twarda jak kocioł. W pałacowej kuchni robi się w niej jajecznicę na trzysta osób.",
       "bonuses": {
@@ -1387,15 +1387,15 @@
      }
     },
     {
-     "id": "vaelastrasz",
-     "name": "Vaelastrasz the Corrupt",
+     "id": "rhaelis",
+     "name": "Rhaelis the Unlocked",
      "kind": "dragonkin",
-     "text": "Czerwony smok leży w łańcuchach własnej krwi. Prosi, żebyśmy się pospieszyli, bo zaraz przestanie prosić.",
-     "fall": "Vaelastrasz dziękuje szeptem i zamyka oczy jak ktoś, kto wreszcie śpi.",
+     "text": "Czerwona smoczyca siedzi w otwartej klatce. Tak długo była więźniem, że teraz sama pilnuje drzwi, i to przed nami.",
+     "fall": "Rhaelis patrzy na otwartą klatkę, jakby widziała ją pierwszy raz, i zamyka oczy na zewnątrz.",
      "trophy": {
-      "id": "t_vaelastrasz",
-      "name": "Łza Vaelastrasza",
-      "text": "Rubin, który bije jak serce. Żołnierze dotykają go przed każdą wyprawą.",
+      "id": "t_rhaelis",
+      "name": "Kłódka Rhaelis",
+      "text": "Otwarta. Żołnierze dotykają jej przed każdą wyprawą.",
       "bonuses": {
        "refill": 0.1,
        "growth": 0.03
@@ -1403,14 +1403,14 @@
      }
     },
     {
-     "id": "broodlord",
-     "name": "Broodlord Lashlayer",
+     "id": "threxis",
+     "name": "Commandant Threxis",
      "kind": "dragonkin",
-     "text": "Na środku korytarza pełnego pułapek stoi komendant z mieczem. „Nikt z was nie powinien był dojść tak daleko”.",
-     "fall": "Broodlord pada, a wszystkie pułapki w korytarzu gasną z westchnieniem ulgi.",
+     "text": "Komendant sam zbudował każdą pułapkę w tym korytarzu i chętnie o nich opowie. Najlepiej na przykładach.",
+     "fall": "Komendant wpada we własną zapadnię i z dołu słychać jeszcze: „Działa”.",
      "trophy": {
-      "id": "t_broodlord",
-      "name": "Dziennik służby Lashlayera",
+      "id": "t_threxis",
+      "name": "Dziennik służby Threxisa",
       "text": "Zero spóźnień przez jedenaście lat. Nasi sierżanci czytają go na głos nowym.",
       "bonuses": {
        "training": 0.08
@@ -1418,14 +1418,14 @@
      }
     },
     {
-     "id": "firemaw",
-     "name": "Firemaw",
+     "id": "gustrake",
+     "name": "Gustrake the Bellows",
      "kind": "dragonkin",
-     "text": "Pierwszy z trzech braci bije skrzydłem tak, że ludzie odrywają się od podłogi.",
-     "fall": "Firemaw ląduje na boku, a podmuch zdmuchuje ostatnie pochodnie.",
+     "text": "Smok napędza swoim oddechem wszystkie piece w twierdzy. Teraz odwraca pysk od pieców.",
+     "fall": "Gustrake wydycha ostatni raz i w całej twierdzy gasną paleniska.",
      "trophy": {
-      "id": "t_firemaw",
-      "name": "Błona ze skrzydła Firemawa",
+      "id": "t_gustrake",
+      "name": "Płat skrzydła Gustrake'a",
       "text": "Żagiel, który nie boi się ognia. Okręty już się o niego biją.",
       "bonuses": {
        "march": 0.05
@@ -1433,14 +1433,14 @@
      }
     },
     {
-     "id": "ebonroc",
-     "name": "Ebonroc",
+     "id": "umbrith",
+     "name": "Umbrith the Quiet",
      "kind": "dragonkin",
-     "text": "Ebonroc jest cichszy od braci. Jego cień kładzie się na żołnierzach i coś z nich zabiera.",
-     "fall": "Cień odrywa się od ziemi i odlatuje sam.",
+     "text": "Smoczyca nie rzuca cienia. Pożycza go od gości i oddaje zniszczony.",
+     "fall": "Pożyczone cienie rozchodzą się do właścicieli, a jeden zostaje, bo nie ma dokąd.",
      "trophy": {
-      "id": "t_ebonroc",
-      "name": "Cień Ebonroca",
+      "id": "t_umbrith",
+      "name": "Bezpański cień",
       "text": "Czarna plama na ścianie galerii. Przesuwa się, gdy nikt nie patrzy.",
       "bonuses": {
        "research:magic": 0.05
@@ -1448,14 +1448,14 @@
      }
     },
     {
-     "id": "flamegor",
-     "name": "Flamegor",
+     "id": "kharvane",
+     "name": "Kharvane the Doorbreaker",
      "kind": "dragonkin",
-     "text": "Trzeci brat już wie, co spotkało dwóch pierwszych. Jest wściekły i nie zamierza przestać.",
-     "fall": "Flamegor warczy jeszcze przez chwilę po tym, jak wszystko się kończy.",
+     "text": "Ostatni smok z tego gniazda nigdy nie nauczył się klamek. Przez jedenaście lat wymieniono tu dwieście bram.",
+     "fall": "Kharvane pada w progu, który sam sobie zrobił.",
      "trophy": {
-      "id": "t_flamegor",
-      "name": "Pazur Flamegora",
+      "id": "t_kharvane",
+      "name": "Pazur Kharvane'a",
       "text": "Służy do otwierania listów i, w razie potrzeby, bram.",
       "bonuses": {
        "war": 0.04
@@ -1463,15 +1463,15 @@
      }
     },
     {
-     "id": "chromaggus",
-     "name": "Chromaggus",
+     "id": "motley",
+     "name": "Motley, the Seventh Attempt",
      "kind": "dragonkin",
-     "text": "Dwugłowy pies smoczej krwi ma łuski, które co chwila zmieniają kolor. Każdy kolor boli inaczej.",
-     "fall": "Łuski Chromaggusa blakną, aż zostaje zwykła, zmęczona szarość.",
+     "text": "Dwugłowy pies smoczej krwi co chwila zmienia kolor i nigdy nie jest z niego zadowolony. Głowy kłócą się, która nas ugryzie.",
+     "fall": "Kolory blakną, aż zostaje zwykła, zmęczona szarość. Głowy opierają się o siebie.",
      "trophy": {
-      "id": "t_chromaggus",
-      "name": "Tęczowe łuski",
-      "text": "Pięć kolorów, pięć rodzajów bólu i jedna gablota z grubego szkła.",
+      "id": "t_motley",
+      "name": "Pstre łuski",
+      "text": "Tyle kolorów, że malarze przychodzą tu płakać.",
       "bonuses": {
        "yield:goods": 0.08,
        "research:magic": 0.03
@@ -1479,17 +1479,17 @@
      }
     },
     {
-     "id": "nefarian",
-     "name": "Nefarian",
+     "id": "vharoxis",
+     "name": "Vharoxis, the Dragonsmith",
      "kind": "dragonkin",
-     "text": "Lord Victor Nefarius wstaje z tronu, śmieje się i zrzuca ludzką skórę. Balkon jest ledwo dość duży dla jego skrzydeł.",
-     "fall": "Czarny smok pada na własny balkon. Jego głowę widać potem z bramy stolicy, i to z bardzo daleka."
+     "text": "Elegancki pan odkłada pióro, zdejmuje rękawiczki, a potem człowieka. „Brakowało mi próbki kontrolnej”, mówi smok i ogląda całą naszą armię.",
+     "fall": "Smok pada na własne notatki. Ostatnie słowo brzmi „nieudane” i dotyczy jego."
     }
    ],
    "artifacts": [
     {
-     "id": "a_head_of_nefarian",
-     "name": "Head of Nefarian",
+     "id": "a_skull_of_the_dragonsmith",
+     "name": "Skull of the Dragonsmith",
      "text": "Wisi u bramy. Kupcy skarżą się, że konie nie chcą wjeżdżać, a potem, że chcą.",
      "passive": {
       "bonuses": {
@@ -1497,7 +1497,7 @@
       }
      },
      "active": {
-      "name": "Okrzyk pogromcy smoka",
+      "name": "Okrzyk pogromców",
       "bonuses": {
        "war": 0.35,
        "training": 0.25
@@ -1511,16 +1511,16 @@
      "cooldown": 44
     },
     {
-     "id": "a_scepter_of_the_chromatic_flight",
-     "name": "Scepter of the Chromatic Flight",
-     "text": "Berło, w którym pięć stad kłóci się o to, kto ma rację.",
+     "id": "a_scepter_of_quarreling_colors",
+     "name": "Scepter of Quarreling Colors",
+     "text": "Berło, w którym pięć kolorów kłóci się o to, który ma rację.",
      "passive": {
       "bonuses": {
        "research:magic": 0.05
       }
      },
      "active": {
-      "name": "Mądrość pięciu stad",
+      "name": "Zgoda pięciu kolorów",
       "bonuses": {
        "research:magic": 0.6,
        "research:engineering": 0.4,
@@ -1535,9 +1535,9 @@
      "cooldown": 48
     },
     {
-     "id": "a_neltharion_s_tear",
-     "name": "Neltharion's Tear",
-     "text": "Łza Strażnika Ziemi, zanim przestał nim być. Cięższa, niż wygląda.",
+     "id": "a_the_mountain_s_tear",
+     "name": "The Mountain's Tear",
+     "text": "Łza, którą uroniła góra, gdy zaczęto w niej kopać. Cięższa, niż wygląda.",
      "passive": {
       "bonuses": {
        "yield:stone": 0.06,
@@ -1545,7 +1545,7 @@
       }
      },
      "active": {
-      "name": "Gniew ziemi",
+      "name": "Góra pomaga",
       "bonuses": {
        "yield:stone": 0.5,
        "yield:ore": 0.5,
@@ -1560,16 +1560,16 @@
      "cooldown": 44
     },
     {
-     "id": "a_ashkandi_greatsword",
-     "name": "Ashkandi, Greatsword",
-     "text": "Na ostrzu wciąż widać inicjały „A.L.”. Weterani milkną, kiedy je zobaczą.",
+     "id": "a_blade_of_the_returned_company",
+     "name": "Blade of the Returned Company",
+     "text": "Miecz z wyrytą listą obecności całej kompanii. Weterani milkną, kiedy go zobaczą.",
      "passive": {
       "bonuses": {
        "training": 0.06
       }
      },
      "active": {
-      "name": "Szkoła Brotherhood",
+      "name": "Wszyscy obecni",
       "bonuses": {
        "training": 0.6,
        "xp": 0.5,
@@ -1584,9 +1584,9 @@
      "cooldown": 44
     },
     {
-     "id": "a_elementium_heart",
-     "name": "Elementium Heart",
-     "text": "Serce z kruszcu, który nie powinien się dać stopić. Bije raz na godzinę.",
+     "id": "a_the_hourly_heart",
+     "name": "The Hourly Heart",
+     "text": "Serce z metalu, który nie powinien dać się stopić. Bije raz na godzinę.",
      "passive": {
       "bonuses": {
        "yield:alloys": 0.06
@@ -1614,8 +1614,8 @@
    "name": "Onyxia's Lair",
    "city": "s_onyxias_lair",
    "theme": "cave",
-   "tagline": "Jedna jaskinia, jeden smok, żadnych wymówek.",
-   "description": "Na końcu bagien Dustwallow Marsh mieszka matka czarnego stada. Dworom ludzi znana była jako Lady Prestor. W jej jaskini nie ma korytarzy z bossami, jest tylko droga, gniazda i ona.",
+   "tagline": "Jedna jaskinia, jedna smoczyca, żadnych wymówek.",
+   "description": "Na końcu bagien Dustwallow Marsh jest legowisko, które wciąż nosi imię dawnej pani. Dziś mieszka w nim ktoś, kto uważa, że imię było za krótkie. Nie ma tu korytarzy, jest tylko droga, gniazdo i ona.",
    "power": 5400,
    "room": 20,
    "guards": [
@@ -1624,17 +1624,17 @@
    ],
    "bosses": [
     {
-     "id": "onyxia",
-     "name": "Onyxia",
+     "id": "sarthessa",
+     "name": "Sarthessa, the Heiress of Ash",
      "kind": "dragonkin",
-     "text": "Smoczyca podnosi głowę znad gniazda. „Zwykle muszę wychodzić z legowiska, żeby coś zjeść”.",
-     "fall": "Onyxia opada na dno jaskini, a jej jaja stygną. Żadna komnata tronowa nie usłyszy już jej szeptu."
+     "text": "Smoczyca siedzi na spadku i liczy go od nowa. „Czterystu”, mówi na nasz widok. „Dopiszę was do inwentarza”.",
+     "fall": "Sarthessa opada na dno jaskini. Spis inwentarza urywa się na pozycji „armia, sztuk jedna”."
     }
    ],
    "artifacts": [
     {
-     "id": "a_head_of_onyxia",
-     "name": "Head of Onyxia",
+     "id": "a_crown_of_the_heiress",
+     "name": "Crown of the Heiress",
      "text": "Powieszona nad bramą odstrasza wrogów i, niestety, wycieczki szkolne.",
      "passive": {
       "bonuses": {
@@ -1642,7 +1642,7 @@
       }
      },
      "active": {
-      "name": "Rallying Cry of the Dragonslayer",
+      "name": "Smoczyca nie żyje",
       "bonuses": {
        "war": 0.4
       },
@@ -1655,9 +1655,9 @@
      "cooldown": 42
     },
     {
-     "id": "a_lady_prestor_s_amulet",
-     "name": "Lady Prestor's Amulet",
-     "text": "Amulet, który sprawiał, że wierzył jej cały dwór. Trzymamy go pod szkłem i nie słuchamy.",
+     "id": "a_the_unsigned_will",
+     "name": "The Unsigned Will",
+     "text": "Testament smoczych rodów bez jednego podpisu. Każdy dwór chce wiedzieć, czyjego.",
      "passive": {
       "income": {
        "influence": 2
@@ -1681,9 +1681,9 @@
      "cooldown": 44
     },
     {
-     "id": "a_brood_mother_s_egg",
-     "name": "Brood Mother's Egg",
-     "text": "Ostatnie jajo Onyxii. Zimne. Na wszelki wypadek stoi przy nim straż i wiadro.",
+     "id": "a_the_patient_egg",
+     "name": "The Patient Egg",
+     "text": "Jajo, które nie zamierza się wykluć, dopóki nie zrobi się ciekawie. Stoi przy nim straż i wiadro.",
      "passive": {
       "bonuses": {
        "growth": 0.06
@@ -1704,16 +1704,16 @@
      "cooldown": 46
     },
     {
-     "id": "a_vial_of_stone",
-     "name": "Vial of Stone",
-     "text": "Fiolka z krwią, która zamienia się w kamień i z powrotem. Mury to lubią.",
+     "id": "a_mortar_of_black_scales",
+     "name": "Mortar of Black Scales",
+     "text": "Moździerz, w którym łuski mielą się same. Murarze przychodzą z własnym wiadrem.",
      "passive": {
       "bonuses": {
        "construction": 0.06
       }
      },
      "active": {
-      "name": "Mury z krwi smoka",
+      "name": "Mury ze smoczych łusek",
       "bonuses": {
        "construction": 0.6,
        "yield:stone": 0.4,
@@ -1728,16 +1728,16 @@
      "cooldown": 44
     },
     {
-     "id": "a_quel_serrar",
-     "name": "Quel'Serrar",
-     "text": "Elfia klinga hartowana w smoczym ogniu. Pasuje do każdej dłoni, która jej nie chce.",
+     "id": "a_marshlight_the_drowned_blade",
+     "name": "Marshlight, the Drowned Blade",
+     "text": "Miecz, który sto lat leżał w bagnie i świeci z ulgi, że ktoś go wyjął.",
      "passive": {
       "bonuses": {
        "training": 0.06
       }
      },
      "active": {
-      "name": "Przysięga High Blade",
+      "name": "Światło nad bagnem",
       "bonuses": {
        "training": 0.4,
        "war": 0.2,
@@ -1757,9 +1757,9 @@
    "id": "aq_temple",
    "name": "Temple of Ahn'Qiraj",
    "city": "s_ahnqiraj",
-   "theme": "cave",
+   "theme": "hive",
    "tagline": "Pod piaskiem ktoś otworzył oko.",
-   "description": "Podziemna świątynia Qiraji. Im głębiej, tym ściany mniej przypominają kamień, a bardziej ciało. Na samym dnie czeka C'Thun, jeden z Old Gods, który od tysięcy lat zna każdego z nas po imieniu.",
+   "description": "Podziemna świątynia Qiraji. Im głębiej, tym ściany mniej przypominają kamień, a bardziej ciało. Na samym dnie leży coś starszego od piasku, co śpi z jednym okiem otwartym.",
    "power": 5600,
    "room": 20,
    "guards": [
@@ -1768,14 +1768,14 @@
    ],
    "bosses": [
     {
-     "id": "skeram",
-     "name": "The Prophet Skeram",
+     "id": "uzkherim",
+     "name": "Uz'kherim, the Herald of Tomorrow",
      "kind": "humanoid",
-     "text": "Prorok unosi się nad schodami i rozdwaja się na każde nasze pytanie. „Czy modlicie się, by odejść?”",
-     "fall": "Wszystkie trzy obrazy proroka gasną naraz, w tym ten prawdziwy.",
+     "text": "Herold mówi o nas w czasie przeszłym. Kiedy pytamy dlaczego, odpowiada trzema ustami i każde ma inną datę.",
+     "fall": "„To było wczoraj”, mówi herold, wyraźnie zaskoczony, i cichnie.",
      "trophy": {
-      "id": "t_skeram",
-      "name": "Trzecia twarz Skerama",
+      "id": "t_uzkherim",
+      "name": "Trzecie usta herolda",
       "text": "Maska, która mówi jutrzejszą pogodę. W dwóch przypadkach na trzy.",
       "bonuses": {
        "yield:food": 0.06
@@ -1786,14 +1786,14 @@
      }
     },
     {
-     "id": "bugtrio",
-     "name": "Bug Trio",
+     "id": "tollkeepers",
+     "name": "The Three Tollkeepers",
      "kind": "spider",
-     "text": "Księżniczka Yauj, Vem i Lord Kri. Kto padnie ostatni, ten dostanie siłę całej trójki.",
+     "text": "Ankhet, Zekh i stary Mizzit biorą od przechodzących po jednej rzeczy: imię, krok i oddech. Biletów ulgowych nie ma.",
      "fall": "Trzy pancerze leżą obok siebie w kolejności, którą wybraliśmy my.",
      "trophy": {
-      "id": "t_bugtrio",
-      "name": "Trzy pierścienie rodziny",
+      "id": "t_tollkeepers",
+      "name": "Trzy pierścienie poborców",
       "text": "Nie da się włożyć jednego bez dwóch pozostałych. Rodzina.",
       "bonuses": {
        "growth": 0.06
@@ -1801,14 +1801,14 @@
      }
     },
     {
-     "id": "sartura",
-     "name": "Battleguard Sartura",
+     "id": "sethaara",
+     "name": "Sethaara of the Turning Blades",
      "kind": "humanoid",
      "text": "Strażniczka z dwoma ostrzami kręci się jak wiatrak, który znienawidził młyn.",
-     "fall": "Sartura zatrzymuje się w pół obrotu i jeszcze chwilę szumi powietrze.",
+     "fall": "Sethaara zatrzymuje się w pół obrotu i jeszcze chwilę szumi powietrze.",
      "trophy": {
-      "id": "t_sartura",
-      "name": "Ostrza Sartury",
+      "id": "t_sethaara",
+      "name": "Ostrza Sethaary",
       "text": "Zawieszone w galerii obracają się same o północy. Sprzątaczka przychodzi rano.",
       "bonuses": {
        "war": 0.04
@@ -1816,14 +1816,14 @@
      }
     },
     {
-     "id": "fankriss",
-     "name": "Fankriss the Unyielding",
+     "id": "gnashul",
+     "name": "Gnashul, the Underfloor",
      "kind": "spider",
-     "text": "Czerw wychyla się z posadzki, a z każdej dziury wokół niego wychodzi następny.",
+     "text": "Posadzka jest pełna dziur i każda dziura ma zęby. Dopiero po chwili widać, że to jedne i te same zęby.",
      "fall": "Nory milkną jedna po drugiej, jakby ktoś zamykał okiennice.",
      "trophy": {
-      "id": "t_fankriss",
-      "name": "Ząb Fankrissa",
+      "id": "t_gnashul",
+      "name": "Ząb Gnashula",
       "text": "Górnicy wożą go na czele wózka i przysięgają, że sam znajduje rudę.",
       "bonuses": {
        "yield:ore": 0.08
@@ -1831,14 +1831,14 @@
      }
     },
     {
-     "id": "viscidus",
-     "name": "Viscidus",
+     "id": "patience",
+     "name": "The Green Patience",
      "kind": "elemental",
-     "text": "Zielony śluz wypełnia salę od ściany do ściany. Mieczem nie da się go zabić, można go najwyżej zdenerwować.",
-     "fall": "Zamrożony śluz pęka na sto kawałków i żaden już nie pełznie do drugiego.",
+     "text": "Zielony śluz wypełnia salę od ściany do ściany i nigdzie się nie spieszy. Zjadł już trzy armie, wszystkie z nudów.",
+     "fall": "Śluz wysycha na cienką skórkę, na której widać odcisk każdego, kto tu był.",
      "trophy": {
-      "id": "t_viscidus",
-      "name": "Słoik Viscidusa",
+      "id": "t_patience",
+      "name": "Słoik cierpliwości",
       "text": "Podpis: „NIE OTWIERAĆ. NIE KARMIĆ. NIE GŁASKAĆ”. Ostatnie dopisano później.",
       "bonuses": {
        "research:society": 0.06
@@ -1846,13 +1846,13 @@
      }
     },
     {
-     "id": "huhuran",
-     "name": "Princess Huhuran",
+     "id": "bzzirra",
+     "name": "Bzzirra, the Low Note",
      "kind": "beast",
-     "text": "Księżniczka roju bzyczy tak głęboko, że drżą nam plomby. Im bardziej ranna, tym szybsza.",
-     "fall": "Księżniczka opada na skrzydła i ul traci swój najwyższy ton.",
+     "text": "Księżniczka roju bzyczy tak głęboko, że drżą nam plomby. Kiedy my milkniemy, ona bierze oddech.",
+     "fall": "Księżniczka opada na skrzydła i ul traci swój najniższy ton.",
      "trophy": {
-      "id": "t_huhuran",
+      "id": "t_bzzirra",
       "name": "Sygnet z roju",
       "text": "Miód robi się przy nim słodszy, a goście grzeczniejsi.",
       "bonuses": {
@@ -1862,13 +1862,13 @@
      }
     },
     {
-     "id": "twinemps",
-     "name": "Twin Emperors",
+     "id": "two_thrones",
+     "name": "Khalzet and Nethys, the Two Thrones",
      "kind": "humanoid",
-     "text": "Cesarze Vek'lor i Vek'nilash. Jeden boi się miecza, drugi zaklęć, i co chwila zamieniają się miejscami.",
-     "fall": "Bracia padają w jednej sekundzie, każdy w połowie zdania drugiego.",
+     "text": "Cesarska para nie rozmawia ze sobą od tysiąca lat. On słyszy tylko bębny, ona widzi tylko światło, i oboje uważają, że to wina drugiego.",
+     "fall": "Oboje padają w jednej chwili, trzymając się za ręce, i udają, że to przypadek.",
      "trophy": {
-      "id": "t_twinemps",
+      "id": "t_two_thrones",
       "name": "Dwie korony",
       "text": "Leżą zawsze razem. Rozdzielone zaczynają płakać rdzą.",
       "bonuses": {
@@ -1880,14 +1880,14 @@
      }
     },
     {
-     "id": "ouro",
-     "name": "Ouro",
+     "id": "hill",
+     "name": "The Hill That Moves",
      "kind": "beast",
-     "text": "Piasek na środku sali wybrzusza się, pęka i wypuszcza czerwia wielkości ulicy.",
-     "fall": "Ouro nurkuje i już się nie wynurza. Czekamy godzinę, żeby mieć pewność.",
+     "text": "Wzgórze na środku sali budzi się, przeciąga i okazuje się mieć drugi koniec. Drugi koniec jest właśnie za nami.",
+     "fall": "Wzgórze kładzie się na dobre. Czekamy godzinę, żeby mieć pewność.",
      "trophy": {
-      "id": "t_ouro",
-      "name": "Zęby Ouro",
+      "id": "t_hill",
+      "name": "Zęby wzgórza",
       "text": "Kółko z trzystu zębów. Służy jako żyrandol i nikt pod nim nie siada.",
       "bonuses": {
        "construction": 0.05,
@@ -1896,17 +1896,17 @@
      }
     },
     {
-     "id": "cthun",
-     "name": "C'Thun",
+     "id": "nyzhuul",
+     "name": "Ny'zhuul, the Lidless",
      "kind": "elemental",
-     "text": "W ścianie otwiera się oko większe niż dom, a za nim coś, co śniło nas wszystkich. „Twoi przyjaciele cię opuszczą”.",
-     "fall": "Oko zamyka się powoli. Pierwszy raz od tysięcy lat nikt nie szepcze pod Silithus."
+     "text": "W ścianie otwiera się oko większe niż dom. Od tysiąca lat śni o świecie i nie jest zadowolone, że świat przyszedł osobiście.",
+     "fall": "Oko szuka powieki, której nigdy nie miało. Zasłaniamy je sztandarem i pierwszy raz zasypia."
     }
    ],
    "artifacts": [
     {
-     "id": "a_eye_of_c_thun",
-     "name": "Eye of C'Thun",
+     "id": "a_the_borrowed_eyelid",
+     "name": "The Borrowed Eyelid",
      "text": "Pod trzema warstwami płótna. I tak każdy wie, w którą stronę patrzy.",
      "passive": {
       "income": {
@@ -1914,7 +1914,7 @@
       }
      },
      "active": {
-      "name": "Wszystkowidzące oko",
+      "name": "Oko nad mapą",
       "bonuses": {
        "war": 0.25,
        "research:society": 0.3
@@ -1931,9 +1931,9 @@
      "cooldown": 48
     },
     {
-     "id": "a_husk_of_the_old_god",
-     "name": "Husk of the Old God",
-     "text": "Skorupa cięższa od swoich rozmiarów. Mury z jej pyłem nie pękają.",
+     "id": "a_rib_of_the_dreaming_wall",
+     "name": "Rib of the Dreaming Wall",
+     "text": "Żebro ściany, która oddychała. Mury z jej pyłem nie pękają.",
      "passive": {
       "bonuses": {
        "yield:stone": 0.05,
@@ -1956,8 +1956,8 @@
      "cooldown": 46
     },
     {
-     "id": "a_carapace_of_the_old_god",
-     "name": "Carapace of the Old God",
+     "id": "a_shell_of_the_forgotten_guard",
+     "name": "Shell of the Forgotten Guard",
      "text": "Pancerz, którego nie zarysował żaden diament i jeden bardzo uparty kowal.",
      "passive": {
       "bonuses": {
@@ -1965,7 +1965,7 @@
       }
      },
      "active": {
-      "name": "Chityna Dawnych Bogów",
+      "name": "Straż się budzi",
       "bonuses": {
        "war": 0.28,
        "refill": 0.8
@@ -1979,9 +1979,9 @@
      "cooldown": 46
     },
     {
-     "id": "a_scepter_of_the_shifting_sands",
-     "name": "Scepter of the Shifting Sands",
-     "text": "Berło, którym uderzono w gong i otwarto bramę. Drugi raz nikt nie proponuje.",
+     "id": "a_the_second_gong",
+     "name": "The Second Gong",
+     "text": "Pierwszym otwarto bramę tysiąc lat temu. W drugi nikt jeszcze nie odważył się uderzyć.",
      "passive": {
       "bonuses": {
        "march": 0.04,
@@ -2004,16 +2004,16 @@
      "cooldown": 46
     },
     {
-     "id": "a_black_qiraji_resonating_crystal",
-     "name": "Black Qiraji Resonating Crystal",
-     "text": "Czarny kryształ, w którym buczy cały ul. Zwiadowcy marzą o nim po nocach.",
+     "id": "a_the_humming_compass",
+     "name": "The Humming Compass",
+     "text": "Kompas, w którym buczy cały ul. Zwiadowcy marzą o nim po nocach.",
      "passive": {
       "bonuses": {
        "march": 0.06
       }
      },
      "active": {
-      "name": "Skarabeuszowy lord",
+      "name": "Droga pod piaskiem",
       "bonuses": {
        "march": 0.8,
        "yield:gold": 0.3
@@ -2034,7 +2034,7 @@
    "city": "s_caverns_of_time",
    "theme": "time",
    "tagline": "Bitwa, która już była. Musimy ją wygrać jeszcze raz.",
-   "description": "Caverns of Time w Tanaris prowadzą pod górę Hyjal, do dnia, w którym Archimonde wspinał się na World Tree. Bronze Dragonflight prosi, żeby historia skończyła się tak, jak powinna. Obozy Jainy, Thralla i Tyrande stoją jeden za drugim.",
+   "description": "Caverns of Time w Tanaris prowadzą pod górę Hyjal, do dnia, w którym Burning Legion wspinał się na World Tree. Bronze Dragonflight prosi, żeby historia skończyła się tak, jak powinna. Obozy ludzi, orków i nocnych elfów stoją jeden za drugim.",
    "power": 6200,
    "room": 20,
    "guards": [
@@ -2043,29 +2043,29 @@
    ],
    "bosses": [
     {
-     "id": "winterchill",
-     "name": "Rage Winterchill",
+     "id": "malgrave",
+     "name": "Malgrave the Frostbinder",
      "kind": "undead",
-     "text": "Do obozu Jainy zbliża się lisz w płaszczu ze szronu. Przed nim osiem fal nieumarłych, a za nim zima.",
+     "text": "Lisz kataloguje płatki śniegu i nie znosi dwóch jednakowych. Ludzie wydają mu się zbyt podobni do siebie.",
      "fall": "Szron topnieje na trawie i widać, że pod spodem są stokrotki.",
      "trophy": {
-      "id": "t_winterchill",
-      "name": "Filakterium Winterchilla",
-      "text": "Puste. Sprawdzaliśmy. Trzy razy dziennie sprawdza ktoś inny.",
+      "id": "t_malgrave",
+      "name": "Szkatułka Malgrave'a",
+      "text": "Pusta. Sprawdzaliśmy. Trzy razy dziennie sprawdza ktoś inny.",
       "bonuses": {
        "research:magic": 0.06
       }
      }
     },
     {
-     "id": "anetheron",
-     "name": "Anetheron",
+     "id": "velkurath",
+     "name": "Velkurath, the Folded Night",
      "kind": "demon",
-     "text": "Władca grozy składa skrzydła jak parasol. „Jesteście obrońcami skazanego świata”.",
-     "fall": "Chmura nietoperzy rozpada się i odlatuje w nieistniejącą już noc.",
+     "text": "Demon rozkłada skrzydła i nad obozem robi się noc. Składa je i dzień nie wraca.",
+     "fall": "Noc pęka wzdłuż szwu, a przez dziurę wpada popołudnie.",
      "trophy": {
-      "id": "t_anetheron",
-      "name": "Skrzydła Anetherona",
+      "id": "t_velkurath",
+      "name": "Skrzydła Velkuratha",
       "text": "Rozpięte nad schodami. Goście mówią, że w pałacu jest za ciemno. Taki był plan.",
       "bonuses": {
        "training": 0.06
@@ -2076,29 +2076,29 @@
      }
     },
     {
-     "id": "kazrogal",
-     "name": "Kaz'rogal",
+     "id": "drazhul",
+     "name": "Drazhul the Drinker",
      "kind": "demon",
-     "text": "Doomguard tupie kopytem i wszystkim naraz słabną kolana. Wypija manę, jakby to była zupa.",
-     "fall": "Kopyto uderza ostatni raz i ziemia pod Hyjal oddycha.",
+     "text": "Demon wypija manę z powietrza, z różdżek i z magów. Prosi o słomkę.",
+     "fall": "Drazhul czka na fioletowo, przewraca się i cała góra dostaje zaklęcia z powrotem.",
      "trophy": {
-      "id": "t_kazrogal",
-      "name": "Topór Kaz'rogala",
-      "text": "Dwóch strażników, żeby go podnieść. Czterech, żeby odłożyć.",
+      "id": "t_drazhul",
+      "name": "Kubek Drazhula",
+      "text": "Wielkości wanny. Dwóch strażników, żeby go podnieść, czterech, żeby odłożyć.",
       "bonuses": {
        "war": 0.04
       }
      }
     },
     {
-     "id": "azgalor",
-     "name": "Azgalor",
+     "id": "ghurmokh",
+     "name": "Ghurmokh, the Red Weather",
      "kind": "demon",
-     "text": "Pit Lord wchodzi do obozu Thralla razem z deszczem ognia i nie zamierza go wyłączać.",
-     "fall": "Deszcz ognia przestaje padać. Thrall opiera młot o ziemię i kiwa nam głową.",
+     "text": "Najpierw przychodzi zapach siarki, potem wiatr, potem deszcz ognia, a na końcu on sam, z parasolem z tarcz.",
+     "fall": "Czerwone chmury rozchodzą się z ociąganiem, a na trawę spada zwyczajna, mokra kropla.",
      "trophy": {
-      "id": "t_azgalor",
-      "name": "Kolec Azgalora",
+      "id": "t_ghurmokh",
+      "name": "Kieł Ghurmokha",
       "text": "Wbity w dziedzińcu. Dzieci mierzą przy nim wzrost.",
       "bonuses": {
        "growth": 0.05,
@@ -2107,18 +2107,18 @@
      }
     },
     {
-     "id": "archimonde",
-     "name": "Archimonde",
+     "id": "krozeth",
+     "name": "Kroz'eth the Climber",
      "kind": "demon",
-     "text": "Defiler stoi u stóp World Tree i wyciąga dłoń. „Wasz opór jest bez znaczenia!” Powietrze zaczyna płonąć.",
-     "fall": "Tysiące światełek wisps wzlatują z lasu i otaczają demona. Potem jest bardzo cicho i pachnie żywicą."
+     "text": "Wódz natarcia jest już w połowie drogi na World Tree i ogląda się na nas z niecierpliwością kogoś, komu przerwano wspinaczkę.",
+     "fall": "Tysiące światełek wzlatują z lasu i otaczają demona. Potem jest bardzo cicho i pachnie żywicą."
     }
    ],
    "artifacts": [
     {
-     "id": "a_bulwark_of_azzinoth",
-     "name": "Bulwark of Azzinoth",
-     "text": "Tarcza demona, który nie zdążył się za nią schować.",
+     "id": "a_bulwark_of_the_third_camp",
+     "name": "Bulwark of the Third Camp",
+     "text": "Tarcza zbita z trzech bram. Każdy obóz dał jedną i żaden nie prosi o zwrot.",
      "passive": {
       "bonuses": {
        "refill": 0.08,
@@ -2140,8 +2140,8 @@
      "cooldown": 46
     },
     {
-     "id": "a_tempest_of_chaos",
-     "name": "Tempest of Chaos",
+     "id": "a_sword_of_borrowed_thunder",
+     "name": "Sword of Borrowed Thunder",
      "text": "Miecz, na którym wciąż płoną litery obcego alfabetu. Uczony czyta je i prosi o urlop.",
      "passive": {
       "bonuses": {
@@ -2150,7 +2150,7 @@
       }
      },
      "active": {
-      "name": "Burza chaosu",
+      "name": "Cudza burza",
       "bonuses": {
        "war": 0.3,
        "research:magic": 0.5
@@ -2164,9 +2164,9 @@
      "cooldown": 46
     },
     {
-     "id": "a_antonidas_s_aegis_of_rapt_concentration",
-     "name": "Antonidas's Aegis of Rapt Concentration",
-     "text": "Tarcza arcymaga. W jej pobliżu nie da się myśleć o niczym głupim.",
+     "id": "a_the_attentive_shield",
+     "name": "The Attentive Shield",
+     "text": "Tarcza ze szkolnej tablicy. W jej pobliżu nie da się myśleć o niczym głupim.",
      "passive": {
       "bonuses": {
        "research:society": 0.04,
@@ -2174,7 +2174,7 @@
       }
      },
      "active": {
-      "name": "Wykład Antonidasa",
+      "name": "Najdłuższy wykład",
       "bonuses": {
        "research:magic": 0.55,
        "research:society": 0.55,
@@ -2199,7 +2199,7 @@
       }
      },
      "active": {
-      "name": "Cień Nordrassil",
+      "name": "Cień wielkiego drzewa",
       "bonuses": {
        "growth": 0.6,
        "yield:food": 0.5,
@@ -2214,16 +2214,16 @@
      "cooldown": 48
     },
     {
-     "id": "a_cataclysm_s_edge",
-     "name": "Cataclysm's Edge",
-     "text": "Ostrze, o którym mówi się, że wykuto je na koniec świata. Na razie czeka.",
+     "id": "a_yesterday_s_edge",
+     "name": "Yesterday's Edge",
+     "text": "Ostrze, którym wygrano bitwę, zanim się zaczęła. Zawsze jest już po cięciu.",
      "passive": {
       "bonuses": {
        "war": 0.04
       }
      },
      "active": {
-      "name": "Krawędź świata",
+      "name": "Wczoraj wygraliśmy",
       "bonuses": {
        "war": 0.4,
        "upkeep": 0.2
@@ -2243,8 +2243,8 @@
    "name": "Sunwell Plateau",
    "city": "s_sunwell_plateau",
    "theme": "sun",
-   "tagline": "Kael'thas otworzył drzwi. Ktoś właśnie przez nie wchodzi.",
-   "description": "Święte miejsce elfów na Isle of Quel'Danas. Burning Legion zajął plateau i ciągnie przez Sunwell samego Kil'jaedena. Najtrudniejszy rajd Eastern Kingdoms.",
+   "tagline": "Ktoś otworzył drzwi w słońcu. Coś właśnie przez nie wchodzi.",
+   "description": "Święte miejsce elfów na Isle of Quel'Danas. Burning Legion zajął plateau i ciągnie przez Sunwell kogoś, kto nie mieści się w drzwiach. Najtrudniejszy rajd Eastern Kingdoms.",
    "power": 6800,
    "room": 20,
    "guards": [
@@ -2253,44 +2253,44 @@
    ],
    "bosses": [
     {
-     "id": "kalecgos",
-     "name": "Kalecgos",
+     "id": "azurielle",
+     "name": "Azurielle, the Borrowed Voice",
      "kind": "dragonkin",
-     "text": "Błękitny smok walczy z nami i sam ze sobą. W jego głowie siedzi demon Sathrovarr i ciągnie za sznurki.",
-     "fall": "Demon wypada z cudzej głowy, a smok patrzy na nas, jakby się obudził. „Dziękuję”.",
+     "text": "Młoda smoczyca mówi do nas dwoma głosami. Jeden prosi, żeby jej pomóc, drugi grzecznie zaprasza bliżej.",
+     "fall": "Cudzy głos ucieka z niej jak wrona z komina, a smoczyca patrzy na nas, jakby się obudziła. „Dziękuję”.",
      "trophy": {
-      "id": "t_kalecgos",
-      "name": "Łuska Kalecgosa",
-      "text": "Dał ją sam, z ukłonem. Jedyne trofeum w galerii, które było prezentem.",
+      "id": "t_azurielle",
+      "name": "Łuska Azurielle",
+      "text": "Dała ją sama, z ukłonem. Jedyne trofeum w galerii, które było prezentem.",
       "bonuses": {
        "research:magic": 0.06
       }
      }
     },
     {
-     "id": "brutallus",
-     "name": "Brutallus",
+     "id": "gorvath",
+     "name": "Gorvath the Gatebreaker",
      "kind": "demon",
-     "text": "Demon większy od bramy odwraca się od martwego smoka. „Kolejne owieczki do rzezi!” Jest zachwycony.",
-     "fall": "Brutallus pada na plecy i cała wyspa podskakuje o cal.",
+     "text": "Demon większy od bramy nosi ją teraz jako naszyjnik. Uprzejmie pyta, czy mamy jeszcze jakąś.",
+     "fall": "Gorvath pada na plecy i cała wyspa podskakuje o cal.",
      "trophy": {
-      "id": "t_brutallus",
-      "name": "Ostrze Brutallusa",
-      "text": "Waży tyle, że galeria musiała zejść na parter.",
+      "id": "t_gorvath",
+      "name": "Naszyjnik Gorvatha",
+      "text": "Dwa skrzydła bramy na łańcuchu. Galeria musiała zejść na parter.",
       "bonuses": {
        "war": 0.04
       }
      }
     },
     {
-     "id": "felmyst",
-     "name": "Felmyst",
-     "kind": "undead",
-     "text": "Z ciała smoczycy Madrigosy wstaje coś zielonego i bardzo głodnego. Mgła idzie przed nią.",
-     "fall": "Mgła opada, a w niej leży już tylko błękitna smoczyca, wreszcie spokojna.",
+     "id": "miasmara",
+     "name": "Miasmara, the Green Breath",
+     "kind": "elemental",
+     "text": "Mgła z kadzi Legionu zebrała się w jednym miejscu, nabrała kształtu i pierwszy raz w życiu nabrała powietrza.",
+     "fall": "Mgła opada rosą, a na dziedzińcu po raz pierwszy od miesięcy czuć morze.",
      "trophy": {
-      "id": "t_felmyst",
-      "name": "Kropla Felmyst",
+      "id": "t_miasmara",
+      "name": "Kropla Miasmary",
       "text": "Zielony dym w butelce. Korek ma własnego strażnika.",
       "bonuses": {
        "yield:mana": 0.08
@@ -2298,15 +2298,15 @@
      }
     },
     {
-     "id": "twins",
-     "name": "Eredar Twins",
+     "id": "quarrel",
+     "name": "Ilmira and Osketh, the Quarrel",
      "kind": "demon",
-     "text": "Alythess i Sacrolash kończą po sobie zdania i zaklęcia. Jedna jest cieniem, druga ogniem.",
+     "text": "Dwie siostry kończą po sobie zdania, żeby ta druga nie zdążyła. Jedna parzy, druga mrozi, obie mają rację.",
      "fall": "Zdanie, które zaczęła jedna, zostaje bez końca.",
      "trophy": {
-      "id": "t_twins",
-      "name": "Bliźniacze diademy",
-      "text": "Trzeba je nosić we dwoje. Rada ustala, kto z kim, od trzech tygodni.",
+      "id": "t_quarrel",
+      "name": "Spinka do włosów",
+      "text": "Ta sama, o którą poszło. Rada ustala, kto może ją nosić, od trzech tygodni.",
       "bonuses": {
        "research:magic": 0.04
       },
@@ -2316,14 +2316,14 @@
      }
     },
     {
-     "id": "muru",
-     "name": "M'uru",
+     "id": "othaal",
+     "name": "O'thaal, the Dimming Light",
      "kind": "elemental",
-     "text": "Uwięziony naaru, którego elfy piły jak źródło. Światła zostało w nim już niewiele, a ciemności sporo.",
-     "fall": "Ciemność zapada się w sobie. Zostaje jedna iskra i nikt nie śmie jej dotknąć.",
+     "text": "Uwięziony naaru, którego pito jak źródło. Światła zostało w nim już niewiele, a zmęczenia sporo.",
+     "fall": "Zmęczenie gaśnie pierwsze. Zostaje jedna iskra i nikt nie śmie jej dotknąć.",
      "trophy": {
-      "id": "t_muru",
-      "name": "Iskra M'uru",
+      "id": "t_othaal",
+      "name": "Iskra O'thaala",
       "text": "Najmniejsze światło w galerii. Kustosz gasi wszystkie inne, żeby je było widać.",
       "bonuses": {
        "refill": 0.1,
@@ -2332,17 +2332,17 @@
      }
     },
     {
-     "id": "kiljaeden",
-     "name": "Kil'jaeden",
+     "id": "xarathul",
+     "name": "Xarathul, the Door That Opens",
      "kind": "demon",
-     "text": "Z Sunwell wystaje do pasa jeden z władców Burning Legion. „Nie ma ratunku. Zbędni są ci, którzy zawiedli!”",
-     "fall": "Kil'jaeden zapada się w studnię z wrzaskiem, a nad wyspą wstaje zwykły, żółty, piękny dzień."
+     "text": "Z Sunwell wystaje ręka, potem ramię, potem uśmiech. Władca Legionu utknął w przejściu i jest z tego powodu w bardzo złym humorze.",
+     "fall": "Przejście zatrzaskuje się z hukiem, a nad wyspą wstaje zwykły, żółty, piękny dzień."
     }
    ],
    "artifacts": [
     {
-     "id": "a_thori_dal_the_stars_fury",
-     "name": "Thori'dal, the Stars' Fury",
+     "id": "a_dawnstring",
+     "name": "Dawnstring",
      "text": "Łuk bez kołczana. Strzały bierze skądś i lepiej nie pytać skąd.",
      "passive": {
       "bonuses": {
@@ -2350,7 +2350,7 @@
       }
      },
      "active": {
-      "name": "Gniew gwiazd",
+      "name": "Salwa o świcie",
       "bonuses": {
        "war": 0.42
       },
@@ -2363,9 +2363,9 @@
      "cooldown": 46
     },
     {
-     "id": "a_sunwell_mote",
-     "name": "Sunwell Mote",
-     "text": "Drobina słońca w kryształowym jajku. W jej pokoju nic nie więdnie.",
+     "id": "a_crumb_of_the_sun",
+     "name": "Crumb of the Sun",
+     "text": "Okruch słońca w kryształowym jajku. W jego pokoju nic nie więdnie.",
      "passive": {
       "bonuses": {
        "yield:mana": 0.06,
@@ -2373,7 +2373,7 @@
       }
      },
      "active": {
-      "name": "Wschód Sunwell",
+      "name": "Drugi wschód",
       "bonuses": {
        "yield:mana": 0.6,
        "research:magic": 0.6,
@@ -2388,16 +2388,16 @@
      "cooldown": 48
     },
     {
-     "id": "a_blade_of_harbingers",
-     "name": "Blade of Harbingers",
-     "text": "Miecz z kruszcu, który pamięta oba końce świata.",
+     "id": "a_the_doorstop",
+     "name": "The Doorstop",
+     "text": "Miecz, którym zablokowano drzwi między światami. Zadziałało.",
      "passive": {
       "bonuses": {
        "training": 0.06
       }
      },
      "active": {
-      "name": "Zapowiedź zwycięstwa",
+      "name": "Nikt nie wejdzie",
       "bonuses": {
        "war": 0.25,
        "training": 0.5,
@@ -2412,8 +2412,8 @@
      "cooldown": 44
     },
     {
-     "id": "a_shifting_naaru_sliver",
-     "name": "Shifting Naaru Sliver",
+     "id": "a_splinter_of_a_quiet_song",
+     "name": "Splinter of a Quiet Song",
      "text": "Odłamek światła, który co godzinę przechodzi w inny kąt pokoju.",
      "passive": {
       "income": {
@@ -2421,7 +2421,7 @@
       }
      },
      "active": {
-      "name": "Pieśń naaru",
+      "name": "Pieśń bez słów",
       "bonuses": {
        "growth": 0.4,
        "refill": 1
@@ -2438,9 +2438,9 @@
      "cooldown": 44
     },
     {
-     "id": "a_golden_bow_of_quel_thalas",
-     "name": "Golden Bow of Quel'Thalas",
-     "text": "Łuk królów elfów. Cięciwa nuci, gdy ktoś mówi prawdę.",
+     "id": "a_bow_of_the_honest_king",
+     "name": "Bow of the Honest King",
+     "text": "Łuk dawnych królów elfów. Cięciwa nuci, gdy ktoś mówi prawdę.",
      "passive": {
       "bonuses": {
        "march": 0.06
@@ -2589,12 +2589,12 @@
   },
   {
    "id": "aq_ruins_1_4",
-   "title": "Siedem ognisk",
-   "text": "W ruinach płonie siedem ognisk. Przy każdym inny oficer i inny powód do gniewu.",
+   "title": "Pięć ognisk",
+   "text": "W ruinach płonie pięć ognisk. Przy każdym ten sam generał i inny powód do gniewu.",
    "scope": "aq_ruins:1",
    "choices": [
     {
-     "label": "Zgasić trzy po cichu",
+     "label": "Zgasić dwa po cichu",
      "check": {
       "chance": 0.6,
       "per": {
@@ -2602,7 +2602,7 @@
       }
      },
      "success": {
-      "text": "Siedem minus trzy to dużo lepsza liczba.",
+      "text": "Pięć minus dwa to dużo lepsza liczba.",
       "effects": [
        {
         "kind": "weaken",
@@ -2611,7 +2611,7 @@
       ]
      },
      "failure": {
-      "text": "Czwarte ognisko miało dobry widok na trzecie.",
+      "text": "Trzecie ognisko miało dobry widok na drugie.",
       "effects": [
        {
         "kind": "hurt",
@@ -2623,7 +2623,7 @@
     {
      "label": "Policzyć i narysować",
      "success": {
-      "text": "Wiemy już, kto wyjdzie drugi, a to on jest najgorszy.",
+      "text": "Wiemy już, który wstanie pierwszy, a to on jest najgorszy.",
       "effects": [
        {
         "kind": "weaken",
@@ -2816,7 +2816,7 @@
     {
      "label": "Zabrać magów daleko",
      "success": {
-      "text": "Moam śpi głodny.",
+      "text": "Umm zasypia spragniony.",
       "effects": [
        {
         "kind": "weaken",
@@ -3003,7 +3003,7 @@
     {
      "label": "Wejść z pustymi rękami",
      "success": {
-      "text": "Moam odwraca się na drugi bok.",
+      "text": "Umm odwraca się na drugi bok.",
       "effects": [
        {
         "kind": "weaken",
@@ -3170,12 +3170,12 @@
   },
   {
    "id": "aq_ruins_3_1",
-   "title": "Duże jaja",
-   "text": "Przy drodze leżą wielkie, lekko świecące jaja. Kiedy podejść, bulgoczą.",
+   "title": "Gorące dzbany",
+   "text": "Przy drodze leżą wielkie gliniane dzbany, zapieczętowane tysiąc lat temu. Kiedy podejść, bulgoczą.",
    "scope": "aq_ruins:3",
    "choices": [
     {
-     "label": "Rozstawić je na trasie Buru",
+     "label": "Rozstawić je na trasie Ghorrasha",
      "check": {
       "chance": 0.6,
       "per": {
@@ -3192,7 +3192,7 @@
       ]
      },
      "failure": {
-      "text": "Jaja nie lubią podróży.",
+      "text": "Dzbany nie lubią podróży.",
       "effects": [
        {
         "kind": "hurt",
@@ -3204,7 +3204,7 @@
     {
      "label": "Ominąć szerokim łukiem",
      "success": {
-      "text": "Słusznie. Dwie minuty później jedno wybuchło bez nas.",
+      "text": "Słusznie. Dwie minuty później jeden wybuchł bez nas.",
       "effects": [
        {
         "kind": "heal",
@@ -3222,7 +3222,7 @@
   {
    "id": "aq_ruins_3_2",
    "title": "Biegacz",
-   "text": "Szukamy ochotnika, który będzie biegał przed Buru. Zgłasza się listonosz.",
+   "text": "Szukamy ochotnika, który będzie biegał przed Ghorrashem. Zgłasza się listonosz.",
    "scope": "aq_ruins:3",
    "choices": [
     {
@@ -3270,7 +3270,7 @@
       }
      },
      "success": {
-      "text": "Buru jej nie znosi. Zaczyna chodzić bokiem.",
+      "text": "Ghorrash jej nie znosi. Zaczyna chodzić bokiem.",
       "effects": [
        {
         "kind": "weaken",
@@ -3279,7 +3279,7 @@
       ]
      },
      "failure": {
-      "text": "Buru ją uwielbia.",
+      "text": "Ghorrash ją uwielbia.",
       "effects": [
        {
         "kind": "weaken",
@@ -3311,7 +3311,7 @@
     {
      "label": "Zakwasić nią groty",
      "success": {
-      "text": "Zbroja Buru właśnie straciła na znaczeniu.",
+      "text": "Pancerz Ghorrasha właśnie stracił na znaczeniu.",
       "effects": [
        {
         "kind": "might",
@@ -3577,7 +3577,7 @@
   {
    "id": "aq_ruins_4_2",
    "title": "Ołtarz z miękkim posłaniem",
-   "text": "Na ołtarzu ofiarnym leży poduszka. Ayamiss jest okrutna, ale nie bez serca.",
+   "text": "Na ołtarzu ofiarnym leży poduszka. Vizzara jest okrutna, ale nie bez serca.",
    "scope": "aq_ruins:4",
    "choices": [
     {
@@ -3898,13 +3898,13 @@
   {
    "id": "aq_ruins_5_1",
    "title": "Kryształy na kiju",
-   "text": "Na rozstajach stoją kryształy. Przy każdym Anubisath strzepuje z siebie inny kolor.",
+   "text": "Na rozstajach stoją kryształy, którymi budowniczowie świecili sobie przy pracy. Świecą do dziś.",
    "scope": "aq_ruins:5",
    "choices": [
     {
      "label": "Zapamiętać miejsca",
      "success": {
-      "text": "Ossirian przy krysztale przestaje być taki bez rysy.",
+      "text": "Khepat nie znosi tego światła. Widać w nim, czego mu nie dokończono.",
       "effects": [
        {
         "kind": "weaken",
@@ -3983,7 +3983,7 @@
   {
    "id": "aq_ruins_5_3",
    "title": "Burza na zawołanie",
-   "text": "Na horyzoncie stoi burza piaskowa i czeka. Ossirian trzyma ją jak psa na smyczy.",
+   "text": "Na horyzoncie stoi burza piaskowa i czeka. Khepat trzyma ją jak psa na smyczy.",
    "scope": "aq_ruins:5",
    "choices": [
     {
@@ -4072,11 +4072,11 @@
   {
    "id": "aq_ruins_5_5",
    "title": "Zapis w kamieniu",
-   "text": "Hieroglify mówią, że Ossiriana złożono z „wszystkiego, czego nie dało się zranić”.",
+   "text": "Hieroglify mówią, że Khepata złożono z „wszystkiego, czego nie dało się skruszyć”.",
    "scope": "aq_ruins:5",
    "choices": [
     {
-     "label": "Poszukać, czego nie dołożono",
+     "label": "Poszukać, czego nie dokończono",
      "check": {
       "chance": 0.55,
       "per": {
@@ -4084,7 +4084,7 @@
       }
      },
      "success": {
-      "text": "Lewej pięty. Zawsze lewa pięta.",
+      "text": "Lewej stopy. Zawsze lewa stopa.",
       "effects": [
        {
         "kind": "weaken",
@@ -4093,7 +4093,7 @@
       ]
      },
      "failure": {
-      "text": "Dołożono wszystko. Pisarz był dokładny.",
+      "text": "„Resztę jutro”. Pisarz też nie skończył.",
       "effects": [
        {
         "kind": "loot",
@@ -4234,7 +4234,7 @@
     {
      "label": "Nawigować po nich",
      "success": {
-      "text": "Trafiamy pod sam mur Ossiriana godzinę przed świtem.",
+      "text": "Trafiamy pod sam mur Khepata godzinę przed świtem.",
       "effects": [
        {
         "kind": "days",
@@ -4305,7 +4305,7 @@
   {
    "id": "aq_temple_1_2",
    "title": "Proroctwo z marginesu",
-   "text": "W notatkach Skerama przy dzisiejszej dacie stoi: „przyjdą z bębnem”. Mamy bęben.",
+   "text": "W notatkach herolda przy dzisiejszej dacie stoi: „przyjdą z bębnem”. Mamy bęben.",
    "scope": "aq_temple:1",
    "choices": [
     {
@@ -4337,7 +4337,7 @@
   {
    "id": "aq_temple_1_3",
    "title": "Rodzinny portret",
-   "text": "Fresk pokazuje trójkę przy stole. Vem zawsze siedzi pośrodku i zawsze ma najwięcej na talerzu.",
+   "text": "Fresk pokazuje trójkę poborców przy stole. Mizzit zawsze siedzi pośrodku i zawsze ma najwięcej na talerzu.",
    "scope": "aq_temple:1",
    "choices": [
     {
@@ -4349,7 +4349,7 @@
       }
      },
      "success": {
-      "text": "Yauj leczy. Reszta jest kwestią cierpliwości.",
+      "text": "Ankhet trzyma kasę. Bez niej pozostali tylko się kłócą.",
       "effects": [
        {
         "kind": "weaken",
@@ -4629,7 +4629,7 @@
   {
    "id": "aq_temple_2_1",
    "title": "Wiatr z ostrzy",
-   "text": "Z sali Sartury wieje. Równo, zimno i z cichym świstem.",
+   "text": "Z sali Sethaary wieje. Równo, zimno i z cichym świstem.",
    "scope": "aq_temple:2",
    "choices": [
     {
@@ -4709,8 +4709,8 @@
   },
   {
    "id": "aq_temple_2_3",
-   "title": "Żal Yauj",
-   "text": "Mała larwa siedzi przy pancerzu księżniczki i piszczy. Nasi żołnierze patrzą na siebie i w podłogę.",
+   "title": "Mała larwa",
+   "text": "Mała larwa siedzi przy pancerzu starego Mizzita i piszczy. Nasi żołnierze patrzą na siebie i w podłogę.",
    "scope": "aq_temple:2",
    "choices": [
     {
@@ -4825,7 +4825,7 @@
      }
     },
     {
-     "label": "Rozlać go pod drzwiami Sartury",
+     "label": "Rozlać go pod drzwiami Sethaary",
      "success": {
       "text": "Kto się kręci na tłustym, ten jedzie dalej, niż planował.",
       "effects": [
@@ -5109,7 +5109,7 @@
       }
      },
      "success": {
-      "text": "Fankriss ma dziś o jedną salę mniej.",
+      "text": "Gnashul ma dziś o jedną salę mniej.",
       "effects": [
        {
         "kind": "weaken",
@@ -5373,14 +5373,14 @@
   },
   {
    "id": "aq_temple_4_1",
-   "title": "Zimny ładunek",
-   "text": "Druidka przyniosła zwoje mrozu i mówi, że śluz boi się tylko dwóch rzeczy. Druga to młot.",
+   "title": "Wory soli",
+   "text": "Druidka przywiozła dwadzieścia worów soli i mówi, że śluz boi się tylko dwóch rzeczy. Druga to młot.",
    "scope": "aq_temple:4",
    "choices": [
     {
-     "label": "Rozdać zwoje",
+     "label": "Rozdać sól",
      "success": {
-      "text": "Czterystu ludzi z zimnymi palcami i bardzo dobrym planem.",
+      "text": "Czterystu ludzi z pełnymi kieszeniami i bardzo dobrym planem.",
       "effects": [
        {
         "kind": "weaken",
@@ -5390,7 +5390,7 @@
      }
     },
     {
-     "label": "Oszczędzić i rozdać młoty",
+     "label": "Oddać sól kucharzom, wziąć młoty",
      "success": {
       "text": "Też plan. Głośniejszy.",
       "effects": [
@@ -5716,7 +5716,7 @@
   {
    "id": "aq_temple_5_1",
    "title": "Trzęsienie plomb",
-   "text": "Przy niskim bzyczeniu Huhuran wypadają plomby. Dentysta oddziałowy jest najszczęśliwszym człowiekiem w Silithus.",
+   "text": "Przy niskim bzyczeniu Bzzirry wypadają plomby. Dentysta oddziałowy jest najszczęśliwszym człowiekiem w Silithus.",
    "scope": "aq_temple:5",
    "choices": [
     {
@@ -5892,7 +5892,7 @@
     {
      "label": "Posłuchać plotek",
      "success": {
-      "text": "„Cesarz nie ufa cesarzowi”. Warto wiedzieć.",
+      "text": "„Cesarzowa nie odzywa się do cesarza”. Warto wiedzieć.",
       "effects": [
        {
         "kind": "loot",
@@ -6102,13 +6102,13 @@
   {
    "id": "aq_temple_6_1",
    "title": "Dwa trony",
-   "text": "W przedsionku stoją dwa trony. Jeden ma ślady po ostrzu, drugi po ogniu, a pomiędzy leży granica z piasku.",
+   "text": "W przedsionku stoją dwa trony. Jeden wytarty od bębnienia palcami, drugi spłowiały od lamp, a pomiędzy leży granica z piasku.",
    "scope": "aq_temple:6",
    "choices": [
     {
      "label": "Przesunąć granicę o łokieć",
      "success": {
-      "text": "Rano obaj cesarze oskarżają się wzajemnie.",
+      "text": "Rano oboje oskarżają się wzajemnie, przez posłańca.",
       "effects": [
        {
         "kind": "weaken",
@@ -6136,14 +6136,14 @@
   },
   {
    "id": "aq_temple_6_2",
-   "title": "Podział pracy",
-   "text": "Vek'nilash czuje tylko ostrza, Vek'lor tylko magię. Kto to pomyli, ten ich leczy.",
+   "title": "On i ona",
+   "text": "Khalzet słyszy tylko bębny, Nethys widzi tylko światło. Każde walczy z inną armią i obie to my.",
    "scope": "aq_temple:6",
    "choices": [
     {
-     "label": "Podzielić armię na dwie",
+     "label": "Bębny na lewo, pochodnie na prawo",
      "success": {
-      "text": "Magowie na lewo, reszta na prawo. Taśma na rękawach, żeby nikt nie zgadywał.",
+      "text": "A pośrodku cicho i po ciemku idzie cała reszta.",
       "effects": [
        {
         "kind": "weaken",
@@ -6153,7 +6153,7 @@
      }
     },
     {
-     "label": "Ćwiczyć zamianę miejsc",
+     "label": "Ćwiczyć zamianę stron",
      "check": {
       "chance": 0.6,
       "per": {
@@ -6183,8 +6183,8 @@
   },
   {
    "id": "aq_temple_6_3",
-   "title": "Posłaniec dwóch panów",
-   "text": "Posłaniec nosi listy między braćmi. Mieszkają przez ścianę.",
+   "title": "Posłaniec małżonków",
+   "text": "Posłaniec nosi listy między cesarzem a cesarzową. Mieszkają przez ścianę.",
    "scope": "aq_temple:6",
    "choices": [
     {
@@ -6318,7 +6318,7 @@
     {
      "label": "Zapytać, co wiedzą",
      "success": {
-      "text": "„Uderzcie, gdy jeden pomyśli o drugim”. Bracia wiedzą, kiedy to jest.",
+      "text": "„Uderzcie, gdy jedno pomyśli o drugim”. Bracia wiedzą, kiedy to jest.",
       "effects": [
        {
         "kind": "weaken",
@@ -6350,7 +6350,7 @@
   {
    "id": "aq_temple_6_7",
    "title": "Wielka kuchnia",
-   "text": "Kuchnia cesarzy ma osobne garnki dla każdego i trzeci, pusty, dla gościa.",
+   "text": "Kuchnia cesarskiej pary ma osobne garnki dla każdego i trzeci, pusty, dla gościa.",
    "scope": "aq_temple:6",
    "choices": [
     {
@@ -6380,7 +6380,7 @@
       }
      },
      "success": {
-      "text": "Cesarz magii dostał ostre. Cesarz ostrza dostał świecące.",
+      "text": "On dostał jej zupę, ona jego. Pierwsza rozmowa od tysiąca lat jest bardzo głośna.",
       "effects": [
        {
         "kind": "weaken",
@@ -6490,7 +6490,7 @@
   {
    "id": "aq_temple_7_2",
    "title": "Drżenie",
-   "text": "Ouro czuje kroki. Każdy krok. Szeregowy z ciężką nogą jest dziś najsmutniejszym człowiekiem w armii.",
+   "text": "Wzgórze czuje kroki. Każdy krok. Szeregowy z ciężką nogą jest dziś najsmutniejszym człowiekiem w armii.",
    "scope": "aq_temple:7",
    "choices": [
     {
@@ -6803,7 +6803,7 @@
   {
    "id": "aq_temple_8_1",
    "title": "Szept",
-   "text": "Szept mówi każdemu coś innego. Szeregowemu: „przyjaciele cię opuszczą”. Szeregowy pokazuje to przyjaciołom.",
+   "text": "Szept mówi każdemu coś innego. Szeregowemu: „zostawiłeś w domu otwarte okno”. Szeregowy opowiada o tym kolegom.",
    "scope": "aq_temple:8",
    "choices": [
     {
@@ -6909,7 +6909,7 @@
     {
      "label": "Zasłonić mu powiekę",
      "success": {
-      "text": "Zasypia. C'Thun widzi dziś o jedno miejsce mniej.",
+      "text": "Zasypia. Ny'zhuul widzi dziś o jedno miejsce mniej.",
       "effects": [
        {
         "kind": "weaken",
@@ -6994,7 +6994,7 @@
   {
    "id": "aq_temple_8_5",
    "title": "Dawny śpiący",
-   "text": "Druid mówi, że bóg nie umiera, tylko się przewraca na drugi bok. „Ale to też jest coś”.",
+   "text": "Druid mówi, że takie coś nie umiera, tylko przewraca się na drugi bok. „Ale to też jest coś”.",
    "scope": "aq_temple:8",
    "choices": [
     {
@@ -7252,14 +7252,14 @@
   },
   {
    "id": "blackwing_lair_1_3",
-   "title": "Kula rozkazów",
-   "text": "Kula, która rządziła Razorgorem, wciąż się tli. Kto ją weźmie, słyszy chór posłusznych głosów.",
+   "title": "Dzwonek karmiciela",
+   "text": "Po Skarrixie został mosiężny dzwonek. Na jego dźwięk wszystko, co się tu wykluło, staje na baczność.",
    "scope": "blackwing_lair:1",
    "choices": [
     {
-     "label": "Rozbić",
+     "label": "Oddać na złom",
      "success": {
-      "text": "Posłuszne głosy milkną, a niektóre dziękują.",
+      "text": "Pisklęta pierwszy raz siadają, jak chcą. Niektóre dziękują.",
       "effects": [
        {
         "kind": "loot",
@@ -7275,7 +7275,7 @@
      }
     },
     {
-     "label": "Wydać jeden rozkaz",
+     "label": "Zadzwonić na dobranoc",
      "check": {
       "chance": 0.5,
       "per": {
@@ -7283,7 +7283,7 @@
       }
      },
      "success": {
-      "text": "„Śpijcie”. Straż przy następnych drzwiach śpi.",
+      "text": "Straż przy następnych drzwiach śpi.",
       "effects": [
        {
         "kind": "weaken",
@@ -7292,7 +7292,7 @@
       ]
      },
      "failure": {
-      "text": "Rozkaz wraca do nadawcy.",
+      "text": "To był dzwonek na kolację.",
       "effects": [
        {
         "kind": "hurt",
@@ -7350,7 +7350,7 @@
     {
      "label": "Zabrać notatki",
      "success": {
-      "text": "Nefarian pisze równo i bez skreśleń. To najbardziej niepokoi.",
+      "text": "Gospodarz pisze równo i bez skreśleń. To najbardziej niepokoi.",
       "effects": [
        {
         "kind": "loot",
@@ -7531,8 +7531,8 @@
   },
   {
    "id": "blackwing_lair_2_1",
-   "title": "Krew smoka",
-   "text": "Krew Vaelastrasza wciąż pali jak ogień. Kto ją dotknął, przez godzinę nie czuje zmęczenia.",
+   "title": "Ciepło smoczycy",
+   "text": "Klatka Rhaelis wciąż grzeje jak piec. Kto przy niej posiedzi, przez godzinę nie czuje zmęczenia.",
    "scope": "blackwing_lair:2",
    "choices": [
     {
@@ -7548,7 +7548,7 @@
      }
     },
     {
-     "label": "Napełnić flakony",
+     "label": "Ogrzać przy niej broń",
      "success": {
       "text": "Ostatni dar czerwonego stada. Nie zmarnujemy go.",
       "effects": [
@@ -7563,8 +7563,8 @@
   },
   {
    "id": "blackwing_lair_2_2",
-   "title": "Modlitwa za smoka",
-   "text": "Kapelan pyta, czy wypada modlić się za smoka. Żołnierze już klęczą.",
+   "title": "Modlitwa za smoczycę",
+   "text": "Kapelan pyta, czy wypada modlić się za smoczycę. Żołnierze już klęczą.",
    "scope": "blackwing_lair:2",
    "choices": [
     {
@@ -7769,7 +7769,7 @@
     {
      "label": "Usiąść i popatrzeć",
      "success": {
-      "text": "Z tego miejsca widać, którą ścieżką chodzi Broodlord.",
+      "text": "Z tego miejsca widać, którą ścieżką chodzi komendant.",
       "effects": [
        {
         "kind": "weaken",
@@ -7866,7 +7866,7 @@
   {
    "id": "blackwing_lair_3_1",
    "title": "Rozkaz dzienny",
-   "text": "Przy pasie Broodlorda był rozkaz na jutro: „Nikogo nie wpuszczać”. Pieczęć jest prawdziwa.",
+   "text": "Przy pasie komendanta był rozkaz na jutro: „Nikogo nie wpuszczać”. Pieczęć jest prawdziwa.",
    "scope": "blackwing_lair:3",
    "choices": [
     {
@@ -7884,7 +7884,7 @@
     {
      "label": "Schować do archiwum",
      "success": {
-      "text": "Pierwszy rozkaz Nefariana w naszych rękach. Drugi też będzie.",
+      "text": "Pierwszy rozkaz smoka w naszych rękach. Drugi też będzie.",
       "effects": [
        {
         "kind": "loot",
@@ -7938,7 +7938,7 @@
   {
    "id": "blackwing_lair_3_3",
    "title": "Wiatr od środka",
-   "text": "W korytarzu wieje, choć nie ma okien. To Firemaw rozprostowuje skrzydła za ścianą.",
+   "text": "W korytarzu wieje, choć nie ma okien. To Gustrake oddycha za ścianą.",
    "scope": "blackwing_lair:3",
    "choices": [
     {
@@ -7974,7 +7974,7 @@
   {
    "id": "blackwing_lair_3_4",
    "title": "Okopcony portret",
-   "text": "Na ścianie wisi rodzinny portret: Deathwing, Onyxia i Nefarian. Wszyscy w ludzkich strojach, nikt się nie uśmiecha.",
+   "text": "Na ścianie wisi rodzinny portret trzech smoków. Wszyscy w ludzkich strojach, nikt się nie uśmiecha.",
    "scope": "blackwing_lair:3",
    "choices": [
     {
@@ -8124,7 +8124,7 @@
       }
      },
      "success": {
-      "text": "Opowiada, który z braci lata nisko na lewo.",
+      "text": "Opowiada, który ze smoków lata nisko na lewo.",
       "effects": [
        {
         "kind": "weaken",
@@ -8197,8 +8197,8 @@
   },
   {
    "id": "blackwing_lair_4_1",
-   "title": "Pożegnanie brata",
-   "text": "Zza ściany dobiega ryk, w którym jest tyle samo gniewu co żalu. Ebonroc już wie.",
+   "title": "Pożegnanie",
+   "text": "Zza ściany dobiega cisza, w której jest tyle samo gniewu co żalu. Umbrith już wie o Gustrake'u.",
    "scope": "blackwing_lair:4",
    "choices": [
     {
@@ -8214,9 +8214,9 @@
      }
     },
     {
-     "label": "Dać mu tę noc",
+     "label": "Dać jej tę noc",
      "success": {
-      "text": "Jutro będzie walczył gorzej lub lepiej. My na pewno lepiej.",
+      "text": "Jutro będzie walczyć gorzej lub lepiej. My na pewno lepiej.",
       "effects": [
        {
         "kind": "heal",
@@ -8260,7 +8260,7 @@
       }
      },
      "success": {
-      "text": "Cienie wiszą w kącie jak pranie. Obok wisi cień Ebonroca.",
+      "text": "Cienie wiszą w kącie jak pranie. Obok wisi cień samej Umbrith. Zdejmujemy go.",
       "effects": [
        {
         "kind": "weaken",
@@ -8570,8 +8570,8 @@
   },
   {
    "id": "blackwing_lair_5_1",
-   "title": "Ostatni z braci",
-   "text": "Flamegor wyrwał z zawiasów trzy bramy i ustawił je jak barykadę. Jest zły, ale nie głupi.",
+   "title": "Ostatni z gniazda",
+   "text": "Kharvane wyrwał z zawiasów trzy bramy i ustawił je jak barykadę. Jest zły, ale nie głupi.",
    "scope": "blackwing_lair:5",
    "choices": [
     {
@@ -8711,7 +8711,7 @@
   {
    "id": "blackwing_lair_5_4",
    "title": "Obrażony ogień",
-   "text": "Kiedy Flamegor się wścieka, wszystkie pochodnie w korytarzu wydłużają płomień na łokieć.",
+   "text": "Kiedy Kharvane się wścieka, wszystkie pochodnie w korytarzu wydłużają płomień na łokieć.",
    "scope": "blackwing_lair:5",
    "choices": [
     {
@@ -8768,7 +8768,7 @@
     {
      "label": "Odpowiedzieć szczerze",
      "success": {
-      "text": "Lord Victor śmieje się i znika. Zapomniał rękawiczek.",
+      "text": "Jegomość śmieje się i znika. Zapomniał rękawiczek.",
       "effects": [
        {
         "kind": "item"
@@ -8986,9 +8986,9 @@
    "scope": "blackwing_lair:6",
    "choices": [
     {
-     "label": "Wziąć brązową",
+     "label": "Wziąć żółtą",
      "success": {
-      "text": "Czas zwalnia. Dwie minuty wystarczą na dobry pomysł.",
+      "text": "Wszystko smakuje cytryną i robi się bardzo wyraźne.",
       "effects": [
        {
         "kind": "might",
@@ -9035,7 +9035,7 @@
   {
    "id": "blackwing_lair_6_3",
    "title": "Dźwignia przy bramie",
-   "text": "Bramę Chromaggusa otwiera dźwignia po naszej stronie. Ktoś dorysował przy niej uśmiech.",
+   "text": "Bramę do Motleya otwiera dźwignia po naszej stronie. Ktoś dorysował przy niej uśmiech.",
    "scope": "blackwing_lair:6",
    "choices": [
     {
@@ -9071,7 +9071,7 @@
   {
    "id": "blackwing_lair_6_4",
    "title": "Kucharz dwugłowca",
-   "text": "W kuchni pracuje kobold, który gotuje dla Chromaggusa. Dla każdej głowy osobno, bo są wybredne.",
+   "text": "W kuchni pracuje kobold, który gotuje dla Motleya. Dla każdej głowy osobno, bo są wybredne.",
    "scope": "blackwing_lair:6",
    "choices": [
     {
@@ -9323,7 +9323,7 @@
   {
    "id": "blackwing_lair_7_2",
    "title": "Kości pod balkonem",
-   "text": "Pod balkonem leżą kości tych, którzy walczyli dla niego. Nefarian nie rozumie słowa „urlop”.",
+   "text": "Pod balkonem leżą kości tych, którzy walczyli dla niego. Vharoxis nie rozumie słowa „urlop”.",
    "scope": "blackwing_lair:7",
    "choices": [
     {
@@ -9521,7 +9521,7 @@
   },
   {
    "id": "blackwing_lair_7_7",
-   "title": "Kreda Broodlorda",
+   "title": "Kreda komendanta",
    "text": "Znaleźliśmy skrzynkę kredy i czystą podłogę. Wszyscy naraz mają plan.",
    "scope": "blackwing_lair:7",
    "choices": [
@@ -9655,14 +9655,14 @@
   },
   {
    "id": "hyjal_1_2",
-   "title": "Jaina",
-   "text": "Młoda czarodziejka dowodzi obozem i nie wie jeszcze, kim będzie. Prosi o ludzi na wschodni wał.",
+   "title": "Młoda czarodziejka",
+   "text": "Młoda czarodziejka Elsbet dowodzi obozem i nie wie jeszcze, kim będzie. Prosi o ludzi na wschodni wał.",
    "scope": "hyjal:1",
    "choices": [
     {
      "label": "Dać kompanię",
      "success": {
-      "text": "Wschodni wał trzyma. Jaina zapamięta, choć będzie myślała, że to sen.",
+      "text": "Wschodni wał trzyma. Elsbet zapamięta, choć będzie myślała, że to sen.",
       "effects": [
        {
         "kind": "xp",
@@ -9762,7 +9762,7 @@
       }
      },
      "success": {
-      "text": "Rano w sieciach wiszą trzy gacki i jeden bardzo zły Dreadlord junior.",
+      "text": "Rano w sieciach wiszą trzy gacki i jeden bardzo zły demon, na szczęście mały.",
       "effects": [
        {
         "kind": "weaken",
@@ -9976,7 +9976,7 @@
   {
    "id": "hyjal_2_1",
    "title": "Obóz Hordy",
-   "text": "Drugi obóz to namioty Thralla. Orkowie patrzą na nasze sztandary, potem na demony, potem robią nam miejsce.",
+   "text": "Drugi obóz to namioty orków. Gospodarze patrzą na nasze sztandary, potem na demony, potem robią nam miejsce.",
    "scope": "hyjal:2",
    "choices": [
     {
@@ -10014,7 +10014,7 @@
   {
    "id": "hyjal_2_2",
    "title": "Młody wódz",
-   "text": "Thrall pyta, czy tam, skąd jesteśmy, orkowie i ludzie nadal walczą.",
+   "text": "Wódz Karrgash pyta, czy tam, skąd jesteśmy, orkowie i ludzie nadal walczą.",
    "scope": "hyjal:2",
    "choices": [
     {
@@ -10058,7 +10058,7 @@
     {
      "label": "Zakopać kryształy głęboko",
      "success": {
-      "text": "Kaz'rogal wciąga i nic mu nie leci.",
+      "text": "Drazhul wciąga i nic mu nie leci.",
       "effects": [
        {
         "kind": "weaken",
@@ -10394,7 +10394,7 @@
   {
    "id": "hyjal_3_2",
    "title": "Naznaczony",
-   "text": "Jeden z żołnierzy ma na czole płonący znak. Lekarz mówi, że zostało mu trochę czasu i dużo odwagi.",
+   "text": "Jeden z żołnierzy ma na dłoni czerwoną kreskę, która co godzinę robi się krótsza. Lekarz mówi, żeby się nie spieszyć i nie zwlekać.",
    "scope": "hyjal:3",
    "choices": [
     {
@@ -10406,7 +10406,7 @@
       }
      },
      "success": {
-      "text": "Znak gaśnie o świcie. Żołnierz pyta, czy jest zupa.",
+      "text": "Kreska znika o świcie. Żołnierz pyta, czy jest zupa.",
       "effects": [
        {
         "kind": "loot",
@@ -10421,7 +10421,7 @@
       ]
      },
      "failure": {
-      "text": "Zostawia po sobie list i strażnika zagłady.",
+      "text": "Kreska przechodzi na trzech następnych.",
       "effects": [
        {
         "kind": "hurt",
@@ -10457,13 +10457,13 @@
   {
    "id": "hyjal_3_3",
    "title": "Zagroda kodo",
-   "text": "Z zagrody uciekły kodo i biegną dokładnie tam, gdzie zaraz będzie Azgalor.",
+   "text": "Z zagrody uciekły kodo i biegną dokładnie tam, gdzie zaraz będzie Ghurmokh.",
    "scope": "hyjal:3",
    "choices": [
     {
      "label": "Zagonić je z powrotem",
      "success": {
-      "text": "Pół dnia, dwa siniaki i dozgonna przyjaźń Tauren Chieftaina.",
+      "text": "Pół dnia, dwa siniaki i dozgonna przyjaźń wodza taurenów.",
       "effects": [
        {
         "kind": "loot",
@@ -10487,7 +10487,7 @@
       }
      },
      "success": {
-      "text": "Pit Lord pierwszy raz spotyka stado, które się nie zatrzymuje.",
+      "text": "Ghurmokh pierwszy raz spotyka stado, które się nie zatrzymuje.",
       "effects": [
        {
         "kind": "weaken",
@@ -10641,7 +10641,7 @@
       }
      },
      "success": {
-      "text": "Z góry widać, że Azgalor zostawia za sobą odsłoniętą tylną straż.",
+      "text": "Z góry widać, że Ghurmokh zostawia za sobą odsłoniętą tylną straż.",
       "effects": [
        {
         "kind": "weaken",
@@ -10660,7 +10660,7 @@
      }
     },
     {
-     "label": "Posłać z trollem list do Tyrande",
+     "label": "Posłać z trollem list do elfów",
      "success": {
       "text": "Odpowiedź przychodzi w kwiatach. „Czekamy”.",
       "effects": [
@@ -10748,7 +10748,7 @@
   {
    "id": "hyjal_4_2",
    "title": "Wisps",
-   "text": "Między drzewami unoszą się tysiące światełek. Malfurion mówi, że czekają na jedno słowo.",
+   "text": "Między drzewami unoszą się tysiące światełek. Druidzi mówią, że czekają na jedno słowo.",
    "scope": "hyjal:4",
    "choices": [
     {
@@ -10804,8 +10804,8 @@
   },
   {
    "id": "hyjal_4_3",
-   "title": "Tyrande na stoku",
-   "text": "Kapłanka Elune pyta, ilu nas zostało. Potem mówi, że to dobra liczba.",
+   "title": "Kapłanka na stoku",
+   "text": "Kapłanka Syrael pyta, ilu nas zostało. Potem mówi, że to dobra liczba.",
    "scope": "hyjal:4",
    "choices": [
     {
@@ -10837,7 +10837,7 @@
   {
    "id": "hyjal_4_4",
    "title": "Cisza przed katastrofą",
-   "text": "Archimonde idzie pod górę i mówi do siebie. Ziemia drży z każdym słowem.",
+   "text": "Kroz'eth wspina się i mówi do siebie. Ziemia drży z każdym słowem.",
    "scope": "hyjal:4",
    "choices": [
     {
@@ -10849,7 +10849,7 @@
       }
      },
      "success": {
-      "text": "Po „żałośni” zawsze unosi lewą rękę.",
+      "text": "Po „jeszcze trochę” zawsze zmienia rękę.",
       "effects": [
        {
         "kind": "weaken",
@@ -10887,14 +10887,14 @@
   },
   {
    "id": "hyjal_4_5",
-   "title": "Łzy Tyrande",
-   "text": "W fiolkach od kapłanek są krople, które łagodzą upadek. Dosłownie: kto spada, ten ląduje miękko.",
+   "title": "Puch z World Tree",
+   "text": "Drzewo gubi puch. Kto ma go w kieszeni, spada powoli i z godnością.",
    "scope": "hyjal:4",
    "choices": [
     {
      "label": "Rozdać wszystkim",
      "success": {
-      "text": "Demon lubi podrzucać ludzi. Trochę się dziś rozczaruje.",
+      "text": "Kto strąci nas z gałęzi, ten się dziś rozczaruje.",
       "effects": [
        {
         "kind": "weaken",
@@ -10925,7 +10925,7 @@
       ]
      },
      "failure": {
-      "text": "Kapral pomylił fiolki.",
+      "text": "Kapral miał w kieszeni chusteczkę.",
       "effects": [
        {
         "kind": "hurt",
@@ -11186,7 +11186,7 @@
   {
    "id": "karazhan_1_4",
    "title": "Portret w holu",
-   "text": "Portret Medivha śledzi nas wzrokiem. Gdy się zatrzymujemy, udaje, że patrzy na wazon.",
+   "text": "Portret gospodarza śledzi nas wzrokiem. Gdy się zatrzymujemy, udaje, że patrzy na wazon.",
    "scope": "karazhan:1",
    "choices": [
     {
@@ -11423,8 +11423,8 @@
   },
   {
    "id": "karazhan_2_1",
-   "title": "Podwiązka i szal",
-   "text": "Moroes został z listą gości i jedną podwiązką w kieszeni. Nikt nie chce tego komentować.",
+   "title": "Lista gości",
+   "text": "Po gospodyni została lista gości i jedna podwiązka. Nikt nie chce tego komentować.",
    "scope": "karazhan:2",
    "choices": [
     {
@@ -11460,13 +11460,13 @@
   {
    "id": "karazhan_2_2",
    "title": "Kaplica z ławkami",
-   "text": "W kaplicy ławki ustawione są tyłem do ołtarza. Ktoś wolał nie patrzeć strażniczce w oczy.",
+   "text": "W kaplicy ławki ustawione są tyłem do ołtarza. Ktoś wolał nie patrzeć kariatydzie w oczy.",
    "scope": "karazhan:2",
    "choices": [
     {
      "label": "Odwrócić ławki",
      "success": {
-      "text": "W kaplicy robi się jaśniej, a w strażniczce ciszej.",
+      "text": "W kaplicy robi się jaśniej, a kariatyda przestaje na chwilę płakać.",
       "effects": [
        {
         "kind": "weaken",
@@ -11817,13 +11817,13 @@
   {
    "id": "karazhan_3_2",
    "title": "Garderoba",
-   "text": "W garderobie wiszą kostiumy: wilk, czarownica, zakochani. Metka: „Dzisiejsza obsada: do ustalenia”.",
+   "text": "W garderobie wiszą kostiumy: rycerz, ryba i burza z piorunami. Metka: „Dzisiejsza obsada: do ustalenia”.",
    "scope": "karazhan:3",
    "choices": [
     {
-     "label": "Zabrać kostium wilka",
+     "label": "Zabrać kostium rycerza",
      "success": {
-      "text": "Jeśli to miał być wilk, dziś wilka nie będzie.",
+      "text": "Jeśli dziś miał grać rycerz, to rycerza nie będzie.",
       "effects": [
        {
         "kind": "weaken",
@@ -11884,7 +11884,7 @@
     {
      "label": "Zmienić mu kartki",
      "success": {
-      "text": "Boss dostaje dziś kwestię konia.",
+      "text": "Maestro dostaje dziś kwestię konia.",
       "effects": [
        {
         "kind": "weaken",
@@ -12140,7 +12140,7 @@
     {
      "label": "Wymknąć się bocznym wyjściem",
      "success": {
-      "text": "Bocznym wyjściem chodził sam Medivh.",
+      "text": "Bocznym wyjściem chodził sam gospodarz.",
       "effects": [
        {
         "kind": "days",
@@ -12211,7 +12211,7 @@
   {
    "id": "karazhan_4_3",
    "title": "Bilet wstępu",
-   "text": "Tabliczka: „Galeria tylko dla zaproszonych”. Pod spodem miejsce na pieczątkę.",
+   "text": "Tabliczka przy drzwiach: „Eksponaty wchodzą bez kolejki”. Pod spodem miejsce na pieczątkę.",
    "scope": "karazhan:4",
    "choices": [
     {
@@ -12262,13 +12262,13 @@
   {
    "id": "karazhan_4_4",
    "title": "Iskry w kloszu",
-   "text": "Pod szklanym kloszem fruwają trzy iskry. Kiedy jest ich dziesięć, kustosz się męczy.",
+   "text": "Pod szklanym kloszem fruwają trzy iskry. Kustosz nakręca się nimi co wieczór jak zegar.",
    "scope": "karazhan:4",
    "choices": [
     {
      "label": "Wypuścić wszystkie",
      "success": {
-      "text": "Kustosz będzie dziś przeładowany.",
+      "text": "Kustosz chodzi dziś o trzy iskry wolniej.",
       "effects": [
        {
         "kind": "weaken",
@@ -12560,7 +12560,7 @@
   {
    "id": "karazhan_5_3",
    "title": "Impy na gigancie",
-   "text": "Trzy impy chcą się przyłączyć. Podobno Illhoof nie płaci za nadgodziny.",
+   "text": "Trzy impy chcą się przyłączyć. Podobno Kreznak nie płaci za nadgodziny.",
    "scope": "karazhan:5",
    "choices": [
     {
@@ -12703,7 +12703,7 @@
     {
      "label": "Zdmuchnąć",
      "success": {
-      "text": "Dym układa się w twarz Illhoofa. Jest niezadowolona.",
+      "text": "Dym układa się w twarz Kreznaka. Jest niezadowolona.",
       "effects": [
        {
         "kind": "weaken",
@@ -12923,7 +12923,7 @@
      }
     },
     {
-     "label": "Krzyknąć przy straży Arana",
+     "label": "Krzyknąć przy straży biblioteki",
      "success": {
       "text": "Encyklopedie mają swoje zasady wobec wszystkich.",
       "effects": [
@@ -12973,7 +12973,7 @@
   {
    "id": "karazhan_6_5",
    "title": "Śnieżyca w korytarzu",
-   "text": "Zza drzwi biblioteki wieje śniegiem. Aran ćwiczy zimę.",
+   "text": "Zza drzwi biblioteki wieje śniegiem. Archiwista ćwiczy zimę.",
    "scope": "karazhan:6",
    "choices": [
     {
@@ -13030,11 +13030,11 @@
   {
    "id": "karazhan_6_6",
    "title": "Zakładka",
-   "text": "Z książki wypada zakładka: rysunek chłopca i ojca przy teleskopie. „Dla taty. M.”",
+   "text": "Z książki wypada zakładka: rysunek dziewczynki i pana w okularach, oboje czytają. „Dla taty. Lila”.",
    "scope": "karazhan:6",
    "choices": [
     {
-     "label": "Zanieść Aranowi",
+     "label": "Zanieść archiwiście",
      "success": {
       "text": "Cień długo trzyma ją w dłoniach. Walczy potem, jakby nie chciał wygrać.",
       "effects": [
@@ -13064,13 +13064,13 @@
   {
    "id": "karazhan_6_7",
    "title": "Kruk na schodach",
-   "text": "Kruk siedzi na poręczy i mówi: „Nie ruszaj się, gdy zapłonie krąg”. Potem kracze jak zwykły kruk.",
+   "text": "Kruk siedzi na poręczy i mówi: „Gdy zgaśnie lampa, nie sięgaj po książkę”. Potem kracze jak zwykły kruk.",
    "scope": "karazhan:6",
    "choices": [
     {
      "label": "Zapisać na tarczach",
      "success": {
-      "text": "Każdy ma przed oczami trzy słowa.",
+      "text": "Każdy ma tę radę przed oczami.",
       "effects": [
        {
         "kind": "weaken",
@@ -13189,12 +13189,12 @@
   },
   {
    "id": "karazhan_7_2",
-   "title": "Trzy promienie",
-   "text": "Z krawędzi tarasu strzelają trzy promienie. Zielony grzeje, niebieski dzwoni, czerwony boli.",
+   "title": "Dwa księżyce",
+   "text": "Nad tarasem wiszą dwa księżyce. Srebrny grzeje, miedziany parzy i oba patrzą z ciekawością.",
    "scope": "karazhan:7",
    "choices": [
     {
-     "label": "Stanąć w zielonym",
+     "label": "Stanąć w srebrnym świetle",
      "success": {
       "text": "Rany zamykają się jak listy.",
       "effects": [
@@ -13206,7 +13206,7 @@
      }
     },
     {
-     "label": "Stanąć w czerwonym",
+     "label": "Stanąć w miedzianym",
      "check": {
       "chance": 0.55,
       "per": {
@@ -13237,13 +13237,13 @@
   {
    "id": "karazhan_7_3",
    "title": "Zagubiony smok",
-   "text": "Na balustradzie siedzi mały smok z błękitnego stada. Szukał tu brata i boi się powiedzieć, że go znalazł.",
+   "text": "Na balustradzie siedzi mały smok z błękitnego stada. Pomylił niebo i wstydzi się zapytać o drogę.",
    "scope": "karazhan:7",
    "choices": [
     {
      "label": "Usiąść obok niego",
      "success": {
-      "text": "Opowiada, jaki Netherspite był kiedyś. I gdzie ma bliznę.",
+      "text": "Widział ćmę z góry. Lewe skrzydło ma cieńsze niż bibuła.",
       "effects": [
        {
         "kind": "loot",
@@ -13362,7 +13362,7 @@
   {
    "id": "karazhan_7_6",
    "title": "Echo rozmowy",
-   "text": "Na tarasie wciąż słychać rozmowę Medivha z kimś, kto odpowiadał bez słów.",
+   "text": "Na tarasie wciąż słychać rozmowę gospodarza z kimś, kto odpowiadał bez słów.",
    "scope": "karazhan:7",
    "choices": [
     {
@@ -13374,7 +13374,7 @@
       }
      },
      "success": {
-      "text": "Ktoś obiecywał mu władzę. Medivh zapytał: „A co z lampką w kuchni?”",
+      "text": "Ktoś obiecywał mu władzę. Gospodarz zapytał: „A co z lampką w kuchni?”",
       "effects": [
        {
         "kind": "loot",
@@ -13417,8 +13417,8 @@
   },
   {
    "id": "karazhan_7_7",
-   "title": "Smocza kołysanka",
-   "text": "Netherspite czasem odlatuje w głąb pustki, żeby odpocząć. Wtedy można spokojnie przejść.",
+   "title": "Kołysanka dla ćmy",
+   "text": "Ulthessa co noc odlatuje ku gwiazdom na kolację. Wtedy można spokojnie przejść.",
    "scope": "karazhan:7",
    "choices": [
     {
@@ -13548,7 +13548,7 @@
     {
      "label": "Postawić na naszej stronie",
      "success": {
-      "text": "Medivh gra dziś z jednym mniej.",
+      "text": "Mistrz gra dziś z jednym mniej.",
       "effects": [
        {
         "kind": "weaken",
@@ -13729,7 +13729,7 @@
       }
      },
      "success": {
-      "text": "To charakter pisma Moroesa. Kamerdyner nie znosił przegranych.",
+      "text": "To charakter pisma gospodyni. Nie znosiła przegranych.",
       "effects": [
        {
         "kind": "weaken",
@@ -13738,7 +13738,7 @@
       ]
      },
      "failure": {
-      "text": "To charakter pisma Medivha.",
+      "text": "To charakter pisma mistrza.",
       "effects": [
        {
         "kind": "weaken",
@@ -13774,7 +13774,7 @@
     {
      "label": "Zagrać Karazhanem",
      "success": {
-      "text": "„To nie fair”, mówi echo i uśmiecha się po raz pierwszy.",
+      "text": "„To nie fair”, mówi mistrz i uśmiecha się po raz pierwszy.",
       "effects": [
        {
         "kind": "loot",
@@ -13849,14 +13849,14 @@
   },
   {
    "id": "karazhan_9_1",
-   "title": "Balkon mistrza",
-   "text": "Na balkonie stoi urna, a obok kartka: „Nie zapalać. Poważnie. M.”",
+   "title": "Sznur na balkonie",
+   "text": "Na balkonie wisi sznur od dzwonu, którego nie widać. Obok kartka: „Nie ciągnąć. Poważnie”.",
    "scope": "karazhan:9",
    "choices": [
     {
-     "label": "Przygotować się i zapalić",
+     "label": "Przygotować się i pociągnąć",
      "success": {
-      "text": "Smok przylatuje tam, gdzie czekamy, a nie tam, gdzie śpimy.",
+      "text": "Ptak przylatuje tam, gdzie czekamy, a nie tam, gdzie śpimy.",
       "effects": [
        {
         "kind": "weaken",
@@ -13866,7 +13866,7 @@
      }
     },
     {
-     "label": "Wysypać popiół za barierkę",
+     "label": "Odciąć sznur",
      "check": {
       "chance": 0.45,
       "per": {
@@ -13874,7 +13874,7 @@
       }
      },
      "success": {
-      "text": "Smok zjawia się skołowany i bez połowy ogona.",
+      "text": "Gdzieś w górze spada coś ciężkiego i ptak gra dziś bez basów.",
       "effects": [
        {
         "kind": "weaken",
@@ -13883,7 +13883,7 @@
       ]
      },
      "failure": {
-      "text": "Popiół poleciał pod wiatr.",
+      "text": "Na sznurze coś wisiało.",
       "effects": [
        {
         "kind": "hurt",
@@ -13903,7 +13903,7 @@
     {
      "label": "Pozamieniać kolejność",
      "success": {
-      "text": "Smok złoży się dziś z błędem.",
+      "text": "Ptak złoży się dziś z błędem.",
       "effects": [
        {
         "kind": "weaken",
@@ -13966,8 +13966,8 @@
   },
   {
    "id": "karazhan_9_4",
-   "title": "Dawne imię",
-   "text": "Na płycie w bibliotece znajdujemy dawne imię smoka: Arcanagos. Był tu gościem.",
+   "title": "Imię dzwonnika",
+   "text": "Pod parapetem ktoś wydrapał: „Tobias, lat dziewięć, kiedyś będę miał dzwony”.",
    "scope": "karazhan:9",
    "choices": [
     {
@@ -13979,7 +13979,7 @@
       }
      },
      "success": {
-      "text": "Na chwilę przestaje bić skrzydłami i patrzy. To wystarczy.",
+      "text": "Dzwonnik na chwilę przestaje grać i patrzy. To wystarczy.",
       "effects": [
        {
         "kind": "weaken",
@@ -13998,9 +13998,9 @@
      }
     },
     {
-     "label": "Wyryć je na balkonie",
+     "label": "Zawiesić pod parapetem prawdziwy dzwon",
      "success": {
-      "text": "Ktoś powinien pamiętać.",
+      "text": "Mały, z kuchni polowej. Ktoś powinien pamiętać.",
       "effects": [
        {
         "kind": "loot",
@@ -14020,7 +14020,7 @@
   {
    "id": "karazhan_9_5",
    "title": "Rzeźnik z Deadwind",
-   "text": "Pustelnik z przełęczy przyniósł beczkę smoły. „Na kościaka. Lepi się do żeber”.",
+   "text": "Pustelnik z przełęczy przyniósł beczkę smoły. „Na kościane ptaszysko. Lepi się do żeber”.",
    "scope": "karazhan:9",
    "choices": [
     {
@@ -14179,7 +14179,7 @@
       }
      },
      "success": {
-      "text": "Smok patrzy w stronę księżyca. My patrzymy na smoka.",
+      "text": "Ptak patrzy w stronę księżyca. My patrzymy na ptaka.",
       "effects": [
        {
         "kind": "weaken",
@@ -14294,8 +14294,8 @@
   },
   {
    "id": "karazhan_10_3",
-   "title": "Deszcz głazów",
-   "text": "Z obcego nieba spadają głazy i zostają tam, gdzie spadły. Plansza robi się coraz ciaśniejsza.",
+   "title": "Deszcz mebli",
+   "text": "Z obcego nieba spadają cudze meble i zostają tam, gdzie spadły. Gość najwyraźniej się wprowadza.",
    "scope": "karazhan:10",
    "choices": [
     {
@@ -14319,7 +14319,7 @@
       }
      },
      "success": {
-      "text": "Demoniczne kamienie, porządne barykady.",
+      "text": "Obce szafy, porządne barykady.",
       "effects": [
        {
         "kind": "might",
@@ -14328,7 +14328,7 @@
       ]
      },
      "failure": {
-      "text": "Kamienie były ciepłe z jakiegoś powodu.",
+      "text": "Jedna szafa była zamieszkana.",
       "effects": [
        {
         "kind": "hurt",
@@ -14366,7 +14366,7 @@
     {
      "label": "Zanieść ją na szczyt",
      "success": {
-      "text": "Demon mruży oczy. To światło zapalała czyjaś matka.",
+      "text": "Demon mruży oczy. To światło mówi, że ktoś tu już mieszka.",
       "effects": [
        {
         "kind": "weaken",
@@ -14380,7 +14380,7 @@
   {
    "id": "karazhan_10_5",
    "title": "Szafa Strażnika",
-   "text": "W szafie wisi zapasowy płaszcz Medivha. W kieszeni jest bilet na statek, którego nigdy nie użył.",
+   "text": "W szafie wisi zapasowy płaszcz Strażnika. W kieszeni jest bilet na statek, którego nigdy nie użył.",
    "scope": "karazhan:10",
    "choices": [
     {
@@ -14465,7 +14465,7 @@
       }
      },
      "success": {
-      "text": "Książę zostaje bez posiłków.",
+      "text": "Gość zostaje bez reszty bagażu.",
       "effects": [
        {
         "kind": "weaken",
@@ -14503,7 +14503,7 @@
   {
    "id": "karazhan_10_8",
    "title": "Ostatni stopień",
-   "text": "Na ostatnim stopniu ktoś wyrył: „Jeśli to czytasz, to jesteś już spóźniony. M.”",
+   "text": "Na ostatnim stopniu ktoś wyrył: „Jeśli to czytasz, to jesteś już spóźniony”.",
    "scope": "karazhan:10",
    "choices": [
     {
@@ -14600,7 +14600,7 @@
   {
    "id": "molten_core_1_2",
    "title": "Klątwa w kieszeni",
-   "text": "Kapral wciąż nosi na sobie klątwę Lucifrona. Każda moneta, której dotknie, robi się zielona.",
+   "text": "Kapral wciąż jest zapisany w dymnej księdze Velthy. Każda moneta, której dotknie, robi się zielona.",
    "scope": "molten_core:1",
    "choices": [
     {
@@ -14648,8 +14648,8 @@
   },
   {
    "id": "molten_core_1_3",
-   "title": "Runa Hydraxisa",
-   "text": "Na ścianie płonie runa, a obok ktoś dopisał wodorostem: „Lać tutaj. Hydraxian Waterlords”.",
+   "title": "Mokry podpis",
+   "text": "Na ścianie płonie runa, a obok ktoś dopisał wodorostem: „Lać tutaj. Pozdrawia rzeka”.",
    "scope": "molten_core:1",
    "choices": [
     {
@@ -14906,7 +14906,7 @@
   {
    "id": "molten_core_2_1",
    "title": "Kły na handel",
-   "text": "Z zabitego Magmadara sterczy kieł długości włóczni. Dwóch sierżantów już się o niego kłóci.",
+   "text": "W legowisku Cinderjaw sterczy kieł długości włóczni. Dwóch sierżantów już się o niego kłóci.",
    "scope": "molten_core:2",
    "choices": [
     {
@@ -14994,14 +14994,14 @@
   },
   {
    "id": "molten_core_2_3",
-   "title": "List do Gehennasa",
+   "title": "List do Pyrrhaxa",
    "text": "Na zwłokach posłańca leży zapieczętowany list. Pieczęć jest z lawy i wciąż gorąca.",
    "scope": "molten_core:2",
    "choices": [
     {
      "label": "Otworzyć szczypcami",
      "success": {
-      "text": "„Klątwa działa tylko na tych, którzy stoją blisko siebie”. Dziękujemy.",
+      "text": "„Pada najmocniej tam, gdzie ktoś patrzy w górę”. Dziękujemy.",
       "effects": [
        {
         "kind": "weaken",
@@ -15118,14 +15118,14 @@
   },
   {
    "id": "molten_core_2_6",
-   "title": "Płyta Rhyolitha",
-   "text": "Pod popiołem leży kamienna tablica z planem jaskiń. Ktoś zaznaczył na niej osiem kół.",
+   "title": "Tablica z planem",
+   "text": "Pod popiołem leży kamienna tablica z planem jaskiń. Ktoś zaznaczył na niej sześć kół.",
    "scope": "molten_core:2",
    "choices": [
     {
      "label": "Przepisać plan",
      "success": {
-      "text": "Osiem kół to osiem run. Teraz wiemy, gdzie ich szukać.",
+      "text": "Sześć kół to sześć run. Teraz wiemy, gdzie ich szukać.",
       "effects": [
        {
         "kind": "loot",
@@ -15301,13 +15301,13 @@
   {
    "id": "molten_core_3_2",
    "title": "Okowy na ścianie",
-   "text": "Na ścianie wisi osiem par żelaznych okuć. Siedem jest pustych, w ósmych tkwi kamienna dłoń.",
+   "text": "Na ścianie wisi pięć par żelaznych okuć. Cztery są puste, w piątych tkwi kamienna dłoń.",
    "scope": "molten_core:3",
    "choices": [
     {
      "label": "Zakuć w nie własne tarcze",
      "success": {
-      "text": "Żelazo pamięta, że miało trzymać Garra. Będzie nas słuchać.",
+      "text": "Żelazo pamięta, że miało trzymać Brannotha. Będzie nas słuchać.",
       "effects": [
        {
         "kind": "weaken",
@@ -15335,14 +15335,14 @@
   },
   {
    "id": "molten_core_3_3",
-   "title": "Echo klątwy",
-   "text": "Nasi ranni nie zdrowieją, choć Gehennas nie żyje. Klątwa chodzi od posłania do posłania.",
+   "title": "Niedobry popiół",
+   "text": "Nasi ranni nie zdrowieją, choć Pyrrhax nie żyje. Jego popiół chodzi od posłania do posłania.",
    "scope": "molten_core:3",
    "choices": [
     {
      "label": "Spalić stare bandaże",
      "success": {
-      "text": "Klątwa idzie z dymem. Lekarz prosi, żeby zapisać, że to on wpadł na ten pomysł.",
+      "text": "Popiół idzie z dymem. Lekarz prosi, żeby zapisać, że to on wpadł na ten pomysł.",
       "effects": [
        {
         "kind": "heal",
@@ -15352,7 +15352,7 @@
      }
     },
     {
-     "label": "Przegnać ją dzwonkiem",
+     "label": "Przegnać go trąbką",
      "check": {
       "chance": 0.6,
       "per": {
@@ -15360,7 +15360,7 @@
       }
      },
      "success": {
-      "text": "Klątwy nie znoszą fałszowania. Nasz trębacz jest bezcenny.",
+      "text": "Zły popiół nie znosi fałszowania. Nasz trębacz jest bezcenny.",
       "effects": [
        {
         "kind": "loot",
@@ -15375,7 +15375,7 @@
       ]
      },
      "failure": {
-      "text": "Klątwa okazuje się muzykalna.",
+      "text": "Popiół okazuje się muzykalny.",
       "effects": [
        {
         "kind": "hurt",
@@ -15407,7 +15407,7 @@
      }
     },
     {
-     "label": "Zapytać o Garra",
+     "label": "Zapytać o Brannotha",
      "success": {
       "text": "Mówią dwa słowa: „Kruszy się”. Potem trzecie: „Od lewej”.",
       "effects": [
@@ -15618,14 +15618,14 @@
   },
   {
    "id": "molten_core_4_1",
-   "title": "Osiem kamieni",
-   "text": "Osiem mniejszych żywiołaków Garra wciąż krąży wokół jego szczątków. Nie wiedzą, że już po wszystkim.",
+   "title": "Rusztowanie",
+   "text": "Rusztowanie Brannotha dalej chodzi w kółko i go szuka. Nie wie, że już po wszystkim.",
    "scope": "molten_core:4",
    "choices": [
     {
-     "label": "Powiedzieć im",
+     "label": "Powiedzieć mu",
      "success": {
-      "text": "Zatrzymują się jeden po drugim. Ostatni jakby skinął głową.",
+      "text": "Zatrzymuje się deska po desce. Ostatnia jakby skinęła głową.",
       "effects": [
        {
         "kind": "loot",
@@ -15645,11 +15645,11 @@
       }
      },
      "success": {
-      "text": "Krążą teraz wokół naszych wozów. Bardzo wydajnie.",
+      "text": "Nosi teraz nasze bloki i belki. Bardzo wydajnie.",
       "effects": [
        {
         "kind": "modifier",
-        "name": "Krążące kamienie",
+        "name": "Chodzące rusztowanie",
         "income": {
          "stone": 3,
          "ore": 2
@@ -15659,7 +15659,7 @@
       ]
      },
      "failure": {
-      "text": "Kamienie mają swoje zdanie o uprzęży.",
+      "text": "Rusztowanie ma swoje zdanie o uprzęży.",
       "effects": [
        {
         "kind": "hurt",
@@ -15717,9 +15717,9 @@
    "scope": "molten_core:4",
    "choices": [
     {
-     "label": "Odsunąć go od kolumny",
+     "label": "Dać mu lampion do ręki",
      "success": {
-      "text": "O zmierzchu robi wielkie bum, ale tylko z własnej tabakiery.",
+      "text": "Ludzie idą za nim jak za latarnią. Do wieczora sam przygasa.",
       "effects": [
        {
         "kind": "xp",
@@ -15737,7 +15737,7 @@
       }
      },
      "success": {
-      "text": "Widzi Barona i drogę, którą chodzi: zawsze tę samą pętlę.",
+      "text": "Widzi latarnika i drogę, którą chodzi: zawsze tę samą pętlę.",
       "effects": [
        {
         "kind": "weaken",
@@ -15764,7 +15764,7 @@
    "scope": "molten_core:4",
    "choices": [
     {
-     "label": "Przestawić je na drogę Barona",
+     "label": "Przestawić je na drogę latarnika",
      "success": {
       "text": "Ogień się w nie nie złapie, ale jego straż już tak.",
       "effects": [
@@ -15837,7 +15837,7 @@
   {
    "id": "molten_core_4_6",
    "title": "Runa z odciskiem dłoni",
-   "text": "Kolejna runa Flamewakerów. Tym razem w środku jest odcisk ludzkiej dłoni.",
+   "text": "Kolejna płonąca runa. Tym razem w środku jest odcisk ludzkiej dłoni.",
    "scope": "molten_core:4",
    "choices": [
     {
@@ -15956,8 +15956,8 @@
   },
   {
    "id": "molten_core_5_1",
-   "title": "Zarys korony",
-   "text": "Na ścianie, gdzie padł Baron, zostało wypalone koło. Mag mówi, że to nadal pokrętło.",
+   "title": "Gorący cień",
+   "text": "Na ścianie, gdzie zgasł latarnik, został wypalony ślad w kształcie pokrętła. Mag mówi, że to nadal pokrętło.",
    "scope": "molten_core:5",
    "choices": [
     {
@@ -16024,7 +16024,7 @@
       }
      },
      "success": {
-      "text": "Siedzący mignął razem z nią i zobaczył, gdzie Shazzrah układa swoje znaki.",
+      "text": "Siedzący mignął razem z nią i zobaczył, gdzie Zhyx układa swoje znaki.",
       "effects": [
        {
         "kind": "weaken",
@@ -16273,7 +16273,7 @@
       }
      },
      "success": {
-      "text": "Pod lodem tkwi kryształowa kolba z napisem „Aqual Quintessence”. Pełna.",
+      "text": "Pod lodem tkwi kryształowa kolba z napisem „Deszcz, rocznik nieznany”. Pełna.",
       "effects": [
        {
         "kind": "weaken",
@@ -16331,14 +16331,14 @@
   },
   {
    "id": "molten_core_6_1",
-   "title": "Czterech lekarzy",
-   "text": "W szpitalu polowym zjawia się czterech uzdrowicieli Sulfurona. Chcą odejść ze służby.",
+   "title": "Czterech chórzystów",
+   "text": "W szpitalu polowym zjawia się czterech śpiewaków Ignavara. Mają dość prób o świcie i chcą odejść.",
    "scope": "molten_core:6",
    "choices": [
     {
      "label": "Przyjąć ich",
      "success": {
-      "text": "Leczą ogniem. Boli, ale działa.",
+      "text": "Śpiewają rannym cicho i ciepło. Rany słuchają.",
       "effects": [
        {
         "kind": "heal",
@@ -16354,7 +16354,7 @@
     {
      "label": "Odesłać z kwitkiem",
      "success": {
-      "text": "Zostawiają kapłanowi wypowiedzenie, tym razem na piśmie.",
+      "text": "Zostawiają dyrygentowi wypowiedzenie, tym razem na piśmie.",
       "effects": [
        {
         "kind": "weaken",
@@ -16367,14 +16367,14 @@
   },
   {
    "id": "molten_core_6_2",
-   "title": "Kazanie w ogniu",
-   "text": "Zza ściany słychać kazanie. Ludzie z czwartej kompanii zaczynają kiwać głowami.",
+   "title": "Chór za ścianą",
+   "text": "Zza ściany słychać próbę chóru. Ludzie z czwartej kompanii zaczynają kiwać głowami.",
    "scope": "molten_core:6",
    "choices": [
     {
      "label": "Zagłuszyć je bębnami",
      "success": {
-      "text": "Kazanie kontra dobosz. Dobosz wygrywa przez nokaut.",
+      "text": "Chór kontra dobosz. Dobosz wygrywa przez nokaut.",
       "effects": [
        {
         "kind": "might",
@@ -16392,7 +16392,7 @@
       }
      },
      "success": {
-      "text": "Kapłan przypadkiem wymienia słabe punkty swojej gwardii.",
+      "text": "Dyrygent głośno poprawia każdego, kto fałszuje. Wiemy już, kto.",
       "effects": [
        {
         "kind": "weaken",
@@ -16401,7 +16401,7 @@
       ]
      },
      "failure": {
-      "text": "Trzech ludzi prosi o urlop w ogniu.",
+      "text": "Trzech ludzi zapisało się do altów.",
       "effects": [
        {
         "kind": "hurt",
@@ -16567,7 +16567,7 @@
     {
      "label": "Wysadzić ją celowo",
      "success": {
-      "text": "Pod spodem jest skład broni Flamewakerów.",
+      "text": "Pod spodem jest skład broni strażników ognia.",
       "effects": [
        {
         "kind": "loot",
@@ -16586,8 +16586,8 @@
   },
   {
    "id": "molten_core_6_7",
-   "title": "Dłużnik Ragnarosa",
-   "text": "Dark Iron Dwarf w rozpiętym kaftanie prosi o azyl. Mówi, że przegrał z Władcą Ognia w kości.",
+   "title": "Dłużnik ognia",
+   "text": "Dark Iron Dwarf w rozpiętym kaftanie prosi o azyl. Mówi, że przegrał z ogniem w kości.",
    "scope": "molten_core:6",
    "choices": [
     {
@@ -16676,8 +16676,8 @@
   },
   {
    "id": "molten_core_7_1",
-   "title": "Pierwszy ogar",
-   "text": "Na drodze leży jeden z ogarów Golemagga. Nie śpi, tylko pilnuje, i patrzy na nas z wyrzutem.",
+   "title": "Pies olbrzyma",
+   "text": "Na drodze leży stary core hound Hrodgrima. Nie śpi, tylko pilnuje, i patrzy na nas z wyrzutem.",
    "scope": "molten_core:7",
    "choices": [
     {
@@ -16707,7 +16707,7 @@
       }
      },
      "success": {
-      "text": "Golemagg zostaje z jednym psem.",
+      "text": "Hrodgrim nie ma już kogo przytulić.",
       "effects": [
        {
         "kind": "weaken",
@@ -16716,7 +16716,7 @@
       ]
      },
      "failure": {
-      "text": "Drugi pies był bliżej, niż myśleliśmy.",
+      "text": "Pies miał dwa łby i oba były w formie.",
       "effects": [
        {
         "kind": "hurt",
@@ -17015,8 +17015,8 @@
   },
   {
    "id": "molten_core_8_1",
-   "title": "Półkole straży",
-   "text": "Zwiadowca przynosi szkic: ośmiu strażników w równym półkolu, a pośrodku Majordomo z notesem.",
+   "title": "Równy rządek",
+   "text": "Zwiadowca przynosi szkic: świta stoi w równym rządku, a pośrodku Vossik z notesem.",
    "scope": "molten_core:8",
    "choices": [
     {
@@ -17053,7 +17053,7 @@
       ]
      },
      "failure": {
-      "text": "Notes Majordoma jest bardzo dokładny.",
+      "text": "Notes szambelana jest bardzo dokładny.",
       "effects": [
        {
         "kind": "hurt",
@@ -17109,7 +17109,7 @@
   {
    "id": "molten_core_8_3",
    "title": "Skrytka z podatkami",
-   "text": "Majordomo ściąga podatki od żywiołaków. W skrytce leżą drogie kamienie i pokwitowania.",
+   "text": "Szambelan ściąga podatki od żywiołaków. W skrytce leżą drogie kamienie i pokwitowania.",
    "scope": "molten_core:8",
    "choices": [
     {
@@ -17259,7 +17259,7 @@
     {
      "label": "Zbadać, gdzie bił",
      "success": {
-      "text": "Straż Majordoma zawsze zaczyna od lewej kostki.",
+      "text": "Świta Vossika zawsze zaczyna od lewej kostki.",
       "effects": [
        {
         "kind": "weaken",
@@ -17379,12 +17379,12 @@
   },
   {
    "id": "molten_core_9_1",
-   "title": "Wezwanie",
-   "text": "Majordomo stoi na brzegu jeziora i woła swojego pana. Lawa zaczyna krążyć, coraz szybciej.",
+   "title": "Gorąca linia",
+   "text": "Na brzegu jeziora stoi mosiężna tuba z tabliczką „Do Pana”. Z drugiej strony słychać powolny oddech.",
    "scope": "molten_core:9",
    "choices": [
     {
-     "label": "Przerwać mu",
+     "label": "Zatkać tubę",
      "check": {
       "chance": 0.5,
       "per": {
@@ -17392,7 +17392,7 @@
       }
      },
      "success": {
-      "text": "Pan przychodzi, ale niedobudzony i w złym humorze.",
+      "text": "Ogień wstanie jutro niedobudzony i w złym humorze.",
       "effects": [
        {
         "kind": "weaken",
@@ -17401,7 +17401,7 @@
       ]
      },
      "failure": {
-      "text": "Pan przychodzi w bardzo złym humorze.",
+      "text": "Wstał dziś, w bardzo złym humorze.",
       "effects": [
        {
         "kind": "weaken",
@@ -17411,7 +17411,7 @@
      }
     },
     {
-     "label": "Zająć w tym czasie dobre pozycje",
+     "label": "Zająć po cichu dobre pozycje",
      "success": {
       "text": "Każda kompania wie, za którą skałą się schować.",
       "effects": [
@@ -17427,11 +17427,11 @@
   {
    "id": "molten_core_9_2",
    "title": "Ostatnie wiadro",
-   "text": "Zostało nam jedno wiadro wody od Hydraxian Waterlords. Wszyscy patrzą na nie jak na relikwię.",
+   "text": "Zostało nam jedno wiadro wody z powierzchni. Wszyscy patrzą na nie jak na relikwię.",
    "scope": "molten_core:9",
    "choices": [
     {
-     "label": "Zachować na Ragnarosa",
+     "label": "Zachować dla Surthaliona",
      "success": {
       "text": "Jedno wiadro to śmiesznie mało. Chyba że trafi w oko.",
       "effects": [
@@ -17494,12 +17494,12 @@
   },
   {
    "id": "molten_core_9_4",
-   "title": "Synowie płomienia",
-   "text": "Z lawy wychodzą mali synowie płomienia i ustawiają się w kolejce, jakby na próbę.",
+   "title": "Szkółka ogników",
+   "text": "Z lawy wychodzą małe ogniki i ustawiają się parami, jak na wycieczce. Prowadzi je największy.",
    "scope": "molten_core:9",
    "choices": [
     {
-     "label": "Pobić ich teraz, póki mali",
+     "label": "Zgasić je, póki małe",
      "check": {
       "chance": 0.6,
       "per": {
@@ -17507,7 +17507,7 @@
       }
      },
      "success": {
-      "text": "Ośmiu mniej na jutro.",
+      "text": "Cała klasa mniej na jutro.",
       "effects": [
        {
         "kind": "weaken",
@@ -17520,7 +17520,7 @@
       ]
      },
      "failure": {
-      "text": "Mali, ale bardzo gorący.",
+      "text": "Małe, ale bardzo gorące.",
       "effects": [
        {
         "kind": "hurt",
@@ -17530,9 +17530,9 @@
      }
     },
     {
-     "label": "Policzyć i zapamiętać",
+     "label": "Pójść za wycieczką",
      "success": {
-      "text": "Ośmiu, zawsze ośmiu, zawsze z tej samej strony.",
+      "text": "Zwiedzają brzeg i pokazują nam każdą kryjówkę.",
       "effects": [
        {
         "kind": "weaken",
@@ -17631,8 +17631,8 @@
   },
   {
    "id": "molten_core_9_7",
-   "title": "Oferta Władcy Ognia",
-   "text": "Z jeziora dobiega głos: „Klęknijcie, a dam wam królestwo”. Kilku ludzi pyta, które.",
+   "title": "Oferta ognia",
+   "text": "Z jeziora dobiega głos: „Dołóżcie do mnie, a nigdy nie będzie wam zimno”. Kilku ludzi się zastanawia.",
    "scope": "molten_core:9",
    "choices": [
     {
@@ -17861,14 +17861,14 @@
   },
   {
    "id": "onyxias_lair_0_4",
-   "title": "Pantofelek",
-   "text": "Przy ścianie leży jedwabny pantofelek w dworskim kroju. Drugi pewnie pękł przy przemianie.",
+   "title": "Lusterko",
+   "text": "Na skale wisi dworskie lusterko, a pod nim lista min: „uprzejma, współczująca, zdziwiona”. Smoczyca ćwiczyła.",
    "scope": "onyxias_lair:0",
    "choices": [
     {
      "label": "Wysłać do stolicy",
      "success": {
-      "text": "Wszystkie damy dworu nagle mają alibi.",
+      "text": "Kilka dworów zaczyna uważniej patrzeć na zdziwione damy.",
       "effects": [
        {
         "kind": "loot",
@@ -17881,7 +17881,7 @@
      }
     },
     {
-     "label": "Szukać reszty garderoby",
+     "label": "Szukać reszty toaletki",
      "success": {
       "text": "Pod kamieniem jest skrzynia z sukniami i weksle na trzy królestwa.",
       "effects": [
@@ -17899,13 +17899,13 @@
   {
    "id": "onyxias_lair_0_5",
    "title": "Przepowiednia z ogniska",
-   "text": "Stara markietanka czyta przyszłość z popiołu. Mówi, że trzeba uważać na głębokie oddechy.",
+   "text": "Stara markietanka czyta przyszłość z popiołu. Mówi, że trzeba uważać, kiedy ona zaczyna liczyć na głos.",
    "scope": "onyxias_lair:0",
    "choices": [
     {
      "label": "Potraktować to poważnie",
      "success": {
-      "text": "Każdy wie, w którą stronę uciekać, gdy ona nabiera powietrza.",
+      "text": "Liczy zawsze od lewej. Każdy wie, gdzie wtedy nie stać.",
       "effects": [
        {
         "kind": "weaken",
@@ -18015,8 +18015,8 @@
   },
   {
    "id": "onyxias_lair_0_8",
-   "title": "Legendarne pięćdziesiąt",
-   "text": "Ktoś przy ognisku opowiada, jak ich dowódca krzyczał o pisklętach z lewej. Wszyscy umierają ze śmiechu.",
+   "title": "Najgłośniejszy kapitan",
+   "text": "Weteran opowiada o kapitanie, który krzyczał tak, że echo prosiło o ciszę. Wszyscy umierają ze śmiechu.",
    "scope": "onyxias_lair:0",
    "choices": [
     {
@@ -18038,9 +18038,9 @@
      }
     },
     {
-     "label": "Przećwiczyć lewą stronę",
+     "label": "Zapytać, co krzyczał",
      "success": {
-      "text": "Tym razem na lewo pójdzie tylko tylu, ilu trzeba.",
+      "text": "„Patrzcie pod nogi”. Obchodzimy z daleka dwa gniazda i jeden ogon.",
       "effects": [
        {
         "kind": "weaken",
@@ -18053,8 +18053,8 @@
   },
   {
    "id": "sunwell_1_1",
-   "title": "Wdzięczny smok",
-   "text": "Kalecgos siedzi na dachu i pyta, co by nam pomogło. Boi się tylko, że znów nie będzie sobą.",
+   "title": "Wdzięczna smoczyca",
+   "text": "Azurielle siedzi na dachu i pyta, co by nam pomogło. Boi się tylko, że znów nie będzie sobą.",
    "scope": "sunwell:1",
    "choices": [
     {
@@ -18076,7 +18076,7 @@
     {
      "label": "Poprosić o opowieść",
      "success": {
-      "text": "O tym, że Brutallus zawsze pierwszy podnosi lewą nogę.",
+      "text": "O tym, że Gorvath zawsze pierwszą podnosi lewą nogę.",
       "effects": [
        {
         "kind": "loot",
@@ -18095,14 +18095,14 @@
   },
   {
    "id": "sunwell_1_2",
-   "title": "Ciało Madrigosy",
-   "text": "Na dziedzińcu leży błękitna smoczyca. Zginęła, próbując zatrzymać Brutallusa sama.",
+   "title": "Stary strażnik",
+   "text": "Na dziedzińcu leży siwy smok z błękitnego stada. Bronił bramy sam, dopóki była brama.",
    "scope": "sunwell:1",
    "choices": [
     {
-     "label": "Oddać jej honory",
+     "label": "Oddać mu honory",
      "success": {
-      "text": "Kalecgos schodzi z dachu i stoi z nami do końca.",
+      "text": "Azurielle schodzi z dachu i stoi z nami do końca.",
       "effects": [
        {
         "kind": "loot",
@@ -18118,7 +18118,7 @@
      }
     },
     {
-     "label": "Przykryć ją lodem",
+     "label": "Zabrać jego róg alarmowy",
      "check": {
       "chance": 0.55,
       "per": {
@@ -18126,7 +18126,7 @@
       }
      },
      "success": {
-      "text": "Kto leży w lodzie, tego trudniej obudzić złą magią.",
+      "text": "Gorvath zna ten dźwięk. Na chwilę traci ochotę.",
       "effects": [
        {
         "kind": "weaken",
@@ -18135,7 +18135,7 @@
       ]
      },
      "failure": {
-      "text": "Lód topnieje. Coś w środku już się poruszyło.",
+      "text": "Róg słychać też po drugiej stronie muru.",
       "effects": [
        {
         "kind": "hurt",
@@ -18247,7 +18247,7 @@
   {
    "id": "sunwell_1_5",
    "title": "Rozkaz z pieczęcią",
-   "text": "Goniec Legionu zgubił rozkaz: „Brutallus ma nie jeść jeńców przed południem”.",
+   "text": "Goniec Legionu zgubił rozkaz: „Gorvath ma nie jeść jeńców przed południem”.",
    "scope": "sunwell:1",
    "choices": [
     {
@@ -18329,7 +18329,7 @@
   {
    "id": "sunwell_1_7",
    "title": "Dwie kolumny",
-   "text": "Na jednym z dziedzińców obok siebie stoją Aldor i Scryers i udają, że się nie widzą.",
+   "text": "Na jednym z dziedzińców stoją obok siebie dwa elfie regimenty i udają, że się nie widzą.",
    "scope": "sunwell:1",
    "choices": [
     {
@@ -18371,7 +18371,7 @@
   {
    "id": "sunwell_1_8",
    "title": "Lekcja uników",
-   "text": "Zwiadowca ustalił, że Brutallus rozcina wszystko, co stoi w linii prostej.",
+   "text": "Zwiadowca ustalił, że Gorvath rozcina wszystko, co stoi w linii prostej.",
    "scope": "sunwell:1",
    "choices": [
     {
@@ -18442,9 +18442,9 @@
      }
     },
     {
-     "label": "Rozwiać skrzydłami Kalecgosa",
+     "label": "Rozwiać skrzydłami Azurielle",
      "success": {
-      "text": "Wystarczą trzy machnięcia i jeden kichający smok.",
+      "text": "Wystarczą trzy machnięcia i jedna kichająca smoczyca.",
       "effects": [
        {
         "kind": "weaken",
@@ -18457,7 +18457,7 @@
   },
   {
    "id": "sunwell_2_2",
-   "title": "Ogon Brutallusa",
+   "title": "Ogon Gorvatha",
    "text": "Saperzy pytają, czy mogą zatrzymać ogon demona. „Do badań”.",
    "scope": "sunwell:2",
    "choices": [
@@ -18491,12 +18491,12 @@
   },
   {
    "id": "sunwell_2_3",
-   "title": "Szkielet, który oddycha",
-   "text": "Kości smoczycy podnoszą się i opadają, choć nie powinny.",
+   "title": "Kadź, która oddycha",
+   "text": "Największa kadź Legionu unosi się i opada, choć nie powinna. Pokrywa cicho brzęczy.",
    "scope": "sunwell:2",
    "choices": [
     {
-     "label": "Powiązać łańcuchami",
+     "label": "Związać pokrywę łańcuchem",
      "check": {
       "chance": 0.55,
       "per": {
@@ -18504,7 +18504,7 @@
       }
      },
      "success": {
-      "text": "Jutro ruszy się wolniej, niż chciała.",
+      "text": "Jutro wyjdzie z niej mniej, niż chciało.",
       "effects": [
        {
         "kind": "weaken",
@@ -18513,7 +18513,7 @@
       ]
      },
      "failure": {
-      "text": "Obudziła się w trakcie wiązania.",
+      "text": "Wyszła w trakcie wiązania.",
       "effects": [
        {
         "kind": "hurt",
@@ -18623,7 +18623,7 @@
   {
    "id": "sunwell_2_6",
    "title": "Sygnał z morza",
-   "text": "Statki Shattered Sun Offensive pytają latarnią, czy nadal żyjemy.",
+   "text": "Statki z Silvermoon pytają latarnią, czy nadal żyjemy.",
    "scope": "sunwell:2",
    "choices": [
     {
@@ -18814,7 +18814,7 @@
   {
    "id": "sunwell_3_2",
    "title": "Spalona czy zaciemniona",
-   "text": "Połowa oddziału jest poparzona, połowa ma dreszcze. Bliźniaczki podobno walczą i na odległość.",
+   "text": "Połowa oddziału jest poparzona, połowa ma dreszcze. Siostry podobno kłócą się i na odległość.",
    "scope": "sunwell:3",
    "choices": [
     {
@@ -18846,7 +18846,7 @@
   {
    "id": "sunwell_3_3",
    "title": "Pierwsza rozmowa",
-   "text": "Jeniec, uczeń Alythess, mówi, że siostry nie rozmawiały ze sobą od lat. Kończą zdania, żeby się nie słuchać.",
+   "text": "Jeniec, uczeń Ilmiry, mówi, że siostry nie rozmawiały ze sobą od lat. Kończą zdania, żeby się nie słuchać.",
    "scope": "sunwell:3",
    "choices": [
     {
@@ -19064,7 +19064,7 @@
     {
      "label": "Ćwiczyć do skutku",
      "success": {
-      "text": "W cieniu bliźniaczek krzyk i tak do nikogo nie dociera.",
+      "text": "Przy kłótni sióstr krzyk i tak do nikogo nie dociera.",
       "effects": [
        {
         "kind": "might",
@@ -19158,7 +19158,7 @@
      }
     },
     {
-     "label": "Wylać z powrotem do M'uru",
+     "label": "Oddać ją z powrotem O'thaalowi",
      "check": {
       "chance": 0.55,
       "per": {
@@ -19189,7 +19189,7 @@
   {
    "id": "sunwell_4_3",
    "title": "Blood Knight",
-   "text": "Rycerz z Blood Knights klęka przed drzwiami, bo wie, co im zrobił. I że M'uru wiedział.",
+   "text": "Rycerz z Blood Knights klęka przed drzwiami, bo wie, z czego pił. I że tamten za nimi wiedział.",
    "scope": "sunwell:4",
    "choices": [
     {
@@ -19410,12 +19410,12 @@
   },
   {
    "id": "sunwell_4_8",
-   "title": "Entropius",
-   "text": "Elfi uczony tłumaczy, że gdy światło w M'uru zgaśnie, urodzi się z niego coś, co je pożre.",
+   "title": "Co po świetle",
+   "text": "Elfi uczony tłumaczy, że gdy światło w O'thaalu zgaśnie, na jego miejscu zostanie dziura. I że dziury są zwykle głodne.",
    "scope": "sunwell:4",
    "choices": [
     {
-     "label": "Zapytać, jak to pożreć pierwszemu",
+     "label": "Zapytać, jak zatkać dziurę",
      "success": {
       "text": "„Szybko”. To była cała odpowiedź, ale bardzo dobra.",
       "effects": [
@@ -19496,14 +19496,14 @@
   },
   {
    "id": "sunwell_5_2",
-   "title": "Anveena",
-   "text": "Dziewczyna, która jest światłem Sunwell, pyta, czy smok jeszcze żyje. Mówimy, że tak. Uśmiecha się.",
+   "title": "Latarniczka",
+   "text": "Stara elfka od stu lat dolewa oliwy do lamp przy Sunwell. Nikt jej nie powiedział, że może uciec. Pyta, czy długo jeszcze.",
    "scope": "sunwell:5",
    "choices": [
     {
-     "label": "Obiecać jej, że się uda",
+     "label": "Obiecać, że do rana",
      "success": {
-      "text": "„To dobrze”, mówi. I świeci mocniej.",
+      "text": "„To dobrze”, mówi i podkręca wszystkie knoty.",
       "effects": [
        {
         "kind": "might",
@@ -19513,9 +19513,9 @@
      }
     },
     {
-     "label": "Przekazać słowa Kalecgosa",
+     "label": "Zapytać, którędy chodzi co wieczór",
      "success": {
-      "text": "Żadne z nich nie mówi „żegnaj”. Wszyscy to słyszą.",
+      "text": "Za studnią są schodki. Zna je tylko ona i teraz my.",
       "effects": [
        {
         "kind": "loot",
@@ -19585,14 +19585,14 @@
   },
   {
    "id": "sunwell_5_4",
-   "title": "Stado błękitne",
-   "text": "Nad plateau krążą cztery błękitne smoki. Mówią, że mogą pomóc cztery razy i ani razu więcej.",
+   "title": "Błękitne skrzydła",
+   "text": "Azurielle sprowadziła trzech kuzynów. Mówią, że pomogą po jednym razie, bo potem mają obiad.",
    "scope": "sunwell:5",
    "choices": [
     {
-     "label": "Zapisać sygnały",
+     "label": "Ustalić sygnały",
      "success": {
-      "text": "Cztery kolorowe flary w rękach najspokojniejszych ludzi.",
+      "text": "Trzy chustki w rękach najspokojniejszych ludzi.",
       "effects": [
        {
         "kind": "weaken",
@@ -19617,8 +19617,8 @@
   },
   {
    "id": "sunwell_5_5",
-   "title": "Trzej wysłannicy",
-   "text": "Trzy cienie w kapturach otwierają drogę swojemu panu i recytują bez przerwy na oddech.",
+   "title": "Pięciu wysłanników",
+   "text": "Pięć cieni w kapturach otwiera drogę swojemu panu i recytuje bez przerwy na oddech.",
    "scope": "sunwell:5",
    "choices": [
     {
@@ -19955,7 +19955,7 @@
       }
      },
      "success": {
-      "text": "„Nalorakk schodzi zawsze sam. Za bardzo lubi schody”.",
+      "text": "„Dozorca schodzi zawsze sam. Nikomu nie ufa ze schodami”.",
       "effects": [
        {
         "kind": "weaken",
@@ -20113,7 +20113,7 @@
     {
      "label": "Pomóc niedźwiedziowi",
      "success": {
-      "text": "Nalorakk poczuje się dziś mniej kochany.",
+      "text": "Okazuje się, że służył w straży schodów. Dziś bierze wolne.",
       "effects": [
        {
         "kind": "weaken",
@@ -20163,7 +20163,7 @@
   {
    "id": "zul_aman_2_1",
    "title": "Schody w dół",
-   "text": "Nalorakk schodził do nas sam, więc na górze wszystko zostało otwarte.",
+   "text": "Grumm'jal schodził do nas z kluczami w ręku, więc na górze wszystko zostało otwarte.",
    "scope": "zul_aman:2",
    "choices": [
     {
@@ -20305,7 +20305,7 @@
   {
    "id": "zul_aman_2_4",
    "title": "Jaja smoczych jastrzębi",
-   "text": "Cały stos jaj, jeszcze ciepłych, przygotowanych na bitwę. Pilnuje ich senny troll z łopatą.",
+   "text": "Kosz jaj, jeszcze ciepłych, wyniesionych z gniazd na ognisty pokaz. Pilnuje ich senny troll z łopatą.",
    "scope": "zul_aman:2",
    "choices": [
     {
@@ -20336,9 +20336,9 @@
      }
     },
     {
-     "label": "Schłodzić wodą ze strumienia",
+     "label": "Odnieść do gniazd",
      "success": {
-      "text": "Nie wyklują się dziś. Może nigdy.",
+      "text": "Smocze jastrzębie patrzą nam na ręce, a potem przestają patrolować.",
       "effects": [
        {
         "kind": "weaken",
@@ -20387,8 +20387,8 @@
   },
   {
    "id": "zul_aman_2_6",
-   "title": "Opowieść o Zul'jinie",
-   "text": "Jeniec opowiada, jak Zul'jin sam odciął sobie rękę, żeby uciec z niewoli.",
+   "title": "Opowieść o wodzu",
+   "text": "Jeniec opowiada, jak mały Amar'zul bębnił trzy dni i trzy noce, aż do oblężonej wioski przyszła pomoc.",
    "scope": "zul_aman:2",
    "choices": [
     {
@@ -20543,7 +20543,7 @@
       }
      },
      "success": {
-      "text": "Mrugają pierwsze. Halazzi poczuł to w kościach.",
+      "text": "Mrugają pierwsze. Vekh'lin poczuła to w kościach.",
       "effects": [
        {
         "kind": "weaken",
@@ -20601,13 +20601,13 @@
   {
    "id": "zul_aman_3_3",
    "title": "Dwa cienie rysia",
-   "text": "Na ścianie świątyni namalowano wodza i rysia. Farba jest świeża tylko na rysiu.",
+   "text": "Na ścianie świątyni namalowano łowczynię i rysia. Farba jest świeża tylko na rysiu.",
    "scope": "zul_aman:3",
    "choices": [
     {
      "label": "Zdrapać rysia",
      "success": {
-      "text": "Halazzi będzie dziś trochę bardziej człowiekiem.",
+      "text": "Vekh'lin będzie dziś trochę bardziej sama.",
       "effects": [
        {
         "kind": "weaken",
@@ -20877,9 +20877,9 @@
    "scope": "zul_aman:4",
    "choices": [
     {
-     "label": "Zapytać o Malacrassa",
+     "label": "Zapytać o Yar'moka",
      "success": {
-      "text": "„Kradnie sztuczki. Nie pokazujcie mu najlepszych”.",
+      "text": "„Pożycza sztuczki. Nie pokazujcie mu najlepszych”.",
       "effects": [
        {
         "kind": "weaken",
@@ -20923,7 +20923,7 @@
       }
      },
      "success": {
-      "text": "Uczeń Hex Lorda ma pełną torbę cudzych zaklęć. Oddaje z nawiązką.",
+      "text": "Uczeń Yar'moka ma pełną torbę cudzych zaklęć. Oddaje z nawiązką.",
       "effects": [
        {
         "kind": "loot",
@@ -21033,7 +21033,7 @@
      }
     },
     {
-     "label": "Zrobić laleczkę Malacrassa",
+     "label": "Zrobić laleczkę Yar'moka",
      "check": {
       "chance": 0.5,
       "per": {
@@ -21261,7 +21261,7 @@
      }
     },
     {
-     "label": "Przewrócić je",
+     "label": "Zabrać z nich bębenki",
      "check": {
       "chance": 0.5,
       "per": {
@@ -21269,7 +21269,7 @@
       }
      },
      "success": {
-      "text": "Zul'jin zostaje bez połowy swoich postaci.",
+      "text": "Amar'zul woła swoich bogów i nikt nie słyszy.",
       "effects": [
        {
         "kind": "weaken",
@@ -21295,12 +21295,12 @@
   },
   {
    "id": "zul_aman_5_2",
-   "title": "Oko na sznurku",
-   "text": "Jeniec przysięga, że Zul'jin trzyma na sznurku swoje dawne oko i czasem z nim rozmawia.",
+   "title": "Głuche ucho",
+   "text": "Jeniec przysięga, że Amar'zul od lat nie słyszy na lewe ucho. Za dużo bębnów, za blisko.",
    "scope": "zul_aman:5",
    "choices": [
     {
-     "label": "Podejść od strony ślepego oka",
+     "label": "Podejść od lewej",
      "success": {
       "text": "Nikt nie nazwie tego rycerskim, ale wszyscy nazwą skutecznym.",
       "effects": [
@@ -21567,7 +21567,7 @@
       }
      },
      "success": {
-      "text": "To stary troll. Oddaje pałeczki bez słowa. Teraz nic nie bije dla Zul'jina.",
+      "text": "To stary troll. Oddaje pałeczki bez słowa. Teraz nic nie bije dla Amar'zula.",
       "effects": [
        {
         "kind": "weaken",
@@ -22062,7 +22062,7 @@
     {
      "label": "Rozciąć tylko chrapiący",
      "success": {
-      "text": "To zwiadowczyni Hemeta Nesingwary. Pyta, czy ktoś widział jej strzelbę.",
+      "text": "To zwiadowczyni z obozu myśliwych. Pyta, czy ktoś widział jej strzelbę.",
       "effects": [
        {
         "kind": "scout"
@@ -22128,7 +22128,7 @@
     {
      "label": "Posłuchać",
      "success": {
-      "text": "Pierwszy brzeg zapada się godzinę później. Wężom też zależy, żeby ktoś zrobił porządek z Mar'li.",
+      "text": "Pierwszy brzeg zapada się godzinę później. Wężom też zależy, żeby ktoś zrobił porządek z tkaczką.",
       "effects": [
        {
         "kind": "days",
@@ -22170,7 +22170,7 @@
     {
      "label": "Zatańczyć z nimi",
      "success": {
-      "text": "Pada całą noc. Pajęczyny Mar'li wiszą jak mokre pranie.",
+      "text": "Pada całą noc. Sieci Ni'zabby wiszą jak mokre pranie.",
       "effects": [
        {
         "kind": "loot",
@@ -22287,7 +22287,7 @@
     {
      "label": "Podmienić na bochenek",
      "success": {
-      "text": "Mar'li długo nie zauważa. Kołysze.",
+      "text": "Tkaczka długo nie zauważa. Kołysze.",
       "effects": [
        {
         "kind": "loot",
@@ -22364,7 +22364,7 @@
   {
    "id": "zul_gurub_3_2",
    "title": "Czaszka z numerem",
-   "text": "Mandokir zbiera głowy i numeruje je farbą. Ostatni numer jest świeży.",
+   "text": "Raz'gorim zbiera głowy i numeruje je farbą. Ostatni numer jest świeży.",
    "scope": "zul_gurub:3",
    "choices": [
     {
@@ -22402,13 +22402,13 @@
   {
    "id": "zul_gurub_3_3",
    "title": "Jajo raptora",
-   "text": "W gnieździe leży jedno jajo i kartka: „NIE RUSZAĆ. Ohgan”. Pisane pazurem.",
+   "text": "W gnieździe leży jedno jajo i kartka: „NIE RUSZAĆ. Tikka”. Pisane pazurem.",
    "scope": "zul_gurub:3",
    "choices": [
     {
      "label": "Zostawić obok kawał mięsa",
      "success": {
-      "text": "Ohgan je i zastanawia się nad swoim życiem.",
+      "text": "Tikka je i zastanawia się nad swoim życiem.",
       "effects": [
        {
         "kind": "loot",
@@ -22446,7 +22446,7 @@
       ]
      },
      "failure": {
-      "text": "Ohgan umie liczyć do jednego.",
+      "text": "Tikka umie liczyć do jednego.",
       "effects": [
        {
         "kind": "hurt",
@@ -22586,7 +22586,7 @@
       }
      },
      "success": {
-      "text": "Staruszek opowiada o jedynym wzgórzu, na którym Mandokir nie skręca.",
+      "text": "Staruszek opowiada o jedynym wzgórzu, na którym Raz'gorim nie skręca.",
       "effects": [
        {
         "kind": "weaken",
@@ -23381,7 +23381,7 @@
       }
      },
      "success": {
-      "text": "Łapiemy zwiadowcę Thekala. Bardzo chciał porozmawiać.",
+      "text": "Łapiemy zwiadowcę trzech braci. Bardzo chciał porozmawiać.",
       "effects": [
        {
         "kind": "weaken",
@@ -23931,7 +23931,7 @@
     {
      "label": "Zapytać, dokąd ich zaniosło",
      "success": {
-      "text": "Pod samo legowisko Arlokk. Trzecia palma, w prawo.",
+      "text": "Pod samo legowisko Sho'kiri. Trzecia palma, w prawo.",
       "effects": [
        {
         "kind": "weaken",
@@ -23945,7 +23945,7 @@
   {
    "id": "zul_gurub_7_5",
    "title": "Malowidło",
-   "text": "Na ścianie widać Arlokk, jak bawi się z małymi trollami. To było przed Hakkarem.",
+   "text": "Na ścianie widać Sho'kiri, jak uczy małe trolle chodzić bez szelestu. To było, zanim piramida zaczęła pić.",
    "scope": "zul_gurub:7",
    "choices": [
     {
@@ -24155,7 +24155,7 @@
       }
      },
      "success": {
-      "text": "Straże Jin'do pląsają w dół schodów.",
+      "text": "Straże Mezz'dolana pląsają w dół schodów.",
       "effects": [
        {
         "kind": "weaken",
@@ -24248,7 +24248,7 @@
       ]
      },
      "failure": {
-      "text": "Drugi okazuje się Jin'do.",
+      "text": "Drugi okazuje się Mezz'dolanem.",
       "effects": [
        {
         "kind": "hurt",
@@ -24446,7 +24446,7 @@
     {
      "label": "Zapłacić z odsetkami",
      "success": {
-      "text": "Troll rysuje na piasku całą świątynię Jin'do.",
+      "text": "Troll rysuje na piasku całą świątynię Mezz'dolana.",
       "effects": [
        {
         "kind": "loot",
@@ -24523,7 +24523,7 @@
     {
      "label": "Liczyć uderzenia",
      "success": {
-      "text": "Raz na siedem serce boga gubi rytm. Wtedy uderzymy.",
+      "text": "Raz na siedem coś pod piramidą gubi rytm. Wtedy uderzymy.",
       "effects": [
        {
         "kind": "weaken",
@@ -24536,12 +24536,12 @@
   },
   {
    "id": "zul_gurub_9_2",
-   "title": "Synowie Hakkara",
-   "text": "Pod schodami śpią skrzydlate węże. Ich krew jest trucizną, także dla ich ojca.",
+   "title": "Skrzydlate węże",
+   "text": "Pod schodami śpią skrzydlate węże. Pilnują koryta, którym na szczyt płynie to, co płynie.",
    "scope": "zul_gurub:9",
    "choices": [
     {
-     "label": "Upuścić im krwi",
+     "label": "Zatkać koryto",
      "check": {
       "chance": 0.55,
       "per": {
@@ -24549,7 +24549,7 @@
       }
      },
      "success": {
-      "text": "Hakkar wypije jutro coś, co mu zaszkodzi.",
+      "text": "Na szczycie ktoś budzi się dziś z suchym gardłem.",
       "effects": [
        {
         "kind": "weaken",
@@ -24594,7 +24594,7 @@
     {
      "label": "Poprosić o błogosławieństwo",
      "success": {
-      "text": "Nietoperz, wąż, pająk, tygrys i pantera przechodzą między szeregami.",
+      "text": "Bęben, nić, cień i maska przechodzą między szeregami.",
       "effects": [
        {
         "kind": "might",
@@ -24620,13 +24620,13 @@
   {
    "id": "zul_gurub_9_4",
    "title": "Kropla do kropli",
-   "text": "Każda kropla krwi, którą ktoś uroni, toczy się pod górę, w stronę szczytu.",
+   "text": "Każda kropla krwi, którą ktoś uroni, wsiąka w kamień i znika, jakby ktoś ją połknął.",
    "scope": "zul_gurub:9",
    "choices": [
     {
      "label": "Zabandażować wszystko, nawet zadrapania",
      "success": {
-      "text": "Bóg jest dziś trochę bardziej głodny.",
+      "text": "Dziś nikt go nie napoi.",
       "effects": [
        {
         "kind": "heal",
@@ -24648,7 +24648,7 @@
       }
      },
      "success": {
-      "text": "Bóg jest dziś trochę pijany.",
+      "text": "Pragnienie jest dziś trochę pijane.",
       "effects": [
        {
         "kind": "loot",
@@ -24663,7 +24663,7 @@
       ]
      },
      "failure": {
-      "text": "Bóg zna się na winach.",
+      "text": "Pragnienie zna się na winach.",
       "effects": [
        {
         "kind": "hurt",
@@ -24695,7 +24695,7 @@
     {
      "label": "Kupić od nich wiedzę",
      "success": {
-      "text": "Sprzedają sekret Boga Krwi i, za dopłatą, jego drugie imię.",
+      "text": "Sprzedają słabość Xul'mory i, za dopłatą, jej drugie imię.",
       "effects": [
        {
         "kind": "loot",
@@ -24797,7 +24797,7 @@
   {
    "id": "zul_gurub_9_8",
    "title": "Dziecko na schodach",
-   "text": "Mały troll siedzi na stopniu i mówi, że pilnuje, żeby bóg nie zszedł. Sam tak postanowił.",
+   "text": "Mały troll siedzi na stopniu i mówi, że pilnuje, żeby nic nie zeszło na dół. Sam tak postanowił.",
    "scope": "zul_gurub:9",
    "choices": [
     {
@@ -24821,7 +24821,7 @@
     {
      "label": "Posiedzieć z nim chwilę",
      "success": {
-      "text": "Dowiadujemy się, że bóg schodzi zawsze lewą stroną.",
+      "text": "Dowiadujemy się, że to coś zawsze zaczyna od lewej strony.",
       "effects": [
        {
         "kind": "weaken",

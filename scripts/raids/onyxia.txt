@@ -1,13 +1,13 @@
 @raid onyxias_lair | Onyxia's Lair | s_onyxias_lair | cave | 5400 | 20
-tagline: Jedna jaskinia, jeden smok, żadnych wymówek.
-desc: Na końcu bagien Dustwallow Marsh mieszka matka czarnego stada. Dworom ludzi znana była jako Lady Prestor. W jej jaskini nie ma korytarzy z bossami, jest tylko droga, gniazda i ona.
+tagline: Jedna jaskinia, jedna smoczyca, żadnych wymówek.
+desc: Na końcu bagien Dustwallow Marsh jest legowisko, które wciąż nosi imię dawnej pani. Dziś mieszka w nim ktoś, kto uważa, że imię było za krótkie. Nie ma tu korytarzy, jest tylko droga, gniazdo i ona.
 guards: Strażnicy legowiska | Czarne pisklęta
-* onyxia | Onyxia | dragonkin | Smoczyca podnosi głowę znad gniazda. „Zwykle muszę wychodzić z legowiska, żeby coś zjeść”. | Onyxia opada na dno jaskini, a jej jaja stygną. Żadna komnata tronowa nie usłyszy już jej szeptu.
-! Head of Onyxia | Powieszona nad bramą odstrasza wrogów i, niestety, wycieczki szkolne. | war=4% | Rallying Cry of the Dragonslayer | war=40% | 6 | i70 g60 | 42
-! Lady Prestor's Amulet | Amulet, który sprawiał, że wierzył jej cały dwór. Trzymamy go pod szkłem i nie słuchamy. | i2 | Szept na dworach | i12 u15 yield:gold=25% | 10 | i30 u80 | 44
-! Brood Mother's Egg | Ostatnie jajo Onyxii. Zimne. Na wszelki wypadek stoi przy nim straż i wiadro. | growth=6% | Gniazdo narodu | growth=70% yield:food=30% | 12 | i50 f150 | 46
-! Vial of Stone | Fiolka z krwią, która zamienia się w kamień i z powrotem. Mury to lubią. | construction=6% | Mury z krwi smoka | construction=60% yield:stone=40% claim=20% | 12 | i50 s80 | 44
-! Quel'Serrar | Elfia klinga hartowana w smoczym ogniu. Pasuje do każdej dłoni, która jej nie chce. | training=6% | Przysięga High Blade | training=40% war=20% refill=60% | 8 | i60 m60 | 44
+* sarthessa | Sarthessa, the Heiress of Ash | dragonkin | Smoczyca siedzi na spadku i liczy go od nowa. „Czterystu”, mówi na nasz widok. „Dopiszę was do inwentarza”. | Sarthessa opada na dno jaskini. Spis inwentarza urywa się na pozycji „armia, sztuk jedna”.
+! Crown of the Heiress | Powieszona nad bramą odstrasza wrogów i, niestety, wycieczki szkolne. | war=4% | Smoczyca nie żyje | war=40% | 6 | i70 g60 | 42
+! The Unsigned Will | Testament smoczych rodów bez jednego podpisu. Każdy dwór chce wiedzieć, czyjego. | i2 | Szept na dworach | i12 u15 yield:gold=25% | 10 | i30 u80 | 44
+! The Patient Egg | Jajo, które nie zamierza się wykluć, dopóki nie zrobi się ciekawie. Stoi przy nim straż i wiadro. | growth=6% | Gniazdo narodu | growth=70% yield:food=30% | 12 | i50 f150 | 46
+! Mortar of Black Scales | Moździerz, w którym łuski mielą się same. Murarze przychodzą z własnym wiadrem. | construction=6% | Mury ze smoczych łusek | construction=60% yield:stone=40% claim=20% | 12 | i50 s80 | 44
+! Marshlight, the Drowned Blade | Miecz, który sto lat leżał w bagnie i świeci z ulgi, że ktoś go wyjął. | training=6% | Światło nad bagnem | training=40% war=20% refill=60% | 8 | i60 m60 | 44
 == 0
 # Kości na progu | Wejście do jaskini wyłożone jest pancerzami. To nie ozdoba, to wizytówka.
 > Pozbierać herby | Osiem rodów dowie się wreszcie, gdzie są ich synowie. | u30
@@ -18,11 +18,11 @@ guards: Strażnicy legowiska | Czarne pisklęta
 # Pisklęta w bocznej jamie | W bocznej jamie śpi setka czarnych piskląt. Jedno ma otwarte oko.
 > Zasypać wyjście z jamy ?60 | Sto powodów mniej, żeby patrzeć za siebie. | weak10 | Otwarte oko należało do najgłośniejszego. | hurt8 xp8
 > Wycofać się szeptem | Oko się zamyka. Chyba wierzy, że się śniliśmy. | days+1
-# Pantofelek | Przy ścianie leży jedwabny pantofelek w dworskim kroju. Drugi pewnie pękł przy przemianie.
-> Wysłać do stolicy | Wszystkie damy dworu nagle mają alibi. | i6 u10
-> Szukać reszty garderoby | Pod kamieniem jest skrzynia z sukniami i weksle na trzy królestwa. | g65
-# Przepowiednia z ogniska | Stara markietanka czyta przyszłość z popiołu. Mówi, że trzeba uważać na głębokie oddechy.
-> Potraktować to poważnie | Każdy wie, w którą stronę uciekać, gdy ona nabiera powietrza. | weak9
+# Lusterko | Na skale wisi dworskie lusterko, a pod nim lista min: „uprzejma, współczująca, zdziwiona”. Smoczyca ćwiczyła.
+> Wysłać do stolicy | Kilka dworów zaczyna uważniej patrzeć na zdziwione damy. | i6 u10
+> Szukać reszty toaletki | Pod kamieniem jest skrzynia z sukniami i weksle na trzy królestwa. | g65
+# Przepowiednia z ogniska | Stara markietanka czyta przyszłość z popiołu. Mówi, że trzeba uważać, kiedy ona zaczyna liczyć na głos.
+> Potraktować to poważnie | Liczy zawsze od lewej. Każdy wie, gdzie wtedy nie stać. | weak9
 > Poprosić o lepszą przepowiednię | Za srebrnika popiół mówi: „Wygracie”. Cena się zwraca. | g-2 might7
 # Szczeliny w podłodze | Podłoga świeci od spodu czerwonymi pęknięciami. Kiedy ona chodzi, pękają dalej.
 > Zaznaczyć je wapnem | Żołnierze omijają białe linie, jakby grali w klasy. | weak7
@@ -30,6 +30,6 @@ guards: Strażnicy legowiska | Czarne pisklęta
 # Dezerterzy | Trzech ludzi chce zawrócić. Mówią, że mają żony, a jeden mówi, że ma dwie.
 > Puścić ich | Nikt więcej nie prosi. Zostali ci, którzy chcą zostać. | might9
 > Dać im posterunek przy wyjściu | Pilnują drogi powrotnej i uczciwie zasypiają na zmianę. | heal10
-# Legendarne pięćdziesiąt | Ktoś przy ognisku opowiada, jak ich dowódca krzyczał o pisklętach z lewej. Wszyscy umierają ze śmiechu.
+# Najgłośniejszy kapitan | Weteran opowiada o kapitanie, który krzyczał tak, że echo prosiło o ciszę. Wszyscy umierają ze śmiechu.
 > Kazać opowiedzieć jeszcze raz | Druga wersja jest głośniejsza i jeszcze lepsza. | might8 u8
-> Przećwiczyć lewą stronę | Tym razem na lewo pójdzie tylko tylu, ilu trzeba. | weak8
+> Zapytać, co krzyczał | „Patrzcie pod nogi”. Obchodzimy z daleka dwa gniazda i jeden ogon. | weak8

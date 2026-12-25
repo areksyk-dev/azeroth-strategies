@@ -679,7 +679,7 @@ export class RaidSystem {
     // Survivors keep their slots' order, but the count of whole companies is what matters.
     const lost = Math.max(0, before - this.force(this.armies(run)));
     run.lost += lost;
-    if (lost >= 0.05) lines.push(`Ubyło kompanii: ${lost.toFixed(1).replace(".", ",")}. Posiłki, które możemy wprowadzić: ${this.reinforcements(run)}.`);
+    if (lost >= 0.05) lines.push(`Ubyło kompanii: ${lost.toFixed(1).replace(".", ",")} (w całym rajdzie ${run.lost.toFixed(1).replace(".", ",")}). Posiłki, które możemy wprowadzić: ${this.reinforcements(run)}.`);
     const report: RaidReport = { boss: run.boss, won, battle: rec.id, lines };
     run.log.push({ title: boss.name, success: won });
     delete run.might;

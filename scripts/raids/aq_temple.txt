@@ -1,38 +1,38 @@
-@raid aq_temple | Temple of Ahn'Qiraj | s_ahnqiraj | cave | 5600 | 20
+@raid aq_temple | Temple of Ahn'Qiraj | s_ahnqiraj | hive | 5600 | 20
 tagline: Pod piaskiem ktoś otworzył oko.
-desc: Podziemna świątynia Qiraji. Im głębiej, tym ściany mniej przypominają kamień, a bardziej ciało. Na samym dnie czeka C'Thun, jeden z Old Gods, który od tysięcy lat zna każdego z nas po imieniu.
+desc: Podziemna świątynia Qiraji. Im głębiej, tym ściany mniej przypominają kamień, a bardziej ciało. Na samym dnie leży coś starszego od piasku, co śpi z jednym okiem otwartym.
 guards: Strażnicy ula | Prorocy Qiraji
-* skeram | The Prophet Skeram | humanoid | Prorok unosi się nad schodami i rozdwaja się na każde nasze pytanie. „Czy modlicie się, by odejść?” | Wszystkie trzy obrazy proroka gasną naraz, w tym ten prawdziwy.
-% Trzecia twarz Skerama | Maska, która mówi jutrzejszą pogodę. W dwóch przypadkach na trzy. | yield:food=6% u1
-* bugtrio | Bug Trio | spider | Księżniczka Yauj, Vem i Lord Kri. Kto padnie ostatni, ten dostanie siłę całej trójki. | Trzy pancerze leżą obok siebie w kolejności, którą wybraliśmy my.
-% Trzy pierścienie rodziny | Nie da się włożyć jednego bez dwóch pozostałych. Rodzina. | growth=6%
-* sartura | Battleguard Sartura | humanoid | Strażniczka z dwoma ostrzami kręci się jak wiatrak, który znienawidził młyn. | Sartura zatrzymuje się w pół obrotu i jeszcze chwilę szumi powietrze.
-% Ostrza Sartury | Zawieszone w galerii obracają się same o północy. Sprzątaczka przychodzi rano. | war=4%
-* fankriss | Fankriss the Unyielding | spider | Czerw wychyla się z posadzki, a z każdej dziury wokół niego wychodzi następny. | Nory milkną jedna po drugiej, jakby ktoś zamykał okiennice.
-% Ząb Fankrissa | Górnicy wożą go na czele wózka i przysięgają, że sam znajduje rudę. | yield:ore=8%
-* viscidus | Viscidus | elemental | Zielony śluz wypełnia salę od ściany do ściany. Mieczem nie da się go zabić, można go najwyżej zdenerwować. | Zamrożony śluz pęka na sto kawałków i żaden już nie pełznie do drugiego.
-% Słoik Viscidusa | Podpis: „NIE OTWIERAĆ. NIE KARMIĆ. NIE GŁASKAĆ”. Ostatnie dopisano później. | research:society=6%
-* huhuran | Princess Huhuran | beast | Księżniczka roju bzyczy tak głęboko, że drżą nam plomby. Im bardziej ranna, tym szybsza. | Księżniczka opada na skrzydła i ul traci swój najwyższy ton.
+* uzkherim | Uz'kherim, the Herald of Tomorrow | humanoid | Herold mówi o nas w czasie przeszłym. Kiedy pytamy dlaczego, odpowiada trzema ustami i każde ma inną datę. | „To było wczoraj”, mówi herold, wyraźnie zaskoczony, i cichnie.
+% Trzecie usta herolda | Maska, która mówi jutrzejszą pogodę. W dwóch przypadkach na trzy. | yield:food=6% u1
+* tollkeepers | The Three Tollkeepers | spider | Ankhet, Zekh i stary Mizzit biorą od przechodzących po jednej rzeczy: imię, krok i oddech. Biletów ulgowych nie ma. | Trzy pancerze leżą obok siebie w kolejności, którą wybraliśmy my.
+% Trzy pierścienie poborców | Nie da się włożyć jednego bez dwóch pozostałych. Rodzina. | growth=6%
+* sethaara | Sethaara of the Turning Blades | humanoid | Strażniczka z dwoma ostrzami kręci się jak wiatrak, który znienawidził młyn. | Sethaara zatrzymuje się w pół obrotu i jeszcze chwilę szumi powietrze.
+% Ostrza Sethaary | Zawieszone w galerii obracają się same o północy. Sprzątaczka przychodzi rano. | war=4%
+* gnashul | Gnashul, the Underfloor | spider | Posadzka jest pełna dziur i każda dziura ma zęby. Dopiero po chwili widać, że to jedne i te same zęby. | Nory milkną jedna po drugiej, jakby ktoś zamykał okiennice.
+% Ząb Gnashula | Górnicy wożą go na czele wózka i przysięgają, że sam znajduje rudę. | yield:ore=8%
+* patience | The Green Patience | elemental | Zielony śluz wypełnia salę od ściany do ściany i nigdzie się nie spieszy. Zjadł już trzy armie, wszystkie z nudów. | Śluz wysycha na cienką skórkę, na której widać odcisk każdego, kto tu był.
+% Słoik cierpliwości | Podpis: „NIE OTWIERAĆ. NIE KARMIĆ. NIE GŁASKAĆ”. Ostatnie dopisano później. | research:society=6%
+* bzzirra | Bzzirra, the Low Note | beast | Księżniczka roju bzyczy tak głęboko, że drżą nam plomby. Kiedy my milkniemy, ona bierze oddech. | Księżniczka opada na skrzydła i ul traci swój najniższy ton.
 % Sygnet z roju | Miód robi się przy nim słodszy, a goście grzeczniejsi. | yield:food=5% yield:gold=3%
-* twinemps | Twin Emperors | humanoid | Cesarze Vek'lor i Vek'nilash. Jeden boi się miecza, drugi zaklęć, i co chwila zamieniają się miejscami. | Bracia padają w jednej sekundzie, każdy w połowie zdania drugiego.
+* two_thrones | Khalzet and Nethys, the Two Thrones | humanoid | Cesarska para nie rozmawia ze sobą od tysiąca lat. On słyszy tylko bębny, ona widzi tylko światło, i oboje uważają, że to wina drugiego. | Oboje padają w jednej chwili, trzymając się za ręce, i udają, że to przypadek.
 % Dwie korony | Leżą zawsze razem. Rozdzielone zaczynają płakać rdzą. | i2 research:magic=3%
-* ouro | Ouro | beast | Piasek na środku sali wybrzusza się, pęka i wypuszcza czerwia wielkości ulicy. | Ouro nurkuje i już się nie wynurza. Czekamy godzinę, żeby mieć pewność.
-% Zęby Ouro | Kółko z trzystu zębów. Służy jako żyrandol i nikt pod nim nie siada. | construction=5% war=2%
-* cthun | C'Thun | elemental | W ścianie otwiera się oko większe niż dom, a za nim coś, co śniło nas wszystkich. „Twoi przyjaciele cię opuszczą”. | Oko zamyka się powoli. Pierwszy raz od tysięcy lat nikt nie szepcze pod Silithus.
-! Eye of C'Thun | Pod trzema warstwami płótna. I tak każdy wie, w którą stronę patrzy. | i2 | Wszystkowidzące oko | i12 war=25% research:society=30% | 8 | i60 m80 | 48
-! Husk of the Old God | Skorupa cięższa od swoich rozmiarów. Mury z jej pyłem nie pękają. | yield:stone=5% construction=4% | Ciało świątyni | yield:stone=55% construction=60% housing=15% | 12 | i60 s100 | 46
-! Carapace of the Old God | Pancerz, którego nie zarysował żaden diament i jeden bardzo uparty kowal. | refill=8% | Chityna Dawnych Bogów | war=28% refill=80% | 8 | i70 a40 | 46
-! Scepter of the Shifting Sands | Berło, którym uderzono w gong i otwarto bramę. Drugi raz nikt nie proponuje. | march=4% training=4% | Gong wojny | training=60% march=40% armyCapacity=3 | 10 | i70 u80 | 46
-! Black Qiraji Resonating Crystal | Czarny kryształ, w którym buczy cały ul. Zwiadowcy marzą o nim po nocach. | march=6% | Skarabeuszowy lord | march=80% yield:gold=30% | 12 | i50 g100 | 44
+* hill | The Hill That Moves | beast | Wzgórze na środku sali budzi się, przeciąga i okazuje się mieć drugi koniec. Drugi koniec jest właśnie za nami. | Wzgórze kładzie się na dobre. Czekamy godzinę, żeby mieć pewność.
+% Zęby wzgórza | Kółko z trzystu zębów. Służy jako żyrandol i nikt pod nim nie siada. | construction=5% war=2%
+* nyzhuul | Ny'zhuul, the Lidless | elemental | W ścianie otwiera się oko większe niż dom. Od tysiąca lat śni o świecie i nie jest zadowolone, że świat przyszedł osobiście. | Oko szuka powieki, której nigdy nie miało. Zasłaniamy je sztandarem i pierwszy raz zasypia.
+! The Borrowed Eyelid | Pod trzema warstwami płótna. I tak każdy wie, w którą stronę patrzy. | i2 | Oko nad mapą | i12 war=25% research:society=30% | 8 | i60 m80 | 48
+! Rib of the Dreaming Wall | Żebro ściany, która oddychała. Mury z jej pyłem nie pękają. | yield:stone=5% construction=4% | Ciało świątyni | yield:stone=55% construction=60% housing=15% | 12 | i60 s100 | 46
+! Shell of the Forgotten Guard | Pancerz, którego nie zarysował żaden diament i jeden bardzo uparty kowal. | refill=8% | Straż się budzi | war=28% refill=80% | 8 | i70 a40 | 46
+! The Second Gong | Pierwszym otwarto bramę tysiąc lat temu. W drugi nikt jeszcze nie odważył się uderzyć. | march=4% training=4% | Gong wojny | training=60% march=40% armyCapacity=3 | 10 | i70 u80 | 46
+! The Humming Compass | Kompas, w którym buczy cały ul. Zwiadowcy marzą o nim po nocach. | march=6% | Droga pod piaskiem | march=80% yield:gold=30% | 12 | i50 g100 | 44
 == 1
 # Trzech generałów | W kolumnie idzie dziś trzech naszych generałów. Mieliśmy jednego.
 > Zapytać o hasło kantyny | Prawdziwy mówi: „dolewka”. Dwaj pozostali rozwiewają się obrażeni. | weak7 u6
 > Słuchać wszystkich trzech ?45 | Każdy ma jeden dobry pomysł. | might10 | Każdy ma jeden bardzo zły. | hurt6
-# Proroctwo z marginesu | W notatkach Skerama przy dzisiejszej dacie stoi: „przyjdą z bębnem”. Mamy bęben.
+# Proroctwo z marginesu | W notatkach herolda przy dzisiejszej dacie stoi: „przyjdą z bębnem”. Mamy bęben.
 > Zostawić bęben | Proroctwo się sypie, a z nim warta. | weak8
 > Bębnić głośniej | Skoro już wiedzą, niech się denerwują. | might7
-# Rodzinny portret | Fresk pokazuje trójkę przy stole. Vem zawsze siedzi pośrodku i zawsze ma najwięcej na talerzu.
-> Ustalić, kogo bić pierwszego ?60 | Yauj leczy. Reszta jest kwestią cierpliwości. | weak10 | Artysta kłamał z sympatii. | hurt4
+# Rodzinny portret | Fresk pokazuje trójkę poborców przy stole. Mizzit zawsze siedzi pośrodku i zawsze ma najwięcej na talerzu.
+> Ustalić, kogo bić pierwszego ?60 | Ankhet trzyma kasę. Bez niej pozostali tylko się kłócą. | weak10 | Artysta kłamał z sympatii. | hurt4
 > Domalować wąsy | Prymitywne. Bardzo pomogło. | u10 might4
 # Ściana, która oddycha | Ściana korytarza unosi się i opada. Kto ją dotknął, mówi, że jest ciepła i trochę smutna.
 > Iść środkiem, nie dotykać | Nic nas nie dotyka z wzajemnością. | days-1 heal4
@@ -50,13 +50,13 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Zapytać, czego się boi | „Zimna”. Zapamiętamy na później. | rs15 weak5
 > Kazać mu iść sobie | „Dobrze”. Słychać kroki. | days-1 heal5
 == 2
-# Wiatr z ostrzy | Z sali Sartury wieje. Równo, zimno i z cichym świstem.
+# Wiatr z ostrzy | Z sali Sethaary wieje. Równo, zimno i z cichym świstem.
 > Mierzyć przerwy ?60 | Co jedenasty obrót ma zawrót głowy. | weak10 | Mierzyliśmy z bliska. | hurt6
 > Rozciągnąć liny | Kto się kręci, ten się plącze. Nasze babki wiedziały. | weak7
 # Rękawice bez pary | W zbrojowni strażniczek leżą same lewe rękawice. Prawe dłonie mają zajęte.
 > Atakować z ich prawej | Prosto i podręcznikowo. | weak8
 > Zabrać rękawice | Szewc mówi, że jedna para to dwie lewe i trochę optymizmu. | d25
-# Żal Yauj | Mała larwa siedzi przy pancerzu księżniczki i piszczy. Nasi żołnierze patrzą na siebie i w podłogę.
+# Mała larwa | Mała larwa siedzi przy pancerzu starego Mizzita i piszczy. Nasi żołnierze patrzą na siebie i w podłogę.
 > Zanieść ją do bocznego gniazda | Nic nie znaczy, a wszystkim lżej. | u15 heal8
 > Pójść za nią | Wie, którędy uciec. My też już wiemy. | days-3
 # Ćwiczenia z tarczą | Najstarszy tarczownik uczy, że cios z obrotu przyjmuje się bokiem i ze spokojem.
@@ -64,7 +64,7 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Trenować w parach | Kto dba o sąsiada, tego nie trzeba leczyć. | heal6 might5
 # Tłusty korytarz | Podłoga jest śliska od czegoś, co lekarz nazywa „smarem naturalnym”. Prosi, żeby nie pytać dalej.
 > Zjechać na tarczach ?65 | Najlepszy zjazd w historii piechoty. | days-3 u6 | Najlepszy, dopóki nie było zakrętu. | hurt5
-> Rozlać go pod drzwiami Sartury | Kto się kręci na tłustym, ten jedzie dalej, niż planował. | weak10
+> Rozlać go pod drzwiami Sethaary | Kto się kręci na tłustym, ten jedzie dalej, niż planował. | weak10
 # Zegar z chityny | Zegar ma jedną wskazówkę i pokazuje „głód”. Za chwilę „marsz”. Potem „sen”.
 > Czekać na „sen” | Ul śpi godzinę. Tyle nam trzeba. | days-2 weak4
 > Przestawić na „sen” ?50 | Śpią cały dzień. Część naszych też. | weak9 heal8 | Przestawił się na „głód”. | hurt6
@@ -83,7 +83,7 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Wypuścić do nory | Wraca. Z kamykiem w prezencie. Kamyk to rubin. | g45
 # Śpiewające kilofy | Górnicy z Ironforge twierdzą, że skała pod nami jest pusta, i to z czystej złośliwości.
 > Zaufać górnikom | Znajdują obejście i ani razu nie mówią „a nie mówiliśmy”. Mówią to oczami. | days-2
-> Podkopać salę czerwia ?55 | Fankriss ma dziś o jedną salę mniej. | weak11 | Mamy dziś o jeden tunel więcej. | hurt6
+> Podkopać salę czerwia ?55 | Gnashul ma dziś o jedną salę mniej. | weak11 | Mamy dziś o jeden tunel więcej. | hurt6
 # Kleje i smoły | Na ścianach błyszczy klej silithidów. Przylepiły się już dwie halabardy i kapral.
 > Zebrać do kociołków | Cieśle nie chcą oddać ani kropli. | mod(Klej silithidów;w3,d1;14)
 > Rozlać przy norach ?60 | Pierwszy czerw przykleił się w progu. Reszta stoi za nim i narzeka. | weak9 | Przykleiła się pierwsza kompania. | hurt4 days+1
@@ -100,9 +100,9 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Przepłynąć po ciszy ?60 | Woda nie zdradziła nas ani plaskiem. | days-3 | Coś w wodzie też nie zrobiło fali. | hurt6
 > Obejść brzegiem | Na brzegu leżą rzeczy tych, którzy płynęli. | g35 days+1
 == 4
-# Zimny ładunek | Druidka przyniosła zwoje mrozu i mówi, że śluz boi się tylko dwóch rzeczy. Druga to młot.
-> Rozdać zwoje | Czterystu ludzi z zimnymi palcami i bardzo dobrym planem. | weak11
-> Oszczędzić i rozdać młoty | Też plan. Głośniejszy. | might7
+# Wory soli | Druidka przywiozła dwadzieścia worów soli i mówi, że śluz boi się tylko dwóch rzeczy. Druga to młot.
+> Rozdać sól | Czterystu ludzi z pełnymi kieszeniami i bardzo dobrym planem. | weak11
+> Oddać sól kucharzom, wziąć młoty | Też plan. Głośniejszy. | might7
 # Zielony kot | Żołnierze oswoili kawałek śluzu. Śpi w hełmie i mruczy bąbelkami.
 > Pozwolić im | Śluz zjada pleśń z chleba i brud z mundurów. | mod(Zielony kot;f2,d1;14) heal4
 > Zbadać go | Wiemy już, w jakiej temperaturze przestaje mruczeć. | weak8 rs10
@@ -125,7 +125,7 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Uprać wszystko | Najczystsza armia, jaka kiedykolwiek weszła do ula. | heal9 u8
 > Wyprać chorągiew | Świeci. Naprawdę świeci. | might8
 == 5
-# Trzęsienie plomb | Przy niskim bzyczeniu Huhuran wypadają plomby. Dentysta oddziałowy jest najszczęśliwszym człowiekiem w Silithus.
+# Trzęsienie plomb | Przy niskim bzyczeniu Bzzirry wypadają plomby. Dentysta oddziałowy jest najszczęśliwszym człowiekiem w Silithus.
 > Rozdać wosk i drewienka | Co drugi żołnierz wygląda jak bóbr, za to nic nie boli. | heal10
 > Znaleźć ton, który ją drażni ?55 | Kapelmistrz trafia. Księżniczka wściekła się dwa dni za wcześnie i opadła z sił. | weak10 | Trafia. Jest po prostu wściekła. | strong5
 # Trujące żądła | W magazynie stoją kosze żądeł, posegregowane od „ukłucie” do „pożegnanie”.
@@ -138,7 +138,7 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Poprosić o pieśń | O kimś, kto wrócił. Cała kompania udaje, że ma piasek w oku. | heal12 u10
 > Poprosić o hałas ?60 | Trzy patrole tańczą w złą stronę. | weak9 | Trzy patrole mają słuch absolutny. | hurt5
 # Komnata skrzydeł | Tysiąc przezroczystych skrzydeł wisi na drutach. Szeleszczą, jakby plotkowały.
-> Posłuchać plotek | „Cesarz nie ufa cesarzowi”. Warto wiedzieć. | rs18 u5
+> Posłuchać plotek | „Cesarzowa nie odzywa się do cesarza”. Warto wiedzieć. | rs18 u5
 > Uszyć lotnie ?45 | Dwunastu śmiałków ląduje za plecami straży. | days-3 weak6 | Dwunastu śmiałków ląduje. | hurt6
 # Zła jaskinia | Zwiadowca wraca i mówi, że w bocznej jaskini jest „coś, co go lubi”.
 > Nie wchodzić | Zwiadowca trochę żałuje. | heal4 days-1
@@ -150,13 +150,13 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Odwrócić wzrok i iść | Nie ma czego żałować. Prawie. | days-2
 > Wypić ?55 | Smakuje niedzielą. | heal20 | Smakuje poniedziałkiem. | hurt4
 == 6
-# Dwa trony | W przedsionku stoją dwa trony. Jeden ma ślady po ostrzu, drugi po ogniu, a pomiędzy leży granica z piasku.
-> Przesunąć granicę o łokieć | Rano obaj cesarze oskarżają się wzajemnie. | weak10
+# Dwa trony | W przedsionku stoją dwa trony. Jeden wytarty od bębnienia palcami, drugi spłowiały od lamp, a pomiędzy leży granica z piasku.
+> Przesunąć granicę o łokieć | Rano oboje oskarżają się wzajemnie, przez posłańca. | weak10
 > Zdjąć obicia | Szkarłat i złoto. Tapicer z Theramore wyjeżdża na emeryturę. | g45 d10
-# Podział pracy | Vek'nilash czuje tylko ostrza, Vek'lor tylko magię. Kto to pomyli, ten ich leczy.
-> Podzielić armię na dwie | Magowie na lewo, reszta na prawo. Taśma na rękawach, żeby nikt nie zgadywał. | weak10
-> Ćwiczyć zamianę miejsc ?60 | Raz, dwa, zmiana. W końcu nikt na nikogo nie wpada. | might10 | Raz, dwa, lazaret. | hurt4
-# Posłaniec dwóch panów | Posłaniec nosi listy między braćmi. Mieszkają przez ścianę.
+# On i ona | Khalzet słyszy tylko bębny, Nethys widzi tylko światło. Każde walczy z inną armią i obie to my.
+> Bębny na lewo, pochodnie na prawo | A pośrodku cicho i po ciemku idzie cała reszta. | weak10
+> Ćwiczyć zamianę stron ?60 | Raz, dwa, zmiana. W końcu nikt na nikogo nie wpada. | might10 | Raz, dwa, lazaret. | hurt4
+# Posłaniec małżonków | Posłaniec nosi listy między cesarzem a cesarzową. Mieszkają przez ścianę.
 > Podmienić jeden list | Jutro będą walczyć obrażeni. | weak9
 > Przepisać całą korespondencję | „Oddaj moje pióro”. „Jakie pióro?”. I tak trzy tomy. | rs25 u5
 # Sala map | Na podłodze jest mapa całego Kalimdoru ułożona z piasku. Theramore ma na niej małą pinezkę.
@@ -166,11 +166,11 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Otworzyć ?55 | „Przyszli dalej, niż mówiłeś”. Miło nam. | weak8 u5 | List krzyczy. | hurt5
 > Dopisać pozdrowienia | Gdzieś pod nami coś mruga z irytacją. | might6
 # Bliźniaki w szeregu | Mamy w armii dwóch braci bliźniaków. Od rana patrzą na siebie w milczeniu i kiwają głowami.
-> Zapytać, co wiedzą | „Uderzcie, gdy jeden pomyśli o drugim”. Bracia wiedzą, kiedy to jest. | weak11
+> Zapytać, co wiedzą | „Uderzcie, gdy jedno pomyśli o drugim”. Bracia wiedzą, kiedy to jest. | weak11
 > Dać im dzień wolny | Napisali do matki. Tym razem jeden list, wspólny. | u15 heal4
-# Wielka kuchnia | Kuchnia cesarzy ma osobne garnki dla każdego i trzeci, pusty, dla gościa.
+# Wielka kuchnia | Kuchnia cesarskiej pary ma osobne garnki dla każdego i trzeci, pusty, dla gościa.
 > Napełnić trzeci garnek | Uczta z tego, co lepiej nie wiedzieć. Pyszne. | f35 heal8
-> Zamienić garnki ?60 | Cesarz magii dostał ostre. Cesarz ostrza dostał świecące. | weak9 | Kucharz pilnuje porządku tasakiem. | hurt5
+> Zamienić garnki ?60 | On dostał jej zupę, ona jego. Pierwsza rozmowa od tysiąca lat jest bardzo głośna. | weak9 | Kucharz pilnuje porządku tasakiem. | hurt5
 # Schodek Anubisatha | Kamienny olbrzym siedzi na schodach z brodą na dłoniach. Ma dość stania od czterech tysięcy lat.
 > Usiąść obok | Mówi mało, za to przesuwa nogę i widać skrót. | days-3
 > Zaproponować zmianę warty | Idzie się położyć. My „pilnujemy”. | weak6 heal6
@@ -178,7 +178,7 @@ guards: Strażnicy ula | Prorocy Qiraji
 # Góra, której nie było | W nocy na środku obozu wyrosła wydma. Rano jej nie ma, nie ma też kuchni.
 > Przestawiać obóz co noc | Kuchnia prosi o koła. Dostaje. | heal6 days+1
 > Zostawić na środku przynętę ?55 | Rano wydma ma w brzuchu trzy beczki prochu. | weak12 | Rano zniknęła też kompania z przynętą. Wróciła, ale nie chce o tym mówić. | hurt7
-# Drżenie | Ouro czuje kroki. Każdy krok. Szeregowy z ciężką nogą jest dziś najsmutniejszym człowiekiem w armii.
+# Drżenie | Wzgórze czuje kroki. Każdy krok. Szeregowy z ciężką nogą jest dziś najsmutniejszym człowiekiem w armii.
 > Iść nie do rytmu | Dobosz cierpi, czerw jest skołowany. | weak9
 > Podłożyć siano pod buty | Czterysta osób szeleści jak stodoła. | f-5 days-1 weak4
 # Skóra na namiot | Zrzucona skóra czerwia wystarczyłaby na cyrk. Ktoś już sprzedaje bilety.
@@ -200,19 +200,19 @@ guards: Strażnicy ula | Prorocy Qiraji
 > Wziąć tylko to, co leży | Leży sporo. | g55
 > Kopać głębiej ?50 | Stary skarb kapłanów, lekko nadtrawiony. | g90 item | Kopaliśmy w stronę żołądka. | hurt7
 == 8
-# Szept | Szept mówi każdemu coś innego. Szeregowemu: „przyjaciele cię opuszczą”. Szeregowy pokazuje to przyjaciołom.
+# Szept | Szept mówi każdemu coś innego. Szeregowemu: „zostawiłeś w domu otwarte okno”. Szeregowy opowiada o tym kolegom.
 > Odpowiadać na głos, chórem | „NIEPRAWDA”. Szept milknie na pół dnia, wyraźnie urażony. | might10
 > Zapisywać, co mówi ?50 | Z czterystu kłamstw da się ułożyć jedną prawdę. | weak11 | Atrament też zaczął szeptać. | hurt5
 # Ściany z mięsa | Korytarz jest ciepły i miękki. Ktoś przeprasza ścianę, gdy się o nią oprze, i ściana drga.
 > Iść szybko i nie myśleć | Potem przez miesiąc nikt nie je galarety. | days-2
 > Solić podłogę ?55 | Coś na dnie krzywi się z bólu. | f-10 weak9 | Korytarz się kurczy. | hurt7
 # Małe oczko | W ścianie otwiera się małe oko i patrzy na dobosza. Dobosz patrzy na oko. Trwa to długo.
-> Zasłonić mu powiekę | Zasypia. C'Thun widzi dziś o jedno miejsce mniej. | weak8
+> Zasłonić mu powiekę | Zasypia. Ny'zhuul widzi dziś o jedno miejsce mniej. | weak8
 > Zagrać mu ?50 | Oko się śmieje. Nikt nie wie, jak to wytłumaczyć, ale przepuszcza nas. | days-2 weak5 | Oko nie lubi werbli. | hurt6
 # Żołądek | Mapa kończy się na sali podpisanej „nie dajcie się połknąć”. Dalej jest już tylko rysunek uśmiechniętej buzi.
 > Rozdać haki i noże na sznurkach | Kto zostanie połknięty, ten wróci z pretensjami i trofeum. | weak9 might3
 > Napisać na zbrojach „niedobre” | Nie pomoże, ale śmiech dudni aż na dole. | might6 heal5
-# Dawny śpiący | Druid mówi, że bóg nie umiera, tylko się przewraca na drugi bok. „Ale to też jest coś”.
+# Dawny śpiący | Druid mówi, że takie coś nie umiera, tylko przewraca się na drugi bok. „Ale to też jest coś”.
 > Zapytać, na który bok | „Na lewy”. Znamy już słabą stronę boga. | weak10
 > Prosić o osłonę natury | Na zbrojach kiełkuje mech i odgania sny. | heal16
 # Ostatnie światło | Pochodnie palą się tu czarno. Mamy jedną zwykłą świecę i nikt nie chce jej zapalić pierwszy.

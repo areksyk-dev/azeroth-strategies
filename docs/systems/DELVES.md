@@ -5,6 +5,7 @@ Drużyna pięciu zwiadowców schodzi do dungeonu, a gracz podejmuje decyzje w ko
 - Dane: `public/data/content/delves.json` (zasady, klasy, rasy, imiona, sprzęt, wspólne wydarzenia), dungeony i ich własne sceny w `wilds.json`.
 - Logika: `src/core/sim/delves.ts` (`engine.delves`), wydarzenia z wyborami: `src/core/sim/stories.ts` (wspólne z wyprawami morskimi i potworami).
 - Ekran: `src/game/ui/DelvePanel.tsx`, okno wydarzenia `StoryWindow.tsx`.
+- Dziewięć dungeonów w miejscach dawnych rajdów (np. Karazhan, Zul'Gurub) zastąpiły [rajdy armii](RAIDS.md). Zwiadowcy mają teraz 75 dungeonów.
 - Obrazki są zastępcze (glify ról i miejsc na sprzęt), czekają na grafikę.
 
 ## Drużyna
@@ -139,20 +140,11 @@ Symulacja jednej drużyny, która zna wszystkie dungeony i idzie do najtrudniejs
 | 21 | Ruins of Eldarath | Ruins of Eldarath (Kalimdor) | Bardzo trudny | 11 | 5 |
 | 22 | Crypts of Morgan's Plot | Morgan's Plot (Eastern Kingdoms) | Bardzo trudny | 12 | 5 |
 | 22 | Mazthoril | Mazthoril (Kalimdor) | Bardzo trudny | 12 | 5 |
-| 22 | Temple City of Zul'Gurub | Zul’Gurub (Eastern Kingdoms) | Bardzo trudny | 12 | 15 |
-| 23 | Lair of the Broodmother | Onyxia's Lair (Kalimdor) | Bardzo trudny | 12 | 15 |
 | 23 | The Tainted Scar | The Tainted Scar (Eastern Kingdoms) | Bardzo trudny | 12 | 5 |
-| 24 | Depths of the Molten Core | Ashen Shaft (Eastern Kingdoms) | Bardzo trudny | 13 | 15 |
-| 24 | Halls of Zul'Aman | Zul'Aman (Eastern Kingdoms) | Bardzo trudny | 13 | 15 |
 | 24 | Hive'Regal | Hive'Regal (Kalimdor) | Bardzo trudny | 13 | 5 |
 | 25 | Caverns of the Black Breach | The Black Breach (Eastern Kingdoms) | Bardzo trudny | 13 | 5 |
-| 25 | Lair of Blackwing | Terror Wing Path (Eastern Kingdoms) | Bardzo trudny | 13 | 15 |
-| 26 | Halls of Karazhan | Karazhan (Eastern Kingdoms) | Legendarny | 13 | 15 |
-| 26 | Temple of Ahn'Qiraj | Ahn'Qiraj (Kalimdor) | Legendarny | 13 | 15 |
 | 27 | Halls beyond the Uldum Gate | Uldum Gate (Kalimdor) | Legendarny | 14 | 5 |
 | 27 | Halls of Grim Batol | Grim Batol (Eastern Kingdoms) | Legendarny | 14 | 15 |
 | 28 | Depths of Darkwhisper Gorge | Darkwhisper Gorge (Kalimdor) | Legendarny | 14 | 5 |
 | 28 | Necropolis over Stratholme | Acherus Watch (Eastern Kingdoms) | Legendarny | 14 | 15 |
-| 28 | Paths of Time | Caverns of Time (Kalimdor) | Legendarny | 14 | 15 |
 | 29 | Terrace of the Magisters | Magisters' Terrace (Eastern Kingdoms) | Legendarny | 15 | 15 |
-| 30 | Sunwell Halls | Sunwell Plateau (Eastern Kingdoms) | Legendarny | 15 | 15 |

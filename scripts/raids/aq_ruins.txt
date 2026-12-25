@@ -2,22 +2,22 @@
 tagline: Miasto za murem, który miał nigdy nie pęknąć.
 desc: Otwarte ruiny u bram Ahn'Qiraj w Silithus. Generałowie Qiraji zbierają tu armię, a piasek pamięta wojnę sprzed tysiąca lat. Lżejsza z dwóch wypraw do miasta.
 guards: Wojownicy Qiraji | Skrzydlate osy
-* kurinnaxx | Kurinnaxx | spider | Z piasku wychodzi pająkowaty kolos i strzepuje z grzbietu wydmę. | Kolos zagrzebuje się w piasek ostatni raz, tym razem niecały.
-% Szczypce Kurinnaxxa | Otwierają każdą beczkę i kilka drzwi, których nie trzeba było. | yield:stone=8%
-* rajaxx | General Rajaxx | humanoid | Generał nie wychodzi sam. Najpierw siedem fal jego oficerów, każda z innego powodu wściekła. | Generał upada, a jego armia pierwszy raz nie wie, dokąd iść.
-% Buława Rajaxxa | Z jej pomocą nasi oficerowie uciszają zebrania. | training=6%
-* moam | Moam | construct | Obsydianowy strażnik śpi pośrodku dziedzińca. Każde zaklęcie w okolicy go karmi. | Obsydian matowieje i strażnik zamienia się w to, czym był: w bardzo drogi kamień.
-% Rdzeń Moama | Wciąga manę z całego piętra. Magowie proszą, żeby go wystawić na dwór. | yield:mana=7%
-* buru | Buru the Gorger | beast | Żarłok goni jednego człowieka naraz i nie zatrzymuje się na nic. Chyba że trafi na jajo. | Pancerz Buru pęka na pół, a w środku nie ma nic, tylko głód.
-% Skorupa Buru | Wanna dla całej kompanii. Woda długo trzyma ciepło. | refill=9%
-* ayamiss | Ayamiss the Hunter | spider | Osa wielkości statku wisi nad ołtarzem i wybiera, kogo złoży w ofierze. | Skrzydła milkną. Dopiero teraz słychać, jak głośne były.
-% Żądło Ayamiss | Kopia dla olbrzyma albo maszt dla kutra. Wybraliśmy gablotę. | march=4%
-* ossirian | Ossirian the Unscarred | construct | Strażnik o głowie sokoła, bez jednej rysy. „Piaski powstają, by was pochłonąć”. | Pierwsza rysa w historii Ossiriana jest zarazem ostatnią.
-! Head of Ossirian | Kamienna głowa. Kiedy idzie burza, obraca się w jej stronę o palec. | march=4% yield:stone=4% | Burza piaskowa | march=55% war=15% | 8 | i45 u60 | 40
-! Ring of the Unscarred | Kto go nosi, tego omijają gałęzie, krople i pytania. | refill=6% | Bez jednej rysy | refill=120% war=12% | 8 | i45 g60 | 40
-! Obsidian Heart of Moam | Czarne serce, które pije zaklęcia. Magowie kłaniają mu się z daleka. | yield:mana=5% | Głód obsydianu | yield:mana=60% research:magic=40% | 12 | i40 m60 | 44
-! Silithid War Horn | Róg z chityny. Słychać go bardziej w kościach niż w uszach. | armyCapacity=1 | Rój maszeruje | armyCapacity=3 upkeep=30% training=30% | 10 | i50 g80 | 42
-! Tablet of the Anubisath | Kamienna tablica z prawami, których nikt nie złamał, bo nikt nie umiał przeczytać. | construction=6% | Dekret budowniczych | construction=70% yield:stone=20% housing=10% | 12 | i40 s60 | 42
+* tshakkar | Tshakkar, the Dune That Walks | spider | Wydma wstaje, strzepuje z grzbietu dwie palmy i okazuje się mieć szczypce. | Wydma kładzie się ostatni raz i tym razem jest już tylko wydmą.
+% Szczypce Tshakkara | Otwierają każdą beczkę i kilka drzwi, których nie trzeba było. | yield:stone=8%
+* zikkhesh | Warmaster Zikkhesh | humanoid | Generał siedzi przy pięciu ogniskach naraz i przy każdym jest innym sobą. Najpierw wstaje ten najbardziej obrażony. | Ogniska gasną, a armia pierwszy raz nie wie, dokąd iść.
+% Buława Zikkhesha | Z jej pomocą nasi oficerowie uciszają zebrania. | training=6%
+* umm | Umm, the Thirsting Stone | construct | Pośrodku dziedzińca stoi czarny głaz z twarzą kogoś, kto od wieków nie dostał szklanki wody. | Głaz wzdycha, matowieje i zostaje tym, czym był: bardzo drogim kamieniem.
+% Rdzeń Umm | Wciąga manę z całego piętra. Magowie proszą, żeby go wystawić na dwór. | yield:mana=7%
+* ghorrash | Ghorrash, Who Follows | beast | Bestia wybiera jeden zapach i idzie za nim, aż go dogoni. Dziś wybrała zapach naszej kuchni. | Pancerz pęka na pół, a w środku nie ma nic, tylko głód.
+% Skorupa Ghorrasha | Wanna dla całej kompanii. Woda długo trzyma ciepło. | refill=9%
+* vizzara | Vizzara, Queen of Noon | spider | Osa wielkości statku wisi dokładnie między nami a słońcem i to ona decyduje, kiedy będzie południe. | Skrzydła milkną, a południe wreszcie mija.
+% Żądło Vizzary | Kopia dla olbrzyma albo maszt dla kutra. Wybraliśmy gablotę. | march=4%
+* khepat | Khepat, the Unfinished | construct | Budowniczowie rzeźbili go tysiąc lat i nie skończyli jednej stopy. Kolos nie lubi, gdy się na nią patrzy. | Kolos siada, ogląda swoją stopę i zostaje w tej pozie na zawsze.
+! Chisel of the Thousand Years | Dłuto, którym ostatni raz uderzono tysiąc lat temu. Jest jeszcze ciepłe. | march=4% yield:stone=4% | Burza piaskowa | march=55% war=15% | 8 | i45 u60 | 40
+! Ring Without a Shadow | Kto go nosi, tego omijają gałęzie, krople i pytania. | refill=6% | Nikt nas nie widział | refill=120% war=12% | 8 | i45 g60 | 40
+! Heart of the Thirsting Stone | Czarne serce, które pije zaklęcia. Magowie kłaniają mu się z daleka. | yield:mana=5% | Głód kamienia | yield:mana=60% research:magic=40% | 12 | i40 m60 | 44
+! Horn of the Underdune | Róg z chityny. Słychać go bardziej w kościach niż w uszach. | armyCapacity=1 | Rój maszeruje | armyCapacity=3 upkeep=30% training=30% | 10 | i50 g80 | 42
+! The Unread Law | Kamienna tablica z prawami, których nikt nie złamał, bo nikt nie umiał przeczytać. | construction=6% | Dekret budowniczych | construction=70% yield:stone=20% housing=10% | 12 | i40 s60 | 42
 == 1
 # Piasek w bucie | Piasek jest w butach, w chlebie i w planach. Kucharz twierdzi, że zawsze tak smakowało.
 > Trzepać wszystko co godzinę | Dyscyplina, porządek, suche skarpety. | heal10
@@ -28,9 +28,9 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 # Żołnierz sprzed tysiąca lat | Spod wydmy wystaje zbroja elfa z War of the Shifting Sands. Ma ją na sobie ktoś, kto wciąż trzyma włócznię.
 > Zasalutować i pochować | Czterysta osób staje na baczność bez rozkazu. | u25 might4
 > Zabrać włócznię | Tysiąc lat w piasku i ani śladu rdzy. | item
-# Siedem ognisk | W ruinach płonie siedem ognisk. Przy każdym inny oficer i inny powód do gniewu.
-> Zgasić trzy po cichu ?60 | Siedem minus trzy to dużo lepsza liczba. | weak10 | Czwarte ognisko miało dobry widok na trzecie. | hurt6
-> Policzyć i narysować | Wiemy już, kto wyjdzie drugi, a to on jest najgorszy. | weak7
+# Pięć ognisk | W ruinach płonie pięć ognisk. Przy każdym ten sam generał i inny powód do gniewu.
+> Zgasić dwa po cichu ?60 | Pięć minus dwa to dużo lepsza liczba. | weak10 | Trzecie ognisko miało dobry widok na drugie. | hurt6
+> Policzyć i narysować | Wiemy już, który wstanie pierwszy, a to on jest najgorszy. | weak7
 # Jaszczurka na mapie | Jaszczurka zasnęła na mapie dokładnie tam, gdzie mieliśmy iść.
 > Obejść jaszczurkę | Na mapie i w terenie. W terenie była tam jama silithidów. | heal6 weak3
 > Przesunąć jaszczurkę | Wraca. Trzy razy. Szanujemy to i idziemy za nią. | days-2
@@ -45,7 +45,7 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 > Zamilknąć | Słychać za to dzwonienie naszych kuchni. Dajemy im na to koce. | days-1 heal4
 == 2
 # Czarny kamień | Na placu leży kamień, od którego bolą zęby. Magowie bledną, reszta nie czuje nic.
-> Zabrać magów daleko | Moam śpi głodny. | weak9
+> Zabrać magów daleko | Umm zasypia spragniony. | weak9
 > Rozkuć i wywieźć ?55 | Obsydian z najwyższej półki. Zęby przestają boleć po tygodniu. | s20 m25 | Kamień miał kuzynów. | hurt5
 # Wiatr czyta gazetę | Wiatr przywiał stronę z gazety z zeszłego roku. Horoskop dla nas: „nie kop”.
 > Nie kopać | Tam, gdzie mieliśmy kopać, rano jest dziura. Coś z niej wyszło i poszło. | heal6 u6
@@ -57,7 +57,7 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 > Odkupić | Bitwa na śnieżki na pustyni. Trzy godziny szczęścia. | g-12 heal16
 > Schłodzić nim pancerze | Jutro w południe będziemy jedyną zimną armią w Silithus. | g-12 might7
 # Klątwa pustego placu | Kto wejdzie na plac z pełną sakiewką many, ten wychodzi z pustą.
-> Wejść z pustymi rękami | Moam odwraca się na drugi bok. | weak8 days-1
+> Wejść z pustymi rękami | Umm odwraca się na drugi bok. | weak8 days-1
 > Napoić go czymś innym ?50 | Beczka zepsutej many od goblina. Kamień ma zgagę. | weak12 | Kamień lubi zepsutą. | strong5
 # Ptasznik | Pod murem mieszka pustelnik z dwoma sępami. Sępy mają imiona i lepsze maniery niż on.
 > Poprosić o widok z góry | Sępy pokazują, gdzie jest cień i gdzie nikt nie patrzy. | days-3
@@ -69,17 +69,17 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 > Obejrzeć konstrukcję | Trik polega na podwójnej fosie. Przyda się dziś w nocy. | heal8 weak4
 > Awansować rekruta | Buduje teraz prawdziwe. Też z czterema wieżami. | xp10 u6
 == 3
-# Duże jaja | Przy drodze leżą wielkie, lekko świecące jaja. Kiedy podejść, bulgoczą.
-> Rozstawić je na trasie Buru ?60 | Kto goni, ten nie patrzy pod nogi. | weak11 | Jaja nie lubią podróży. | hurt6
-> Ominąć szerokim łukiem | Słusznie. Dwie minuty później jedno wybuchło bez nas. | heal4 days+1
-# Biegacz | Szukamy ochotnika, który będzie biegał przed Buru. Zgłasza się listonosz.
+# Gorące dzbany | Przy drodze leżą wielkie gliniane dzbany, zapieczętowane tysiąc lat temu. Kiedy podejść, bulgoczą.
+> Rozstawić je na trasie Ghorrasha ?60 | Kto goni, ten nie patrzy pod nogi. | weak11 | Dzbany nie lubią podróży. | hurt6
+> Ominąć szerokim łukiem | Słusznie. Dwie minuty później jeden wybuchł bez nas. | heal4 days+1
+# Biegacz | Szukamy ochotnika, który będzie biegał przed Ghorrashem. Zgłasza się listonosz.
 > Zmierzyć mu czas | Szybszy od konia, bardziej uparty od osła. | weak9
 > Zorganizować eliminacje | Listonosz wygrywa, ale po drodze wszyscy nabrali formy. | xp12 weak4
 # Ślady ciągnięcia | Na piasku widać szeroki ślad, jakby ktoś ciągnął za sobą dom.
-> Posypać go solą ?55 | Buru jej nie znosi. Zaczyna chodzić bokiem. | weak8 | Buru ją uwielbia. | strong4
+> Posypać go solą ?55 | Ghorrash jej nie znosi. Zaczyna chodzić bokiem. | weak8 | Ghorrash ją uwielbia. | strong4
 > Rozbić na nim obóz | Najrówniejsza ziemia w Silithus. Każdy śpi jak zabity i nikt nie jest zabity. | heal14
 # Kwas w manierkach | Coś kapnęło nam do wody i teraz woda lekko dymi.
-> Zakwasić nią groty | Zbroja Buru właśnie straciła na znaczeniu. | might9
+> Zakwasić nią groty | Pancerz Ghorrasha właśnie stracił na znaczeniu. | might9
 > Wylać i cierpieć | Druidzi litują się dopiero wieczorem. | days+1 heal10
 # Dowód rzeczowy | W żołądku silithida saperzy znajdują but, zegar i nieotwartą butelkę rumu.
 > Nakręcić zegar | Działa. Pokazuje czas w Gadgetzan. | g30 u5
@@ -97,7 +97,7 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 # Bzyczenie | Bzyczenie jest tak głośne, że nie da się usłyszeć własnych myśli. Sierżanci są zachwyceni.
 > Wosk do uszu, rozkazy flagami | Nauczyli się wszyscy oprócz sierżantów. | heal6 might5
 > Podążyć za bzyczeniem ?60 | Gniazdo młodych os, jeszcze bez żądeł. Już go nie ma. | weak9 | Żądła miały, i to nowe. | hurt6
-# Ołtarz z miękkim posłaniem | Na ołtarzu ofiarnym leży poduszka. Ayamiss jest okrutna, ale nie bez serca.
+# Ołtarz z miękkim posłaniem | Na ołtarzu ofiarnym leży poduszka. Vizzara jest okrutna, ale nie bez serca.
 > Zabrać poduszkę | Lekarz oddaje ją najciężej rannemu. | heal10
 > Położyć na niej kukłę z miodem | Osa poświęca kukłę, a potem długo myje łapki. | weak10
 # Dym z ziela | Druidzi mówią, że osy śpią od dymu z pewnego ziela. Konie też. I kapitan.
@@ -119,20 +119,20 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 > Położyć się w cieniu muru | Cień wielkości statku przelatuje i nie zawraca. | heal5 weak4
 > Skorzystać i przebiec plac ?60 | Czterysta osób i ani jednego świadka. | days-3 | Był jeden, latający. | hurt6
 == 5
-# Kryształy na kiju | Na rozstajach stoją kryształy. Przy każdym Anubisath strzepuje z siebie inny kolor.
-> Zapamiętać miejsca | Ossirian przy krysztale przestaje być taki bez rysy. | weak9
+# Kryształy na kiju | Na rozstajach stoją kryształy, którymi budowniczowie świecili sobie przy pracy. Świecą do dziś.
+> Zapamiętać miejsca | Khepat nie znosi tego światła. Widać w nim, czego mu nie dokończono. | weak9
 > Wykopać jeden dla siebie ?50 | Kiedy go rzucimy, zrobi się kolorowo. | might11 | Kiedy go upuściliśmy, zrobiło się kolorowo. | hurt6
 # Kamienny sfinks | Sfinks zadaje zagadkę: „Rano na czterech, w południe na dwóch, wieczorem w karczmie”.
 > „Żołnierz” | Sfinks śmieje się tak, że odpada mu nos. Zostawia go w prezencie. | g35 weak4
 > „Nie mamy czasu” | „To też prawidłowa odpowiedź”. | days-3
-# Burza na zawołanie | Na horyzoncie stoi burza piaskowa i czeka. Ossirian trzyma ją jak psa na smyczy.
+# Burza na zawołanie | Na horyzoncie stoi burza piaskowa i czeka. Khepat trzyma ją jak psa na smyczy.
 > Zakopać się i przeczekać ?60 | Burza przeszła, a pies wrócił do pana bez zębów. | weak9 | Piasek był szybszy od łopat. | hurt6
 > Szyć maski z chust | Wyglądamy jak bandyci, za to oddychamy. | heal8 xp4
 # Stopa kolosa | Z piasku wystaje kamienna stopa. Zmieściłby się na niej cały nasz sztab i mieści się.
 > Narada na wielkim palcu | Z góry widać wszystko. Plan robi się sam. | might8
 > Skuć trochę złota z paznokci | Kolos nie zauważył. Jeszcze. | g50 strong2
-# Zapis w kamieniu | Hieroglify mówią, że Ossiriana złożono z „wszystkiego, czego nie dało się zranić”.
-> Poszukać, czego nie dołożono ?55 | Lewej pięty. Zawsze lewa pięta. | weak11 | Dołożono wszystko. Pisarz był dokładny. | u4
+# Zapis w kamieniu | Hieroglify mówią, że Khepata złożono z „wszystkiego, czego nie dało się skruszyć”.
+> Poszukać, czego nie dokończono ?55 | Lewej stopy. Zawsze lewa stopa. | weak11 | „Resztę jutro”. Pisarz też nie skończył. | u4
 > Przerysować całość | Akademia przysyła dyplom i prosi o ciąg dalszy. | rs28
 # Pojedynek na spojrzenia | Kamienny sokół patrzy na nas z wieży od rana. Nikt nie chce mrugnąć pierwszy.
 > Założyć mu kaptur ?55 | Ktoś z naszych był sokolnikiem. Kaptur ma rozmiar żagla. | weak10 | Sokół nie był oswojony. | hurt5
@@ -142,4 +142,4 @@ guards: Wojownicy Qiraji | Skrzydlate osy
 > Napełnić bukłaki i ruszać | Osioł idzie z nami. Nikt go nie zapraszał. | heal8 mod(Osioł z Silithus;f2;12)
 # Nocne niebo | Tak czystego nieba nie widział nikt z nas. Pisarz mówi, że gwiazdy były tu przed Qiraji i będą po.
 > Leżeć i patrzeć | Trochę maleją nam zmartwienia. | heal10 u8
-> Nawigować po nich | Trafiamy pod sam mur Ossiriana godzinę przed świtem. | days-2 weak4
+> Nawigować po nich | Trafiamy pod sam mur Khepata godzinę przed świtem. | days-2 weak4
