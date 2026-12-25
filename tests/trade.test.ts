@@ -348,3 +348,21 @@ describe("contracts", () => {
     expect(stateHash(other.state)).toBe(stateHash(e.state));
   });
 });
+
+describe("relics", () => {
+  const relic = { id: "test_idol", name: "Idol", text: "", rarity: "rare" as const, income: { gold: 3 }, value: 100, unique: true };
+  it("change hands with their income; nobody sells what it does not hold", () => {
+    const e = game();
+    e.content.items = [relic];
+    const buy: TradeOffer = { give: [goods("gold", 400)], take: [{ kind: "relic", relic: relic.id }] };
+    expect(trade(e, { kind: "offer", target: hills, offer: buy }).ok).toBe(false);
+    e.state.factions[hills].items = [{ id: relic.id, date: { ...e.state.date }, from: "Morze" }];
+    const before = e.monthlyBalance(me).total.gold;
+    expect(e.trade.evaluate(me, hills, { ...buy, give: [goods("gold", 100)] }).accept).toBe(false);
+    expect(trade(e, { kind: "offer", target: hills, offer: buy }).ok).toBe(true);
+    expect(e.state.factions[hills].items).toEqual([]);
+    expect(e.trade.relics(me)).toEqual([relic.id]);
+    expect(e.monthlyBalance(me).total.gold).toBeCloseTo(before + 3);
+    expect(e.trade.itemValue(hills, me, { kind: "relic", relic: relic.id }, true)).toBe(80);
+  });
+});

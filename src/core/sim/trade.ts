@@ -3,6 +3,7 @@ import type { GoodDef, MarketDef } from "../data/market";
 import type { Id, ResourceBag } from "../data/types";
 import type { Evaluation, Line } from "./diplomacy";
 import type { CommandResult, Engine } from "./engine";
+import { itemDef } from "./items";
 import { addBag } from "./state";
 
 /**
@@ -14,12 +15,14 @@ import { addBag } from "./state";
  *  - ties: every honest deal binds the two, which raises opinion and softens the next terms.
  */
 
-/** One thing on the table. New kinds (artifacts from dungeons) join here, in checkItems, itemValue and hand. */
+/** One thing on the table. New kinds join here, in checkItems, itemValue and hand. */
 export type TradeItem =
   | { kind: "resource"; id: Id; amount: number }
   | { kind: "monthly"; id: Id; amount: number }
   | { kind: "city"; city: Id }
   | { kind: "gear"; item: Id; count: number }
+  /** A relic from the treasury, one of its kind in a deal. */
+  | { kind: "relic"; relic: Id }
   | { kind: "dungeon"; dungeon: Id; entries: number };
 
 /**
@@ -268,6 +271,7 @@ export class TradeSystem {
   /** Value of an item in gold to `f`, which gets it from or gives it to `other`. */
   itemValue(f: Id, other: Id, item: TradeItem, gets: boolean, months = 0): number {
     const r = this.def.rules, e = this.engine;
+    if (item.kind === "relic") return this.relicWorth(item.relic) * (gets ? r.findsBuyer : r.findsSeller);
     if (item.kind === "gear") return (this.delves?.itemValue(item.item) ?? 0) * item.count * (gets ? r.findsBuyer : r.findsSeller);
     if (item.kind === "dungeon") return (this.delves?.accessValue(item.dungeon, item.entries) ?? 0) * (gets ? r.findsBuyer : r.findsSeller);
     if (item.kind === "city") {
@@ -281,6 +285,21 @@ export class TradeSystem {
     return gets ? value * r.contractDiscount * (0.6 + 0.4 * Math.min(1, e.diplomacy.trust(f, other) / 40)) : value;
   }
 
+  /** Relics a faction holds, by id. */
+  relics(f: Id): Id[] {
+    return [...new Set((this.engine.state.factions[f]?.items ?? []).map((i) => i.id))];
+  }
+
+  relicName(relic: Id) {
+    return itemDef(this.engine.content, relic)?.name ?? relic;
+  }
+
+  /** Its set price, or three years of what it brings. */
+  relicWorth(relic: Id) {
+    const def = itemDef(this.engine.content, relic);
+    return def?.value ?? 36 * Object.entries(def?.income ?? {}).reduce((s, [id, n]) => s + (n ?? 0) * (id === "gold" ? 1 : this.good(id).price), 0);
+  }
+
   gearName(item: Id) {
     const items = (this.engine.content as { delves?: { items?: { id: Id; name: string }[] } }).delves?.items;
     return this.delves?.itemName?.(item) ?? (Array.isArray(items) ? items.find((i) => i.id === item)?.name : undefined) ?? item;
@@ -292,6 +311,7 @@ export class TradeSystem {
 
   itemName(item: TradeItem, months = 0) {
     if (item.kind === "city") return `Miasto ${this.engine.cityById.get(item.city)?.name ?? item.city}`;
+    if (item.kind === "relic") return `Relikt: ${this.relicName(item.relic)}`;
     if (item.kind === "gear") return `${this.gearName(item.item)}: ${item.count}`;
     if (item.kind === "dungeon") return `Wejścia do lochu ${this.dungeonName(item.dungeon)}: ${item.entries}`;
     const name = this.engine.content.resources.find((r) => r.id === item.id)?.name ?? item.id;
@@ -402,12 +422,16 @@ export class TradeSystem {
     const stock = e.state.factions[giver].resources;
     const seen = new Set<string>();
     for (const item of items) {
-      const key = item.kind === "city" ? item.city : item.kind === "dungeon" ? `dungeon:${item.dungeon}` : item.kind === "gear" ? `gear:${item.item}` : `${item.kind}:${item.id}`;
+      const key = item.kind === "city" ? item.city : item.kind === "relic" ? `relic:${item.relic}` : item.kind === "dungeon" ? `dungeon:${item.dungeon}` : item.kind === "gear" ? `gear:${item.item}` : `${item.kind}:${item.id}`;
       if (seen.has(key)) return { ok: false, reason: "Ta sama rzecz jest w ofercie dwa razy." };
       seen.add(key);
       if (item.kind === "city") {
         const can = this.canSellCity(giver, taker, item.city);
         if (!can.ok) return can;
+        continue;
+      }
+      if (item.kind === "relic") {
+        if (!this.relics(giver).includes(item.relic)) return { ok: false, reason: `${giver === e.state.player ? "Nie mamy" : "Druga strona nie ma"} tego reliktu: ${this.relicName(item.relic)}.` };
         continue;
       }
       if (item.kind === "gear") {
@@ -525,6 +549,14 @@ export class TradeSystem {
   private hand(item: TradeItem, from: Id, to: Id) {
     const e = this.engine;
     if (item.kind === "city") e.diplomacy.transferCity(item.city, to, true);
+    if (item.kind === "relic") {
+      const own = e.state.factions[from].items ?? [], at = own.findIndex((i) => i.id === item.relic);
+      if (at >= 0) {
+        own.splice(at, 1);
+        (e.state.factions[to].items ??= []).push({ id: item.relic, date: { ...e.state.date }, from: `Od ${e.diplomacy.name(from)}` });
+      }
+      return;
+    }
     if (item.kind === "gear") this.delves?.moveItem(from, to, item.item, item.count);
     if (item.kind === "dungeon") this.delves?.lend(from, to, item.dungeon, item.entries);
     if (item.kind === "resource") {

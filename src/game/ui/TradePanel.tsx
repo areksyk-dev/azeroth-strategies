@@ -3,6 +3,7 @@ import type { Id, ResourceDef } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
 import { ATTITUDE_NAMES } from "../../core/sim/diplomacy";
 import type { StandingOrder, TradeAct, TradeItem, TradeOffer } from "../../core/sim/trade";
+import { itemDef } from "../../core/sim/items";
 import { Icon } from "./Icon";
 import "./diplomacy.css";
 import "./trade.css";
@@ -205,6 +206,8 @@ function Side({ title, engine, giver, taker, items, months = 0, onChange }: {
   const cities = engine.owned(giver).filter((c) => t.canSellCity(giver, taker, c).ok && !items.some((i) => i.kind === "city" && i.city === c));
   const name = (c: Id) => engine.cityById.get(c)?.name ?? c;
   const delves = t.delves;
+  const relics = t.relics(giver).filter((x) => !items.some((i) => i.kind === "relic" && i.relic === x));
+  const relicIncome = (x: Id) => Object.entries(itemDef(engine.content, x)?.income ?? {}).map(([id, n]) => `${engine.content.resources.find((r) => r.id === id)?.name ?? id} ${signed(n ?? 0)}/mies.`).join(", ");
   const gear = Object.entries(delves?.spareItems(giver) ?? {}).filter(([id, n]) => n > 0 && !items.some((i) => i.kind === "gear" && i.item === id));
   const dungeons = (delves?.lendable(giver) ?? []).filter((x) => t.canSellEntries(giver, taker, x).ok && !items.some((i) => i.kind === "dungeon" && i.dungeon === x));
   const set = (index: number, item: TradeItem | null) => onChange(item ? items.map((x, i) => (i === index ? item : x)) : items.filter((_, i) => i !== index));
@@ -225,6 +228,11 @@ function Side({ title, engine, giver, taker, items, months = 0, onChange }: {
           <button type="button" className="x" aria-label="Usuń z oferty" onClick={() => set(index, null)}><Icon name="close" size={11} /></button>
         </div>;
       }
+      if (item.kind === "relic") return <div className="trade-item" key={`relic:${item.relic}`} title={itemDef(engine.content, item.relic)?.text}>
+        <Icon name="crown" size={17} />
+        <span>{t.relicName(item.relic)}<small>relikt · {relicIncome(item.relic) || "bez dochodu"}</small></span>
+        <button type="button" className="x" aria-label="Usuń z oferty" onClick={() => set(index, null)}><Icon name="close" size={11} /></button>
+      </div>;
       const good = item.kind === "city" ? undefined : goods.find((g) => g.id === item.id);
       return <div className="trade-item" key={item.kind === "city" ? item.city : `${item.kind}:${item.id}`}>
         <Icon name={good?.icon ?? "castle"} color={good?.color} size={17} />
@@ -245,6 +253,10 @@ function Side({ title, engine, giver, taker, items, months = 0, onChange }: {
         <option value="" disabled>+ Miasto</option>
         {cities.map((c) => <option key={c} value={c}>{name(c)} (warte {t.cityWorth(c)} złota)</option>)}
       </select>
+      {relics.length > 0 && <select value="" aria-label="+ Relikt" onChange={(e) => onChange([...items, { kind: "relic", relic: e.currentTarget.value }])}>
+        <option value="" disabled>+ Relikt</option>
+        {relics.map((x) => <option key={x} value={x}>{t.relicName(x)} (wart {Math.round(t.relicWorth(x))} złota)</option>)}
+      </select>}
       {gear.length > 0 && <select value="" aria-label="+ Ekwipunek" onChange={(e) => onChange([...items, { kind: "gear", item: e.currentTarget.value, count: 1 }])}>
         <option value="" disabled>+ Ekwipunek</option>
         {gear.map(([id, n]) => <option key={id} value={id}>{t.gearName(id)} ({n})</option>)}
