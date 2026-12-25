@@ -28,7 +28,7 @@ Pierwsze własne wydarzenie bossa jest w `scripts/spoils/bosses-*.txt` (władcy:
 
 Skutki: surowce (rosną z siłą bossa), zwiadowca, przedmiot dla zwiadowców, relikt, premia czasowa, złoże, straty w armii, nic albo przebudzenie. Zwiadowcy i przedmioty trafiają do systemu z `DELVES.md` (`grantScout`, `grantItem`), relikty do `FactionState.items`.
 
-260 bossów z gęstych krain nie ma jeszcze własnych wydarzeń: losują z puli gatunku, krajobrazu i wspólnej (ok. 30). Walidator zgłasza je jako ostrzeżenia, nie błędy.
+Razem jest ich 3468: po 6 dla 524 bossów i 54 śpiących. Bossowie z gęstych krain mają wszystkie swoje wydarzenia w `own-11.txt` do `own-22.txt`. Nowy boss bez 6 własnych wydarzeń to błąd walidatora, więc trzeba je dopisać razem z nim.
 
 ## Budzenie
 

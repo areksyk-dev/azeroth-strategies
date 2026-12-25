@@ -1,0 +1,361 @@
+= m_shadowthread_matron
+# Nić ze zmierzchu | Nić jest widoczna tylko kwadrans dziennie, o zachodzie słońca.
+> Tkać co wieczór po kwadransie | Po miesiącu jest płaszcz, którego w południe nie ma. | item:chest
+> Oddać kapłankom | Szal dla Tyrande. Przysyła podziękowanie na liściu. | i25 u15
+# Jaskinia bez echa | Sieć na ścianach połyka każdy dźwięk, nawet krzyk kaprala.
+> Naradzać się tu | Żadna narada nigdy nie wyciekła. | mod(Cicha jaskinia;i2,u1;12)
+> Ściągnąć sieć ze ścian | Echo wraca z tygodniowym opóźnieniem i opowiada nam wszystko. | relic
+# Mali elfowie w kokonach | W kokonach śpią młodzi strażnicy z Shadowglen, bez jednego zadrapania.
+> Obudzić | Najmłodsza wstydzi się i chce to odpracować. | scout
+> Zanieść śpiących do domu | Budzą się we własnych łóżkach i nic nie wiedzą. | u40
+# Jadowe wrzosy | Wrzosy pod siecią piły jad i kwitną na czarno.
+> Zebrać | Trująca herbata, bardzo poszukiwana. Nie pytamy przez kogo. | g55
+> Wyrwać | Na ich miejscu wyrasta zwykła trawa i jest to miłe. | u15
+# Dziewiąta noga | Policzyliśmy odnóża. Dziewięć. Dziewiąte nie jest jej.
+> Pociągnąć za nie | Było do kogoś przyczepione. | wake
+> Odłożyć i odejść | Niektórych rachunków się nie domyka. | 
+# Oczy jak rosa | Osiem oczu lśni i odbija Teldrassil, jakby w nich wciąż rósł.
+> Oprawić jedno | Pokazuje las z ośmiu stron naraz. Boli głowa, ale warto. | item:charm
+> Zostawić rosie | O świcie nie widać różnicy. | u20
+= m_fel_rock_imp
+# Ktoś jednak przyszedł | Imp palił liście, żeby ktoś przyszedł. Przyszliśmy. Wyglądał na wzruszonego.
+> Usypać mu kopczyk z popiołu | W popiele coś szeleści i układa się w „dzięki”. | u30
+> Szukać, kogo wzywał przed nami ?55 | Zostawił mu prezent powitalny, nieodebrany. | relic | Właśnie przyszedł. | hurt5
+# Pudełko zapałek | Zapałki z piekła: palą się w wodzie i trochę chichoczą.
+> Zabrać | Ognisko w deszczu. Zwiadowca ma nowych przyjaciół. | item:charm
+> Wrzucić do Al'Ameth | Jezioro chichocze do wieczora. | 
+# Zielony tunel | W jaskini Fel Rock ściany mają zielone zacieki, ciepłe jak herbata.
+> Skrobać do słoików | Magowie z Darnassus płacą i proszą o dyskrecję. | m45
+> Zmyć wodą z księżycowej studni | Jaskinia świeci teraz na srebrno. Dzieci chodzą tam czytać. | mod(Srebrna jaskinia;rm1,u1;12)
+# Lista podpalonych | Na ścianie narysował wszystko, co podpalił. Są tam dwie marchewki i broda.
+> Znaleźć właściciela brody | Druid nie ma poczucia humoru, ale ma złoto za milczenie. | g45
+> Dorysować wiadro | Wygląda, jakby żałował. | u25
+# Dziewczynka z konewką | Elfka chodziła za nim z konewką i gasiła wszystko na bieżąco.
+> Zatrudnić, za zgodą mamy | Mama ma siedemset lat i mówi, że wreszcie. Córka ma trzysta. | scout
+> Kupić większą konewkę | Las jest bezpieczny do następnego impa. | g-10 u35
+# Jeszcze jeden dym | Z głębi jaskini idzie dym. Trochę większy niż na jednego impa.
+> Zajrzeć z wiadrem | Wiadro było za małe. | wake
+> Zatkać wejście mokrym mchem | Kaszel, potem cisza. | xp15
+= m_gnarlpine_curse_bearer
+# Złe słowa | Pamiętał tylko przekleństwa. Uczony z Dolanaar zapisał sto dwa, wszystkie nowe.
+> Kupić zbiór | Nasz sierżant siedzi nad nim co wieczór. | xp30
+> Rzucić najgorsze na głos | Drzewa się schylają. Coś w korzeniach też. | wake
+# Pióropusz szamana | Pióra moczone w soku, wciąż mokre, wciąż złe.
+> Wysuszyć na słońcu | Ze słońcem złość wychodzi. Zostaje ładny czubek. | item:head
+> Oddać Timbermaw | Znają kilku kuzynów, z którymi to pomoże. | i25
+# Małe furbolgi | Małe furbolgi chodzą za nami i powtarzają po nas. Uważamy na słowa.
+> Nauczyć je „dzień dobry” | Cały las mówi nam „dzień dobry”. Nawet o północy. | mod(Grzeczny las;u2,f1;12)
+> Oddać druidom | Druidzi uczą je ciszy. Umiarkowanie. | u25
+# Totem urazy | Na totemie wieszał wszystko, co mu ktoś zrobił. Totem jest bardzo wysoki.
+> Zdejmować od góry ?55 | Na samym dole wisi pierwsza uraza: skradziony dar. Cenny. | relic | Totem przewraca się w stronę winnych. Czyli nas. | hurt4
+> Spalić | Pali się lekko, jakby na to czekał. | u30
+# Syn rzeźbiarza | Elfi rzeźbiarz przychodził co dzień naprawiać totem, żeby go nie rozzłościć.
+> Zatrudnić | Umie naprawić wszystko i niczego nie rozzłościć. | scout:healer
+> Dać mu kamień | Rzeźbi nas. Bez uraz. | s-10 u40
+# Miód z gorzkich kwiatów | Zapasy na zimę: miód, który drapie w język.
+> Zabrać | Na kaszel najlepszy, na deser najgorszy. | f35 p10
+> Zostawić plemieniu | Nikt się nie odezwał i to jest u nich „dziękuję”. |
+= m_barrow_nightmare
+# Śpiący się budzi | Druid, z którego głowy wyszedł koszmar, siada i pyta, który rok.
+> Powiedzieć mu delikatnie | Wzdycha i mówi, że był na to przygotowany. Idzie z nami. | scout:healer
+> Powiedzieć mu wszystko naraz | Zasypia na nowo, z wyboru. | u10
+# Poduszka | Pod jego głową leży poduszka tkana z koszmarów. Trochę się rusza.
+> Rozpruć ?55 | W środku coś, co śnił i co jest teraz prawdziwe. | relic | W środku był drugi sen. | hurt5
+> Podarować wrogiemu dowódcy | Nie śpi od miesiąca i przegrywa wszystko. | i30
+# Dziennik snów | Druidzi zapisywali koszmary śpiących. Ten miał numer jeden.
+> Oddać Cenarion Circle | Dowiadują się, jak wejść w Sen i wrócić z butami. | rm45
+> Przeczytać do snu | Zła decyzja. Wszyscy trzej mówią to samo. | xp15 hurt2
+# Łoża z mchu | Barrow Den ma sto pustych, miękkich łóżek i nikogo, kto by krzyczał.
+> Ułożyć rannych | Wstają trzeciego dnia i nic im się nie śniło. | p40
+> Otworzyć lazaret snu | Goście przyjeżdżają z Kalimdoru, żeby się wyspać. | mod(Lazaret snu;p2,g2;12)
+# Ktoś chrapie głośniej | W głębi kopca śpi coś, komu śni się to wszystko.
+> Szturchnąć | Śni o nas. Teraz nie śni. | wake
+> Przymknąć drzwi | Chrapanie przechodzi w pomruk. | xp15
+# Wspólny sen | Tej nocy wszyscy śnimy tę samą łąkę.
+> Zapamiętać drogę | Łąka istnieje. Pełna ziół i nieznana mapom. | dep(f3)
+> Spać dalej | Rano nikt nie chce wstać. |
+= m_rootsap_ooze
+# Żywa żywica | Żywica pulsuje i nadal ma zamiary, choć niewielkie.
+> Zakleić pęknięcie w Teldrassil | Drzewo wzdycha. Tak słychać to w całym mieście. | u45
+> Zalać formę do butów | Sprężyste i chodzą trochę własnymi drogami. | item:legs
+# Zatopione | W żywicy widać wszystko, co połknęła: ptaka, łyżkę, elfkę ze zdziwioną miną.
+> Roztopić elfkę | „Mówiłam mu, żeby nie dotykał”. Ma refleks od teraz. | scout
+> Roztopić resztę | Łyżka i coś jeszcze pod łyżką. | relic
+# Bursztyn | Skrzepnięte krople są złote i ciepłe jak miód na oknie.
+> Sprzedać jubilerom | Pół Darnassus nosi je w uszach. | g55
+> Dać dzieciom do lampionów | Lampionów na Lunar Festival nigdy nie było tyle. | u35
+# Korzeń cieknie | Z korzenia, na którym siedziała, cieknie dalej. Teraz dwoma strumieniami.
+> Podstawić wiadra | Wiadra pełne co rano. | mod(Zdrój z Teldrassil;d2,w1;12)
+> Zatkać palcem | Palec trzeba potem odklejać przez godzinę. | hurt1 u10
+# Bul | „Bul”, mówi grudka na podłodze. „Bul”, odpowiada coś dwa korytarze dalej. Ciężej.
+> „Bul?” | Idzie. | wake
+> Milczeć | Grudka milczy też, dla towarzystwa. | 
+# Zbroja w połysku | Kropla spadła na pancerz i stężała. Teraz pancerz świeci i nie rysuje się.
+> Pokryć nią tarczę | Miecze ześlizgują się i wracają lepkie. | item:offhand
+> Pokryć stoły w karczmie | Kufle stoją, choćby stół się przewrócił. | w20 u15
+= m_wrathscale_myrmidon
+# Korona w budowie | Na koronę brakowało jednego kryształu. Położył już dla niego poduszeczkę.
+> Dołożyć szkło z butelki | Nikt nie odróżnia. Sprzedana jako „królewska”. | g70
+> Dołożyć kryształ z Exodaru ?55 | Korona zapala się i pokazuje, gdzie leży reszta zbiorów. | relic | Korona ma teraz króla. | hurt5
+# Naga u kuśnierza | W obozie wisi łuska wyprawiona jak skóra, podpisana „na bal”.
+> Uszyć kaftan | Wygląda jak bal i zatrzymuje włócznie. | item:chest
+> Oddać Draenei na przyjęcie | Draenei świętują Dzień Bez Nagi. Częstują wszystkich. | u40
+# Zakłócona linia | Kryształy z Exodaru grały równo, dopóki ich nie zebrał. Teraz grają w worku.
+> Rozłożyć na miejsca | Cała wyspa nuci. Rośliny rosną szybciej. | mod(Śpiewające kryształy;f2,rm1;12)
+> Sprzedać w worku | Kupiec zatyka uszy i płaci. | g55
+# Ślady na mokrym piasku | Fale odsłaniają ślady: trójpalczaste, ciężkie, świeże. Idą do wody, nie z niej.
+> Poczekać do odpływu | Przy odpływie wracają. | wake
+> Zagrabić plażę | Rano tylko ślady krabów. | xp15
+# Zwiadowca Draenei | Draenei siedział nad tym myrmidonem z lunetą i szkicownikiem.
+> Zapytać, czy chce rysować dalej, ale u nas | Chce. Rysuje wrogów z zegarmistrzowską dokładnością. | scout
+> Kupić szkice | Uczeni wieszają je krzywo i spierają się do wieczora. | rs35
+# Trójząb do ryb | Myrmidon miał drugi trójząb, tępy, tylko do ryb. Umiał gotować.
+> Iść jego śladem do kuchni | Suszone, wędzone i jedna nadziewana kryształem. | f45
+> Zostawić w wodzie | Rzecz niczyja. Do jutra ktoś ją weźmie. |
+= m_nestlewood_mutant
+# Dwa dzioby | Jeden dziób był od jedzenia, a drugi od skarżenia się. Oba nadal otwarte.
+> Zbadać | Draenei rozumieją wreszcie, co robi im ich własna katastrofa. | rs40 re10
+> Zamknąć | Cisza zapada z opóźnieniem na oba. | u15
+# Czerwony las | Las świeci jeszcze na czerwono, tam, gdzie sowa miała gniazdo.
+> Oczyścić grunt ?60 | Trawa zielenieje kropka po kropce. | dep(f2) | Las świeci teraz także na nas. | hurt4
+> Zebrać czerwone szyszki | Świecą zimą i nie wypalają dziur. Prawie. | m35
+# Gniazdo ze złomu | Gniazdo zbudowała z resztek statku kosmicznego i jednego krzesła.
+> Rozebrać | Krzesło było kapitańskie. Reszta też niczego sobie. | re25 a20
+> Zajrzeć na dno gniazda | Kuła na tym jaja. Coś innego. | relic
+# Pióra | Pióra na jednej połowie są miękkie, na drugiej metaliczne. Reszta to dyskusja.
+> Metaliczne na strzały | Lecą krzywo i zawsze trafiają. | item:weapon
+> Miękkie na poduszki | Śni się po nich lot. W dwie strony naraz. | d30 u10
+# Harfistka | Draenejska harfistka grała nocą, żeby sowa siedziała cicho. Struny jej się przetarły.
+> Zatrudnić z nowymi strunami | Gra cicho i słyszy jeszcze ciszej. | scout:healer
+> Odprowadzić do Azure Watch | Koncert przy ognisku, pierwszy bez strachu. | mod(Harfa w Azure Watch;u3;12)
+# Drugi głos | Sowa zamilkła, ale z gęstwiny odpowiada jeszcze jeden dziób. Potem drugi.
+> Zahukać | Hukają oba. Należą do tego samego. | wake
+> Zahukać fałszywie | Gęstwina jest zniesmaczona i idzie spać. |
+= m_escaped_ravager
+# Klatka od środka | Zamek w klatce otworzył od wewnątrz, z cierpliwością dwóch lat. Widać zadrapania z każdego dnia.
+> Kupić zamek od wykonawcy | Exodar daje nam drugi, poprawiony. Ładnie zdobi bramę. | mod(Zamek z Exodaru;p2,re1;12)
+> Policzyć zadrapania | Siedemset siedem. Szacunek. | xp25
+# Kolce | Na grzbiecie ma dwadzieścia kolców, każdy na sprężynie.
+> Wyjąć na oszczepy | Lecą dalej, niż się rzuca. | item:weapon
+> Dotknąć jednego | Wszystkie dwadzieścia. | hurt3
+# Menażeria bez zwierząt | W ruinach stoi trzydzieści otwartych klatek. Trzydzieści. Znamy jedno zwierzę.
+> Przejść wzdłuż klatek | Dziewięć ma ciepłą słomę. | wake
+> Zamknąć je po kolei | W każdej coś się dopiero teraz czuje bezpiecznie. | u20
+# Karta zwierzęcia | „Pochodzenie: nieznane. Karma: wszystko. Uwagi: za mądry”.
+> Oddać Draenei | Mówią, że będą uważać na ostatnią rubrykę. Płacą za inwentarz. | g45
+> Zapłacić pracownikowi, który pisał uwagi | Zauważa to, co trzeba. Teraz u nas. | scout
+# Obca karma | W magazynie jest karma z innego świata, z datą ważności „nigdy”.
+> Otworzyć konserwy | Smakuje dobrze. Rana goi się dwa razy szybciej. Kucharz jest zazdrosny. | f35 p15
+> Otworzyć tę z czerwoną wstążką ?55 | To nie była karma. | relic | To była bardzo żywa karma. | hurt4
+# Ostatni ślad | Szedł zawsze na wschód, w stronę światła statku, który już nie świeci.
+> Zapalić tam lampę | Coś małego przychodzi, siada i patrzy. Ma dwa kolce. | u35
+> Iść na zachód | Każdy wraca inną drogą. |
+= m_traitor_of_the_cove
+# Spłukana farba | Niebieska farba leży w kałuży jak oszukane niebo.
+> Zebrać do wiadra | Teatr w Exodarze gra wreszcie sztukę o nas. | u35
+> Rozlać na zwiadowcach | Trzy dni byli Draenei. Nauczyli się trzech tańców i dwóch haseł. | xp25 i10
+# Zaszyta wiadomość | W podszewce kamizelki ma zaszyty list do kogoś „z drugiego brzegu”.
+> Odpisać i umówić się ?55 | Na spotkanie przychodzi kurier z ciężką torbą i lekkim sumieniem. | relic | Na spotkanie przychodzi pięciu kurierów. | hurt5
+> Spalić list | Drugi brzeg wstrzymuje oddech. | u15
+# Płetwy z drewna | Miał drewniane kopyta na szczudłach. Trochę chodził jak czapla.
+> Przerobić | Buty, w których się nie ślizga i nie wierci. | item:legs
+> Rozłupać na ogrzanie | W środku była mapa. Do połowy spalona, ale druga wystarczy. | i25
+# Łódź pod wierzbą | W zatoce, pod wierzbą, stoi łódź gotowa do ucieczki.
+> Wziąć na łowisko | Dwie beczki ryb wieczorem. | mod(Szybka łódka;f3;12)
+> Popłynąć w kierunku, w którym stała | Czekali na szpiega. Nie na nas. | wake
+# Uczciwy sąsiad | Mieszkał obok staruszek i czuł, że sąsiad farbuje nogi. Nikt go nie słuchał.
+> Wysłuchać i zatrudnić | Słuch marny, nos wybitny. | scout
+> Przeprosić w imieniu osady | Częstuje nas konfiturą i mówi, że wiedział. | f20 u25
+# Złote kryształy | Pod deską w chacie ma pełną sakwę zapłaty.
+> Rozdzielić między osadę | Traitor's Cove zmienia nazwę. Jeszcze nie wiadomo na co. | u40
+> Zatrzymać | Złoto szpiega świeci tak samo jak inne. | g60
+= m_axxarien_hexer
+# Czerwone kryształy szepczą | Szeptał do kryształów, a one powtarzały. Jeszcze powtarzają.
+> Posłuchać, co mówił najczęściej | Miejsce i hasło. Miejsce jest cztery kroki stąd. | relic
+> Rozbić je po kolei | Ostatni prosi. Też rozbity. | m40
+# Lustro | Hexer malował na kryształach własną twarz, za każdym razem ładniejszą.
+> Pokazać kryształom prawdziwą | Kryształy pękają z wrażenia. Jaskinia robi się jaśniejsza. | u30
+> Zabrać najładniejszą | Galeria w Exodarze płaci i nie pyta o model. | g50
+# Zmienione zwierzęta | Jelenie w jaskini mają czerwone oczy i chodzą po ścianach.
+> Leczyć na zewnątrz ?60 | Wracają do chodzenia po ziemi, trochę zawiedzione. | mod(Uleczone jelenie;f3;12) | Jelenie wolały ściany. | hurt4
+> Zostawić je w spokoju | Patrzą na nas z góry. Dosłownie. | 
+# Demoniczna fujarka | Mała, z rogu, z jednym otworem. Gra jeden dźwięk i on wystarcza.
+> Zagrać | Wystarczył. | wake
+> Powiesić u pasa | Demony ustawiają się w innej części jaskini. | item:charm
+# Chora draenejka | Uczona zbadała kryształy dotykiem i słyszy teraz szepty z drugiego końca wyspy.
+> Wyleczyć i zatrudnić | Zostawiamy jej jedno ucho z szeptami. Przydaje się. | scout:healer
+> Wyleczyć całkiem | Dziękuje. Mówi, że cisza też jest dźwiękiem. | u30
+# Pył kryształów | Pył osiada na wszystkim i trochę migocze.
+> Zmieść do słoika | Farba do sztandarów, której nie zmyje deszcz. | d25 rm15
+> Oddychać przez chustę | Nic się nie dzieje. Dlatego jest chusta. | xp10
+= m_bloodcurse_siren
+# Dobranoc | Śpiewała statkom, dopóki nie zasnęły na skałach. Załogi wciąż się uśmiechają.
+> Obudzić jedną ?55 | Kapitan wstaje, przeciąga się i pokazuje, gdzie zaczepił ładunek. | relic | Załoga nie chciała się budzić. | hurt5
+> Przykryć ich żaglem | Morze szumi ciszej w tym miejscu. | u30
+# Lira z włosia | Struny z jej włosów grają same przy bryzie.
+> Zabrać na bramę | Goście wchodzą rozmarzeni i mniej się targują. | mod(Lira na bramie;g2,u1;12)
+> Zanieść bardowi | Bard przestaje mówić. Tylko gra i płacze. | u40
+# Perłowe rybki | Karmiła rybki, które mają po perle w każdym oku.
+> Łowić delikatnie | Dwadzieścia pereł i żadna rybka nie jest o to zła. | g65
+> Karmić dalej | Przypływają codziennie i pytają pyszczkiem. | u20
+# Rozkaz królowej | W muszli jest rozkaz Azshary, szeptem: „śpiewaj, aż przyjdą”.
+> Zaszeptać do muszli odpowiedź | „Już idę”, szepcze muszla. | wake
+> Zakleić woskiem | Królowa będzie pewna, że to przerwa. | xp20 i10
+# Wartownik z zatkanymi uszami | Draenejski latarnik zatkał uszy świecami i zapisał każdy statek w swojej księdze.
+> Zatrudnić | Zapamiętuje godziny, żagle i fałsze. | scout
+> Kupić księgę | Armatorzy odkupują po stronie. | g45
+# Muszla z tronu | Siedziała w muszli dużej jak wanna, wyściełanej mewim puchem.
+> Zrobić z muszli tarczę | Fale rozchodzą się przed tarczą z uprzejmości. | item:offhand
+> Zostawić mewom | Mewy zarządzają wyspą. Lepiej niż poprzedniczka. | 
+= m_crimson_ravager
+# Nie farba | Krew schodzi z pancerza całą godzinę. Pod spodem też jest czerwony.
+> Zrobić zbroję bez mycia | Wróg pyta tylko raz, co się stało. | item:chest
+> Zanieść Draenei do zbadania | Czerwień pochodzi z kryształu we krwi, nie z krwi w krysztale. | rm40
+# Wybrzeże w śladach | Plaża pokazuje, kogo gonił w ciągu ostatniego tygodnia. Wszystkich.
+> Iść za najdłuższym śladem | Kończy się skokiem w morze i pustą kasetą, a potem pełną. | relic
+> Zamieść | Wieczorem plaża wygląda uczciwie. | u15
+# Dwa żołądki | W drugim żołądku trzymał rzeczy, których nie zdążył trawić.
+> Otworzyć drugi | But, latarnia, dwie monety, skarbonka. | g45
+> Otworzyć pierwszy | To był błąd. | hurt1
+# Wyścigowiec | Draenei widzieli go biegającego dookoła zatoki, dla sportu. Mają czasy.
+> Pobić rekord na koniu ?55 | Pobity o łokieć. Cała osada bije brawo. | u45 | Koń wie, kiedy przegrać. | hurt2 u10
+> Zabrać tabelę czasów | Nasi kurierzy traktują to osobiście. | mod(Rekordy kurierów;i2,p1;12)
+# Jeszcze jeden wariat | Rolnik z Bloodmyst wychodził co noc z kosą naprzeciw stworowi i czekał.
+> Zatrudnić | „Jutro bym go miał”. Wierzymy. | scout:tank
+> Oddać mu truchło | Mierzy je wzrokiem. „Trochę mniejszy”. | f20 u20
+# Plama na horyzoncie | Na mokrym piasku widać czerwone lśnienie daleko, na krawędzi fali.
+> Podejść bliżej | To drugi pancerz. Z ravagerem w środku. | wake
+> Zmyć krew w morzu | Nic już nie idzie po tym zapachu. | 
+= m_foul_pool_elemental
+# Obrażona woda | Woda odwraca się od nas plecami. Nie wiemy, jak to robi, ale robi.
+> Przeprosić ją ?60 | Wzdycha i oddaje wszystko, co jej wrzucono, w tym jedną rzecz czystą. | relic | Mówi, że to nie wystarczy. | hurt4
+> Oczyścić staw węglem | Woda wraca do siebie i pozwala pić. | dep(f2)
+# Fioletowe bąble | Bąble pękają i pachną po kolei: cebulą, burzą, wakacjami.
+> Złapać „wakacje” w butelkę | Dostaje je lazaret. Rannym lepiej już od korka. | p35
+> Sprawdzić „burzę” | Żałujemy. | hurt2 m20
+# Księżycowa miska | Na dnie leży miska ze srebra. Ktoś chciał poświęcić staw i mu wypadła.
+> Poświęcić nią staw | Woda robi się zdumiona, potem przejrzysta. | u40
+> Zabrać miskę | Elfki pytają, gdzie ją znaleźliśmy. Kłamiemy ładnie. | g45
+# Strażniczka wody | Kapłanka, która miała leczyć ten staw, pije jego wodę od roku w ramach protestu.
+> Zatrudnić | Nic jej nie szkodzi. Naprawdę nic. | scout:healer
+> Wezwać druidów | Druidzi mieszają, mruczą i spierają się o proporcje. Woda jest zdrowa. | mod(Zdrowy staw;f2,p1;12)
+# Druga choroba | Z dopływu nad stawem płynie coś, co odchorowało żywioł.
+> Iść w górę strumienia | Źródło choroby siedzi po pas i się tapla. | wake
+> Zagrodzić strumień | Czysta woda szuka nowej drogi i znajduje. | s-10 u25
+# Krople w powietrzu | Po walce krople wiszą w powietrzu, zagubione.
+> Złapać do bukłaka | Bukłak nigdy nie jest całkiem pusty. | item:charm
+> Poczekać na wiatr | Odchodzą wszystkie naraz, jak goście z przyjęcia. |
+= m_vortex_shard
+# Nie umie przestać | Kawałek wichru kręci się nadal, coraz ciszej, w kółko po kamieniach.
+> Zamknąć pod kloszem | Uczeni patrzą na niego jak na złotą rybkę. | rm45
+> Postawić pod nim żarna | Mąka po raz pierwszy jest darmowa. | mod(Huraganowe żarna;f3;12)
+# Zebrane po drodze | Wokół wiru leży wszystko, co porwał: wóz, mur, trzy koty, zakrystia.
+> Rozdać z powrotem | Koty nie dają się rozdzielić. Zakrystia trafia do domu. | u35
+> Szukać na środku ?60 | W oku wichru zawsze jest cicho. Leży tam to, co kręciło nim. | relic | Oko mruga. | hurt5
+# Prosta droga | Wir wydeptał w Darkshore idealny okrąg, a wewnątrz niego ziemia jest równa jak stół.
+> Rozbić tam obóz | Nie wieje. Nigdzie indziej, tylko tu. | p25 u15
+> Zmierzyć okrąg | Gnomy odkrywają liczbę, która nie chce się skończyć. | re40
+# Porwana elfka | Sentinelka kręciła się z wiatrem trzy dni i mówi, że widok był doskonały.
+> Zatrudnić, kiedy przestanie się kręcić | Od tej pory nie kręci jej się w głowie od niczego. | scout
+> Usiąść z nią na ziemi | Ziemia jest bardzo porządnym wynalazkiem. | u25
+# Drugi podmuch | Niebo nad Darkshore ma kształt leja. Drugi.
+> Stać w miejscu | Drugi miał więcej siły i nas zauważył. | wake
+> Położyć się | Przechodzi nad nami i zabiera tylko kapelusz kaprala. | xp15
+# Powietrzne ostrze | W piasku został ślad cięcia. Gładki, prosty, na trzy stopy w głąb.
+> Zrobić ostrze o tym kształcie | Świszcze, zanim się je wyjmie. | item:weapon
+> Zasypać ślad | Wiatr odkopuje go i zasypuje za nas. | 
+= m_shatterspear_warbringer
+# Jedenaście nacięć | Włócznia ma jedenaście nacięć, każde za kogoś innego. Dwunaste już zaczęła.
+> Dokończyć dwunaste ją samą | Włócznia uznaje, że to uczciwe. | item:weapon
+> Złamać na grobie | Jedenaście rodzin może wreszcie odetchnąć. | u40
+# Obóz się waha | Połowa obozu chce negocjować, a druga połowa myśli, że to podstęp.
+> Zaprosić obie na kolację | Jedzą, kłócą się, zostawiają nam bębny i spokój. | mod(Rozejm Shatterspear;p2,g1;12)
+> Pogratulować podejrzliwym | Zaskoczeni, zapominają o co chodziło. | i20
+# Szałas z trofeami | Na ścianach wiszą uszy, kły i jeden diadem.
+> Zabrać diadem | Zwracamy go właścicielce i nie prosimy o nic. Dostajemy coś. | relic
+> Zakopać uszy | Od tej nocy nikt w Darkshore nie słyszy szeptów. | u25
+# Zaprzysięgła siostra | Trollica przysięgła iść za najlepszą włócznią w lesie. Patrzy na nas i na naszą włócznię.
+> Podać jej włócznię | Dowiadujemy się, że teraz idzie z nami. | scout
+> Zwolnić z przysięgi | Rzuca włócznią w dal i idzie po nią. Wróci albo nie. | u15
+# Wojenna farba | Farba jest z owoców, popiołu i czegoś, co syczy.
+> Pomalować się | Wrogowie cofają się, zanim zrozumieją dlaczego. | xp30
+> Dać malarzom | Najlepszy czerwony, jaki widzieli. Jeden wypalił dziurę w płótnie. | g40
+# Bębny odpowiadają | Z Darkshore ktoś bębni „przychodzimy”.
+> Odbębnić „nie trzeba” | Źle zapamiętaliśmy rytm. | wake
+> Przebić bębny | Las słucha jeszcze chwilę i wraca do lasu. |
+= m_nazjvel_tidecaller
+# Przypływ o złej porze | Woda przychodzi, kiedy ona machnęła po raz ostatni, i zostawia śledzie w kapeluszach.
+> Zbierać śledzie | Kapelusze też. | f50
+> Zapisać godziny | Mamy tablicę pływów, której nikt nie zna. Kutry wychodzą na czas. | mod(Tablica pływów;f2,g2;12)
+# Berło muszlowe | Berło ma w środku zamknięte morze. Trochę chlupocze.
+> Machnąć raz | Fala przynosi dokładnie to, czego nam brakowało. | relic
+> Machnąć dwa razy | Fala też machnęła. | wake
+# Suche ruiny | Bez niej z ruin Nazj'vel schodzi woda i widać posadzkę z mapą.
+> Skopiować mapę | Oceany wyglądają inaczej. Trochę więcej wysp, niż powinno. | rs30 i15
+> Wyrwać płytki | Szkoda, ale ładnie się sprzedają. | g55
+# Rybacy z Nazj'vel | Dwóch rybaków zostało na dachu, bo woda przychodziła, kiedy chciała.
+> Zabrać tego z lepszym wzrokiem | Rozpoznaje falę za falą. | scout
+> Zabrać obu do domu | Kłócą się, kto był na dachu dłużej. | u30
+# Koral z żywą wodą | W pałacu rosną korale, które oddychają, gdy woda odchodzi.
+> Wyhodować w stawie | Rosną powoli i świecą w deszcz. | u35
+> Zrobić amulet | Pod wodą można w nim trzymać oddech do przyzwoitości. | item:amulet
+# Brzeg milczy | Fale cofają się o krok i czekają na rozkaz. Nie ma od kogo.
+> Powiedzieć „wróćcie” | Wracają. Zwyczajnie. | u20
+> Nic nie mówić | Czekają do północy i odchodzą po swojemu. | 
+= m_leviathans_ghost
+# Szkielet na plaży | Duch pływał nad własnymi kośćmi i nie umiał się w nie położyć.
+> Ułożyć żebra prosto | Schodzi, mości się i gaśnie. | u45
+> Zabrać żebra na łodzie | Sześć kadłubów, które nie toną. | w40 s10
+# Pieśń wieloryba | Zostaje po nim jeden długi dźwięk, który łagodzi burze.
+> Zapamiętać melodię | Śpiewamy przy sztormie. Sztorm słucha. | mod(Pieśń lewiatana;f2,g1;14)
+> Odpowiedzieć w morze | Ktoś odpowiada. Bardzo, bardzo głęboko. | wake
+# Brzuch jak kaplica | We wnętrzu żeber jest cicho i echo jest łagodne.
+> Zostawić świecę | Mieszkańcy Auberdine zostawiają następne. | u30
+> Szukać w miejscu serca ?60 | Tam, gdzie było serce, leży coś ciepłego. | relic | Tam, gdzie było serce, jest tęsknota. | hurt4
+# Olej z ducha | Na piasku zostały krople światła, które nie wsiąkają.
+> Nabrać do lampy | Latarnia, która świeci tylko zagubionym. | item:charm
+> Rozsmarować na mapie | Wyspy, które były ukryte, przestają być. | i25
+# Harpunnik z sumieniem | Stary harpunnik uważa, że to on go zabił. Siedział tu trzydzieści lat.
+> Powiedzieć mu, że już dobrze | Wstaje, wyrzuca harpun, bierze naszą torbę. | scout
+> Zapytać o tamten dzień | Opowiada. Zapisujemy i milczymy. | rs25 u15
+# Mewy zostały | Mewy latały za duchem jak za kutrem. Teraz siadają na nas.
+> Dać im suchary | Jedna przynosi monetę. Potem drugą. | g30
+> Machnąć ręką | Lecą dalej, za kimś innym. |
+= m_withering_thornling
+# W stronę kroków | Ciernie nadal rosną w stronę, skąd idziemy. Trochę szybciej niż my.
+> Zatrzymać się | Też się zatrzymują, zaskoczone. | xp15
+> Biec w kółko ?60 | Same się splątały i pękły. W węźle był schowek. | relic | Zapomnieliśmy, w którą stronę. | hurt4
+# Kwiat na kolcu | Na końcu najdłuższego kolca wyrósł kwiat. Pachnie przeprosinami.
+> Wetknąć za hełm | Każdy, kto go wącha, przyznaje się do czegoś. | item:head
+> Zostawić na cierniu | Pszczoły wracają do Withering Thicket. | dep(f2)
+# Żywopłot | Posadzone w szeregu ciernie rosną w stronę każdego, kto nadchodzi.
+> Zasadzić wokół osady | Zbójcy mają nogi w bandażach. | mod(Czujny żywopłot;p3;12)
+> Skosić | Wóz kolców, dwa wozy przekleństw. | w30
+# Zagubiony listonosz | Listonosz stał bez ruchu od czwartku, bo zrozumiał zasadę.
+> Uwolnić i zatrudnić | Umie stać. Umie myśleć. Rzadkie. | scout
+> Zabrać mu listy i dostarczyć | Trzy oświadczyny, dwa rachunki i jeden list miłosny do cierni. | u30
+# Sok | Sok jest gęsty, zielony i gęstnieje na ranie od razu.
+> Napełnić fiolki | Lekarze pytają, czy jest więcej tego chwasta. | p30
+> Sprawdzić na kapralu | Kapral jest teraz sztywny, ale zdrowy. | p10 u15
+# Korzeń słucha | Pod ziemią coś przesuwa się dokładnie tam, gdzie stąpamy.
+> Tupnąć | Korzeń miał tylko jedno pytanie. | wake
+> Iść na palcach | Korzeń nudzi się i zawraca. |
+= m_deeps_jailer
+# Cela bez więźnia | Pilnował celi, w której od wieków nikogo nie ma, i odliczał posiłki.
+> Zanieść jeden posiłek do celi | Miska wraca pusta. Nie pytamy. | u25
+> Wejść do celi ?55 | Więzień zostawił coś, żeby kiedyś wrócić. | relic | Drzwi zamykają się z przyzwyczajenia. | hurt5
+# Klucz do wszystkiego | Klucz jest kamienny, ciężki i pasuje do drzwi, których nie ma.
+> Przyłożyć do ściany | Za ścianą był korytarz, w korytarzu lampki, na końcu ktoś, kto ma dość. | wake
+> Nosić na szyi | Zwiadowca nie zna słowa „zamknięte”. | item:amulet
+# Rejestr | Rejestr więzienny ma jedno nazwisko i dziesięć tysięcy kresek.
+> Dać historykom | Nazwisko jest zamazane, a oni wiedzą, czyje. Bledną. | rs45
+> Dopisać „zwolniony” | Coś w głębi barrow odpręża się. | u25
+# Kamienny strażnik | Bez rozkazów składa ręce i czeka.
+> Dać nowy rozkaz: pilnuj studni | Pilnuje. Nikt jeszcze jej nie ukradł. | mod(Kamienny dozorca;p2,s1;12)
+> Pozwolić odejść | Robi krok i kruszy się. Miał go w planie od wieków. | s35
+# Sentinelka na dziennym dyżurze | Elfka od czterystu lat stoi obok więzienia, bo zapomniano ją zmienić.
+> Zwolnić i zatrudnić | Mówi „dziękuję” i chwilę nie wie, co zrobić z rękami. | scout:tank
+> Zwolnić i dać urlop | Śpi do południa. Las chodzi na palcach. | u30
+# Łańcuchy | Łańcuchy pasują na kogoś trzy razy większego od nas.
+> Przetopić | Ciężka robota, dobry metal. | o35 a15
+> Zostawić, na wszelki wypadek | Ktoś kiedyś podziękuje. Albo nie. |
