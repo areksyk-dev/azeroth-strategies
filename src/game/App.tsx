@@ -15,6 +15,7 @@ import { CityPanel } from "./ui/CityPanel";
 import { ResearchPanel } from "./ui/ResearchPanel";
 import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { DiplomacyPanel } from "./ui/DiplomacyPanel";
+import { TradePanel } from "./ui/TradePanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { EventPopup } from "./ui/WildsPanel";
@@ -64,6 +65,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
+  const [tradePartner, setTradePartner] = useState<Id>();
   const [mode, setMode] = useState<MapMode>("terrain");
   const [mapStyle, setMapStyle] = useState<MapStyle>(storedMapStyle);
   const [focus, setFocus] = useState<CameraFocus>();
@@ -119,7 +121,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const onCommand = async (c: Command) => {
     const r = await client.command(c);
     if (!r.ok) say(r.reason ?? "Nie można wykonać polecenia.");
-    else if (c.type === "diplomacy" && r.reason) say(r.reason);
+    else if ((c.type === "diplomacy" || c.type === "trade") && r.reason) say(r.reason);
   };
   const setSpeed = (s: number) => {
     if (s > 0) lastSpeed.current = s;
@@ -260,6 +262,7 @@ export function App({ data: rawData }: { data: GameData }) {
       <CampaignAlerts engine={engine} onOpen={openAlert} />
       <LeftNav tab={tab} onTab={(t) => {
         setAlertPanel(undefined);
+        setTradePartner(undefined);
         setTab(t === "region" && !selected ? "realm" : t);
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
@@ -272,9 +275,11 @@ export function App({ data: rawData }: { data: GameData }) {
         onCommand={onCommand} onClose={() => setTab(alertPanel?.target.type === "research" && alertPanel.target.technology ? "region" : null)} />}
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
-      {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "fleets" && <FleetPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
         onFocusCity={focusCity} onFocusPoint={focusPoint} onBattle={setSeaBattle} />}
+      {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
+        onTrade={(partner) => { setTradePartner(partner); setTab("trade"); }} />}
+      {tab === "trade" && <TradePanel engine={engine} onCommand={onCommand} onClose={() => setTab(null)} initialPartner={tradePartner} />}
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}

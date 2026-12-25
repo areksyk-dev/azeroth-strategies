@@ -17,6 +17,7 @@ import { NavalSystem, type NavalCommand } from "./naval";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { WarSystem } from "./war";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
+import { TradeSystem, type TradeAct } from "./trade";
 import type { Placement } from "../battle/sim";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Leader, type Project, type Unit } from "./state";
 
@@ -56,6 +57,7 @@ export type Command =
   | { type: "cancel"; faction: Id; project: number }
   | { type: "diplomacy"; faction: Id; act: DiplomacyAct }
   | NavalCommand
+  | { type: "trade"; faction: Id; act: TradeAct }
   | WildsCommand;
 
 export interface CommandResult {
@@ -176,6 +178,8 @@ export class Engine {
   readonly war: WarSystem;
   /** Relations, treaties, claims, wars and peace (docs/systems/DIPLOMACY.md). */
   readonly diplomacy: DiplomacySystem;
+  /** The market and deals between factions (docs/systems/TRADE.md). */
+  readonly trade: TradeSystem;
   readonly data: GameData;
   private depositCache = new Map<Id, Deposit[]>();
   private pointsByCity = new Map<Id, PointOfInterestDef[]>();
@@ -201,6 +205,7 @@ export class Engine {
     this.naval = new NavalSystem(this);
     this.war = new WarSystem(this);
     this.diplomacy = new DiplomacySystem(this);
+    this.trade = new TradeSystem(this);
     if (!state.wilds) this.wilds.initialize();
   }
 
@@ -1273,6 +1278,7 @@ export class Engine {
     const relics = itemIncome(this.content, this.state, faction);
     if (relics) lines.push({ label: "Relikty w skarbcu", bag: relics });
     lines.push(...this.diplomacy.incomeLines(faction));
+    lines.push(...this.trade.incomeLines(faction));
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
     if (recipes.length) {
@@ -1349,6 +1355,8 @@ export class Engine {
         f.income = this.monthlyBalance(cmd.faction).total;
         return r;
       }
+      case "trade":
+        return this.trade.apply(cmd.faction, cmd.act);
       case "stop": {
         const u = this.state.units.find((x) => x.id === cmd.unit);
         if (!u || u.faction !== cmd.faction) return { ok: false, reason: "To nie jest Twój oddział." };
@@ -1754,6 +1762,7 @@ export class Engine {
   }
 
   private monthly() {
+    this.trade.beginMonth();
     for (const fid of this.state.factionOrder) {
       const f = this.state.factions[fid];
       const bal = this.monthlyBalance(fid);
@@ -1777,6 +1786,7 @@ export class Engine {
     this.naval.monthly();
     this.war.monthly();
     this.diplomacy.monthly();
+    this.trade.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 

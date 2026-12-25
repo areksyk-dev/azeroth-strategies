@@ -1403,6 +1403,18 @@
   }
  ],
  "modifiers": {
+  "tradesWithEnemy": {
+   "name": "Handlują z naszym wrogiem",
+   "value": -10,
+   "months": 24,
+   "stack": 3
+  },
+  "brokeContract": {
+   "name": "Zerwali kontrakt handlowy",
+   "value": -20,
+   "months": 36,
+   "stack": 2
+  },
   "gift": {
    "name": "Dar",
    "value": 10,
