@@ -251,6 +251,8 @@ export class Engine {
     this.delves = new DelveSystem(this);
     if (!state.wilds) this.wilds.initialize();
     this.delves.initialize();
+    // The Alliance and the Horde stand from the first day.
+    void this.diplomacy.state;
   }
 
   static newGame(data: GameData): Engine {
@@ -264,7 +266,8 @@ export class Engine {
     const state = this.state.factions[faction];
     // Raid gifts name buildings by their shared role ("barracks"), whatever each race calls its own.
     const gift = target.startsWith("output:") ? `output:${this.races.role(target.slice(7))}` : target;
-    return this.research.bonus(state, target) + this.races.bonus(faction, target) + this.raids.bonus(state, gift);
+    return this.research.bonus(state, target) + this.races.bonus(faction, target) + this.raids.bonus(state, gift)
+      + (this.diplomacy?.senate.bonus(faction, target) ?? 0);
   }
 
   scoutNames(faction: Id): string[] {
@@ -1171,7 +1174,7 @@ export class Engine {
 
   private legDays(unit: Unit, cost: number) {
     const speed = 1 + leaderBonus(this.unitLeader(unit), "travel") + this.armyMarchBonus(unit)
-      + (unit.kind === "army" ? this.races.bonus(unit.faction, "march") : 0);
+      + (unit.kind === "army" ? this.races.bonus(unit.faction, "march") + this.diplomacy.senate.bonus(unit.faction, "march") : 0);
     return Math.max(1, Math.round(cost * (this.content.rules.unitDaysFactor ?? 1) / speed));
   }
 

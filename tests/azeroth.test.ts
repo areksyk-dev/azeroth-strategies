@@ -75,10 +75,11 @@ describe("ports", () => {
     const engine = Engine.newGame(await campaign("azeroth"));
     const before = engine.monthlyBalance("f_crown").total.gold;
     engine.state.cities.s_booty_bay = { owner: "f_crown", level: 1, pop: 0, buildings: [] };
+    const trade = 12 * (1 + engine.bonus("f_crown", "yield:gold")); // the Alliance's open roads add to it
     const gain = engine.monthlyBalance("f_crown").total.gold - before;
-    expect(gain).toBe(11); // 12 from trade, 1 for the outpost's upkeep
+    expect(gain).toBeCloseTo(trade - 1); // 12 from trade, 1 for the outpost's upkeep
     engine.state.wilds!.plundered.s_booty_bay = 3;
-    expect(engine.monthlyBalance("f_crown").total.gold - before).toBe(5);
+    expect(engine.monthlyBalance("f_crown").total.gold - before).toBeCloseTo(trade / 2 - 1);
   });
 });
 
