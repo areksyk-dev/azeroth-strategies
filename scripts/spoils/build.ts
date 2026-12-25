@@ -2,11 +2,12 @@
  * Writes public/data/content/spoils.json and relics.json from the sheets in this folder, and sets
  * the strength of every boss in wilds.json from its place on the map:
  *   npx tsx scripts/spoils/build.ts
- * Sheets: kinds-*, lands and any (stories shared by many bosses), bosses-* (one story of each boss),
- * elders and ancients (the sleeping bosses with their relics), relics, packs.
+ * Sheets: kinds-*, lands and any (stories shared by many bosses), bosses-* (the first story of each boss),
+ * elders and ancients (the sleeping bosses with their relics and first stories), own-* (the further stories
+ * that belong to one boss only), relics, packs.
  */
-import type { Slot } from "../../src/core/data/delves";
-import { readFileSync, writeFileSync } from "node:fs";
+import { SLOTS, type Slot } from "../../src/core/data/delves";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readCampaign } from "../../src/core/data/compose";
 import type { ItemDef } from "../../src/core/data/items";
 import { landOf, type ElderDef, type PackDef, type PackPlace, type SpoilEffect, type SpoilsDef, type SpoilStory } from "../../src/core/data/spoils";
@@ -83,6 +84,18 @@ const SLOT_WORDS: [RegExp, Slot][] = [
   [/lunet|lampa|\boko\b|kieszen/i, "charm"],
 ];
 
+/** Wider words for the bosses' further stories, looked for in the outcome, then its choice, then the title; else a charm. */
+const OWN_SLOT_WORDS: [RegExp, Slot][] = [
+  [/napierśnik|płaszcz|peleryn|kaftan|zbroj|płatnerz|kurtk|fartuch|\bszat[aęy]\b|mundur|pancerz (na|z )/i, "chest"], [/rękawic|napalcz/i, "hands"],
+  [/\btarcz/i, "offhand"], [/hełm|kapelusz|kaptur/i, "head"], [/naszyjnik|obroż|kolczyk|medalion/i, "amulet"], [/pierście/i, "ring"],
+  [/miecz|kusz[aęy]|ostrz[ea](?!ż)|\bbro[ńn]|oręż|włóczni|cięciw|sztylet|\bnóż|top[oó]r|\bgrot|\bbełt|strzał|\błuk|kling|trójz|\bkij|lask[ai]|różdżk|pałk|berło|szabl|siekier|kilof|\bbicz|młot|kosy?\b|kostur/i, "weapon"],
+  [/\bbut(y|ów|ach)\b|łyżwy|podkow|\bpas(a|em)?\b|spodni/i, "legs"],
+];
+const ownSlot = (...texts: string[]): Slot => {
+  for (const text of texts) for (const [words, slot] of OWN_SLOT_WORDS) if (words.test(text)) return slot;
+  return "charm";
+};
+
 function effects(text: string, relic?: Id): SpoilEffect[] {
   const out: SpoilEffect[] = [];
   const loot: ResourceBag = {};
@@ -91,6 +104,7 @@ function effects(text: string, relic?: Id): SpoilEffect[] {
     if ((m = /^mod\((.*);(.*);(\d+)\)$/.exec(token))) out.push({ kind: "modifier", name: m[1], income: bag(m[2]), months: Number(m[3]) });
     else if ((m = /^dep\((.*)\)$/.exec(token))) out.push({ kind: "deposit", bag: bag(m[1]) });
     else if (token === "item") out.push({ kind: "item" });
+    else if ((m = /^(item|rare):(\w+)$/.exec(token)) && (SLOTS as readonly string[]).includes(m[2])) out.push({ kind: "item", slot: m[2] as Slot, ...(m[1] === "rare" ? { rarity: "rare" as const } : {}) });
     else if (token === "rare") out.push({ kind: "item", rarity: "rare" });
     else if ((m = /^scout(?::(tank|healer|dps))?$/.exec(token))) out.push({ kind: "scout", ...(m[1] ? { role: m[1] as "tank" } : {}) });
     else if (token === "relic") out.push({ kind: "relic", ...(relic ? { id: relic } : {}) });
@@ -142,8 +156,8 @@ for (const name of ["kinds-1", "kinds-2", "lands", "any"]) {
     else story!.text += (story!.text ? " " : "") + line;
   }
 }
-/** A boss's own story comes up much more often than any of the shared ones. */
-const OWN_WEIGHT = 10;
+/** With six stories of its own against some fifty shared ones, about nine draws in ten are a boss's own. */
+const OWN_WEIGHT = 80;
 const own = (scope: Id, title: string, text: string): SpoilStory => ({ id: `own_${scope}`, title, text, scope, weight: OWN_WEIGHT, choices: [] });
 for (const name of ["bosses-1", "bosses-2"]) {
   let story: SpoilStory | undefined;
@@ -214,6 +228,27 @@ for (const name of ["ancients", "elders"]) {
     } else if (line.startsWith(">")) story!.choices.push(choice(line));
   }
 }
+{
+  /** The further stories of each boss: own_<boss>_2, own_<boss>_3 and so on. */
+  const count = new Map(stories.filter((s) => s.scope).map((s) => [s.scope!, 1]));
+  for (let sheets = 1; existsSync(new URL(`scripts/spoils/own-${sheets}.txt`, root)); sheets++) {
+    let boss = "", story: SpoilStory | undefined;
+    for (const line of sheet(`own-${sheets}`)) {
+      if (line.startsWith("= ")) {
+        boss = line.slice(2).trim();
+        if (!count.has(boss)) problems.push(`nieznany boss „${boss}”`);
+      } else if (line.startsWith("# ")) {
+        const [title, text] = line.slice(2).split("|").map((x) => x.trim()), n = (count.get(boss) ?? 0) + 1;
+        count.set(boss, n);
+        stories.push((story = { ...own(boss, title, text), id: `own_${boss}_${n}` }));
+      } else if (line.startsWith(">")) {
+        const made = choice(line);
+        for (const o of [made.success, made.failure].flat()) for (const fx of o?.effects ?? []) if (fx.kind === "item") fx.slot ??= ownSlot(o!.text, made.label, story!.title);
+        story!.choices.push(made);
+      } else problems.push(`niezrozumiały wiersz: ${line}`);
+    }
+  }
+}
 for (const line of sheet("relics")) {
   if (line.startsWith("#")) continue;
   const [id, name, text, income, rarity] = line.split("|").map((x) => x.trim());
@@ -252,7 +287,9 @@ const spoils: SpoilsDef = {
   stories: stories.map((s) => (nexts.has(s.id) ? { ...s, chained: true } : s)), packs, packPlaces, elders,
 };
 if (problems.length) throw new Error(problems.join("\n"));
-write("content/spoils.json", spoils);
+// One story per line keeps a file of two thousand of them light and its changes readable.
+const lines = JSON.stringify({ ...spoils, stories: [] }, null, 2).replace('"stories": []', () => `"stories": [\n${spoils.stories.map((x) => `    ${JSON.stringify(x)}`).join(",\n")}\n  ]`);
+writeFileSync(new URL("public/data/content/spoils.json", root), lines + "\n");
 write("content/relics.json", relics);
 write("content/wilds.json", wilds);
 

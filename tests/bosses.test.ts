@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { readCampaign } from "../src/core/data/compose";
-import { EVENTS_PER_BOSS, validateContent } from "../src/core/data/validate";
+import { EVENTS_PER_BOSS, OWN_EVENTS_PER_BOSS, validateContent } from "../src/core/data/validate";
 import { isElder } from "../src/core/data/spoils";
 import type { ContentDef, GameData } from "../src/core/data/types";
 import { armyPower } from "../src/core/battle/profiles";
@@ -70,6 +70,23 @@ describe("boss content", () => {
       expect(pool.length, m.id).toBeGreaterThanOrEqual(EVENTS_PER_BOSS);
       for (const k of ["loot", "item", "scout", "relic", "awaken"]) expect(kinds.has(k), `${m.id} ${k}`).toBe(true);
       expect(nothing, m.id).toBe(true);
+    }
+  });
+
+  it("every boss has many events of its own, different from everyone else's, and they come up most of the time", () => {
+    const { e } = game();
+    const texts = new Map<string, string>();
+    for (const m of e.spoils.foes.filter((x) => !x.pack)) {
+      const pool = e.spoils.pool(m), own = pool.filter((s) => s.scope === m.id);
+      expect(own.length, m.id).toBeGreaterThanOrEqual(OWN_EVENTS_PER_BOSS);
+      expect(new Set(own.map((s) => s.title)).size, m.id).toBe(own.length);
+      for (const s of own) {
+        expect(texts.get(s.text), s.id).toBeUndefined();
+        texts.set(s.text, s.id);
+        expect(s.choices.length, s.id).toBeGreaterThan(1);
+      }
+      const weight = (list: typeof pool) => list.reduce((a, s) => a + (s.weight ?? 1), 0);
+      expect(weight(own) / weight(pool), m.id).toBeGreaterThan(0.85);
     }
   });
 

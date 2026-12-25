@@ -15,8 +15,8 @@ export type SpoilsCommand =
 
 /** A boss this strong gives exactly what its story says; loot grows with strength from there. */
 const EVEN_STRENGTH = 600;
-/** How often a story written for one monster long ago is told instead of one with choices. */
-const SHORT_EVENT = 0.2;
+/** How often an old short event of the wilds is told instead of a story with choices. */
+const SHORT_EVENT = 0.05;
 /** Under this share of a region's bosses dead, noise only rouses a living boss; past it, the elder hears. */
 const ELDER_HEARS = 0.34;
 /** An army worth this share of an elder's strength keeps it out of a town. */

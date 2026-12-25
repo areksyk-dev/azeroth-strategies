@@ -341,6 +341,8 @@ function validateWilds(content: ContentDef): Issue[] {
 
 /** Every boss must have at least this many different events that may follow its death. */
 export const EVENTS_PER_BOSS = 20;
+/** And at least this many of them belong to that boss alone. */
+export const OWN_EVENTS_PER_BOSS = 6;
 
 function validateSpoils(content: ContentDef): Issue[] {
   const data = content.spoils;
@@ -371,6 +373,9 @@ function validateSpoils(content: ContentDef): Issue[] {
   const any = data.stories.filter((s) => !s.scope && !s.tags?.length).length;
   for (const kind of new Set(content.wilds?.monsters.map((m) => m.kind)))
     if (any + shared(`kind:${kind}`) < EVENTS_PER_BOSS) err("spoils.stories", `Za mało wydarzeń dla gatunku „${kind}”.`);
+  const own = new Map<string, number>();
+  for (const s of data.stories) if (s.scope && !s.chained) own.set(s.scope, (own.get(s.scope) ?? 0) + 1);
+  for (const m of foesOf(content)) if (!m.pack && (own.get(m.id) ?? 0) < OWN_EVENTS_PER_BOSS) err(`spoils.${m.id}`, `Za mało własnych wydarzeń bossa „${m.name}”.`);
   return out;
 }
 

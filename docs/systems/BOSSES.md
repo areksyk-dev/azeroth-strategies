@@ -22,7 +22,9 @@ Zwiadowcy i budowniczowie przechodzą bez walki. Wrogi boss i mniejszy przeciwni
 
 ## Wydarzenia
 
-Po każdym bossie losuje się jedno wydarzenie z wyborami (`StoryBook`, ten sam silnik co w dungeonach). Pula każdego bossa ma ok. 32 pozycje: 1 własna (z dziesięciokrotną wagą), 10 dla gatunku, 5 dla krajobrazu, 16 wspólnych. W 20% przypadków zamiast tego pada stare krótkie wydarzenie z `wilds.json`. Walidator pilnuje minimum 20.
+Po każdym bossie losuje się jedno wydarzenie z wyborami (`StoryBook`, ten sam silnik co w dungeonach). Pula każdego bossa ma ok. 37 pozycji: 6 własnych (tylko dla tego bossa, waga 80 każda), 10 dla gatunku, 5 dla krajobrazu, 16 wspólnych. Własne wypadają w ok. 9 na 10 losowań. W 5% przypadków pada stare krótkie wydarzenie z `wilds.json`. Walidator pilnuje minimum 20 w puli i minimum 6 własnych.
+
+Pierwsze własne wydarzenie bossa jest w `scripts/spoils/bosses-*.txt` (władcy: `elders.txt`, `ancients.txt`), dalsze w `scripts/spoils/own-*.txt`. Żeby dopisać następne, wystarczy dodać pod `= id bossa` kolejny wpis `# Tytuł | tekst` z wyborami i uruchomić `npx tsx scripts/spoils/build.ts`.
 
 Skutki: surowce (rosną z siłą bossa), zwiadowca, przedmiot dla zwiadowców, relikt, premia czasowa, złoże, straty w armii, nic albo przebudzenie. Zwiadowcy i przedmioty trafiają do systemu z `DELVES.md` (`grantScout`, `grantItem`), relikty do `FactionState.items`.
 
