@@ -6,7 +6,7 @@
       "kind": "undead",
       "city": "s_the_dead_scar",
       "hostile": true,
-      "strength": 1700,
+      "strength": 1020,
       "description": "Rycerz bez głowy chodzący tam i z powrotem po martwej bruździe.",
       "events": [
         "ev_undead_rest",
@@ -21,7 +21,7 @@
       "kind": "aquatic",
       "city": "s_greengill_village",
       "hostile": true,
-      "strength": 1450,
+      "strength": 1070,
       "description": "Murlok bijący w muszlę tak głośno, że pękają okna sanktuarium.",
       "events": [
         "ev_murloc_pearls",
@@ -36,7 +36,7 @@
       "kind": "construct",
       "city": "s_suns_reach_armory",
       "hostile": true,
-      "strength": 1800,
+      "strength": 1260,
       "description": "Strażnik zbrojowni, który nie poznaje już hasła.",
       "events": [
         "ev_golem_parts",
@@ -51,7 +51,7 @@
       "kind": "elemental",
       "city": "s_sunwell_outer_gate",
       "hostile": true,
-      "strength": 1900,
+      "strength": 1780,
       "description": "Odłamek światła, parzący każdego, kto spojrzy.",
       "events": [
         "ev_elemental_mana",
@@ -66,7 +66,7 @@
       "kind": "undead",
       "city": "s_the_dead_scar_north",
       "hostile": true,
-      "strength": 1200,
+      "strength": 480,
       "description": "Ghul w koronie z cudzych zębów.",
       "events": [
         "ev_undead_rest",
@@ -81,7 +81,7 @@
       "kind": "humanoid",
       "city": "s_ruins_of_silvermoon",
       "hostile": true,
-      "strength": 1150,
+      "strength": 460,
       "description": "Wygłodzony magią, wciąż każe się tytułować księciem.",
       "events": [
         "ev_captives_freed",
@@ -95,7 +95,7 @@
       "kind": "elemental",
       "city": "s_the_scorched_grove",
       "hostile": true,
-      "strength": 1250,
+      "strength": 780,
       "description": "Drzewo, które pamięta ogień i oddaje go innym.",
       "events": [
         "ev_elemental_mana",
@@ -110,7 +110,7 @@
       "kind": "humanoid",
       "city": "s_zebwatha",
       "hostile": true,
-      "strength": 1350,
+      "strength": 820,
       "description": "Leśny troll polujący tylko podczas nowiu.",
       "events": [
         "ev_captives_freed",
@@ -124,7 +124,7 @@
       "kind": "humanoid",
       "city": "s_torwatha",
       "hostile": true,
-      "strength": 1300,
+      "strength": 800,
       "description": "Rzeźbi totemy z twarzami swoich ofiar.",
       "events": [
         "ev_captives_freed",
@@ -138,7 +138,7 @@
       "kind": "elemental",
       "city": "s_the_living_wood",
       "hostile": false,
-      "strength": 1100,
+      "strength": 710,
       "description": "Stare drzewo, które odpowiada na pytania raz do roku.",
       "events": [
         "ev_elemental_mana",
@@ -153,7 +153,7 @@
       "kind": "dragonkin",
       "city": "s_ley_line_nexus",
       "hostile": true,
-      "strength": 1500,
+      "strength": 1160,
       "description": "Pisklę napęczniałe mocą, świecące jak lampa.",
       "events": [
         "ev_dragon_scales",
@@ -168,7 +168,7 @@
       "kind": "spider",
       "city": "s_nerubian_tunnel",
       "hostile": true,
-      "strength": 1550,
+      "strength": 1840,
       "description": "Kopie korytarze pod wioskami i podnosi je po jednej desce.",
       "events": [
         "ev_spider_silk",
@@ -183,7 +183,7 @@
       "kind": "undead",
       "city": "s_ziggurat_of_whispers",
       "hostile": true,
-      "strength": 1700,
+      "strength": 1970,
       "description": "Mówi tak cicho, że trzeba podejść bliżej, i to jest błąd.",
       "events": [
         "ev_undead_rest",
@@ -198,7 +198,7 @@
       "kind": "aquatic",
       "city": "s_underlight_mines",
       "hostile": true,
-      "strength": 1350,
+      "strength": 1450,
       "description": "Ślepa ryba z zalanych sztolni.",
       "events": [
         "ev_murloc_pearls",
@@ -213,7 +213,7 @@
       "kind": "humanoid",
       "city": "s_hollow_of_amani",
       "hostile": true,
-      "strength": 1450,
+      "strength": 1980,
       "description": "Szaman trolli rozmawiający z niedźwiedziem na ramieniu.",
       "events": [
         "ev_captives_freed",
@@ -227,7 +227,7 @@
       "kind": "beast",
       "city": "s_pestilent_scar",
       "hostile": true,
-      "strength": 1650,
+      "strength": 2720,
       "description": "Czerw, który je ziemię i oddaje zarazę.",
       "events": [
         "ev_beast_pelts",
@@ -242,7 +242,7 @@
       "kind": "humanoid",
       "city": "s_mossflayer_village",
       "hostile": true,
-      "strength": 1600,
+      "strength": 2380,
       "description": "Trollica zamawiająca kości na głosy.",
       "events": [
         "ev_captives_freed",
@@ -256,7 +256,7 @@
       "kind": "spider",
       "city": "s_terrorweb_tunnel",
       "hostile": true,
-      "strength": 1750,
+      "strength": 2840,
       "description": "Jej sieci wiszą w poprzek całego tunelu.",
       "events": [
         "ev_spider_silk",
@@ -271,7 +271,7 @@
       "kind": "spider",
       "city": "s_ixlars_domain",
       "hostile": true,
-      "strength": 1700,
+      "strength": 2780,
       "description": "Pajęczy pan norujący pod wrzosowiskiem.",
       "events": [
         "ev_spider_silk",
@@ -286,7 +286,7 @@
       "kind": "undead",
       "city": "s_deaths_breach",
       "hostile": true,
-      "strength": 1900,
+      "strength": 3340,
       "description": "Jeździec, którego koń ma więcej rozumu od niego.",
       "events": [
         "ev_undead_rest",
@@ -301,7 +301,7 @@
       "kind": "undead",
       "city": "s_stratholme_service_gate",
       "hostile": true,
-      "strength": 1850,
+      "strength": 2660,
       "description": "Rzeźnik odbierający dostawy, których nikt nie zamawiał.",
       "events": [
         "ev_undead_rest",
@@ -316,7 +316,7 @@
       "kind": "humanoid",
       "city": "s_scarlet_enclave_gate",
       "hostile": true,
-      "strength": 1650,
+      "strength": 3010,
       "description": "Fanatyczka dzwoniąca na alarm przy każdym cieniu.",
       "events": [
         "ev_captives_freed",
@@ -330,7 +330,7 @@
       "kind": "elemental",
       "city": "s_fungal_hollow",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2270,
       "description": "Chodzący grzyb o kapeluszu wielkim jak stół.",
       "events": [
         "ev_elemental_mana",
@@ -345,7 +345,7 @@
       "kind": "undead",
       "city": "s_andorhal_silos",
       "hostile": true,
-      "strength": 1450,
+      "strength": 1180,
       "description": "Utkwił w silosie i nauczył się go nosić.",
       "events": [
         "ev_undead_rest",
@@ -360,7 +360,7 @@
       "kind": "undead",
       "city": "s_darrowmere_lake",
       "hostile": true,
-      "strength": 1500,
+      "strength": 1630,
       "description": "Topielec, który pyta o drogę na wyspę.",
       "events": [
         "ev_undead_rest",
@@ -375,7 +375,7 @@
       "kind": "undead",
       "city": "s_scholomance_causeway",
       "hostile": true,
-      "strength": 1650,
+      "strength": 2010,
       "description": "Psi szkielet, posłuszny tylko dzwonkowi na lekcję.",
       "events": [
         "ev_undead_rest",
@@ -390,7 +390,7 @@
       "kind": "humanoid",
       "city": "s_redpine_dell",
       "hostile": true,
-      "strength": 1200,
+      "strength": 1790,
       "description": "Gnoll z toporem ukradzionym drwalom.",
       "events": [
         "ev_captives_freed",
@@ -404,7 +404,7 @@
       "kind": "spider",
       "city": "s_dalsons_orchard",
       "hostile": true,
-      "strength": 1100,
+      "strength": 1300,
       "description": "Pająk o ciele w kształcie jabłka.",
       "events": [
         "ev_spider_silk",
@@ -419,7 +419,7 @@
       "kind": "undead",
       "city": "s_sorrows_edge_cemetery",
       "hostile": true,
-      "strength": 1300,
+      "strength": 1470,
       "description": "Płacze na cudzych pogrzebach i zabiera żałobników.",
       "events": [
         "ev_undead_rest",
@@ -434,7 +434,7 @@
       "kind": "spider",
       "city": "s_night_webs_hollow",
       "hostile": true,
-      "strength": 900,
+      "strength": 1240,
       "description": "Matka jaskini, zazdrosna o każde jajo.",
       "events": [
         "ev_spider_silk",
@@ -449,7 +449,7 @@
       "kind": "beast",
       "city": "s_scythemaw_cave",
       "hostile": true,
-      "strength": 1000,
+      "strength": 1340,
       "description": "Śluzowaty czerw z paszczą jak kosa.",
       "events": [
         "ev_beast_pelts",
@@ -464,7 +464,7 @@
       "kind": "undead",
       "city": "s_ruins_of_lordaeron",
       "hostile": true,
-      "strength": 1450,
+      "strength": 580,
       "description": "Strażnik tronu, na którym nikt nie siedzi.",
       "events": [
         "ev_undead_rest",
@@ -479,7 +479,7 @@
       "kind": "construct",
       "city": "s_undercity_sewers",
       "hostile": true,
-      "strength": 1500,
+      "strength": 760,
       "description": "Zszyty olbrzym czyszczący kanały razem z przechodniami.",
       "events": [
         "ev_golem_parts",
@@ -494,7 +494,7 @@
       "kind": "undead",
       "city": "s_rotbrain_encampment",
       "hostile": true,
-      "strength": 950,
+      "strength": 800,
       "description": "Ghul głoszący kazania o wolności i apetycie.",
       "events": [
         "ev_undead_rest",
@@ -509,7 +509,7 @@
       "kind": "undead",
       "city": "s_tirisfal_pumpkin_farm",
       "hostile": true,
-      "strength": 850,
+      "strength": 880,
       "description": "Dynia, która wstała z grządki.",
       "events": [
         "ev_undead_rest",
@@ -523,7 +523,7 @@
       "kind": "spider",
       "city": "s_hiriwatha_research_station",
       "hostile": true,
-      "strength": 1450,
+      "strength": 3380,
       "description": "Pajęczyca badająca badaczy.",
       "events": [
         "ev_spider_silk",
@@ -538,7 +538,7 @@
       "kind": "humanoid",
       "city": "s_jinthaalor_lower_city",
       "hostile": true,
-      "strength": 1550,
+      "strength": 4070,
       "description": "Troll z drzwiami zamiast tarczy.",
       "events": [
         "ev_captives_freed",
@@ -552,7 +552,7 @@
       "kind": "aquatic",
       "city": "s_overlook_beach",
       "hostile": true,
-      "strength": 1450,
+      "strength": 4220,
       "description": "Morski wąż wciągający łodzie z plaży.",
       "events": [
         "ev_murloc_pearls",
@@ -567,7 +567,7 @@
       "kind": "beast",
       "city": "s_wildhammer_keep",
       "hostile": false,
-      "strength": 1000,
+      "strength": 2320,
       "description": "Stara gryfica, która szkoli jeźdźców dziobem.",
       "events": [
         "ev_beast_pelts",
@@ -582,7 +582,7 @@
       "kind": "beast",
       "city": "s_owlbeast_thicket",
       "hostile": true,
-      "strength": 1200,
+      "strength": 3220,
       "description": "Sowoniedźwiedź, którego słychać w trzech dolinach.",
       "events": [
         "ev_beast_pelts",
@@ -597,7 +597,7 @@
       "kind": "undead",
       "city": "s_forsaken_rear_guard",
       "hostile": true,
-      "strength": 1200,
+      "strength": 1290,
       "description": "Alchemik sprzedający leki na chorobę, którą sam roznosi.",
       "events": [
         "ev_undead_rest",
@@ -612,7 +612,7 @@
       "kind": "beast",
       "city": "s_fenris_keep",
       "hostile": true,
-      "strength": 1250,
+      "strength": 1530,
       "description": "Wilkołak zasiadający na miejscu dawnego pana zamku.",
       "events": [
         "ev_beast_pelts",
@@ -627,7 +627,7 @@
       "kind": "aquatic",
       "city": "s_lordamere_lake",
       "hostile": true,
-      "strength": 1050,
+      "strength": 1160,
       "description": "Żółw o pancerzu z wieżą obserwacyjną z gniazd.",
       "events": [
         "ev_murloc_pearls",
@@ -642,7 +642,7 @@
       "kind": "spider",
       "city": "s_skittering_cavern",
       "hostile": true,
-      "strength": 1150,
+      "strength": 1250,
       "description": "Królowa, której dzieci chodzą równym krokiem.",
       "events": [
         "ev_spider_silk",
@@ -657,7 +657,7 @@
       "kind": "undead",
       "city": "s_rutherwood_estate",
       "hostile": true,
-      "strength": 1200,
+      "strength": 1700,
       "description": "Dziedzic wciąż zapraszający na kolację.",
       "events": [
         "ev_undead_rest",
@@ -671,7 +671,7 @@
       "kind": "elemental",
       "city": "s_sludge_fields",
       "hostile": true,
-      "strength": 1350,
+      "strength": 2320,
       "description": "Góra szlamu, która pamięta, że była polem.",
       "events": [
         "ev_elemental_mana",
@@ -686,7 +686,7 @@
       "kind": "undead",
       "city": "s_purgation_isle",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2660,
       "description": "Skazaniec szukający swojego sędziego.",
       "events": [
         "ev_undead_rest",
@@ -701,7 +701,7 @@
       "kind": "beast",
       "city": "s_the_uplands",
       "hostile": true,
-      "strength": 1150,
+      "strength": 2170,
       "description": "Niedźwiedzica, której wszyscy myśliwi schodzą z drogi.",
       "events": [
         "ev_beast_pelts",
@@ -716,7 +716,7 @@
       "kind": "humanoid",
       "city": "s_durnholde_pits",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2730,
       "description": "Gladiator, który nie uwierzył w zamknięcie areny.",
       "events": [
         "ev_captives_freed",
@@ -730,7 +730,7 @@
       "kind": "humanoid",
       "city": "s_boulderfist_outpost",
       "hostile": true,
-      "strength": 1500,
+      "strength": 3160,
       "description": "Ogr używający ogra jako maczugi.",
       "events": [
         "ev_captives_freed",
@@ -744,7 +744,7 @@
       "kind": "elemental",
       "city": "s_circle_of_outer_binding",
       "hostile": true,
-      "strength": 1650,
+      "strength": 3730,
       "description": "Żywioł burzy na trzech łańcuchach z czterech.",
       "events": [
         "ev_elemental_mana",
@@ -759,7 +759,7 @@
       "kind": "humanoid",
       "city": "s_drywhisker_cave",
       "hostile": true,
-      "strength": 1300,
+      "strength": 3260,
       "description": "Kobold z siedmioma świecami na kapeluszu.",
       "events": [
         "ev_captives_freed",
@@ -773,7 +773,7 @@
       "kind": "aquatic",
       "city": "s_the_drowned_reef",
       "hostile": true,
-      "strength": 1550,
+      "strength": 3080,
       "description": "Syrena z głosem jak róg mgielny.",
       "events": [
         "ev_murloc_pearls",
@@ -788,7 +788,7 @@
       "kind": "undead",
       "city": "s_stromgarde_lower_city",
       "hostile": true,
-      "strength": 1400,
+      "strength": 3000,
       "description": "Ghul w herbowym płaszczu dawnej straży.",
       "events": [
         "ev_undead_rest",
@@ -803,7 +803,7 @@
       "kind": "beast",
       "city": "s_blackwald_crypts",
       "hostile": true,
-      "strength": 1350,
+      "strength": 2840,
       "description": "Wilkołak mieszkający we własnym grobowcu.",
       "events": [
         "ev_beast_pelts",
@@ -818,7 +818,7 @@
       "kind": "humanoid",
       "city": "s_koroths_den",
       "hostile": true,
-      "strength": 1500,
+      "strength": 3070,
       "description": "Ogr, który uparł się odziedziczyć cudzy zamek.",
       "events": [
         "ev_captives_freed",
@@ -832,7 +832,7 @@
       "kind": "beast",
       "city": "s_northern_headlands_mine",
       "hostile": true,
-      "strength": 1250,
+      "strength": 2550,
       "description": "Pantera polująca na światła latarni.",
       "events": [
         "ev_beast_pelts",
@@ -847,7 +847,7 @@
       "kind": "humanoid",
       "city": "s_tempest_bay",
       "hostile": true,
-      "strength": 1350,
+      "strength": 2840,
       "description": "Rozbójniczka zapalająca fałszywe światła na skałach.",
       "events": [
         "ev_captives_freed",
@@ -861,7 +861,7 @@
       "kind": "humanoid",
       "city": "s_the_rebel_cellars",
       "hostile": true,
-      "strength": 1300,
+      "strength": 3330,
       "description": "Zdradził obie strony i obie mu płacą.",
       "events": [
         "ev_captives_freed",
@@ -875,7 +875,7 @@
       "kind": "construct",
       "city": "s_cathedral_quarter",
       "hostile": true,
-      "strength": 1500,
+      "strength": 3550,
       "description": "Rzygacz, który zszedł z dachu po zmroku.",
       "events": [
         "ev_golem_parts",
@@ -890,7 +890,7 @@
       "kind": "demon",
       "city": "s_the_maw_of_madness",
       "hostile": true,
-      "strength": 2100,
+      "strength": 4400,
       "description": "Bezkształtny, mówiący głosem twoich bliskich.",
       "events": [
         "ev_demon_shards",
@@ -905,7 +905,7 @@
       "kind": "demon",
       "city": "s_isoraths_pit",
       "hostile": true,
-      "strength": 2050,
+      "strength": 4330,
       "description": "Macka większa od wieży, wciąż rosnąca.",
       "events": [
         "ev_demon_shards",
@@ -920,7 +920,7 @@
       "kind": "construct",
       "city": "s_elementium_depths",
       "hostile": true,
-      "strength": 2000,
+      "strength": 3550,
       "description": "Golem z metalu, który nie rdzewieje ani nie zapomina.",
       "events": [
         "ev_golem_parts",
@@ -935,7 +935,7 @@
       "kind": "humanoid",
       "city": "s_dragonmaw_corral",
       "hostile": true,
-      "strength": 1850,
+      "strength": 3350,
       "description": "Orczyca łamiąca smoki śpiewem i kijem.",
       "events": [
         "ev_captives_freed",
@@ -949,7 +949,7 @@
       "kind": "humanoid",
       "city": "s_glopguts_warren",
       "hostile": true,
-      "strength": 1750,
+      "strength": 3060,
       "description": "Ogr, który zjadł mapę i teraz zna drogę.",
       "events": [
         "ev_captives_freed",
@@ -963,7 +963,7 @@
       "kind": "dragonkin",
       "city": "s_ruins_of_drakgor",
       "hostile": true,
-      "strength": 2100,
+      "strength": 3510,
       "description": "Czarny smok śpiący na popiele wioski.",
       "events": [
         "ev_dragon_scales",
@@ -978,7 +978,7 @@
       "kind": "undead",
       "city": "s_the_lost_fleet",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2730,
       "description": "Bosman wydający rozkazy zatopionej załodze.",
       "events": [
         "ev_undead_rest",
@@ -993,7 +993,7 @@
       "kind": "aquatic",
       "city": "s_bluegill_reef",
       "hostile": true,
-      "strength": 1300,
+      "strength": 2580,
       "description": "Krab porośnięty tak starym koralem, że mapy zaznaczają go jako skałę.",
       "events": [
         "ev_murloc_pearls",
@@ -1008,7 +1008,7 @@
       "kind": "demon",
       "city": "s_satyrs_moor",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2650,
       "description": "Gra na flecie i czeka, kto przyjdzie zatańczyć.",
       "events": [
         "ev_demon_shards",
@@ -1023,7 +1023,7 @@
       "kind": "elemental",
       "city": "s_greenwardens_bog",
       "hostile": true,
-      "strength": 1350,
+      "strength": 2790,
       "description": "Serce torfowiska w ciele z korzeni.",
       "events": [
         "ev_elemental_mana",
@@ -1038,7 +1038,7 @@
       "kind": "beast",
       "city": "s_the_raptor_nests",
       "hostile": true,
-      "strength": 1250,
+      "strength": 2640,
       "description": "Raptor podkradający jaja innym raptorom.",
       "events": [
         "ev_beast_pelts",
@@ -1053,7 +1053,7 @@
       "kind": "humanoid",
       "city": "s_winterax_hold",
       "hostile": true,
-      "strength": 1600,
+      "strength": 2730,
       "description": "Trolli kapłan, który pije tylko ciepłe.",
       "events": [
         "ev_captives_freed",
@@ -1067,7 +1067,7 @@
       "kind": "humanoid",
       "city": "s_coldtooth_mine",
       "hostile": true,
-      "strength": 1350,
+      "strength": 2270,
       "description": "Kobold z zębami z lodu.",
       "events": [
         "ev_captives_freed",
@@ -1081,7 +1081,7 @@
       "kind": "humanoid",
       "city": "s_slaughter_hollow",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2740,
       "description": "Ogr obwieszony cudzymi tarczami.",
       "events": [
         "ev_captives_freed",
@@ -1095,7 +1095,7 @@
       "kind": "beast",
       "city": "s_frostwolf_keep",
       "hostile": false,
-      "strength": 1400,
+      "strength": 2470,
       "description": "Biała wilczyca, która sama wybiera jeźdźca.",
       "events": [
         "ev_beast_pelts",
@@ -1110,7 +1110,7 @@
       "kind": "undead",
       "city": "s_snowfall_graveyard",
       "hostile": true,
-      "strength": 1700,
+      "strength": 2700,
       "description": "Lodowy duch, który broni cmentarza przed obiema armiami.",
       "events": [
         "ev_undead_rest",
@@ -1125,7 +1125,7 @@
       "kind": "undead",
       "city": "s_d_block",
       "hostile": true,
-      "strength": 1800,
+      "strength": 3120,
       "description": "Topielec z kluczami, których nikt nie chce.",
       "events": [
         "ev_undead_rest",
@@ -1140,7 +1140,7 @@
       "kind": "beast",
       "city": "s_barad_marsh",
       "hostile": true,
-      "strength": 1700,
+      "strength": 3290,
       "description": "Krokodyl, który przegryzł własną obrożę.",
       "events": [
         "ev_beast_pelts",
@@ -1155,7 +1155,7 @@
       "kind": "elemental",
       "city": "s_slagworks_furnace",
       "hostile": true,
-      "strength": 1850,
+      "strength": 3340,
       "description": "Ogień, któremu znudził się piec.",
       "events": [
         "ev_elemental_mana",
@@ -1170,7 +1170,7 @@
       "kind": "humanoid",
       "city": "s_rustberg_bandit_den",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2380,
       "description": "Rzuca nożami po kolei i zawsze wie, ile zostało.",
       "events": [
         "ev_captives_freed",
@@ -1184,7 +1184,7 @@
       "kind": "humanoid",
       "city": "s_frostmane_hovel",
       "hostile": true,
-      "strength": 900,
+      "strength": 1290,
       "description": "Lodowa trollica otulona futrem z trzech niedźwiedzi.",
       "events": [
         "ev_captives_freed",
@@ -1198,7 +1198,7 @@
       "kind": "humanoid",
       "city": "s_coldridge_mine",
       "hostile": true,
-      "strength": 850,
+      "strength": 920,
       "description": "Trogg w koronie z łyżek.",
       "events": [
         "ev_captives_freed",
@@ -1212,7 +1212,7 @@
       "kind": "construct",
       "city": "s_loading_room",
       "hostile": true,
-      "strength": 1150,
+      "strength": 1780,
       "description": "Maszyna, która wciąż ładuje nieistniejące wagoniki.",
       "events": [
         "ev_golem_parts",
@@ -1227,7 +1227,7 @@
       "kind": "beast",
       "city": "s_ice_claw_den",
       "hostile": true,
-      "strength": 950,
+      "strength": 1000,
       "description": "Siwy niedźwiedź z odłamanym harpunem w grzbiecie.",
       "events": [
         "ev_beast_pelts",
@@ -1242,7 +1242,7 @@
       "kind": "undead",
       "city": "s_frozen_reach",
       "hostile": true,
-      "strength": 1050,
+      "strength": 1880,
       "description": "Żeglarz zamarznięty przy sterze, ale nie na stałe.",
       "events": [
         "ev_undead_rest",
@@ -1257,7 +1257,7 @@
       "kind": "elemental",
       "city": "s_shimmer_ridge_caves",
       "hostile": true,
-      "strength": 1000,
+      "strength": 1210,
       "description": "Kryształ lodu, który chodzi za ciepłem.",
       "events": [
         "ev_elemental_mana",
@@ -1272,7 +1272,7 @@
       "kind": "humanoid",
       "city": "s_mogrosh_caverns",
       "hostile": true,
-      "strength": 1250,
+      "strength": 2280,
       "description": "Pyta gości o wagę, zanim poda rękę.",
       "events": [
         "ev_captives_freed",
@@ -1286,7 +1286,7 @@
       "kind": "aquatic",
       "city": "s_loch_drained_bed",
       "hostile": true,
-      "strength": 1200,
+      "strength": 1860,
       "description": "Stwór, któremu zabrano jezioro.",
       "events": [
         "ev_murloc_pearls",
@@ -1301,7 +1301,7 @@
       "kind": "humanoid",
       "city": "s_stonesplinter_quarry",
       "hostile": true,
-      "strength": 1050,
+      "strength": 1120,
       "description": "Trogg modlący się do kilofa.",
       "events": [
         "ev_captives_freed",
@@ -1315,7 +1315,7 @@
       "kind": "humanoid",
       "city": "s_twilight_landing",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2410,
       "description": "Kultystka z laską wykutą z kawałka tamy.",
       "events": [
         "ev_captives_freed",
@@ -1329,7 +1329,7 @@
       "kind": "humanoid",
       "city": "s_the_slag_bridges",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2470,
       "description": "Pobiera opłatę od wchodzących i od spadających.",
       "events": [
         "ev_captives_freed",
@@ -1343,7 +1343,7 @@
       "kind": "spider",
       "city": "s_ember_spider_caves",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2010,
       "description": "Tka nić, która przepala skórę.",
       "events": [
         "ev_spider_silk",
@@ -1358,7 +1358,7 @@
       "kind": "humanoid",
       "city": "s_dark_iron_smelter",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2670,
       "description": "Ciemny krasnolud o rękach z ostygłego żużla.",
       "events": [
         "ev_captives_freed",
@@ -1372,7 +1372,7 @@
       "kind": "beast",
       "city": "s_molten_overlook",
       "hostile": true,
-      "strength": 1550,
+      "strength": 2460,
       "description": "Żółw, który pływa w lawie dla przyjemności.",
       "events": [
         "ev_beast_pelts",
@@ -1387,7 +1387,7 @@
       "kind": "elemental",
       "city": "s_scar_of_the_worldbreaker",
       "hostile": true,
-      "strength": 1700,
+      "strength": 2940,
       "description": "Paszcza z lawy, która otwiera się pod stopami.",
       "events": [
         "ev_elemental_mana",
@@ -1402,7 +1402,7 @@
       "kind": "undead",
       "city": "s_crumbling_fossil_beds",
       "hostile": true,
-      "strength": 1550,
+      "strength": 2880,
       "description": "Szkielet, który zlazł z urwiska.",
       "events": [
         "ev_undead_rest",
@@ -1417,7 +1417,7 @@
       "kind": "construct",
       "city": "s_tomb_of_the_watchers",
       "hostile": true,
-      "strength": 1650,
+      "strength": 2720,
       "description": "Posąg, który mruga raz na sto lat.",
       "events": [
         "ev_golem_parts",
@@ -1432,7 +1432,7 @@
       "kind": "humanoid",
       "city": "s_dustbelch_grotto",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2810,
       "description": "Ogr układający muzykę z żeber.",
       "events": [
         "ev_captives_freed",
@@ -1446,7 +1446,7 @@
       "kind": "dragonkin",
       "city": "s_rheas_hollow",
       "hostile": false,
-      "strength": 1100,
+      "strength": 2460,
       "description": "Samotne smoczątko, które nie boi się ludzi.",
       "events": [
         "ev_dragon_scales",
@@ -1461,7 +1461,7 @@
       "kind": "humanoid",
       "city": "s_blackrock_depths",
       "hostile": true,
-      "strength": 2000,
+      "strength": 3690,
       "description": "Organizuje walki i nie uznaje remisów.",
       "events": [
         "ev_captives_freed",
@@ -1475,7 +1475,7 @@
       "kind": "dragonkin",
       "city": "s_black_drake_roost",
       "hostile": true,
-      "strength": 2100,
+      "strength": 3830,
       "description": "Czarny smok liczący swoje łupy głośno.",
       "events": [
         "ev_dragon_scales",
@@ -1490,7 +1490,7 @@
       "kind": "humanoid",
       "city": "s_skullstone_pit",
       "hostile": true,
-      "strength": 1700,
+      "strength": 3600,
       "description": "Ogr dbający, by piramida miała równe boki.",
       "events": [
         "ev_captives_freed",
@@ -1504,7 +1504,7 @@
       "kind": "elemental",
       "city": "s_altar_of_ancient_flame",
       "hostile": true,
-      "strength": 1850,
+      "strength": 3310,
       "description": "Płomień starszy od góry, w której płonie.",
       "events": [
         "ev_elemental_mana",
@@ -1519,7 +1519,7 @@
       "kind": "humanoid",
       "city": "s_blackrock_warcamp",
       "hostile": true,
-      "strength": 1300,
+      "strength": 2200,
       "description": "Ork, który rozmawia z taranem.",
       "events": [
         "ev_captives_freed",
@@ -1533,7 +1533,7 @@
       "kind": "aquatic",
       "city": "s_lake_everstill",
       "hostile": true,
-      "strength": 1050,
+      "strength": 1210,
       "description": "Węgorz dłuższy od pomostu.",
       "events": [
         "ev_murloc_pearls",
@@ -1548,7 +1548,7 @@
       "kind": "humanoid",
       "city": "s_shalewind_post",
       "hostile": true,
-      "strength": 1200,
+      "strength": 2350,
       "description": "Gnoll z harpunem na linie, choć rzeki tu nie ma.",
       "events": [
         "ev_captives_freed",
@@ -1562,7 +1562,7 @@
       "kind": "beast",
       "city": "s_pool_of_tears",
       "hostile": true,
-      "strength": 1650,
+      "strength": 2620,
       "description": "Krokodyl, który płacze szczerze.",
       "events": [
         "ev_beast_pelts",
@@ -1577,7 +1577,7 @@
       "kind": "elemental",
       "city": "s_marshtide_shipwreck",
       "hostile": true,
-      "strength": 1550,
+      "strength": 2500,
       "description": "Drzewo, które nauczyło się sterować wrakiem.",
       "events": [
         "ev_elemental_mana",
@@ -1592,7 +1592,7 @@
       "kind": "dragonkin",
       "city": "s_dreamers_bough",
       "hostile": true,
-      "strength": 1850,
+      "strength": 2540,
       "description": "Zielony smok lunatykujący od trzech pokoleń.",
       "events": [
         "ev_dragon_scales",
@@ -1607,7 +1607,7 @@
       "kind": "undead",
       "city": "s_beggars_gallows",
       "hostile": true,
-      "strength": 1650,
+      "strength": 1020,
       "description": "Kołysze się w rytm kroków przechodnia.",
       "events": [
         "ev_undead_rest",
@@ -1622,7 +1622,7 @@
       "kind": "undead",
       "city": "s_karazhan_cellars",
       "hostile": true,
-      "strength": 1900,
+      "strength": 1350,
       "description": "Szkielet szukający gwiazd pod ziemią.",
       "events": [
         "ev_undead_rest",
@@ -1637,7 +1637,7 @@
       "kind": "humanoid",
       "city": "s_okrillon_hold",
       "hostile": true,
-      "strength": 1700,
+      "strength": 1490,
       "description": "Orczyca, której miecze same wracają do ręki.",
       "events": [
         "ev_captives_freed",
@@ -1651,7 +1651,7 @@
       "kind": "elemental",
       "city": "s_tainted_forest",
       "hostile": true,
-      "strength": 1600,
+      "strength": 2400,
       "description": "Pień z zieloną krwią zamiast żywicy.",
       "events": [
         "ev_elemental_mana",
@@ -1666,7 +1666,7 @@
       "kind": "construct",
       "city": "s_shattershore_beachhead",
       "hostile": true,
-      "strength": 1850,
+      "strength": 2670,
       "description": "Machina oblężnicza, która wygrała z załogą.",
       "events": [
         "ev_golem_parts",
@@ -1681,7 +1681,7 @@
       "kind": "demon",
       "city": "s_felstorm_point",
       "hostile": true,
-      "strength": 1900,
+      "strength": 2420,
       "description": "Mały demon z dużym piorunochronem.",
       "events": [
         "ev_demon_shards",
@@ -1696,7 +1696,7 @@
       "kind": "humanoid",
       "city": "s_zulmamwe",
       "hostile": true,
-      "strength": 1550,
+      "strength": 2200,
       "description": "Trollica z sakwą przypraw i szerokim uśmiechem.",
       "events": [
         "ev_captives_freed",
@@ -1710,7 +1710,7 @@
       "kind": "aquatic",
       "city": "s_nekmani_wellspring",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2550,
       "description": "Naga pilnująca świętej wody, której sama nie pije.",
       "events": [
         "ev_murloc_pearls",
@@ -1725,7 +1725,7 @@
       "kind": "humanoid",
       "city": "s_bloodsail_compound",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2490,
       "description": "Dzieli łupy sprawiedliwie, pięścią.",
       "events": [
         "ev_captives_freed",
@@ -1739,7 +1739,7 @@
       "kind": "undead",
       "city": "s_spirit_den",
       "hostile": true,
-      "strength": 1650,
+      "strength": 2310,
       "description": "Duch kota, który nie zostawia śladów, tylko chłód.",
       "events": [
         "ev_undead_rest",
@@ -1754,7 +1754,7 @@
       "kind": "beast",
       "city": "s_raptor_bluff",
       "hostile": true,
-      "strength": 1450,
+      "strength": 1850,
       "description": "Raptor, który otwiera zamki pazurem.",
       "events": [
         "ev_beast_pelts",
@@ -1769,7 +1769,7 @@
       "kind": "aquatic",
       "city": "s_venture_oil_rig",
       "hostile": true,
-      "strength": 1550,
+      "strength": 2200,
       "description": "Ośmiornica, która polubiła smak ropy.",
       "events": [
         "ev_murloc_pearls",
@@ -1784,7 +1784,7 @@
       "kind": "beast",
       "city": "s_tiger_hollow",
       "hostile": false,
-      "strength": 1250,
+      "strength": 1870,
       "description": "Siwy tygrys obchodzący pułapki z grzeczności.",
       "events": [
         "ev_beast_pelts",
@@ -1799,7 +1799,7 @@
       "kind": "spider",
       "city": "s_shadowthread_cave",
       "hostile": true,
-      "strength": 750,
+      "strength": 1010,
       "description": "Pajęczyca utkana jakby z samego zmierzchu.",
       "events": [
         "ev_spider_silk",
@@ -1814,7 +1814,7 @@
       "kind": "demon",
       "city": "s_fel_rock",
       "hostile": true,
-      "strength": 800,
+      "strength": 730,
       "description": "Podpala liście, żeby zobaczyć, czy ktoś przyjdzie.",
       "events": [
         "ev_demon_shards",
@@ -1829,7 +1829,7 @@
       "kind": "humanoid",
       "city": "s_gnarlpine_hold",
       "hostile": true,
-      "strength": 950,
+      "strength": 840,
       "description": "Furbolg, który pamięta słowa, ale tylko te złe.",
       "events": [
         "ev_captives_freed",
@@ -1843,7 +1843,7 @@
       "kind": "undead",
       "city": "s_banethil_barrow_den",
       "hostile": true,
-      "strength": 1100,
+      "strength": 930,
       "description": "Sen, który wyszedł z głowy śpiącego.",
       "events": [
         "ev_undead_rest",
@@ -1858,7 +1858,7 @@
       "kind": "elemental",
       "city": "s_teldrassil_root_caves",
       "hostile": true,
-      "strength": 900,
+      "strength": 800,
       "description": "Żywica żywsza, niż powinna.",
       "events": [
         "ev_elemental_mana",
@@ -1873,7 +1873,7 @@
       "kind": "aquatic",
       "city": "s_wrathscale_point",
       "hostile": true,
-      "strength": 900,
+      "strength": 770,
       "description": "Naga zbierająca kryształy na koronę.",
       "events": [
         "ev_murloc_pearls",
@@ -1888,7 +1888,7 @@
       "kind": "beast",
       "city": "s_nestlewood_thicket",
       "hostile": true,
-      "strength": 800,
+      "strength": 700,
       "description": "Sowa o dwóch dziobach i jednym apetycie.",
       "events": [
         "ev_beast_pelts",
@@ -1903,7 +1903,7 @@
       "kind": "beast",
       "city": "s_menagerie_wreckage",
       "hostile": true,
-      "strength": 950,
+      "strength": 640,
       "description": "Obcy drapieżnik, który sam otworzył klatkę.",
       "events": [
         "ev_beast_pelts",
@@ -1918,7 +1918,7 @@
       "kind": "humanoid",
       "city": "s_traitors_cove",
       "hostile": true,
-      "strength": 1000,
+      "strength": 670,
       "description": "Szpieg w niebieskiej farbie, którą spłukał deszcz.",
       "events": [
         "ev_captives_freed",
@@ -1932,7 +1932,7 @@
       "kind": "demon",
       "city": "s_axxarien_caves",
       "hostile": true,
-      "strength": 1100,
+      "strength": 1120,
       "description": "Satyr szepczący do czerwonych kryształów.",
       "events": [
         "ev_demon_shards",
@@ -1947,7 +1947,7 @@
       "kind": "aquatic",
       "city": "s_bloodcurse_isle",
       "hostile": true,
-      "strength": 1250,
+      "strength": 1230,
       "description": "Służka królowej, śpiewająca statkom na dobranoc.",
       "events": [
         "ev_murloc_pearls",
@@ -1962,7 +1962,7 @@
       "kind": "beast",
       "city": "s_the_crimson_reach",
       "hostile": true,
-      "strength": 1050,
+      "strength": 1260,
       "description": "Pancerz ma czerwony, i nie od farby.",
       "events": [
         "ev_beast_pelts",
@@ -1977,7 +1977,7 @@
       "kind": "elemental",
       "city": "s_the_foul_pool",
       "hostile": true,
-      "strength": 1150,
+      "strength": 970,
       "description": "Woda, która zachorowała i się obraziła.",
       "events": [
         "ev_elemental_mana",
@@ -1992,7 +1992,7 @@
       "kind": "elemental",
       "city": "s_eye_of_the_vortex",
       "hostile": true,
-      "strength": 1450,
+      "strength": 1290,
       "description": "Kawałek huraganu, który nie umie przestać.",
       "events": [
         "ev_elemental_mana",
@@ -2007,7 +2007,7 @@
       "kind": "humanoid",
       "city": "s_shatterspear_war_camp",
       "hostile": true,
-      "strength": 1350,
+      "strength": 1430,
       "description": "Trollica z włócznią o jedenastu nacięciach.",
       "events": [
         "ev_captives_freed",
@@ -2021,7 +2021,7 @@
       "kind": "aquatic",
       "city": "s_nazjvel",
       "hostile": true,
-      "strength": 1300,
+      "strength": 1610,
       "description": "Naga budząca przypływ o niewłaściwej porze.",
       "events": [
         "ev_murloc_pearls",
@@ -2036,7 +2036,7 @@
       "kind": "undead",
       "city": "s_beached_leviathan",
       "hostile": true,
-      "strength": 1500,
+      "strength": 1110,
       "description": "Zjawa morskiego potwora płynąca w powietrzu.",
       "events": [
         "ev_undead_rest",
@@ -2051,7 +2051,7 @@
       "kind": "elemental",
       "city": "s_withering_thicket",
       "hostile": true,
-      "strength": 1100,
+      "strength": 880,
       "description": "Ciernie, które rosną w stronę kroków.",
       "events": [
         "ev_elemental_mana",
@@ -2066,7 +2066,7 @@
       "kind": "construct",
       "city": "s_barrow_deeps_descent",
       "hostile": true,
-      "strength": 1500,
+      "strength": 4530,
       "description": "Strażnik więzienia, w którym nie ma już więźnia.",
       "events": [
         "ev_golem_parts",
@@ -2081,7 +2081,7 @@
       "kind": "beast",
       "city": "s_stag_meadow",
       "hostile": false,
-      "strength": 1200,
+      "strength": 3670,
       "description": "Jeleń, za którym podążają świetliki.",
       "events": [
         "ev_beast_pelts",
@@ -2096,7 +2096,7 @@
       "kind": "demon",
       "city": "s_jadefire_glen",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2560,
       "description": "Satyr, którego przyjęcia nigdy się nie kończą.",
       "events": [
         "ev_demon_shards",
@@ -2111,7 +2111,7 @@
       "kind": "humanoid",
       "city": "s_shadow_hold",
       "hostile": true,
-      "strength": 1550,
+      "strength": 2980,
       "description": "Czarnoksiężnik z listą imion demonów i jednym błędem.",
       "events": [
         "ev_captives_freed",
@@ -2125,7 +2125,7 @@
       "kind": "elemental",
       "city": "s_irontree_clearing",
       "hostile": true,
-      "strength": 1500,
+      "strength": 3360,
       "description": "Spaczony ent depczący piły.",
       "events": [
         "ev_elemental_mana",
@@ -2140,7 +2140,7 @@
       "kind": "demon",
       "city": "s_felfire_crater",
       "hostile": true,
-      "strength": 1700,
+      "strength": 3040,
       "description": "Zielono płonący głaz, który wstał z krateru.",
       "events": [
         "ev_demon_shards",
@@ -2155,7 +2155,7 @@
       "kind": "humanoid",
       "city": "s_deadwood_den",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2630,
       "description": "Furbolg, który nikogo już nie uważa za przyjaciela.",
       "events": [
         "ev_captives_freed",
@@ -2169,7 +2169,7 @@
       "kind": "humanoid",
       "city": "s_winterfall_den",
       "hostile": true,
-      "strength": 1650,
+      "strength": 4830,
       "description": "Furbolg pijący gorzałkę ze źródła, którego lepiej nie znać.",
       "events": [
         "ev_captives_freed",
@@ -2183,7 +2183,7 @@
       "kind": "dragonkin",
       "city": "s_moon_horror_den",
       "hostile": true,
-      "strength": 1850,
+      "strength": 5060,
       "description": "Dwie głowy kłócą się, która zje pierwsza.",
       "events": [
         "ev_dragon_scales",
@@ -2198,7 +2198,7 @@
       "kind": "elemental",
       "city": "s_frostmaul_heights",
       "hostile": true,
-      "strength": 2000,
+      "strength": 5800,
       "description": "Lodowy olbrzym z lodowcem zamiast brody.",
       "events": [
         "ev_elemental_mana",
@@ -2213,7 +2213,7 @@
       "kind": "undead",
       "city": "s_keltheril_ghost_quarter",
       "hostile": true,
-      "strength": 1700,
+      "strength": 4570,
       "description": "Szlachcianka szukająca balu pod lodem.",
       "events": [
         "ev_undead_rest",
@@ -2228,7 +2228,7 @@
       "kind": "beast",
       "city": "s_wintersaber_trail",
       "hostile": false,
-      "strength": 1450,
+      "strength": 4220,
       "description": "Biały kocur, który odprowadza zagubionych do drogi.",
       "events": [
         "ev_beast_pelts",
@@ -2243,7 +2243,7 @@
       "kind": "construct",
       "city": "s_orgrimmar_rocketway",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2980,
       "description": "Maszynka, która odkręca śruby podczas jazdy.",
       "events": [
         "ev_golem_parts",
@@ -2258,7 +2258,7 @@
       "kind": "aquatic",
       "city": "s_ruins_of_arkkoran",
       "hostile": true,
-      "strength": 1600,
+      "strength": 3440,
       "description": "Homar w zbroi elfiego kapitana.",
       "events": [
         "ev_murloc_pearls",
@@ -2273,7 +2273,7 @@
       "kind": "elemental",
       "city": "s_storm_cliffs",
       "hostile": true,
-      "strength": 1950,
+      "strength": 3810,
       "description": "Morski olbrzym, który łapie pioruny w sieć.",
       "events": [
         "ev_elemental_mana",
@@ -2288,7 +2288,7 @@
       "kind": "demon",
       "city": "s_haldarr_encampment",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2630,
       "description": "Satyr sprzedający mapy do samego siebie.",
       "events": [
         "ev_demon_shards",
@@ -2303,7 +2303,7 @@
       "kind": "beast",
       "city": "s_secret_lab",
       "hostile": true,
-      "strength": 1650,
+      "strength": 3050,
       "description": "Dziesięć poprzednich zjadł.",
       "events": [
         "ev_beast_pelts",
@@ -2318,7 +2318,7 @@
       "kind": "dragonkin",
       "city": "s_tower_of_eldara",
       "hostile": true,
-      "strength": 1750,
+      "strength": 3850,
       "description": "Błękitny smok czytający przez okno wieży.",
       "events": [
         "ev_dragon_scales",
@@ -2333,7 +2333,7 @@
       "kind": "beast",
       "city": "s_the_howling_vale",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2430,
       "description": "Wilk, na którego głos milknie cała dolina.",
       "events": [
         "ev_beast_pelts",
@@ -2348,7 +2348,7 @@
       "kind": "demon",
       "city": "s_xavian",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2640,
       "description": "Satyr pamiętający, jak był elfem, i śmiejący się z tego.",
       "events": [
         "ev_demon_shards",
@@ -2363,7 +2363,7 @@
       "kind": "demon",
       "city": "s_demon_fall_canyon",
       "hostile": true,
-      "strength": 1700,
+      "strength": 2090,
       "description": "Strażnik demona, który nie przyjął do wiadomości klęski.",
       "events": [
         "ev_demon_shards",
@@ -2378,7 +2378,7 @@
       "kind": "elemental",
       "city": "s_thunder_peak",
       "hostile": true,
-      "strength": 1650,
+      "strength": 2750,
       "description": "Władca wulkanu, który ma dopiero kilka lat.",
       "events": [
         "ev_elemental_mana",
@@ -2393,7 +2393,7 @@
       "kind": "humanoid",
       "city": "s_thistlefur_hold",
       "hostile": true,
-      "strength": 1200,
+      "strength": 2050,
       "description": "Furbolg z pazurami pomalowanymi na czerwono.",
       "events": [
         "ev_captives_freed",
@@ -2407,7 +2407,7 @@
       "kind": "undead",
       "city": "s_ruins_of_ordilaran",
       "hostile": true,
-      "strength": 1250,
+      "strength": 1880,
       "description": "Uczony duch, który poprawia wymowę ofiar.",
       "events": [
         "ev_undead_rest",
@@ -2422,7 +2422,7 @@
       "kind": "humanoid",
       "city": "s_windshear_mine",
       "hostile": true,
-      "strength": 1200,
+      "strength": 2140,
       "description": "Kobold, który sam ogłosił się dyrektorem.",
       "events": [
         "ev_captives_freed",
@@ -2436,7 +2436,7 @@
       "kind": "elemental",
       "city": "s_battlescar_valley",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2240,
       "description": "Zielona chmura, która została po wybuchu.",
       "events": [
         "ev_elemental_mana",
@@ -2451,7 +2451,7 @@
       "kind": "spider",
       "city": "s_sishir_canyon",
       "hostile": true,
-      "strength": 1350,
+      "strength": 2070,
       "description": "Rozwiesza kokony według wielkości.",
       "events": [
         "ev_spider_silk",
@@ -2466,7 +2466,7 @@
       "kind": "humanoid",
       "city": "s_grimtotem_post",
       "hostile": true,
-      "strength": 1300,
+      "strength": 1350,
       "description": "Wiesza na totemach imiona zdrajców.",
       "events": [
         "ev_captives_freed",
@@ -2480,7 +2480,7 @@
       "kind": "beast",
       "city": "s_unearthed_grounds",
       "hostile": true,
-      "strength": 1400,
+      "strength": 1880,
       "description": "Wykluł się z jaja sprzed tysiąca lat, głodny.",
       "events": [
         "ev_beast_pelts",
@@ -2495,7 +2495,7 @@
       "kind": "aquatic",
       "city": "s_slitherblade_shore",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2640,
       "description": "Wódz nag, który ściąga podatek od przypływu.",
       "events": [
         "ev_murloc_pearls",
@@ -2510,7 +2510,7 @@
       "kind": "humanoid",
       "city": "s_magram_territory",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2570,
       "description": "Centaur, którego kopyta słychać o świcie.",
       "events": [
         "ev_captives_freed",
@@ -2524,7 +2524,7 @@
       "kind": "demon",
       "city": "s_shokthokar",
       "hostile": true,
-      "strength": 1750,
+      "strength": 3200,
       "description": "Demon trzymający portal uchylony stopą.",
       "events": [
         "ev_demon_shards",
@@ -2539,7 +2539,7 @@
       "kind": "undead",
       "city": "s_tomb_of_khan_terramok",
       "hostile": true,
-      "strength": 1650,
+      "strength": 3070,
       "description": "Chan centaurów, który nie uznaje następców.",
       "events": [
         "ev_undead_rest",
@@ -2554,7 +2554,7 @@
       "kind": "demon",
       "city": "s_hatefury_grotto",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2310,
       "description": "Satyr w masce, pod którą jest druga maska.",
       "events": [
         "ev_demon_shards",
@@ -2569,7 +2569,7 @@
       "kind": "construct",
       "city": "s_zalazanes_hollow",
       "hostile": true,
-      "strength": 950,
+      "strength": 1550,
       "description": "Kukła wielkości człowieka, która chodzi nocą.",
       "events": [
         "ev_golem_parts",
@@ -2584,7 +2584,7 @@
       "kind": "beast",
       "city": "s_thunder_ridge",
       "hostile": true,
-      "strength": 850,
+      "strength": 460,
       "description": "Jaszczur, od którego stają włosy.",
       "events": [
         "ev_beast_pelts",
@@ -2599,7 +2599,7 @@
       "kind": "humanoid",
       "city": "s_burning_blade_coven",
       "hostile": true,
-      "strength": 900,
+      "strength": 930,
       "description": "Kultysta z imponującym cieniem i słabą pamięcią.",
       "events": [
         "ev_captives_freed",
@@ -2613,7 +2613,7 @@
       "kind": "aquatic",
       "city": "s_deadeye_shore",
       "hostile": true,
-      "strength": 800,
+      "strength": 700,
       "description": "Krab z jednym okiem i długą urazą.",
       "events": [
         "ev_murloc_pearls",
@@ -2628,7 +2628,7 @@
       "kind": "humanoid",
       "city": "s_razorwind_canyon",
       "hostile": true,
-      "strength": 1000,
+      "strength": 670,
       "description": "Harpia wieszająca w klatkach śpiewaków.",
       "events": [
         "ev_captives_freed",
@@ -2642,7 +2642,7 @@
       "kind": "humanoid",
       "city": "s_dreadmist_den",
       "hostile": true,
-      "strength": 1300,
+      "strength": 1430,
       "description": "Śni na głos cudze śmierci.",
       "events": [
         "ev_captives_freed",
@@ -2656,7 +2656,7 @@
       "kind": "humanoid",
       "city": "s_agamagor",
       "hostile": true,
-      "strength": 1450,
+      "strength": 1320,
       "description": "Kwilboar w koronie z żywych cierni.",
       "events": [
         "ev_captives_freed",
@@ -2670,7 +2670,7 @@
       "kind": "beast",
       "city": "s_lushwater_oasis",
       "hostile": true,
-      "strength": 1100,
+      "strength": 1080,
       "description": "Krokodyl, w którego grzbiecie rosną lilie.",
       "events": [
         "ev_beast_pelts",
@@ -2685,7 +2685,7 @@
       "kind": "beast",
       "city": "s_the_overgrowth",
       "hostile": true,
-      "strength": 1600,
+      "strength": 1420,
       "description": "Trzy głowy, każda w innym krzaku.",
       "events": [
         "ev_beast_pelts",
@@ -2700,7 +2700,7 @@
       "kind": "humanoid",
       "city": "s_frazzlecraz_motherlode",
       "hostile": true,
-      "strength": 1250,
+      "strength": 1830,
       "description": "Siedzi na dynamicie, bo jest ciepły.",
       "events": [
         "ev_captives_freed",
@@ -2714,7 +2714,7 @@
       "kind": "spider",
       "city": "s_silithid_mound",
       "hostile": true,
-      "strength": 1500,
+      "strength": 1360,
       "description": "Owad, który wykopał własną górę.",
       "events": [
         "ev_spider_silk",
@@ -2729,7 +2729,7 @@
       "kind": "humanoid",
       "city": "s_fray_island",
       "hostile": true,
-      "strength": 1550,
+      "strength": 1170,
       "description": "Przegrał raz i od tej pory nie schodzi z wyspy.",
       "events": [
         "ev_captives_freed",
@@ -2743,7 +2743,7 @@
       "kind": "beast",
       "city": "s_kodo_graze",
       "hostile": false,
-      "strength": 1300,
+      "strength": 1430,
       "description": "Najstarszy kodo sawanny, z gniazdem na rogu.",
       "events": [
         "ev_beast_pelts",
@@ -2758,7 +2758,7 @@
       "kind": "humanoid",
       "city": "s_brambleblade_ravine",
       "hostile": true,
-      "strength": 800,
+      "strength": 1040,
       "description": "Kwilboar zszywający ścieżki kolcami.",
       "events": [
         "ev_captives_freed",
@@ -2772,7 +2772,7 @@
       "kind": "humanoid",
       "city": "s_windfury_ridge",
       "hostile": true,
-      "strength": 900,
+      "strength": 790,
       "description": "Harpia, której krzyk zrywa namioty.",
       "events": [
         "ev_captives_freed",
@@ -2786,7 +2786,7 @@
       "kind": "humanoid",
       "city": "s_palemane_cave",
       "hostile": true,
-      "strength": 850,
+      "strength": 920,
       "description": "Gnoll węszący kolację na odległość dnia drogi.",
       "events": [
         "ev_captives_freed",
@@ -2800,7 +2800,7 @@
       "kind": "beast",
       "city": "s_swoops_perch",
       "hostile": false,
-      "strength": 1000,
+      "strength": 860,
       "description": "Wielki ptak, któremu taureni zostawiają pióra.",
       "events": [
         "ev_beast_pelts",
@@ -2815,7 +2815,7 @@
       "kind": "construct",
       "city": "s_the_venture_co_lumber_site",
       "hostile": true,
-      "strength": 1100,
+      "strength": 740,
       "description": "Goblińska piła, której operator dawno wysiadł.",
       "events": [
         "ev_golem_parts",
@@ -2830,7 +2830,7 @@
       "kind": "dragonkin",
       "city": "s_emberstrifes_den",
       "hostile": true,
-      "strength": 1950,
+      "strength": 2230,
       "description": "Czarny smoczy strażnik o manierach dworzanina.",
       "events": [
         "ev_dragon_scales",
@@ -2845,7 +2845,7 @@
       "kind": "spider",
       "city": "s_darkmist_cavern",
       "hostile": true,
-      "strength": 1350,
+      "strength": 1280,
       "description": "Czarna wdowa utkana z mgły i cierpliwości.",
       "events": [
         "ev_spider_silk",
@@ -2860,7 +2860,7 @@
       "kind": "beast",
       "city": "s_bloodfen_burrow",
       "hostile": true,
-      "strength": 1300,
+      "strength": 1070,
       "description": "Raptor budzący całe bagno przed świtem.",
       "events": [
         "ev_beast_pelts",
@@ -2875,7 +2875,7 @@
       "kind": "beast",
       "city": "s_the_quagmire",
       "hostile": true,
-      "strength": 1250,
+      "strength": 1210,
       "description": "Ropucha, która połknęła dzwon i dzwoni przy skokach.",
       "events": [
         "ev_beast_pelts",
@@ -2890,7 +2890,7 @@
       "kind": "undead",
       "city": "s_witch_hill",
       "hostile": true,
-      "strength": 1400,
+      "strength": 630,
       "description": "Lalka z płotu, która zeszła po ubranie.",
       "events": [
         "ev_undead_rest",
@@ -2905,7 +2905,7 @@
       "kind": "beast",
       "city": "s_dreadmurk_lagoon",
       "hostile": true,
-      "strength": 1550,
+      "strength": 1020,
       "description": "Każda głowa ma ulubiony gatunek ryby.",
       "events": [
         "ev_beast_pelts",
@@ -2920,7 +2920,7 @@
       "kind": "humanoid",
       "city": "s_gordunni_mound",
       "hostile": true,
-      "strength": 1700,
+      "strength": 2940,
       "description": "Dwugłowy ogr: jedna głowa zna zaklęcia, a druga je psuje.",
       "events": [
         "ev_captives_freed",
@@ -2934,7 +2934,7 @@
       "kind": "beast",
       "city": "s_feral_scar_cave",
       "hostile": true,
-      "strength": 1600,
+      "strength": 3410,
       "description": "Biały yeti ozdabiający jamę czaszkami jeleni.",
       "events": [
         "ev_beast_pelts",
@@ -2949,7 +2949,7 @@
       "kind": "dragonkin",
       "city": "s_oneiros",
       "hostile": true,
-      "strength": 1850,
+      "strength": 3630,
       "description": "Smok, który walczy z zamkniętymi oczami.",
       "events": [
         "ev_dragon_scales",
@@ -2964,7 +2964,7 @@
       "kind": "spider",
       "city": "s_zukkash_hive",
       "hostile": true,
-      "strength": 1650,
+      "strength": 2880,
       "description": "Zbiera żywe zapasy na zimę, której tu nie ma.",
       "events": [
         "ev_spider_silk",
@@ -2979,7 +2979,7 @@
       "kind": "elemental",
       "city": "s_sea_giant_reef",
       "hostile": true,
-      "strength": 1900,
+      "strength": 4060,
       "description": "Morski olbrzym, który sieje rafę kamień po kamieniu.",
       "events": [
         "ev_elemental_mana",
@@ -2994,7 +2994,7 @@
       "kind": "humanoid",
       "city": "s_splithoof_hold",
       "hostile": true,
-      "strength": 1350,
+      "strength": 2610,
       "description": "Centaur z pękiem kluczy bez zamków.",
       "events": [
         "ev_captives_freed",
@@ -3008,7 +3008,7 @@
       "kind": "beast",
       "city": "s_highperch_eyrie",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2760,
       "description": "Wywerna, której nikt nie osiodłał dwa razy.",
       "events": [
         "ev_beast_pelts",
@@ -3023,7 +3023,7 @@
       "kind": "humanoid",
       "city": "s_twilight_bulwark",
       "hostile": true,
-      "strength": 1550,
+      "strength": 2900,
       "description": "Prorok, który przesuwa datę końca świata co tydzień.",
       "events": [
         "ev_captives_freed",
@@ -3037,7 +3037,7 @@
       "kind": "undead",
       "city": "s_tirths_haunt",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2690,
       "description": "Goniec z przesyłką, której adresat nie żyje od lat.",
       "events": [
         "ev_undead_rest",
@@ -3052,7 +3052,7 @@
       "kind": "spider",
       "city": "s_rockwall_oasis",
       "hostile": true,
-      "strength": 1300,
+      "strength": 2410,
       "description": "Skorpion wygrzewający się na każdym suchym siodle.",
       "events": [
         "ev_spider_silk",
@@ -3067,7 +3067,7 @@
       "kind": "spider",
       "city": "s_the_noxious_lair",
       "hostile": true,
-      "strength": 1750,
+      "strength": 3590,
       "description": "Owadzi pan, którego klekot rozumieją trolle.",
       "events": [
         "ev_spider_silk",
@@ -3082,7 +3082,7 @@
       "kind": "construct",
       "city": "s_the_rusted_freighter",
       "hostile": true,
-      "strength": 1600,
+      "strength": 3520,
       "description": "Maszyna okrętowa, która wciąż trzyma kurs.",
       "events": [
         "ev_golem_parts",
@@ -3097,7 +3097,7 @@
       "kind": "construct",
       "city": "s_uldum_obelisk_field",
       "hostile": true,
-      "strength": 1950,
+      "strength": 4460,
       "description": "Kamienny strażnik z głową sokoła.",
       "events": [
         "ev_golem_parts",
@@ -3112,7 +3112,7 @@
       "kind": "humanoid",
       "city": "s_zalashjis_den",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2760,
       "description": "Troll, który pije tylko wodę z kaktusów i cudzych bukłaków.",
       "events": [
         "ev_captives_freed",
@@ -3126,7 +3126,7 @@
       "kind": "beast",
       "city": "s_tanaris_dune_sea",
       "hostile": true,
-      "strength": 1650,
+      "strength": 3430,
       "description": "Ptak, którego cień myli się z chmurą.",
       "events": [
         "ev_beast_pelts",
@@ -3141,7 +3141,7 @@
       "kind": "elemental",
       "city": "s_thistleshrub_oasis",
       "hostile": true,
-      "strength": 1500,
+      "strength": 3660,
       "description": "Kaktus w kapeluszu ostatniego podróżnego.",
       "events": [
         "ev_elemental_mana",
@@ -3156,7 +3156,7 @@
       "kind": "elemental",
       "city": "s_fire_plume_caldera",
       "hostile": true,
-      "strength": 1950,
+      "strength": 5720,
       "description": "Żywioł pilnujący środka krateru w kraterze.",
       "events": [
         "ev_elemental_mana",
@@ -3171,7 +3171,7 @@
       "kind": "beast",
       "city": "s_devilsaur_crossing",
       "hostile": true,
-      "strength": 2100,
+      "strength": 5600,
       "description": "Najpierw słychać ptaki milknące, potem kroki.",
       "events": [
         "ev_beast_pelts",
@@ -3186,7 +3186,7 @@
       "kind": "spider",
       "city": "s_gorishi_hive",
       "hostile": true,
-      "strength": 1950,
+      "strength": 5090,
       "description": "Królowa kopca, której boi się nawet dżungla.",
       "events": [
         "ev_spider_silk",
@@ -3201,7 +3201,7 @@
       "kind": "beast",
       "city": "s_alcove_of_the_gorillas",
       "hostile": true,
-      "strength": 1600,
+      "strength": 4750,
       "description": "Goryl zasiadający za kamiennym stołem.",
       "events": [
         "ev_beast_pelts",
@@ -3216,7 +3216,7 @@
       "kind": "elemental",
       "city": "s_bloodpetal_grove",
       "hostile": true,
-      "strength": 1500,
+      "strength": 4880,
       "description": "Kwiat, który kłania się przed ugryzieniem.",
       "events": [
         "ev_elemental_mana",
@@ -3231,7 +3231,7 @@
       "kind": "beast",
       "city": "s_diemetradon_wallow",
       "hostile": true,
-      "strength": 1550,
+      "strength": 4280,
       "description": "Jaszczur o grzbietowym żaglu w barwach zachodu.",
       "events": [
         "ev_beast_pelts",
@@ -3246,7 +3246,7 @@
       "kind": "spider",
       "city": "s_the_swarming_pillar",
       "hostile": true,
-      "strength": 1900,
+      "strength": 6180,
       "description": "Ostrza zamiast nóg, a nóg ma dwanaście.",
       "events": [
         "ev_spider_silk",
@@ -3261,7 +3261,7 @@
       "kind": "undead",
       "city": "s_the_bones_of_grakkarond",
       "hostile": true,
-      "strength": 2050,
+      "strength": 7240,
       "description": "Szpik olbrzyma, który chce odzyskać kości.",
       "events": [
         "ev_undead_rest",
@@ -3276,7 +3276,7 @@
       "kind": "humanoid",
       "city": "s_twilight_post",
       "hostile": true,
-      "strength": 1750,
+      "strength": 6020,
       "description": "Budzi kamienie wiatru i nie umie ich uśpić.",
       "events": [
         "ev_captives_freed",
@@ -3290,7 +3290,7 @@
       "kind": "construct",
       "city": "s_temple_gates_of_ahnqiraj",
       "hostile": true,
-      "strength": 2200,
+      "strength": 8140,
       "description": "Obsydianowy strażnik, który czeka na uderzenie w gong.",
       "events": [
         "ev_golem_parts",
@@ -3305,7 +3305,7 @@
       "kind": "elemental",
       "city": "s_crystalline_dunes",
       "hostile": true,
-      "strength": 1800,
+      "strength": 6570,
       "description": "Wir piasku i błękitnego szkła.",
       "events": [
         "ev_elemental_mana",
@@ -3320,7 +3320,7 @@
       "kind": "spider",
       "city": "s_hiveashi_spire",
       "hostile": true,
-      "strength": 1850,
+      "strength": 6490,
       "description": "Dowodzi rojem ze szczytu wieży.",
       "events": [
         "ev_spider_silk",
@@ -3335,7 +3335,7 @@
       "kind": "humanoid",
       "city": "s_amani_foothills",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2230,
       "description": "Troll, który zostawia ofierze dwadzieścia kroków przewagi.",
       "events": [
         "ev_captives_freed",
@@ -3349,7 +3349,7 @@
       "kind": "undead",
       "city": "s_bleeding_shore",
       "hostile": true,
-      "strength": 1300,
+      "strength": 1410,
       "description": "Topielec wychodzący z wody razem z przypływem.",
       "events": [
         "ev_undead_rest",
@@ -3364,7 +3364,7 @@
       "kind": "beast",
       "city": "s_crossroads_gallows",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2340,
       "description": "Wielka wrona, która zna nazwiska skazanych.",
       "events": [
         "ev_beast_pelts",
@@ -3379,7 +3379,7 @@
       "kind": "undead",
       "city": "s_the_hollow_orchard",
       "hostile": true,
-      "strength": 950,
+      "strength": 660,
       "description": "Sadownik z kosą, wciąż czekający na zbiory.",
       "events": [
         "ev_undead_rest",
@@ -3394,7 +3394,7 @@
       "kind": "humanoid",
       "city": "s_witherbark_terrace",
       "hostile": true,
-      "strength": 1500,
+      "strength": 4330,
       "description": "Troll polujący na gryfy z liny.",
       "events": [
         "ev_captives_freed",
@@ -3408,7 +3408,7 @@
       "kind": "dragonkin",
       "city": "s_obsidian_shore",
       "hostile": true,
-      "strength": 2000,
+      "strength": 3720,
       "description": "Czarny smok pilnujący kultystycznych żagli.",
       "events": [
         "ev_dragon_scales",
@@ -3423,7 +3423,7 @@
       "kind": "aquatic",
       "city": "s_arathi_gulf_shore",
       "hostile": true,
-      "strength": 1350,
+      "strength": 3080,
       "description": "Murlok, na którego krzyk wychodzi cała ławica.",
       "events": [
         "ev_murloc_pearls",
@@ -3438,7 +3438,7 @@
       "kind": "undead",
       "city": "s_icefist_heights",
       "hostile": true,
-      "strength": 1150,
+      "strength": 2020,
       "description": "Duch lodowego trolla, który wciąż rzeźbi swój tron.",
       "events": [
         "ev_undead_rest",
@@ -3453,7 +3453,7 @@
       "kind": "beast",
       "city": "s_whitefang_forest",
       "hostile": true,
-      "strength": 1000,
+      "strength": 1600,
       "description": "Biały wilk przewodzący trzem stadom naraz.",
       "events": [
         "ev_beast_pelts",
@@ -3468,7 +3468,7 @@
       "kind": "humanoid",
       "city": "s_hammerspine_peak",
       "hostile": true,
-      "strength": 1100,
+      "strength": 1950,
       "description": "Trogg, który przekopał się na drugą stronę góry i wrócił.",
       "events": [
         "ev_captives_freed",
@@ -3482,7 +3482,7 @@
       "kind": "elemental",
       "city": "s_eastern_slag_heaps",
       "hostile": true,
-      "strength": 1600,
+      "strength": 2660,
       "description": "Hałda, która wstaje, gdy ktoś zabiera żużel.",
       "events": [
         "ev_elemental_mana",
@@ -3497,7 +3497,7 @@
       "kind": "aquatic",
       "city": "s_naga_cascade",
       "hostile": true,
-      "strength": 1600,
+      "strength": 2530,
       "description": "Naga nurkująca pod prąd wodospadu.",
       "events": [
         "ev_murloc_pearls",
@@ -3512,7 +3512,7 @@
       "kind": "humanoid",
       "city": "s_moshogg_backwoods",
       "hostile": true,
-      "strength": 1600,
+      "strength": 2530,
       "description": "Ogr, którego dżungla sama omija.",
       "events": [
         "ev_captives_freed",
@@ -3526,7 +3526,7 @@
       "kind": "beast",
       "city": "s_eastern_darkwood",
       "hostile": true,
-      "strength": 1250,
+      "strength": 1350,
       "description": "Czarny kot widoczny tylko, gdy ziewa.",
       "events": [
         "ev_beast_pelts",
@@ -3541,7 +3541,7 @@
       "kind": "elemental",
       "city": "s_western_rotwood",
       "hostile": true,
-      "strength": 1550,
+      "strength": 3130,
       "description": "Drzewny olbrzym, którego trzyma razem sama pleśń.",
       "events": [
         "ev_elemental_mana",
@@ -3556,7 +3556,7 @@
       "kind": "beast",
       "city": "s_nightbane_grotto",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2700,
       "description": "Nietoperz o rozpiętości małego żagla.",
       "events": [
         "ev_beast_pelts",
@@ -3571,7 +3571,7 @@
       "kind": "beast",
       "city": "s_eastern_ice_cliffs",
       "hostile": true,
-      "strength": 1850,
+      "strength": 5260,
       "description": "Śnieżny ptak zrzucający bryły lodu na statki.",
       "events": [
         "ev_beast_pelts",
@@ -3586,7 +3586,7 @@
       "kind": "construct",
       "city": "s_the_eastern_reach",
       "hostile": true,
-      "strength": 1700,
+      "strength": 3770,
       "description": "Goblińska maszyna złożona ze szczątków innych goblińskich maszyn.",
       "events": [
         "ev_golem_parts",
@@ -3601,7 +3601,7 @@
       "kind": "demon",
       "city": "s_satyrs_thicket",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2710,
       "description": "Śmieje się pierwszy i ostatni.",
       "events": [
         "ev_demon_shards",
@@ -3616,7 +3616,7 @@
       "kind": "dragonkin",
       "city": "s_seaward_cliffs",
       "hostile": true,
-      "strength": 1500,
+      "strength": 2520,
       "description": "Chimera polująca na wieloryby i ich łowców.",
       "events": [
         "ev_dragon_scales",
@@ -3631,7 +3631,7 @@
       "kind": "aquatic",
       "city": "s_shadowprey_reef",
       "hostile": true,
-      "strength": 1450,
+      "strength": 2930,
       "description": "Homar noszący koronę z wędkarskich haków.",
       "events": [
         "ev_murloc_pearls",
@@ -3646,7 +3646,7 @@
       "kind": "beast",
       "city": "s_southfury_bend",
       "hostile": true,
-      "strength": 900,
+      "strength": 1100,
       "description": "Krokodyl, który pamięta, kiedy rzeka była szersza.",
       "events": [
         "ev_beast_pelts",
@@ -3661,7 +3661,7 @@
       "kind": "aquatic",
       "city": "s_echo_reef",
       "hostile": true,
-      "strength": 1150,
+      "strength": 1320,
       "description": "Dzwoni zatopionym dzwonem, by wabić łodzie.",
       "events": [
         "ev_murloc_pearls",
@@ -3676,7 +3676,7 @@
       "kind": "beast",
       "city": "s_stonetalon_foothills",
       "hostile": true,
-      "strength": 1400,
+      "strength": 2540,
       "description": "Jaszczur, na którym odpoczywają błyskawice.",
       "events": [
         "ev_beast_pelts",
@@ -3691,7 +3691,7 @@
       "kind": "undead",
       "city": "s_vultures_rest",
       "hostile": true,
-      "strength": 1450,
+      "strength": 920,
       "description": "Stos kości, który składa się co noc inaczej.",
       "events": [
         "ev_undead_rest",
@@ -3706,7 +3706,7 @@
       "kind": "beast",
       "city": "s_zhevra_plains",
       "hostile": false,
-      "strength": 1000,
+      "strength": 1970,
       "description": "Biała klacz bez pasków, prowadząca całe stado.",
       "events": [
         "ev_beast_pelts",
@@ -3721,7 +3721,7 @@
       "kind": "aquatic",
       "city": "s_southwest_mire",
       "hostile": true,
-      "strength": 1600,
+      "strength": 1680,
       "description": "Coś, co mieszkańcy bagna nazywają po prostu \"tam nie idź\".",
       "events": [
         "ev_murloc_pearls",
@@ -3736,7 +3736,7 @@
       "kind": "aquatic",
       "city": "s_alcaz_isle",
       "hostile": true,
-      "strength": 1700,
+      "strength": 570,
       "description": "Naga prowadząca przesłuchania od stu lat.",
       "events": [
         "ev_murloc_pearls",
@@ -3751,7 +3751,7 @@
       "kind": "undead",
       "city": "s_isle_of_mists",
       "hostile": true,
-      "strength": 1650,
+      "strength": 3820,
       "description": "Elf z zatopionego miasta, wciąż wypatrujący żagli.",
       "events": [
         "ev_undead_rest",
@@ -3766,7 +3766,7 @@
       "kind": "humanoid",
       "city": "s_southsea_holdfast",
       "hostile": true,
-      "strength": 1600,
+      "strength": 3850,
       "description": "Piratka, która zbudowała dom z własnego statku.",
       "events": [
         "ev_captives_freed",
@@ -3780,7 +3780,7 @@
       "kind": "beast",
       "city": "s_crater_rim",
       "hostile": true,
-      "strength": 1650,
+      "strength": 4290,
       "description": "Skrzydlaty gad startujący tylko z krawędzi.",
       "events": [
         "ev_beast_pelts",
@@ -3795,7 +3795,7 @@
       "kind": "elemental",
       "city": "s_southern_tar_fields",
       "hostile": true,
-      "strength": 1750,
+      "strength": 4500,
       "description": "Smoła, która utopiła zwierzę i przejęła jego kształt.",
       "events": [
         "ev_elemental_mana",
@@ -3810,7 +3810,7 @@
       "kind": "beast",
       "city": "s_sandworm_flats",
       "hostile": true,
-      "strength": 2050,
+      "strength": 7480,
       "description": "Czerw reagujący na równy krok.",
       "events": [
         "ev_beast_pelts",
@@ -3825,7 +3825,7 @@
       "kind": "construct",
       "city": "s_qiraji_outskirts",
       "hostile": true,
-      "strength": 2100,
+      "strength": 7860,
       "description": "Kamienny jeździec na kamiennym skorpionie.",
       "events": [
         "ev_golem_parts",

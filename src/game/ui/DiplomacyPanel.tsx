@@ -263,6 +263,7 @@ function FactionView({ data, engine, target, act, goWars, onTrade, onCommand }: 
           extra={<select value={gift} onChange={(e) => setGift(Number(e.currentTarget.value))} aria-label="Wartość daru">{[25, 50, 100, 200].map((g) => <option key={g} value={g}>{g} złota{g >= d.def.rules.giftFavorGold ? " (+przysługa)" : ""}</option>)}</select>} />
         {!enclave && <ActionCard data={data} engine={engine} target={target} action={rel?.rival ? "unrival" : "rival"} act={act} />}
         <ActionCard data={data} engine={engine} target={target} action={rel?.embargo ? "unembargo" : "embargo"} act={act} />
+        <ActionCard data={data} engine={engine} target={target} action={rel?.closed ? "openBorders" : "closeBorders"} act={act} />
         <ActionCard data={data} engine={engine} target={target} action="insult" act={act} danger />
         {!enclave && <ActionCard data={data} engine={engine} target={target} action="denounce" act={act} />}
         <ActionCard data={data} engine={engine} target={target} action="apologize" act={act} />

@@ -4,12 +4,12 @@ import type { Id, ResourceBag } from "./types";
  * The wilds: everything on the map that is not a playable realm.
  *  - rare monsters lairing at cities (hostile ones block claims, neutral ones only roam),
  *  - events (Stellaris-like pop-ups) rolled when a monster is slain or a place is surveyed,
- *  - dungeons: lore dig sites explored stage by stage by scouts, rare stages need an army,
+ *  - dungeons: places scout parties explore, with their own scenes (rules in core/sim/delves.ts),
  *  - rules for nomadic factions (bandits): one camp, no territory, raids on nearby towns.
  * Data lives in public/data/content/wilds.json; the logic in core/sim/wilds.ts.
  */
 
-/** What an event or a dig stage does. */
+/** What an event or a dungeon scene does. */
 export type WildEffect =
   /** One-time gain (or loss, with negative numbers). */
   | { kind: "resources"; bag: ResourceBag }
@@ -46,21 +46,28 @@ export interface MonsterDef {
   /** Army power (Engine.armyPower) needed to slay it. */
   strength: number;
   description: string;
-  /** Events one of which may happen when it is slain. */
+  /** Short events written for this monster, told now and then instead of a story with choices. */
   events: Id[];
+  /**
+   * A lesser enemy: it attacks every army that enters, leaves small spoils and comes back while
+   * nobody claims the land. Without it: a single boss, which has to be attacked and dies for good.
+   */
+  pack?: boolean;
+  /** Names of its two kinds of guards, when they are not the usual ones of its kind. */
+  guards?: [string, string];
 }
 
-/** One stage of a dig site. Stages are grouped in phases; an expedition draws one stage per phase. */
+/** A scene that can only happen in this dungeon. Expeditions draw their stories from these and from the shared pool. */
 export interface DigStageDef {
   id: Id;
-  /** 1 = entrance … 4 = heart of the dungeon. */
+  /** 1 = entrance … 4 = heart of the dungeon: deeper scenes hurt more when they go wrong. */
   phase: number;
   title: string;
   text: string;
-  /** Scouts need this many days on site (shorter with an experienced leader). */
-  days: number;
-  /** A raid stage: an army of at least this power must stand at the dungeon. */
+  /** Closes an expedition: the dungeon's strongest foes. The number is their strength, kept for reference. */
   raid?: number;
+  /** Days from the time of dig sites; not used any more. */
+  days?: number;
   effects: WildEffect[];
 }
 
@@ -69,7 +76,14 @@ export interface DungeonDef {
   name: string;
   city: Id;
   description: string;
-  /** Fifteen possible stages; each expedition draws one per phase. */
+  /** Party level it is meant for, 1..30. */
+  level: number;
+  /** Stories told on one expedition, 3..15. */
+  stories: number;
+  /** What kind of place it is: picks stories from the shared pool. */
+  tags: Id[];
+  /** Gold one entry is worth in a deal. */
+  value: number;
   stages: DigStageDef[];
 }
 
@@ -97,8 +111,6 @@ export interface BanditRulesDef {
 }
 
 export interface WildsDef {
-  /** Chance that slaying a monster triggers one of its events. */
-  slayEventChance: number;
   /** Chance that surveying a city triggers one of `surveyEvents` (besides the anomaly roll). */
   surveyEventChance: number;
   surveyEvents: Id[];
@@ -107,6 +119,3 @@ export interface WildsDef {
   dungeons: DungeonDef[];
   bandits: BanditRulesDef;
 }
-
-/** Number of stages in one expedition: one per phase. */
-export const DIG_PHASES = 4;

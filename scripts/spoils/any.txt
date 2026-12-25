@@ -1,0 +1,71 @@
+@any
+# any_scout_ropes | Ktoś woła z dołu
+Z rozpadliny za polem bitwy ktoś woła o linę. Woła cierpliwie, jakby robił to od dawna i nie chciał przeszkadzać.
+> Rzucić linę | Wychodzi z niej człowiek z mapą w zębach. Szukał przejścia za potwora i prawie je znalazł. | scout
+> Najpierw zapytać, kim jest ?65 | „Zwiadowcą. Waszym, jeśli dobrze karmicie”. Razem z nim wjeżdża do góry jego sprzęt. | scout item | Odpowiada tak długo i zawile, że rozpadlina się osuwa. Zostaje tylko plecak. | g25
+# any_scout_school | Troje ochotników
+Trzy osoby szły za armią od tygodnia i chcą się zaciągnąć. Miejsce przy zwiadowcach jest tylko jedno.
+> Wziąć tę najsilniejszą | Podnosi wóz, żeby pokazać, że nie żartuje. | scout:tank
+> Wziąć tę najcichszą | Nikt nie zauważył, kiedy stanęła w szeregu. | scout:dps
+> Wziąć tę z torbą bandaży | „W końcu ktoś rozsądny” – mówi i już ogląda czyjeś kolano. | scout:healer
+# any_chest | Skrzynia z trzema zamkami
+Potwór leżał na skrzyni. Ma trzy zamki, z których dwa są namalowane.
+> Otworzyć prawdziwy ?65 | Klik. W środku leży jedna rzecz, owinięta w siedem szmat. | rare | Prawdziwy był ten namalowany. Igła, trucizna, przekleństwa. | hurt4 g30
+> Rozbić skrzynię | Część zawartości przeżyła. | g65
+> Sprzedać zamkniętą | Kupujący płaci za tajemnicę. Tajemnice są drogie. | g80
+# any_relic_dream | Ten sam sen
+Tej nocy cały sztab śni o tym samym kamieniu z tym samym znakiem. Rano ktoś przypomina sobie, gdzie go widział.
+> Wrócić tam ?55 | Pod kamieniem jest wnęka, a w niej coś, co czekało na wspólny sen. | relic | Kamień jest, znak jest, wnęka jest. Pusta, z grzeczną notatką „spóźniliście się”. |
+> Zapisać sen i iść dalej | Kronikarze porównują szesnaście wersji. Różnią się tylko pogodą. | rs30
+# any_other | Nie był tu sam
+Tropiciele przynoszą złe wieści. Potwór i coś jeszcze dzielili się tą ziemią i przez lata trzymali się nawzajem w szachu.
+> Wywabić to teraz, póki armia stoi | Róg gra raz. Wystarczyło. | wake xp15
+> Obłożyć granicę wartami ?55 | Coś podchodzi pod warty trzy razy i trzy razy rezygnuje. | xp10 i10 | Warty znikają pierwszej nocy. Granicy już nie ma. | wake
+# any_nothing_a | I to wszystko
+Armia przeszukuje pole do zmierzchu. Znajduje dwa guziki i jeden but, nie od pary.
+> Wracać do marszu | Bywa i tak. |
+> Szukać przy pochodniach ?35 | Drugi but. A w bucie sakiewka. | g45 | Trzeci guzik. |
+# any_nothing_b | Ktoś był szybszy
+Leże zostało opróżnione przed naszym przyjściem. Na ścianie wisi kartka: „Dzięki za odwrócenie uwagi”.
+> Ruszyć w pościg ?45 | Złodzieje byli zręczni, ale mieli ciężkie worki. | g90 item | Ślady urywają się przy rzece. Obok leży druga kartka z uśmiechem. |
+> Dopisać coś od siebie | Oficer pisze długo i z uczuciem. | u10
+# any_merchant | Kupiec od trofeów
+Kupiec czeka na skraju pobojowiska z wagą, notesem i trochę zbyt szerokim uśmiechem.
+> Sprzedać wszystko | Waga jest prawie uczciwa. | g100
+> Wymienić na sprzęt | Długo grzebie w wozie. „Tego nie powinienem mieć” – mówi i podaje. | item
+> Przepędzić | Na odchodnym rzuca adres innego potwora. „Tam płacą lepiej”. | wake
+# any_villagers | Delegacja
+Przychodzi delegacja z okolicy: wójt, kapłanka i chłopiec z kurą. Kura jest dla generała.
+> Przyjąć kurę | Kura dostaje imię i stopień. Okolica pamięta to dłużej niż samą bitwę. | u35 i10
+> Poprosić o ludzi | Wójt patrzy na chłopca, chłopiec na kurę. Potem zgłasza się dwudziestu dorosłych. | p35
+> Zapytać o legendy ?55 | Kapłanka zna jedną, której nie opowiadała nikomu, bo prawdziwą. | relic | Legenda jest długa i kończy się przepisem na zupę. | f20
+# any_wounded | Noc w lazarecie
+Rannych jest więcej niż łóżek. Medyk mówi, że da się uratować prawie wszystkich, jeśli armia stanie na kilka dni.
+> Stanąć | Prawie wszyscy to nie wszyscy, ale prawie. | p30 u20
+> Ruszać z wozami ?55 | Drugiego dnia mijają klasztor, w którym nikt nie pyta o zapłatę. | p25 xp10 | Droga jest gorsza, niż pamiętano. | hurt5
+# any_deserters | Dezerterzy wracają
+Trzech, którzy uciekli przed bitwą, stoi teraz na baczność i prosi o karę. Przynieśli coś na przeprosiny.
+> Przyjąć ich z powrotem | Od tej pory są zawsze pierwsi przy pobudce. | item p10
+> Ukarać przykładnie | Dyscyplina rośnie. Śpiew w marszu cichnie. | xp12 u-15
+# any_songs | Pieśń ma już osiem zwrotek
+Trzy dni po walce w gospodach śpiewa się o niej pieśń. W ósmej zwrotce dowódca ma skrzydła.
+> Zapłacić bardowi za dziewiątą | Dziewiąta jest o podatkach i wszyscy wychodzą. Osiem pierwszych śpiewa już cały kraj. | mod(Pieśń o zwycięstwie;u2,i1;24) g-20
+> Poprawić skrzydła | Nikt nie dziękuje za prawdę. | rs15
+# any_door | Drzwi, których nie było
+Tam, gdzie padł potwór, w ziemi widać klapę z kutego żelaza. Trawa rosła na niej od dawna, ale zawiasy są nowe.
+> Zejść całym oddziałem ?60 | Korytarz, trzy sale i zbrojownia kogoś, kto spodziewał się bardzo długiej wojny. | rare a10 | Korytarz, trzy sale i ktoś, kto się jej spodziewał. | hurt7
+> Zasypać i postawić na tym strażnicę | Załoga skarży się, że w nocy ktoś puka od dołu. | mod(Strażnica nad klapą;i2;24)
+> Zapukać | Ktoś odpukuje. Potem z drugiej strony pęka zamek. | wake
+# any_taxes | Potwór płacił podatki
+W leżu znajduje się teczka z pokwitowaniami. Ktoś z urzędu od lat przyjmował od potwora „opłatę za spokój”.
+> Aresztować urzędnika | W jego piwnicy stoi skarb większy niż w leżu. | g120
+> Zaproponować mu układ ?50 | Urzędnik wie zaskakująco dużo o zaskakująco wielu ludziach. | i35 rs20 | Urzędnik znika w nocy, razem z teczką i dwoma końmi. | g-20
+# any_storm_watch | Wartownik widział gwiazdę
+O trzeciej w nocy wartownik widzi, jak gwiazda spada za wzgórze. Nie słyszał uderzenia.
+> Posłać jeźdźców ?55 | W dymiącym dole leży metal, który stygnie dopiero wtedy, gdy ktoś go dotknie. | relic | Jeźdźcy wracają o świcie z ładnym, zwykłym kamieniem. | s5
+> Zapisać w dzienniku | Astronomowie są wdzięczni za dokładną godzinę. | rm20 rs10
+# any_bounty | Wyznaczono nagrodę
+Okazuje się, że za tego potwora od lat była wyznaczona nagroda. Nikt nie wierzył, że będzie trzeba ją wypłacić.
+> Odebrać całość | Skarbnik gminy płaci, sapiąc przy każdej monecie. | g110
+> Odebrać połowę | Drugą połowę gmina wydaje na bruk. Na bruku jest nasze nazwisko, z błędem. | g55 u30
+> Zapytać o inne nagrody | Skarbnik wyjmuje gruby segregator i otwiera go na ostatniej stronie. | wake g20

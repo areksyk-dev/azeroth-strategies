@@ -197,8 +197,8 @@ function addWilds(world: WorldDef, wilds: WildsDef, themes: Themes, monsters: Mo
     if (!stages) throw new Error(`${d.name}: no theme ${d.theme}`);
     // The deeper the lands lie from Elwynn, the tougher the raids.
     const power = 1 + roll(id) * 0.5;
-    wilds.dungeons.push({ id, name: d.name, city: spot(d.place), description: d.text, stages: stages.map(([phase, title, text, days, raid, effects], i) => ({
-      id: `${id}_${i + 1}`, phase, title, text, days, ...(raid ? { raid: Math.round(raid * power / 20) * 20 } : {}), effects,
+    wilds.dungeons.push({ id, name: d.name, city: spot(d.place), description: d.text, level: 5, stories: 6, tags: [], value: 80, stages: stages.map(([phase, title, text, days, raid, effects], i) => ({
+      id: `${id}_${i + 1}`, phase: phase as never, title, text, days, ...(raid ? { raid: Math.round(raid * power / 20) * 20 } : {}), effects,
     })) });
   }
 }

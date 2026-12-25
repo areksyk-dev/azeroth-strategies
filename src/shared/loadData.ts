@@ -1,6 +1,9 @@
 import type { ContentDef, GameData, WorldDef } from "../core/data/types";
 import type { ResearchDef } from "../core/data/research";
+import type { SpoilsDef } from "../core/data/spoils";
 import type { WildsDef } from "../core/data/wilds";
+import type { DelvesDef } from "../core/data/delves";
+import type { RaidsDef } from "../core/data/raids";
 import type { DiplomacyDef } from "../core/data/diplomacy";
 import { mergeRaces, playAs, type RacesFile } from "../core/data/races";
 import { migrateWorld } from "../core/data/migrate";
@@ -26,7 +29,7 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [base, campaign, research, wilds, places, diplomacy, naval, items, stories, races] = await Promise.all([
+  const [base, campaign, research, wilds, places, diplomacy, naval, items, seaStories, races, delves, spoils, relics, raids] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
@@ -37,11 +40,16 @@ export async function loadGameData(params = new URLSearchParams(location.search)
     json<ItemDef[]>("content/items.json"),
     json<NavalDef["stories"]>("content/sea-stories.json"),
     json<RacesFile>("content/races.json"),
+    json<DelvesDef>("content/delves.json"),
+    json<SpoilsDef>("content/spoils.json"),
+    json<ItemDef[]>("content/relics.json"),
+    json<RaidsDef>("content/raids.json"),
   ]);
   const content = mergeRaces({
-    ...base, diplomacy, research, items,
+    ...base, diplomacy, research, delves, spoils, raids,
+    items: [...items, ...relics],
     wilds: { ...wilds, monsters: [...wilds.monsters, ...places.monsters] },
-    naval: { ...naval, stories },
+    naval: { ...naval, stories: seaStories },
   }, races);
   // ?realm=<faction id>: the realm the player leads (one of the scenario's playable ones).
   const scenario = playAs(campaign.scenario, params.get("realm") ?? campaign.scenario.playerFaction);

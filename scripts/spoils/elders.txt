@@ -1,0 +1,253 @@
+# One elder per region: it sleeps until its region has lost enough bosses.
+# = area | name | kind | description | relic | relic text | monthly income
+# then its own story: "# Title | text" and the choices.
+= a_unnumbered_island | Ysmerelle, the Last Chandelier | construct | Pałacowy żyrandol z tysiąca kryształów, który nauczył się chodzić, kiedy zabrakło służby. Gasi gości.
+@ Kryształ Tysięcznej Świecy | Świeci tylko temu, kto wie, dokąd idzie. | m2 rm2
+# Sala balowa | W pustej sali zostały haki po żyrandolu i krąg tańczących cieni, które nie zauważyły, że orkiestra umilkła.
+> Zagrać im ostatni taniec | Kłaniają się i znikają parami. Na parkiecie zostają klejnoty z ich sukien. | g120 u30
+> Zebrać kryształy ?60 | Każdy pamięta inny wieczór. | m60 rm30 | Każdy ma ostre brzegi. | hurt5 m20
+= a_unnumbered_north | Aurelm of the Fallow Sun | elemental | Zachód słońca, który pewnego dnia nie zaszedł. Chodzi po łąkach i wypala wszystko, na co spojrzy z czułością.
+@ Uwięziony Zmierzch | Kula ciepłego światła. Gdzie stoi, tam zboże dojrzewa dwa razy. | f3 u1
+# Prawdziwy wieczór | Po raz pierwszy od pokoleń nad Eversong zapada prawdziwy wieczór. Ludzie wychodzą przed domy i nie wiedzą, co się wtedy robi.
+> Zapalić ogniska | Uczą się szybko: śpiewa się i zostaje do późna. | u60
+> Odszukać tych, którzy uciekli przed słońcem | Wracają grupami, mrużąc oczy z przyzwyczajenia. | scout p40
+= a_region_2 | Vessanthe, Mourner-in-Chief | undead | Płaczka, której zapłacono za żałobę po całym narodzie. Zapłacono za dużo, więc płacze dalej.
+@ Chusta Ostatniej Łzy | Zawsze wilgotna. Kto ją nosi, temu nikt nie umie odmówić. | i2 u1
+# Koniec żałoby | Płacz ustał i dopiero teraz słychać, ile innych rzeczy w tej krainie wydaje dźwięk.
+> Rozdać resztę honorarium | Okazuje się, że było w złocie. | g160
+> Ogłosić koniec żałoby ?70 | Pierwszy śmiech brzmi jak skrzypiące drzwi. Drugi jest już lepszy. | u60 p20 | Jeszcze za wcześnie. | u-10
+= a_region_3 | Ormund Carrionwright | undead | Budowniczy, który stawia katedrę z poległych. Brakuje mu jeszcze jednej wieży.
+@ Cyrkiel Carrionwrighta | Wyznacza proste linie nawet tam, gdzie nic już nie jest proste. | s2 re2
+# Niedokończona katedra | Katedra z kości stoi pusta. Akustyka jest doskonała i nikt nie chce tego sprawdzać drugi raz.
+> Pochować ją całą | Zajmuje to dwa miesiące i jedną armię grabarzy. Kraina oddycha. | u70
+> Zejść do krypty ?50 | Pierwszy z budulców leży tam nietknięty, w pełnej zbroi. | rare a30 | Krypta była zaprojektowana na gości. | hurt8
+= a_region_4 | The Harvest That Walks | elemental | Pole zboża, które zaraza nauczyła zbierać ludzi. Szumi, zanim się zbliży.
+@ Pierwszy Zdrowy Kłos | Rośnie w doniczce i nigdy nie więdnie. Chłopi zdejmują przed nim czapki. | f3 p1
+# Pusty łan | Tam, gdzie chodziło pole, ziemia jest zaorana równo i głęboko. Wystarczy siać.
+> Siać | Pierwszy chleb z Zachodnich Ziem od wielu lat je się w milczeniu. | dep(f3) u20
+> Przebadać glebę ?60 | Zaraza zna teraz swojego wroga z imienia. | rm70 rs30 | Gleba bada badających. | hurt6
+= a_region_5 | Sexton Hollowbell | undead | Kościelny, który dzwoni na pobudkę umarłym. Zna wszystkich po imieniu i nie przyjmuje wymówek.
+@ Dzwonek Kościelnego | Ma jeden ton. Żywi się przy nim prostują, umarli kładą. | u2 i1
+# Lista pobudek | W wieży leży lista pobudek na jutro. Jest na niej dziewięćset nazwisk i trzy z nich należą do żywych.
+> Uprzedzić tych troje | Jedno z nich śmieje się, pakuje i mówi, że skoro tak, to już nie ma się czego bać. | scout
+> Przejąć sznur dzwonu ?50 | Umarli wstają na jedną noc i przynoszą, co mają. | g180 | Umarli wstają na jedną noc. | hurt8
+= a_region_6 | Kheshra Thousandfeather | beast | Ptak tak stary, że gnieżdżą się na nim orły. Kiedy rozkłada skrzydła, w dolinach zapada noc.
+@ Lotka Kheshry | Długa jak włócznia. Położona na mapie wskazuje najkrótszą drogę. | i1 d2
+# Gniazdo na szczycie | Droga do gniazda zajmuje dwa dni. W gnieździe zmieściłaby się wieś i, sądząc po dachach, kiedyś się zmieściła.
+> Zbadać domy ?60 | Mieszkańcy żyją! Hodowali kozy i nie narzekali na widoki. | scout p30 | Puste. Kozy przeżyły. | f40
+> Zabrać puch | Najcieplejsza kołdra w królestwie ma czterdzieści łokci. | d70
+= a_region_4_ii | Old Fathom-in-the-Pines | beast | Wilk, który pojawia się tylko we mgle i jest z nią jednym. Las milknie na milę przed nim.
+@ Kieł z Mgły | Czasem go nie widać, ale zawsze czuć, że jest pod ręką. | i2 xp0
+# Las bez mgły | Mgła opada i pierwszy raz widać, że Silverpine ma drugi las, za pierwszym.
+> Wejść do drugiego lasu ?55 | Nikt tu nie był od założenia świata. Oprócz kogoś, kto zostawił ognisko. | scout item | Drugi las zamyka się za nimi na tydzień. | hurt5
+> Zostawić go na mapie jako białą plamę | Kartografowie płaczą, drwale też, każdy z innego powodu. | u30 rs40
+= a_region_5_ii | The Tollgate Colossus | construct | Brama zburzonego miasta, która wstała i chodzi od drogi do drogi, wciąż żądając opłaty.
+@ Moneta Bramna | Wydaje resztę, choć nikt nie wie skąd. | g4
+# Zawartość bramy | We wnętrzu kolosa jest izba celnika z zamkniętą kasą i kalendarzem sprzed wojny.
+> Otworzyć kasę | Opłaty z trzydziestu lat, skrupulatnie poukładane. | g220
+> Postawić bramę z powrotem | Stoi na rozstaju, nie bierze nic i wszyscy zwalniają z szacunku. | mod(Stara brama;i2,u2;48)
+= a_region_9 | Gormund the Unquarried | elemental | Wzgórze, które odmówiło bycia kamieniołomem. Nosi na grzbiecie ruiny trzech twierdz.
+@ Kamień Odmowy | Nie da się go obrobić, przetopić ani sprzedać. Mury, w które go wmurowano, nie padają. | s3 i1
+# Trzy twierdze | Kiedy olbrzym upadł, ruiny z jego grzbietu ułożyły się na stepie jedna obok drugiej, w porządku lat.
+> Zwiedzić najstarszą ?55 | Skarbca nikt nie zdążył obrabować, bo wzgórze odeszło w trakcie oblężenia. | rare g90 | Obrońcy też jeszcze tam są. | hurt7
+> Wziąć kamień | Wreszcie. | s120
+= a_region_27_ii | Lord Candlewick's Shadow | undead | Pan spłonął z dworem, a cień został i nadal przyjmuje petentów. Wyroki wykonuje sam.
+@ Świecznik bez Płomienia | Rzuca cień w stronę kłamcy. | i2 rs1
+# Ostatnia audiencja | W kolejce przed spalonym dworem wciąż czeka jedenaście osób z prośbami.
+> Wysłuchać ich | Dziesięć spraw o miedzę. Jedenasta osoba prosi o pracę. | scout u25
+> Przejąć archiwum wyroków ?60 | Każdy wyrok ma tło, a tło ma nazwiska. | i50 g60 | Archiwum pali się od lat i nadal. | hurt4
+= a_region_28 | The Lamplit Congregation | undead | Tysiąc mieszkańców miasta, zrośniętych w jedną procesję. Śpiewa wciąż ten sam wers.
+@ Drugi Wers | Kartka z resztą pieśni. Miasta, które ją znają, nie poddają się nocy. | u3
+# Procesja się rozchodzi | Procesja rozpada się na ludzi. Każdy z nich idzie do swojego domu i zamyka drzwi.
+> Pukać ?55 | W czterech domach ktoś otwiera i jest żywy. | p50 scout | Nikt nie otwiera. | u-10
+> Oczyścić rynek | Rano stoi na nim pierwszy stragan. | mod(Miasto wraca;g3,u1;48)
+= a_region_13 | Umbrathaxis, the Folded Dusk | dragonkin | Smok złożony z cieni innych smoków. Nikt nie widział go w całości, bo całość jest nie do zniesienia.
+@ Łuska Złożonego Mroku | Z jednej strony jest nocą. Druga strona jest gorsza. | rm3 i1
+# Cienie wracają | Cienie odrywają się od ciała i lecą do swoich smoków. Niektóre z tych smoków jeszcze żyją i od dawna czegoś im brakowało.
+> Poczekać na ich wdzięczność ?55 | Trzy smoki, trzy dary, zero słów. | rare m60 | Jeden z nich nie był zadowolony ze zwrotu. | hurt9
+> Zatrzymać najmniejszy cień | Chodzi za armią i syczy na wrogów. | mod(Smoczy cień;i3;48)
+= a_region_11 | Grandfather Undertow | aquatic | Sum starszy niż bagno. Mokradła nie wysychają, bo leżą na nim.
+@ Wąs Undertowa | Zanurzony w wodzie pokazuje, gdzie jest ryba, a gdzie wróg. | f3 d1
+# Bagno opada | Woda opadła o łokieć i dalej opada. Wynurzają się drogi, płoty i jedna gospoda z zapalonym światłem.
+> Wejść do gospody | Karczmarz mówi „nareszcie” i stawia na stole czterdzieści lat zaległych kolacji. | f90 scout
+> Osuszyć resztę | Inżynierowie dostają wreszcie to, o co prosili od dawna. | dep(f3) s-20
+= a_region_29 | Warden Nought | demon | Strażnik więzienia, którego nie zapisano w żadnym spisie, bo sam prowadził spis.
+@ Klucz Numer Zero | Otwiera wszystko oprócz tego, co powinno zostać zamknięte. | rs3 i1
+# Otwarte cele | Wszystkie cele otworzyły się naraz. Większość więźniów siedzi dalej i czeka na podstęp.
+> Powiedzieć im, że mogą iść | Wychodzą po jednym. Ostatnia pyta, dokąd idziecie wy. | scout p30
+> Sprawdzić celę numer zero ?45 | Pusta, z listem: „Dziękuję za cierpliwość”. Pod listem leży zapłata. | rare g100 | Była pełna. | hurt10
+= a_region_1_base | Hralnir Coldhearth | elemental | Lodowiec, który pożarł palenisko i odtąd marznie z tęsknoty. Schodzi z gór co stulecie.
+@ Węgielek Hralnira | Pali się na niebiesko i nigdy nie gaśnie. W najgorszą zimę wystarcza za piec. | a1 u2
+# Dolina pod lodowcem | Lodowiec cofnął się o milę. Spod lodu wyłania się dolina z kuźnią, w której młot stoi oparty o kowadło.
+> Rozpalić kuźnię ?65 | Rozpala się od pierwszej iskry, jakby czekała. | rare a40 | Dolina nie lubi ciepła. | hurt5
+> Zasiedlić dolinę | Pierwsza wiosna tutaj trwa dwa razy dłużej, na zapas. | mod(Dolina spod lodu;s2,o2;48)
+= a_region_30 | Mother Barnacle | aquatic | Zatopiona flota zrosła się z małżami w jedną istotę. Kiedy oddycha, skrzypi sto kadłubów.
+@ Perła Stu Kapitanów | Kto ją trzyma, słyszy sto sprzecznych, ale fachowych rad. | d2 g2
+# Sto kadłubów | Flota rozpadła się na okręty. Kilka z nich, ku zdziwieniu wszystkich, nadal pływa.
+> Obsadzić je | Załogi zmieniają się po tygodniu, bo statki chrapią. | mod(Zwrócona flota;d3,g2;48)
+> Splądrować ładownie ?65 | Sto ładowni i dziewięćdziesiąt dziewięć śledzi. Setna wystarczy. | g200 | Setna jest zajęta. | hurt6
+= a_region_14 | Dredge, Keeper of the Low Water | construct | Pogłębiarka, którą zostawiono w jeziorze włączoną. Zrobiła z dna swoje królestwo i pilnuje brzegów.
+@ Zawór Dredge'a | Obrócony w prawo podnosi wodę, obrócony w lewo podnosi pensje. | re3 s1
+# Dno jeziora | Maszyna zgarnęła na środek dna wszystko, co wpadło do jeziora w ciągu wieku. Kopiec ma wieżyczkę.
+> Przekopać kopiec | Obrączki, armaty, dwa lokomobile i zaginiony pomnik. | o60 a40 g60
+> Uruchomić ją na naszych warunkach ?55 | Kanały kopią się same, z lekkim zgrzytem. | mod(Oswojona pogłębiarka;d2,f2;48) | Ona ma swoje warunki. | hurt7
+= a_region_16 | The Unburied Titan's Hand | construct | Dłoń z kamienia, wielka jak zamek. Resztę pochowano gdzie indziej, a ona nadal szuka pióra.
+@ Kamienny Paznokieć | Zapisane nim słowa stają się przepisami prawa. | rs2 re2
+# Niedokończone zdanie | Dłoń wyryła na równinie zdanie, które widać tylko z powietrza. Brakuje kropki.
+> Postawić kropkę ?50 | Ziemia przyjmuje zdanie do wiadomości i podpisuje. | rare rs90 | Nie kropkę. Trzeba było przecinka. | wake hurt5
+> Przepisać je dla uczonych | Dwa pokolenia będą się o nie kłócić. | rs110
+= a_region_15 | Slagmother Orsk | elemental | Hałda żużlu, która urodziła własne młode. Zlewa roztopiony kamień do każdej dziury, w której coś żyje.
+@ Serce z Żużlu | Stopione z nim żelazo zapomina, że umie pękać. | a2 o2
+# Stygnące młode | Małe hałdy zbierają się wokół największej i stygną razem z nią. Jedna turla się w naszą stronę.
+> Wziąć ją do kuźni | Żywi się miałem i wypluwa stal. Kowale nadali jej imię. | mod(Mała hałda;a3;48)
+> Przeszukać popiół ?60 | Orsk połknęła kiedyś całą odlewnię. Została skrzynia prób. | rare o50 | Popiół jeszcze żyje. | hurt6
+= a_region_17 | Vharkoth, the Cinder Before | dragonkin | Najstarszy popiół tych stoków. Mówi się, że góry są tu czarne, bo stał przed nimi.
+@ Pierwszy Popiół | Szczypta wystarczy, by ogień pamiętał, kto tu rządzi. | a2 rm2
+# Góry bez cienia | Bez smoka stoki powoli zmieniają kolor. Orkowie, krasnoludy i ludzie stoją obok siebie i patrzą w milczeniu.
+> Zawołać posłów trzech ludów ?60 | Tego dnia nikt nie sięga po broń. Podpisują na jego łusce. | i70 u50 | Ktoś sięga pierwszy. | hurt7
+> Wejść do jego pieczary | Skarb leży tak wysoko, że potrzebna jest drabina. | g260
+= a_region_18 | Aldertusk, the Buried Crown | beast | Dzik, który przed wiekami połknął koronę pierwszego króla. Las rośnie, jak on oddycha.
+@ Korona z Trzewi | Pokazana chłopom budzi szacunek. Pokazana królowi budzi pytania. | i3 g1
+# Las wstrzymał oddech | W całym Elwynn liście na chwilę nieruchomieją. Do obozu schodzą się drwale, mnisi, strażnicy i dzieci.
+> Pokazać im koronę | Klękają nie przed nami, ale to i tak robi wrażenie. | u80 i20
+> Pójść ścieżką, którą wydeptał ?60 | Tysiąc lat w kółko, a w środku koła kamienny stół z darami. | rare g80 | Tysiąc lat w kółko to długi spacer. | xp20
+= a_region_26 | Captain Marrow of the Broken Span | undead | Dowódca, który wysadził most razem ze swoim oddziałem. Od tamtej pory pilnuje, by nikt nie odbudował przejścia.
+@ Lont Marrowa | Nigdy się nie wypalił. Ci, którzy go widzą, wolą negocjować. | xp0 i3
+# Odbudować most | Oddział Marrowa stoi na baczność po obu stronach przepaści i czeka na pozwolenie odejścia.
+> Udzielić go | Salutują i kładą broń w dwóch równych stosach. | a60 u40
+> Odbudować most z ich pomocą ?60 | Umarli nie potrzebują rusztowań. Most stoi w trzy noce. | mod(Most Marrowa;d2,g3;48) s-30 | Jeden z nich pamięta, gdzie jest zapasowy ładunek. | hurt7
+= a_region_27 | The Threshing Queen | construct | Wszystkie golemy żniwne Westfall zeszły się w jedno ciało. Gdzie przejdzie, zostaje goła ziemia.
+@ Klucz Żniw | Pasuje do każdej maszyny, jaką kiedykolwiek zbudowano, i do kilku, których jeszcze nie ma. | f2 re2
+# Żniwa jednej nocy | Kiedy się rozpadła, z jej brzucha wysypało się całe zboże, jakie skosiła przez dziesięć lat. Suche i zdrowe.
+> Rozdać | Westfall pierwszy raz od dawna je do syta i pamięta komu to zawdzięcza. | u70 p30
+> Zawieźć do spichlerzy | Spichlerze trzeszczą, kwatermistrz też. | f160
+= a_region_25 | Mumra, the Weeping Bog | elemental | Bagno, które płacze nad każdym, kogo utopiło. Potem topi następnego, żeby mieć nad kim płakać.
+@ Fiolka Szczerych Łez | Jedna kropla leczy. Dwie wywołują wspomnienia. | p2 rm1
+# Bagno przeprasza | Bagno oddaje swoich topielców, jednego po drugim, delikatnie, na suchą kępę.
+> Pochować ich | Trwa to do pełni. Ostatni otwiera oczy i pyta o godzinę. | scout:healer u30
+> Zebrać to, co przy nich znaleziono | Bagno patrzy z wyrzutem i nic nie mówi. | g190 u-20
+= a_region_22 | Nightfall Evermore | undead | Noc, która przyszła do Duskwood i nie odeszła. Ma postać kobiety w podróżnym płaszczu i zna drogę do każdego domu.
+@ Skrawek Świtu | Różowy, ciepły i nie większy niż dłoń. Rozprasza koszmary w promieniu wsi. | u3 rm1
+# Pierwszy świt | Nad Duskwood wschodzi słońce. Straż nocna patrzy na zegar, potem na siebie nawzajem, i nie wie, czy ma zejść z posterunku.
+> Pozwolić im zejść | Śpią dwa dni. Potem trzech z nich pyta o pracę w dzień. | scout u50
+> Zajrzeć pod jej płaszcz ?50 | Kieszenie pełne cudzych kluczy i cudzych skarbów. | g170 item | Pod płaszczem jest noc. | hurt8
+= a_region_28_ii | The Echo of the Tower | elemental | Czar rzucony przed laty, który wciąż odbija się od skał przełęczy i za każdym razem wraca silniejszy.
+@ Uwięzione Echo | Przyłożone do ucha mówi pierwsze słowo każdego zaklęcia. | rm4
+# Cisza na przełęczy | Czar wybrzmiał. Na przełęczy słychać wreszcie własne kroki, a w wieży zapala się jedno okno.
+> Pomachać ?50 | Z okna ktoś odmachuje i zrzuca paczkę. Potem okna już nie ma. | rare m50 | Z okna ktoś wychyla się za bardzo. | wake
+> Spisać brzmienie czaru | Tysiąc odbić, każde z inną końcówką. | rm120
+= a_region_30_ii | Zhul-Ravath, Who Came Second | demon | Demon, który przeszedł przez portal jako drugi, i nikt go nie zapamiętał. Bardzo mu na tym zależy.
+@ Tabliczka „Pierwszy” | Własnoręcznie wykonana przez demona. Działa na innych jak rozkaz. | i2 a2
+# Drugie miejsce | W jego obozie wszystko jest podpisane: „tron Zhul-Ravatha”, „skarb Zhul-Ravatha”, „jeńcy Zhul-Ravatha”.
+> Zacząć od jeńców | „Kazał nam klaskać” – mówi jedna z nich i sprawdza, czy umie jeszcze zacisnąć pięść. | scout:tank p25
+> Zacząć od skarbu ?70 | Podpisany każdy przedmiot z osobna. | g180 rare | Podpisany i zaminowany. | hurt8
+= a_region_28_iii | Xolatl, the Green Mouth | elemental | Dżungla otworzyła usta i nazwała się bogiem. Wioski znikają w niej razem z drogami.
+@ Nasiono Xolatla | Nie wolno go podlewać. Pola wokół rosną z samego strachu. | f3 w2
+# Oddane wioski | Liany rozchylają się i dżungla oddaje to, co połknęła: trzy wioski, w których od lat jest wciąż ten sam dzień.
+> Powiedzieć mieszkańcom, który mamy rok | Jeden siada, dwóch się śmieje, a jedna pakuje plecak. | scout p50
+> Zbadać świątynię w środku ?55 | Dary dla boga, którego już nie ma, i których nikt nie policzył. | g160 rare | Liany się rozmyśliły. | hurt8
+= a_alterac | Yrsa Whitebreath | beast | Yeti, które pamięta góry bez śniegu, i śnieg, którego sama przywołała, by je ukryć.
+@ Róg Białego Oddechu | Zatrąbiony na przełęczy zamyka ją na tydzień. | i2 s2
+# Góry bez śniegu | Śnieg topnieje w środku zimy. Spod niego wychodzą fundamenty miasta, o którym milczą wszystkie kroniki.
+> Zejść w ruiny ?60 | Kroniki milczały, bo ktoś im zapłacił. Zapłata też tu jest. | g170 rs40 | Lawina wraca po swoje. | hurt8
+> Założyć tu posterunek | Stoi na najlepszych fundamentach w górach. | mod(Posterunek na ruinach;s2,i2;48)
+= a_teldrassil | The Rootless | elemental | Gałąź wielkiego drzewa, która postanowiła żyć osobno. Wysysa każdy las, w którym się zatrzyma.
+@ Sęk Pojednania | Drewno, które przebaczyło drewnu. Domy z nim nie skrzypią. | w2 u2
+# Gałąź wraca | Druidzi proszą, by gałęzi nie palić. Chcą ją przyszczepić.
+> Pomóc im ?70 | Drzewo drży od korzeni po chmury i zrzuca w podziękowaniu dojrzały owoc. | rare rm50 | Szczep się nie przyjmuje, ale nikt nie żałuje próby. | u30
+> Zabrać drewno | Druidzi milczą tak, że pęka szyba. | w110 u-25
+= a_bloodmyst | The Red Remainder | elemental | To, co zostało po katastrofie i nauczyło się chodzić. Każdy krok krystalizuje trawę.
+@ Pryzmat Pozostałości | Światło przechodzi przez niego i wychodzi rozsądniejsze. | rm2 re1
+# Wyspa blednie | Czerwień schodzi z wyspy jak rumieniec. Pierwszy raz widać jej prawdziwy kolor: zwykły, zielony.
+> Zebrać resztki kryształów | Wystarczy na wieżę i spór o wieżę. | m80
+> Wypuścić zwierzęta z klatek badaczy ?70 | Zdrowieją po drodze do lasu. Badaczka zostaje sama i pyta, czy może z nami. | scout:healer u25 | Nie wszystkie zdrowieją po drodze. | hurt4
+= a_azuremyst | Skyfallen Ulo | construct | Silnik statku, który spadł z nieba i nadal próbuje wystartować, z wyspą pod pachą.
+@ Iskra Ulo | Lekko ciągnie ku górze. Nosi się ją na łańcuszku, bo inaczej odlatuje. | re2 rm1
+# Próba startu | Silnik zgasł w połowie startu i cała plaża wisi łokieć nad ziemią.
+> Posadzić ją delikatnie ?60 | Osiada bez jednej rysy. Osadnicy biją brawo. | u50 re40 | Osiada. | hurt6
+> Zostawić, jak jest | Wiszące plaże cieszą się wzięciem. | mod(Wisząca plaża;g3,u1;48)
+= a_darkshore | Thal'emin, Tide's Regret | undead | Królowa miasta, które zatonęło z jej winy. Co noc próbuje wyciągnąć je na brzeg i co noc topi kogoś przy okazji.
+@ Diadem Żalu | Pasuje każdemu, kto kiedyś podjął złą decyzję. | rm2 u1
+# Miasto na brzegu | Tym razem się udało: fala wynosi na plażę cały rynek z fontanną. Królowa nie zdążyła zobaczyć.
+> Powiedzieć jej przy fontannie | Nikt nie odpowiada, ale fontanna zaczyna tryskać słodką wodą. | mod(Fontanna królowej;u2,f2;48)
+> Przeszukać rynek ?65 | Sklepikarze z tamtych czasów nie uznawali kredytu. | g170 item | Rynek był otwarty dla umarłych. | hurt6
+= a_moonglade | He Who Paces the Moon | beast | Niedźwiedź ze srebra, który co noc obchodzi jezioro. Tej nocy skręcił w stronę ludzi.
+@ Srebrny Ślad | Odcisk łapy w srebrze. Zwierzęta przepuszczają tego, kto go nosi. | u2 f1
+# Jezioro | Księżyc odbija się w jeziorze, choć niebo jest zachmurzone.
+> Zanurzyć dłoń ?60 | Ktoś z drugiej strony podaje przedmiot i ściska palce na pożegnanie. | rare rm40 | Woda jest zimna i bardzo głęboka. | rm20
+> Obejść jezioro za niego | Dyżur trwa jedną noc. Rano druidzi pytają, kto z nas umie leczyć, i sami znajdują odpowiedź. | scout:healer
+= a_felwood | Archivist of Rot | demon | Demon, który kataloguje gnijące rzeczy. Jeśli coś jeszcze nie gnije, pomaga.
+@ Katalog Rozkładu | Wie dokładnie, kiedy co się zepsuje, także sojusze. | rs3 i1
+# Dział „las” | W katalogu cała puszcza ma datę: „do jutra”. Data jest skreślona naszą ręką, choć nikt tu jeszcze nie pisał.
+> Wpisać „nigdy” ?55 | Drzewa prostują się z trzaskiem, który słychać na wybrzeżu. | u90 rm50 | Atrament był zgniły. | hurt5
+> Zabrać dział „przedmioty” | Zapisane tam rzeczy leżą na półkach w idealnej kolejności. | rare g70
+= a_winterspring | Nuvalka, the Long Night | dragonkin | Smoczyca z lodu tak czystego, że widać przez nią gwiazdy, których już nie ma.
+@ Gwiazda w Lodzie | Świeci światłem czegoś, co dawno zgasło. Astronomowie całują ją przed snem. | rs2 rm2
+# Gwiazdy wracają | Kiedy pękła, zamknięte w niej gwiazdy wzleciały na niebo i ustawiły się nie tam, gdzie poprzednio.
+> Zapisać nową mapę nieba | Nawigatorzy są wściekli, a astronomowie w ekstazie. | rs120
+> Iść tam, gdzie pokazuje najjaśniejsza ?55 | Stoi dokładnie nad zaspą, w której ktoś czekał na ratunek. | scout rare | Stoi nad inną zaspą. | hurt5
+= a_azshara | The Admiral of Nothing | aquatic | Dowodzi flotą, która nie istnieje, i wygrywa nią bitwy, które istnieją.
+@ Rozkaz Dzienny Admirała | Pusta kartka. Każdy czyta na niej to, co powinien zrobić. | i2 d2
+# Niewidzialna flota | W zatoce skrzypią maszty, których nie widać. Ktoś z mostku pyta o rozkazy, uprzejmie i znikąd.
+> „Wracajcie do domu” | Wiatr się zrywa, woda się rozstępuje, a na plażę wpływają sakwy z żołdem. | g180 u20
+> „Płyńcie z nami” ?55 | Nikt ich nigdy nie zobaczy, na szczęście wróg też nie. | mod(Flota, której nie ma;d3,i2;48) | Nikt nie wie, czy zrozumieli. | i10
+= a_ashenvale | Sorrowbark, the First Felled | elemental | Pierwsze drzewo, które ktoś tu ściął. Wstało i odlicza siekiery.
+@ Pierwsza Siekiera | Tkwiła w pniu od początku. Nie ścina drzew, tylko spory. | w2 i2
+# Lista siekier | Na korze wycięte są karby, po jednym na każdego drwala. Ostatnie są świeże.
+> Obiecać lasowi pokój ?70 | Las waha się, szumi i odsuwa gałęzie z drogi. | mod(Pokój z lasem;w3,u2;48) | Las słyszał to już wcześniej. | u10
+> Odnaleźć ostatnich drwali | Siedzą na skale, otoczeni przez wściekłe jeże, i zgodzą się na każdą pracę. | scout p25
+= a_stonetalon | Gravewind Ossa | beast | Harpia, która zbiera ostatnie oddechy i nosi je w worku. Worek jest prawie pełny.
+@ Worek Oddechów | Rozwiązany na chwilę daje wiatr w żagle i odwagę w płuca. | d2 u1
+# Pełny worek | Worek leży na skale i lekko się porusza. W środku szepce kilka tysięcy ludzi.
+> Wypuścić wszystkich | Wiatr trwa trzy dni i pachnie cudzymi domami. | u80
+> Wypuszczać po jednym i słuchać ?60 | Każdy mówi to, czego nie zdążył. Kilku mówi, gdzie zakopali. | g190 | Kilku mówi o nas. | u-15 xp15
+= a_durotar | Gashrak Sun-Eater | beast | Skorpion, który wygrzewa się od czasu, gdy pustynia była morzem. Pod pancerzem trzyma cały ten upał.
+@ Pancerz Południa | Zawsze ciepły. Sucharki przy nim smakują jak świeże. | a2 f1
+# Chłodny dzień | W Durotar robi się chłodno. Orkowie stoją na słońcu i nie rozumieją, czego im brakuje.
+> Urządzić zapasy na cześć chłodu | Wygrywa ktoś z naszych, ktokolwiek bardzo nalega, i dostaje nagrodę. | item u40 xp10
+> Zebrać żar w cegły | Piece hutnicze palą nimi przez rok. | a50 o30
+= a_barrens | Hundred-Year Thirst | elemental | Susza, która przybrała ciało. Tam, gdzie siada, schną studnie i kłótnie robią się krótsze.
+@ Pełny Bukłak | Nie da się go opróżnić. Próbowano, z pieśnią na ustach. | f3 u1
+# Deszcz | Pierwsza kropla spada na czoło generała. Druga na mapę. Trzeciej nikt już nie liczy.
+> Stać i moknąć | Nikt nie wydał tego rozkazu i wszyscy go wykonali. | u90
+> Łapać do wszystkiego, co ma dno ?70 | Hełmy, kotły, buty. Karawany płacą za to złotem. | g160 f30 | Buty miały dziury. | f30
+= a_mulgore | Ancestor Longhorn | undead | Pierwszy kodo, który zmarł na tych równinach. Wstał, bo po jego kościach przeprowadzono drogę.
+@ Róg Przodka | Zadęty o świcie zwołuje stada, zadęty o zmierzchu wspomnienia. | f2 u2
+# Droga po kościach | Starszyzna mówi: droga musi skręcić. Nie dużo, o jedno wzgórze.
+> Skręcić drogę | Za wzgórzem, przy nowej drodze, jest źródło, o którym nikt nie wiedział. | dep(f3) s-20 u20
+> Prosić przodka o zgodę ?60 | Długo milczy, potem tupie dwa razy. „Tak” ma kształt daru. | rare g60 | Tupie raz. | hurt6
+= a_desolace | The Pale Drover | undead | Pasterz, który zagania umarłe stada do umarłych pastwisk. Żywych zagania przez pomyłkę.
+@ Bicz bez Rzemienia | Strzela w powietrzu i wszyscy ustawiają się w kolejce. | i2 p1
+# Stado bez pasterza | Dziesięć tysięcy szkieletów bydła stoi na równinie i patrzy na nas z ufnością.
+> Zagnać je na koniec świata ?60 | Idą spokojnie i za ostatnim wzgórzem kładą się spać. Trawa rośnie tam do pasa. | dep(f3) u30 | W połowie drogi coś je płoszy. | hurt8
+> Zebrać dzwonki z ich szyj | Brąz, srebro, a przywódczyni miała złoty. | g150 o20
+= a_dustwallow | Ogdru, the Sunken Hoard | dragonkin | Smok utopiony razem ze skarbem. Skarb przykrył go błotem, a on przykrył skarb sobą.
+@ Mokra Korona | Cieknie z niej woda. Kałuże odbijają przyszłego właściciela. | g3 i1
+# Skarb wypływa | Bagno oddaje skarb bąbel po bąblu. Trzeba tylko stać i łapać, i nie stać za blisko.
+> Łapać | Rekord należy do kaprala: diadem w zęby. | g240
+> Zejść po resztę ?50 | Na samym dnie leży to, od czego zaczął zbierać. | rare g90 | Na samym dnie są jego jaja. | wake hurt5
+= a_feralas | Ithmarel, Whose Dream Went Sour | dragonkin | Zielona smoczyca, która śni od wieków. Od jakiegoś czasu śni o tym, że las ją zjada, więc zjada las.
+@ Poduszka ze Skrzydła | Kto na niej śpi, budzi się z odpowiedzią. Pytanie bywa cudze. | u2 rs2
+# Przebudzenie lasu | Puszcza budzi się z cudzego koszmaru. Zwierzęta stoją nieruchomo i próbują sobie przypomnieć, kim są.
+> Przypomnieć im ?60 | „Jesteś lisem”. „Jesteś lisem”. „Ty jesteś naszym zwiadowcą, chodź”. | scout u30 | Jeden niedźwiedź upiera się, że jest generałem. | u15
+> Zebrać rozlany sen | Granatowy, ciężki i łatwopalny. | m90 rm30
+= a_thousand_needles | The Needle That Fell | elemental | Skalna iglica, która pewnego dnia zeszła do doliny. Pozostałe patrzą na nią z zazdrością.
+@ Igła Świata | Zszywa granice, umowy i czasem ludzi. | i3 s1
+# Zazdrosne iglice | Pozostałe iglice drżą. Wyglądają, jakby też chciały spróbować.
+> Pochwalić je, że stoją ?65 | Prostują się z dumą. Jedna upuszcza coś ze szczytu. | rare u30 | Jedna uznaje to za sarkazm. | hurt8
+> Poprowadzić przez jej wyrwę drogę | Trzy dni krócej na wybrzeże. | mod(Wyrwa po iglicy;d3,g2;48)
+= a_tanaris | Kharuun, Prince of Hourglasses | undead | Książę, który kupił nieśmiertelność na raty. Rata to jedna wioska rocznie.
+@ Ostatnia Rata | Klepsydra, w której piasek leci w górę. Budowniczowie zyskują przy niej godziny. | re2 g2
+# Umowa | W sarkofagu leży umowa z drobnym drukiem. Druk jest tak drobny, że rusza się przed czytającym.
+> Przeczytać cały ?55 | Paragraf trzydziesty zwraca wioskom wszystko, z odsetkami. | u80 g90 | Paragraf trzydziesty pierwszy dotyczy czytającego. | hurt4 u-10
+> Zabrać klepsydry | Każda mierzy czyjeś życie. Hodowca wielbłądów z bólem odkupuje swoją. | g200
+= a_ungoro | Tok-Tok, the World Egg | beast | Jajo, z którego coś puka od początku świata. W tym roku wyszło.
+@ Skorupa Początku | Pusta w środku i większa w środku niż na zewnątrz. | f2 rm2
+# Coś w skorupie | W skorupie widać małą dolinę, z chmurami i rzeką. Ktoś z dołu macha.
+> Podać mu linę ?65 | Wspina się długo i mówi tylko „Tok-Tok?”. Uczy się szybko i niczego się nie boi. | scout | Lina wraca zjedzona. | f10
+> Wziąć próbki | Kamienie, które nie wiedzą jeszcze, czym chcą być. | rm60 re60
+= a_silithus | Zekh'tar, the Silence Under | spider | To, przed czym rój milczał. Nie wydaje rozkazów, tylko zabiera głosy.
+@ Skradziony Głos | W bursztynowej kuli ktoś szepcze imiona wszystkich zdrajców, alfabetycznie. | i2 rs2
+# Głosy wracają | Nad pustynią unosi się gwar tysiąca lat. Każdy głos szuka gardła.
+> Czekać, aż znajdą właścicieli | Niemowa z trzeciej kompanii odchrząkuje i mówi pierwsze zdanie. Jest przekleństwem. | scout u40
+> Złapać jeden w butelkę ?50 | Głos starego króla zna wszystkie hasła do wszystkich drzwi. | rare g120 | Głos wchodzi w skarbnika i żąda tronu. | u-10 i20

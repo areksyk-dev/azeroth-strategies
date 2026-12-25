@@ -1,4 +1,5 @@
 import type { ResearchDef } from "./research";
+import type { SpoilsDef } from "./spoils";
 import type { WildsDef } from "./wilds";
 
 /**
@@ -354,6 +355,12 @@ export interface ContentDef {
   research?: ResearchDef;
   /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
   wilds?: WildsDef;
+  /** Scout parties, gear and dungeon stories (content/delves.json). */
+  delves?: import("./delves").DelvesDef;
+  /** Stories after slain bosses, elder bosses and packs (content/spoils.json). */
+  spoils?: SpoilsDef;
+  /** Raids, their artifacts and trophies (public/data/content/raids.json). */
+  raids?: import("./raids").RaidsDef;
   companies?: CompanyDef[];
   /** Relics realms can own (content/items.json). */
   items?: import("./items").ItemDef[];

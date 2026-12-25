@@ -6,7 +6,10 @@ import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types
 import { WORLD_SCHEMA_VERSION } from "./types";
 import { FLAT_BONUSES, PLAIN_BONUSES, RESEARCH_TIERS, RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
 import { raceTechnologies, type RaceDef } from "./races";
-import { DIG_PHASES, type WildEffect } from "./wilds";
+import type { WildEffect } from "./wilds";
+import { foesOf } from "./spoils";
+import { RAID_BONUS_KEYS } from "./raids";
+import { HERO_ROLES, PERKS, PARTY_SIZE, RARITIES, SKILLS, SLOTS, STATS } from "./delves";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
 export interface Issue {
@@ -202,6 +205,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const t of c.terrains) check(`terrains.${t.id}.yields`, t.yields);
   for (const k of c.settlementKinds) check(`settlementKinds.${k.id}.yields`, k.yields);
   check("rules.baseIncome", c.rules.baseIncome);
+  check("rules.aiIncome", c.rules.aiIncome ?? {});
   check("rules.outpost.cost", c.rules.outpost.cost);
   check("rules.survey.cost", c.rules.survey.cost);
   check("rules.scout.cost", c.rules.scout.cost);
@@ -303,7 +307,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });
-  return [...out, ...validateResearch(c), ...(c.races ?? []).flatMap((race) => [...validateRace(c, race), ...(race.research ? validateResearch(c, race) : [])]), ...validateWilds(c)];
+  return [...out, ...validateResearch(c), ...(c.races ?? []).flatMap((race) => [...validateRace(c, race), ...(race.research ? validateResearch(c, race) : [])]), ...validateWilds(c), ...validateDelves(c), ...validateSpoils(c), ...validateRaids(c)];
 }
 
 function validateWilds(content: ContentDef): Issue[] {
@@ -333,8 +337,9 @@ function validateWilds(content: ContentDef): Issue[] {
   }
   for (const d of data.dungeons) {
     for (const id of dupes(d.stages.map((s) => s.id))) err(`wilds.dungeons.${d.id}`, `Zdublowany etap „${id}”.`);
-    for (let phase = 1; phase <= DIG_PHASES; phase++)
-      if (!d.stages.some((s) => s.phase === phase)) err(`wilds.dungeons.${d.id}`, `Loch „${d.id}” nie ma etapu w fazie ${phase}.`);
+    if (!(d.level >= 1 && d.level <= 30)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” musi mieć poziom od 1 do 30.`);
+    if (!(d.stories >= 3 && d.stories <= 15)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” musi mieć od 3 do 15 wydarzeń.`);
+    if (!d.stages.some((s) => s.raid)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” nie ma sceny finałowej.`);
     for (const s of d.stages) effects(`wilds.dungeons.${d.id}.${s.id}`, s.effects);
   }
   return out;
@@ -408,6 +413,138 @@ function validateRace(c: ContentDef, race: RaceDef): Issue[] {
     }
   }
   bag("clans", race.clans?.cost);
+  return out;
+}
+
+/** Every boss must have at least this many different events that may follow its death. */
+export const EVENTS_PER_BOSS = 20;
+/** And at least this many of them belong to that boss alone. */
+export const OWN_EVENTS_PER_BOSS = 6;
+
+function validateSpoils(content: ContentDef): Issue[] {
+  const data = content.spoils;
+  if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id)), relics = new Map((content.items ?? []).map((i) => [i.id, i]));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  out.push(...validateStories("spoils.stories", data.stories, [], (field, list) => {
+    for (const fx of list) {
+      const bag = fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {};
+      for (const k of Object.keys(bag)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`);
+      if (fx.kind === "relic" && fx.id && !relics.has(fx.id)) err(field, `Nieznany relikt „${fx.id}”.`);
+      if (fx.kind === "hurt" && !(fx.share > 0 && fx.share < 1)) err(field, "Straty muszą być ułamkiem armii.");
+    }
+  }));
+  for (const id of dupes(foesOf(content).map((m) => m.id))) err(`spoils.${id}`, `Zdublowany identyfikator „${id}”.`);
+  const packs = new Set(data.packs.map((p) => p.id));
+  for (const p of data.packPlaces) {
+    if (!packs.has(p.pack)) err(`spoils.packPlaces.${p.city}`, `Nieznany przeciwnik „${p.pack}”.`);
+    if (!(p.strength > 0)) err(`spoils.packPlaces.${p.city}`, "Przeciwnik musi mieć dodatnią siłę.");
+  }
+  for (const m of data.elders) {
+    if (!relics.has(m.relic)) err(`spoils.elders.${m.id}`, `Nieznany relikt „${m.relic}”.`);
+    if (!m.area === !m.wakesAfter) err(`spoils.elders.${m.id}`, `„${m.name}” budzi się albo z krainą, albo po śmierci władców.`);
+  }
+  // How many stories may follow a boss of this kind on any land, without counting those written for it alone.
+  const shared = (tag: string) => data.stories.filter((s) => !s.scope && (s.tags ?? []).includes(tag)).length;
+  const any = data.stories.filter((s) => !s.scope && !s.tags?.length).length;
+  for (const kind of new Set(content.wilds?.monsters.map((m) => m.kind)))
+    if (any + shared(`kind:${kind}`) < EVENTS_PER_BOSS) err("spoils.stories", `Za mało wydarzeń dla gatunku „${kind}”.`);
+  const own = new Map<string, number>();
+  for (const s of data.stories) if (s.scope && !s.chained) own.set(s.scope, (own.get(s.scope) ?? 0) + 1);
+  // A boss nobody has written for yet draws from the shared pool: a gap to fill, not broken data.
+  for (const m of foesOf(content)) if (!m.pack && (own.get(m.id) ?? 0) < OWN_EVENTS_PER_BOSS)
+    out.push({ severity: own.has(m.id) ? "error" : "warning", file: "content", field: `spoils.${m.id}`, message: `Za mało własnych wydarzeń bossa „${m.name}”.` });
+  return out;
+}
+
+/** Between any two bosses of a raid at least this many different events may happen. */
+export const EVENTS_PER_PASSAGE = 8;
+/** The last boss of every raid has at least this many artifacts to give. */
+export const ARTIFACTS_PER_RAID = 5;
+
+function validateRaids(content: ContentDef): Issue[] {
+  const data = content.raids;
+  if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id)), buildings = new Set(content.buildings.map((b) => b.id));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  const bag = (field: string, b: ResourceBag = {}) => { for (const k of Object.keys(b)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`); };
+  const known = (key: string) => {
+    const [kind, id] = key.split(":");
+    return id === undefined ? RAID_BONUS_KEYS.includes(key) : kind === "yield" ? resources.has(id) : kind === "output" ? buildings.has(id) : kind === "research" && id in RESEARCH_FIELDS;
+  };
+  const gift = (field: string, g: { bonuses?: Record<string, number>; income?: ResourceBag }) => {
+    bag(field, g.income);
+    for (const k of Object.keys(g.bonuses ?? {})) if (!known(k)) err(field, `Nieznana premia „${k}”.`);
+    if (!Object.keys(g.bonuses ?? {}).length && !Object.keys(g.income ?? {}).length) err(field, "Zdobycz musi coś dawać.");
+  };
+  out.push(...validateStories("raids.stories", data.stories, [], (field, list) => {
+    for (const fx of list) {
+      if (fx.kind === "loot") bag(field, fx.bag);
+      else if (fx.kind === "modifier") bag(field, fx.income);
+      else if ((fx.kind === "hurt" || fx.kind === "heal" || fx.kind === "might") && !(fx.share > 0 && fx.share < 1)) err(field, "Udział musi być ułamkiem.");
+    }
+  }));
+  for (const id of dupes(data.raids.map((r) => r.id))) err(`raids.${id}`, `Zdublowany rajd „${id}”.`);
+  for (const id of dupes(data.raids.flatMap((r) => r.bosses.map((b) => b.id)))) err(`raids.${id}`, `Zdublowany boss „${id}”.`);
+  for (const id of dupes(data.raids.flatMap((r) => r.artifacts.map((a) => a.id)))) err(`raids.${id}`, `Zdublowany artefakt „${id}”.`);
+  const dungeons = new Set(content.wilds?.dungeons.map((d) => d.id));
+  if (content.wilds) for (const id of data.replaces) if (!dungeons.has(id)) err("raids.replaces", `Nieznany dungeon „${id}”.`);
+  const events = (scope: Id) => data.stories.filter((s) => s.scope === scope && !s.chained).length;
+  for (const r of data.raids) {
+    const field = `raids.${r.id}`;
+    if (!r.bosses.length || !(r.power > 0) || !(r.room > 0)) err(field, `Rajd „${r.name}” musi mieć bossów, siłę i miejsce na armię.`);
+    if (r.artifacts.length < ARTIFACTS_PER_RAID) err(field, `Ostatni boss rajdu „${r.name}” ma za mało artefaktów.`);
+    for (const a of r.artifacts) {
+      gift(`${field}.${a.id}`, a.passive);
+      gift(`${field}.${a.id}`, a.active);
+      bag(`${field}.${a.id}`, a.cost);
+      if (!(a.active.months > 0 && a.cooldown > a.active.months)) err(`${field}.${a.id}`, "Artefakt musi spać dłużej, niż działa.");
+    }
+    r.bosses.forEach((b, i) => {
+      // The id travels inside company ids, split at colons.
+      if (b.id.includes(":")) err(`${field}.${b.id}`, "Identyfikator bossa nie może mieć dwukropka.");
+      if (!b.trophy === i < r.bosses.length - 1) err(`${field}.${b.id}`, "Trofeum ma każdy boss poza ostatnim.");
+      if (b.trophy) gift(`${field}.${b.id}`, b.trophy);
+      if ((i > 0 || r.bosses.length === 1) && events(`${r.id}:${i}`) < EVENTS_PER_PASSAGE) err(`${field}.${b.id}`, `Za mało wydarzeń przed bossem „${b.name}”.`);
+    });
+  }
+  return out;
+}
+
+function validateDelves(content: ContentDef): Issue[] {
+  const data = content.delves;
+  if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  out.push(...validateStories("delves.stories", data.stories, SKILLS, (field, list) => {
+    for (const fx of list) {
+      const bag = fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {};
+      for (const k of Object.keys(bag)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`);
+    }
+  }));
+  const dungeons = new Set(content.wilds?.dungeons.map((d) => d.id));
+  for (const id of dupes([...data.items.map((i) => i.id), ...data.specs.map((s) => s.id)])) err(`delves.${id}`, `Zdublowany identyfikator „${id}”.`);
+  for (const i of data.items) {
+    const field = `delves.items.${i.id}`;
+    if (!SLOTS.includes(i.slot) || !RARITIES.includes(i.rarity) || !HERO_ROLES.includes(i.role)) err(field, `Przedmiot „${i.id}” ma nieznane miejsce, jakość lub rolę.`);
+    if (!Object.values(i.stats).some((v) => v > 0) || Object.keys(i.stats).some((k) => !(STATS as readonly string[]).includes(k))) err(field, `Przedmiot „${i.id}” ma błędne statystyki.`);
+    if (i.dungeon && content.wilds && !dungeons.has(i.dungeon)) err(field, `Nieznany dungeon „${i.dungeon}”.`);
+  }
+  const classes = new Set(data.classes.map((c) => c.id));
+  for (const c of data.classes) {
+    if (![...c.strong, ...c.weak].every((s) => SKILLS.includes(s)) || !PERKS.includes(c.perk.kind)) err(`delves.classes.${c.id}`, `Klasa „${c.name}” ma nieznaną umiejętność lub perk.`);
+    if (!data.specs.some((s) => s.class === c.id)) err(`delves.classes.${c.id}`, `Klasa „${c.name}” nie ma specjalizacji.`);
+  }
+  for (const s of data.specs) if (!classes.has(s.class)) err(`delves.specs.${s.id}`, `Nieznana klasa „${s.class}”.`);
+  const races = new Set(data.races.map((r) => r.id));
+  for (const r of data.races) if (![...r.classes].every((c) => classes.has(c)) || !r.allies.every((a) => races.has(a))) err(`delves.races.${r.id}`, `Rasa „${r.name}” ma nieznaną klasę lub sojusznika.`);
+  // Every realm must be able to fill a party from its own people.
+  for (const id of new Set(["human", ...Object.values(data.folk)])) for (const role of HERO_ROLES)
+    if (!data.specs.some((s) => s.role === role && data.races.find((r) => r.id === id)?.classes.includes(s.class))) err("delves.races", `Lud „${id}” nie ma nikogo do roli „${role}”.`);
+  if (data.names.default.length < PARTY_SIZE) err("delves.names", "Za mało imion.");
   return out;
 }
 

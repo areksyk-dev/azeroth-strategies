@@ -2,18 +2,22 @@ import * as THREE from "three";
 
 /**
  * Map badges for the wilds, in the manner of a space-strategy galaxy map: a dark round badge,
- * a coloured ring that says what it is (red = hostile, amber = neutral, violet = anomaly,
+ * a coloured ring that says what it is (red = hostile, amber = neutral, orange claws = a pack that
+ * attacks on sight, purple crown = the awake lord of a region, violet = anomaly,
  * gold = dig site), a flat light glyph and, for anything you would fight, its strength in a
  * pill underneath. Drawn on a canvas: original art, no image files.
  */
-export type WildBadge = "hostile" | "neutral" | "camp" | "dig" | "digDone" | "anomaly" | "plundered";
+export type WildBadge = "hostile" | "neutral" | "pack" | "elder" | "camp" | "dig" | "digDone" | "raid" | "anomaly" | "plundered";
 
 const RING: Record<WildBadge, string> = {
   hostile: "#e0412f",
   neutral: "#e6b43c",
+  pack: "#d96f3a",
+  elder: "#c64bff",
   camp: "#c8262b",
   dig: "#e7bb72",
   digDone: "#7fc77a",
+  raid: "#ff9d3c",
   anomaly: "#a77bff",
   plundered: "#f08a2c",
 };
@@ -48,13 +52,16 @@ export function wildBadgeTexture(kind: WildBadge, power?: number): { tex: THREE.
 
   ctx.save();
   ctx.translate(cx, cy);
-  const glyph = kind === "hostile" || kind === "camp" ? ring : kind === "anomaly" ? "#d9c6ff" : "#f4ead2";
+  const glyph = kind === "hostile" || kind === "camp" || kind === "pack" ? ring : kind === "anomaly" ? "#d9c6ff" : "#f4ead2";
   ctx.fillStyle = glyph;
   ctx.strokeStyle = glyph;
   if (kind === "hostile") skull(ctx);
+  else if (kind === "elder") { ctx.scale(0.8, 0.8); ctx.translate(0, 9); skull(ctx); crown(ctx); }
+  else if (kind === "pack") claws(ctx);
   else if (kind === "neutral") paw(ctx);
   else if (kind === "camp") daggers(ctx);
   else if (kind === "dig" || kind === "digDone") pickAndShovel(ctx, kind === "digDone");
+  else if (kind === "raid") portal(ctx);
   else if (kind === "anomaly") question(ctx);
   else flame(ctx);
   ctx.restore();
@@ -123,6 +130,25 @@ function paw(ctx: CanvasRenderingContext2D) {
   }
 }
 
+/** On a skull's brow. */
+function crown(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#ffd77a";
+  ctx.beginPath();
+  ctx.moveTo(-22, -22); ctx.lineTo(-28, -46); ctx.lineTo(-13, -34); ctx.lineTo(0, -52); ctx.lineTo(13, -34); ctx.lineTo(28, -46); ctx.lineTo(22, -22);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Three slashes. */
+function claws(ctx: CanvasRenderingContext2D) {
+  for (const x of [-15, 0, 15]) {
+    ctx.beginPath();
+    ctx.moveTo(x + 9, -26); ctx.quadraticCurveTo(x + 5, 4, x - 9, 27); ctx.quadraticCurveTo(x - 6, 0, x + 1, -24);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
 function daggers(ctx: CanvasRenderingContext2D) {
   for (const dir of [1, -1]) {
     ctx.save();
@@ -150,6 +176,15 @@ function pickAndShovel(ctx: CanvasRenderingContext2D, done: boolean) {
     ctx.strokeStyle = "#7fc77a"; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.moveTo(8, 22); ctx.lineTo(17, 31); ctx.lineTo(34, 12); ctx.stroke();
   }
+}
+
+/** A great gate with fire behind it: a raid. */
+function portal(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath();
+  ctx.moveTo(-29, 28); ctx.lineTo(-29, -6); ctx.arc(0, -6, 29, Math.PI, 0); ctx.lineTo(29, 28); ctx.lineTo(18, 28); ctx.lineTo(18, -4);
+  ctx.arc(0, -4, 18, 0, Math.PI, true); ctx.lineTo(-18, 28);
+  ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.translate(0, 9); ctx.scale(0.62, 0.66); flame(ctx); ctx.restore();
 }
 
 function question(ctx: CanvasRenderingContext2D) {

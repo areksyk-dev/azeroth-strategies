@@ -11,7 +11,7 @@ import type { Workplace } from "./pop";
 import { addBag, canAfford, type CityState, type DeepState, type FactionState, type Project } from "./state";
 
 export type RaceCommand =
-  | { type: "delve"; faction: Id; city: Id; unit?: number }
+  | { type: "deepen"; faction: Id; city: Id; unit?: number }
   | { type: "deepStance"; faction: Id; city: Id; stance: DeepStance }
   | { type: "deepChoice"; faction: Id; notice: number; option: number }
   | { type: "leadClan"; faction: Id; clan: Id }
@@ -353,7 +353,7 @@ export class RaceSystem {
   apply(cmd: RaceCommand): CommandResult {
     const e = this.engine;
     const f = e.state.factions[cmd.faction];
-    if (cmd.type === "delve") {
+    if (cmd.type === "deepen") {
       const r = this.canDelve(cmd.faction, cmd.city, cmd.unit);
       if (!r.ok) return r;
       const tier = this.nextTier(cmd.faction, cmd.city)!;
@@ -410,6 +410,6 @@ export class RaceSystem {
       if (deep) deep.stance = deep.unrest > race.deeps.threshold ? "careful" : "steady";
     }
     return e.owned(faction).some((city) => (this.deep(city)?.unrest ?? 0) < race.deeps!.threshold && this.canDelve(faction, city).ok
-      && this.apply({ type: "delve", faction, city }).ok);
+      && this.apply({ type: "deepen", faction, city }).ok);
   }
 }

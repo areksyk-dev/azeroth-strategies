@@ -73,7 +73,9 @@ Dar (złoto, duży dar = przysługa), Zniewaga (+10 Jedności u nas, powód do w
 
 **Wypowiedzenie**: układy pokojowe z celem są zrywane jako zdrada; złamanie rozejmu to ciężka zdrada. Obrońcy z paktem obronnym, sojuszem, gwarancją wchodzą automatycznie (ich układy z napastnikiem wygasają bez winy). Sojusznicy napastnika są wzywani i mogą odmówić (ocena: obowiązek, opinia, zaufanie, opinia o wrogu, strach przed nim, pakt z wrogiem, honor). Odmowa: −40 opinii, −20 zaufania, −3 reputacji. Gracz dostaje wezwanie jako propozycję.
 
-**W trakcie**: armie walczą tylko z frakcjami, z którymi jest wojna (bandy koczowników z każdym, kto im nie płaci). Armie wchodzą na cudze ziemie tylko w wojnie, z dostępem wojskowym albo sojuszem. Miasto można zająć tylko w wojnie; zajęte jest **okupowane** do pokoju. Wynik wojny (−100…100): bitwy (5 + 5 × odsetek strat przegranego), okupowane miasta (8 + 3 × poziom, stolica ×2), cele wojny w rękach napastnika, a po roku upór obrońców (−2/rok, max −20).
+**W trakcie**: armie walczą tylko z frakcjami, z którymi jest wojna (bandy koczowników z każdym, kto im nie płaci). Armie wchodzą na cudze ziemie bez pytania, ale płacą za to (patrz **Granice**). Miasto można zająć tylko w wojnie; zajęte jest **okupowane** do pokoju. Wynik wojny (−100…100): bitwy (5 + 5 × odsetek strat przegranego), okupowane miasta (8 + 3 × poziom, stolica ×2), cele wojny w rękach napastnika, a po roku upór obrońców (−2/rok, max −20).
+
+**Granice** (`src/core/sim/borders.ts`): armia może wejść na obcą ziemię bez zgody, na przykład w drodze do rajdu. Każdy podregion, w który wejdzie bez dostępu wojskowego albo sojuszu, kosztuje opinię, 8 punktów zaufania i daje właścicielowi powód do wojny „Naruszenie granic”. Rozkaz marszu ostrzega o tym wcześniej. **Zamknięcie granic** (decyzja wobec wybranej frakcji) zatrzymuje wszystko oprócz wojska, a wejście armii kosztuje wtedy 30 opinii i 3 reputacji u wszystkich; traktat o przejściu stoi ponad zakazem. **W wojnie** każdy podregion wroga jest dla armii wrogą ziemią: wejście zabija 3% żołnierzy, a stojące tam armie właściciela wychodzą naprzeciw, jeśli mają siłę.
 
 **Pokój** negocjują przywódcy stron (pozostali mogą się wycofać: biały pokój dla nich, porzucony przywódca to pamięta). Warunki kosztują punkty wyniku: oddanie miasta (12 + wartość/2; 8 przy roszczeniu), reparacje (15), danina 15% złota na 5 lat (20), upokorzenie (15), zrzeczenie się roszczeń (5), zerwanie sojuszy (15), przymusowy dostęp (5); można też ustąpić samemu. Druga strona przyjmuje, gdy wynik wojny − żądania + ustępstwa + ½ ich wyczerpania − ¼ naszego ≥ 0; przy 100% wyczerpania przyjmie rozsądne warunki. Okupowane miasta, których pokój nie oddaje, wracają; utracone dają historyczne roszczenie. Potem **rozejm** 5 lat.
 
@@ -125,6 +127,6 @@ Dalej (etap 3): tryb mapy „Dyplomatyczny” (kolor wg postawy, linie układów
 - `WarSystem.hostile` → `diplomacy.hostile` (wojna lub banda bez haraczu).
 - `WarSystem.canOccupy` wymaga wojny; okupacja przerywa się po pokoju.
 - `WarSystem.resolve` → `diplomacy.onBattle` (wynik i wyczerpanie); `capture` → `diplomacy.onCapture` (okupacja, wyzwolenie).
-- `Engine.canMove`: armia nie przejdzie przez cudze miasta bez dostępu.
+- `Engine.canMove`: armia może wejść wszędzie; pozostałe oddziały zatrzymuje zamknięta granica (`engine.borders`).
 - `WildsSystem.raidTargets` pomija płacących haracz.
 - Dochody i koszty układów są osobnymi liniami w bilansie miesięcznym.

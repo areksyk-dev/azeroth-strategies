@@ -142,9 +142,9 @@ describe("a dwarven campaign", { timeout: 20_000 }, () => {
     const cs = engine.state.cities[capital];
     cs.level = 6;
     const housing = engine.housing(capital), slots = engine.districtSlots(capital).limit, unrest = engine.races.unrestChange(capital);
-    const order = engine.apply({ type: "delve", faction: DWARVES, city: capital });
+    const order = engine.apply({ type: "deepen", faction: DWARVES, city: capital });
     expect(order.reason).toBeUndefined();
-    expect(engine.apply({ type: "delve", faction: DWARVES, city: capital }).ok).toBe(false);
+    expect(engine.apply({ type: "deepen", faction: DWARVES, city: capital }).ok).toBe(false);
     for (let i = 0; i < 12 && cs.deep!.level < 2; i++) months(engine, 1);
     expect(cs.deep!.level).toBe(2);
     expect(engine.housing(capital)).toBeGreaterThan(housing);

@@ -1,6 +1,8 @@
 /**
  * Monsters of the places added when every land was made dense. Re-runnable:
  *   npx tsx scripts/places-wilds.ts      # scripts/zones/dense/monsters.txt -> public/data/content/wilds-places.json
+ * The strengths of the sheet are lore strengths: they go to scripts/spoils/lore-strength.json, and
+ * `npx tsx scripts/spoils/build.ts` (run it afterwards) turns them into the strengths of the game.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import type { WorldDef } from "../src/core/data/types";
@@ -28,5 +30,8 @@ for (const line of readFileSync("scripts/zones/dense/monsters.txt", "utf8").spli
   const land = themes.land.filter((e) => e.terrains!.includes(terrain.get(city.region)!)).slice(0, 2);
   monsters.push({ id, name, kind: kind as never, city: city.id, hostile: line[0] === "!", strength: +strength, description: text, events: [...themes[kind].slice(0, 2), ...land].map((e) => e.id) });
 }
+const lore = load<Record<string, number>>("scripts/spoils/lore-strength.json");
+for (const m of monsters) lore[m.id] = m.strength;
+writeFileSync("scripts/spoils/lore-strength.json", `{\n${Object.entries(lore).map(([id, n]) => `${JSON.stringify(id)}: ${n}`).join(",\n")}\n}\n`);
 writeFileSync("public/data/content/wilds-places.json", JSON.stringify({ monsters }, null, 2) + "\n");
 console.log(`${monsters.length} monsters`);

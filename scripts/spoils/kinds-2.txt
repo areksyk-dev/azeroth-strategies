@@ -1,0 +1,219 @@
+@kind aquatic
+# aqu_wreck | Wrak na płyciźnie
+Kiedy stwór przestaje mącić wodę, widać na dnie kadłub. Ładownia jest zamknięta od zewnątrz na trzy kłódki.
+> Zanurkować ?60 | Kłódki puszczają po kolei. W skrzyniach są narzędzia, broń i sporo błota. | item g45 | Nurkowie wracają o jednego mniej, niż ich było. Znajduje się na brzegu, blady, i nie chce o tym mówić. | hurt4
+> Wyciągnąć wrak linami | Trzydzieści koni i jeden dzień przeklinania. Dębowe wręgi są jak nowe. | w50
+> Zostawić kłódki w spokoju | Ktoś, kto założył trzy, miał powód. |
+# aqu_pearl | Czarna perła
+W gardzieli stwora utkwiła perła wielka jak pięść. Woda, do której ją włożyć, przestaje się poruszać.
+> Zatrzymać w skarbcu ?70 | Perła leży w misie, a mgła nad portem układa się według jej życzeń. | relic | W drodze do skarbca pęka na pył. Pył też ma swoją cenę. | g60
+> Sprzedać jubilerowi | Jubiler zamyka sklep na resztę dnia, żeby na nią popatrzeć. | g120
+# aqu_nets | Pełne sieci
+Rybacy zarzucają sieci pierwszy raz od lat i nie mogą ich wyciągnąć.
+> Pomóc ciągnąć | Ryby starcza dla wsi, dla armii i dla wszystkich kotów w okolicy. | f60
+> Wynegocjować stałe dostawy | Umowa zostaje spisana na desce, bo nikt nie miał papieru. | mod(Rybackie umowy;f3,g1;30)
+# aqu_castaway | Rozbitek z wyspy
+Na skałach pośrodku wody ktoś macha koszulą. Macha tak od trzech lat, dlatego robi to bardzo zręcznie.
+> Wysłać łódź | Rozbitek wita się ze wszystkimi po imieniu, choć nikt się nie przedstawił. Mówi, że miał czas słuchać z brzegu. | scout
+> Zapytać, co widział ?65 | „To, co zabiliście, uciekało przed czymś”. Pokazuje palcem kierunek i chowa rękę. | wake i15 | Mówi długo i tylko o jedzeniu. | f-10
+# aqu_tide | Odpływ, który nie wraca
+Woda cofa się o pół mili i odsłania kamienne schody. Nikt nie wie, ile jest czasu.
+> Zbiec na dół ?50 | Schody prowadzą do komory pełnej naczyń. Wracają z rękami pełnymi i butami pełnymi wody. | relic | Woda wraca wcześniej. | hurt8 g30
+> Zebrać to, co odsłoniło dno | Kotwice, okucia, działo bez lufy i dużo zdziwionych krabów. | o30 f15
+> Czekać na przypływ | Przychodzi o świcie, spokojnie, jakby nigdy nic. | xp6
+# aqu_song | Śpiew spod powierzchni
+Nocą spod wody dobiega melodia. Ci, którzy ją słyszą, budzą się po kolana w wodzie.
+> Zatkać uszy woskiem i czekać | Trzeciej nocy melodia się urywa, a na brzegu leży podarek owinięty w wodorosty. | item
+> Zaśpiewać z brzegu ?55 | Odpowiedź jest o ton niższa i pełna podziwu. Rano sieci są naprawione. | u25 f25 | To nie był śpiew, tylko nawoływanie. Ktoś na nie odpowiedział. | wake
+# aqu_eggs | Ikra w jaskini
+Ściany nadbrzeżnej jaskini pokrywa galareta z tysiącami jaj. W każdym coś się obraca.
+> Wypalić | Dym czuć przez tydzień. Rybacy przynoszą za to po beczce. | f35 g25
+> Przenieść jedno do akwarium | Uczeni wykuli mu już trzy coraz większe baseny. | rs30 rm20
+> Zalać jaskinię solanką ?65 | Czysta robota. Na dnie, już po wszystkim, błyszczy metal. | item | Solanka obudziła matkę matki. | wake hurt4
+# aqu_shell | Pancerz jak brama
+Skorupa stwora jest tak wielka, że zmieściłby się pod nią cały oddział.
+> Zrobić z niej tarcze | Dostają je najwyżsi żołnierze. Są niezadowoleni, dopóki nie spadnie pierwsza strzała. | a25
+> Postawić jako dach kaplicy | Pielgrzymi przychodzą popatrzeć. Zostają na nabożeństwie, skoro już są. | mod(Kaplica pod skorupą;u2;36)
+# aqu_messages | Listy w butelkach
+W żołądku stwora leży czterdzieści butelek z listami. Nikt ich nigdy nie dostał.
+> Doręczyć listy | Czterdzieści domów dostaje spóźnioną wiadomość. Trzy z nich kończą się weselem. | u45
+> Przeczytać tylko te z mapami ?55 | Dwie mapy są fałszywe. Trzecia prowadzi pod starą przystań. | g90 | Wszystkie mapy narysowała ta sama osoba, która najwyraźniej się nudziła. |
+# aqu_clear | Czysta woda
+Następnego dnia woda jest przejrzysta aż do dna. Na dnie nie ma niczego poza piaskiem.
+> Wykąpać armię | Zapach obozu poprawia się w sposób mierzalny. | u15
+> Założyć ujęcie wody | Miasto poniżej nie wie jeszcze, komu dziękować. | mod(Czysta woda;f1,d1;30)
+
+@kind elemental
+# ele_core | Kamień, który się nie uspokoił
+Żywioł rozsypał się, a w środku kręgu wisi w powietrzu kamień. Obraca się w stronę tego, kto akurat mówi.
+> Mówić do niego łagodnie ?55 | Kamień opada na wyciągniętą dłoń i stygnie. | relic | Kamień miał dość rozmów. | hurt8 m20
+> Zamknąć w skrzyni z piaskiem | Skrzynia waży raz tyle, raz nic. Magowie płacą za możliwość ważenia jej codziennie. | m35 rm20
+# ele_weather | Pogoda po burzy
+Od śmierci żywiołu nie padało, nie wiało ani nie grzało. Powietrze stoi, jakby czekało na pozwolenie.
+> Pozwolić | Kapitan mówi „proszę bardzo” i czuje się głupio, dopóki nie spada pierwsza kropla. | mod(Łaskawa pogoda;f3;24) u10
+> Czekać z przyrządami | Pomiary trwają dziewięć dni. Wykresy są płaskie i przez to bezcenne. | rm45
+# ele_vein | Pęknięta ziemia
+Tam, gdzie żywioł wsiąkł w ziemię, powstała szczelina. Widać w niej żyłę, która lekko świeci.
+> Kopać | Górnicy pracują na zmiany po kwadransie, bo dłużej nikt nie wytrzymuje ciepła. | dep(o2)
+> Zajrzeć głębiej ?50 | Kilof uderza o coś, co nie jest skałą, i to coś daje się wyjąć. | rare o15 | Szczelina zamyka się i otwiera pół mili dalej. Pod czymś, co tam spało. | wake
+# ele_shaman | Ten, który słuchał
+Na skraju pobojowiska siedzi po turecku wędrowiec. Mówi, że przyszedł przeprosić żywioł w naszym imieniu.
+> Usiąść obok | Po godzinie wędrowiec wstaje i pyta, czy potrzebujemy kogoś, kto przeprasza zawczasu. | scout:healer
+> Zapytać, czy przeprosiny przyjęto | „Od tego tak. Od jego brata nie”. | wake xp10
+> Poprosić o naukę | Większość nauki polega na milczeniu. Uczeni zapisują je dokładnie. | rm25 rs25
+# ele_ash | Popiół, żużel, sól
+Z żywiołu została warstwa pyłu gruba na dłoń. Skrzypi pod butami i nie daje się zamieść.
+> Zebrać dla hutników | Hutnicy dodają garść do wsadu i patrzą na siebie znacząco. | a25
+> Rozsypać na polach ?70 | Zboże wschodzi po czterech dniach. | f50 | Zboże wschodzi po czterech dniach, a piątego dnia odchodzi. | f-20
+# ele_mirror | Tafla
+W miejscu, gdzie żywioł padł, ziemia stopiła się w gładką taflę. Odbicia spóźniają się o pół oddechu.
+> Pociąć na zwierciadła | Szlachta zamawia je na wiosnę. Zimą już nikt nie chce mieć ich w sypialni. | g95
+> Patrzeć, aż odbicie coś zrobi ?50 | Odbicie sierżanta schyla się i podnosi coś z ziemi. Sierżant robi to samo i ma to w ręce. | item | Odbicie sierżanta odwraca się i odchodzi. Sierżant bierze tydzień wolnego. |
+# ele_bound | Zerwane kajdany
+Na szczątkach żywiołu widać obręcze z runami. Ktoś trzymał go tutaj wbrew jego woli.
+> Szukać tego, kto go spętał ?60 | Pracownia jest niedaleko, właściciel jeszcze bliżej, a jego zbiory bardzo ciekawe. | rm40 item | Pracownia jest pusta, a pozostałe obręcze otwarte. | wake
+> Zabrać obręcze | Runy blakną, metal zostaje. | o20 m20
+# ele_spring | Gorące źródło
+Tydzień po walce w skale wybija ciepłe źródło. Ranni twierdzą, że bolą ich po nim zupełnie inne rzeczy.
+> Zbudować łaźnię | Goście przyjeżdżają z dwóch krain i narzekają na ceny. | mod(Łaźnie zdrojowe;g3,d1;30)
+> Zostawić rannym | Do końca miesiąca szpital polowy stoi pusty. | p30
+# ele_voice | Głos w butelce
+Po żywiole została butelka, w której coś szumi. Po przyłożeniu do ucha słychać własne imię.
+> Odkorkować ?45 | Szum wylatuje, okrąża obóz i zostawia po sobie prezent. | relic | Szum wylatuje i nie wraca. Za to zna już wszystkie imiona. | wake
+> Zalakować i opisać | Etykieta brzmi: „Nie. Naprawdę nie”. | rm20 u10
+# ele_nothing | Tylko wiatr
+Żywioł rozwiał się i nie zostawił po sobie nawet śladu na piasku.
+> Ruszać dalej | Czasem walka jest tylko walką. | xp10
+> Zapytać miejscowych ?50 | „Zostawił, tylko w innym miejscu” – mówi pasterz i prowadzi za wzgórze. | m35 | „Czego nie zostawił?” – pyta pasterz i odchodzi. |
+
+@kind spider
+# spi_cocoons | Kokony pod stropem
+Pod stropem wisi kilkanaście kokonów. Jeden się rusza, a drugi puka.
+> Rozciąć ten, który puka | Wypada z niego blada kobieta z krótkim mieczem. „Trzy tygodnie. Zapamiętałam, którędy wchodzą” – mówi. | scout:dps
+> Rozciąć wszystkie ?55 | Większość to dawne zapasy. W dwóch był sprzęt, w jednym kupiec bez poczucia czasu. | item g45 | W jednym były młode. | hurt8
+> Spalić z dystansu | Pukanie milknie dopiero po chwili. Nikt o tym nie rozmawia. | u-15
+# spi_silk | Nić nie do przecięcia
+Tkacze zrywają na tej przędzy trzecie nożyczki i są coraz bardziej zadowoleni.
+> Uszyć kaftany | Kaftan zatrzymał sztylet, próbny bełt i zazdrosne spojrzenia. | rare
+> Sprzedać motkami | Ceny jedwabiu spadają na tydzień, a potem rosną, kiedy dociera do ludzi, co kupili. | g80 d15
+# spi_egg | Ostatnie jajo
+W gnieździe zostało jedno jajo. Jest większe od innych, twarde jak kamień i zdecydowanie patrzy.
+> Roztrzaskać ?60 | W środku nie ma pająka, tylko bryła bursztynu z czymś zatopionym w samym sercu. | relic | W środku jest dokładnie to, czego się wszyscy obawiali. | hurt6
+> Zawieźć alchemikom | Alchemicy odsyłają podziękowanie, rachunek za nowe drzwi i jad w dwunastu fiolkach. | rm45
+> Zostawić | Ktoś po nie przyjdzie. | wake
+# spi_map | Sieć jak mapa
+Sieć rozpięta między ścianami ma węzły w dziwnie znajomych miejscach. Ktoś przykłada do niej mapę okolicy i pasuje.
+> Sprawdzić węzeł z muchami ?60 | Pod kamieniami leży ładunek karawany, której wszyscy szukali na północy. | g75 d20 | Węzeł oznaczał inne gniazdo. | wake
+> Przerysować | Zwiadowcy noszą teraz mapę, której nie potrafią wyjaśnić, i nigdy się nie gubią. | rs30 i10
+# spi_venom | Mleczny jad
+Z kłów kapie jad koloru mleka. Kot obozowy wypił kropelkę i od tamtej pory śpi z otwartymi oczami.
+> Zrobić lek ?65 | Rozcieńczony tysiąckrotnie usypia ból. Medycy przestają pożyczać wódkę od saperów. | rm30 p20 | Rozcieńczony tysiąckrotnie usypia wszystkich, łącznie z medykiem. | hurt3
+> Nasączyć groty | Łucznicy noszą teraz grube rękawice i zadowolone miny. | a20
+# spi_tunnels | Korytarze za gniazdem
+Za gniazdem ciągną się tunele, gładkie i suche. Ktoś mógłby w nich mieszkać. Ktoś chyba mieszkał.
+> Zbadać z liną ?60 | Lina kończy się w komorze z posłaniem, półką książek i nietkniętą skrzynią. | item rs20 | Lina wraca przecięta. Równo, jak nożem. | hurt5
+> Przerobić na magazyn | Chłodno, sucho i żadnych myszy. Podejrzanie żadnych. | mod(Podziemne magazyny;f2,d1;30)
+# spi_farmers | Farma wraca do ludzi
+Rodzina, która uciekła przed pająkami, stoi przy płocie i czeka, aż ktoś powie, że można wejść.
+> Pomóc sprzątać | Dwa dni zamiatania. W zamian dostają przepis na nalewkę i połowę zbiorów. | f45 u15
+> Odkupić ziemię | Biorą pieniądze i jadą tam, gdzie nie ma stropów. | dep(f2) g-30
+# spi_puppet | Lalki z nici
+W kącie siedzą lalki zrobione z pajęczyny. Mają twarze żołnierzy z naszej armii.
+> Rozdać je właścicielom | Jedni się śmieją, inni palą swoje. Ci, którzy je zachowali, lepiej trafiają. | xp14
+> Spalić wszystkie ?70 | Kiedy płonie ostatnia, pod nią zostaje srebrna igła, wciąż zimna. | relic | Trzech ludzi tej nocy śni ten sam sen i rano nie może wstać. | hurt5
+# spi_dust | Zamieciona jaskinia
+Jaskinia jest pusta i czysta. Pajęczyna zniknęła razem z właścicielką.
+> Przeszukać raz jeszcze ?45 | W szczelinie, za wysoko dla pająka, ktoś schował zawiniątko. | g60 | Bardzo porządna, bardzo pusta jaskinia. |
+> Wracać | Nikt nie ogląda się za siebie. Wszyscy sprawdzają kołnierze. | xp6
+# spi_weaver | Uczennica tkaczki
+Przy wejściu czeka dziewczyna z wrzecionem. Mówi, że uczyła się od pajęczycy, i pyta, czy ma teraz szukać nowego mistrza.
+> Dać jej warsztat | Pierwszy gobelin wisi już w ratuszu. Czasem zmienia się na nim pogoda. | mod(Pracownia tkaczki;d2,u1;36)
+> Zapytać, kto uczył pajęczycę | Dziewczyna pokazuje w dół. „Ona się już obudziła, prawda?” | wake rs15
+
+@kind dragonkin
+# dra_hoard | Prawdziwy smoczy skarb
+Skarb jest nieduży, ale ułożony według zasady, której nikt nie rozumie. Monety leżą osobno, łyżki osobno, a jeden but na honorowym miejscu.
+> Zabrać monety | Kwatermistrz liczy dwa razy, raz dla porządku, raz dla przyjemności. | g140
+> Zabrać but ?55 | W obcasie jest schowek. Smok wiedział. | relic | To był tylko but. Dla smoka najwyraźniej bardzo ważny. | g40
+> Podzielić między żołnierzy | Od tej pory do tej armii zgłasza się więcej chętnych, niż jest mundurów. | p40 u20
+# dra_egg | Ciepłe jajo
+W popiele leży jajo. Jest ciepłe, a pod skorupą ktoś ćwiczy pukanie.
+> Wysiadywać przy ognisku ?50 | Wykluwa się coś małego, krzywego i zakochanego w kwatermistrzu. | mod(Smocze pisklę;i2,m2,f-2;48) u20 | Skorupa pęka i jest w niej tylko dym. Dym odlatuje na południe, wyraźnie wiedząc dokąd. | wake
+> Oddać magom | Magowie budują mu pokój bez mebli. | rm55
+> Sprzedać kolekcjonerowi | Kolekcjoner płaci dużo i tydzień później przysyła list, w którym jest głównie znak zapytania. | g130
+# dra_scales | Łuski
+Łuski odpadają same, jedna po drugiej, z dźwiękiem drobnych monet.
+> Kuć zbroję ?65 | Płatnerz psuje dwa młoty i robi najlepszą rzecz w swoim życiu. | rare | Łuski nie dają się przebić, zgiąć ani, jak się okazuje, trafić dwa razy w to samo miejsce. | a20
+> Pokryć nimi bramę | Brama mruczy, kiedy pada. | mod(Smocza brama;u1,i1;36)
+# dra_rider | Siodło bez jeźdźca
+Na grzbiecie smoka jest siodło. Strzemiona ustawiono dla kogoś niewysokiego, a popręg jest rozpięty.
+> Szukać jeźdźca | Siedzi w kosodrzewinie ze skręconą kostką. „Ona latała, ja tylko prosiłam” – mówi. | scout
+> Zabrać siodło | Skóra nie gnije, nie przemaka i pachnie burzą. | item
+# dra_words | Ostatnie słowa smoka
+Smok, konając, mówi jedno zdanie w języku, którego nikt nie zna. Wszyscy pamiętają je co do sylaby.
+> Zapisać i przetłumaczyć ?55 | To adres. Pod adresem stoi postument. | relic | To przekleństwo, za to gramatycznie fascynujące. | rm35
+> Powtórzyć na głos | Góra odpowiada. | wake xp12
+# dra_fire | Ogień, który został
+Skała wciąż płonie w miejscu, gdzie padł ostatni strumień ognia. Nie potrzebuje drewna.
+> Zbudować nad nim kuźnię | Kowale kłócą się o miejsca przy palenisku. | mod(Smocze palenisko;a2;36)
+> Zamknąć w lampie ?60 | Lampa daje światło, przy którym nie da się skłamać na mapie. | rm30 item | Ogień był innego zdania o lampach. | hurt6
+# dra_tribute | Ci, którzy płacili
+Z wioski poniżej idą ludzie z koszami. Jeszcze nie wiedzą, że daniny nie trzeba już nosić.
+> Powiedzieć im | Siadają na koszach i nie bardzo wiedzą, co teraz. Potem częstują. | f40 u30
+> Przyjąć kosze | To było łatwe. Trochę zbyt łatwe. | f55 g40 u-20
+# dra_kin | Cień na chmurach
+Wysoko nad pobojowiskiem krąży drugi smok. Nie zniża się. Liczy.
+> Pokazać mu puste ręce ?50 | Zatacza jeszcze jedno koło i coś upuszcza. Zapłatę albo ostrzeżenie. | rare g40 | Zatacza jeszcze jedno koło i odlatuje obudzić starszych. | wake
+> Rozstawić balisty | Przez trzy dni nikt nie śpi, a czwartego chmury są puste. | xp12
+# dra_library | Smok czytał
+W głębi leża stoi regał. Książki są nadpalone na rogach, tam gdzie przewracały je pazury.
+> Zabrać całość | Trzy wozy. Bibliotekarka płacze ze szczęścia i z powodu rogów. | rm35 rs35
+> Przejrzeć notatki na marginesach ?60 | Smok zaznaczał błędy historyków. Przy jednym dopisał, gdzie naprawdę to zakopano. | g110 | Smok miał bardzo nieczytelne pazury. | rs15
+# dra_ash | Tylko popiół
+Kiedy opada dym, okazuje się, że smok spalił swój skarb. Woleć popiół od cudzych rąk to też jakaś decyzja.
+> Przesiać popiół ?45 | Złoto się topi, ale nie znika. | g70 | Znika. |
+> Uszanować | Żołnierze stoją przez chwilę z odkrytymi głowami, sami nie wiedząc czemu. | u20
+
+@kind demon
+# dem_rift | Szczelina nie chce się zamknąć
+Demon padł, ale powietrze za nim wciąż jest rozdarte. Po drugiej stronie coś się krząta, jakby szukało kluczy.
+> Zaszyć szczelinę ?55 | Magowie szyją srebrną nicią przez całą noc. O świcie zostaje cienka blizna i dużo wolnej many. | m45 rm30 | Klucze się znalazły. | wake hurt5
+> Zawalić na nią skałę | Skała wpada do środka. Słychać, jak ktoś się tym denerwuje. |
+# dem_contract | Umowa z drobnym drukiem
+Pod skrzydłem demon trzymał umowę. Kontrahent jeszcze żyje i mieszka trzy dni drogi stąd.
+> Oddać mu umowę | Drze ją na drobne kawałki, je największy i pyta, jak może się odwdzięczyć. | scout:tank
+> Przeczytać drobny druk ?55 | Punkt dziewiąty: w razie śmierci wierzyciela zastaw przechodzi na zwycięzcę. | relic | Punkt dziesiąty: długi też. | hurt5 g-40
+> Spalić | Pali się z podpisem na końcu, który krzyczy cieniutko. | u20
+# dem_blade | Broń, która podpowiada
+W ziemi tkwi ostrze demona. Każdemu, kto podchodzi, podpowiada inne imię.
+> Dać kapelanom ?60 | Po trzech dniach modlitw ostrze jest zwykłe, tylko trochę zawstydzone. | rare | Po trzech dniach modlitw kapelani zadają dziwne pytania. | hurt6
+> Zatopić w ołowiu | Blok ołowiu stoi w piwnicy i czasem wzdycha. | u15 rm15
+# dem_captives | Ci po drugiej stronie
+Z gasnącego kręgu wypadają ludzie ubrani według mody sprzed trzydziestu lat. Pytają, kto teraz rządzi.
+> Opowiedzieć im wszystko | Trwa to do rana. Jedna z osób słucha, kiwa głową i idzie po broń. | scout u20
+> Wypytać o tamtą stronę | Uczeni zapisują dwieście stron. Ostatnie są czyste, bo wszyscy uznali, że wystarczy. | rm50
+# dem_brand | Znak na ziemi
+W miejscu śmierci demona wypalił się znak. Trawa obrasta go szerokim łukiem.
+> Zerwać darń ze znakiem | Pod darnią jest następny znak, a pod nim skrzynia obita skórą. | item g35
+> Poświęcić ziemię ?65 | Znak blednie. Wiosną rosną tu maki. | u40 | Znak się obraca. | wake
+# dem_voice | Oferta
+Zanim zgasł, demon zdążył złożyć propozycję: jedno pytanie, prawdziwa odpowiedź, bez haczyków.
+> Zapytać o skarb ?50 | Odpowiedź jest prawdziwa. | g130 | Odpowiedź jest prawdziwa. Haczykiem było to, kto go pilnuje. | hurt8 g50
+> Zapytać, kto był następny | „Już wstaje” – odpowiada demon i umiera zadowolony. | wake rm20
+> Nie pytać o nic | To była właściwa odpowiedź. | u25 xp10
+# dem_gold | Złoto, które stygnie
+Demon trzymał złoto. Jest tak gorące, że trzeba je przenosić w wiadrach z wodą.
+> Schłodzić i policzyć | Na każdej monecie jest ta sama twarz i na każdej inna mina. | g125
+> Oddać do świątyni | Kapłani przetapiają je na świeczniki. Światło jest ciepłe i zupełnie zwyczajne. | mod(Świątynne świece;u3;30)
+# dem_plants | Zielony płomień w trawie
+Między źdźbłami pełgają małe zielone ogniki. Nie parzą, ale kto w nie patrzy, zapomina, po co przyszedł.
+> Zebrać do słojów ?60 | Słoje świecą na półkach akademii i nikt nie pamięta, kto je przyniósł. | rm45 m20 | Zbieracze wracają bez słojów, bez butów i w świetnych humorach. | hurt3
+> Przeorać z solą | Ziemia syczy, potem odpuszcza. | f20
+# dem_hound | Smycz
+Obok truchła leży smycz długości masztu. Nie ma na niej nikogo.
+> Zabrać smycz | Rymarz mierzy ją z szacunkiem i robi z niej rzemień, którego nic nie przetnie. | item
+> Pociągnąć ?35 | Po drugiej stronie ktoś puszcza. Smycz przylatuje razem z tym, do czego była przywiązana, na szczęście martwym i na szczęście w zbroi. | relic | Po drugiej stronie ktoś ciągnie mocniej. | wake hurt6
+# dem_quiet | Zapach siarki
+Został zapach siarki i kawałek wypalonej ziemi. Demony rzadko coś zostawiają, a jeszcze rzadziej coś dobrego.
+> Rozbić obóz gdzie indziej | Rozsądnie. | xp10
+> Sprawdzić wypaloną ziemię ?45 | Pod skorupą żużlu jest metal, który nie istnieje w żadnym spisie. | a25 re15 | Żużel. I jeszcze więcej żużlu. |

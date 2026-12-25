@@ -1,0 +1,181 @@
+@kind beast
+# beast_den | Legowisko pod korzeniami
+Za truchłem bestii ciemnieje wejście do jamy. Ze środka dobiega ciche, miarowe stukanie, jakby ktoś uderzał kamieniem o kamień.
+> Wejść z pochodniami ?65 | W głębi siedzi człowiek z nogą w łupkach, który od tygodnia odstraszał bestię hałasem. Prosi tylko o wodę i o miejsce w szeregu. | scout | Strop był podkopany. Zanim wyciągnięto wszystkich, stukanie ucichło. | hurt6
+> Rozkopać jamę z góry | Zajęło to dwa dni. W jamie nie było już nikogo, został po nim plecak i porządny nóż. | item
+> Zasypać wejście | Nikt nie chce wiedzieć, co stukało. Armia rusza dalej z pustymi rękami. |
+# beast_collar | Obroża ze srebrną blaszką
+Na szyi bestii, głęboko w futrze, wrosła stara obroża. Na blaszce widać herb, którego nikt z oficerów nie zna.
+> Posłać blaszkę do kronikarzy | Herb należał do rodu, który hodował zwierzęta strażnicze. Ród wygasł, ale jego skrytka wciąż była tam, gdzie wskazywały księgi. | relic
+> Przetopić na monety | Srebro było zacne, złotnik zapłacił bez targów. | g60
+# beast_mate | Drugi głos
+Kiedy cichnie bitwa, z oddali odpowiada wycie. Drugie jest głębsze od pierwszego i wcale nie brzmi jak żałoba.
+> Odpowiedzieć rogiem | Las milknie. Coś dużego właśnie zmieniło legowisko i idzie tam, gdzie słyszało róg. | wake g30
+> Zostawić truchło i odejść cicho ?70 | Żołnierze idą całą noc bez ognia. Rano za nimi są tylko ich własne ślady. | xp12 | Tropiciele liczą rano ślady wokół obozu i wolą nie mówić, ile ich jest. | wake
+# beast_hides | Skóra bez jednej skazy
+Garbarze z taboru oglądają skórę bestii i kłócą się, czy ciąć ją na płaszcze, czy sprzedać w całości.
+> Uszyć płaszcze zwiadowcom | Płaszcz wyszedł jeden, za to taki, że deszcz spływa po nim jak po dachu. | item
+> Sprzedać w całości | Kupiec obszedł skórę trzy razy i zapłacił, zanim ktoś go uprzedził. | g70 d10
+> Wywiesić na bramie | Podróżni zatrzymują się i liczą pazury. Od miesięcy nikt nie czuł się na tej drodze tak bezpiecznie. | u25 i10
+# beast_bones | Dół pełen kości
+Bestia znosiła zdobycz w jedno miejsce. Między kośćmi leżą sprzączki, guziki i skórzana torba posłańca.
+> Otworzyć torbę | Listy zamokły, ale weksel w woskowanej kopercie wciąż jest ważny. | g80
+> Pochować szczątki | Kapelan czyta imiona z guzików i medalionów. Wieść o tym dociera do rodzin prędzej niż armia. | u40
+> Szukać dalej ?50 | Na samym dnie leżał miecz w pochwie z wężowej skóry. | rare | Pod kośćmi mieszkały padlinożerne chrząszcze. Medycy mają pracę na tydzień. | hurt5
+# beast_cubs | Młode w gnieździe
+W gnieździe piszczą trzy młode. Oczy mają jeszcze zamknięte, a pazury już teraz przecinają rękawice.
+> Oddać treserowi | Treser śpi teraz w stajni i uśmiecha się jak ojciec. Za kilka miesięcy pójdą na zwiady. | mod(Oswojone bestie;f-1,i2,m1;30)
+> Wypuścić daleko stąd | Nikt nie dowiedział się o tej decyzji poza kucharzem, który przez trzy dni oddawał im swoje racje. | u20
+> Sprzedać hodowcy | Hodowca zapłacił z góry i nie pytał o matkę. | g90
+# beast_hunter | Łowca, który przyszedł za późno
+Z zarośli wychodzi człowiek w zniszczonej kurtce. Tropił tę bestię dziewięć lat i nie wie teraz, co zrobić z rękami.
+> Zaproponować mu służbę | Patrzy na truchło, potem na sztandar. „Chociaż ktoś mi powie, dokąd iść” – mówi i zarzuca łuk na ramię. | scout:dps
+> Oddać mu kieł na pamiątkę | W zamian zostawia mapę wszystkich legowisk, jakie znalazł po drodze. | rs30 g20
+> Zapytać, co jeszcze tropił | Rozkłada na ziemi szkice. Ten ostatni, największy, nie ma jeszcze skreślenia. | wake xp15
+# beast_scent | Zapach krwi
+Krew bestii pachnie jak rozgrzane żelazo. Konie nie chcą przejść obok, a psy obozowe kładą się i nie wstają.
+> Zebrać krew do flaszek ?60 | Alchemicy piszą, że rozcieńczona działa lepiej niż cokolwiek, co mają na półkach. | rm45 m15 | Jedna flaszka pękła w wozie. Wóz spalono, a razem z nim część zapasów. | f-30
+> Spalić truchło | Ogień był zielony przez kwadrans. Potem już zwyczajny. |
+# beast_herd | Stada wracają
+Tydzień po walce pasterze przyprowadzają zwierzęta na pastwiska, na których od lat rosła tylko trawa.
+> Wziąć pod opiekę i pobierać daninę | Pasterze płacą serem, wełną i plotkami. Plotki okazują się najcenniejsze. | mod(Bezpieczne pastwiska;f3,g1;30)
+> Kupić najlepsze konie | Koniuszy ogląda zęby, kopyta i sprzedawcę. Bierze sześć. | p25 g-30
+# beast_trophy | Pazur w tarczy
+Jeden z żołnierzy nosi w tarczy złamany pazur i nie pozwala go wyjąć. Twierdzi, że od tamtej pory lepiej słyszy.
+> Pozwolić mu iść przodem ?65 | Trzy dni później zatrzymuje kolumnę ręką. W trawie przed nim leży zardzewiała kusza z naciągniętą cięciwą, a obok niej skrzynia. | item g40 | Prowadzi kolumnę prosto w bagnistą dolinę, bo „tam było cicho”. | hurt4
+> Wyrwać pazur i oddać kowalowi | Kowal robi z niego szydło. Bardzo dobre szydło. | d8
+
+@kind humanoid
+# hum_ledger | Księga długów
+Przy pasie wodza wisi mała, porządnie prowadzona księga. Są w niej nazwiska ludzi, którzy mu płacili, i takich, którzy właśnie przestali.
+> Odesłać pieniądze płacącym | Ludzie przychodzą po swoje z niedowierzaniem. Część zostawia połowę „na wojsko”. | u35 g20
+> Ściągnąć zaległości | Dług to dług. Nikt nie jest zachwycony, ale wszyscy płacą. | g110 u-10
+> Odwiedzić ostatnie nazwisko z listy ?55 | Pod wskazanym adresem mieszka paser, który bardzo chce się dogadać. | rare g30 | Dom jest pusty, a na stole stoi jeszcze ciepła herbata. Ktoś już zanosi ostrzeżenie dalej. | wake
+# hum_prisoners | Klatki za namiotami
+Za namiotami stoją trzy klatki. W dwóch siedzą ludzie, w trzeciej jest tylko koc i świeżo wygięte pręty.
+> Uwolnić wszystkich | Większość chce do domu. Jedna osoba pyta, gdzie się zapisuje. | scout u15
+> Szukać uciekiniera ?60 | Znajdują go na drzewie, z ukradzionym nożem i mapą obozu narysowaną z pamięci. | scout:dps i10 | Ślady kończą się nad rzeką. Ktokolwiek to był, nie chciał zostać znaleziony. |
+# hum_banner | Zdobyty sztandar
+Sztandar wodza jest zszyty z cudzych: po kawałku z każdej kompanii, którą pokonał. Jeden z nich należał do naszych.
+> Odpruć i odesłać kawałki | Posłańcy jadą w sześć stron. Z pięciu wracają listy z podziękowaniem, z szóstej wraca wóz broni. | i20 a15
+> Zawiesić w sali rady | Każdy poseł patrzy na niego przez całą rozmowę. | mod(Zdobyty sztandar;i1,u1;36)
+# hum_deal | Zastępca chce rozmawiać
+Zastępca wodza podchodzi z podniesionymi rękami. Proponuje: on odchodzi z resztą ludzi, a w zamian mówi, gdzie jest skarbiec.
+> Zgodzić się | Skarbiec okazuje się studnią, a na jej dnie faktycznie leży skrzynia. Zastępca dotrzymał słowa, co najbardziej zdziwiło jego samego. | g100 o15
+> Zażądać też broni ?55 | Wzrusza ramionami i odpina pas. Wśród oręża jest jedna sztuka z zupełnie innej półki. | rare p10 | Rozmowa kończy się tak, jak zwykle kończą się takie rozmowy. | hurt7 g40
+> Odmówić | Odchodzi bez słowa i jeszcze tej nocy rozpala ogień na wzgórzu. Z drugiego wzgórza ktoś odpowiada. | wake
+# hum_cook | Obozowy kucharz
+Jedyny jeniec, który nie wygląda na przestraszonego, miesza w kotle. „Zjecie, zanim wystygnie, czy będziecie się gapić?”
+> Zjeść | To najlepszy gulasz od miesięcy. Rano kucharz siedzi już na wozie taboru, jakby siedział tam zawsze. | mod(Nowy kucharz;f2,u1;24)
+> Kazać mu spróbować pierwszemu | Próbuje, wzrusza ramionami, dolewa sobie dokładkę. Do rana opowiada o wszystkich, dla których gotował. | rs35
+# hum_forge | Kuźnia pod plandeką
+Pod plandeką stoi przenośna kuźnia, a na stojaku stygnie nieskończona zbroja. Kowal zdążył uciec, ale nie zdążył zabrać narzędzi.
+> Dokończyć zbroję ?65 | Płatnerze pracują dwa dni i spierają się o każdy nit. Warto było. | rare | Stop pęka przy pierwszym hartowaniu. Zostaje dobry złom. | o25
+> Zabrać narzędzia | Kuźnia jedzie na wozie za armią i dymi od świtu. | a20 re20
+# hum_letters | List bez podpisu
+W namiocie leży list: „Zapłacę podwójnie, jeśli do zimy nikt nie przejdzie tą drogą”. Podpisu brak, jest za to pieczęć.
+> Porównać pieczęć ze zbiorami | Rada rozpoznaje pieczęć i przez chwilę nikt nic nie mówi. Nadawca woli zapłacić nam, niż to wyjaśniać. | g90 i15
+> Odpisać w imieniu wodza ?50 | Druga zapłata przychodzi co do dnia. | g150 | Zamiast zapłaty przychodzą ludzie, którzy znali charakter pisma wodza. | hurt8
+> Rozgłosić sprawę | Przez miesiąc mówi się tylko o tym. | u30 rs20
+# hum_duel | Pierścień po przegranym
+Pokonany wódz miał na palcu pierścień zwycięzcy dawnych turniejów. Żołnierze zakładają się, kto powinien go nosić.
+> Urządzić turniej | Wygrywa człowiek z taboru, o którym nikt nie wiedział, że umie się bić. | scout:tank
+> Zachować w skarbcu | Pierścień trafia pod szkło. Kustosz przysięga, że w nocy zmienia miejsce. | relic
+> Sprzedać na licytacji | Dwóch kupców podbija cenę dla samej przyjemności podbijania. | g95
+# hum_children | Obóz to też wioska
+Za linią namiotów są zagrody, ogródek i ludzie, którzy nigdy nie trzymali broni. Patrzą, co teraz zrobicie.
+> Zostawić ich w spokoju | Rok później na targu pojawia się ser, którego nikt nie zna, i sprzedawca, który nie chce zapłaty. | mod(Wdzięczni osadnicy;f2,u1;24)
+> Zaprosić pod naszą opiekę | Przychodzą z kozami, garnkami i jednym bardzo starym rzemieślnikiem. | p20 d15
+> Kazać się wynosić | Odchodzą w milczeniu. Milczenie idzie za nimi przez całą okolicę. | s20 w20 u-15
+# hum_map | Mapa z haczykami
+Na ścianie wisi mapa okolicy z żelaznymi haczykami. Większość jest pusta, na jednym wisi mały, czerwony gwizdek.
+> Zagwizdać | Przez chwilę nic się nie dzieje. Potem w dolinie poniżej ktoś bardzo duży podnosi głowę. | wake g40
+> Iść tam, gdzie wisi gwizdek ?65 | To skrytka na sprzęt, porządnie natłuszczony i ułożony według rozmiarów. | item item | W skrytce jest tylko kartka: „Za późno”. |
+> Zabrać mapę | Kartografowie dodają do naszych map siedem ścieżek i dwa brody. | rs25 re20
+
+@kind undead
+# und_name | Imię na nagrobku
+Kiedy zjawa znika, na pobliskim kamieniu pojawia się świeżo wykute imię. Dłuta nikt nie widział.
+> Odprawić pogrzeb | Kapelan mówi krótko, bo wieje. Wiatr ustaje przy ostatnim słowie. | u45
+> Sprawdzić grób ?60 | Pod kamieniem jest skrzynka, a w niej rzeczy, których zmarły chciał się pozbyć przed śmiercią. | relic | Grób jest pusty i cieplejszy niż powinien. Kopacze mają gorączkę przez tydzień. | hurt5
+# und_lantern | Światło w oknie
+W zrujnowanym domu obok pobojowiska pali się lampa. Olej jest dolany, stół nakryty dla dwóch osób.
+> Usiąść do stołu | Oficer siada, czeka chwilę i mówi „dziękuję”. Lampa gaśnie. Na drugim talerzu leży klucz do komody pełnej sreber. | g85
+> Zawołać, kto tu mieszka | Ze strychu schodzi zielarka, która przez cały ten czas leczyła okolicznych i nikomu nie otwierała po zmroku. | scout:healer
+> Zgasić i odejść | Ciemność jest trochę zbyt zadowolona. | wake
+# und_debt | Zapłata z tamtej strony
+Rano w kasie pułkowej jest o worek monet więcej. Wszystkie są stare, zimne i ustawione w równe stosy.
+> Przyjąć | Kwatermistrz zapisuje: „od osoby prywatnej”. | g90
+> Oddać ziemi | Zakopują worek tam, gdzie padła zjawa. Wiosną w tym miejscu zakwita sad. | mod(Sad na mogiłach;f2,u1;30)
+# und_bells | Dzwon bez serca
+W ruinach wisi dzwon bez serca. Miejscowi twierdzą, że dzwonił przed każdym nieszczęściem.
+> Wstawić serce i uderzyć ?55 | Dźwięk idzie po ziemi, nie po powietrzu. Coś na skraju świata odkłada miecz. | u40 rm30 | Odpowiada mu drugi dzwon. W okolicy nie ma drugiego dzwonu. | wake
+> Przetopić na brąz | Ludwisarz pracuje z zatkanymi uszami, na wszelki wypadek. | a20 g20
+# und_armor | Zbroja, która stoi
+Po walce została pusta zbroja. Wciąż stoi na baczność i odwraca przyłbicę za każdym, kto przechodzi.
+> Wydać jej rozkaz ?60 | „Spocznij” – mówi sierżant. Zbroja rozpada się na równo ułożone części, wypolerowane jak na przegląd. | rare | Rozkaz okazał się nie ten. | hurt7
+> Rozebrać ją siłą | Trzeba było czterech ludzi i jednego przekleństwa po krasnoludzku. | o25 a10
+# und_diary | Dziennik z ostatniej nocy
+Między kamieniami leży dziennik. Ostatni wpis jest z wczoraj, a papier ma co najmniej sto lat.
+> Przeczytać do końca | Autor opisuje rytuał krok po kroku i radzi, by nigdy go nie kończyć. Magowie są zachwyceni tym, czego nie robić. | rm50
+> Dopisać odpowiedź | Rano pod spodem jest podziękowanie i szkic miejsca, w którym warto kopać. | item g30
+> Spalić | Papier nie chce się palić przez dłuższą chwilę. Potem ustępuje. |
+# und_procession | Pochód o świcie
+O świcie przez obóz przechodzi szereg bladych postaci. Mijają namioty, nikogo nie dotykając, i idą na zachód.
+> Zasalutować | Ostatni z nich zatrzymuje się i oddaje honory. Żołnierze jeszcze długo mówią ciszej niż zwykle. | u35 xp12
+> Pójść za nimi ?55 | Pochód kończy się w kaplicy, o której zapomniały nawet mapy. Ołtarz nie był pusty. | relic | Za kaplicą było coś, przed czym oni wszyscy tak naprawdę uciekali. | wake hurt5
+# und_soil | Ziemia, która nie rodzi
+Od lat nie rosło tu nic. Teraz między kośćmi wychodzi pierwsza trawa, bardzo zielona i bardzo krótka.
+> Sprowadzić osadników | Przyjeżdżają ostrożnie, z zapasami na miesiąc. Zostają na zawsze. | mod(Odzyskana ziemia;f3;36) u10
+> Zebrać próbki | Alchemicy nazywają glebę „obrażoną, ale do przeproszenia”. | rm30 rs15
+# und_bride | Skrzynia posagowa
+W piwnicy stoi skrzynia z wyprawą ślubną. Zapakowana starannie, z listą, na której wszystko jest odhaczone poza jednym słowem: „on”.
+> Znaleźć potomków rodziny | Prawnuczka płacze, śmieje się i oddaje połowę „bo inaczej by mi się śniła”. | g60 d20 u15
+> Zabrać wszystko | Materiał jest przedniej jakości. Krawcowa szyje z niego płaszcz i zwraca igły, których nie chce już używać. | item
+# und_silence | Cisza
+Zjawa zniknęła i nic się nie dzieje. Żadnego skarbu, żadnego szeptu, tylko pole i wrony.
+> Odpocząć | Pierwszy raz od tygodni wszyscy przesypiają całą noc. | xp8
+> Przeszukać okolicę ?40 | Pod płaskim kamieniem ktoś ukrył sakiewkę. | g55 | Kamienie, trawa i więcej kamieni. |
+
+@kind construct
+# con_heart | Wciąż bije
+Machina leży w kawałkach, a jej rdzeń dalej pulsuje. Z każdym uderzeniem śrubki wokół podskakują o cal.
+> Wyjąć rdzeń ?55 | Rzemieślnik trzyma go w obu rękach i boi się mrugnąć. Potem wkłada do ołowianej szkatuły. | relic | Rdzeń ma własne zdanie na ten temat. | hurt9
+> Rozbić młotem | Trzeba uderzyć trzy razy. Po trzecim robi się bardzo cicho. | o20 re15
+# con_maker | Podpis konstruktora
+Pod blachą jest podpis i adres warsztatu. Ktoś dopisał drobnym pismem: „w razie zwrotu proszę pukać”.
+> Zapukać | Konstruktorka otwiera, ogląda szczątki i pyta, czy potrzebujecie kogoś, kto takie rzeczy przewidzi następnym razem. | scout
+> Przysłać rachunek za szkody | Przychodzi zapłata, przeprosiny i katalog. | g100
+> Zażądać planów | Plany przychodzą w siedmiu skrzyniach. Szósta jest wypełniona poprawkami do pierwszej. | re55
+# con_orders | Ostatni rozkaz
+Głowa machiny powtarza jedno zdanie: „Zadanie niewykonane. Przekazuję dalej”.
+> Zapytać, komu przekazuje | „Jednostce drugiej” – odpowiada głowa i gaśnie. Gdzieś daleko coś zaczyna tykać. | wake
+> Powiedzieć „zadanie odwołane” ?60 | „Dziękuję. Czas pracy: czterysta lat”. Klapa w jej piersi otwiera się sama. | rare re20 | „Brak uprawnień”. Eksplozja jest nieduża, ale szczera. | hurt6
+# con_scrap | Góra złomu
+Z machiny zostało tyle metalu, że konie nie dają rady uciągnąć go za jednym razem.
+> Przetopić | Huty pracują trzy dni bez przerwy. | o45 a15
+> Wybrać co lepsze części ?70 | Ostrze z ramienia machiny pasuje do dłoni człowieka lepiej, niż powinno. | item | Najlepsze części były najbardziej zgniecione. | o15
+# con_music | Pozytywka w brzuchu
+W środku, między tłokami, ktoś schował małą pozytywkę. Gra kołysankę, bardzo wolno.
+> Oddać dzieciom w mieście | Kołysankę zna już cała ulica. Nikt nie pyta, skąd pochodzi. | u30
+> Rozkręcić | Na wałku zamiast nut jest zapisany szyfr. Magowie proszą o więcej kawy. | rm25 re25
+# con_tunnel | Droga konserwacyjna
+Za miejscem, którego strzegła machina, jest właz. Drabina prowadzi w dół i jest świeżo naoliwiona.
+> Zejść ?60 | Na dole stoi magazyn: półki, etykiety i sprzęt, który nigdy nie był używany. | item item | Na dole stoi druga machina. Ta jeszcze się nie obudziła, ale już się przeciąga. | wake
+> Zaspawać właz | Kowal robi to dwa razy, od góry i od środka sumienia. |
+# con_worker | Machina do pługa
+Mechanik twierdzi, że jeśli odwrócić jej ramiona i zabrać piły, zostanie całkiem znośny pług.
+> Pozwolić mu ?65 | Orze krzywo, ale za dwudziestu. | mod(Machina oracz;f4;30) | Zaorała pole, płot, drogę i część stodoły. | g-25
+> Zabronić | Mechanik obraża się i przez tydzień naprawia tylko to, co musi. |
+# con_glass | Szklane oczy
+Oczy machiny to dwie idealne soczewki. Kiedy patrzy się przez nie na ludzi, widać, kto kłamie. Albo tak się tylko wydaje.
+> Dać wywiadowi | Trzy osoby na dworze nagle proszą o urlop. | i30
+> Dać uczonym | Przez rok nikt nie widzi ich bez soczewki. | rs25 rm25
+# con_guard | Czego pilnowała
+Machina stała w tym miejscu od wieków, plecami do ściany. Ściana jest gładka, a w połowie jej wysokości widać odcisk dłoni.
+> Przyłożyć dłoń ?50 | Ściana rozsuwa się bez dźwięku. Na postumencie leży jedna rzecz i jest na niej kurz tylko z jednej strony. | relic | Nic się nie dzieje. Dopiero w nocy ktoś zauważa, że odcisk ma teraz sześć palców. |
+> Rozebrać ścianę | Za nią jest skała, ale kamień licowy budowniczowie biorą z pocałowaniem ręki. | s50
+# con_child | Mała, z trybikami
+Zza szczątków wychodzi konstrukt wielkości kota i siada kapitanowi na bucie.
+> Przygarnąć | Kapitan zaprzecza, że nadał mu imię. Wszyscy znają to imię. | u25 xp10
+> Oddać do zbadania | Wraca po tygodniu, sam, z karteczką „nie da się go rozebrać, za bardzo patrzy”. | re30

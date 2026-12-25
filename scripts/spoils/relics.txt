@@ -1,0 +1,51 @@
+# Relics any boss may guard. id | name | text | monthly income | c(ommon) / r(are)
+oath_ring | Pierścień dotrzymanego słowa | Zaciska się lekko, gdy właściciel zamierza skłamać. Politycy oddają go po jednym dniu. | i1 | r
+first_nail | Pierwszy gwóźdź | Wbity w pierwszą belkę pierwszego domu. Cieśle całują go przed pracą. | w2 | c
+blind_mirror | Ślepe lustro | Nie odbija niczego poza tym, co stoi za plecami. | rm1 rs1 | r
+wolf_flute | Wilczy flet | Na jego dźwięk stado siada. Owce niestety też. | f2 | c
+frozen_flame | Zamarznięty płomień | Parzy zimnem i świeci ciepłem. Uczeni odmawiają komentarza. | m2 | r
+cracked_crown | Pęknięta korona | Pękła dokładnie na pół, przy dwóch braciach. Połówki do dziś się nie lubią. | i1 u1 | r
+giants_thimble | Naparstek olbrzyma | Służył już jako dzwon, kocioł i areszt. | d2 | c
+silent_bell | Niemy dzwon | Uderzony nie wydaje dźwięku, ale każdy w okolicy podnosi głowę. | u1 | c
+grave_lantern | Nagrobna latarenka | Zapala się sama przy dobrych ludziach. Skarbnik chodzi po ciemku. | u1 rs1 | c
+iron_seed | Żelazne ziarno | Zasadzone daje kłos z rudy. Raz na rok i pod warunkiem, że nikt nie patrzy. | o2 | r
+dragon_ledger | Smocza księga rachunkowa | Tylko jedna kolumna: „moje”. | g3 | r
+healer_ladle | Chochla uzdrowicielki | Każda zupa mieszana nią leczy katar i większość smutków. | p1 f1 | c
+star_nail | Gwóźdź z gwiazdy | Trzyma wszystko, co się nim przybije, także słowa. | re1 rm1 | r
+bone_dice | Kości przegranego boga | Zawsze wypada tyle, ile potrzeba przeciwnikowi. Wróg grywa chętnie i dużo mówi. | i1 | c
+marching_drum | Bęben niekończącego się marszu | Nogi same trzymają rytm. Zatrzymać się jest trudniej. | p2 | r
+amber_hour | Bursztynowa godzina | W bursztynie zastygło jedno popołudnie. Pachnie sianem. | u2 | r
+masons_tear | Łza kamieniarza | Kamień polany nią sam układa się równo. | s2 | c
+moth_cloak | Płaszcz z ciem | Trzeba go karmić swetrami. W zamian nikt nie pyta właściciela, kim jest. | i1 | r
+king_salt | Królewska sól | Solniczka, od której zaczęły się dwie wojny i skończyła jedna. | g1 f1 | c
+sleeping_stone | Śpiący kamień | Chrapie. Kto śpi obok, budzi się wyspany. | p1 u1 | c
+rune_hammer | Młotek bezimiennej runy | Każde uderzenie brzmi jak słowo. Nikt nie wie, jakie zdanie układa. | a1 | r
+river_thread | Nić rzeki | Srebrna, mokra i zawsze biegnie w dół. Budowniczowie kanałów płacą za sam widok. | f2 d1 | r
+raven_quill | Krucze pióro prawdy | Pisze tylko to, co się zdarzyło. Kronikarze nienawidzą go z całego serca. | rs2 | r
+cloud_jar | Słój z chmurą | Trochę pada w środku. W suszę bywa wart miasto. | f2 m1 | r
+troll_comb | Grzebień trolla | Ma dwa zęby i więcej nie potrzebował. | d1 | c
+broken_oar | Wiosło ostatniego kursu | Wiosłuje samo, zawsze do domu. | d1 g1 | c
+fox_mask | Maska lisa | Kto ją nosi, ten zna wyjście z każdej sali. | i1 rs1 | r
+ember_apple | Żarzące się jabłko | Nie wolno go gryźć. Ktoś ugryzł. Od tej pory dobrze gotuje. | f2 a1 | r
+glass_heart | Szklane serce | Bije cicho i stłucze się tylko raz. | u2 | r
+tin_general | Blaszany generał | Zabawka, która co rano stoi w innym miejscu mapy. Zwykle w lepszym. | p1 i1 | r
+well_coin | Moneta ze studni życzeń | Czyjeś życzenie nadal na niej siedzi i czeka. | g2 | c
+thorn_needle | Cierniowa igła | Szew nią położony trzyma nawet to, co nie chce być zszyte. | d2 | c
+storm_tuning_fork | Kamerton burzy | Uderzony, nastraja pogodę do marszu. | re1 m1 | r
+ancient_acorn | Prastary żołądź | Szeleści, jakby miał już liście. | w3 | r
+shepherd_bell | Dzwonek zagubionej owcy | Słychać go tylko wtedy, gdy ktoś naprawdę zabłądził. | u1 f1 | c
+obsidian_tongue | Obsydianowy język | Położony na stole narad skraca je o połowę. | i1 rs1 | r
+mining_canary | Kamienny kanarek | Śpiewa przy żyle, milknie przy zawale. | o2 s1 | r
+moon_spoon | Księżycowa łyżka | Zupa w niej zawsze odbija pełnię. | m1 | c
+beggars_seal | Pieczęć żebraka | Przyłożył ją kiedyś król, za kromkę chleba. Do dziś jest ważna. | i1 g1 | r
+sand_book | Piaskowa księga | Każde otwarcie to inna strona i nigdy ta sama dwa razy. | rm2 | r
+gallows_rope | Sznur ułaskawionego | Pękł trzy razy z rzędu. Potem dali spokój. | p1 | c
+honey_stone | Miodowy kamień | Pszczoły przylatują do niego z trzech królestw. | f3 | c
+copper_heron | Miedziana czapla | Stoi na jednej nodze i zmienia ją na wiosnę. Mechanicy czekają na to cały rok. | re2 | r
+wax_treaty | Woskowy traktat | Pokój, który mięknie w słońcu, ale jeszcze trzyma. | i1 u1 | r
+night_ink | Nocny atrament | Widać go tylko o północy. Szpiedzy zamawiają hurtem. | rs1 i1 | r
+tower_key | Klucz do wieży, której nie ma | Drzwi do niej już się podobno znalazły. | rm1 re1 | c
+hunters_eye | Oko łowczyni | Szklane, zielone i nie mruga, gdy ktoś się skrada. | p1 d1 | c
+drowned_lute | Topielcza lutnia | Gra tylko mokra. Wtedy płaczą nawet krasnoludy, choć mówią, że to deszcz. | u2 | r
+ledger_stone | Kamień dłużników | Kto winien, tego parzy. Skarbiec odzyskał spokój, a skarbnik rękawice. | g3 | r
+sunrise_tile | Kafelek świtu | Z posadzki pałacu, którego nikt nie wybudował. Co rano robi się ciepły. | u1 m1 | r

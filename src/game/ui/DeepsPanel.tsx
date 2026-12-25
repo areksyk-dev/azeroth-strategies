@@ -75,7 +75,7 @@ export function DeepsPanel({ data, engine, city, onCommand }: { data: GameData; 
           <h4>{deep ? "Zejść niżej" : "Zacząć drążyć"}: {next.name}</h4>
           {project ? <p>Budowniczowie drążą. Pozostało {project.daysLeft} dni.</p> : <>
             <p><Cost bag={next.cost} data={data} have={faction.resources} /> · {engine.buildDays(city, next.days)} dni · niepokój +{next.unrest.toLocaleString("pl-PL")} / mies.</p>
-            <button type="button" className="city-button" disabled={!check?.ok} onClick={() => onCommand({ type: "delve", faction: me, city })}><Icon name="ore" size={15} /> Drąż</button>
+            <button type="button" className="city-button" disabled={!check?.ok} onClick={() => onCommand({ type: "deepen", faction: me, city })}><Icon name="ore" size={15} /> Drąż</button>
             {!check?.ok && <p className="city-blocker">{check?.reason}</p>}
           </>}
         </div> : <p className="city-perk">To już samo dno. Tak przynajmniej mówią mapy.</p>}

@@ -1,0 +1,253 @@
+@raid molten_core | Molten Core | s_ashen_shaft | fire | 4000 | 20
+tagline: Pod górą płonie coś starszego niż góra.
+desc: Najgłębsza kuźnia świata, w której Dark Iron Dwarves dokopali się do pierwszego ognia i zostali jego służbą. Podłoga stygnie tu tylko na kilka kroków, a każdy kolejny strażnik stoi bliżej źródła żaru.
+guards: Strażnicy ognia | Zaklinacze płomienia
+* veltha | Ashmother Veltha | elemental | Stara kobieta z popiołu siedzi na skalnej półce i zapisuje dymem cudze długi. Przy naszym nazwisku stawia trzy wykrzykniki. | Dym rozwiewa się, a z nim wszystkie długi. Kwatermistrz ma łzy w oczach.
+% Pierścień z dymu Velthy | Kto przez niego spojrzy, widzi pomieszczenie bez ludzi, którzy kłamią. | research:magic=5%
+* cinderjaw | Old Cinderjaw | beast | Matka wszystkich core houndów podnosi się z legowiska i trwa to dłużej, niż powinno. Ziemia drży od samego warczenia. | Oba łby opadają jednocześnie, a szczeniaki rozbiegają się po jaskini.
+% Obroża Cinderjaw | Łańcuch dłuższy niż ulica. Kowale stoją przed nim i kręcą głowami. | war=3%
+* pyrrhax | Pyrrhax the Rainmaker | elemental | Zaklinacz pogody zna tylko jedną pogodę. Otwiera parasol, uśmiecha się i zaczyna padać ogień. | Deszcz iskier ustaje i pierwszy raz od godziny widać sufit.
+% Parasol Pyrrhaxa | Wciąż ciepły. Pod nim nie pada nawet to, co powinno. | refill=10%
+* brannoth | Brannoth, the Walking Quarry | elemental | Kamieniołom wstaje i rusza na nas razem z rusztowaniem. Na rusztowaniu ktoś zostawił drugie śniadanie. | Olbrzym rozpada się na równe bloki, każdy cieplejszy, niż powinien.
+% Okowa Brannotha | Pół żelaznej bransolety z wytartym runem. Druga połowa podobno wciąż kogoś trzyma. | yield:stone=8%
+* emberic | Emberic the Lamplighter | elemental | Latarnik chodzi po ciemnym korytarzu z długą tyczką. Latarni dawno zabrakło, więc zapala ludzi. | Latarnik gaśnie, a wraz z nim wszyscy, którzy się od rana świecili.
+% Tyczka latarnika | Oparta o ścianę z kamienia. O drewnianą oparliśmy ją tylko raz. | yield:ore=8%
+* zhyx | Zhyx, Who Was Just Here | elemental | Między filarami jest ktoś, kto właśnie wyszedł. Wszędzie zastajemy tylko jego ślady i świeże poparzenia. | Zhyx pierwszy raz zostaje tam, gdzie go widać.
+% Lustro Zhyxa | Pokazuje pokój sprzed trzech sekund. Straż pałacowa poprosiła o drugie. | research:magic=4% training=4%
+* ignavar | Choirmaster Ignavar | elemental | Dyrygent stoi pośród czterech śpiewaków z żaru. Przy wysokich nutach topią się hełmy, a on właśnie daje znak sopranom. | Pieśń urywa się w pół taktu. Z sufitu odpowiada echo i też milknie.
+% Batuta Ignavara | Wbita w podłogę galerii. Nikt nie potrafi jej wyjąć i nikt nie przyznaje się, kto ją wbił. | war=3% training=4%
+* hrodgrim | Hrodgrim, the Cooling Giant | elemental | Ostatni z olbrzymów lawy stygnie i bardzo się tego boi. Przytula wszystko, co ciepłe, a my jesteśmy ciepli. | Olbrzym zastyga na siedząco, a jego pies kładzie mu łeb na stopie.
+% Serce Hrodgrima | Kula, która nie stygnie. Łaźnia miejska złożyła już dwa podania. | growth=6%
+* vossik | Chamberlain Vossik | elemental | Szambelan ma notes, listę i minę kogoś, kto nas na tej liście nie widzi. Za nim stoi świta w równym rządku. | Szambelan skreśla coś w notesie, poprawia mankiety i gaśnie zgodnie z protokołem.
+% Księga audiencji | Wpisani wszyscy, którzy chcieli rozmawiać z ogniem. Przy większości jest dopisek „nie wyszedł”. | u3 i1
+* surthalion | Surthalion, the First Ember | elemental | Pierwsza iskra świata nigdy nie zgasła, tylko rosła. Wstaje z jeziora lawy powoli, bo nic nigdy nie kazało jej się spieszyć. | Ogień maleje do ogniska, do świecy i do iskry, a iskra mruga i zostaje w kamieniu. Na brzegu leży wszystko, co kiedykolwiek mu ofiarowano.
+! Eye of the First Ember | Kryształ, w którym coś mruga. Nie lubi, gdy się na nie patrzy. | war=3% | Spojrzenie ognia | war=30% raid=10% | 8 | i60 m80 | 48
+! Bellows of the Deep Wind | Miech, w którym utknął wiatr. Prosi, żeby go wypuścić, i zawsze wraca. | march=5% | Wiatr spod góry | march=50% war=15% | 10 | i50 u60 | 40
+! The Unspilled Drop | Kropla ognia, która zapala piece bez drewna. Przechowujemy ją w misce, w misce, w misce. | yield:ore=5% yield:alloys=5% | Żar głębin | yield:ore=45% yield:alloys=45% output:barracks=20% | 12 | i50 m60 | 48
+! Anvil That Never Slept | Kowadło, które dzwoni nawet w święta. Kowale Dark Iron oddaliby za nie brodę. | training=5% | Kuźnia bez snu | training=50% upkeep=25% refill=50% | 10 | i50 a30 | 44
+! Grandmother's Hearthstone | Kamień z pierwszego paleniska pod górą. Zimą cała stolica udaje, że ma sprawę w skarbcu. | growth=5% | Wielkie palenisko | growth=60% yield:food=35% housing=15% | 14 | i40 u60 | 48
+== 1
+# Mostek z czarnej skały | Przez strumień lawy prowadzi zakrzepły mostek. Jest wąski, ciepły i ma w środku wyraźne pęknięcie.
+> Przebiec po jednym ?70 | Ostatni żołnierz zeskakuje w chwili, gdy środek mostka znika. | days-2 xp5 | Pęknięcie wybrało środek kolumny. | hurt5
+> Obejść brzegiem jaskini | Dłużej, ale po podłodze, która jest podłogą. | days+2 heal10
+# Klątwa w kieszeni | Kapral wciąż jest zapisany w dymnej księdze Velthy. Każda moneta, której dotknie, robi się zielona.
+> Oddać go kapelanowi | Po godzinie modlitw monety znów mają kolor monet. | heal10
+> Dać mu do liczenia fałszywki ?60 | Fałszywe monety nie zielenieją. Kwatermistrz właśnie dostał najlepsze narzędzie życia. | g45 | Zielenieją wszystkie. Teraz także kwatermistrz. | hurt3
+# Mokry podpis | Na ścianie płonie runa, a obok ktoś dopisał wodorostem: „Lać tutaj. Pozdrawia rzeka”.
+> Polać ją wodą z manierek | Runa syczy i gaśnie, a gdzieś w głębi ktoś jęczy z bólu. | weak6
+> Zachować wodę dla ludzi | W tym upale to też jest słuszna decyzja. | heal12
+# Szczeniak core hounda | Zza skały wychodzi szczeniak core hounda. Ma dwa łby i oba chcą się bawić.
+> Rzucić mu kość | Jeden łeb aportuje, drugi zazdrości. Potem prowadzi nas skrótem. | days-2
+> Przegonić | Szczeniak ucieka i skarży się matce. Matka jest duża. | hurt4 xp8
+# Piec Dark Iron | W bocznej niszy stoi porzucony piec krasnoludów, wciąż gorący. Obok leży niedokończona głownia.
+> Dokończyć robotę ?55 | Nasz kowal nigdy nie miał takiego żaru. Miecze oddziału dostają nową krawędź. | might8 | Głownia pęka i zabiera ze sobą brwi kowala. | hurt3
+> Zabrać sam metal | Dark Iron waży tyle, ile kosztuje. | o35 a8
+# Powietrze jak zupa | Pochodnie bledną, a ludzie zaczynają ziewać w środku marszu. To nie jest zwykłe zmęczenie.
+> Zawrócić i poczekać na przeciąg | Górny szyb w końcu dmucha. Wszyscy wstają. | days+2
+> Iść dalej biegiem ?60 | Biegniemy przez opary jak przez zły sen i wychodzimy z drugiej strony. | days-1 xp6 | Kilku ludzi trzeba nieść, a noszących też trzeba nieść. | hurt5
+# Magmowy szczur | Szczur wielkości barana siedzi na worku z naszą żywnością i przeżuwa go razem z klamrą.
+> Upiec go tam, gdzie siedzi | Smakuje jak kurczak, który umarł w kopalni. Ludzie proszą o dokładkę. | f30 heal6
+> Odkupić worek kawałkiem sera | Umowa zostaje dotrzymana przez obie strony. | f10 u8
+# Ślady psich łap | W zastygłej lawie odcisnęły się ślady łap. W jeden taki ślad wchodzi cały namiot.
+> Zbadać, jak chodzi ?60 | Zawsze skręca w lewo, bo prawy łeb jest starszy. Bardzo cenna wiadomość. | weak8 | Badanie przerywa ryk z bardzo bliska. | strong4
+> Rozbić w śladzie obóz | Zaciszny, równy i ciepły. Najlepszy nocleg od tygodnia. | heal10
+== 2
+# Kły na handel | W legowisku Cinderjaw sterczy kieł długości włóczni. Dwóch sierżantów już się o niego kłóci.
+> Sprzedać go i podzielić | Nikt nie jest zachwycony, więc podział musiał być uczciwy. | g40
+> Oprawić jako drzewce | Kieł wchodzi w pancerz jak w masło. | might8
+# Deszcz iskier | Z sufitu zaczyna padać drobny ogień. Iskry są ładne, dopóki nie trafią za kołnierz.
+> Podnieść tarcze nad głowy | Kolumna idzie jak wielki żółw i klnie jak dwa. | heal6 days+1
+> Szukać miejsca, skąd padają ?55 | Nad nami siedzi trzech zaklinaczy. Siedziało. | weak8 xp6 | Iskry znają drogę lepiej niż my. | hurt5
+# List do Pyrrhaxa | Na zwłokach posłańca leży zapieczętowany list. Pieczęć jest z lawy i wciąż gorąca.
+> Otworzyć szczypcami | „Pada najmocniej tam, gdzie ktoś patrzy w górę”. Dziękujemy. | weak7
+> Dostarczyć z naszą pocztą | W środku jest teraz zaproszenie na ćwiczenia z oddychania. Strażnik parska śmiechem i schodzi z posterunku. | days-2
+# Studnia, która dymi | Ktoś wykuł studnię w samym środku jaskini. Na dnie coś się świeci, ale nie jest to woda.
+> Spuścić wiadro na łańcuchu ?50 | Wiadro wraca roztopione, a w nim krople czystego złota. | g65 | Wiadro nie wraca. Łańcuch za to wraca bardzo szybko. | hurt4
+> Zasypać | Nikt już tu nie wpadnie po ciemku. | s20 u6
+# Kapelan i ogień | Kapelan prosi o godzinę. Twierdzi, że ogień w tej jaskini szepcze czyjeś imiona i że warto je zapisać.
+> Dać mu godzinę | Lista ma czterdzieści imion Dark Iron Dwarves. Ich rodziny zapłacą za tę wiadomość. | u25
+> Kazać zapisać w marszu | Lista kończy się na czwartym imieniu i poparzonym palcu. | u8 days-1
+# Tablica z planem | Pod popiołem leży kamienna tablica z planem jaskiń. Ktoś zaznaczył na niej sześć kół.
+> Przepisać plan | Sześć kół to sześć run. Teraz wiemy, gdzie ich szukać. | weak5 re15
+> Zabrać tablicę | Waży tyle co wół, za to akademia płaci od wagi. | g35 days+1
+# Strażnik, który śpi | Olbrzym z lawy stoi w przejściu i chrapie. Przy każdym oddechu przejście robi się na chwilę wolne.
+> Przechodzić na wdechu ?65 | Cała armia oddycha razem z nim. Przeszliśmy. | days-2 xp6 | Ktoś kichnął. | hurt6 xp10
+> Obudzić i pobić | Obudzony zdążył powiedzieć tylko: „Która godzina?” | hurt3 xp14
+# Gorące buty | Podeszwy zaczynają się topić. Szewc oddziałowy patrzy na to z rosnącą rozpaczą.
+> Podbić buty skórą z core hounda | Teraz to buty topią podłogę. | mod(Buty z core hounda;g2,d1;12)
+> Maszerować na zmianę po tarczach | Wolno, ale z godnością. | days+1 heal8
+== 3
+# Kamienie, które chodzą | Za kolumną toczą się trzy głazy. Zatrzymujemy się, a one też.
+> Zapytać, czego chcą | Nudziło im się. Pokazują przejście obok straży. | days-2
+> Rozbić kilofami | W środku każdego jest żyłka rudy i trochę żalu. | o40 hurt2
+# Okowy na ścianie | Na ścianie wisi pięć par żelaznych okuć. Cztery są puste, w piątych tkwi kamienna dłoń.
+> Zakuć w nie własne tarcze | Żelazo pamięta, że miało trzymać Brannotha. Będzie nas słuchać. | weak8
+> Oddać do przetopienia | Dobre, stare żelazo. Ma tylko zwyczaj ściskać kowala za rękę. | o25 a10
+# Niedobry popiół | Nasi ranni nie zdrowieją, choć Pyrrhax nie żyje. Jego popiół chodzi od posłania do posłania.
+> Spalić stare bandaże | Popiół idzie z dymem. Lekarz prosi, żeby zapisać, że to on wpadł na ten pomysł. | heal18
+> Przegnać go trąbką ?60 | Zły popiół nie znosi fałszowania. Nasz trębacz jest bezcenny. | heal15 u10 | Popiół okazuje się muzykalny. | hurt4
+# Rudowęglarze | Trzej Dark Iron Dwarves pchają pusty wózek i udają, że nas nie widzą.
+> Udać, że ich nie widzimy | Po godzinie wózek stoi na naszej drodze. W środku jest zapłata za milczenie. | g45
+> Zapytać o Brannotha | Mówią dwa słowa: „Kruszy się”. Potem trzecie: „Od lewej”. | weak6
+# Most na łańcuchach | Żeliwny most wisi nad jeziorem lawy, a z drugiej strony ktoś właśnie odkręca śrubę.
+> Rzucić się naprzód ?60 | Chochlik ze śrubą w ręce wygląda na bardzo zaskoczonego. | days-1 xp8 | Most i chochlik mają teraz tę samą przyszłość. | hurt6
+> Strzelać z daleka | Śruba zostaje na miejscu, chochlik nie. | xp5 days+1
+# Kryształ w żużlu | W hałdzie żużla świeci kryształ many wielkości głowy. Hałda też trochę świeci.
+> Wydobyć ostrożnie ?65 | Mag niesie go jak niemowlę i nikomu nie daje potrzymać. | m45 | Hałda oddycha. Teraz oddycha głośniej. | hurt5
+> Zostawić i oznaczyć | Karawana zabierze go, gdy hałda ostygnie. | m15 u6
+# Stary sztandar | Na skale wisi nadpalony sztandar innej armii. Byli tu przed nami i doszli dokładnie dotąd.
+> Zabrać go ze sobą | Pójdzie dalej, niż oni zdołali. Ludzie prostują plecy. | might7 u10
+> Poszukać ocalałych ?45 | Jedna kobieta żyje tu od roku. Je magmowe szczury i ma nam sporo do powiedzenia. | scout | Znajdujemy tylko dziennik. Kończy się w połowie zdania. | rs20
+# Kamienny ząb | Jeden z żołnierzy ugryzł skałę na zakład i trafił na coś twardszego niż skała.
+> Zapłacić za zakład i kopać | Pod spodem leży sztaba dawno zapomnianego kruszcu. | a18 g15
+> Zapłacić za dentystę | Dentysta też jest z zakładu. | heal6
+== 4
+# Rusztowanie | Rusztowanie Brannotha dalej chodzi w kółko i go szuka. Nie wie, że już po wszystkim.
+> Powiedzieć mu | Zatrzymuje się deska po desce. Ostatnia jakby skinęła głową. | u25
+> Zaprząc do wozów ?50 | Nosi teraz nasze bloki i belki. Bardzo wydajnie. | mod(Chodzące rusztowanie;s3,o2;14) | Rusztowanie ma swoje zdanie o uprzęży. | hurt5
+# Temperatura | Lekarz ma termometr z Gnomereganu. Rtęć wyszła z niego górą i nie wróciła.
+> Marsz tylko nocą | Nie ma tu nocy, ale ludzie dostają przydziałowe wiadro i cień. | heal12 days+2
+> Przyspieszyć | Im szybciej, tym krócej gorąco. Logika bez zarzutu, nogi mniej. | days-2 hurt3
+# Żołnierz, który świeci | Szeregowy od rana lekko świeci. Kolega czyta przy nim list.
+> Dać mu lampion do ręki | Ludzie idą za nim jak za latarnią. Do wieczora sam przygasa. | xp6
+> Zapytać go, co widzi ?55 | Widzi latarnika i drogę, którą chodzi: zawsze tę samą pętlę. | weak8 | Widzi tylko jasność. My po chwili też. | hurt5
+# Pułapka na ogary | Ktoś zostawił w przejściu wnyki tak wielkie, że złapałyby wóz.
+> Przestawić je na drogę latarnika | Ogień się w nie nie złapie, ale jego straż już tak. | weak6
+> Rozebrać na żelazo | Sprężyna jest lepsza niż wszystkie nasze razem. | o30 re12
+# Kąpielisko | W skalnej misie bulgocze czysta, gorąca woda. To pierwsza woda od bardzo dawna, która nie płonie.
+> Kąpiel dla wszystkich | Godzina ciszy, para i ktoś, kto śpiewa. Potem ktoś, kto prosi, żeby nie śpiewał. | heal20 days+1
+> Napełnić beczki | Woda z Molten Core. Uzdrowiska dopłacą za sam napis. | g30 heal5
+# Runa z odciskiem dłoni | Kolejna płonąca runa. Tym razem w środku jest odcisk ludzkiej dłoni.
+> Przyłożyć własną ?50 | Runa gaśnie i oddaje całą moc temu, kto był dość odważny. | might10 | Teraz są tam dwa odciski. | hurt5
+> Rozkuć młotem | Skuteczne i bez poezji. | weak5
+# Handlarz chłodem | Goblin w azbestowym fraku sprzedaje lód. Lód jest prawdziwy, a cena jeszcze prawdziwsza.
+> Kupić cały wóz | Goblin płacze ze szczęścia, łzy mu zamarzają. | g-25 heal22
+> Zapytać, jak tu wszedł | „Tylnym wejściem”. Pokazuje je za darmo, z litości. | days-3
+# Pył z kuźni | Na kolumnę opada srebrny pył. Osiada na pancerzach i już nie schodzi.
+> Wypolerować nim zbroje | Błyszczą tak, że żywiołaki mrużą to, co mają zamiast oczu. | might6
+> Zebrać do worków | Kowale nazywają to „solą”. Płacą jak za sól królewską. | a14 g10
+== 5
+# Gorący cień | Na ścianie, gdzie zgasł latarnik, został wypalony ślad w kształcie pokrętła. Mag mówi, że to nadal pokrętło.
+> Przekręcić w lewo ?55 | Ogień w korytarzu przygasa i w półmroku widać ukryte drzwi. | days-2 g30 | To było w prawo. | hurt6
+> Nie dotykać | Mag jest rozczarowany, za to ma wszystkie palce. | u8
+# Znikający prowiant | Skrzynka sucharów znika i pojawia się dwadzieścia kroków dalej, lżejsza o połowę.
+> Usiąść na skrzynce ?60 | Siedzący mignął razem z nią i zobaczył, gdzie Zhyx układa swoje znaki. | weak8 | Siedzący wrócił bez skrzynki i bez butów. | f-10 hurt2
+> Dosypać do sucharów pieprzu | Gdzieś w oddali ktoś kicha i miga jak popsuta latarnia. | weak5
+# Portal bez drugiej strony | W powietrzu wisi szczelina. Można w nią włożyć rękę i podrapać się po plecach.
+> Przesłać przez nią zwiad ?55 | Wracają z tyłu, z mapą i lekkimi mdłościami. | days-2 rm15 | Wracają z tyłu, ale w innej kolejności. | hurt4
+> Zamknąć ją zaklęciem | Magowie robią to we trzech i chodzą dumni. | m25
+# Magiczna rdza | Czary rzucane w tym korytarzu wracają do rzucającego. Mag bojowy ma już drugą kozią brodę.
+> Schować różdżki, wyjąć młoty | Rdza nie zna się na młotach. | xp10
+> Zbadać zjawisko | Z notatek powstaną dwie rozprawy i jeden zakaz. | rm35 days+1
+# Klatka z imp'em | W żelaznej klatce siedzi imp i prosi o wypuszczenie „tylko na chwilę, naprawdę”.
+> Wypuścić | Wraca po chwili, naprawdę. Z sakiewką kogoś ze straży. | g40
+> Zapytać o drogę ?60 | Kłamie za każdym razem. Wystarczy iść odwrotnie. | days-2 | Tym razem powiedział prawdę. | days+3
+# Gorączka złota | W ścianie błyszczy żyła. Pół oddziału już ją dłubie bagnetami.
+> Dać im godzinę | Godzina, trzy skrzynie i jedna bójka. | g55 hurt2
+> Oddać ją karawanie | Żyła dostaje numer, podpis i strażnika. | mod(Żyła w popiele;g4;12)
+# Zimny kąt | W jednym rogu jaskini jest zimno, i to nieprzyjemnie. Leży tam szron, którego nie powinno być.
+> Przespać się w szronie | Ludzie budzą się rześcy i lekko przymarznięci. | heal14
+> Kopać pod szronem ?50 | Pod lodem tkwi kryształowa kolba z napisem „Deszcz, rocznik nieznany”. Pełna. | weak9 | Pod lodem jest więcej lodu. | days+1
+# Trzy cienie | Każdy żołnierz ma tu trzy cienie. Trzeci porusza się odrobinę wcześniej niż reszta.
+> Patrzeć na trzeci cień | Kto umie go czytać, uchyla się przed ciosem, zanim padnie. | might9
+> Zgasić pochodnie | Bez światła nie ma cieni. Nie ma też drogi. | days+2 xp6
+== 6
+# Czterech chórzystów | W szpitalu polowym zjawia się czterech śpiewaków Ignavara. Mają dość prób o świcie i chcą odejść.
+> Przyjąć ich | Śpiewają rannym cicho i ciepło. Rany słuchają. | heal20 weak5
+> Odesłać z kwitkiem | Zostawiają dyrygentowi wypowiedzenie, tym razem na piśmie. | weak8
+# Chór za ścianą | Zza ściany słychać próbę chóru. Ludzie z czwartej kompanii zaczynają kiwać głowami.
+> Zagłuszyć je bębnami | Chór kontra dobosz. Dobosz wygrywa przez nokaut. | might6
+> Wysłuchać do końca ?50 | Dyrygent głośno poprawia każdego, kto fałszuje. Wiemy już, kto. | weak9 | Trzech ludzi zapisało się do altów. | hurt4
+# Święta oliwa | W kamiennej kadzi stoi oliwa, którą zapalano ołtarze. Pachnie rozmarynem i pożarem.
+> Przelać do granatów | Rozmarynowy pożar przyda się za następnymi drzwiami. | might8
+> Zawieźć do kuchni | Zupa jest najlepsza od lat i trochę świeci. | f25 heal8
+# Włócznie bez grotów | Wzdłuż ściany stoją setki włóczni, a każda czeka na grot, który miał spaść „z góry”.
+> Dorobić własne | Zbrojmistrz nie pyta, z góry czego. | o20 a10 xp4
+> Zabrać drzewca | Dobre, suche drewno, które nie chce się palić. | w45
+# Posłaniec z góry | Dogania nas goniec z powierzchni. Ma list od rady i pytanie, czy u nas też tak pada.
+> Odpisać z humorem | List krąży po stolicy. Ludzie czytają go w karczmach. | u30
+> Wysłać raport | Suche liczby i trochę popiołu w kopercie. | i4
+# Zapadnia | Podłoga pod trzecią kompanią odzywa się głuchym dźwiękiem. Wszyscy zamierają w pół kroku.
+> Przepełznąć na brzuchu ?70 | Podłoga trzyma. Duma oddziału trochę mniej. | days-1 xp5 | Podłoga nie trzyma. | hurt6
+> Wysadzić ją celowo | Pod spodem jest skład broni strażników ognia. | might5 o15
+# Dłużnik ognia | Dark Iron Dwarf w rozpiętym kaftanie prosi o azyl. Mówi, że przegrał z ogniem w kości.
+> Dać mu płaszcz i chleb | W zamian oddaje mapę sal i jedną pewną kostkę. | days-2 g15
+> Zapytać, jak się gra z ogniem | „Nie na pieniądze”. Zapamiętamy. | u15 weak3
+# Pieśń pod młot | Skądś dobiega równe uderzanie młota. Ludzie mimowolnie maszerują w jego rytmie.
+> Iść w rytm | Marsz idzie sam. Dopiero po godzinie zauważamy, że młot przyspieszył. | days-2
+> Znaleźć młot ?55 | Bije sam, bez kowala. Teraz bije dla nas. | item | Bije sam i ma dobrego cela. | hurt5
+== 7
+# Pies olbrzyma | Na drodze leży stary core hound Hrodgrima. Nie śpi, tylko pilnuje, i patrzy na nas z wyrzutem.
+> Zostawić mu mięso | Bierze je i odwraca głowę w drugą stronę. Umowa stoi. | f-15 weak8
+> Zaatakować ?55 | Hrodgrim nie ma już kogo przytulić. | weak10 | Pies miał dwa łby i oba były w formie. | hurt7
+# Stopione miecze | Skrzynia zapasowych mieczy zmieniła się po drodze w jeden, bardzo brzydki miecz.
+> Kazać go przekuć | Zostają z niego groty, które pamiętają ogień. | might7
+> Postawić jako pomnik | Podpis: „Ku pamięci dobrych chęci”. Ludzie się śmieją. | u20
+# Szczelina z widokiem | Przez pęknięcie widać jezioro lawy, a na nim wyspę. Na wyspie coś bardzo dużego obraca się na drugi bok.
+> Patrzeć i notować | Teraz wiemy, jak głęboko śpi. Dobrze byłoby nie krzyczeć. | rs20 weak3
+> Odwrócić wzrok | Kto patrzył za długo, ten dziś nie zaśnie. | heal8
+# Lawa opada | Poziom lawy w korytarzu nagle spada i odsłania schody, o których nikt nie słyszał.
+> Zejść po nich ?55 | Na dole stoi skarbiec cesarza Dark Iron, zapomniany od pokoleń. | g90 | Lawa wraca, i to punktualnie. | hurt7
+> Skorzystać z suchej drogi | Przechodzimy tam, gdzie wczoraj płynęła rzeka. | days-3
+# Gnom od ciśnienia | Gnomka z wielkim zegarem na plecach twierdzi, że za godzinę „cała ta skała pójdzie w górę”.
+> Uwierzyć | Przeczekujemy wybuch w bocznej niszy. Zegar miał rację co do minuty. | days+1 heal10
+> Zaproponować jej etat | Wchodzi do sztabu z własnym krzesłem i trzema zegarami. | scout re10
+# Kamień, co pije | Czarna skała wchłania pot, wodę i zupę. Kucharz bierze to do siebie.
+> Wykuć z niej kubki dla wrogów | Żart kowala okazuje się świetnym towarem. | d25
+> Obłożyć nią boki wozów | Żaden ogień się już ich nie ima. | mod(Kamienne burty;g3,s1;12)
+# Kłótnia o upał | Dwóch kapitanów kłóci się, czyja kompania idzie bliżej ściany. Ściana jest czerwona.
+> Zmieniać się co godzinę | Obaj narzekają po równo, czyli dowodzenie działa. | heal9
+> Rozstrzygnąć siłowaniem na rękę | Przegrany idzie przy ścianie i prosi o rewanż. Morale rośnie. | xp12 hurt2
+# Rdzeniowa zaraza | Kilka rdzeni żywiołaków samo się zbiera i lepi w całość. Na razie sięga nam do kolan.
+> Zdeptać | Sprawa załatwiona, buty do wyrzucenia. | xp6
+> Zamknąć w skrzyni ?60 | Stuka od środka bardzo miarowo. Zegarmistrz chce ją kupić. | g50 | Skrzynia była drewniana. | hurt5
+== 8
+# Równy rządek | Zwiadowca przynosi szkic: świta stoi w równym rządku, a pośrodku Vossik z notesem.
+> Ćwiczyć szturm na kredzie | Po dziesiątym razie nawet kucharz wie, dokąd biec. | might9 days+1
+> Zakraść się i pomieszać ustawienie ?50 | Dwóch strażników stoi teraz plecami do drzwi. | weak9 | Notes szambelana jest bardzo dokładny. | hurt5 strong4
+# Zaproszenie na audiencję | Na progu leży koperta: „Jego Płomienność przyjmuje wyłącznie po wcześniejszym umówieniu”.
+> Umówić się na dziś | Kancelaria jest zaskoczona. Nikt dotąd nie odpisał. | weak6 u10
+> Podrzeć | Strzępy same układają się w słowo „żałuj”. | xp8
+# Skrytka z podatkami | Szambelan ściąga podatki od żywiołaków. W skrytce leżą drogie kamienie i pokwitowania.
+> Zająć skrytkę | Pokwitowania też bierzemy, na wszelki wypadek. | g70
+> Oddać je żywiołakom | Kilku płatników rezygnuje dziś ze służby. | weak8
+# Tarcza, która oddaje | Na stojaku wisi tarcza. Kto ją uderzy, dostaje dokładnie tyle samo.
+> Uczyć się na niej ciosów ?60 | Teraz wiemy, kiedy nie bić. To rzadka wiedza. | weak7 xp6 | Nauka przebiega boleśnie i dwustronnie. | hurt4
+> Zabrać do skarbca | Złodzieje będą zachwyceni, raz. | g35
+# Zdrajca w szeregach | Ktoś z naszych zostawia na ścianach znaki węglem. Prowadzą prosto do nas.
+> Zastawić pułapkę ?55 | To nie zdrajca, to chłopak, który bał się zgubić. Dostaje kredę i awans. | u20 xp5 | Znaki czytał jeszcze ktoś. | hurt5
+> Zetrzeć znaki i iść | Nikt już nie wie, skąd przyszliśmy. My też. | days+1 heal5
+# Sala prób | W pustej sali stoją kukły naszych żołnierzy. Ktoś ćwiczył na nich od dawna.
+> Zbadać, gdzie bił | Świta Vossika zawsze zaczyna od lewej kostki. | weak8
+> Podpalić kukły | Płoną dziwnie długo, jakby się upierały. | might4 xp5
+# Kamerdyner | Chochlik we fraku pyta, czy armia życzy sobie wody, wina czy odwrotu.
+> Wody | Przynosi czystą i zimną. Nikt nie wie skąd. | heal16
+> Wina ?50 | Rocznik sprzed Wojny Trzech Młotów. Kwatermistrz płacze. | g40 heal6 | Wino pali. Dosłownie. | hurt5
+# Cisza przed panem | Im bliżej jeziora, tym ciszej. Nawet lawa przestaje bulgotać, jakby słuchała.
+> Kazać śpiewać | Czterdzieści gardeł i jedna stara piosenka o deszczu. | might7 u8
+> Iść po cichu | Słychać tylko serca i czyjś kaszel. | days-2
+== 9
+# Gorąca linia | Na brzegu jeziora stoi mosiężna tuba z tabliczką „Do Pana”. Z drugiej strony słychać powolny oddech.
+> Zatkać tubę ?50 | Ogień wstanie jutro niedobudzony i w złym humorze. | weak10 | Wstał dziś, w bardzo złym humorze. | strong6
+> Zająć po cichu dobre pozycje | Każda kompania wie, za którą skałą się schować. | might9
+# Ostatnie wiadro | Zostało nam jedno wiadro wody z powierzchni. Wszyscy patrzą na nie jak na relikwię.
+> Zachować dla Surthaliona | Jedno wiadro to śmiesznie mało. Chyba że trafi w oko. | weak8
+> Podzielić między ludzi | Po łyku na głowę. Najlepszy łyk w życiu. | heal18
+# Rachunek sumienia | Kapelan chodzi między ogniskami i słucha. Najdłużej siedzi przy najgłośniejszych.
+> Dać ludziom wieczór | Rano wszyscy mają prostsze plecy. | heal10 might5
+> Ruszać od razu | Kto ma sumienie, załatwi to w biegu. | days-2
+# Szkółka ogników | Z lawy wychodzą małe ogniki i ustawiają się parami, jak na wycieczce. Prowadzi je największy.
+> Zgasić je, póki małe ?60 | Cała klasa mniej na jutro. | weak9 xp8 | Małe, ale bardzo gorące. | hurt7
+> Pójść za wycieczką | Zwiedzają brzeg i pokazują nam każdą kryjówkę. | weak5
+# Pieczęć wyjścia | Za nami opada kamienna płyta. Ktoś dopilnował, żeby nie było odwrotu tą samą drogą.
+> Podeprzeć ją belkami | Zanim dotknie ziemi, stoi na sześciu belkach i słowie saperów. | w-10 heal6 u10
+> Niech opada | Nikt i tak nie planował wracać z pustymi rękami. | might8
+# Zbrojmistrz na brzegu | Zbrojmistrz zanurza hartowane groty w samym brzegu jeziora i bardzo stara się nie spaść.
+> Pozwolić mu ?65 | Groty świecą jak małe słońca. | might11 | Zbrojmistrz przeżył, groty nie, fartuch też nie. | hurt4
+> Odciągnąć go za fartuch | Marudzi, ale żyje. Zimne groty też kłują. | heal6
+# Oferta ognia | Z jeziora dobiega głos: „Dołóżcie do mnie, a nigdy nie będzie wam zimno”. Kilku ludzi się zastanawia.
+> Odmówić głośno | Echo powtarza odmowę sześć razy i za każdym razem brzmi lepiej. | u25 might4
+> Targować się dla zysku czasu ?50 | W trakcie rozmowy saperzy kończą swoje. | weak8 | On też grał na czas. | strong5
+# List na wypadek | Pisarz zbiera listy do rodzin. Stos jest wysoki, a pisarz zapisał już oba rękawy.
+> Wysłać gońca z listami | Goniec biegnie szybciej, niż musi. W stolicy zapalają świece w oknach. | u30
+> Schować do skrzyni | „Oddam wam je osobiście”, mówi generał. | might7

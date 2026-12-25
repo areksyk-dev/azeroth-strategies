@@ -1,0 +1,145 @@
+@raid zul_aman | Zul'Aman | s_zulaman | temple | 4000 | 10
+tagline: Bębny liczą dni do naszego przyjścia.
+desc: Leśna stolica Amani Trolls w Ghostlands. Miasto nigdy się nie poddało, tylko przestało odpowiadać na listy, a jego bębny grają od świtu do świtu.
+guards: Wojownicy Amani | Oszczepnicy Amani
+* talzira | Tal'zira, Keeper of Jarred Winds | humanoid | Na szczycie schodów stoi trollica pośród glinianych dzbanów. W każdym siedzi jeden wiatr i każdy ma jej za złe. | Dzbany pękają, wiatry rozchodzą się na wszystkie strony i nagle widać niebo.
+% Dzban z zachodnim wiatrem | Zakorkowany. Rybacy przychodzą rano i przykładają ucho. | yield:food=8%
+* grummjal | Grumm'jal the Stairkeeper | humanoid | Dozorca zna tu każdy stopień po imieniu i od sześćdziesięciu lat schodzi gościom naprzeciw. Żaden jeszcze nie wszedł. | Grumm'jal siada na najniższym stopniu i mówi, że teraz nasza zmiana.
+% Futro dozorcy | Leży przed kominkiem w galerii. Czasem jest cieplejsze, niż powinno być futro. | refill=12%
+* sazzika | Firedancer Sazz'ika | humanoid | Tancerka rysuje stopą ogniste litery. Jeśli dokończy zdanie, spłonie cały plac. | Zdanie urywa się w połowie i gaśnie z cichym trzaskiem.
+% Wachlarz Sazz'iki | Świece zapalają się od niego same. Służba go nie lubi. | research:magic=5%
+* vekhlin | Vekh'lin and Her Shadow | beast | Łowczyni przyszła sama, ale jej cień ma cztery łapy i pędzelki na uszach. | Cień kładzie się obok swojej pani i oboje zamykają oczy.
+% Pazur cienia | Tnie wszystko poza rękawiczką, w której go przyniesiono. | war=3%
+* yarmok | Yar'mok the Borrower | undead | Chudy czarownik nie zna ani jednego własnego zaklęcia. Zna za to wszystkie nasze i obiecuje oddać. | Pożyczone zaklęcia wracają do właścicieli, każde trochę zawstydzone.
+% Laska Yar'moka | Szepcze imiona wierzycieli. Odkąd stoi w galerii, zna też imię kustosza. | research:magic=4% u2
+* amarzul | Amar'zul, the Last Drum | humanoid | Stary wódz odkłada koronę, siada do największego bębna i uderza raz. Las robi krok w naszą stronę. | Pałeczka wypada mu z dłoni. Las cichnie pierwszy raz od czasów wojen i cofa się o krok.
+! Crown Left on the Drum | Korona, którą odłożono do bębnienia. Kto ją założy, słyszy, kto w pokoju się boi. | war=3% | Las robi krok | war=28% march=30% | 8 | i50 u60 | 42
+! Yar'mok's Promissory Note | Weksel na wszystko, co kiedykolwiek pożyczono. Bankierzy bledną i proszą o kopię. | i1 u1 | Czas zwrotów | yield:gold=30% i8 u10 | 12 | i40 m60 | 44
+! The Walking Drum | Bęben na czterech nogach. Gdy bije, cała ulica idzie w jednym rytmie. | march=5% | Rytm lasu | march=60% refill=100% armyCapacity=1 | 10 | i50 f120 | 42
+! Bark-Bound Almanac | Księga z kory. Strony przewracają się same, jeśli zostawić obok rybę. | research:society=5% | Mądrość kory | research:society=60% growth=30% | 12 | i50 u70 | 46
+! Seed of the Unbowed Forest | Nasienie, które zakwita w dłoni. Ogrodnicy podchodzą do niego na kolanach. | yield:wood=6% yield:food=4% | Puszcza się budzi | yield:wood=70% yield:food=40% | 12 | i40 w80 | 44
+== 1
+# Bębny w lesie | Bębny nie przestają. Dobosz twierdzi, że to rozmowa i że właśnie mówią o nas.
+> Dołączyć się ?55 | Nasz dobosz mówi im, że jesteśmy na drugim końcu lasu. | weak9 | Nasz dobosz przypadkiem ogłosił święto. | hurt5
+> Zatkać uszy woskiem | Cisza i spokój. Trzeba tylko machać. | heal8
+# Orle gniazda | Nad ścieżką wiszą gniazda wielkości chat. Orły patrzą na nas jak na bardzo wolne króliki.
+> Zostawić im połowę mięsa | Odlatują syte. Jeden wraca i rzuca nam pióro. | f-12 weak5 u10
+> Przejść pod siatkami | Siatki masztowe, liście i zero godności. | days+1 heal6
+# Klatka z więźniem | Na polanie stoi klatka, a w niej tauren, który czyta. Prosi, żebyśmy poczekali, aż skończy rozdział.
+> Poczekać | Zamyka książkę i pokazuje drogę, o której Amani nie wiedzą, że o niej wiemy. | days-2 u6
+> Otworzyć i zaprosić | Zabiera książkę i klatkę. „Dobre drewno”. | scout w15
+# Ziarno za talizman | Stara trollica przy ścieżce wymienia ziarno na talizmany. Mówi, że wojna jej nie obchodzi, a handel tak.
+> Kupić kilkanaście | Od tej chwili strzały jakoś nas omijają. | f-20 weak7
+> Zapytać o wodza ?60 | „Dozorca schodzi zawsze sam. Nikomu nie ufa ze schodami”. | weak9 | „Pytanie kosztuje”. Kosztowało. | g-15
+# Ślepy zaułek | Ścieżka kończy się przy totemie. Totem ma dziurę na wysokości ust i pachnie żywicą.
+> Wrzucić monetę | Totem mlaska i odsuwa się od przejścia. | g-3 days-3
+> Szarpnąć go ?50 | Pod spodem jest schowek myśliwych. | item | Pod spodem są myśliwi. | hurt6
+# Żołnierz w żabie | Szeregowy nadepnął na znak i jest teraz żabą. Meldunek składa kumkaniem.
+> Pocałować go ?50 | Działa. Nikt nie przyznaje się, kto to zrobił. | heal6 u12 | Teraz mamy dwie żaby. | hurt3
+> Nieść w hełmie do kapelana | Do wieczora przechodzi. Muchy lubi do dziś. | heal4 xp5
+# Miód z drzewa | Z pękniętego pnia cieknie miód, a pszczoły są zajęte kłótnią z niedźwiedziem.
+> Podstawić wiadra | Niedźwiedź też bierze jedno. Sprawiedliwie. | f35 heal5
+> Pomóc niedźwiedziowi | Okazuje się, że służył w straży schodów. Dziś bierze wolne. | weak7
+# Kamień z dawnych wojen | Na polanie stoi elfi obelisk z wyliczonymi latami wojen z trollami. Kolumn jest za dużo.
+> Dopisać dzisiejszy rok | Kamieniarz robi to ładnie i bez triumfu. | u20
+> Przepisać daty | Historycy kłócą się o nie do dziś. | rs30
+== 2
+# Schody w dół | Grumm'jal schodził do nas z kluczami w ręku, więc na górze wszystko zostało otwarte.
+> Wejść i rozejrzeć się | Spiżarnie, skóry i bardzo dużo łososia. | f40 d15
+> Biec, póki otwarte ?65 | Straż zatrzaskuje drzwi za nami, nie przed nami. | days-3 | Zatrzaskuje w samą porę. | hurt5
+# Tropy w popiele | Na ścieżce leży popiół z rytuału. Odcisnęły się w nim ślady wielu małych stóp.
+> Iść za śladami | Dzieci Amani chowają się w jaskini. Zostawiamy im chleb i odchodzimy. | f-10 u28
+> Ominąć jaskinię | Czasem najlepszy rozkaz to „w lewo”. | days+1 u10
+# Ogniste koło | Ktoś narysował na placu krąg z olejem i zapomniał podpalić.
+> Przerysować go gdzie indziej | Tancerz ognia wejdzie jutro w złe miejsce. | weak9
+> Podpalić dla próby ?55 | Teraz wiemy, jak szybko biegnie ogień. Szybciej niż kapral. | weak6 xp6 | Olej był też na naszych butach. | hurt6
+# Jaja smoczych jastrzębi | Kosz jaj, jeszcze ciepłych, wyniesionych z gniazd na ognisty pokaz. Pilnuje ich senny troll z łopatą.
+> Zabrać jaja po cichu ?60 | Troll wzrusza ramionami. Jemu też się nie podobał ten plan. | weak10 | Wykluły się w workach. | hurt6
+> Odnieść do gniazd | Smocze jastrzębie patrzą nam na ręce, a potem przestają patrolować. | weak6
+# Hamak | Między drzewami wisi hamak tak dobry, że żołnierze ustawiają się w kolejkę.
+> Kwadrans dla każdego | Kolejka porusza się wolno i z chrapaniem. | heal16 days+1
+> Zabrać hamak do lazaretu | Lekarz twierdzi, że to on jest najbardziej chory. | heal8
+# Opowieść o wodzu | Jeniec opowiada, jak mały Amar'zul bębnił trzy dni i trzy noce, aż do oblężonej wioski przyszła pomoc.
+> Zapisać | Wróg, który ma historię, bije mocniej. Lepiej ją znać. | rs20 weak3
+> Dać mu jeść i puścić | Opowie dalej także o nas. | u16
+# Spór o łuk | Dwie kompanie znalazły jeden łuk Amani, piękny jak grzech.
+> Rozstrzygnąć zawodami | Wygrywa łuczniczka, która strzela lewą. Łuk też był dla leworęcznych. | xp12
+> Do skarbca | Obie kompanie są zgodnie niezadowolone. | g30
+# Wodospad | Droga idzie za wodospadem. Skały są śliskie, a w hałasie nie słychać rozkazów.
+> Iść trzymając się liny ?65 | Mokrzy, ale nikt nas nie widział. | days-2 weak4 | Lina była mokra szybciej niż my. | hurt5
+> Umyć się i odpocząć | Pierwszy raz od tygodnia rozpoznajemy się nawzajem. | heal12
+== 3
+# Rysie na gałęziach | Cztery rysie idą nad nami po gałęziach. Zatrzymują się, gdy my się zatrzymujemy.
+> Rzucić rybę | Od tej pory idą przed nami. | f-8 days-2
+> Patrzeć im w oczy ?50 | Mrugają pierwsze. Vekh'lin poczuła to w kościach. | weak9 | Mrugnęliśmy. | hurt5
+# Maść z pokrzywy | Zielarka z taborów znalazła roślinę, która goi rany i swędzi jak sumienie.
+> Smarować wszystkich | Obóz drapie się całą noc. Rano nikt nie kuleje. | heal20
+> Zachować na handel | Aptekarze biorą całość i pytają, gdzie rośnie. | g30 rs10
+# Dwa cienie rysia | Na ścianie świątyni namalowano łowczynię i rysia. Farba jest świeża tylko na rysiu.
+> Zdrapać rysia | Vekh'lin będzie dziś trochę bardziej sama. | weak8
+> Domalować trzecią postać | To my. Wyszliśmy korzystnie. | might7
+# Pająk w namiocie | W namiocie dowódcy siedzi pająk wielkości pieska. Jest spokojny. Dowódca mniej.
+> Zostawić pająka | Tej nocy w całym obozie nie ma ani jednego komara. | heal9
+> Wynieść razem z namiotem | Dowódca śpi pod gwiazdami i udaje, że z wyboru. | xp7
+# Pusty posterunek | Posterunek Amani stoi pusty, a na ogniu bulgocze zupa.
+> Zjeść | Ostra, dobra i ktoś się zaraz zdziwi. | heal10 f10
+> Poczekać na gospodarzy ?60 | Wracają ze zbierania ziół, z rękami pełnymi ziół. | xp12 weak4 | Wracają z łukami. | hurt5
+# Korzeń, który trzyma | Korzenie łapią ludzi za kostki. Delikatnie, jak ktoś, kto chce porozmawiać.
+> Porozmawiać ?45 | Las jest zmęczony bębnami. Odprowadza nas pod samą bramę. | days-3 u8 | Las nie zna naszego języka. | hurt4
+> Ciąć | Drewna wystarczy na trzy noce. | w35 days+1
+# Warkoczyki | Trolle jeńcy plotą sobie warkocze i proponują to samo naszym. Kilku się zgadza.
+> Pozwolić | W warkoczach Amani nosi się węzły na szczęście. | might6 u8
+> Zakazać | Regulamin wygrywa z modą. Na razie. | xp6
+# Złote maski | W kapliczce wisi sześć masek ze złota. Jedna ma puste miejsce na nasze oczy.
+> Zdjąć pięć | Szósta patrzy za nami, ale nie goni. | g60
+> Zdjąć wszystkie ?45 | Szósta maska przynosi szczęście temu, kto się nie boi. | g60 item | Szósta maska gryzie. | hurt7
+== 4
+# Czaszka z gębą | Przy drodze stoi czaszka na kiju. Mówi: „Dalej nie”. Potem: „No dobrze, ale nie mówcie, że ode mnie”.
+> Zapytać o Yar'moka | „Pożycza sztuczki. Nie pokazujcie mu najlepszych”. | weak9
+> Zabrać ze sobą | Gada całą drogę. Morale o dziwo rośnie. | might5 u8
+# Kradziony ogień | Nasz mag zgubił zaklęcie. Dosłownie: pamiętał je rano, a teraz pstryka palcami i nic.
+> Szukać złodzieja ?50 | Uczeń Yar'moka ma pełną torbę cudzych zaklęć. Oddaje z nawiązką. | m40 weak5 | Uczeń ma też naszą ognistą kulę. | hurt6
+> Nauczyć maga od nowa | Trzy dni przyspieszone do jednego. Mag chce podwyżki. | days+1 might5
+# Sadzawka odbić | W sadzawce odbijają się nasze twarze, tylko starsze. Wszyscy mają mniej włosów.
+> Nie patrzeć | Kilku patrzyło. Kupują teraz kapelusze. | heal6
+> Patrzeć do końca ?55 | Na dnie leżą ofiary złożone loa: monety i kły. | g55 | Odbicie sierżanta wyszło na brzeg. Szkoda opowiadać. | hurt5
+# Laleczki | Na sznurku wiszą laleczki. Jedna ma hełm naszego generała i szpilkę w plecach.
+> Wyjąć szpilkę | Generał prostuje się i pyta, czemu wszyscy się na niego gapią. | heal12
+> Zrobić laleczkę Yar'moka ?50 | Krzywa, ale jego. Szpilek mamy dużo. | weak10 | Ktoś pomylił laleczki. | hurt6
+# Deszcz żab | Pada deszcz. Żab. Każda kumka coś, co brzmi jak nazwisko.
+> Pozbierać do beczek | Kucharz nie pyta, tylko ostrzy nóż. | f35
+> Przeczekać pod tarczami | Bębnienie żab o tarcze przechodzi do legendy pułku. | heal6 u10
+# Kadzidło | Dym z kadzielnic ściele się nisko. Kto go wdycha, zaczyna mówić prawdę.
+> Podsunąć kadzidło jeńcowi | Mówi nam wszystko, włącznie z przepisem na zupę. | weak8 f5
+> Unikać dymu | Kilku ludzi zdążyło wyznać miłość. Dwie pary, jeden konflikt. | u12 heal4
+# Most z lin | Most nad wąwozem jest stary, za to pod nim ktoś zawiesił świeżą siatkę.
+> Przejść mostem ?60 | Skrzypi, kołysze i trzyma. | days-2 | Za to siatka też trzyma. Nas. | hurt5
+> Zejść po siatce | Na dole leżą rzeczy wszystkich, którzy wybrali most. | g35 days+1
+# Warta z duchem | Na warcie stoi o jednego żołnierza więcej, niż wystawiliśmy. Ma stary mundur i prosi o ogień.
+> Podać mu ogień | Zaciąga się, kiwa głową i pokazuje, którędy nie iść. | weak5 days-1
+> Zapytać o nazwisko | Znajdujemy je w starych rejestrach. Rodzina odetchnie po stu latach. | u30
+== 5
+# Cztery ołtarze | Przed świątynią stoją cztery ołtarze: orła, niedźwiedzia, jastrzębia i rysia. Wszystkie puste i niecierpliwe.
+> Złożyć na każdym chleb | Bogowie Amani nie wiedzą, po czyjej stronie dziś są. | f-15 weak9
+> Zabrać z nich bębenki ?50 | Amar'zul woła swoich bogów i nikt nie słyszy. | weak11 | Bogowie zauważyli. | hurt6 strong4
+# Głuche ucho | Jeniec przysięga, że Amar'zul od lat nie słyszy na lewe ucho. Za dużo bębnów, za blisko.
+> Podejść od lewej | Nikt nie nazwie tego rycerskim, ale wszyscy nazwą skutecznym. | weak9
+> Nie wykorzystywać tego | Armia lubi mieć dowódcę, którego można lubić. | might8 u10
+# Bitwa na wyzwiska | Z murów Amani krzyczą o naszych matkach. Mają zaskakująco dokładne informacje.
+> Odpowiedzieć ?60 | Nasza kucharka wygrywa trzy rundy. Na murach słychać brawa. | might9 | Nasza kucharka się rozpłakała. Ich wina. | hurt3 might4
+> Nie zniżać się | Pisarz notuje najlepsze na później. | u12
+# Naprawione oszczepy | Zebraliśmy po bitwach dwieście oszczepów. Stolarz mówi, że „jeszcze poleciałyby z powrotem”.
+> Oddać je właścicielom | Dostawa jutro o świcie, z góry. | might9
+> Na drzewce i opał | Praktycznie i ciepło. | w30 heal5
+# Pusta świątynia | Boczna nawa jest pusta, a na środku leży elfia korona, zgnieciona jak puszka.
+> Odesłać do Quel'Thalas | Elfy milczą długo, a potem przysyłają podarunek. | i5 m20
+> Zatrzymać | Złotnik prostuje ją z miną chirurga. | g50
+# Zachód słońca | Z murów widać zachód nad Ghostlands. Nawet bębny na chwilę zwalniają.
+> Popatrzeć razem | Kto przeżyje jutro, będzie to opowiadał lepiej, niż było. | heal12 u6
+> Podejść pod mur, gdy patrzą na słońce | Oślepieni wartownicy to najlepsi wartownicy. | days-2 weak4
+# Kociołek szamana | Kociołek bulgocze sam. W środku pływa łyżka z napisem „mieszać tylko w prawo”.
+> Mieszać w prawo | Wywar odwagi, przepis na odwrocie. | might8
+> Mieszać w lewo ?35 | Wywar czegoś dużo lepszego. | might14 heal10 | Napis miał rację. | hurt7
+# Ostatni bęben | Bębny milkną wszystkie naraz. Został tylko jeden, powolny, jak serce.
+> Odnaleźć bębniarza ?55 | To stary troll. Oddaje pałeczki bez słowa. Teraz nic nie bije dla Amar'zula. | weak10 | Znalazł nas pierwszy. | hurt5
+> Iść w ten rytm | Wchodzimy pod świątynię jak jego własna armia. | days-1 might6

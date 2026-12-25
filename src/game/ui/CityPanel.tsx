@@ -54,7 +54,7 @@ function CityArt({ scene }: { scene: string }) {
   return <div className={`city-art city-art-${scene}`} aria-hidden="true"><div /></div>;
 }
 
-export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, onOpenArmies, onOpenTechnology, onView3D, initialTab = "construction" }: {
+export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, onOpenArmies, onOpenTechnology, onOpenRaid, onView3D, initialTab = "construction" }: {
   data: GameData;
   engine: Engine;
   city: Id;
@@ -63,6 +63,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   onRegion: () => void;
   onOpenArmies: () => void;
   onOpenTechnology: (technology: TechnologyDef) => void;
+  onOpenRaid?: (raid: Id) => void;
   /** Opens the town in 3D (its battlefield, with the armies standing there). */
   onView3D?: () => void;
   initialTab?: CityTab;
@@ -378,7 +379,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                   {site.unlock && <p>Badanie terenowe · {engine.research.technology(player, site.unlock)?.name}</p>}
                 </li>)}
               </ul>}
-              <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} />
+              <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} onOpenRaid={onOpenRaid} />
             </section>
           )}
         </div>

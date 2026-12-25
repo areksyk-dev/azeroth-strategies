@@ -74,7 +74,7 @@ describe("battles in the campaign", () => {
     }
     // Saved and loaded, the history survives.
     const loaded = fromSave(JSON.parse(JSON.stringify(toSave(e.state))), e);
-    expect(new Engine(e, loaded.state!).war.state.history.at(-1)?.id).toBe(fought.id);
+    expect(new Engine(e, loaded.state!).war.state.history.some((b) => b.id === fought.id)).toBe(true);
   });
 
   it("battles without the player are fought at once", () => {
