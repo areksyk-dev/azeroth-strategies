@@ -12,7 +12,7 @@ import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells, depositsOf } from "../../core/geo/cities";
 import { seenCities } from "../../core/sim/vision";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GameData, Id, RegionDef, SettlementDef, SketchDef, Vec2, WorldDef } from "../../core/data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
@@ -26,30 +26,22 @@ import { LocationView } from "../location/LocationView";
 import { Woodlands } from "./Woodlands";
 import { atlasLavaTexture, atlasSeaTexture, dashes, geometryFrom, SKETCH_KINDS, sketchTexture, parchmentTexture, polygonGeometry, ribbon, textTexture, yieldsTexture } from "./meshes";
 import { HILL_GLYPHS, MOUNTAIN_GLYPHS, RELIEF_GLYPHS, SCREE_GLYPHS, reliefTexture } from "./relief";
-import { DuskwoodMist } from "./DuskwoodMist";
 import { AtlasRegionLabels } from "./AtlasRegionLabels";
 import { CITADEL_ASPECT, citadelTexture } from "./citadel";
 import { dryTerrainBorders, isWaterTerrain, PAPER_SCALE, terrainPaletteTexture, type TerrainBorders } from "./terrainTransitions";
-import { ScenicTerrain } from "./ScenicMap";
-import { ContinentalPaintings, ILLUSTRATED_AREAS } from "./ContinentalPaintings";
-import { ElwynnRoads, isElwynnRoad } from "./ElwynnRoads";
-import { AERIAL_AREAS, AerialTerrain, aerialWaterIds } from "./AerialTerrain";
 import { ELWYNN_AREA } from "./ElwynnPencilMap";
 import { canDrawInk, InkAtlas } from "./ink/InkAtlas";
 import { PENCIL_AREAS, PencilAtlases } from "./PencilAtlases";
 
-const AERIAL_SKIP = new Set(Object.keys(AERIAL_AREAS));
 const NO_AREAS: ReadonlySet<Id> = new Set();
 
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
-export type MapStyle = "pencil" | "scenic" | "atlas" | "aerial";
 
 interface Props {
   data: GameData;
   state: GameState;
   engine: Engine;
   mode: MapMode;
-  mapStyle: MapStyle;
   selected: Id | null;
   onSelect: (id: Id | null) => void;
   focus?: CameraFocus;
@@ -90,11 +82,9 @@ const useMap = () => useContext(MapCtx)!;
 // units away, smaller gaps fall inside one step of the depth buffer and the layers flicker when zooming.
 // Roads lie on top of every border and every river (bridges and fords cross them).
 const H = { ground: -6, fill: 0, water: 1, edge: 2, areaEdge: 2.5, border: 3.5, road: 5, select: 6.5, label: 9 };
-/** Side roads of scripts/split-continents.ts, newer than the province paintings, so these do not show them. */
-const newerThanPainting = (road: { id: Id }) => road.id.startsWith("road_ek_");
 const worldRouteHeight = () => H.road + 1.1;
 const SEA_COLOR = "#7d9d97";
-const SCENIC_SEA = "#335d6a";
+const ENGRAVED_SEA = "#335d6a";
 const SEA_TEXTURE_SCALE = 360;
 /** Worlds drawn as continents in the sea, and where the camera starts. */
 const OVERVIEW: Record<Id, { x: number; z: number; distance: number }> = {
@@ -103,21 +93,17 @@ const OVERVIEW: Record<Id, { x: number; z: number; distance: number }> = {
   azeroth: { x: 2450, z: 7050, distance: 1640 },
 };
 const originOf = (world: WorldDef): Vec2 => world.origin ?? [0, 0];
-/** Worlds holding the Eastern Kingdoms: their paintings and atlases are drawn in that continent's coordinates. */
-const hasEasternKingdoms = (world: WorldDef) => world.id === "continent-1" || !!world.parts?.some((p) => p.id === "continent-1" && !p.offset[0] && !p.offset[1]);
 export const isContinental = (world: WorldDef) => world.id in OVERVIEW;
 
 export function MapView(props: Props) {
   const [w, h] = props.data.world.size;
   const box = useRef<HTMLDivElement>(null);
   const ocean = props.data.world.id in OVERVIEW;
-  const scenic = ocean && props.mode === "terrain" && props.mapStyle !== "atlas";
-  const aerial = scenic && props.mapStyle === "aerial";
-  // The engraved parchment atlases replace the painted terrain, roads and towns in their regions.
-  // Everywhere else the ink painter draws the same style from the world data.
+  // The geographic map of a continent is engraved: three hand-finished atlases, and the ink painter
+  // drawing the same style from the world data everywhere else.
+  const engraved = ocean && props.mode === "terrain";
   const [inkFailed, setInkFailed] = useState(false);
   const failInk = useCallback(() => setInkFailed(true), []);
-  const engraved = scenic && props.mapStyle === "pencil";
   const ink = engraved && !inkFailed && canDrawInk();
   const allAreas = useMemo(() => new Set(props.data.world.areas.map((a) => a.id)), [props.data.world]);
   const pencil: ReadonlySet<Id> = ink ? allAreas : engraved ? PENCIL_AREAS : NO_AREAS;
@@ -180,31 +166,25 @@ export function MapView(props: Props) {
         style={{ position: "absolute", inset: 0 }}
       >
         <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
-        <CameraRig size={[w, h]} origin={origin} focus={props.focus} active onZoomIn={zoomIn} aerial={scenic}
-          initialView={scenic ? overview : undefined} minDistance={aerial ? 28 : undefined} />
+        <CameraRig size={[w, h]} origin={origin} focus={props.focus} active onZoomIn={zoomIn} aerial={engraved}
+          initialView={engraved ? overview : undefined} />
         <>
-          <color attach="background" args={[scenic ? "#264e5d" : ocean ? "#688781" : "#1b140d"]} />
-          <Ground size={[w, h]} origin={origin} ocean={ocean} scenic={scenic} />
-          <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} scenic={scenic} />
-          {scenic && <Suspense fallback={null}><ScenicTerrain world={props.data.world} borders={landBorders} /></Suspense>}
-          <Features data={props.data} ocean={ocean} scenic={scenic} aerial={aerial} />
-          {scenic && hasEasternKingdoms(props.data.world) && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : pencil.size ? pencil as Set<Id> : undefined} />}
+          <color attach="background" args={[engraved ? "#264e5d" : ocean ? "#688781" : "#1b140d"]} />
+          <Ground size={[w, h]} origin={origin} ocean={ocean} engraved={engraved} />
+          <Regions {...props} onEnterCity={goToPlace} landBorders={landBorders} engraved={engraved} blank={ink} />
+          <Features data={props.data} ocean={ocean} engraved={engraved} />
           {ink && <InkAtlas world={props.data.world} height={H.road - .2} lettered={PENCIL_AREAS} onFail={failInk} />}
           {pencil.size > 0 && <PencilAtlases world={props.data.world} height={H.road - .3} />}
-          {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .45} /></Suspense>}
-          {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
-          {/* The engraved atlas draws Duskwood's gloom itself; the mist would only blur it. */}
-          {props.mode === "terrain" && !pencil.has("a_region_22") && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
+          {!engraved && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
           {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} waters={!ink} />}
-          {!scenic && <Sketches data={props.data} />}
+          {!engraved && <Sketches data={props.data} />}
           <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
           {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
-          <Roads data={props.data} mode={props.mode} scenic={scenic} pencil={pencil} />
-          {scenic && !aerial && !pencil.size && <ElwynnRoads world={props.data.world} height={H.road + .14} />}
+          <Roads data={props.data} mode={props.mode} engraved={engraved} pencil={pencil} />
           <MarchRoutes routes={routes} height={worldRouteHeight} />
           {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
           {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
-          <Settlements data={props.data} state={props.state} scenic={scenic} aerial={aerial} pencil={pencil} />
+          <Settlements data={props.data} state={props.state} pencil={pencil} />
           <Outposts data={props.data} state={props.state} />
           <WildMarkers data={props.data} state={props.state} seen={seen} />
           <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
@@ -214,7 +194,7 @@ export function MapView(props: Props) {
           <SeaLabels world={props.data.world} />
           <Harbors data={props.data} state={props.state} />
           <Fleets data={props.data} state={props.state} engine={props.engine} height={H.road + 1} dayFraction={props.dayFraction} onOpen={props.onFleets} />
-          <AreaLabels data={props.data} terrain={props.mode === "terrain"} scenic={scenic} />
+          <AreaLabels data={props.data} terrain={props.mode === "terrain"} engraved={engraved} />
         </>
       </Canvas>
     )}
@@ -251,7 +231,7 @@ function paperUV(geo: THREE.BufferGeometry, scale: number) {
   return geo;
 }
 
-function Ground({ size: [w, h], origin: [ox, oz], ocean, scenic }: { size: Vec2; origin: Vec2; ocean: boolean; scenic: boolean }) {
+function Ground({ size: [w, h], origin: [ox, oz], ocean, engraved }: { size: Vec2; origin: Vec2; ocean: boolean; engraved: boolean }) {
   const aspect = useThree((state) => state.viewport.aspect);
   const tex = useMemo(() => {
     if (ocean) return atlasSeaTexture();
@@ -268,7 +248,7 @@ function Ground({ size: [w, h], origin: [ox, oz], ocean, scenic }: { size: Vec2;
   }, [w, h, ox, oz, ocean, aspect]);
   return (
     <mesh geometry={geometry}>
-      <meshBasicMaterial map={tex} color={scenic ? SCENIC_SEA : ocean ? SEA_COLOR : "#e2c99e"} />
+      <meshBasicMaterial map={tex} color={engraved ? ENGRAVED_SEA : ocean ? SEA_COLOR : "#e2c99e"} />
     </mesh>
   );
 }
@@ -324,7 +304,7 @@ function cellColor(data: GameData, state: GameState, city: Id, regionKnown: bool
 }
 
 /** The land, drawn in cells: each city's part of its subregion (the whole subregion where it has one city). */
-function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrder, landBorders, scenic }: Props & { landBorders: TerrainBorders; scenic: boolean }) {
+function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrder, landBorders, engraved, blank }: Props & { landBorders: TerrainBorders; engraved: boolean; blank: boolean }) {
   const { cells, seen, cityRegion } = useMap();
   const paper = useMemo(() => parchmentTexture("#f6eedb"), []);
   const palette = useMemo(() => terrainPaletteTexture(data.world, data.content, landBorders), [data.world, data.content, landBorders]);
@@ -372,9 +352,12 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
   return (
     <group>
       {geos.map(({ id, region, geo }) => (
-        <mesh key={id} geometry={geo} position-y={scenic && hover === id ? H.road - .45 : 0} renderOrder={scenic && hover === id ? 1.6 : 0}>
-          {scenic && hover === id
+        <mesh key={id} geometry={geo} position-y={engraved && hover === id ? H.road - .45 : 0} renderOrder={engraved && hover === id ? 1.6 : 0}>
+          {engraved && hover === id
             ? <meshBasicMaterial key="hover" color="#e8d596" transparent opacity={.13} depthWrite={false} side={THREE.DoubleSide} />
+            : blank
+            // Bare parchment until the engraving is painted over it: no second look flashes by while it loads.
+            ? <meshBasicMaterial key="blank" map={paper} color={hover === id ? TERRAIN_HOVER : "#d9c594"} side={THREE.DoubleSide} />
             : mode === "terrain"
             ? <meshBasicMaterial key="terrain" map={paper} onBeforeCompile={applyPalette} color={hover === id ? TERRAIN_HOVER : "#fff"} side={THREE.DoubleSide} />
             : <meshBasicMaterial key="overlay" color={cellColor(data, state, id, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide}
@@ -435,7 +418,7 @@ function RegionEdges({ data, terrain }: { data: GameData; terrain: boolean }) {
 }
 
 /** Roads drawn in the style of their kind (content.roadKinds). Cross-country "wild" ways show only in the roads map mode. */
-function Roads({ data, mode, scenic, pencil }: { data: GameData; mode: MapMode; scenic: boolean; pencil: ReadonlySet<Id> }) {
+function Roads({ data, mode, engraved, pencil }: { data: GameData; mode: MapMode; engraved: boolean; pencil: ReadonlySet<Id> }) {
   const groups = useMemo(() => {
     const by = new Map<Id, number[]>();
     const regionAreas = new Map(data.world.regions.map(({ id, area }) => [id, area]));
@@ -444,13 +427,11 @@ function Roads({ data, mode, scenic, pencil }: { data: GameData; mode: MapMode; 
       const k = data.content.roadKinds.find((x) => x.id === r.kind);
       if (!k) continue;
       if (k.id === "wild" && mode !== "logistics") continue;
-      if (scenic && isElwynnRoad(r, regionAreas)) continue;
-      if (scenic && ["highway", "road", "track", "pass"].includes(k.id)) {
+      if (engraved && ["highway", "road", "track", "pass"].includes(k.id)) {
         const areas = [regionAreas.get(r.a), regionAreas.get(r.b)];
-        const painted = areas.some((area) => area && (ILLUSTRATED_AREAS.has(area) || pencil.has(area)));
-        if (painted) {
-          // The artwork already depicts roads within a province. Draw its actual connections to adjacent provinces.
-          if ((areas[0] === areas[1] && !newerThanPainting(r)) || areas.every((area) => area && pencil.has(area))) continue;
+        if (areas.some((area) => area && pencil.has(area))) {
+          // The engraving already draws roads within a province. Draw its actual connections to adjacent provinces.
+          if (areas[0] === areas[1] || areas.every((area) => area && pencil.has(area))) continue;
           const color = "#c0a475";
           const road = by.get(color) ?? [];
           ribbon(softenedRoad(r.points), k.id === "highway" ? 2.45 : k.id === "road" ? 1.8 : 1.25, H.road, road);
@@ -490,7 +471,7 @@ function Roads({ data, mode, scenic, pencil }: { data: GameData; mode: MapMode; 
       by.set(color, list);
     }
     return [...by].map(([color, pos]) => ({ color, geo: geometryFrom(pos), blend: blendedRoads.has(color) }));
-  }, [data.world, data.content, mode, scenic, pencil]);
+  }, [data.world, data.content, mode, engraved, pencil]);
   return (
     <group>
       {groups.map((g) => (
@@ -523,20 +504,18 @@ function softenedRoad(path: Vec2[]): Vec2[] {
  * Lakes and rivers (water over the land; a river is a line with a width) and
  * mountains: a painted base with hand-drawn peaks lying on the map, like on a paper map.
  */
-function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: boolean; scenic: boolean; aerial: boolean }) {
+function Features({ data, ocean, engraved }: { data: GameData; ocean: boolean; engraved: boolean }) {
   const built = useMemo(() => {
-    // The aerial terrain draws its own rivers and lakes at the real scale: drop the wide map versions.
-    const skip = aerial ? aerialWaterIds(data.world) : new Set<string>();
-    const feats = (data.world.features ?? []).filter((f) => !skip.has(f.id));
+    const feats = data.world.features ?? [];
     // In an ocean world the open sea is the ground itself; only the bays cut into the land are drawn, above it.
     const seas = feats.filter((f) => f.kind === "sea" && !f.width && (!ocean || f.id.startsWith("bay_")));
     const water = feats.filter((f) => f.kind === "lake" || f.kind === "river");
     const lava = feats.filter((f) => f.kind === "lava");
-    const mountains = scenic ? [] : feats.filter((f) => f.kind === "mountains" && !f.width);
+    const mountains = engraved ? [] : feats.filter((f) => f.kind === "mountains" && !f.width);
     const passes = data.world.roads.filter((r) => r.kind === "pass");
     // Ridges (escarpments): a thin line with short hatching on the downhill side.
     const ridge: number[] = [], ticks: number[] = [];
-    for (const f of scenic ? [] : feats.filter((x) => x.kind === "ridge")) {
+    for (const f of engraved ? [] : feats.filter((x) => x.kind === "ridge")) {
       ribbon(f.points, 1.3, H.water + 0.5, ridge);
       let carry = 0;
       for (let i = 1; i < f.points.length; i++) {
@@ -608,7 +587,7 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
           }
         }
     }
-    for (const region of scenic ? [] : data.world.regions.filter((r) => r.terrain === "hills" || r.terrain === "redridge" || r.id === "r_northshire")) {
+    for (const region of engraved ? [] : data.world.regions.filter((r) => r.terrain === "hills" || r.terrain === "redridge" || r.id === "r_northshire")) {
       const western = region.area === "a_region_27";
       const autumn = region.terrain === "redridge";
       const localRoads = data.world.roads.filter((r) => r.a === region.id || r.b === region.id);
@@ -627,7 +606,7 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
         }
       }
     }
-    for (const region of scenic ? [] : data.world.regions.filter((r) => r.terrain === "barren" || r.terrain === "blasted" || r.terrain === "volcanic")) {
+    for (const region of engraved ? [] : data.world.regions.filter((r) => r.terrain === "barren" || r.terrain === "blasted" || r.terrain === "volcanic")) {
       const localRoads = data.world.roads.filter((r) => r.a === region.id || r.b === region.id);
       const settlements = data.world.settlements.filter((s) => s.region === region.id);
       for (const ring of regionRings(data.world, region)) {
@@ -671,7 +650,7 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
       peakGeo,
       hasPeaks: peaks.length > 0,
     };
-  }, [data.world, ocean, scenic, aerial]);
+  }, [data.world, ocean, engraved]);
   const peakTex = useMemo(reliefTexture, []);
   const waterTexture = useMemo(() => parchmentTexture("#f5f7ea", "45,107,117"), []);
   const swampTexture = useMemo(() => parchmentTexture("#edf1da", "41,79,59"), []);
@@ -680,7 +659,7 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
   return (
     <group>
       {built.sea && <mesh geometry={built.sea}>
-        <meshBasicMaterial map={seaTexture} color={scenic ? SCENIC_SEA : SEA_COLOR} side={THREE.DoubleSide} />
+        <meshBasicMaterial map={seaTexture} color={engraved ? ENGRAVED_SEA : SEA_COLOR} side={THREE.DoubleSide} />
       </mesh>}
       {built.hasPeaks && (
         <mesh geometry={built.peakGeo} renderOrder={1}>
@@ -688,11 +667,11 @@ function Features({ data, ocean, scenic, aerial }: { data: GameData; ocean: bool
         </mesh>
       )}
       {built.waterLayers.map(({ swamp, areas, lines, shore }) => {
-        const color = scenic ? (swamp ? "#465d4a" : "#387283") : (swamp ? "#779592" : "#789fa1");
+        const color = engraved ? (swamp ? "#465d4a" : "#387283") : (swamp ? "#779592" : "#789fa1");
         const waterMat = { map: swamp ? swampTexture : waterTexture, color, side: THREE.DoubleSide } as const;
         return <group key={swamp ? "swamp" : "freshwater"}>
           <mesh geometry={shore}>
-            <meshBasicMaterial color={scenic ? (swamp ? "#626950" : "#63867c") : (swamp ? "#4c5740" : "#4d543f")} side={THREE.DoubleSide} />
+            <meshBasicMaterial color={engraved ? (swamp ? "#626950" : "#63867c") : (swamp ? "#4c5740" : "#4d543f")} side={THREE.DoubleSide} />
           </mesh>
           {areas && <mesh geometry={areas}><meshBasicMaterial {...waterMat} /></mesh>}
           <mesh geometry={lines}><meshBasicMaterial {...waterMat} /></mesh>
@@ -1120,7 +1099,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   );
 }
 
-function Settlements({ data, state, scenic, aerial, pencil }: { data: GameData; state: GameState; scenic: boolean; aerial: boolean; pencil: ReadonlySet<Id> }) {
+function Settlements({ data, state, pencil }: { data: GameData; state: GameState; pencil: ReadonlySet<Id> }) {
   const fort = useMemo(() => {
     const geo = new THREE.PlaneGeometry(32, 32);
     const uv = geo.getAttribute("uv");
@@ -1130,8 +1109,6 @@ function Settlements({ data, state, scenic, aerial, pencil }: { data: GameData; 
   }, []);
   const ink = useMemo(sketchTexture, []);
   const areas = useMemo(() => new Map(data.world.regions.map(({ id, area }) => [id, area])), [data.world]);
-  // Places with a note came with the later split: the province paintings do not show them.
-  const newer = useMemo(() => new Set(data.world.regions.filter((r) => r.note).map((r) => r.id)), [data.world]);
   return (
     <group>
       {data.world.settlements.filter((s) => !s.id.startsWith("s_auto_")).map((s) => {
@@ -1139,9 +1116,8 @@ function Settlements({ data, state, scenic, aerial, pencil }: { data: GameData; 
         const owner = state.cities[s.id]?.owner;
         const color = owner ? data.scenario.factions.find((f) => f.id === owner)?.color ?? "#ccc" : "#d9cba8";
         const palisade = s.kind === "crossroads" && state.cities[s.id]?.buildings.includes("crossroads_palisade");
-        const drawn = pencil.has(areas.get(s.region) ?? "");
-        const painted = scenic && (drawn || (!newer.has(s.region) && ILLUSTRATED_AREAS.has(areas.get(s.region) ?? "")));
-        if (painted && !palisade && (drawn || !(aerial && s.kind === "capital"))) return null;
+        const painted = pencil.has(areas.get(s.region) ?? "");
+        if (painted && !palisade) return null;
         if (s.kind === "capital") return <City key={s.id} world={data.world} settlement={s} />;
         if (s.kind === "crossroads") return (
           <group key={s.id} position={[s.pos[0], H.road + 0.4, s.pos[1]]}>
@@ -1275,7 +1251,7 @@ const AREA_BANNER_START: Partial<Record<Id, number>> = {
   a_region_28_iii: 1780, a_region_28_ii: 1360, a_region_25: 1570, a_region_30_ii: 1600, a_region_26: 1600, a_region_17: 1670,
 };
 
-function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolean; scenic: boolean }) {
+function AreaLabels({ data, terrain, engraved }: { data: GameData; terrain: boolean; engraved: boolean }) {
   const items = useMemo(() => {
     const out: { id: Id; p: Vec2; tex: THREE.Texture; aspect: number; width: number }[] = [];
     for (const a of data.world.areas) {
@@ -1293,12 +1269,12 @@ function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolea
         pts.push(...rings.flat());
       }
       const [x0, , x1] = bbox(pts);
-      const { tex, aspect } = textTexture(scenic ? a.name : a.name.toUpperCase(), scenic
+      const { tex, aspect } = textTexture(engraved ? a.name : a.name.toUpperCase(), engraved
         ? { color: "#efe2bd", stroke: "#2a261c" } : { color: "#2a1a0a" });
-      out.push({ id: a.id, p: [sx / sw, sy / sw], tex, aspect, width: Math.min((x1 - x0) * 0.6, a.name.length * 40) * (scenic ? .61 : 1) });
+      out.push({ id: a.id, p: [sx / sw, sy / sw], tex, aspect, width: Math.min((x1 - x0) * 0.6, a.name.length * 40) * (engraved ? .61 : 1) });
     }
     return out;
-  }, [data.world, data.content, scenic]);
+  }, [data.world, data.content, engraved]);
   const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(({ camera }) => {
@@ -1309,7 +1285,7 @@ function AreaLabels({ data, terrain, scenic }: { data: GameData; terrain: boolea
     for (const [i, m] of mats.current.entries()) if (m) {
       const banner = terrain ? AREA_BANNER_START[items[i]?.id ?? ""] : undefined;
       const alpha = banner ? THREE.MathUtils.clamp((camera.position.y - banner) / 400, 0, 0.85) : o;
-      m.opacity = alpha * (scenic ? .82 : 1);
+      m.opacity = alpha * (engraved ? .82 : 1);
     }
   });
   return (
