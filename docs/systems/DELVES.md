@@ -62,6 +62,8 @@ Klasy zależą od rasy. Drużyna startowa pochodzi z ludu królestwa, a mniej wi
 Nagrody: doświadczenie, sprzęt, złoto i surowce, nowi zwiadowcy, generałowie. Złoża, premie i technologie ze scen dungeonu są jednorazowe.
 
 ## Czyj jest dungeon
+Drużyna idzie do dungeonu drogami i wchodzi dopiero po dojściu do miasta, pod którym leży. Karta dungeonu podaje czas marszu przed wysłaniem.
+
 Na ziemi niczyjej wejdzie każdy, w zajętym mieście tylko właściciel. Właściciel może odstąpić innemu królestwu 1 lub więcej wejść (`lend`); dopóki nie zostaną zużyte, sam nie wejdzie. Umowa gaśnie też po 24 miesiącach, po utracie miasta albo w razie wojny między stronami.
 
 Dla innych systemów: `lendable`, `canLend`, `lend`, `accessValue`, `loanAt`, `spareItems`, `itemValue`, `moveItem` (handel) oraz `grantItem`, `grantScout` (nagrody z potworów i mórz).
