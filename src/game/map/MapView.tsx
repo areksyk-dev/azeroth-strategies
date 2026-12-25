@@ -33,6 +33,7 @@ import { ContinentalPaintings, ILLUSTRATED_AREAS } from "./ContinentalPaintings"
 import { ElwynnRoads, isElwynnRoad } from "./ElwynnRoads";
 import { AERIAL_AREAS, AerialTerrain, aerialWaterIds } from "./AerialTerrain";
 import { ELWYNN_AREA } from "./ElwynnPencilMap";
+import { canDrawInk, InkAtlas } from "./ink/InkAtlas";
 import { PENCIL_AREAS, PencilAtlases } from "./PencilAtlases";
 
 const AERIAL_SKIP = new Set(Object.keys(AERIAL_AREAS));
@@ -109,7 +110,13 @@ export function MapView(props: Props) {
   const scenic = ocean && props.mode === "terrain" && props.mapStyle !== "atlas";
   const aerial = scenic && props.mapStyle === "aerial";
   // The engraved parchment atlases replace the painted terrain, roads and towns in their regions.
-  const pencil = scenic && props.mapStyle === "pencil" ? PENCIL_AREAS : NO_AREAS;
+  // Everywhere else the ink painter draws the same style from the world data.
+  const [inkFailed, setInkFailed] = useState(false);
+  const failInk = useCallback(() => setInkFailed(true), []);
+  const engraved = scenic && props.mapStyle === "pencil";
+  const ink = engraved && !inkFailed && canDrawInk();
+  const allAreas = useMemo(() => new Set(props.data.world.areas.map((a) => a.id)), [props.data.world]);
+  const pencil: ReadonlySet<Id> = ink ? allAreas : engraved ? PENCIL_AREAS : NO_AREAS;
   const landBorders = useMemo(() => dryTerrainBorders(props.data.world), [props.data.world]);
   const graph = useMemo(() => new CityGraph(props.data.world, props.data.content), [props.data.world, props.data.content]);
   const cells = useMemo(() => cityCells(props.data.world), [props.data.world]);
@@ -178,12 +185,13 @@ export function MapView(props: Props) {
           {scenic && <Suspense fallback={null}><ScenicTerrain world={props.data.world} borders={landBorders} /></Suspense>}
           <Features data={props.data} ocean={ocean} scenic={scenic} aerial={aerial} />
           {scenic && hasEasternKingdoms(props.data.world) && <ContinentalPaintings world={props.data.world} height={H.road - .75} skipAreas={aerial ? AERIAL_SKIP : pencil.size ? pencil as Set<Id> : undefined} />}
+          {ink && <InkAtlas world={props.data.world} height={H.road - .2} lettered={PENCIL_AREAS} onFail={failInk} />}
           {pencil.size > 0 && <PencilAtlases world={props.data.world} height={H.road - .3} />}
           {aerial && <Suspense fallback={null}><AerialTerrain world={props.data.world} height={H.road - .45} /></Suspense>}
           {!scenic && <Woodlands world={props.data.world} landBorders={landBorders} height={H.water + 0.8} subdued={props.mode !== "terrain"} />}
           {/* The engraved atlas draws Duskwood's gloom itself; the mist would only blur it. */}
           {props.mode === "terrain" && !pencil.has("a_region_22") && <DuskwoodMist world={props.data.world} height={H.road - 0.6} />}
-          {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} />}
+          {props.mode === "terrain" && <AtlasRegionLabels world={props.data.world} height={H.label + 0.4} waters={!ink} />}
           {!scenic && <Sketches data={props.data} />}
           <RegionEdges data={props.data} terrain={props.mode === "terrain"} />
           {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}

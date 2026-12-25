@@ -8,6 +8,8 @@ Gra toczy się na jednej mapie: scenariusz domyślny `azeroth` łączy oba konty
 - Zapis z jednego kontynentu wczytuje się na wspólną mapę: drugi kontynent zaczyna od stanu początkowego.
 - Edytor mapy pracuje na jednym pliku kontynentu (`editor.html?map=kalimdor`).
 
+Wygląd mapy opisuje [INK_MAP.md](INK_MAP.md).
+
 ## Porty
 Porty morskie i ich wielkość są w `public/data/content/naval.json` (`harbors`). Port daje właścicielowi stały dochód (`portIncome`: mały 6 złota, wielki 12 złota i 1 dobro miesięcznie) bez budynków i załogi. Splądrowany port daje tylko część. Miejsca cumowania i zatoki wylicza `scripts/naval/harbors.py`; tam też jest lista portów.
 
