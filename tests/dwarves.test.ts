@@ -241,7 +241,9 @@ describe("a dwarven campaign", { timeout: 20_000 }, () => {
     months(engine, 96);
     for (const [i, id] of realms.entries()) {
       expect(people(id), id).toBeGreaterThan(before[i]);
-      expect(engine.monthlyBalance(id).total.food, id).toBeGreaterThan(0);
+      // Laws of its alliance may cost a realm a little bread; its stores must bear that for years.
+      const stock = engine.state.factions[id].resources.food ?? 0, food = engine.monthlyBalance(id).total.food;
+      expect(stock + 24 * Math.min(0, food), id).toBeGreaterThan(0);
     }
   }, 60_000);
 });

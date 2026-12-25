@@ -7,7 +7,9 @@ import { addBag, canAfford, type GameDate } from "./state";
 import type { BattleRecord } from "./war";
 import { FederationSystem, type Federation, type FedAct } from "./federations";
 import { EspionageSystem, type Operation } from "./espionage";
-import { CouncilSystem, type CouncilAct, type CouncilState } from "./council";
+import { SenateSystem, type SenateAct } from "./senate";
+import type { AlliancesDef } from "../data/alliances";
+import ALLIANCES from "../../../public/data/content/alliances.json";
 
 /**
  * Diplomacy (docs/systems/DIPLOMACY.md). Every faction sees every other through a set of
@@ -107,7 +109,7 @@ export interface PeaceTerm {
   city?: Id;
 }
 
-export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum" | "fedFound" | "fedVote" | "councilJoin" | "councilVote" | "trade";
+export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum" | "fedFound" | "fedVote" | "trade";
 
 export interface Proposal {
   id: number;
@@ -126,6 +128,8 @@ export interface Proposal {
   /** Federation: a name for a new one, or the one we are invited to. */
   name?: string;
   federation?: number;
+  /** What kind of alliance they propose to found. */
+  allianceType?: Id;
   monthsLeft: number;
   date: GameDate;
 }
@@ -150,7 +154,6 @@ export interface DiplomacyState {
   /** Months until each racketeer sends its next demand. */
   racket?: Record<Id, number>;
   federations?: Federation[];
-  council?: CouncilState;
   operations?: Operation[];
   /** Bands paid to raid someone: band → target faction. */
   hired?: Record<Id, Id>;
@@ -171,7 +174,7 @@ export type DiplomacyAct =
   | { kind: "hireRaiders"; band: Id; against: Id }
   | { kind: "mediate"; war: number }
   | ({ kind: "federation" } & FedAct)
-  | ({ kind: "council" } & CouncilAct);
+  | ({ kind: "senate" } & SenateAct);
 
 export const SUBJECT_KINDS: readonly TreatyKind[] = ["vassal", "protectorate", "tributary"];
 
@@ -212,12 +215,13 @@ export class DiplomacySystem {
   readonly def: DiplomacyDef;
   readonly fed: FederationSystem;
   readonly spy: EspionageSystem;
-  readonly council: CouncilSystem;
+  readonly senate: SenateSystem;
+  readonly alliances = ALLIANCES as unknown as AlliancesDef;
   constructor(readonly engine: Engine) {
     this.def = engine.content.diplomacy ?? (DEFAULT_DIPLOMACY as unknown as DiplomacyDef);
     this.fed = new FederationSystem(this);
     this.spy = new EspionageSystem(this);
-    this.council = new CouncilSystem(this);
+    this.senate = new SenateSystem(this);
   }
 
   get state(): DiplomacyState {
@@ -300,7 +304,7 @@ export class DiplomacySystem {
   /** Has A met B: seen one of its towns, its camp or its troops, or dealt with it. */
   contact(a: Id, b: Id): boolean {
     if (a === b) return false;
-    if (this.pactsBetween(a, b).length || this.atWar(a, b)) return true;
+    if (this.pactsBetween(a, b).length || this.atWar(a, b) || this.senate.together(a, b)) return true;
     const seen = this.engine.seen(a);
     for (const c of seen) if (this.engine.ownerOf(c) === b) return true;
     const camp = this.engine.state.wilds?.camps[b];
@@ -410,7 +414,7 @@ export class DiplomacySystem {
   hasAccess(a: Id, b: Id) {
     if (a === b) return true;
     return this.atWar(a, b) || this.has(a, b, "militaryAccess") || this.has(a, b, "alliance") || !!this.pact(a, b, "vassal") || !!this.pact(a, b, "protectorate")
-      || this.fed.together(a, b, 2) || this.council.commonDefense(a, b);
+      || this.fed.together(a, b, 2) || this.senate.commonDefense(a, b);
   }
 
   allies(f: Id) {
@@ -547,8 +551,8 @@ export class DiplomacySystem {
       if (hit) push(o.reason, o.value);
     }
     for (const p of this.pactsBetween(a, b)) push(this.def.treaties[p.kind]?.name ?? p.kind, this.def.treaties[p.kind]?.opinion ?? 0);
-    if (this.fed.together(a, b)) push(`Federacja: ${this.fed.of(a)!.name}`, this.def.modifiers.federationBrother?.value ?? 30);
-    for (const l of this.council.opinionLines(a, b)) push(l.label, l.value);
+    if (this.fed.together(a, b)) push(`Sojusz: ${this.fed.of(a)!.name}`, this.def.modifiers.federationBrother?.value ?? 30);
+    for (const l of this.senate.opinionLines(a, b)) push(l.label, l.value);
     const r = this.peek(a, b);
     const mods = new Map<string, number>();
     for (const m of r?.mods ?? []) {
@@ -637,7 +641,7 @@ export class DiplomacySystem {
     if (net >= 1) lines.push({ label: `Sieć informatorów (${Math.round(net)})`, value: Math.round(net / 4) });
     if (this.peek(a, b)?.envoy === "spy") lines.push({ label: "Dyplomata-szpieg na dworze", value: 10 });
     if (this.peek(a, b)?.exposed) lines.push({ label: `Rozpoznanie (${this.peek(a, b)!.exposed} mies.)`, value: 50 });
-    if (this.fed.together(a, b, 3)) lines.push({ label: "Federacja: wspólne mapy", value: 15 });
+    if (this.fed.together(a, b, 3)) lines.push({ label: "Sojusz: wspólne mapy", value: 15 });
     return lines;
   }
 
@@ -824,13 +828,13 @@ export class DiplomacySystem {
     if (claims.some((c) => c.historicMonths)) out.push("historic");
     for (const g of this.peek(a, b)?.grievances ?? []) if (!out.includes(g.cb)) out.push(g.cb);
     const opposed = this.def.blocs[this.bloc(a)]?.opposes?.includes(this.bloc(b));
-    if (opposed && this.bloc(a) !== "scourge") out.push("bloodFeud");
+    if (opposed && this.bloc(a) !== "scourge" && !this.senate.detente(a, b)) out.push("bloodFeud");
     if (this.peek(a, b)?.rival) out.push("rivalry");
     if (this.hasTrait(b, "totalWar")) out.push("plague");
     if (this.hasTrait(b, "outlaw")) out.push("outlaws");
     if (this.overlordOf(a) === b) out.push("independence");
     if (!this.overlordOf(b) && !this.subjectsOf(a).includes(b) && this.power(b) * 1.5 < this.power(a) && !this.nomadic(b)) out.push("subjugation");
-    if (this.council.sanctioned(a, b)) out.push("councilSanctions");
+    if (this.senate.sanctioned(a, b)) out.push("councilSanctions");
     for (const w of this.wars()) {
       const side = this.sideOf(w, b);
       if (side !== "attackers") continue;
@@ -986,7 +990,7 @@ export class DiplomacySystem {
       if (threat && kind === "protectorate") push("Szukają opiekuna", threat / 2);
       if (this.traits(to).includes("honor_bound") || this.traits(to).includes("stubborn") || this.traits(to).includes("isolationist")) push("Duma", -30);
       if (this.subjectsOf(to).length) push("Sami mają wasali", -30);
-      if (this.fed.of(to)) push("Należą do federacji", -40);
+      if (this.fed.of(to)) push("Należą do sojuszu", -40);
     }
     const tr = this.trust(to, from);
     if (tr < t.minTrust) push(`Za małe zaufanie (${Math.round(tr)} z ${t.minTrust})`, (tr - t.minTrust) * 1.5);
@@ -1115,7 +1119,9 @@ export class DiplomacySystem {
     if (this.hasTrait(f, "noDiplomacy")) return { ok: true };
     const lord = this.overlordOf(f);
     if (lord && cb !== "independence" && !this.subjectTerms(this.subjectPact(f)!.kind).ownTreaties) return { ok: false, reason: `Wojny wypowiada nasz senior: ${this.name(lord)}.` };
-    if (this.fed.together(f, target)) return { ok: false, reason: "Członkowie federacji nie walczą ze sobą: najpierw ją opuść." };
+    const barred = cb === "none" ? this.senate.barsAggression(f) : undefined;
+    if (barred) return { ok: false, reason: `Uchwała senatu zabrania napaści bez powodu: ${barred}. Można ją jawnie złamać.` };
+    if (this.fed.together(f, target)) return { ok: false, reason: "Członkowie sojuszu nie walczą ze sobą: najpierw go opuść." };
     if (this.subjectsOf(f).includes(target)) return { ok: false, reason: "To nasz podległy: możemy go uwolnić albo wcielić." };
     const cbs = this.casusBelli(f, target);
     if (!cbs.includes(cb)) return { ok: false, reason: "Nie mamy takiego powodu do wojny." };
@@ -1213,7 +1219,7 @@ export class DiplomacySystem {
       case "hireRaiders": return this.hireRaiders(f, act.band, act.against);
       case "mediate": return this.mediate(f, act.war);
       case "federation": return this.fed.apply(f, act);
-      case "council": return this.council.apply(f, act);
+      case "senate": return this.senate.apply(f, act);
     }
     return { ok: false, reason: "Nieznane działanie." };
   }
@@ -1233,10 +1239,8 @@ export class DiplomacySystem {
       protection: `${this.name(p.from)} żąda haraczu`,
       tribute: `${this.name(p.from)} żąda daniny`,
       ultimatum: `${this.name(p.from)} stawia ultimatum`,
-      fedFound: `${this.name(p.from)} zaprasza nas do federacji`,
-      fedVote: `Głosowanie w federacji`,
-      councilJoin: `${this.name(p.from)} zwołuje Radę Azeroth`,
-      councilVote: `Głosowanie w Radzie Azeroth`,
+      fedFound: `${this.name(p.from)} zaprasza nas do sojuszu`,
+      fedVote: `Głosowanie w sojuszu`,
       trade: `${this.name(p.from)} proponuje wymianę`,
     };
     this.notify(p.to, title[p.kind], "Odpowiedz w panelu Dyplomacji, zanim minie termin.", [`Termin: ${full.monthsLeft} mies.`]);
@@ -1482,8 +1486,7 @@ export class DiplomacySystem {
       this.changeInfamy(f, 15);
       this.state.truces = this.state.truces.filter((t) => t !== truce);
     }
-    // Under the Council's protection of civilians, naked aggression on a member costs double.
-    this.changeInfamy(f, def.infamy * (cb === "none" && this.council.member(target) ? this.council.civiliansFactor(target) : 1));
+    this.changeInfamy(f, def.infamy * this.senate.infamyFactor(f));
     if (def.reputation) this.changeReputation(f, -def.reputation * this.traitMul(f, "reputationLossMul"));
     if (def.worldOpinion) for (const x of this.contacts(f)) if (x !== target) this.addMod(x, f, "aggressor");
     this.addMod(target, f, "aggressor", cb === "none" ? undefined : -10);
@@ -1751,10 +1754,10 @@ export class DiplomacySystem {
         this.resolveDemand(p.from, p.to, "ultimatum", accept, undefined, p.city);
         return;
       case "fedFound": {
-        if (!accept) { e.log(p.from, `${this.name(p.to)} nie przystępuje do federacji.`); return; }
+        if (!accept) { e.log(p.from, `${this.name(p.to)} nie przystępuje do sojuszu.`); return; }
         const x = p.federation ? this.fed.all().find((y) => y.id === p.federation) : undefined;
         if (x) this.fed.admit(x, p.to);
-        else if (this.fed.canFound(p.from, p.to).ok) this.fed.create(p.from, p.to, p.name);
+        else if (this.fed.canFound(p.from, p.to, p.allianceType).ok) this.fed.create(p.from, p.to, p.name, p.allianceType);
         return;
       }
       case "fedVote": {
@@ -1762,19 +1765,9 @@ export class DiplomacySystem {
         if (x?.vote && x.vote.votes[p.to] === undefined) { x.vote.votes[p.to] = accept; this.fed.tally(x); }
         return;
       }
-      case "councilJoin": {
-        const c = this.council.state;
-        if (accept && c && !c.members.includes(p.to)) c.members.push(p.to);
-        return;
-      }
       case "trade":
         if (!accept || !this.engine.trade.conclude(p.from, p.to, p.offer!)) e.log(p.from, `${this.name(p.to)}: do wymiany nie doszło.`);
         return;
-      case "councilVote": {
-        const c = this.council.state;
-        if (c?.vote && c.vote.votes[p.to] === undefined) { c.vote.votes[p.to] = accept; this.council.tally(); }
-        return;
-      }
     }
   }
 
@@ -1914,7 +1907,7 @@ export class DiplomacySystem {
       const other = this.partner(p, f);
       if (t.shape === "mutual" || p.a === f) addBag(upkeep, t.upkeep, -1);
       if (p.kind === "tradeAgreement") {
-        const scale = Math.min(3, 1 + e.owned(other).length / 4) * this.traitMul(f, "tradeMul") * (1 + this.council.tradeBonus(f));
+        const scale = Math.min(3, 1 + e.owned(other).length / 4) * this.traitMul(f, "tradeMul") * (1 + this.senate.tradeBonus(f));
         addBag(trade, r.tradeIncome, scale);
       }
       if (p.kind === "researchAgreement") {
@@ -1942,7 +1935,7 @@ export class DiplomacySystem {
     if (Object.keys(trade).length) lines.push({ label: "Umowy handlowe", bag: trade });
     if (Object.keys(research).length) lines.push({ label: "Wspólne badania", bag: research });
     if (Object.keys(migration).length) lines.push({ label: "Pakty migracyjne", bag: migration });
-    lines.push(...this.fed.incomeLines(f), ...this.council.incomeLines(f));
+    lines.push(...this.fed.incomeLines(f), ...this.senate.incomeLines(f));
     const rivals = this.others(f).filter((b) => this.peek(f, b)?.rival).length;
     if (rivals) lines.push({ label: "Rywalizacja", bag: { influence: rivals } });
     for (const t of s.tributes) {
@@ -2028,9 +2021,9 @@ export class DiplomacySystem {
     for (const w of [...s.wars]) {
       for (const f of [...w.attackers, ...w.defenders]) {
         const occupied = Object.entries(w.occupied).filter(([c, o]) => o === f && e.ownerOf(c) !== f).length;
-        // Under the Council's protection of civilians an occupier tires as well.
-        const held = this.council.civiliansFactor(f) > 1 ? Object.entries(w.occupied).filter(([c, o]) => o !== f && e.ownerOf(c) === f).length : 0;
-        w.exhaustion[f] = Math.min(100, (w.exhaustion[f] ?? 0) + r.exhaustionPerMonth + (occupied + held) * r.exhaustionPerOccupied);
+        // Under the senate's protection of civilians an occupier tires as well.
+        const held = this.senate.protectsCivilians(f) ? Object.entries(w.occupied).filter(([c, o]) => o !== f && e.ownerOf(c) === f).length : 0;
+        w.exhaustion[f] = Math.min(100, (w.exhaustion[f] ?? 0) + (r.exhaustionPerMonth + (occupied + held) * r.exhaustionPerOccupied) * this.senate.exhaustionFactor(f));
       }
       w.attackers = w.attackers.filter((f) => this.alive(f));
       w.defenders = w.defenders.filter((f) => this.alive(f));
@@ -2052,7 +2045,6 @@ export class DiplomacySystem {
     }
     this.fed.monthly();
     this.spy.monthly();
-    this.council.monthly();
     this.racketMonth();
   }
 

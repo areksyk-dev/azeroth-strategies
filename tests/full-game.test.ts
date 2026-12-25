@@ -30,7 +30,7 @@ describe("the whole game together", () => {
     expect(validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error")).toEqual([]);
     const e = Engine.newGame(data);
     expect(e.state.player).toBe(realm);
-    for (const system of [e.trade, e.naval, e.enclaves, e.races, e.delves, e.spoils, e.raids, e.borders]) expect(system).toBeDefined();
+    for (const system of [e.trade, e.naval, e.enclaves, e.races, e.delves, e.spoils, e.raids, e.borders, e.diplomacy.senate]) expect(system).toBeDefined();
     const pass = (x: Engine, days: number) => { for (let d = 0; d < days; d++) { if (x.war.pending) x.apply({ type: "fightBattle", faction: realm }); x.step(); } };
     pass(e, 300);
     const { state } = fromSave(JSON.parse(JSON.stringify(toSave(e.state))), data), copy = new Engine(data, state!);
@@ -100,5 +100,17 @@ describe("the whole game together", () => {
     e.apply({ type: "move", faction: me, unit: u.id, city: far });
     for (let i = 0; i < 5; i++) e.step();
     expect(u.at).toBe(far);
+  });
+
+  it("the Alliance and the Horde sit in senates of their own, and neutral enclaves stay outside", async () => {
+    const e = Engine.newGame(await load("f_crown")), d = e.diplomacy;
+    const alliance = d.fed.of("f_crown")!, horde = d.fed.of("f_orgrimmar")!;
+    expect([alliance.type, horde.type]).toEqual(["crowns", "blood_oath"]);
+    const enclaves = e.state.factionOrder.filter((f) => d.enclave(f));
+    expect(enclaves.length).toBeGreaterThan(0);
+    for (const f of enclaves) {
+      expect(d.fed.of(f)).toBeUndefined();
+      expect(d.senate.targets(alliance, "outsider", "f_crown")).not.toContain(f);
+    }
   });
 });

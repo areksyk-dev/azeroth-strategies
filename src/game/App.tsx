@@ -231,7 +231,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   const openAlert = (target: CampaignAlertTarget) => {
     setAlertPanel((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
     if (target.type === "deeps") focusCity(target.city);
-    else setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : target.type === "clans" ? "politics" : "realm");
+    else setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : target.type === "clans" ? "politics" : target.type === "senate" ? "diplomacy" : "realm");
   };
   const focusPoint = (x: number, y: number) => {
     setRegional(null);
@@ -318,7 +318,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "fleets" && <FleetPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
         onFocusCity={focusCity} onFocusPoint={focusPoint} onBattle={setSeaBattle} />}
-      {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
+      {tab === "diplomacy" && <DiplomacyPanel key={alertPanel?.sequence} initialTab={alertPanel?.target.type === "senate" ? "senate" : undefined} data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
         onTrade={(partner) => { setTradePartner(partner); setTab("trade"); }} />}
       {tab === "trade" && <TradePanel engine={engine} onCommand={onCommand} onClose={() => setTab(null)} initialPartner={tradePartner} />}
       {tab === "delves" && <DelvePanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}

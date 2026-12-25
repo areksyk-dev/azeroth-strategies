@@ -1,0 +1,1279 @@
+{
+ "rules": {
+  "foundCost": {"influence": 100},
+  "levels": [0, 90, 240, 480, 840],
+  "experienceAt": 40,
+  "experiencePer": 0.08,
+  "reformCost": {"influence": 120},
+  "motionCost": {"influence": 30},
+  "maxMotions": 5,
+  "voteMonths": 4,
+  "recessMonths": 6,
+  "promulgateMonths": 1,
+  "settledMonths": 24,
+  "rejectedMonths": 36,
+  "lobbyCost": {"influence": 20},
+  "lobbyValue": 25,
+  "vetoCost": {"influence": 50},
+  "vetoCohesion": 8,
+  "decreeCost": {"influence": 80},
+  "decreeCohesion": 15,
+  "decreeEveryMonths": 60,
+  "challengeCost": {"influence": 60},
+  "challengeEveryMonths": 60,
+  "mandateMonths": 120,
+  "defianceCohesion": 6,
+  "defianceOpinion": -15,
+  "conviction": 5,
+  "inertia": 8,
+  "lawCost": {"influence": 40},
+  "lawWaitMonths": 24,
+  "aidChest": 100,
+  "aidEveryMonths": 60,
+  "delegateOpinion": 30
+ },
+ "types": [
+  {
+   "id": "crowns",
+   "name": "Sojusz koron",
+   "tagline": "Wiele koron, jedna przysięga",
+   "description": "Tak trzyma się Przymierze: każde królestwo zostaje przy swoim prawie i swojej koronie, a w potrzebie wszystkie chorągwie stają obok siebie. Siła rodzi się tu z ludzi i z zaufania, więc trzeba ją długo ucierać w rozmowach.",
+   "icon": "crown",
+   "color": "#2f5fa8",
+   "bloc": "alliance",
+   "needs": {"kind": "bloc", "bloc": "alliance"},
+   "cohesion": 5,
+   "chamber": {
+    "name": "Wysoka Rada Przymierza",
+    "of": "Wysokiej Rady",
+    "seat": "Stormwind Keep",
+    "description": "Długi stół, przy którym król siedzi obok inżyniera, a kapłanka obok górnika. Najmniejsze królestwo też ma tu swoje krzesło i nikt nie może uciszyć pozostałych jednym słowem.",
+    "senators": "Posłowie koron",
+    "equal": 12,
+    "weights": {"people": 6, "gold": 6, "reputation": 20, "power": 2},
+    "leaderFactor": 1,
+    "delegateFactor": 0.75,
+    "threshold": 0.5,
+    "challenge": "vote",
+    "challengeName": "Wotum zaufania",
+    "style": "crowns"
+   },
+   "perks": [
+    {"name": "Wspólna przysięga", "bonuses": [{"target": "recovery", "amount": 0.1}, {"target": "yield:influence", "amount": 0.05}]},
+    {
+     "name": "Otwarte szlaki",
+     "bonuses": [{"target": "claim", "amount": 0.05}, {"target": "yield:gold", "amount": 0.04}],
+     "leader": [{"target": "yield:influence", "amount": 0.05}]
+    },
+    {"name": "Chorągwie obok siebie", "bonuses": [{"target": "militaryCapacity", "amount": 2}, {"target": "training", "amount": 0.08}]},
+    {
+     "name": "Wspólne szkoły",
+     "bonuses": [{"target": "research:society", "amount": 0.08}, {"target": "research:engineering", "amount": 0.05}],
+     "leader": [{"target": "yield:unity", "amount": 0.08}]
+    },
+    {
+     "name": "Korona koron",
+     "bonuses": [{"target": "housing", "amount": 0.05}, {"target": "growth", "amount": 0.1}, {"target": "upkeep", "amount": 0.05}],
+     "leader": [{"target": "militaryCapacity", "amount": 2}]
+    }
+   ]
+  },
+  {
+   "id": "blood_oath",
+   "name": "Przysięga krwi",
+   "tagline": "Siła i honor",
+   "description": "Tak trzyma się Horda: ludy, które straciły dom, przysięgły sobie nawzajem i jednemu wodzowi. Decyzje zapadają szybko, armie idą razem, ale wódz, który przestaje być godny, usłyszy wyzwanie przy pełnym kręgu.",
+   "icon": "sword",
+   "color": "#a8322f",
+   "bloc": "horde",
+   "needs": {"kind": "bloc", "bloc": "horde"},
+   "cohesion": 0,
+   "chamber": {
+    "name": "Krąg Wodzów",
+    "of": "Kręgu Wodzów",
+    "seat": "Grommash Hold w Orgrimmarze",
+    "description": "Wodzowie stoją wokół ognia i mówią po kolei. Głos waży tyle, ile armia za plecami i czyny w pieśniach. Wódz wojenny może rozkazać wbrew kręgowi, lecz krąg takie rozkazy liczy.",
+    "senators": "Wodzowie",
+    "equal": 6,
+    "weights": {"power": 12, "reputation": 16},
+    "leaderFactor": 1.5,
+    "delegateFactor": 0.5,
+    "threshold": 0.5,
+    "veto": true,
+    "decree": true,
+    "challenge": "duel",
+    "challengeName": "Mak'gora",
+    "style": "horde"
+   },
+   "perks": [
+    {"name": "Wspólny ogień", "bonuses": [{"target": "march", "amount": 0.05}, {"target": "experience", "amount": 0.05}]},
+    {
+     "name": "Krew za krew",
+     "bonuses": [{"target": "recovery", "amount": 0.1}, {"target": "occupy", "amount": 0.08}],
+     "leader": [{"target": "militaryCapacity", "amount": 1}]
+    },
+    {"name": "Bębny wojny", "bonuses": [{"target": "militaryCapacity", "amount": 2}, {"target": "training", "amount": 0.08}]},
+    {
+     "name": "Szlaki wilków",
+     "bonuses": [{"target": "march", "amount": 0.08}, {"target": "yield:wood", "amount": 0.05}],
+     "leader": [{"target": "experience", "amount": 0.1}]
+    },
+    {
+     "name": "Jeden okrzyk",
+     "bonuses": [{"target": "armyCapacity", "amount": 1}, {"target": "upkeep", "amount": 0.1}],
+     "leader": [{"target": "militaryCapacity", "amount": 2}]
+    }
+   ]
+  },
+  {
+   "id": "trade_league",
+   "name": "Liga handlowa",
+   "tagline": "Czysty rachunek czyni przyjaciół",
+   "description": "Kupcy, porty i komory celne. Nikt tu nikogo nie kocha, za to każdy liczy, a wojna z partnerem w interesach psuje obu stronom bilans.",
+   "icon": "coins",
+   "color": "#b98a2f",
+   "needs": {"kind": "trade"},
+   "cohesion": 0,
+   "chamber": {
+    "name": "Giełda Lig",
+    "of": "Giełdy",
+    "seat": "Dom Ławników nad portem",
+    "description": "Zamiast mównicy stoi waga. Głosy kupuje się obrotem, a najgłośniej mówi ten, kto najwięcej wyłożył.",
+    "senators": "Ławnicy",
+    "equal": 4,
+    "weights": {"gold": 16, "towns": 60},
+    "leaderFactor": 1,
+    "delegateFactor": 0.75,
+    "threshold": 0.5,
+    "challenge": "vote",
+    "challengeName": "Odwołanie starszego",
+    "style": "guild"
+   },
+   "perks": [
+    {"name": "Wspólne miary", "bonuses": [{"target": "yield:gold", "amount": 0.05}]},
+    {
+     "name": "Składy przy traktach",
+     "bonuses": [{"target": "yield:goods", "amount": 0.08}, {"target": "yield:gold", "amount": 0.03}],
+     "leader": [{"target": "yield:influence", "amount": 0.08}]
+    },
+    {"name": "Jedna moneta", "bonuses": [{"target": "construction", "amount": 0.08}, {"target": "yield:gold", "amount": 0.05}]},
+    {
+     "name": "Umowy na lata",
+     "bonuses": [{"target": "claim", "amount": 0.08}, {"target": "yield:goods", "amount": 0.07}],
+     "leader": [{"target": "yield:gold", "amount": 0.05}]
+    },
+    {
+     "name": "Złoty szlak",
+     "bonuses": [{"target": "yield:gold", "amount": 0.08}, {"target": "growth", "amount": 0.08}],
+     "leader": [{"target": "yield:gold", "amount": 0.05}]
+    }
+   ]
+  },
+  {
+   "id": "war_pact",
+   "name": "Pakt wojenny",
+   "tagline": "Jeden marsz, jeden rozkaz",
+   "description": "Związek żołnierzy: wspólne musztry, wspólne magazyny, wspólny wróg. W czasie pokoju zaczyna się nudzić i kłócić.",
+   "icon": "shield",
+   "color": "#7d3a2c",
+   "needs": {"kind": "ethos", "axis": "militarism", "min": 1},
+   "cohesion": 0,
+   "chamber": {
+    "name": "Rada Wojenna",
+    "of": "Rady Wojennej",
+    "seat": "Namiot przy głównym trakcie",
+    "description": "Mapa na stole, sztylety wbite w granice. Kto przyprowadził więcej chorągwi, tego słucha się pierwszego.",
+    "senators": "Marszałkowie",
+    "equal": 5,
+    "weights": {"power": 15},
+    "leaderFactor": 1.25,
+    "delegateFactor": 0.5,
+    "threshold": 0.5,
+    "veto": true,
+    "challenge": "duel",
+    "challengeName": "Próba dowódców",
+    "style": "war"
+   },
+   "perks": [
+    {"name": "Wspólna musztra", "bonuses": [{"target": "training", "amount": 0.08}]},
+    {
+     "name": "Magazyny pod bronią",
+     "bonuses": [{"target": "upkeep", "amount": 0.08}, {"target": "recovery", "amount": 0.05}],
+     "leader": [{"target": "militaryCapacity", "amount": 1}]
+    },
+    {"name": "Połączone sztaby", "bonuses": [{"target": "experience", "amount": 0.15}, {"target": "march", "amount": 0.04}]},
+    {
+     "name": "Kuźnie na froncie",
+     "bonuses": [{"target": "yield:alloys", "amount": 0.08}, {"target": "militaryCapacity", "amount": 2}],
+     "leader": [{"target": "training", "amount": 0.08}]
+    },
+    {
+     "name": "Wielka chorągiew",
+     "bonuses": [{"target": "armyCapacity", "amount": 1}, {"target": "occupy", "amount": 0.12}],
+     "leader": [{"target": "militaryCapacity", "amount": 2}]
+    }
+   ]
+  },
+  {
+   "id": "holy_covenant",
+   "name": "Święte przymierze",
+   "tagline": "Wiara silniejsza od granic",
+   "description": "Łączy ich ta sama modlitwa albo ten sam szacunek dla duchów. Tacy sojusznicy rzadko się zdradzają, za to długo spierają się o słowa.",
+   "icon": "book",
+   "color": "#d9c178",
+   "needs": {"kind": "ethos", "axis": "spirituality", "min": 1},
+   "cohesion": 10,
+   "chamber": {
+    "name": "Synod",
+    "of": "Synodu",
+    "seat": "Wielka świątynia przywódcy",
+    "description": "Zanim ktoś przemówi, zapada cisza. Uchwała wymaga wyraźnej większości, bo zgoda ma tu wagę przysięgi.",
+    "senators": "Kapłani i prorocy",
+    "equal": 15,
+    "weights": {"people": 5, "reputation": 25},
+    "leaderFactor": 1,
+    "delegateFactor": 1,
+    "threshold": 0.6,
+    "challenge": "vote",
+    "challengeName": "Sąd sumienia",
+    "style": "temple"
+   },
+   "perks": [
+    {"name": "Wspólna modlitwa", "bonuses": [{"target": "yield:unity", "amount": 0.1}]},
+    {
+     "name": "Domy uzdrowicieli",
+     "bonuses": [{"target": "recovery", "amount": 0.12}, {"target": "growth", "amount": 0.05}],
+     "leader": [{"target": "yield:unity", "amount": 0.05}]
+    },
+    {"name": "Pielgrzymi", "bonuses": [{"target": "yield:influence", "amount": 0.08}, {"target": "yield:gold", "amount": 0.03}]},
+    {"name": "Księgi objawień", "bonuses": [{"target": "research:magic", "amount": 0.1}], "leader": [{"target": "yield:influence", "amount": 0.05}]},
+    {
+     "name": "Święta sprawa",
+     "bonuses": [{"target": "experience", "amount": 0.15}, {"target": "yield:unity", "amount": 0.1}, {"target": "housing", "amount": 0.05}],
+     "leader": [{"target": "recovery", "amount": 0.1}]
+    }
+   ]
+  },
+  {
+   "id": "scholars",
+   "name": "Konklawe uczonych",
+   "tagline": "Zapisz, sprawdź, podziel się",
+   "description": "Biblioteki otwierają się na oścież, a listy krążą szybciej niż rozkazy. Uczonych trudno namówić do wojny i jeszcze trudniej do milczenia.",
+   "icon": "flask",
+   "color": "#7a5fc0",
+   "needs": {"kind": "research"},
+   "cohesion": 0,
+   "chamber": {
+    "name": "Konklawe",
+    "of": "Konklawe",
+    "seat": "Sala o wysokich oknach",
+    "description": "Każdy wniosek dostaje recenzję, a recenzja recenzję. Głosy liczy się rozsądkiem, czyli po równo i trochę według dorobku.",
+    "senators": "Mędrcy",
+    "equal": 18,
+    "weights": {"gold": 5, "reputation": 12},
+    "leaderFactor": 1,
+    "delegateFactor": 1,
+    "threshold": 0.5,
+    "challenge": "vote",
+    "challengeName": "Kolokwium",
+    "style": "tower"
+   },
+   "perks": [
+    {"name": "Wymiana ksiąg", "bonuses": [{"target": "research:society", "amount": 0.05}, {"target": "research:magic", "amount": 0.05}]},
+    {
+     "name": "Wspólne pracownie",
+     "bonuses": [{"target": "research:engineering", "amount": 0.08}],
+     "leader": [{"target": "research:magic", "amount": 0.05}]
+    },
+    {"name": "Obserwatoria", "bonuses": [{"target": "research:magic", "amount": 0.07}, {"target": "yield:mana", "amount": 0.05}]},
+    {
+     "name": "Wędrowni mistrzowie",
+     "bonuses": [{"target": "construction", "amount": 0.08}, {"target": "research:society", "amount": 0.07}],
+     "leader": [{"target": "research:engineering", "amount": 0.08}]
+    },
+    {
+     "name": "Wielka encyklopedia",
+     "bonuses": [
+      {"target": "research:magic", "amount": 0.08},
+      {"target": "research:engineering", "amount": 0.08},
+      {"target": "research:society", "amount": 0.08}
+     ],
+     "leader": [{"target": "yield:unity", "amount": 0.1}]
+    }
+   ]
+  },
+  {
+   "id": "hegemony",
+   "name": "Hegemonia",
+   "tagline": "Jeden tron i wielu wiernych",
+   "description": "Silny bierze słabszych pod skrzydło i nie pyta, czy im tam wygodnie. Przywódca zyskuje najwięcej, reszta kupuje spokój.",
+   "icon": "castle",
+   "color": "#5b3f6b",
+   "needs": {"kind": "power", "ratio": 1.5},
+   "cohesion": -10,
+   "chamber": {
+    "name": "Sala Tronowa",
+    "of": "Sali Tronowej",
+    "seat": "Dwór hegemona",
+    "description": "Posłowie stoją, siedzi tylko jedna osoba. Można prosić, można doradzać, a głosowanie bywa uprzejmą formą rozkazu.",
+    "senators": "Poddani posłowie",
+    "equal": 3,
+    "weights": {"power": 8, "gold": 6},
+    "leaderFactor": 2,
+    "delegateFactor": 0.25,
+    "threshold": 0.5,
+    "veto": true,
+    "decree": true,
+    "challenge": "duel",
+    "challengeName": "Bunt przy tronie",
+    "style": "throne"
+   },
+   "perks": [
+    {"name": "Ochrona tronu", "bonuses": [{"target": "upkeep", "amount": 0.05}], "leader": [{"target": "yield:influence", "amount": 0.1}]},
+    {
+     "name": "Danina w zbożu",
+     "bonuses": [{"target": "recovery", "amount": 0.08}],
+     "leader": [{"target": "yield:food", "amount": 0.08}, {"target": "yield:gold", "amount": 0.05}]
+    },
+    {
+     "name": "Załogi tronu",
+     "bonuses": [{"target": "militaryCapacity", "amount": 1}, {"target": "training", "amount": 0.05}],
+     "leader": [{"target": "militaryCapacity", "amount": 3}]
+    },
+    {
+     "name": "Namiestnicy",
+     "bonuses": [{"target": "construction", "amount": 0.06}],
+     "leader": [{"target": "claim", "amount": 0.1}, {"target": "yield:unity", "amount": 0.08}]
+    },
+    {
+     "name": "Pokój z łaski tronu",
+     "bonuses": [{"target": "yield:gold", "amount": 0.05}, {"target": "housing", "amount": 0.05}],
+     "leader": [{"target": "armyCapacity", "amount": 1}, {"target": "yield:gold", "amount": 0.1}]
+    }
+   ]
+  },
+  {
+   "id": "wild_circle",
+   "name": "Krąg natury",
+   "tagline": "Las pamięta każdego",
+   "description": "Druidzi, szamani i ci, którzy proszą drzewo o wybaczenie, zanim je zetną. Rosną powoli, lecz ich ziemia nie jałowieje.",
+   "icon": "wheat",
+   "color": "#4f7a3a",
+   "needs": {"kind": "ethos", "axis": "nature", "min": 1},
+   "cohesion": 5,
+   "chamber": {
+    "name": "Wielki Krąg",
+    "of": "Wielkiego Kręgu",
+    "seat": "Polana pod najstarszym drzewem",
+    "description": "Obrady trwają od wschodu do zachodu księżyca. Przodkowie mają prawo głosu, więc nikt się nie spieszy.",
+    "senators": "Strażnicy",
+    "equal": 16,
+    "weights": {"people": 6, "reputation": 15},
+    "leaderFactor": 1,
+    "delegateFactor": 1,
+    "threshold": 0.55,
+    "challenge": "vote",
+    "challengeName": "Rada starszych",
+    "style": "grove"
+   },
+   "perks": [
+    {"name": "Spokojna ziemia", "bonuses": [{"target": "yield:food", "amount": 0.06}]},
+    {
+     "name": "Zioła i pieśni",
+     "bonuses": [{"target": "recovery", "amount": 0.08}, {"target": "growth", "amount": 0.05}],
+     "leader": [{"target": "yield:mana", "amount": 0.05}]
+    },
+    {"name": "Leśne ścieżki", "bonuses": [{"target": "march", "amount": 0.08}, {"target": "yield:wood", "amount": 0.05}]},
+    {
+     "name": "Mowa żywiołów",
+     "bonuses": [{"target": "yield:mana", "amount": 0.1}, {"target": "research:magic", "amount": 0.05}],
+     "leader": [{"target": "yield:unity", "amount": 0.08}]
+    },
+    {
+     "name": "Sen o całym świecie",
+     "bonuses": [{"target": "growth", "amount": 0.12}, {"target": "yield:food", "amount": 0.08}, {"target": "yield:unity", "amount": 0.06}],
+     "leader": [{"target": "research:magic", "amount": 0.08}]
+    }
+   ]
+  }
+ ],
+ "lines": [
+  {"id": "war", "name": "Wojna", "icon": "sword"},
+  {"id": "trade", "name": "Handel i skarb", "icon": "coins"},
+  {"id": "lore", "name": "Nauka i magia", "icon": "flask"},
+  {"id": "faith", "name": "Wiara i duchy", "icon": "book"},
+  {"id": "land", "name": "Ziemia i lasy", "icon": "wheat"},
+  {"id": "order", "name": "Prawo i jedność", "icon": "scroll"},
+  {"id": "mercy", "name": "Ludzie w czasie wojny", "icon": "people"},
+  {"id": "refugees", "name": "Uchodźcy Północy", "icon": "people"},
+  {"id": "high_king", "name": "Najwyższy Król", "icon": "crown"},
+  {"id": "explorers", "name": "Liga Odkrywców", "icon": "compass"},
+  {"id": "honor", "name": "Droga honoru", "icon": "shield"},
+  {"id": "new_home", "name": "Nowa ojczyzna", "icon": "flag"},
+  {"id": "apothecary", "name": "Królewskie Towarzystwo Aptekarskie", "icon": "flask"},
+  {"id": "signature", "name": "Prawo związku", "icon": "banner"},
+  {"id": "necromancy", "name": "Nekromancja", "icon": "flask"},
+  {"id": "scourge_watch", "name": "Straż przeciw Pladze", "icon": "shield"},
+  {"id": "sanctions", "name": "Sankcje", "icon": "close"},
+  {"id": "recognize", "name": "Uznanie państwa", "icon": "flag"},
+  {"id": "detente", "name": "Rozmowy z wrogiem", "icon": "dove"},
+  {"id": "censure", "name": "Nagana", "icon": "scroll"},
+  {"id": "mobilize", "name": "Wezwanie pod broń", "icon": "banner"},
+  {"id": "aid", "name": "Pomoc dla sojusznika", "icon": "crate"}
+ ],
+ "resolutions": [
+  {
+   "id": "war1",
+   "line": "war",
+   "tier": 1,
+   "name": "Wspólne magazyny",
+   "description": "Zapasy z trzech spichlerzy idą do jednego wozu. Żołnierz je lepiej, chłop trochę gorzej.",
+   "gains": [{"target": "upkeep", "amount": 0.08}, {"target": "recovery", "amount": 0.05}],
+   "costs": [{"target": "yield:food", "amount": -0.05}],
+   "ethos": {"militarism": 8, "openness": 3}
+  },
+  {
+   "id": "war2",
+   "line": "war",
+   "tier": 2,
+   "name": "Pobór sojuszniczy",
+   "description": "Każde miasto wystawia rekrutów według spisu, a nie według ochoty.",
+   "gains": [{"target": "upkeep", "amount": 0.08}, {"target": "militaryCapacity", "amount": 3}, {"target": "training", "amount": 0.1}],
+   "costs": [{"target": "growth", "amount": -0.1}, {"target": "yield:food", "amount": -0.06}],
+   "ethos": {"militarism": 11, "authority": 4},
+   "traits": {"mediator": -10}
+  },
+  {
+   "id": "war3",
+   "line": "war",
+   "tier": 3,
+   "name": "Wojna totalna",
+   "description": "Kuźnie pracują nocą, warsztaty zabawek robią groty. Wszystko inne poczeka.",
+   "gains": [
+    {"target": "upkeep", "amount": 0.1},
+    {"target": "militaryCapacity", "amount": 5},
+    {"target": "training", "amount": 0.2},
+    {"target": "yield:alloys", "amount": 0.15}
+   ],
+   "costs": [{"target": "growth", "amount": -0.15}, {"target": "yield:goods", "amount": -0.15}, {"target": "research:society", "amount": -0.1}],
+   "effects": [{"kind": "exhaustion", "factor": 0.8}],
+   "ethos": {"militarism": 14, "authority": 5},
+   "traits": {"mediator": -25}
+  },
+  {
+   "id": "trade1",
+   "line": "trade",
+   "tier": 1,
+   "name": "Wolne trakty",
+   "description": "Mniej szlabanów, mniej cła, więcej wozów. Skarbnik patrzy na to z bólem.",
+   "gains": [{"target": "yield:gold", "amount": 0.05}],
+   "costs": [{"target": "yield:influence", "amount": -0.05}],
+   "effects": [{"kind": "trade", "value": 0.25}],
+   "ethos": {"openness": 8},
+   "traits": {"mercantile": 30, "isolationist": -25}
+  },
+  {
+   "id": "trade2",
+   "line": "trade",
+   "tier": 2,
+   "name": "Wspólna moneta",
+   "description": "Jedna próba złota od gór po morze. Królowie tracą prawo do własnego profilu na monecie.",
+   "gains": [{"target": "yield:gold", "amount": 0.09}, {"target": "yield:goods", "amount": 0.05}],
+   "costs": [{"target": "yield:influence", "amount": -0.08}, {"target": "yield:unity", "amount": -0.05}],
+   "effects": [{"kind": "trade", "value": 0.5}],
+   "ethos": {"openness": 10, "tradition": -5},
+   "traits": {"mercantile": 35, "isolationist": -35, "stubborn": -10}
+  },
+  {
+   "id": "trade3",
+   "line": "trade",
+   "tier": 3,
+   "name": "Bank Sojuszu",
+   "description": "Wielki kredyt dla każdego i wielki rejestr długów. Kto ma księgi, ten zagląda do kieszeni.",
+   "gains": [{"target": "yield:gold", "amount": 0.14}, {"target": "construction", "amount": 0.1}],
+   "costs": [{"target": "yield:influence", "amount": -0.12}, {"target": "yield:unity", "amount": -0.1}],
+   "effects": [{"kind": "trade", "value": 0.75}, {"kind": "dues", "value": 0.02}],
+   "ethos": {"openness": 11, "tradition": -7, "authority": 3},
+   "traits": {"mercantile": 40, "isolationist": -45, "stubborn": -15}
+  },
+  {
+   "id": "lore1",
+   "line": "lore",
+   "tier": 1,
+   "name": "Otwarte biblioteki",
+   "description": "Kopiści przepisują, co się da. Rzemieślnicy skarżą się, że nie ma komu nosić desek.",
+   "gains": [{"target": "research:magic", "amount": 0.05}, {"target": "research:engineering", "amount": 0.05}, {"target": "research:society", "amount": 0.05}],
+   "costs": [{"target": "construction", "amount": -0.05}],
+   "ethos": {"openness": 7, "tradition": -4},
+   "traits": {"inventive": 25, "arcane_pride": 10}
+  },
+  {
+   "id": "lore2",
+   "line": "lore",
+   "tier": 2,
+   "name": "Wspólne akademie",
+   "description": "Jedna szkoła dla uczniów wszystkich ludów. Czesne płacą skarbce.",
+   "gains": [{"target": "research:magic", "amount": 0.09}, {"target": "research:engineering", "amount": 0.09}, {"target": "research:society", "amount": 0.09}],
+   "costs": [{"target": "construction", "amount": -0.07}],
+   "monthly": {"gold": -4},
+   "ethos": {"openness": 9, "tradition": -6},
+   "traits": {"inventive": 30, "arcane_pride": 15}
+  },
+  {
+   "id": "lore3",
+   "line": "lore",
+   "tier": 3,
+   "name": "Zakazane działy",
+   "description": "Klucze do zamkniętych komnat dostają ci, którzy potrafią się podpisać. Kapłani protestują pod drzwiami.",
+   "gains": [
+    {"target": "research:magic", "amount": 0.2},
+    {"target": "research:engineering", "amount": 0.1},
+    {"target": "research:society", "amount": 0.1},
+    {"target": "yield:mana", "amount": 0.08}
+   ],
+   "costs": [{"target": "yield:unity", "amount": -0.12}, {"target": "construction", "amount": -0.08}],
+   "monthly": {"gold": -6},
+   "ethos": {"openness": 7, "spirituality": -9, "tradition": -6},
+   "traits": {"arcane_pride": 35, "light_faithful": -35, "guardians_of_nature": -25, "inventive": 20}
+  },
+  {
+   "id": "faith1",
+   "line": "faith",
+   "tier": 1,
+   "name": "Święta wspólne",
+   "description": "Ten sam dzień wolny we wszystkich krajach. Warsztaty stoją, świątynie pękają w szwach.",
+   "gains": [{"target": "yield:unity", "amount": 0.08}],
+   "costs": [{"target": "yield:goods", "amount": -0.04}],
+   "ethos": {"spirituality": 8, "tradition": 4},
+   "traits": {"light_faithful": 15, "inventive": -10}
+  },
+  {
+   "id": "faith2",
+   "line": "faith",
+   "tier": 2,
+   "name": "Opieka świątyń",
+   "description": "Kapłani i szamani leczą za darmo, a dziesięcina trafia do nich zamiast do skarbca.",
+   "gains": [{"target": "yield:unity", "amount": 0.12}, {"target": "recovery", "amount": 0.1}, {"target": "growth", "amount": 0.05}],
+   "costs": [{"target": "yield:gold", "amount": -0.06}],
+   "ethos": {"spirituality": 10, "tradition": 4},
+   "traits": {"light_faithful": 20, "mercantile": -20, "forsaken": -15}
+  },
+  {
+   "id": "faith3",
+   "line": "faith",
+   "tier": 3,
+   "name": "Jedna przysięga wiary",
+   "description": "Urzędnik, żołnierz i mistrz cechu składają to samo ślubowanie. Uczeni pytają, na co dokładnie.",
+   "gains": [{"target": "yield:unity", "amount": 0.2}, {"target": "recovery", "amount": 0.12}, {"target": "experience", "amount": 0.1}],
+   "costs": [{"target": "yield:gold", "amount": -0.08}, {"target": "research:engineering", "amount": -0.1}, {"target": "research:magic", "amount": -0.05}],
+   "ethos": {"spirituality": 13, "tradition": 6, "openness": -5},
+   "traits": {"light_faithful": 25, "forsaken": -40, "arcane_pride": -30, "inventive": -25}
+  },
+  {
+   "id": "land1",
+   "line": "land",
+   "tier": 1,
+   "name": "Straż lasów",
+   "description": "Za każde ścięte drzewo sadzi się dwa. Drwale liczą to na palcach i wzdychają.",
+   "gains": [{"target": "yield:food", "amount": 0.06}],
+   "costs": [{"target": "yield:wood", "amount": -0.06}],
+   "ethos": {"nature": 10},
+   "traits": {"guardians_of_nature": 30}
+  },
+  {
+   "id": "land2",
+   "line": "land",
+   "tier": 2,
+   "name": "Ugór i odpoczynek",
+   "description": "Pole ma prawo do roku ciszy, a rzeka do czystej wody.",
+   "gains": [{"target": "yield:food", "amount": 0.1}, {"target": "growth", "amount": 0.06}],
+   "costs": [{"target": "yield:wood", "amount": -0.08}, {"target": "yield:ore", "amount": -0.06}],
+   "ethos": {"nature": 13, "spirituality": 3},
+   "traits": {"guardians_of_nature": 35, "inventive": -15, "stubborn": -10}
+  },
+  {
+   "id": "land3",
+   "line": "land",
+   "tier": 3,
+   "name": "Pokój z ziemią",
+   "description": "Zamyka się najgłębsze szyby i najgłośniejsze tartaki. Ziemia w zamian oddycha, a druidzi mówią, że szepcze.",
+   "gains": [{"target": "yield:food", "amount": 0.15}, {"target": "growth", "amount": 0.1}, {"target": "yield:mana", "amount": 0.12}],
+   "costs": [{"target": "yield:wood", "amount": -0.12}, {"target": "yield:ore", "amount": -0.12}, {"target": "yield:stone", "amount": -0.08}],
+   "ethos": {"nature": 16, "spirituality": 4},
+   "traits": {"guardians_of_nature": 40, "inventive": -30, "stubborn": -20, "mercantile": -20}
+  },
+  {
+   "id": "order1",
+   "line": "order",
+   "tier": 1,
+   "name": "Stali posłowie",
+   "description": "Posłowie zostają w stolicy sojuszu na cały rok. Kosztuje to pokoje, obiady i cierpliwość.",
+   "gains": [{"target": "yield:influence", "amount": 0.08}],
+   "costs": [],
+   "monthly": {"gold": -3},
+   "effects": [{"kind": "cohesion", "value": 5}],
+   "ethos": {"authority": 4, "openness": 5},
+   "traits": {"isolationist": -20}
+  },
+  {
+   "id": "order2",
+   "line": "order",
+   "tier": 2,
+   "name": "Wspólny skarbiec",
+   "description": "Składka rośnie, a kasa wojenna pęcznieje. Każdy widzi swój ubytek, nikt nie widzi swojej części.",
+   "gains": [{"target": "yield:influence", "amount": 0.1}, {"target": "construction", "amount": 0.05}],
+   "costs": [{"target": "yield:unity", "amount": -0.05}],
+   "monthly": {"gold": -3},
+   "effects": [{"kind": "dues", "value": 0.03}, {"kind": "cohesion", "value": 8}],
+   "ethos": {"authority": 8, "openness": 3},
+   "traits": {"isolationist": -30, "stubborn": -15}
+  },
+  {
+   "id": "order3",
+   "line": "order",
+   "tier": 3,
+   "name": "Prawo ponad koronami",
+   "description": "Uchwała sojuszu stoi wyżej niż miejscowy zwyczaj. Jedni nazywają to porządkiem, inni utratą domu.",
+   "gains": [{"target": "yield:influence", "amount": 0.15}, {"target": "construction", "amount": 0.1}, {"target": "claim", "amount": 0.05}],
+   "costs": [{"target": "yield:unity", "amount": -0.12}, {"target": "growth", "amount": -0.05}],
+   "effects": [{"kind": "dues", "value": 0.04}, {"kind": "cohesion", "value": 14}],
+   "ethos": {"authority": 13, "tradition": -5},
+   "traits": {"isolationist": -45, "stubborn": -30}
+  },
+  {
+   "id": "mercy1",
+   "line": "mercy",
+   "tier": 1,
+   "name": "Prawo jeńca",
+   "description": "Jeńców się karmi i wymienia. Oblężenia trwają przez to dłużej, a noce są spokojniejsze.",
+   "gains": [{"target": "yield:influence", "amount": 0.05}],
+   "costs": [{"target": "occupy", "amount": -0.08}],
+   "effects": [{"kind": "infamy", "factor": 0.8}],
+   "ethos": {"militarism": -6, "openness": 4},
+   "traits": {"mediator": 25, "honor_bound": 15, "forsaken": -15}
+  },
+  {
+   "id": "mercy2",
+   "line": "mercy",
+   "tier": 2,
+   "name": "Zakaz napaści bez powodu",
+   "description": "Kto z członków sojuszu ruszy na sąsiada bez powodu, ten rusza sam przeciw własnej przysiędze.",
+   "gains": [{"target": "yield:influence", "amount": 0.08}, {"target": "recovery", "amount": 0.05}],
+   "costs": [{"target": "occupy", "amount": -0.12}],
+   "effects": [{"kind": "infamy", "factor": 0.65}, {"kind": "noAggression"}],
+   "ethos": {"militarism": -9, "openness": 4},
+   "traits": {"mediator": 30, "honor_bound": 15, "outlaw": -60}
+  },
+  {
+   "id": "mercy3",
+   "line": "mercy",
+   "tier": 3,
+   "name": "Ochrona ludności",
+   "description": "Okupant odpowiada za chleb i dach okupowanych. Wojny robią się droższe, a sumienia lżejsze.",
+   "gains": [{"target": "yield:influence", "amount": 0.12}, {"target": "growth", "amount": 0.08}, {"target": "yield:unity", "amount": 0.06}],
+   "costs": [{"target": "occupy", "amount": -0.2}, {"target": "upkeep", "amount": -0.08}],
+   "effects": [{"kind": "infamy", "factor": 0.5}, {"kind": "noAggression"}, {"kind": "civilians"}],
+   "ethos": {"militarism": -12, "openness": 5},
+   "traits": {"mediator": 40, "light_faithful": 15, "outlaw": -60}
+  },
+  {
+   "id": "refugees1",
+   "line": "refugees",
+   "tier": 1,
+   "name": "Chleb dla Lordaeronu",
+   "description": "Ocalali z Północy dostają miejsce przy piecu i kawałek pola do dzierżawy.",
+   "types": ["crowns"],
+   "gains": [{"target": "growth", "amount": 0.12}],
+   "costs": [{"target": "yield:food", "amount": -0.06}],
+   "ethos": {"openness": 7, "spirituality": 3},
+   "traits": {"light_faithful": 15, "isolationist": -30}
+  },
+  {
+   "id": "refugees2",
+   "line": "refugees",
+   "tier": 2,
+   "name": "Osady dla ocalałych",
+   "description": "Nowe wioski stawiają ci, którzy już raz stracili własne. Budują szybko, a śpią czujnie.",
+   "types": ["crowns"],
+   "gains": [{"target": "growth", "amount": 0.18}, {"target": "claim", "amount": 0.08}],
+   "costs": [{"target": "yield:food", "amount": -0.08}, {"target": "housing", "amount": -0.05}],
+   "ethos": {"openness": 9, "spirituality": 3},
+   "traits": {"light_faithful": 20, "isolationist": -35}
+  },
+  {
+   "id": "refugees3",
+   "line": "refugees",
+   "tier": 3,
+   "name": "Powrót na Północ",
+   "description": "Zaciąg tych, którzy chcą odzyskać groby przodków. Biją się jak nikt, a reszta świata zaczyna się bać.",
+   "types": ["crowns"],
+   "gains": [{"target": "growth", "amount": 0.18}, {"target": "experience", "amount": 0.15}, {"target": "militaryCapacity", "amount": 4}],
+   "costs": [{"target": "yield:food", "amount": -0.1}, {"target": "yield:gold", "amount": -0.06}],
+   "effects": [{"kind": "opinionTrait", "trait": "forsaken", "value": -40}],
+   "ethos": {"militarism": 9, "tradition": 6},
+   "traits": {"light_faithful": 20, "honor_bound": 15, "mediator": -20}
+  },
+  {
+   "id": "high_king1",
+   "line": "high_king",
+   "tier": 1,
+   "name": "Wspólna pieczęć",
+   "description": "Listy do obcych dworów wychodzą z jedną pieczęcią. Pojedyncze korony mówią ciszej.",
+   "types": ["crowns"],
+   "gains": [{"target": "yield:influence", "amount": 0.1}],
+   "costs": [{"target": "yield:unity", "amount": -0.05}],
+   "effects": [{"kind": "cohesion", "value": 4}],
+   "ethos": {"authority": 7, "militarism": 3},
+   "traits": {"stubborn": -10}
+  },
+  {
+   "id": "high_king2",
+   "line": "high_king",
+   "tier": 2,
+   "name": "Wspólny sztab",
+   "description": "Chorągwie różnych królestw słuchają jednych trąbek. Własne straże miejskie trochę na tym chudną.",
+   "types": ["crowns"],
+   "gains": [{"target": "march", "amount": 0.06}, {"target": "experience", "amount": 0.1}, {"target": "militaryCapacity", "amount": 2}],
+   "costs": [{"target": "yield:unity", "amount": -0.08}, {"target": "construction", "amount": -0.05}],
+   "effects": [{"kind": "cohesion", "value": 6}],
+   "ethos": {"authority": 8, "militarism": 7},
+   "traits": {"stubborn": -15, "mediator": -10}
+  },
+  {
+   "id": "high_king3",
+   "line": "high_king",
+   "tier": 3,
+   "name": "Najwyższy Król",
+   "description": "Jedna osoba dowodzi wszystkimi armiami Przymierza. Reszta wierzy, że odda to dowództwo, gdy minie potrzeba.",
+   "types": ["crowns"],
+   "gains": [
+    {"target": "march", "amount": 0.1},
+    {"target": "experience", "amount": 0.15},
+    {"target": "militaryCapacity", "amount": 4},
+    {"target": "armyCapacity", "amount": 1}
+   ],
+   "costs": [{"target": "yield:unity", "amount": -0.15}, {"target": "yield:influence", "amount": -0.08}],
+   "effects": [{"kind": "cohesion", "value": 10}],
+   "ethos": {"authority": 12, "militarism": 9},
+   "traits": {"stubborn": -25, "isolationist": -40, "mediator": -15}
+  },
+  {
+   "id": "explorers1",
+   "line": "explorers",
+   "tier": 1,
+   "name": "Zezwolenia na wykopy",
+   "description": "Łopaty, namioty i pieczęcie w trzech kopiach. Zanim wykopią skarb, wykopią rachunek.",
+   "types": ["crowns"],
+   "gains": [{"target": "research:engineering", "amount": 0.08}, {"target": "research:society", "amount": 0.06}],
+   "costs": [],
+   "monthly": {"gold": -4},
+   "ethos": {"openness": 7},
+   "traits": {"inventive": 25, "guardians_of_nature": -20}
+  },
+  {
+   "id": "explorers2",
+   "line": "explorers",
+   "tier": 2,
+   "name": "Klucze Tytanów",
+   "description": "Najstarsze drzwi świata otwiera się młotem i cierpliwością. Kapłanki Elune patrzą na to bardzo uważnie.",
+   "types": ["crowns"],
+   "gains": [{"target": "research:engineering", "amount": 0.12}, {"target": "research:magic", "amount": 0.12}, {"target": "yield:stone", "amount": 0.06}],
+   "costs": [{"target": "yield:unity", "amount": -0.06}],
+   "monthly": {"gold": -6},
+   "effects": [{"kind": "opinionTrait", "trait": "guardians_of_nature", "value": -10}],
+   "ethos": {"openness": 9, "nature": -7},
+   "traits": {"inventive": 35, "guardians_of_nature": -40}
+  },
+  {
+   "id": "honor1",
+   "line": "honor",
+   "tier": 1,
+   "name": "Kodeks wojownika",
+   "description": "Nie bije się leżących, nie pali się pól. Zwiadowcy skarżą się, że to nieporęczne.",
+   "types": ["blood_oath"],
+   "gains": [{"target": "experience", "amount": 0.1}, {"target": "yield:unity", "amount": 0.05}],
+   "costs": [{"target": "occupy", "amount": -0.08}],
+   "effects": [{"kind": "infamy", "factor": 0.8}],
+   "ethos": {"tradition": 6, "spirituality": 4},
+   "traits": {"honor_bound": 30, "forsaken": -25}
+  },
+  {
+   "id": "honor2",
+   "line": "honor",
+   "tier": 2,
+   "name": "Pieśni przodków",
+   "description": "Każda bitwa dostaje swoją pieśń, a każdy tchórz swoją zwrotkę.",
+   "types": ["blood_oath"],
+   "gains": [{"target": "experience", "amount": 0.18}, {"target": "recovery", "amount": 0.08}, {"target": "yield:unity", "amount": 0.08}],
+   "costs": [{"target": "occupy", "amount": -0.1}, {"target": "research:engineering", "amount": -0.06}],
+   "effects": [{"kind": "infamy", "factor": 0.7}],
+   "ethos": {"tradition": 8, "spirituality": 6},
+   "traits": {"honor_bound": 35, "loyal_kin": 15, "forsaken": -35, "arcane_pride": -15}
+  },
+  {
+   "id": "honor3",
+   "line": "honor",
+   "tier": 3,
+   "name": "Lok'tar ogar",
+   "description": "Zwycięstwo albo śmierć, bez trzeciej kolumny w rachunku.",
+   "types": ["blood_oath"],
+   "gains": [
+    {"target": "experience", "amount": 0.25},
+    {"target": "recovery", "amount": 0.12},
+    {"target": "training", "amount": 0.15},
+    {"target": "yield:unity", "amount": 0.1}
+   ],
+   "costs": [{"target": "growth", "amount": -0.1}, {"target": "research:engineering", "amount": -0.08}],
+   "effects": [{"kind": "exhaustion", "factor": 0.7}, {"kind": "noAggression"}],
+   "ethos": {"militarism": 10, "tradition": 8},
+   "traits": {"honor_bound": 40, "loyal_kin": 20, "forsaken": -45, "arcane_pride": -20}
+  },
+  {
+   "id": "new_home1",
+   "line": "new_home",
+   "tier": 1,
+   "name": "Drewno z północnych borów",
+   "description": "Durotar jest czerwony, suchy i prawie bez drzew. Bory Ashenvale stoją tuż za rzeką.",
+   "types": ["blood_oath"],
+   "gains": [{"target": "yield:wood", "amount": 0.12}],
+   "costs": [{"target": "yield:food", "amount": -0.04}],
+   "effects": [{"kind": "opinionTrait", "trait": "guardians_of_nature", "value": -10}],
+   "ethos": {"nature": -9, "militarism": 4},
+   "traits": {"guardians_of_nature": -30}
+  },
+  {
+   "id": "new_home2",
+   "line": "new_home",
+   "tier": 2,
+   "name": "Wielkie osiedlenie",
+   "description": "Rodziny ruszają na nowe ziemie z kotłem, wilkiem i całym klanem.",
+   "types": ["blood_oath"],
+   "gains": [{"target": "yield:wood", "amount": 0.12}, {"target": "claim", "amount": 0.12}, {"target": "growth", "amount": 0.08}],
+   "costs": [{"target": "yield:food", "amount": -0.08}, {"target": "yield:goods", "amount": -0.05}],
+   "effects": [{"kind": "opinionBloc", "bloc": "opposed", "value": -10}],
+   "ethos": {"militarism": 5, "openness": 4, "nature": -5},
+   "traits": {"loyal_kin": 20, "guardians_of_nature": -15, "isolationist": -20}
+  },
+  {
+   "id": "new_home3",
+   "line": "new_home",
+   "tier": 3,
+   "name": "Żelazny dom",
+   "description": "Kopalnie, huty, mury. Orkowie przestają mówić o obozach i zaczynają mówić o miastach.",
+   "types": ["blood_oath"],
+   "gains": [
+    {"target": "yield:wood", "amount": 0.12},
+    {"target": "yield:ore", "amount": 0.15},
+    {"target": "yield:stone", "amount": 0.1},
+    {"target": "claim", "amount": 0.12},
+    {"target": "construction", "amount": 0.1}
+   ],
+   "costs": [{"target": "yield:food", "amount": -0.12}, {"target": "yield:unity", "amount": -0.08}],
+   "effects": [{"kind": "opinionBloc", "bloc": "opposed", "value": -15}, {"kind": "opinionTrait", "trait": "guardians_of_nature", "value": -20}],
+   "ethos": {"militarism": 7, "nature": -12, "authority": 4},
+   "traits": {"guardians_of_nature": -45}
+  },
+  {
+   "id": "apothecary1",
+   "line": "apothecary",
+   "tier": 1,
+   "name": "Pracownie w podziemiach",
+   "description": "Aptekarze z Undercity dostają fundusze i obiecują, że to na maści.",
+   "types": ["blood_oath"],
+   "gains": [{"target": "research:magic", "amount": 0.12}, {"target": "recovery", "amount": 0.05}],
+   "costs": [{"target": "yield:unity", "amount": -0.06}],
+   "effects": [{"kind": "opinionTrait", "trait": "light_faithful", "value": -10}],
+   "ethos": {"spirituality": -8, "nature": -4},
+   "traits": {"forsaken": 50, "honor_bound": -20, "guardians_of_nature": -20}
+  },
+  {
+   "id": "apothecary2",
+   "line": "apothecary",
+   "tier": 2,
+   "name": "Nowa zaraza",
+   "description": "Beczki z zielonym płynem jadą pod plandeką. Woźnica dostaje dodatek i zakaz zaglądania.",
+   "types": ["blood_oath"],
+   "gains": [{"target": "research:magic", "amount": 0.2}, {"target": "occupy", "amount": 0.2}, {"target": "militaryCapacity", "amount": 2}],
+   "costs": [{"target": "yield:unity", "amount": -0.12}, {"target": "yield:food", "amount": -0.06}],
+   "effects": [
+    {"kind": "infamy", "factor": 1.5},
+    {"kind": "opinionBloc", "bloc": "opposed", "value": -25},
+    {"kind": "opinionTrait", "trait": "crusader", "value": -40}
+   ],
+   "ethos": {"spirituality": -11, "nature": -7, "militarism": 3},
+   "traits": {"forsaken": 70, "honor_bound": -45, "guardians_of_nature": -40}
+  },
+  {
+   "id": "sig_trade",
+   "line": "signature",
+   "tier": 1,
+   "name": "Wyłączność ligi",
+   "description": "Towary ligi jadą pierwsze, a obce stoją w kolejce do komory.",
+   "types": ["trade_league"],
+   "gains": [{"target": "yield:goods", "amount": 0.12}, {"target": "yield:gold", "amount": 0.06}],
+   "costs": [{"target": "yield:influence", "amount": -0.08}],
+   "effects": [{"kind": "opinionBloc", "bloc": "opposed", "value": -10}],
+   "ethos": {"openness": 4},
+   "traits": {"mercantile": 30}
+  },
+  {
+   "id": "sig_war",
+   "line": "signature",
+   "tier": 1,
+   "name": "Wieczna gotowość",
+   "description": "Broń stoi przy drzwiach także w święta.",
+   "types": ["war_pact"],
+   "gains": [{"target": "training", "amount": 0.2}, {"target": "militaryCapacity", "amount": 3}],
+   "costs": [{"target": "yield:goods", "amount": -0.1}],
+   "effects": [{"kind": "exhaustion", "factor": 0.8}],
+   "ethos": {"militarism": 10}
+  },
+  {
+   "id": "sig_holy",
+   "line": "signature",
+   "tier": 1,
+   "name": "Święta wyprawa",
+   "description": "Synod błogosławi chorągwie. Kto idzie pod błogosławieństwem, liczy łaski, a nie dni.",
+   "types": ["holy_covenant"],
+   "gains": [{"target": "experience", "amount": 0.12}, {"target": "march", "amount": 0.08}, {"target": "yield:unity", "amount": 0.08}],
+   "costs": [{"target": "yield:gold", "amount": -0.08}],
+   "effects": [{"kind": "opinionTrait", "trait": "forsaken", "value": -20}],
+   "ethos": {"spirituality": 9, "militarism": 4},
+   "traits": {"crusader": 35, "light_faithful": 15}
+  },
+  {
+   "id": "sig_scholars",
+   "line": "signature",
+   "tier": 1,
+   "name": "Wielki eksperyment",
+   "description": "Wszystkie pracownie, jeden projekt. Dach akademii ubezpieczono osobno.",
+   "types": ["scholars"],
+   "gains": [{"target": "research:magic", "amount": 0.15}, {"target": "research:engineering", "amount": 0.15}],
+   "costs": [{"target": "yield:mana", "amount": -0.15}, {"target": "yield:gold", "amount": -0.04}],
+   "ethos": {"openness": 6, "tradition": -5},
+   "traits": {"inventive": 35, "arcane_pride": 25}
+  },
+  {
+   "id": "sig_hegemony",
+   "line": "signature",
+   "tier": 1,
+   "name": "Zakładnicy dworu",
+   "description": "Młodzi książęta uczą się manier na dworze hegemona. Rodzice uczą się posłuszeństwa.",
+   "types": ["hegemony"],
+   "gains": [{"target": "upkeep", "amount": 0.1}, {"target": "yield:influence", "amount": 0.05}],
+   "costs": [{"target": "yield:unity", "amount": -0.1}],
+   "effects": [{"kind": "cohesion", "value": 15}],
+   "ethos": {"authority": 10},
+   "traits": {"honor_bound": -20, "stubborn": -20}
+  },
+  {
+   "id": "sig_circle",
+   "line": "signature",
+   "tier": 1,
+   "name": "Sen pod drzewem",
+   "description": "Najlepsi druidzi zasypiają na rok, a lasy odpowiadają im wzrostem.",
+   "types": ["wild_circle"],
+   "gains": [{"target": "growth", "amount": 0.12}, {"target": "yield:mana", "amount": 0.15}],
+   "costs": [{"target": "training", "amount": -0.15}],
+   "ethos": {"nature": 10, "spirituality": 5},
+   "traits": {"guardians_of_nature": 30}
+  },
+  {
+   "id": "ban_necromancy",
+   "line": "necromancy",
+   "tier": 1,
+   "name": "Zakaz nekromancji",
+   "description": "Kto budzi umarłych, stawia się poza prawem. Zakaz krzywdzi też tych, którzy wstali z grobu nie z własnej woli.",
+   "gains": [{"target": "yield:unity", "amount": 0.06}],
+   "costs": [{"target": "research:magic", "amount": -0.05}],
+   "effects": [{"kind": "opinionTrait", "trait": "forsaken", "value": -20}, {"kind": "opinionTrait", "trait": "undead_horde", "value": -30}],
+   "ethos": {"spirituality": 6},
+   "traits": {"forsaken": -80, "light_faithful": 40, "crusader": 40}
+  },
+  {
+   "id": "common_defense",
+   "line": "scourge_watch",
+   "tier": 1,
+   "name": "Wspólna obrona przed Plagą",
+   "description": "Stosy ustawione co milę, jeden zapalony budzi całą granicę. Drogi stoją otworem dla wszystkich armii sojuszu.",
+   "gains": [{"target": "recovery", "amount": 0.06}],
+   "costs": [],
+   "monthly": {"gold": -3, "food": -3},
+   "effects": [{"kind": "commonDefense"}, {"kind": "brotherhood", "value": 20}],
+   "ethos": {"militarism": 4},
+   "traits": {"crusader": 50, "light_faithful": 15, "isolationist": -15}
+  },
+  {
+   "id": "sanctions",
+   "line": "sanctions",
+   "tier": 1,
+   "name": "Sankcje",
+   "description": "Embargo wszystkich związanych uchwałą, gorsza opinia i powód do wojny. Nasi kupcy także tracą rynek.",
+   "target": "outsider",
+   "gains": [],
+   "costs": [],
+   "monthly": {"gold": -2},
+   "effects": [{"kind": "sanctions", "value": -20}]
+  },
+  {
+   "id": "recognize",
+   "line": "recognize",
+   "tier": 1,
+   "name": "Uznanie państwa",
+   "description": "Posłowie wieszają nową chorągiew obok starych. Wskazana frakcja zyskuje dobrą opinię sojuszu i reputację, a utrzymanie poselstw kosztuje.",
+   "target": "outsider",
+   "gains": [],
+   "costs": [],
+   "monthly": {"influence": -0.5},
+   "effects": [{"kind": "recognize", "value": 25}],
+   "ethos": {"openness": 3}
+  },
+  {
+   "id": "detente",
+   "line": "detente",
+   "tier": 1,
+   "name": "Rozmowy z wrogiem",
+   "description": "Biała flaga na granicy. Stara krew przestaje być powodem do wojny z tą frakcją, a opinia rośnie po obu stronach. Weterani odwracają wzrok.",
+   "target": "opposed",
+   "gains": [],
+   "costs": [{"target": "experience", "amount": -0.05}, {"target": "yield:unity", "amount": -0.05}],
+   "effects": [{"kind": "detente", "value": 25}],
+   "ethos": {"militarism": -10, "openness": 7},
+   "traits": {"mediator": 40, "honor_bound": 5}
+  },
+  {
+   "id": "censure",
+   "line": "censure",
+   "tier": 1,
+   "name": "Nagana",
+   "description": "Kto jawnie łamie uchwały, traci prawo głosu i dobrą opinię, dopóki do nich nie wróci.",
+   "target": "defiant",
+   "gains": [],
+   "costs": [],
+   "effects": [{"kind": "censure", "value": -20}],
+   "ethos": {"authority": 6},
+   "traits": {"mediator": -10}
+  },
+  {
+   "id": "mobilize",
+   "line": "mobilize",
+   "tier": 1,
+   "name": "Wezwanie pod broń",
+   "description": "Cały sojusz staje do wojny, którą ktoś z nas już toczy. Uchwała działa raz.",
+   "target": "enemy",
+   "gains": [],
+   "costs": [],
+   "effects": [{"kind": "mobilize"}],
+   "ethos": {"militarism": 12},
+   "traits": {"honor_bound": 20, "mediator": -30}
+  },
+  {
+   "id": "aid",
+   "line": "aid",
+   "tier": 1,
+   "name": "Pomoc dla sojusznika",
+   "description": "Połowa wspólnej kasy jedzie do wskazanego członka pod dobrą strażą. Uchwała działa raz.",
+   "target": "member",
+   "gains": [],
+   "costs": [],
+   "effects": [{"kind": "aid", "share": 0.5}],
+   "ethos": {"openness": 4},
+   "traits": {"loyal_kin": 20, "honor_bound": 10}
+  }
+ ],
+ "laws": [
+  {
+   "id": "admission",
+   "name": "Przyjmowanie nowych",
+   "options": [
+    {
+     "id": "majority",
+     "name": "Większość głosów",
+     "desc": "O nowym członku decydują wszyscy, ważąc głosy siłą."
+    },
+    {
+     "id": "leader",
+     "name": "Decyduje przywódca",
+     "desc": "Przywódca zaprasza sam i od razu. Reszta dowiaduje się przy stole.",
+     "cohesion": -3,
+     "ethos": {
+      "authority": 7,
+      "openness": 2
+     }
+    },
+    {
+     "id": "unanimous",
+     "name": "Jednomyślność",
+     "desc": "Wystarczy jeden sprzeciw i drzwi zostają zamknięte.",
+     "cohesion": 4,
+     "ethos": {
+      "openness": -6,
+      "tradition": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "weights",
+   "name": "Siła głosu w senacie",
+   "options": [
+    {
+     "id": "chamber",
+     "name": "Zwyczaj izby",
+     "desc": "Każdy sojusz liczy głosy po swojemu."
+    },
+    {
+     "id": "equal",
+     "name": "Jeden członek, jeden głos",
+     "desc": "Każde państwo waży tyle samo, duże czy małe.",
+     "cohesion": 2,
+     "votes": "equal",
+     "ethos": {
+      "authority": -7,
+      "openness": 3
+     }
+    },
+    {
+     "id": "power",
+     "name": "Według siły",
+     "desc": "Kto wystawia więcej mieczy, ten mówi głośniej.",
+     "cohesion": -4,
+     "votes": "power",
+     "ethos": {
+      "militarism": 6,
+      "authority": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "dues",
+   "name": "Składka do wspólnej kasy",
+   "options": [
+    {
+     "id": "normal",
+     "name": "Zwykła",
+     "desc": "Składka wynika z poziomu centralizacji."
+    },
+    {
+     "id": "low",
+     "name": "Lekka",
+     "desc": "O 2 punkty procentowe złota mniej. Kasa wojenna rośnie wolniej.",
+     "cohesion": 3,
+     "dues": -0.02,
+     "ethos": {
+      "authority": -5,
+      "militarism": -3
+     }
+    },
+    {
+     "id": "high",
+     "name": "Ciężka",
+     "desc": "O 4 punkty procentowe złota więcej. Pełniejsza kasa dla tych, którzy walczą.",
+     "cohesion": -5,
+     "dues": 0.04,
+     "ethos": {
+      "militarism": 6,
+      "authority": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "migration",
+   "name": "Osadnictwo",
+   "options": [
+    {
+     "id": "closed",
+     "name": "Każdy u siebie",
+     "desc": "Ludzie zostają pod swoją chorągwią."
+    },
+    {
+     "id": "open",
+     "name": "Wolne osadnictwo",
+     "desc": "Rodziny przenoszą się tam, gdzie jest dla nich miejsce. Stare zwyczaje się mieszają.",
+     "bonuses": [
+      {
+       "target": "growth",
+       "amount": 0.08
+      },
+      {
+       "target": "yield:unity",
+       "amount": -0.06
+      }
+     ],
+     "ethos": {
+      "openness": 9,
+      "tradition": -5
+     }
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "name": "Cła między członkami",
+   "options": [
+    {
+     "id": "tolls",
+     "name": "Myta i rogatki",
+     "desc": "Każdy strzeże własnych warsztatów."
+    },
+    {
+     "id": "common",
+     "name": "Wspólny rynek",
+     "desc": "Wozy jadą bez opłat. Kupcy zarabiają, warsztaty tracą zamówienia na rzecz sąsiada.",
+     "bonuses": [
+      {
+       "target": "yield:gold",
+       "amount": 0.05
+      },
+      {
+       "target": "yield:goods",
+       "amount": -0.06
+      }
+     ],
+     "ethos": {
+      "openness": 7,
+      "tradition": -3
+     },
+     "traits": {
+      "mercantile": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "levy",
+   "name": "Wojska sojuszu",
+   "options": [
+    {
+     "id": "own",
+     "name": "Własne chorągwie",
+     "desc": "Każdy zbiera wojsko dla siebie."
+    },
+    {
+     "id": "common",
+     "name": "Wspólny pobór",
+     "desc": "Każdy wystawia więcej wojska i musi je wyżywić.",
+     "bonuses": [
+      {
+       "target": "militaryCapacity",
+       "amount": 2
+      },
+      {
+       "target": "upkeep",
+       "amount": -0.06
+      }
+     ],
+     "ethos": {
+      "militarism": 9,
+      "openness": 2
+     },
+     "traits": {
+      "isolationist": -20
+     }
+    }
+   ]
+  }
+ ]
+}
