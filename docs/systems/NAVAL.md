@@ -6,12 +6,26 @@ Zasady: `src/core/sim/naval.ts` (`engine.naval`). Dane: `public/data/content/nav
 
 - Stocznia stoi tylko w porcie morskim. To nie jest budynek osady: nie zajmuje miejsca w dzielnicach i przechodzi razem z miastem.
 - Trzy poziomy (`naval.yards`) dają 1, 2 i 3 pochylnie oraz szybszą budowę.
-- Dwa typy statków (`naval.ships`): transportowy (ładownia, przewóz wojsk) i okręt wojenny (walka). Każdy statek kosztuje co miesiąc złoto.
+- Większe statki wymagają wyższej stoczni (`yard`). Każdy statek kosztuje co miesiąc złoto.
 - Kto ma port, może założyć posterunek w dowolnym wolnym porcie, także na drugim kontynencie.
+
+## Typy statków
+
+Ludzie i krasnoludy mają osobne floty (`style`). Cena, czas, ładownia i opis są w `naval.json` (`ships`), a cechy bojowe i rozmiar pod tym samym id w `src/core/battle/shipClasses.ts`.
+
+| Rola | Ludzie | Krasnoludy |
+|---|---|---|
+| transportowe | statek transportowy, karawela (szybka, mała), galeon kupiecki (wielka ładownia, działa) | barka kuźniana, parowiec klanowy (szybki, mały), żelazna arka (największa ładownia) |
+| wojenne | kuter bojowy (szybki, tani), okręt wojenny, okręt ogniowy (miota ogień), okręt liniowy (najwięcej dział) | taran parowy (uderza dziobem), pancernik, okręt moździerzowy (bije daleko), runowa twierdza (runiczne działo) |
+
+- Krasnoludzkie statki mają pancerz, trudniej je podpalić i nie zależą od żagli, za to mają mniej dział i są zwykle wolniejsze. Utrata komina szkodzi im mniej niż ludziom utrata masztu.
+- Flotę krasnoludzką budują frakcje z `naval.styles.dwarf.factions` oraz każda z `race: "dwarf"`. Pozostałe budują ludzką. Nowa rasa potrzebuje wpisu w `styles`, statków w `ships`, klas w `shipClasses.ts` i rysunku w `seaArt.ts` (`RIGS`, `hullPicture`).
+- Flota płynie tak szybko jak jej najwolniejszy statek (`speed`), a wojsko mieści się według `troops`.
+- Wydarzenia i wymagania wypraw liczą tylko role: ile statków transportowych i ile okrętów wojennych.
 
 ## Przeprawy
 
-Oddział w porcie płynie do innego portu (`sail`). Potrzebne statki użycza najbliższy własny port: jeden na trzy kompanie. Po wyładunku wracają same. Armia potrzebuje prawa wejścia na ziemie cudzego portu, tak jak na lądzie. Pobita po wylądowaniu wraca morzem.
+Oddział w porcie płynie do innego portu (`sail`). Potrzebne statki użycza najbliższy własny port: statek transportowy bierze trzy kompanie, mniejsze jedną, a największe sześć. Po wyładunku wracają same. Armia potrzebuje prawa wejścia na ziemie cudzego portu, tak jak na lądzie. Pobita po wylądowaniu wraca morzem.
 
 Drogi morskie liczy `src/core/geo/seaGrid.ts`: siatka wody co 40 jednostek, bez przechodzenia przez ląd.
 
@@ -37,7 +51,13 @@ Skrypt zapisuje `public/data/content/sea-stories.json`. `validateNaval` sprawdza
 
 ## Bitwy morskie
 
-`src/core/battle/seaSim.ts` rozgrywa bitwę do końca w jednej chwili. Zapis bitwy to ziarno i skład flot, więc podgląd (`SeaBattleView`) odtwarza dokładnie to samo. Rysunek (`seaArt.ts`) niczego nie zmienia w wyniku. Mapa ze skałami jest jedna dla wszystkich bitew. Zapis gry trzyma osiem ostatnich.
+`src/core/battle/seaSim.ts` rozgrywa bitwę do końca w jednej chwili. Zapis bitwy to ziarno i skład flot, więc podgląd (`SeaBattleView`) odtwarza dokładnie to samo. Mapa ze skałami jest jedna dla wszystkich bitew. Zapis gry trzyma osiem ostatnich.
+
+- Trafienie może wzniecić pożar albo zwalić maszt czy komin. Ogień rośnie i się rozprzestrzenia, a załoga go gasi. Przy abordażu gasić nie ma kto, a ogień przeskakuje na sąsiada.
+- Statek tonie powoli, łamie się na pół albo wybucha, gdy ogień dojdzie do prochu. Wybuch rani statki obok.
+- Po rozstrzygnięciu wraki toną dalej, ale wynik już się nie zmienia.
+
+Rysunek i animacje (`seaStage.ts`, `seaArt.ts`) tylko patrzą na symulację i niczego nie zmieniają w wyniku: pojedynczy marynarze, odrzut dział, haki i kładki, wiadra z wodą, rozbitkowie i szalupy. Kamera wybiera najgorętsze miejsce bitwy, dopóki gracz sam nie przesunie obrazu. Przy ustawieniu systemu „ogranicz ruch” ekran nie drży i nie błyska.
 
 ## Zapis gry
 

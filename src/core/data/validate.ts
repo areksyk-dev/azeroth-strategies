@@ -1,3 +1,4 @@
+import { isShipClass, shipClass } from "../battle/shipClasses";
 import { validateStories } from "../sim/stories";
 import { gearById, gearLevels, gearRequirements } from "./armory";
 import { BASE_ARMY_CAPACITY } from "../sim/companies";
@@ -440,7 +441,13 @@ export function validateNaval(content: ContentDef): Issue[] {
   const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
   const known = new Set(content.resources.map((r) => r.id));
   const bag = (field: string, b: ResourceBag) => { for (const k of Object.keys(b)) if (!known.has(k)) err(field, `Nieznany surowiec „${k}”.`); };
-  for (const s of naval.ships ?? []) bag(`naval.ships.${s.id}`, s.cost);
+  for (const s of naval.ships ?? []) {
+    bag(`naval.ships.${s.id}`, s.cost);
+    if (!isShipClass(s.id)) err(`naval.ships.${s.id}`, "Brak danych bojowych statku w shipClasses.ts.");
+    else if (shipClass(s.id).style !== s.style) err(`naval.ships.${s.id}`, "Styl statku nie zgadza się z shipClasses.ts.");
+    else if (shipClass(s.id).role === "transport" && !(s.troops && s.troops > 0)) err(`naval.ships.${s.id}`, "Statek transportowy musi zabierać wojsko (troops).");
+    if (!(naval.yards ?? [])[s.yard - 1]) err(`naval.ships.${s.id}`, "Nieznany poziom stoczni.");
+  }
   for (const y of naval.yards ?? []) bag("naval.yards", y.cost);
   for (const e of naval.expeditions ?? []) {
     bag(`naval.expeditions.${e.id}`, e.cost);

@@ -805,7 +805,7 @@ function SeaCrossing({ engine, unit, at, onCommand }: { engine: Engine; unit: nu
     .map((id) => { const c = engine.cityById.get(id)!; return { id, name: c.name, own: engine.ownerOf(id) === me, d: Math.hypot(c.pos[0] - from[0], c.pos[1] - from[1]) }; })
     .sort((a, b) => Number(b.own) - Number(a.own) || a.d - b.d);
   // The course is looked up on the sea chart, so only for the chosen port and only when something about it changes.
-  const lent = engine.naval.portsOf(me).map((c) => engine.naval.port(c).ships.transport).join();
+  const lent = engine.naval.portsOf(me).map((c) => JSON.stringify(engine.naval.port(c).ships)).join();
   const way = useMemo(() => (to ? engine.naval.crossing(me, unit, to) : undefined), [to, unit, me, lent]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="up-sea">

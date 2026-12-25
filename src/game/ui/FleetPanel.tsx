@@ -1,15 +1,17 @@
 import { useState } from "react";
 import type { GameData, Id } from "../../core/data/types";
-import type { ShipKind, Ships } from "../../core/data/naval";
+import type { ShipDef, Ships } from "../../core/data/naval";
 import { formatDate, type Command, type Engine } from "../../core/sim/engine";
 import { itemDef } from "../../core/sim/items";
 import { countShips, HULL, type PortOffer, type Voyage } from "../../core/sim/naval";
+import { shipClass, type ShipRole } from "../../core/battle/shipClasses";
+import { shipPortrait } from "../battle/seaArt";
+import { fleetText, orderedKinds, shipName, shipTrait } from "./shipNames";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import "./fleet.css";
 
-const KINDS: ShipKind[] = ["transport", "warship"];
-const SHORT: Record<ShipKind, string> = { transport: "transportowe", warship: "wojenne" };
+const ROLES: [ShipRole, string][] = [["transport", "Statki transportowe"], ["warship", "Okręty wojenne"]];
 const RARITY: Record<string, string> = { common: "zwykły", uncommon: "niezwykły", rare: "rzadki", epic: "wyjątkowy", legendary: "legendarny" };
 type View = "ports" | "voyages" | "relics" | "battles";
 
@@ -22,8 +24,6 @@ interface Props {
   onFocusPoint: (x: number, y: number) => void;
   onBattle: (record: number) => void;
 }
-
-const shipsText = (s: Ships) => KINDS.filter((k) => s[k]).map((k) => `${s[k]} ${SHORT[k]}`).join(", ") || "brak statków";
 
 function Stepper({ label, value, max, min = 0, onChange }: { label: string; value: number; max: number; min?: number; onChange: (n: number) => void }) {
   return (
@@ -94,6 +94,7 @@ function Port({ city, ...props }: Props & { city: Id }) {
   const port = naval.port(city), harbor = engine.harbor(city)!, yard = naval.yardDef(port.yard), next = naval.yardDef(port.yard + 1);
   const canYard = naval.canShipyard(me, city);
   const others = naval.portsOf(me).filter((c) => c !== city);
+  const unlocked = naval.shipsOf(me).filter((s) => s.yard === port.yard + 1).map((s) => s.name);
   let slips = yard?.slips ?? 0;
   return (
     <section className="leadership-section fleet-port">
@@ -103,37 +104,30 @@ function Port({ city, ...props }: Props & { city: Id }) {
         <span className="muted">{harbor.size === 2 ? "wielki port" : "mały port"} · stały dochód <Cost bag={data.content.naval!.portIncome[harbor.size]} data={data} /></span>
         <button type="button" className="city-button" onClick={() => props.onFocusCity(city)}>Pokaż na mapie</button>
       </header>
-      <p className="fleet-docked">W porcie: <strong>{shipsText(port.ships)}</strong></p>
+      <p className="fleet-docked">W porcie: <strong>{fleetText(data.content.naval, port.ships)}</strong></p>
       <div className="leadership-grid">
         <article className="leadership-card parchment">
-          <h4>{yard?.name ?? "Bez stoczni"}</h4>
+          <h4>{yard ? naval.yardName(me, port.yard) : "Bez stoczni"}</h4>
           <p>{yard ? `Pochylnie: ${yard.slips}. Tyle statków powstaje naraz.` : "Stocznia pozwala budować statki transportowe i okręty wojenne."}</p>
           {next && !port.orders.some((o) => o.what === "yard") && <>
-            <p><strong>{next.name}</strong> · {next.days} dni{port.yard ? ` · pochylnie: ${next.slips}, szybsza budowa` : ""}</p>
+            <p><strong>{naval.yardName(me, port.yard + 1)}</strong> · {next.days} dni{port.yard ? ` · pochylnie: ${next.slips}, szybsza budowa` : ""}{unlocked.length ? ` · nowe statki: ${unlocked.join(", ")}` : ""}</p>
             <Cost bag={next.cost} data={data} have={have} />
             <button type="button" className="city-button" disabled={!canYard.ok} title={canYard.reason} onClick={() => onCommand({ type: "shipyard", faction: me, city })}>{port.yard ? "Rozbuduj stocznię" : "Zbuduj stocznię"}</button>
             {!canYard.ok && <small>{canYard.reason}</small>}
           </>}
         </article>
-        {(data.content.naval?.ships ?? []).map((s) => {
-          const can = naval.canBuildShip(me, city, s.id);
-          return (
-            <article key={s.id} className="leadership-card parchment">
-              <h4>{s.name}</h4>
-              <p>{s.text}</p>
-              <p>Ładownia {s.hold} · utrzymanie {s.upkeep.toLocaleString("pl-PL")} złota mies. · {naval.shipDays(city, s.id)} dni</p>
-              <Cost bag={s.cost} data={data} have={have} />
-              <button type="button" className="city-button" disabled={!can.ok} title={can.reason} aria-label={`Zbuduj: ${s.name}`} onClick={() => onCommand({ type: "buildShip", faction: me, city, ship: s.id })}>Zbuduj</button>
-              {!can.ok && <small>{can.reason}</small>}
-            </article>
-          );
-        })}
       </div>
+      {ROLES.map(([role, title]) => <section key={role} className="fleet-yard" aria-label={title}>
+        <h4 className="fleet-sub">{title}</h4>
+        <div className="leadership-grid">
+          {naval.shipsOf(me).filter((s) => shipClass(s.id).role === role).map((s) => <ShipCard key={s.id} {...props} city={city} ship={s} />)}
+        </div>
+      </section>)}
       {port.orders.length > 0 && <ul className="fleet-orders">
         {port.orders.map((o, i) => {
           const working = o.what === "yard" || slips-- > 0;
           return <li key={i}>
-            <span>{o.what === "yard" ? naval.yardDef(port.yard + 1)?.name : naval.ship(o.what)?.name}</span>
+            <span>{o.what === "yard" ? naval.yardName(me, port.yard + 1) : naval.ship(o.what)?.name}</span>
             <progress max={o.daysTotal} value={o.daysTotal - o.daysLeft} />
             <small>{working ? `${o.daysLeft} dni` : "czeka na pochylnię"}</small>
           </li>;
@@ -147,13 +141,47 @@ function Port({ city, ...props }: Props & { city: Id }) {
   );
 }
 
+const PACE = (n: number) => (n >= 1.25 ? "szybki" : n <= 0.86 ? "powolny" : "zwykłe tempo");
+
+function ShipCard({ city, ship: s, engine, data, onCommand }: Props & { city: Id; ship: ShipDef }) {
+  const me = engine.state.player, naval = engine.naval, can = naval.canBuildShip(me, city, s.id), cls = shipClass(s.id);
+  const color = data.scenario.factions.find((f) => f.id === me)?.color ?? "#2f6fb8", trait = shipTrait(s.id);
+  return (
+    <article className={`leadership-card parchment ship-card${naval.port(city).yard < s.yard ? " ship-locked" : ""}`}>
+      <img src={shipPortrait(s.id, color)} alt="" loading="lazy" />
+      <h4>{s.name}</h4>
+      <p>{s.text}</p>
+      <ul className="ship-facts">
+        <li>Kadłub <b>{cls.hull}</b>{cls.armor ? " pancerny" : ""}</li><li>Załoga <b>{cls.crew}</b></li><li>Działa <b>{cls.guns * 2}</b></li><li>Ładownia <b>{s.hold}</b></li>
+        {s.troops ? <li>Wojsko <b>{s.troops}</b> komp.</li> : null}<li>{PACE(s.speed)}</li>
+      </ul>
+      {trait && <p className="ship-trait">{trait}.</p>}
+      <p>Utrzymanie {s.upkeep.toLocaleString("pl-PL")} złota mies. · budowa {naval.shipDays(city, s.id)} dni</p>
+      <Cost bag={s.cost} data={data} have={engine.state.factions[me].resources} />
+      <button type="button" className="city-button" disabled={!can.ok} title={can.reason} aria-label={`Zbuduj: ${s.name}`} onClick={() => onCommand({ type: "buildShip", faction: me, city, ship: s.id })}>Zbuduj</button>
+      {!can.ok && <small>{can.reason}</small>}
+    </article>
+  );
+}
+
+/** How many ships of every type that lies in the port. */
+function Pick({ data, have, ships, onChange }: { data: GameData; have: Ships; ships: Ships; onChange: (s: Ships) => void }) {
+  return <>{orderedKinds(have).map((k) => <Stepper key={k} label={shipName(data.content.naval, k)} value={ships[k] ?? 0} max={have[k]} onChange={(n) => onChange({ ...ships, [k]: n })} />)}</>;
+}
+const within = (ships: Ships, have: Ships): Ships => Object.fromEntries(orderedKinds(ships).map((k) => [k, Math.min(ships[k], have[k] ?? 0)]).filter(([, n]) => n));
+
 function Offer({ city, offer, ...props }: Props & { city: Id; offer: PortOffer }) {
   const { engine, data, onCommand } = props;
   const me = engine.state.player, naval = engine.naval, port = naval.port(city), def = naval.expedition(offer.def);
   const [wanted, setWanted] = useState<Ships>();
   if (!def) return null;
-  const start = { transport: Math.min(port.ships.transport, Math.max(1, def.min.transport)), warship: Math.min(port.ships.warship, Math.max(1, def.min.warship)) };
-  const ships: Ships = { transport: Math.min(port.ships.transport, wanted?.transport ?? start.transport), warship: Math.min(port.ships.warship, wanted?.warship ?? start.warship) };
+  // To begin with: what the expedition asks for, one of each role at least.
+  const start: Ships = {};
+  for (const [role] of ROLES) {
+    let left = Math.max(1, def.min[role]);
+    for (const k of orderedKinds(port.ships)) if (shipClass(k).role === role && left > 0) (start[k] = Math.min(port.ships[k], left)), (left -= start[k]);
+  }
+  const ships = within(wanted ?? start, port.ships);
   const can = naval.canExpedition(me, city, offer.id, ships);
   const far = offer.length < 900 ? "blisko brzegu" : offer.length < 2000 ? "otwarte morze" : offer.length < 3500 ? "daleko w morze" : "kraniec mapy";
   const danger = def.danger < 0.08 ? "rzadko" : def.danger < 0.16 ? "czasem" : "często";
@@ -162,39 +190,39 @@ function Offer({ city, offer, ...props }: Props & { city: Id; offer: PortOffer }
       <h4>{def.name}</h4>
       <p>{def.text}</p>
       <p className="fleet-facts">
-        <span>Droga: <b>{offer.days} dni</b> w jedną stronę ({far})</span>
+        <span>Droga: <b>{naval.daysOut(offer.length, ships)} dni</b> w jedną stronę ({far})</span>
         <span>Na miejscu: {def.stay[0]}–{def.stay[1]} dni</span>
         <span>Piraci w drodze powrotnej: {danger}</span>
         <span>Aktualna jeszcze {offer.monthsLeft} mies.</span>
       </p>
       <div className="fleet-steppers">
-        {KINDS.map((k) => <Stepper key={k} label={SHORT[k]} value={ships[k]} max={port.ships[k]} onChange={(n) => setWanted({ ...ships, [k]: n })} />)}
+        <Pick data={data} have={port.ships} ships={ships} onChange={setWanted} />
         <small>Ładownie: {naval.capacity(ships)}</small>
       </div>
       <div className="fleet-send">
         <Cost bag={naval.expeditionCost(def, ships)} data={data} have={engine.state.factions[me].resources} />
         <button type="button" className="fleet-link" onClick={() => props.onFocusPoint(offer.target[0], offer.target[1])}>Pokaż cel</button>
-        <button type="button" className="city-button" disabled={!can.ok} title={can.reason} onClick={() => onCommand({ type: "expedition", faction: me, city, offer: offer.id, ...ships })}>Wyślij wyprawę</button>
+        <button type="button" className="city-button" disabled={!can.ok} title={can.reason} onClick={() => onCommand({ type: "expedition", faction: me, city, offer: offer.id, ships })}>Wyślij wyprawę</button>
       </div>
       {!can.ok && <small>{can.reason}</small>}
     </article>
   );
 }
 
-function Ferry({ city, others, engine, onCommand }: Props & { city: Id; others: Id[] }) {
+function Ferry({ city, others, engine, data, onCommand }: Props & { city: Id; others: Id[] }) {
   const me = engine.state.player, have = engine.naval.port(city).ships;
   const [to, setTo] = useState(others[0]);
-  const [ships, setShips] = useState<Ships>({ transport: 0, warship: 0 });
+  const [ships, setShips] = useState<Ships>({});
   const target = others.includes(to) ? to : others[0];
-  const send: Ships = { transport: Math.min(have.transport, ships.transport), warship: Math.min(have.warship, ships.warship) };
+  const send = within(ships, have);
   const can = engine.naval.canFerry(me, city, target, send);
   return (
     <details className="fleet-ferry">
       <summary>Przenieś statki do innego portu</summary>
       <div className="fleet-steppers">
-        {KINDS.map((k) => <Stepper key={k} label={SHORT[k]} value={send[k]} max={have[k]} onChange={(n) => setShips({ ...send, [k]: n })} />)}
+        <Pick data={data} have={have} ships={send} onChange={setShips} />
         <label>Port <select value={target} onChange={(e) => setTo(e.currentTarget.value)}>{others.map((c) => <option key={c} value={c}>{engine.cityById.get(c)?.name}</option>)}</select></label>
-        <button type="button" className="city-button" disabled={!can.ok} title={can.reason} onClick={() => { onCommand({ type: "ferryShips", faction: me, from: city, city: target, ...send }); setShips({ transport: 0, warship: 0 }); }}>Wyślij</button>
+        <button type="button" className="city-button" disabled={!can.ok} title={can.reason} onClick={() => { onCommand({ type: "ferryShips", faction: me, from: city, city: target, ships: send }); setShips({}); }}>Wyślij</button>
       </div>
     </details>
   );
@@ -221,7 +249,7 @@ function Voyages(props: Props) {
           </header>
           <p><strong>{phaseText(v)}</strong></p>
           {(v.phase === "out" || v.phase === "back") && <progress max={v.daysTotal} value={v.daysTotal - v.daysLeft} />}
-          <p>Statki: {shipsText(v.ships)}{countShips(v.sent) > countShips(v.ships) ? ` (wypłynęło ${countShips(v.sent)})` : ""} · uszkodzenia {Math.round(v.damage / HULL * 100)}%</p>
+          <p>Statki: {fleetText(data.content.naval, v.ships)}{countShips(v.sent) > countShips(v.ships) ? ` (wypłynęło ${countShips(v.sent)})` : ""} · uszkodzenia {Math.round(v.damage / HULL * 100)}%</p>
           <p>Ładownia {naval.cargo(v)} z {naval.capacity(v.ships)}{hold ? <>: <Cost bag={v.hold} data={data} /></> : ""}{v.items.length ? ` · relikty: ${v.items.map((i) => itemDef(data.content, i)?.name).join(", ")}` : ""}</p>
           {v.diary.length > 0 && <details className="fleet-diary"><summary>Dziennik wyprawy ({v.diary.length})</summary>
             {v.diary.map((p, i) => <div key={i}><b>{p.title}</b> <small className="muted">{formatDate(p.date, data.content.rules.calendar.monthNames)}</small><p>{p.text}</p>{p.lines.length > 0 && <small>{p.lines.join(" · ")}</small>}</div>)}
@@ -230,7 +258,7 @@ function Voyages(props: Props) {
         </section>
       );
     })}
-    {ferries.map((f) => <section key={f.id} className="leadership-section"><p>Statki ({shipsText(f.ships)}) płyną do portu {engine.cityById.get(f.to)?.name}, jeszcze {f.daysLeft} dni.</p></section>)}
+    {ferries.map((f) => <section key={f.id} className="leadership-section"><p>Statki ({fleetText(data.content.naval, f.ships)}) płyną do portu {engine.cityById.get(f.to)?.name}, jeszcze {f.daysLeft} dni.</p></section>)}
   </>;
 }
 
@@ -254,7 +282,7 @@ function Battles({ engine, data, onBattle }: Props) {
   const list = [...(engine.state.naval?.battles ?? [])].reverse();
   if (!list.length) return <section className="leadership-section fleet-none"><p>Wasze okręty nie stoczyły jeszcze bitwy. Zdarza się to przy spotkaniu z piratami albo z wrogą wyprawą.</p></section>;
   return <>{list.map((b) => <section key={b.id} className="leadership-section fleet-battle">
-    <div><b>{b.result.winner === 0 ? "Zwycięstwo" : "Klęska"}: {b.setup.sides[1].name}</b><br /><small className="muted">{b.place} · {formatDate(b.date, data.content.rules.calendar.monthNames)} · zostały: {shipsText(b.result.left[0])}</small></div>
+    <div><b>{b.result.winner === 0 ? "Zwycięstwo" : "Klęska"}: {b.setup.sides[1].name}</b><br /><small className="muted">{b.place} · {formatDate(b.date, data.content.rules.calendar.monthNames)} · zostały: {fleetText(data.content.naval, b.result.left[0])}</small></div>
     <button type="button" className="city-button" onClick={() => onBattle(b.id)}>Obejrzyj</button>
   </section>)}</>;
 }

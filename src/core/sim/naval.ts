@@ -1,6 +1,7 @@
 import type { ExpeditionDef, NavalDef, SeaEffect, SeaFoeDef, ShipDef, ShipKind, Ships, YardLevelDef } from "../data/naval";
 import type { StoryChoice, StoryDef, StoryOutcome } from "../data/stories";
 import type { Id, ResourceBag, Vec2 } from "../data/types";
+import { countShips, shipClass, type ShipRole, type ShipStyle } from "../battle/shipClasses";
 import { runSeaBattle, type SeaBattleSetup, type SeaResult, type SeaSideSetup } from "../battle/seaSim";
 import { polylineLength } from "../geo/roads";
 import { seaOf } from "../geo/seaGrid";
@@ -17,14 +18,14 @@ export type NavalCommand =
   | { type: "shipyard"; faction: Id; city: Id }
   | { type: "buildShip"; faction: Id; city: Id; ship: ShipKind }
   /** Sends ships from a port on one of the expeditions it offers. */
-  | { type: "expedition"; faction: Id; city: Id; offer: number; transport: number; warship: number }
+  | { type: "expedition"; faction: Id; city: Id; offer: number; ships: Ships }
   /** The answer to a story at sea: the choice's index, or null to turn home. */
   | { type: "seaChoice"; faction: Id; voyage: number; choice: number | null }
   | { type: "recallShips"; faction: Id; voyage: number }
   /** A party standing in a port crosses the sea to another port. */
   | { type: "sail"; faction: Id; unit: number; city: Id }
   /** Moves empty ships between own ports. */
-  | { type: "ferryShips"; faction: Id; from: Id; city: Id; transport: number; warship: number };
+  | { type: "ferryShips"; faction: Id; from: Id; city: Id; ships: Ships };
 
 export interface PortOffer {
   id: number;
@@ -102,10 +103,10 @@ export interface Ferry {
   daysTotal: number;
 }
 
-/** A party carried over the sea: its course, the transports under it and the port they belong to. */
+/** A party carried over the sea: its course, the ships under it and the port they belong to. */
 export interface SeaLeg {
   path: Vec2[];
-  ships: number;
+  ships: Ships;
   home: Id;
 }
 
@@ -144,11 +145,20 @@ const BATTLES = 8;
 export const HULL = 80;
 /** Computer realms pay this share for ships, in gold alone: their towns live poorer than the player's. */
 const AI_COST = 0.4;
-const KINDS: ShipKind[] = ["transport", "warship"];
-const NO_SHIPS: Ships = { transport: 0, warship: 0 };
+const ROLES: ShipRole[] = ["transport", "warship"];
+const ROLE_NAMES: Record<ShipRole, string> = { transport: "statków transportowych", warship: "okrętów wojennych" };
 const AI_LEAST_CHANCE = 0.45;
 
-export const countShips = (s: Ships) => s.transport + s.warship;
+export { countShips };
+const add = (to: Ships, ships: Ships, sign = 1) => {
+  for (const [k, n] of Object.entries(ships)) {
+    const left = (to[k] ?? 0) + n * sign;
+    if (left > 0) to[k] = left;
+    else delete to[k];
+  }
+};
+/** A sensible order: whole numbers, nothing negative, something at all. */
+const orderly = (s: Ships) => Object.values(s).every((n) => Number.isInteger(n) && n >= 0) && countShips(s) > 0;
 
 /**
  * Shipyards, ships, crossings and expeditions. Pure logic over GameState.naval; the Engine calls its hooks.
@@ -176,6 +186,28 @@ export class NavalSystem {
     return this.def?.ships?.find((s) => s.id === kind);
   }
 
+  /** The fleet a realm builds: its race's own, or the human one. */
+  style(faction: Id): ShipStyle {
+    const race = (this.engine.scenario.factions.find((f) => f.id === faction) as { race?: Id } | undefined)?.race;
+    for (const [style, def] of Object.entries(this.def?.styles ?? {})) if (race === style || def.factions.includes(faction)) return style as ShipStyle;
+    return "human";
+  }
+
+  /** Ship types the realm's shipwrights know. */
+  shipsOf(faction: Id): ShipDef[] {
+    const style = this.style(faction);
+    return (this.def?.ships ?? []).filter((s) => s.style === style);
+  }
+
+  yardName(faction: Id, level: number) {
+    return this.def?.styles?.[this.style(faction)]?.yards[level - 1] ?? this.yardDef(level)?.name ?? "Stocznia";
+  }
+
+  /** Sailing speed of a fleet: that of its slowest ship. */
+  pace(ships: Ships) {
+    return Math.min(...Object.keys(ships).filter((k) => ships[k] > 0).map((k) => this.ship(k)?.speed ?? 1), 9) % 9 || 1;
+  }
+
   expedition(id: Id): ExpeditionDef | undefined {
     return this.def?.expeditions?.find((e) => e.id === id);
   }
@@ -186,11 +218,11 @@ export class NavalSystem {
 
   /** The waterside of a port as it is now (a port nobody touched yet has nothing). */
   port(city: Id): PortState {
-    return this.engine.state.naval?.ports[city] ?? { yard: 0, ships: NO_SHIPS, orders: [], offers: [], nextOffer: 1 };
+    return this.engine.state.naval?.ports[city] ?? { yard: 0, ships: {}, orders: [], offers: [], nextOffer: 1 };
   }
 
   private touch(city: Id): PortState {
-    return (this.state.ports[city] ??= { yard: 0, ships: { ...NO_SHIPS }, orders: [], offers: [], nextOffer: 1 });
+    return (this.state.ports[city] ??= { yard: 0, ships: {}, orders: [], offers: [], nextOffer: 1 });
   }
 
   /** Where ships moor at a port. */
@@ -225,18 +257,17 @@ export class NavalSystem {
   upkeep(faction: Id): number {
     const naval = this.engine.state.naval;
     if (!naval) return 0;
-    const all = { ...NO_SHIPS };
-    const add = (s: Ships) => KINDS.forEach((k) => (all[k] += s[k]));
-    for (const c of Object.keys(naval.ports)) if (this.engine.ownerOf(c) === faction) add(naval.ports[c].ships);
-    for (const v of naval.voyages) if (v.faction === faction) add(v.ships);
-    for (const f of naval.ferries) if (f.faction === faction) add(f.ships);
-    for (const u of this.engine.state.units) if (u.faction === faction && u.leg?.sea) all.transport += u.leg.sea.ships;
-    return KINDS.reduce((a, k) => a + all[k] * (this.ship(k)?.upkeep ?? 0), 0);
+    const all: Ships = {};
+    for (const c of Object.keys(naval.ports)) if (this.engine.ownerOf(c) === faction) add(all, naval.ports[c].ships);
+    for (const v of naval.voyages) if (v.faction === faction) add(all, v.ships);
+    for (const f of naval.ferries) if (f.faction === faction) add(all, f.ships);
+    for (const u of this.engine.state.units) if (u.faction === faction && u.leg?.sea) add(all, u.leg.sea.ships);
+    return Object.entries(all).reduce((a, [k, n]) => a + n * (this.ship(k)?.upkeep ?? 0), 0);
   }
 
   /** How much the ships can carry. */
   capacity(ships: Ships) {
-    return KINDS.reduce((a, k) => a + ships[k] * (this.ship(k)?.hold ?? 0), 0);
+    return Object.entries(ships).reduce((a, [k, n]) => a + n * (this.ship(k)?.hold ?? 0), 0);
   }
 
   cargo(v: Voyage) {
@@ -282,7 +313,9 @@ export class NavalSystem {
     if (!def) return { ok: false, reason: "Nieznany typ statku." };
     if (this.engine.ownerOf(city) !== faction) return { ok: false, reason: "To nie jest Twój port." };
     const port = this.port(city);
+    if (def.style !== this.style(faction)) return { ok: false, reason: "Te statki budują tylko szkutnicy innego ludu." };
     if (!port.yard) return { ok: false, reason: "Najpierw zbuduj stocznię." };
+    if (port.yard < def.yard) return { ok: false, reason: `Wymaga: ${this.yardName(faction, def.yard)}.` };
     if (port.orders.filter((o) => o.what !== "yard").length >= 8) return { ok: false, reason: "Stocznia ma już pełną kolejkę." };
     if (!canAfford(this.engine.state.factions[faction].resources, def.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
@@ -292,11 +325,9 @@ export class NavalSystem {
     if (this.engine.ownerOf(city) !== faction) return { ok: false, reason: "To nie jest Twój port." };
     const port = this.port(city), offer = port.offers.find((o) => o.id === offerId), def = offer && this.expedition(offer.def);
     if (!offer || !def) return { ok: false, reason: "Ta wyprawa jest już nieaktualna." };
-    if (KINDS.some((k) => !Number.isInteger(ships[k]) || ships[k] < 0) || !countShips(ships)) return { ok: false, reason: "Wybierz statki." };
-    for (const k of KINDS) {
-      if (ships[k] < def.min[k]) return { ok: false, reason: `Ta wyprawa wymaga co najmniej ${def.min[k]} ${this.ship(k)?.many ?? k}.` };
-      if (ships[k] > port.ships[k]) return { ok: false, reason: `W porcie brakuje ${this.ship(k)?.many ?? k}.` };
-    }
+    if (!orderly(ships)) return { ok: false, reason: "Wybierz statki." };
+    for (const k of Object.keys(ships)) if (ships[k] > (port.ships[k] ?? 0)) return { ok: false, reason: `W porcie brakuje ${this.ship(k)?.many ?? k}.` };
+    for (const role of ROLES) if (countShips(ships, role) < def.min[role]) return { ok: false, reason: `Ta wyprawa wymaga co najmniej ${def.min[role]} ${ROLE_NAMES[role]}.` };
     if (!canAfford(this.engine.state.factions[faction].resources, this.expeditionCost(def, ships))) return { ok: false, reason: "Brak zasobów na wyposażenie wyprawy." };
     return { ok: true };
   }
@@ -307,13 +338,25 @@ export class NavalSystem {
     return v.phase === "back" ? { ok: false, reason: "Wyprawa już wraca." } : { ok: true };
   }
 
-  /** Transports a party needs: one for up to three companies. */
-  transportsFor(u: Unit) {
-    return u.kind === "army" ? Math.max(1, Math.ceil((u.companies?.length ?? 1) / 3)) : 1;
+  /** The ships that carry a party: as few as will do, the quick ones where they are enough. */
+  transportsFor(u: Unit, docked: Ships): Ships | undefined {
+    let left = u.kind === "army" ? Math.max(1, u.companies?.length ?? 1) : 1;
+    const carriers = Object.keys(docked).filter((k) => docked[k] > 0 && this.ship(k)?.troops)
+      .sort((a, b) => this.ship(b)!.troops! - this.ship(a)!.troops! || a.localeCompare(b));
+    const taken: Ships = {};
+    while (left > 0) {
+      const free = carriers.filter((k) => docked[k] > (taken[k] ?? 0));
+      if (!free.length) return undefined;
+      // The smallest ship that takes all who are left, else the largest there is.
+      const pick = [...free].reverse().find((k) => this.ship(k)!.troops! >= left) ?? free[0];
+      taken[pick] = (taken[pick] ?? 0) + 1;
+      left -= this.ship(pick)!.troops!;
+    }
+    return taken;
   }
 
   /** The crossing of a party to a port: course, days and the port that lends the transports. */
-  crossing(faction: Id, unitId: number, city: Id): CommandResult & { days?: number; need?: number; home?: Id; path?: Vec2[] } {
+  crossing(faction: Id, unitId: number, city: Id): CommandResult & { days?: number; need?: number; ships?: Ships; home?: Id; path?: Vec2[] } {
     const e = this.engine;
     const u = e.state.units.find((x) => x.id === unitId);
     if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twój oddział." };
@@ -328,24 +371,28 @@ export class NavalSystem {
     const owner = e.ownerOf(city);
     if (u.kind === "army" && owner && owner !== faction && !e.diplomacy.hasAccess(faction, owner))
       return { ok: false, reason: `Brak dostępu wojskowego do ziem ${e.diplomacy.name(owner)}.` };
-    const need = this.transportsFor(u);
     const sea = seaOf(e.world);
-    const lenders = this.portsOf(faction).filter((c) => this.port(c).ships.transport >= need)
-      .map((c) => ({ c, way: c === u.at ? 0 : Math.hypot(this.dock(c)![0] - from[0], this.dock(c)![1] - from[1]) }))
+    const lenders = this.portsOf(faction).flatMap((c) => { const ships = this.transportsFor(u, this.port(c).ships); return ships ? [{ c, ships }] : []; })
+      .map(({ c, ships }) => ({ c, ships, way: c === u.at ? 0 : Math.hypot(this.dock(c)![0] - from[0], this.dock(c)![1] - from[1]) }))
       .sort((a, b) => a.way - b.way || a.c.localeCompare(b.c));
-    if (!lenders.length) return { ok: false, reason: `Potrzebne statki transportowe: ${need} w jednym z Twoich portów.` };
-    const home = lenders[0].c;
+    if (!lenders.length) return { ok: false, reason: "Żaden z Twoich portów nie ma dość statków transportowych." };
+    const { c: home, ships } = lenders[0], speed = SEA_SPEED * this.pace(ships);
     const path = sea.path(from, to);
     if (!path) return { ok: false, reason: "Nie ma drogi morskiej." };
     const fetch = home === u.at ? 0 : polylineLength(sea.path(this.dock(home)!, from) ?? []);
-    return { ok: true, need, home, path, days: Math.max(2, Math.round((polylineLength(path) + fetch) / SEA_SPEED)) };
+    return { ok: true, need: countShips(ships), ships, home, path, days: Math.max(2, Math.round((polylineLength(path) + fetch) / speed)) };
   }
 
   canFerry(faction: Id, from: Id, city: Id, ships: Ships): CommandResult {
     if (this.engine.ownerOf(from) !== faction || this.engine.ownerOf(city) !== faction || !this.engine.harbor(city) || from === city) return { ok: false, reason: "Statki można przesunąć tylko między własnymi portami." };
-    if (KINDS.some((k) => !Number.isInteger(ships[k]) || ships[k] < 0) || !countShips(ships)) return { ok: false, reason: "Wybierz statki." };
-    if (KINDS.some((k) => ships[k] > this.port(from).ships[k])) return { ok: false, reason: "W porcie nie ma tylu statków." };
+    if (!orderly(ships)) return { ok: false, reason: "Wybierz statki." };
+    if (Object.keys(ships).some((k) => ships[k] > (this.port(from).ships[k] ?? 0))) return { ok: false, reason: "W porcie nie ma tylu statków." };
     return { ok: true };
+  }
+
+  /** Days of sailing a way of this length. */
+  daysOut(length: number, ships: Ships) {
+    return Math.max(1, Math.round(length / SEA_SPEED / this.pace(ships)));
   }
 
   // ------------------------------------------------------------- commands
@@ -370,7 +417,7 @@ export class NavalSystem {
         return r;
       }
       case "expedition": {
-        const ships = { transport: cmd.transport, warship: cmd.warship };
+        const ships = Object.fromEntries(Object.entries(cmd.ships).filter(([, n]) => n !== 0));
         const r = this.canExpedition(cmd.faction, cmd.city, cmd.offer, ships);
         if (r.ok) this.depart(cmd.faction, cmd.city, cmd.offer, ships);
         return r;
@@ -389,17 +436,17 @@ export class NavalSystem {
         const r = this.crossing(cmd.faction, cmd.unit, cmd.city);
         if (!r.ok) return r;
         const u = this.engine.state.units.find((x) => x.id === cmd.unit)!;
-        this.touch(r.home!).ships.transport -= r.need!;
+        add(this.touch(r.home!).ships, r.ships!, -1);
         u.route = [];
-        u.leg = { from: u.at, to: cmd.city, daysLeft: r.days!, daysTotal: r.days!, sea: { path: r.path!, ships: r.need!, home: r.home! } };
+        u.leg = { from: u.at, to: cmd.city, daysLeft: r.days!, daysTotal: r.days!, sea: { path: r.path!, ships: r.ships!, home: r.home! } };
         return { ok: true };
       }
       case "ferryShips": {
-        const ships = { transport: cmd.transport, warship: cmd.warship };
+        const ships = Object.fromEntries(Object.entries(cmd.ships).filter(([, n]) => n !== 0));
         const r = this.canFerry(cmd.faction, cmd.from, cmd.city, ships);
         if (!r.ok) return r;
         const port = this.touch(cmd.from);
-        for (const k of KINDS) port.ships[k] -= ships[k];
+        add(port.ships, ships, -1);
         this.ferry(cmd.faction, this.dock(cmd.from)!, cmd.city, ships);
         return r;
       }
@@ -410,12 +457,13 @@ export class NavalSystem {
     const e = this.engine;
     const port = this.touch(city), offer = port.offers.find((o) => o.id === offerId)!, def = this.expedition(offer.def)!;
     if (!paid) addBag(e.state.factions[faction].resources, this.expeditionCost(def, ships), -1);
-    for (const k of KINDS) port.ships[k] -= ships[k];
+    add(port.ships, ships, -1);
+    const days = this.daysOut(offer.length, ships);
     port.offers = port.offers.filter((o) => o !== offer);
     const path = seaOf(e.world).path(this.dock(city)!, offer.target) ?? [this.dock(city)!, offer.target];
     this.state.voyages.push({
       id: e.state.nextId++, faction, port: city, def: def.id, target: offer.target, path, sent: { ...ships }, ships: { ...ships },
-      damage: 0, phase: "out", daysLeft: offer.days, daysTotal: offer.days, told: [], tags: [], hold: {}, items: [], diary: [],
+      damage: 0, phase: "out", daysLeft: days, daysTotal: days, told: [], tags: [], hold: {}, items: [], diary: [],
     });
     e.log(faction, `Wyprawa „${def.name}” wypływa z portu ${this.name(city)}.`, e.cityById.get(city)?.region);
   }
@@ -429,7 +477,7 @@ export class NavalSystem {
   /** Empty ships sail to an own port. */
   private ferry(faction: Id, from: Vec2, to: Id, ships: Ships) {
     const path = seaOf(this.engine.world).path(from, this.dock(to)!) ?? [from, this.dock(to)!];
-    const days = Math.max(1, Math.round(polylineLength(path) / SEA_SPEED));
+    const days = this.daysOut(polylineLength(path), ships);
     this.state.ferries.push({ id: this.engine.state.nextId++, faction, to, ships: { ...ships }, path, daysLeft: days, daysTotal: days });
   }
 
@@ -440,10 +488,10 @@ export class NavalSystem {
 
   /** A party has gone ashore: its transports stay in an own port, else they sail back to theirs. */
   landed(u: Unit, _from: Id, sea: SeaLeg) {
-    if (!sea.ships) return;
-    const ships = { transport: sea.ships, warship: 0 };
+    const { ships } = sea;
+    if (!countShips(ships)) return;
     if (this.engine.ownerOf(u.at) === u.faction && this.engine.harbor(u.at)) {
-      this.touch(u.at).ships.transport += sea.ships;
+      add(this.touch(u.at).ships, ships);
       return;
     }
     const at = this.dock(u.at) ?? sea.path[sea.path.length - 1];
@@ -457,7 +505,7 @@ export class NavalSystem {
     const path = a && b && seaOf(this.engine.world).path(a, b);
     if (!path) return;
     const days = Math.max(1, Math.round(polylineLength(path) / SEA_SPEED));
-    u.leg = { from: u.at, to, daysLeft: days, daysTotal: days, sea: { path, ships: 0, home: to } };
+    u.leg = { from: u.at, to, daysLeft: days, daysTotal: days, sea: { path, ships: {}, home: to } };
   }
 
   // ------------------------------------------------------------- time
@@ -469,7 +517,7 @@ export class NavalSystem {
     for (const f of [...naval.ferries]) {
       if (--f.daysLeft > 0) continue;
       naval.ferries = naval.ferries.filter((x) => x !== f);
-      if (e.ownerOf(f.to) === f.faction) for (const k of KINDS) this.touch(f.to).ships[k] += f.ships[k];
+      if (e.ownerOf(f.to) === f.faction) add(this.touch(f.to).ships, f.ships);
       else {
         const haven = this.haven(f.faction, f.path[f.path.length - 1]);
         if (haven) this.ferry(f.faction, f.path[f.path.length - 1], haven, f.ships);
@@ -490,10 +538,10 @@ export class NavalSystem {
       const region = this.engine.cityById.get(city)?.region;
       if (o.what === "yard") {
         port.yard++;
-        this.engine.log(owner, `${this.name(city)}: gotowa ${this.yardDef(port.yard)?.name.toLowerCase() ?? "stocznia"}.`, region);
+        this.engine.log(owner, `${this.name(city)}: gotowe: ${this.yardName(owner, port.yard)}.`, region);
       } else {
-        port.ships[o.what]++;
-        this.engine.log(owner, `${this.name(city)}: zwodowano ${this.ship(o.what)?.name.toLowerCase() ?? "statek"}.`, region);
+        add(port.ships, { [o.what]: 1 });
+        this.engine.log(owner, `${this.name(city)}: zwodowano: ${this.ship(o.what)?.name ?? "statek"}.`, region);
       }
     }
   }
@@ -594,9 +642,9 @@ export class NavalSystem {
   context(v: Voyage): StoryContext {
     const tags = [...(this.expedition(v.def)?.tags ?? ["open"]), ...v.tags, ...(this.engine.state.naval?.marks[v.faction] ?? []), `port:${v.port}`];
     if (v.rival !== undefined && this.voyage(v.rival)) tags.push("rival");
-    if (v.ships.warship) tags.push("armed");
+    if (countShips(v.ships, "warship")) tags.push("armed");
     if (this.cargo(v)) tags.push("laden");
-    return { tags, told: v.told, numbers: { warships: v.ships.warship, transports: v.ships.transport, ships: countShips(v.ships), distance: polylineLength(v.path) / 1000, stories: v.told.length, damage: v.damage } };
+    return { tags, told: v.told, numbers: { warships: countShips(v.ships, "warship"), transports: countShips(v.ships, "transport"), ships: countShips(v.ships), distance: polylineLength(v.path) / 1000, stories: v.told.length, damage: v.damage } };
   }
 
   /** Stories a chain may still go through from this one on. */
@@ -675,7 +723,7 @@ export class NavalSystem {
       if (beaten) break;
       if (fx.kind === "battle") {
         const foe = this.foe(fx.foe);
-        const fought = this.fight(v, { name: foe.name, color: foe.color, skill: foe.skill, look: foe.look, ships: { warship: fx.warship, transport: fx.transport ?? 0 } }, lines);
+        const fought = this.fight(v, { name: foe.name, color: foe.color, skill: foe.skill, look: foe.look, sails: foe.sails, ships: this.foeShips(foe, fx.warship, fx.transport) }, lines);
         record = fought.record;
         beaten = !fought.won;
         if (fought.won && fx.prize) lines.push(...this.load(v, fx.prize));
@@ -751,10 +799,12 @@ export class NavalSystem {
       }
       case "ships": {
         const lines: string[] = [];
-        for (const k of KINDS) {
-          const n = fx[k] ?? 0;
-          if (n < 0) lines.push(...this.sink(v, -n, k));
-          if (n > 0) (v.ships[k] += n), lines.push(`+${n} ${n === 1 ? this.ship(k)?.name.toLowerCase() : this.ship(k)?.many}`);
+        for (const role of ROLES) {
+          const n = fx[role] ?? 0;
+          if (n < 0) lines.push(...this.sink(v, -n, role));
+          // Ships that join are of the plain sort their role is known by.
+          const joined = this.shipsOf(v.faction).find((x) => shipClass(x.id).role === role)?.id ?? role;
+          if (n > 0) add(v.ships, { [joined]: n }), lines.push(`+${n} ${this.shipName(joined, n)}`);
         }
         return lines;
       }
@@ -773,17 +823,38 @@ export class NavalSystem {
     }
   }
 
-  /** Ships go down; the kind is drawn unless named. */
-  private sink(v: Voyage, count: number, only?: ShipKind): string[] {
+  /** "2 okrętów wojennych", "karawela". */
+  private shipName(k: ShipKind, n: number) {
+    return (n === 1 ? this.ship(k)?.name.toLowerCase() : this.ship(k)?.many) ?? "statek";
+  }
+
+  /** Ships go down; which one is drawn, and the stout ones rarely. */
+  private sink(v: Voyage, count: number, only?: ShipRole): string[] {
     const lines: string[] = [];
     for (let i = 0; i < count && countShips(v.ships) > 0; i++) {
-      let kind = only ?? (this.random() * countShips(v.ships) < v.ships.transport ? "transport" : "warship");
-      if (!v.ships[kind]) kind = kind === "transport" ? "warship" : "transport";
-      v.ships[kind]--;
-      lines.push(`-1 ${this.ship(kind)?.name.toLowerCase() ?? "statek"}`);
+      const all = Object.keys(v.ships).sort(), fit = only ? all.filter((k) => shipClass(k).role === only) : all, from = fit.length ? fit : all;
+      const weight = (k: ShipKind) => v.ships[k] * 100 / (shipClass(k).hull * (1 + shipClass(k).armor));
+      let roll = this.random() * from.reduce((a, k) => a + weight(k), 0);
+      const kind = from.find((k) => (roll -= weight(k)) < 0) ?? from[from.length - 1];
+      add(v.ships, { [kind]: 1 }, -1);
+      lines.push(`-1 ${this.shipName(kind, 1)}`);
     }
     this.trim(v);
     return lines;
+  }
+
+  /** What `strength` ordinary warships of a foe look like this time: small packs, or one large ship. */
+  private foeShips(foe: SeaFoeDef, strength: number, transport = 0): Ships {
+    const ships: Ships = transport ? { transport } : {};
+    if (foe.look === "beast") return { ...ships, warship: strength };
+    for (let left = strength; left > 0;) {
+      const roll = this.random();
+      const kind = left >= 2 && roll < 0.22 ? "liner" : left >= 2 && roll < 0.42 ? "fireship" : roll < 0.66 ? "cutter" : "warship";
+      if (kind === "cutter") add(ships, { cutter: this.random() < 0.6 ? 2 : 1 });
+      else add(ships, { [kind]: 1 });
+      left -= kind === "liner" ? 2 : 1;
+    }
+    return ships;
   }
 
   /** Cargo beyond what the remaining ships carry is gone. */
@@ -807,11 +878,11 @@ export class NavalSystem {
     v.ships = { ...result.left[0] };
     this.trim(v);
     lines.push(won ? `Zwycięstwo na morzu: ${foe.name}` : `Klęska na morzu: ${foe.name}`);
-    for (const k of KINDS) {
-      const lost = before[k] - (result.left[0][k] - (won ? result.prizes[k] : 0));
-      if (lost > 0) lines.push(`-${lost} ${lost === 1 ? this.ship(k)?.name.toLowerCase() : this.ship(k)?.many}`);
-      if (won && result.prizes[k]) lines.push(`+${result.prizes[k]} zdobyte: ${this.ship(k)?.name.toLowerCase()}`);
+    for (const k of Object.keys(before)) {
+      const lost = before[k] - ((result.left[0][k] ?? 0) - (won ? result.prizes[k] ?? 0 : 0));
+      if (lost > 0) lines.push(`-${lost} ${this.shipName(k, lost)}`);
     }
+    if (won) for (const [k, n] of Object.entries(result.prizes)) lines.push(`+${n} zdobyte: ${this.shipName(k, n)}`);
     let record: SeaBattleRecord | undefined;
     if (v.faction === e.state.player) {
       record = { id: e.state.nextId++, date: { ...e.state.date }, place: this.expedition(v.def)?.name ?? "Otwarte morze", setup, result };
@@ -866,8 +937,8 @@ export class NavalSystem {
     if (cargo < 40 || this.random() >= danger) return;
     const foe = this.foe(this.random() < 0.3 ? "corsairs" : "pirates");
     const lines: string[] = [];
-    const ships = { transport: 0, warship: 1 + Math.min(4, Math.floor(this.random() * (1 + cargo / 140))) };
-    const { won, record } = this.fight(v, { name: foe.name, color: foe.color, skill: foe.skill, look: foe.look, ships }, lines);
+    const ships = this.foeShips(foe, 1 + Math.min(4, Math.floor(this.random() * (1 + cargo / 140))));
+    const { won, record } = this.fight(v, { name: foe.name, color: foe.color, skill: foe.skill, look: foe.look, sails: foe.sails, ships }, lines);
     if (!won) {
       for (const k of Object.keys(v.hold)) v.hold[k] = Math.floor(v.hold[k] * 0.4);
       if (countShips(v.ships)) lines.push("Większość ładunku przepadła.");
@@ -884,8 +955,8 @@ export class NavalSystem {
 
   private turnHome(v: Voyage) {
     if (v.phase === "back") return;
-    const full = Math.max(1, Math.round(polylineLength(v.path) / SEA_SPEED));
-    const left = v.phase === "out" ? Math.max(1, v.daysTotal - v.daysLeft) : full;
+    const full = this.daysOut(polylineLength(v.path), v.ships);
+    const left = v.phase === "out" ? Math.max(1, Math.round(full * (1 - v.daysLeft / v.daysTotal))) : full;
     v.phase = "back";
     v.story = v.next = undefined;
     v.daysTotal = full;
@@ -909,12 +980,12 @@ export class NavalSystem {
       const path = seaOf(e.world).path(this.dock(haven)!, v.path[0]) ?? [this.dock(haven)!, v.path[0]];
       v.port = haven;
       v.path = path;
-      v.daysLeft = v.daysTotal = Math.max(1, Math.round(polylineLength(path) / SEA_SPEED));
+      v.daysLeft = v.daysTotal = this.daysOut(polylineLength(path), v.ships);
       return;
     }
     this.state.voyages = this.state.voyages.filter((x) => x !== v);
     const port = this.touch(v.port);
-    for (const k of KINDS) port.ships[k] += v.ships[k];
+    add(port.ships, v.ships);
     addBag(f.resources, v.hold);
     const lines = e.wilds.bagText(v.hold);
     for (const id of v.items) {
@@ -960,17 +1031,32 @@ export class NavalSystem {
     const away = this.voyagesOf(faction);
     if (!away.length) for (const offer of port.offers) {
       const have = port.ships, def = this.expedition(offer.def);
-      const ships = { transport: Math.min(have.transport, 3), warship: Math.min(have.warship, 4) };
-      if (!def || !have.warship || KINDS.some((k) => ships[k] < def.min[k]) || this.random() < 0.3) continue;
+      // Never everything: about three carriers and four fighting ships.
+      const ships: Ships = {};
+      for (const [role, most] of [["transport", 3], ["warship", 4]] as const) {
+        let left: number = most;
+        for (const k of Object.keys(have).sort()) if (shipClass(k).role === role && left > 0 && have[k]) (ships[k] = Math.min(have[k], left)), (left -= ships[k]);
+      }
+      if (!def || !countShips(ships, "warship") || ROLES.some((r) => countShips(ships, r) < def.min[r]) || this.random() < 0.3) continue;
       if (!pay(this.expeditionCost(def, ships))) break;
       this.depart(faction, home, offer.id, ships, true);
       return;
     }
-    const fleet = { ...port.ships };
-    for (const o of port.orders) if (o.what !== "yard") fleet[o.what]++;
-    for (const v of away) for (const k of KINDS) fleet[k] += v.ships[k];
-    const kind: ShipKind | undefined = fleet.transport < 1 ? "transport" : fleet.warship < 2 ? "warship" : fleet.transport < 2 ? "transport" : fleet.warship < 4 ? "warship" : undefined;
-    if (!kind || port.orders.length || !pay(this.ship(kind)!.cost)) return;
+    const fleet: Ships = { ...port.ships };
+    for (const o of port.orders) if (o.what !== "yard") add(fleet, { [o.what]: 1 });
+    for (const v of away) add(fleet, v.ships);
+    const carriers = countShips(fleet, "transport"), fighters = countShips(fleet, "warship");
+    const role: ShipRole | undefined = carriers < 1 ? "transport" : fighters < 2 ? "warship" : carriers < 2 ? "transport" : fighters < 4 ? "warship" : undefined;
+    if (port.orders.length) return;
+    if (!role) {
+      // A full fleet: now and then the yard grows, so later ships can be larger.
+      const yard = this.yardDef(port.yard + 1);
+      if (yard && pay(yard.cost)) this.touch(home).orders.push({ what: "yard", daysLeft: yard.days, daysTotal: yard.days });
+      return;
+    }
+    const known = this.shipsOf(faction).filter((x) => x.yard <= port.yard && shipClass(x.id).role === role);
+    const kind = known[Math.floor(this.random() * known.length)]?.id;
+    if (!kind || !pay(this.ship(kind)!.cost)) return;
     const days = this.shipDays(home, kind);
     this.touch(home).orders.push({ what: kind, daysLeft: days, daysTotal: days });
   }

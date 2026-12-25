@@ -251,6 +251,8 @@
  "ships": [
   {
    "id": "transport",
+   "style": "human",
+   "yard": 1,
    "name": "Statek transportowy",
    "many": "statków transportowych",
    "text": "Szeroki kadłub, głęboka ładownia i cierpliwa załoga. Wozi wojsko między kontynentami i łupy z wypraw.",
@@ -260,13 +262,67 @@
    },
    "days": 30,
    "upkeep": 0.5,
-   "hold": 120
+   "hold": 120,
+   "speed": 1,
+   "troops": 3
+  },
+  {
+   "id": "caravel",
+   "style": "human",
+   "yard": 1,
+   "name": "Karawela",
+   "many": "karawel",
+   "text": "Mała i lekka. Dopływa pierwsza, wraca pierwsza i zwykle nie musi się nikomu tłumaczyć.",
+   "cost": {
+    "gold": 35,
+    "wood": 30
+   },
+   "days": 22,
+   "upkeep": 0.4,
+   "hold": 60,
+   "speed": 1.35,
+   "troops": 1
+  },
+  {
+   "id": "galleon",
+   "style": "human",
+   "yard": 2,
+   "name": "Galeon kupiecki",
+   "many": "galeonów kupieckich",
+   "text": "Pływający magazyn z działami. Zabiera dwa razy więcej ładunku i potrafi odgryźć się piratom.",
+   "cost": {
+    "gold": 95,
+    "wood": 90
+   },
+   "days": 55,
+   "upkeep": 1,
+   "hold": 240,
+   "speed": 0.85,
+   "troops": 6
+  },
+  {
+   "id": "cutter",
+   "style": "human",
+   "yard": 1,
+   "name": "Kuter bojowy",
+   "many": "kutrów bojowych",
+   "text": "Szybki, zwrotny i bezczelny. Dogoni każdego, ale bez wsparcia długo nie postoi.",
+   "cost": {
+    "gold": 45,
+    "wood": 35
+   },
+   "days": 25,
+   "upkeep": 0.6,
+   "hold": 15,
+   "speed": 1.35
   },
   {
    "id": "warship",
+   "style": "human",
+   "yard": 1,
    "name": "Okręt wojenny",
    "many": "okrętów wojennych",
-   "text": "Dębowe burty, działa i żołnierze gotowi do abordażu. Broni wypraw przed piratami.",
+   "text": "Dębowe burty, siedem dział na burtę i żołnierze gotowi do abordażu.",
    "cost": {
     "gold": 70,
     "wood": 60,
@@ -274,7 +330,164 @@
    },
    "days": 45,
    "upkeep": 1,
-   "hold": 30
+   "hold": 30,
+   "speed": 1
+  },
+  {
+   "id": "fireship",
+   "style": "human",
+   "yard": 2,
+   "name": "Okręt ogniowy",
+   "many": "okrętów ogniowych",
+   "text": "Miota garnki z płonącą oliwą. Podpala z bliska, a załoga śpi w butach.",
+   "cost": {
+    "gold": 90,
+    "wood": 60,
+    "stone": 15
+   },
+   "days": 50,
+   "upkeep": 1.2,
+   "hold": 20,
+   "speed": 1
+  },
+  {
+   "id": "liner",
+   "style": "human",
+   "yard": 3,
+   "name": "Okręt liniowy",
+   "many": "okrętów liniowych",
+   "text": "Dwa pokłady dział i prawie setka ludzi. Kiedy daje salwę, milkną nawet mewy.",
+   "cost": {
+    "gold": 170,
+    "wood": 150,
+    "stone": 30
+   },
+   "days": 80,
+   "upkeep": 2.2,
+   "hold": 50,
+   "speed": 0.85
+  },
+  {
+   "id": "barge",
+   "style": "dwarf",
+   "yard": 1,
+   "name": "Barka kuźniana",
+   "many": "barek kuźnianych",
+   "text": "Nituje się ją jak kocioł i ładuje jak kopalnię. Tonie niechętnie.",
+   "cost": {
+    "gold": 50,
+    "wood": 20,
+    "stone": 20
+   },
+   "days": 35,
+   "upkeep": 0.6,
+   "hold": 140,
+   "speed": 0.9,
+   "troops": 3
+  },
+  {
+   "id": "steamer",
+   "style": "dwarf",
+   "yard": 1,
+   "name": "Parowiec klanowy",
+   "many": "parowców klanowych",
+   "text": "Wiatr go nie obchodzi. Węgiel, piwo i kapitan, który nie lubi czekać.",
+   "cost": {
+    "gold": 45,
+    "wood": 20,
+    "stone": 15
+   },
+   "days": 28,
+   "upkeep": 0.5,
+   "hold": 60,
+   "speed": 1.3,
+   "troops": 1
+  },
+  {
+   "id": "ark",
+   "style": "dwarf",
+   "yard": 2,
+   "name": "Żelazna arka",
+   "many": "żelaznych ark",
+   "text": "Cały klan z dobytkiem zmieści się pod pokładem. Podobno raz się zmieścił.",
+   "cost": {
+    "gold": 120,
+    "wood": 40,
+    "stone": 60
+   },
+   "days": 65,
+   "upkeep": 1.2,
+   "hold": 270,
+   "speed": 0.75,
+   "troops": 6
+  },
+  {
+   "id": "ram",
+   "style": "dwarf",
+   "yard": 1,
+   "name": "Taran parowy",
+   "many": "taranów parowych",
+   "text": "Trzy tony żelaza na dziobie i jeden pomysł na bitwę.",
+   "cost": {
+    "gold": 70,
+    "wood": 25,
+    "stone": 25
+   },
+   "days": 40,
+   "upkeep": 1,
+   "hold": 15,
+   "speed": 1.25
+  },
+  {
+   "id": "ironclad",
+   "style": "dwarf",
+   "yard": 1,
+   "name": "Pancernik",
+   "many": "pancerników",
+   "text": "Kule zostawiają na nim głównie wgniecenia. Dział ma mniej, za to większe.",
+   "cost": {
+    "gold": 85,
+    "wood": 30,
+    "stone": 40
+   },
+   "days": 50,
+   "upkeep": 1.2,
+   "hold": 30,
+   "speed": 0.85
+  },
+  {
+   "id": "mortar",
+   "style": "dwarf",
+   "yard": 2,
+   "name": "Okręt moździerzowy",
+   "many": "okrętów moździerzowych",
+   "text": "Strzela wysoko i daleko. Pocisk ma czas pomyśleć, na kogo spadnie.",
+   "cost": {
+    "gold": 95,
+    "wood": 35,
+    "stone": 45
+   },
+   "days": 55,
+   "upkeep": 1.2,
+   "hold": 20,
+   "speed": 0.8
+  },
+  {
+   "id": "runeship",
+   "style": "dwarf",
+   "yard": 3,
+   "name": "Runowa twierdza",
+   "many": "runowych twierdz",
+   "text": "Forteca z kotłem i runicznym działem. Błękitny promień kończy większość sporów.",
+   "cost": {
+    "gold": 200,
+    "wood": 60,
+    "stone": 110
+   },
+   "days": 90,
+   "upkeep": 2.5,
+   "hold": 50,
+   "speed": 0.75
   }
  ],
  "yards": [
@@ -829,13 +1042,15 @@
    "id": "pirates",
    "name": "Piraci",
    "color": "#2b2b30",
-   "skill": 1
+   "skill": 1,
+   "sails": "#3a3536"
   },
   {
    "id": "corsairs",
    "name": "Korsarze z Czarnej Rafy",
    "color": "#7a1f28",
-   "skill": 1.15
+   "skill": 1.15,
+   "sails": "#6e2c2a"
   },
   {
    "id": "smugglers",
@@ -861,7 +1076,20 @@
    "id": "raiders",
    "name": "Łowcy wraków",
    "color": "#8a5a2a",
-   "skill": 0.9
+   "skill": 0.9,
+   "sails": "#8d7a58"
   }
- ]
+ ],
+ "styles": {
+  "dwarf": {
+   "factions": [
+    "f_ironforge"
+   ],
+   "yards": [
+    "Kuźnia okrętowa",
+    "Królewski dok żelazny",
+    "Wielka stocznia runiczna"
+   ]
+  }
+ }
 }

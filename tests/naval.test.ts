@@ -1,3 +1,5 @@
+import { countShips, shipClasses } from "../src/core/battle/shipClasses";
+import type { Ships } from "../src/core/data/naval";
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { runSeaBattle, SEA_H, SEA_W, SeaSim, SKERRIES, type SeaBattleSetup } from "../src/core/battle/seaSim";
@@ -25,7 +27,7 @@ beforeAll(async () => {
 });
 
 /** A game with a yard, ships and money. */
-function game(ships = { transport: 4, warship: 4 }) {
+function game(ships: Ships = { transport: 4, warship: 4 }) {
   const e = Engine.newGame(data);
   Object.assign(e.state.factions[ME].resources, { gold: 5000, wood: 5000, food: 5000, stone: 5000 });
   expect(e.apply({ type: "shipyard", faction: ME, city: PORT }).ok).toBe(true);
@@ -40,7 +42,7 @@ function game(ships = { transport: 4, warship: 4 }) {
 function send(e: Engine, def: string, transport = 2, warship = 2): Voyage {
   const from = e.naval.dock(PORT)!, target = seaOf(e.world).randomSpot(from, e.naval.expedition(def)!.range, () => 0.4)!;
   e.state.naval!.ports[PORT].offers.push({ id: 9000, def, target, days: 10, length: 500, monthsLeft: 5 });
-  const r = e.apply({ type: "expedition", faction: ME, city: PORT, offer: 9000, transport, warship });
+  const r = e.apply({ type: "expedition", faction: ME, city: PORT, offer: 9000, ships: { transport, warship } });
   expect(r).toEqual({ ok: true });
   return e.state.naval!.voyages.find((v) => v.faction === ME)!;
 }
@@ -162,7 +164,7 @@ describe("expeditions", () => {
       const port = e.state.naval!.ports[PORT];
       Object.assign(port.ships, { transport: 3, warship: 3 });
       Object.assign(e.state.factions[ME].resources, { gold: 5000, food: 5000 });
-      if (port.offers[0]) e.apply({ type: "expedition", faction: ME, city: PORT, offer: port.offers[0].id, transport: 2, warship: 2 });
+      if (port.offers[0]) e.apply({ type: "expedition", faction: ME, city: PORT, offer: port.offers[0].id, ships: { transport: 2, warship: 2 } });
       const before = [...e.naval.voyagesOf(ME)];
       e.step();
       if (e.state.war?.pending) e.apply({ type: "fightBattle", faction: ME });
@@ -241,7 +243,7 @@ describe("expeditions", () => {
   });
 });
 
-const countOf = (e: Engine) => { const s = e.naval.port(PORT).ships; return s.transport + s.warship; };
+const countOf = (e: Engine) => { const s = e.naval.port(PORT).ships; return countShips(s); };
 
 describe("crossings", () => {
   it("carry a party between the continents and send the transports home", () => {
@@ -272,7 +274,7 @@ describe("sea battle", () => {
       const s = setup(seed, [2, 3], [0, 3]), r = runSeaBattle(s);
       expect(runSeaBattle(s)).toEqual(r);
       expect(r.seconds).toBeLessThan(275);
-      expect(r.left[0].warship).toBeLessThanOrEqual(6);
+      expect(r.left[0].warship ?? 0).toBeLessThanOrEqual(6);
     }
   });
 
@@ -293,5 +295,54 @@ describe("sea battle", () => {
         expect(s.y).toBeGreaterThan(-40); expect(s.y).toBeLessThan(SEA_H + 40);
       }
     }
+  });
+});
+
+describe("ship types", () => {
+  it("are different for dwarves and wait for a larger yard", () => {
+    const e = game(), naval = e.naval;
+    const mine = naval.shipsOf(ME).map((s) => s.id), theirs = naval.shipsOf("f_ironforge").map((s) => s.id);
+    expect(mine).toEqual(["transport", "caravel", "galleon", "cutter", "warship", "fireship", "liner"]);
+    expect(theirs).toEqual(["barge", "steamer", "ark", "ram", "ironclad", "mortar", "runeship"]);
+    const build = (ship: string) => e.apply({ type: "buildShip", faction: ME, city: PORT, ship });
+    expect(build("cutter").ok).toBe(true);
+    expect(build("ram").ok).toBe(false);
+    expect(build("liner").ok).toBe(false);
+    e.state.naval!.ports[PORT].yard = 3;
+    expect(build("liner").ok).toBe(true);
+    expect(naval.yardName("f_ironforge", 1)).not.toBe(naval.yardName(ME, 1));
+    e.state.cities[OVERSEAS].owner = "f_ironforge";
+    Object.assign(e.state.factions["f_ironforge"].resources, { gold: 999, wood: 999, stone: 999 });
+    e.state.naval!.ports[OVERSEAS] = { yard: 1, ships: {}, orders: [], offers: [], nextOffer: 99 };
+    expect(e.apply({ type: "buildShip", faction: "f_ironforge", city: OVERSEAS, ship: "ram" }).ok).toBe(true);
+    expect(e.apply({ type: "buildShip", faction: "f_ironforge", city: OVERSEAS, ship: "warship" }).ok).toBe(false);
+  });
+
+  it("sail as fast as the slowest and carry as many as they hold", () => {
+    const { naval } = game();
+    expect(naval.daysOut(2000, { caravel: 1 })).toBeLessThan(naval.daysOut(2000, { caravel: 1, galleon: 1 }));
+    const army = (companies: number) => ({ kind: "army", companies: Array(companies).fill({}) }) as never;
+    expect(naval.transportsFor(army(1), { caravel: 2, galleon: 1 })).toEqual({ caravel: 1 });
+    expect(naval.transportsFor(army(7), { caravel: 2, galleon: 1, warship: 5 })).toEqual({ galleon: 1, caravel: 1 });
+    expect(naval.transportsFor(army(9), { caravel: 2, galleon: 1 })).toBeUndefined();
+  });
+
+  it("all fight, burn and sink by the same rules every time", () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const humans = { liner: 1, warship: 1, cutter: 2, fireship: 1, galleon: 1, caravel: 1 }, dwarves = { runeship: 1, ram: 1, ironclad: 1, mortar: 1, ark: 1, steamer: 1 };
+      const setup: SeaBattleSetup = { seed, sides: [{ name: "A", color: "#36c", ships: humans, skill: 1 }, { name: "B", color: "#b73", ships: dwarves, skill: 1 }] };
+      const sim = new SeaSim(setup);
+      while (!sim.result) { sim.step(); for (const x of sim.events) seen.add(x.kind); }
+      expect(runSeaBattle(setup)).toEqual(sim.result);
+      expect(countShips(sim.result.left[0]) + countShips(sim.result.left[1])).toBeLessThanOrEqual(13);
+      for (const kind of Object.keys(sim.result.left[sim.result.winner])) expect(shipClasses.some((c) => c.id === kind)).toBe(true);
+      // The last wrecks go under after the battle is decided, and the result does not change.
+      const { result } = sim;
+      for (let i = 0; i < 130; i++) sim.step();
+      expect(sim.result).toBe(result);
+      expect(sim.ships.some((s) => s.state === "sinking")).toBe(false);
+    }
+    for (const kind of ["volley", "hit", "burst", "beam", "ram", "fire", "mast", "blast", "sink", "board", "taken"]) expect(seen).toContain(kind);
   });
 });
