@@ -15,9 +15,15 @@ export const SEA_H = 720;
 export const SEA_DT = 0.1;
 const MAX_TIME = 210;
 const BOARD = 34;
+/** Chains with hooks reach this much further than a jump. */
+const HOOKS = 1.9;
 /** Reach of the thrown fire, the least and the most of a mortar, the rune gun. */
 const THROW = 105;
 const LOB = [95, 390] as const;
+/** Bombs fall on what is nearly underneath. */
+const DROP = 75;
+/** Guns on a deck do not elevate well: an airship is that much harder to hit from below. */
+const FROM_BELOW = 0.72;
 const BEAM = 250;
 const MAX_FIRES = 5;
 /** Seconds a ship takes to go under. */
@@ -133,6 +139,9 @@ const touching = (s: SeaShip, o: SeaShip) => {
   const room = (x: SeaShip) => (Math.abs(Math.cos(to - x.dir)) * x.cls.long + Math.abs(Math.sin(to - x.dir)) * x.cls.wide) * SHIP_DRAW * 0.5;
   return Math.min(room(s) + room(o), 70) + 2;
 };
+
+/** Whether one ship can get its hands on another: the same height, or hooks thrown up at an airship. */
+const reaches = (s: ShipClass, o: ShipClass) => !!s.flies === !!o.flies || (s.special === "hooks" && !!o.flies);
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -253,9 +262,11 @@ export class SeaSim {
         haste = d < 230 ? 1 : 0.45;
       } else {
         const skill = this.setup.sides[s.side].skill;
-        const board = s.cls.special === "ram" || s.look === "beast" || foe.cls.role === "transport" || foe.hull < foe.maxHull * 0.45 || s.crew * skill > foe.crew * 1.7;
+        const board = reaches(s.cls, foe.cls) && (s.cls.special === "ram" || s.cls.special === "hooks" || s.look === "beast" || foe.cls.role === "transport" || foe.hull < foe.maxHull * 0.45 || s.crew * skill > foe.crew * 1.7);
         const liked = RANGE * s.liking;
-        if (board && s.cls.special !== "mortar" && d < s.cls.range * 1.1) (want = to), (haste = 1.1);
+        // With the baskets full an airship makes straight for the deck below.
+        if (s.cls.special === "bombs" && s.special <= 0 && !foe.cls.flies && d < s.cls.range * 1.6) (want = to), (haste = 1.15);
+        else if (board && s.cls.special !== "mortar" && d < s.cls.range * 1.1) (want = to), (haste = 1.1);
         else if (d > liked * 1.25) want = to + s.bent * 0.22;
         else if (Math.abs(wrap(to - s.dir)) < 0.5 && d < liked * 0.6) want = to + s.bent * 1.9;
         else {
@@ -270,7 +281,7 @@ export class SeaSim {
     }
     // Skerries, the edges and other ships bend the course.
     let ax = Math.cos(want), ay = Math.sin(want);
-    for (const [x, y, r] of SKERRIES) {
+    for (const [x, y, r] of s.cls.flies ? [] : SKERRIES) {
       const dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy) || 1, reach = r + 62;
       if (d < reach) {
         const push = ((reach - d) / 62) ** 1.3 * 2.4;
@@ -281,7 +292,7 @@ export class SeaSim {
       }
     }
     for (const o of this.ships) {
-      if (o === s || o.state === "sunk" || o.state === "away") continue;
+      if (o === s || o.state === "sunk" || o.state === "away" || !o.cls.flies !== !s.cls.flies) continue;
       const dx = s.x - o.x, dy = s.y - o.y, d = Math.hypot(dx, dy) || 1;
       // Friends, wrecks, prizes and ships already fast to another are passed at a distance.
       const reach = o.side === s.side || o.state !== "fight" && o.state !== "flee" ? 44 + (o.cls.long + s.cls.long) / 5 : 0;
@@ -320,7 +331,7 @@ export class SeaSim {
       s.reload[side] = (6.5 + this.random() * 3) * s.cls.reload / (0.6 + 0.4 * s.crew / s.maxCrew);
       this.events.push({ kind: "volley", ship: s.id, side: side ? 1 : -1 });
       const guns = Math.max(1, Math.round(s.cls.guns * (0.5 + 0.5 * s.crew / s.maxCrew)));
-      const chance = clamp((0.78 - bd / s.cls.range * 0.42) * skill, 0.1, 0.9);
+      const chance = clamp((0.78 - bd / s.cls.range * 0.42) * skill * (foe.cls.flies && !s.cls.flies ? FROM_BELOW : 1), 0.1, 0.9);
       for (let g = 0; g < guns; g++) {
         const along = gunAlong(s.cls, guns, g);
         const x = s.x + Math.cos(s.dir) * along, y = s.y + Math.sin(s.dir) * along;
@@ -340,14 +351,16 @@ export class SeaSim {
 
   /** The weapon that only this type of ship has. */
   private unleash(s: SeaShip) {
-    if (s.special > 0 || !s.cls.special || s.cls.special === "ram") return;
+    if (s.special > 0 || !s.cls.special || s.cls.special === "ram" || s.cls.special === "hooks") return;
     const what = s.cls.special, skill = this.setup.sides[s.side].skill;
-    const [least, most] = what === "mortar" ? LOB : [0, what === "fire" ? THROW : BEAM];
+    const [least, most] = what === "mortar" ? LOB : [0, what === "fire" ? THROW : what === "bombs" ? DROP : BEAM];
+    // What is lobbed, thrown or dropped never reaches an airship.
+    const lobbed = what === "mortar" || what === "fire" || what === "bombs";
     let foe: SeaShip | undefined, bd: number = most;
     for (const o of this.ships) {
-      if (o.side === s.side || !this.active(o) || o.state === "board") continue;
+      if (o.side === s.side || !this.active(o) || (o.state === "board" && what !== "bombs") || (lobbed && o.cls.flies)) continue;
       const d = Math.hypot(o.x - s.x, o.y - s.y);
-      if (d < bd && d > least) (bd = d), (foe = o);
+      if (d < bd && d >= least) (bd = d), (foe = o);
     }
     if (!foe) return;
     const to = Math.atan2(foe.y - s.y, foe.x - s.x), side = wrap(to - s.dir) > 0 ? 1 : -1;
@@ -358,6 +371,32 @@ export class SeaSim {
       this.hurt(foe, (20 + this.random() * 10) / (1 - foe.cls.armor));
       this.kindle(foe, 0.7);
       foe.crew = Math.max(1, foe.crew - 3 - this.random() * 4);
+      return;
+    }
+    if (what === "storm") {
+      // Lightning called down on the enemy, and a second bolt on whoever sails too near to them.
+      s.special = 13 + this.random() * 5;
+      const near = this.ships.find((o) => o !== foe && o.side !== s.side && this.active(o) && Math.hypot(o.x - foe!.x, o.y - foe!.y) < 90);
+      for (const [o, share] of [[foe, 1], [near, 0.5]] as const) if (o) {
+        this.events.push({ kind: "beam", ship: s.id, x: o.x, y: o.y });
+        this.hurt(o, (14 + this.random() * 8) * share);
+        this.kindle(o, 0.55 * share);
+        o.crew = Math.max(1, o.crew - (2 + this.random() * 3) * share);
+        // Torn canvas and frightened hands: the target loses its way.
+        o.speed *= 1 - 0.35 * share;
+      }
+      return;
+    }
+    if (what === "bombs") {
+      // Boulders and burning pots, straight down.
+      s.special = 8 + this.random() * 3;
+      for (let i = 0; i < (s.cls.power > 1.5 ? 3 : 2); i++) {
+        const time = 0.8, hit = this.random() < clamp(0.74 * skill, 0.1, 0.92), spread = hit ? 10 : 40;
+        this.shots.push({
+          kind: "shell", ship: s.id, gun: (i - 1) * 6, side, x: s.x, y: s.y, t: -i * 0.3, time, hit, target: foe.id, damage: 9 + this.random() * 8,
+          tx: foe.x + Math.cos(foe.dir) * foe.speed * time + (this.random() - 0.5) * spread, ty: foe.y + Math.sin(foe.dir) * foe.speed * time + (this.random() - 0.5) * spread,
+        });
+      }
       return;
     }
     const jars = what === "fire" ? 4 : 2;
@@ -431,13 +470,13 @@ export class SeaSim {
 
   /** Nobody sails over a rock, not even two ships locked together. */
   private aground() {
-    for (const s of this.ships) if (s.state !== "sunk" && s.state !== "away") for (const [x, y, r] of SKERRIES) {
+    for (const s of this.ships) if (s.state !== "sunk" && s.state !== "away" && !s.cls.flies) for (const [x, y, r] of SKERRIES) {
       const dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy) || 1, least = r + 24;
       if (d < least) (s.x = x + dx / d * least), (s.y = y + dy / d * least);
     }
     // Nor through another ship.
     for (const s of this.ships) if (this.active(s) || s.state === "taken") for (const o of this.ships) {
-      if (o.id <= s.id || o.id === s.grapple || !(this.active(o) || o.state === "taken" || o.state === "sinking")) continue;
+      if (o.id <= s.id || o.id === s.grapple || !o.cls.flies !== !s.cls.flies || !(this.active(o) || o.state === "taken" || o.state === "sinking")) continue;
       const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy) || 1, least = touching(s, o);
       if (d >= least) continue;
       const push = (least - d) * 0.5 * Math.min(1, SEA_DT * 6);
@@ -482,7 +521,7 @@ export class SeaSim {
   private board() {
     for (const s of this.ships) {
       if (s.state === "fight" && s.cls.role === "warship") {
-        const o = this.ships.find((x) => x.side !== s.side && (x.state === "fight" || x.state === "flee") && Math.hypot(x.x - s.x, x.y - s.y) < Math.max(BOARD, touching(s, x) + 5));
+        const o = this.ships.find((x) => x.side !== s.side && (x.state === "fight" || x.state === "flee") && reaches(s.cls, x.cls) && Math.hypot(x.x - s.x, x.y - s.y) < Math.max(BOARD * (s.cls.special === "hooks" ? HOOKS : 1), touching(s, x) + 5));
         if (o) {
           // Iron first, questions later: a ram strikes before anybody jumps over.
           for (const [a, b] of [[s, o], [o, s]] as const) if (a.cls.special === "ram" && a.special <= 0 && this.active(a)) {

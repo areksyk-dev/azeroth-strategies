@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { CompanyDef } from "../../core/data/types";
+import { HordeBuildingArt, HordeCompanyDrawing, HordeHeroDrawing, HordeTownDrawing, type HordeRace } from "./hordeArt";
 import { ICON_PATHS } from "./Icon";
 
 /**
  * Pictures of the other races. A picture dropped into src/game/art/<race>/<group>/ shows up by
- * its file name; until it exists a drawn placeholder stands in (docs/systems/DWARVES.md).
+ * its file name; until it exists a drawn placeholder stands in (docs/systems/DWARVES.md, ORCS_AND_TAURENS.md).
  *   buildings/<id>-<level>.webp or buildings/<id>.webp
  *   companies/<id>-<rank>.webp or companies/<id>.webp
  *   leaders/<key>.webp
@@ -23,6 +24,11 @@ export function racePicture(race: string, group: ArtGroup, id: string, level = 1
   }
   return pictures.get(`${race}/${group}/${id}`);
 }
+
+const PREFIXES: Record<string, string> = { dw_: "dwarf", or_: "orc", ta_: "tauren", hu_: "human" };
+/** Whose building, company or hero this is, by its id; undefined for the shared set. */
+export const raceOfId = (id: string | undefined): string | undefined => id === undefined ? undefined : PREFIXES[id.slice(0, 3)];
+const isHorde = (race: string | undefined): race is HordeRace => race === "orc" || race === "tauren";
 
 const TONES: [RegExp, string, string, string][] = [
   // id, glyph, light, dark
@@ -45,9 +51,11 @@ const TONES: [RegExp, string, string, string][] = [
 const glyph = (name: string) => ICON_PATHS[name] ?? ICON_PATHS.stone;
 
 /** A gate cut in the mountainside: each level lights one more lamp. */
-export function DwarfBuildingArt({ id, level }: { id: string; level: number }) {
-  const url = racePicture("dwarf", "buildings", id, level);
+export function RaceBuildingArt({ id, level }: { id: string; level: number }) {
+  const race = raceOfId(id);
+  const url = racePicture(race ?? "", "buildings", id, level);
   if (url) return <div className="building-art" aria-hidden="true"><div style={{ backgroundImage: `url(${url})`, backgroundSize: "cover", backgroundPosition: "center", aspectRatio: 1 }} /></div>;
+  if (isHorde(race)) return <HordeBuildingArt race={race} id={id} level={level} />;
   const [, icon, light, dark] = TONES.find(([match]) => match.test(id)) ?? [null, "castle", "#c9b08a", "#332d2b"];
   return <div className="race-art" aria-hidden="true" style={{ "--tone": light, "--deep": dark } as CSSProperties}>
     <svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">
@@ -76,8 +84,16 @@ const CLOTH = ["#4b5d6e", "#6d3b32", "#54613f", "#5a4a6b", "#7a5a2e"];
 const WOMEN = /^(Tova|Sigga|Helka|Runa|Gudrun|Embla|Aslaug|Solveig|Morga|Dagna|Torunn|Signe|Ketta|Ingra|Yngvild|Yrsa)\b/;
 const hash = (text: string) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+/** Scouts carry only a name; it tells their people (lists in content/races/*.json). */
+const ORC_SCOUTS = /^(Rikka|Morg|Dreshka|Uglor|Zarga|Hask|Brunna|Gorvak|Nella|Tarkul|Oshka|Vorgan) /;
+const TAUREN_SCOUTS = /^(Suni|Orono|Lenmana|Pahana|Kosumi|Wakiza|Tala|Motega|Halona|Nashoba|Chenoa|Elsu) /;
+export const raceOfHero = (id: string | undefined, name: string): string =>
+  raceOfId(id) ?? (ORC_SCOUTS.test(name) ? "orc" : TAUREN_SCOUTS.test(name) ? "tauren" : "dwarf");
+
 /** A bust, bearded or braided, a little different for every name. */
-export function DwarfHeroArt({ id, name, className }: { id?: string; name: string; className?: string }) {
+export function RaceHeroArt({ id, name, className }: { id?: string; name: string; className?: string }) {
+  const race = raceOfHero(id, name);
+  if (isHorde(race)) return <Frame url={id && racePicture(race, "leaders", id)} className={className}><HordeHeroDrawing race={race} name={name} /></Frame>;
   const h = hash(name);
   const beard = BEARDS[h % BEARDS.length], cloth = CLOTH[(h >> 3) % CLOTH.length], braids = (h >> 6) % 3, helm = (h >> 8) % 2 === 0, woman = WOMEN.test(name);
   return <Frame url={id && racePicture("dwarf", "leaders", id)} className={className}>
@@ -106,10 +122,11 @@ const COMPANY_GLYPH: Record<string, string> = {
 };
 const ROLE_TONE: Record<CompanyDef["role"], string> = { infantry: "#a9593f", ranged: "#6f8a52", cavalry: "#b5893f", support: "#5c8f9a", siege: "#7b6a96" };
 
-/** A clan shield with the company's sign. */
-export function DwarfCompanyArt({ company, className }: { company: CompanyDef & { level?: number }; className?: string }) {
-  const level = company.level ?? 1;
-  return <Frame url={racePicture("dwarf", "companies", company.id, level)} rank={level} className={className}>
+/** A shield with the company's sign. */
+export function RaceCompanyArt({ company, className }: { company: CompanyDef & { level?: number }; className?: string }) {
+  const level = company.level ?? 1, race = raceOfId(company.id);
+  if (isHorde(race)) return <Frame url={racePicture(race, "companies", company.id, level)} rank={level} className={className}><HordeCompanyDrawing race={race} id={company.id} tone={ROLE_TONE[company.role]} /></Frame>;
+  return <Frame url={racePicture(race ?? "dwarf", "companies", company.id, level)} rank={level} className={className}>
     <svg viewBox="0 0 64 64">
       <rect width="64" height="64" fill="#282321" />
       <path d="M12 60 46 8M52 60 18 8" stroke="#5a4a3c" strokeWidth="4" strokeLinecap="round" />
@@ -120,10 +137,11 @@ export function DwarfCompanyArt({ company, className }: { company: CompanyDef & 
   </Frame>;
 }
 
-/** The strip above a dwarven town: a gate in the mountain under a winter sky. */
-export function DwarfTownScene({ capital }: { capital: boolean }) {
-  const url = racePicture("dwarf", "scenes", capital ? "capital" : "town");
+/** The strip above a town: for the dwarves a gate in the mountain under a winter sky. */
+export function RaceTownScene({ race, capital }: { race: string; capital: boolean }) {
+  const url = racePicture(race, "scenes", capital ? "capital" : "town");
   if (url) return <div className="race-art" aria-hidden="true" style={{ background: `url(${url}) 50% 40% / cover` }} />;
+  if (isHorde(race)) return <div className="race-art" aria-hidden="true"><HordeTownDrawing race={race} capital={capital} /></div>;
   return <div className="race-art" aria-hidden="true">
     <svg viewBox="0 0 1150 150" preserveAspectRatio="xMidYMid slice">
       <defs><linearGradient id="dwarf-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b2432" /><stop offset="1" stopColor="#6d4a34" /></linearGradient></defs>

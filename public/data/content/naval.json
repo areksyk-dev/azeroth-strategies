@@ -237,6 +237,13 @@
     29.2,
     17.5
    ]
+  },
+  "s_dranoshar_yards": {
+   "size": 2,
+   "dock": [
+    50.3,
+    2.8
+   ]
   }
  },
  "portIncome": {
@@ -488,6 +495,243 @@
    "upkeep": 2.5,
    "hold": 50,
    "speed": 0.75
+  },
+  {
+   "id": "or_hauler",
+   "style": "orc",
+   "yard": 1,
+   "name": "Łajba klanowa",
+   "many": "łajb klanowych",
+   "text": "Mieści trzy kompanie, tuzin dzików i jeden spór o to, kto śpi przy maszcie.",
+   "cost": {
+    "gold": 31,
+    "wood": 37
+   },
+   "days": 24,
+   "upkeep": 0.5,
+   "hold": 115,
+   "speed": 1,
+   "troops": 3
+  },
+  {
+   "id": "or_wolfboat",
+   "style": "orc",
+   "yard": 1,
+   "name": "Wilcza łódź",
+   "many": "wilczych łodzi",
+   "text": "Wąska, szybka i mokra. Wilki siedzą na dziobie i udają, że to one sterują.",
+   "cost": {
+    "gold": 27,
+    "wood": 26
+   },
+   "days": 17,
+   "upkeep": 0.4,
+   "hold": 50,
+   "speed": 1.4,
+   "troops": 1
+  },
+  {
+   "id": "or_camp",
+   "style": "orc",
+   "yard": 2,
+   "name": "Pływający obóz",
+   "many": "pływających obozów",
+   "text": "Cały obóz z ogniskiem na środku. Pożar pokładu liczy się dopiero wtedy, gdy przeszkadza.",
+   "cost": {
+    "gold": 78,
+    "wood": 86
+   },
+   "days": 47,
+   "upkeep": 1.1,
+   "hold": 210,
+   "speed": 0.8,
+   "troops": 7
+  },
+  {
+   "id": "or_reaver",
+   "style": "orc",
+   "yard": 1,
+   "name": "Szkuner łupieżców",
+   "many": "szkunerów łupieżców",
+   "text": "Zarzuca haki na łańcuchach i ciągnie. Nikt jeszcze nie odmówił zaproszenia.",
+   "cost": {
+    "gold": 45,
+    "wood": 41,
+    "ore": 8
+   },
+   "days": 29,
+   "upkeep": 0.9,
+   "hold": 25,
+   "speed": 1.25
+  },
+  {
+   "id": "or_spikeship",
+   "style": "orc",
+   "yard": 1,
+   "name": "Okręt kolczasty",
+   "many": "okrętów kolczastych",
+   "text": "Kolce na burtach mówią wszystko o tym, jak załoga lubi się witać.",
+   "cost": {
+    "gold": 59,
+    "wood": 53,
+    "ore": 12
+   },
+   "days": 37,
+   "upkeep": 1,
+   "hold": 30,
+   "speed": 1
+  },
+  {
+   "id": "or_catapult",
+   "style": "orc",
+   "yard": 2,
+   "name": "Pływająca katapulta",
+   "many": "pływających katapult",
+   "text": "Rzuca płonącymi beczkami. Czasem nawet w dobrą stronę.",
+   "cost": {
+    "gold": 74,
+    "wood": 66,
+    "ore": 10
+   },
+   "days": 44,
+   "upkeep": 1.2,
+   "hold": 20,
+   "speed": 0.8
+  },
+  {
+   "id": "or_dread",
+   "style": "orc",
+   "yard": 3,
+   "name": "Czerwony Postrach",
+   "many": "Czerwonych Postrachów",
+   "text": "Trzy maszty, sto toporów i czaszka czegoś, co lepiej nie wracało z głębin.",
+   "cost": {
+    "gold": 144,
+    "wood": 135,
+    "ore": 35
+   },
+   "days": 70,
+   "upkeep": 2.3,
+   "hold": 45,
+   "speed": 0.85
+  },
+  {
+   "id": "ta_raft",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Podniebna barka",
+   "many": "podniebnych barek",
+   "text": "Skóry, liny i gorące powietrze. Zabierze dwie kompanie ponad góry, o ile nikt do niej nie strzela.",
+   "cost": {
+    "gold": 46,
+    "wood": 45
+   },
+   "days": 30,
+   "upkeep": 0.7,
+   "hold": 80,
+   "speed": 1.15,
+   "troops": 2
+  },
+  {
+   "id": "ta_canoe",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Mały balon",
+   "many": "małych balonów",
+   "text": "Kosz na jedną kompanię. Leci pierwszy i pierwszy wie, że jest za wysoko.",
+   "cost": {
+    "gold": 38,
+    "wood": 30
+   },
+   "days": 20,
+   "upkeep": 0.5,
+   "hold": 35,
+   "speed": 1.6,
+   "troops": 1
+  },
+  {
+   "id": "ta_village",
+   "style": "tauren",
+   "yard": 2,
+   "name": "Latająca wioska",
+   "many": "latających wiosek",
+   "text": "Kilka worków gorącego powietrza i cała wioska pod nimi. Nie pytaj o ładowność, pytaj o pogodę.",
+   "cost": {
+    "gold": 115,
+    "wood": 120
+   },
+   "days": 62,
+   "upkeep": 1.4,
+   "hold": 170,
+   "speed": 0.95,
+   "troops": 4
+  },
+  {
+   "id": "ta_outrigger",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Jastrzębi sterowiec",
+   "many": "jastrzębich sterowców",
+   "text": "Lekki, zwrotny i nie do dogonienia. Dziurawi się równie łatwo, jak lata.",
+   "cost": {
+    "gold": 56,
+    "wood": 45
+   },
+   "days": 28,
+   "upkeep": 0.9,
+   "hold": 15,
+   "speed": 1.55
+  },
+  {
+   "id": "ta_hornship",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Rogaty sterowiec",
+   "many": "rogatych sterowców",
+   "text": "Nad wrogim pokładem otwiera kosze z głazami. Rogi są na wypadek spotkania w chmurach.",
+   "cost": {
+    "gold": 88,
+    "wood": 75,
+    "stone": 12
+   },
+   "days": 46,
+   "upkeep": 1.2,
+   "hold": 20,
+   "speed": 1.3
+  },
+  {
+   "id": "ta_totemship",
+   "style": "tauren",
+   "yard": 2,
+   "name": "Sterowiec totemowy",
+   "many": "sterowców totemowych",
+   "text": "Totem burzy tuż pod chmurami. Piorun ma stąd blisko.",
+   "cost": {
+    "gold": 108,
+    "wood": 75,
+    "mana": 8
+   },
+   "days": 54,
+   "upkeep": 1.4,
+   "hold": 15,
+   "speed": 1.15
+  },
+  {
+   "id": "ta_mesa",
+   "style": "tauren",
+   "yard": 3,
+   "name": "Latająca Skała",
+   "many": "latających skał",
+   "text": "Trzy worki, jedna kamienna platforma i mnóstwo rzeczy do zrzucenia.",
+   "cost": {
+    "gold": 215,
+    "wood": 170,
+    "stone": 60
+   },
+   "days": 88,
+   "upkeep": 2.8,
+   "hold": 40,
+   "speed": 0.85
   }
  ],
  "yards": [
@@ -1089,6 +1333,27 @@
     "Kuźnia okrętowa",
     "Królewski dok żelazny",
     "Wielka stocznia runiczna"
+   ]
+  },
+  "orc": {
+   "factions": [
+    "f_orgrimmar"
+   ],
+   "yards": [
+    "Klanowa pochylnia",
+    "Kolczasta stocznia",
+    "Wielka stocznia Hordy"
+   ]
+  },
+  "tauren": {
+   "factions": [
+    "f_thunder_bluff"
+   ],
+   "flies": true,
+   "yards": [
+    "Maszt cumowniczy",
+    "Powietrzna stocznia",
+    "Przystań chmur"
    ]
   }
  }

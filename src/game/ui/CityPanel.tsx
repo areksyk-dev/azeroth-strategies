@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 import { EnclaveSection } from "./EnclaveSection";
 import { BuildingArtwork, hasLevelArtwork } from "./BuildingArtwork";
 import { CityGovernment, GovernorPerk } from "./CityGovernment";
-import { DwarfTownScene } from "./raceArt";
+import { RaceTownScene } from "./raceArt";
 import { DeepsPanel } from "./DeepsPanel";
 import { DEEP_WORKPLACE } from "../../core/sim/races";
 import { HeroPortrait } from "./Portraits";
@@ -26,7 +26,7 @@ export type CityTab = (typeof tabs)[number]["id"];
 const districtIcons: Record<Id, string> = {
   district_housing: "people", district_farm: "wheat", district_mining: "ore",
   district_administration: "crown", district_military: "shield", district_magic: "crystal",
-  dw_district_great_forge: "anvil",
+  dw_district_great_forge: "anvil", or_district_arena: "sword", ta_district_grove: "wheat",
 };
 
 const signed = (amount: number) => (amount > 0 ? "+" : "") + amount.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
@@ -256,7 +256,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   return (
     <aside className="city-panel" aria-label={`Zarządzanie osadą ${place.name}`}>
       <header className="city-banner">
-        {races.id(player) === "dwarf" ? <DwarfTownScene capital={place.kind === "capital"} /> : <CityArt scene={banner} />}
+        {["dwarf", "orc", "tauren"].includes(races.id(player)) ? <RaceTownScene race={races.id(player)} capital={place.kind === "capital"} /> : <CityArt scene={banner} />}
         <div className="city-banner-shade" />
         <button type="button" className="city-icon-button city-close" onClick={onClose} aria-label="Zamknij zarządzanie miastem"><Icon name="close" /></button>
         <div className="city-banner-content">

@@ -47,7 +47,7 @@ describe("Azeroth: both continents on one map", () => {
     const engine = Engine.newGame(await campaign("azeroth", "f_orgrimmar"));
     engine.run(360 * 2);
     expect(engine.state.player).toBe("f_orgrimmar");
-    expect(engine.owned("f_orgrimmar")).toEqual(["s_orgrimmar"]);
+    expect(engine.owned("f_orgrimmar")).toEqual(["s_dranoshar_yards", "s_orgrimmar"]);
     expect(engine.state.factions.f_crown.surveyed.length + engine.state.factions.f_crown.projects.length).toBeGreaterThan(1);
   }, 20_000);
 });
@@ -96,7 +96,7 @@ describe("saves of a single continent", () => {
       expect(new Set(state!.units.map((u) => u.id)).size).toBe(state!.units.length);
       expect(state!.wilds!.camps.f_bandits).toBeDefined();
       const engine = new Engine(joined, state!);
-      expect(engine.owned(other)).toHaveLength(1);
+      expect(engine.owned(other)).toHaveLength(2);
       engine.run(120);
       expect(engine.state.worldId).toBe("azeroth");
     });

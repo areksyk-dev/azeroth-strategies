@@ -39,7 +39,9 @@
           "name": "Kosztowne chorągwie",
           "description": "Rycerz, giermek, trzy konie i namiot z herbem. Ktoś za to płaci.",
           "bonuses": [{"target": "upkeep", "amount": -0.15}]
-        }
+        },
+        {"id": "crowded_streets", "name": "Ciasne ulice", "description": "Dom stoi na domu, a na poddaszu ktoś jeszcze wynajmuje kąt.", "bonuses": [{"target": "housing", "amount": -0.08}]},
+        {"id": "court_and_charter", "name": "Dwór i pieczęć", "description": "Każdy sąsiad dostał już od nich list, a niektórzy nawet odpowiedzieli.", "bonuses": [{"target": "yield:influence", "amount": 0.1}, {"target": "research:engineering", "amount": -0.08}]}
       ],
       "research": {
         "exclusive": [
@@ -272,7 +274,9 @@
           "description": "Nowe osady kosztują więcej, bo nikt nie lubi się przeprowadzać.",
           "bonuses": [{"target": "claim", "amount": -0.15}]
         },
-        {"id": "short_stride", "name": "Krótki krok", "description": "Dojdą wszędzie. Nie dziś.", "bonuses": [{"target": "march", "amount": -0.1}]}
+        {"id": "short_stride", "name": "Krótki krok", "description": "Dojdą wszędzie. Nie dziś.", "bonuses": [{"target": "march", "amount": -0.1}]},
+        {"id": "cold_larders", "name": "Puste spiżarnie", "description": "Na skale rośnie głównie mech. Mech jest jadalny, niestety.", "bonuses": [{"target": "yield:food", "amount": -0.08}, {"target": "training", "amount": -0.08}]},
+        {"id": "iron_memory", "name": "Księga Uraz", "description": "Nic nie ginie: ani dług, ani przysięga, ani przepis. Czarom mniej się tu ufa.", "bonuses": [{"target": "yield:unity", "amount": 0.1}, {"target": "research:magic", "amount": -0.08}]}
       ],
       "terrain": {
         "favoured": ["mountains", "hills", "snow", "barren", "volcanic"],

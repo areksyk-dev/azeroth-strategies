@@ -5,7 +5,7 @@ export const councilSeats = ["marshal", "steward", "scholar"] as const;
 export type CouncilSeat = typeof councilSeats[number];
 export type LeaderCareer = "scout" | CouncilSeat;
 type LeaderBenefit = "travel" | "discoveries" | "training" | "manpower" | "gold" | "construction" | "magic" | "engineering" | "society"
-  | "smithing" | "growth" | "deeps";
+  | "smithing" | "growth" | "deeps" | "glory" | "rites";
 
 export const leaderTraits = {
   pathfinder: { label: "Tropiciel", benefit: "travel", amount: .12 },
@@ -21,6 +21,12 @@ export const leaderTraits = {
   delver: { label: "Mistrz sztolni", benefit: "deeps", amount: .15 },
   forgemaster: { label: "Mistrz kuźni", benefit: "smithing", amount: .12 },
   brewmaster: { label: "Mistrz browaru", benefit: "growth", amount: .15 },
+  // Orcish callings.
+  warbringer: { label: "Wódz pochodu", benefit: "glory", amount: .15 },
+  skald: { label: "Skald", benefit: "society", amount: .15 },
+  // Tauren callings.
+  earthspeaker: { label: "Mówca ziemi", benefit: "rites", amount: .12 },
+  herdsman: { label: "Ojciec stad", benefit: "growth", amount: .15 },
 } as const satisfies Record<string, { label: string; benefit: LeaderBenefit; amount: number }>;
 
 export type LeaderTrait = keyof typeof leaderTraits;

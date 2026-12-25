@@ -2,9 +2,11 @@ import { FLAT_BONUSES } from "../../core/data/research";
 import type { RaceBonus, RaceDef } from "../../core/data/races";
 import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
+import { EarthSection } from "./EarthPanel";
 import { EstatesSection } from "./EstatesPanel";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
+import { WarpathSection } from "./WarpathPanel";
 
 const TARGETS: Record<string, string> = {
   housing: "miejsca mieszkalne", growth: "przyrost ludności", construction: "tempo budowy", training: "tempo szkolenia",
@@ -12,6 +14,8 @@ const TARGETS: Record<string, string> = {
   occupy: "tempo zajmowania osad", deepYield: "wydobycie z Głębi", deepUnrest: "niepokój Głębi",
   upkeep: "mniejsze utrzymanie armii", recovery: "uzupełnianie strat na własnej ziemi", experience: "doświadczenie bohaterów",
   districtSlots: "sektor w każdej osadzie", favour: "przychylność stanów", lawSlots: "miejsce na prawo", charter: "plony z przywilejów miejskich",
+  gloryGain: "chwała z czynów", warCries: "okrzyk wojenny naraz", trophySlots: "słup trofeów w osadzie",
+  harmony: "harmonia", riteStrength: "siła rytuałów", totemPower: "siła totemów", totemReach: "zasięg totemów",
   "research:magic": "badania magii", "research:engineering": "badania inżynierii", "research:society": "badania społeczne",
 };
 const LOWER_IS_BETTER = new Set(["deepUnrest"]);
@@ -74,6 +78,8 @@ export function RaceSection({ data, engine, onCommand }: { data: GameData; engin
         })}
       </div>
     </section>}
+    <WarpathSection data={data} engine={engine} onCommand={onCommand} />
+    <EarthSection data={data} engine={engine} onCommand={onCommand} />
     <EstatesSection data={data} engine={engine} onCommand={onCommand} />
     <section className="leadership-section">
       <h3>Cechy ludu: {race.name}</h3>
@@ -81,7 +87,7 @@ export function RaceSection({ data, engine, onCommand }: { data: GameData; engin
         {race.traits.map((trait) => <article className="leadership-card parchment" key={trait.id}>
           <h4>{trait.name}</h4><p>{trait.description}</p><BonusList content={data.content} bonuses={trait.bonuses} />
         </article>)}
-        {race.terrain && <article className="leadership-card parchment"><h4>Ziemia rodzinna</h4><p>Skała sprzyja, reszta świata nieszczególnie.</p><TerrainAffinity content={data.content} race={race} /></article>}
+        {race.terrain && <article className="leadership-card parchment"><h4>Ziemia rodzinna</h4><p>Na swoim gruncie robota idzie lepiej, na obcym gorzej.</p><TerrainAffinity content={data.content} race={race} /></article>}
       </div>
     </section>
   </>;

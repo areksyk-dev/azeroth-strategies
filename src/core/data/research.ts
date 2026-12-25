@@ -17,6 +17,10 @@ export type BonusTarget = "housing" | "growth" | "construction" | "training" | "
   | "upkeep" | "recovery" | "experience" | "districtSlots"
   /** Humans: how the estates feel by default, seats for laws, yield of town charters. */
   | "favour" | "lawSlots" | "charter"
+  /** Orcs: glory from deeds, war cries at a time, trophies per town. */
+  | "gloryGain" | "warCries" | "trophySlots"
+  /** Tauren: points of harmony, strength of the rites and totems, how many roads away a totem is felt. */
+  | "harmony" | "riteStrength" | "totemPower" | "totemReach"
   | `yield:${Id}` | `output:${Id}` | `research:${ResearchField}`;
 export type ResearchEffect =
   | { kind: "bonus"; target: BonusTarget; amount: number }
@@ -44,9 +48,10 @@ export interface TechnologyDef {
 }
 
 export const PLAIN_BONUSES = ["housing", "growth", "construction", "training", "claim", "armyCapacity", "militaryCapacity",
-  "march", "occupy", "deepYield", "deepUnrest", "upkeep", "recovery", "experience", "districtSlots", "favour", "lawSlots", "charter"] as const;
+  "march", "occupy", "deepYield", "deepUnrest", "upkeep", "recovery", "experience", "districtSlots", "favour", "lawSlots", "charter",
+  "gloryGain", "warCries", "trophySlots", "harmony", "riteStrength", "totemPower", "totemReach"] as const;
 /** Bonuses counted in whole points rather than percent. */
-export const FLAT_BONUSES: ReadonlySet<string> = new Set(["armyCapacity", "militaryCapacity", "districtSlots", "favour", "lawSlots"]);
+export const FLAT_BONUSES: ReadonlySet<string> = new Set(["armyCapacity", "militaryCapacity", "districtSlots", "favour", "lawSlots", "warCries", "trophySlots", "harmony", "totemReach"]);
 export const RESEARCH_TIERS = 8;
 /** Each repeat of an endless study costs this much more than the last. */
 export const REPEAT_COST = 1.2;

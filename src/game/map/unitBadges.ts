@@ -7,7 +7,7 @@ import * as THREE from "three";
  * underneath. A soft sheen across the top makes them look slightly glossy, like enamel.
  * Drawn on a canvas: original art, no image files.
  */
-export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders" | "port" | "ship";
+export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders" | "port" | "ship" | "airship";
 
 const DISC = "#0d1219";
 const GLYPH = "#f4ead2";
@@ -70,6 +70,7 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
   else if (kind === "builder") hammer(ctx);
   else if (kind === "port") anchor(ctx);
   else if (kind === "ship") ship(ctx);
+  else if (kind === "airship") airship(ctx);
   else daggers(ctx);
   ctx.restore();
 
@@ -97,7 +98,7 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
     ctx.fillStyle = "rgba(255,255,255,0.12)";
     roundRect(ctx, x + 3, y + 3, w - 6, h / 2 - 3, 7); ctx.fill();
     // Crossed swords, then the strength. Ships only show how many they are.
-    const swords = kind !== "ship";
+    const swords = kind !== "ship" && kind !== "airship";
     if (swords) {
     ctx.save();
     ctx.translate(x + 19, y + h / 2);
@@ -116,6 +117,14 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
     ctx.fillText(power, swords ? x + 64 : cx, y + h / 2 + 1);
   }
   return c;
+}
+
+/** A gas bag with a basket under it. */
+function airship(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath(); ctx.ellipse(0, -9, 27, 18, 0, 0, 7); ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(-16, 4); ctx.lineTo(-9, 17); ctx.moveTo(16, 4); ctx.lineTo(9, 17); ctx.stroke();
+  ctx.fillRect(-12, 16, 24, 11);
 }
 
 /** A kite shield with a cross, its field in the faction colour. */

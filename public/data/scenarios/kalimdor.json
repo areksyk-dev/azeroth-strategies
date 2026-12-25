@@ -12,7 +12,7 @@
   "playerFaction": "f_orgrimmar",
   "factions": [
     {
-      "id": "f_orgrimmar",
+      "id": "f_orgrimmar", "race": "orc",
       "profile": "orgrimmar",
       "name": "Orgrimmar",
       "adjective": "Orgrimmar",
@@ -22,7 +22,7 @@
       "capital": "r_durotar",
       "regions": [
         "r_durotar"
-      ],
+      , "r_dranoshar_yards"], "harbor": {"city": "s_dranoshar_yards", "yard": 2, "ships": {"or_hauler": 1, "or_reaver": 1}},
       "resources": {
         "gold": 150,
         "food": 100,
@@ -39,7 +39,7 @@
       }
     },
     {
-      "id": "f_thunder_bluff",
+      "id": "f_thunder_bluff", "race": "tauren",
       "profile": "thunder_bluff",
       "name": "Thunder Bluff",
       "adjective": "Thunder Bluff",
@@ -49,7 +49,7 @@
       "capital": "r_mulgore",
       "regions": [
         "r_mulgore"
-      ],
+      ], "harbor": {"city": "s_thunder_bluff", "yard": 1, "ships": {"ta_canoe": 1}},
       "resources": {
         "gold": 120,
         "food": 80,

@@ -1,0 +1,302 @@
+{
+ "races": [
+  {
+   "id": "human",
+   "buildings": [
+    {
+     "id": "hu_silversmiths",
+     "name": "Srebrnia",
+     "description": "Z jasnego srebra bije klamry, dzwonki i monety, których nikt nie chce wydać.",
+     "cost": {"gold":40,"wood":12,"stone":10},
+     "days": 28,
+     "jobs": 3,
+     "occupation": "artisan",
+     "upkeep": {"gold":0.7},
+     "requiresDistrict": "district_mining",
+     "recipe": {"inputs":{"brightsilver":1,"ore":1},"outputs":{"gold":6,"goods":2}}
+    },
+    {
+     "id": "hu_reliquary",
+     "name": "Relikwiarz",
+     "description": "Srebro świeci tu nawet wtedy, gdy zgasną świece. Oszczędność jest ogromna.",
+     "cost": {"gold":48,"wood":10,"stone":20},
+     "days": 32,
+     "jobs": 3,
+     "occupation": "priest",
+     "upkeep": {"gold":0.8},
+     "requiresDistrict": "district_administration",
+     "recipe": {"inputs":{"brightsilver":1},"outputs":{"unity":5,"influence":1}}
+    }
+   ],
+   "companies": [
+    {
+     "id": "hu_dawnguard",
+     "name": "Brightsilver Templars",
+     "rankNames": ["Trained Brightsilver Templars","Veteran Brightsilver Templars","Elite Brightsilver Templars","Renowned Brightsilver Templars"],
+     "role": "infantry",
+     "soldiers": 18,
+     "barracksLevel": 4,
+     "days": 36,
+     "cost": {"gold":72,"alloys":8,"brightsilver":5,"manpower":18},
+     "commandCost": 4,
+     "tactics": {
+      "strength": "Srebrne ostrza przecinają pancerze i zaklęcia. Najlepsza ochrona przed magią w ludzkiej armii.",
+      "weakness": "Mniej liczni niż straż królewska, a zbroję polerują pół dnia."
+     },
+     "combat": {"melee":1.85,"defense":1.8,"morale":94,"speed":0.46,"charge":0.35,"magicGuard":0.24,"meleeArmorPierce":0.25}
+    }
+   ],
+   "research": {
+    "technologies": [
+     {
+      "id": "engineering.silverwork.01",
+      "name": "Metal That Glows",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 1,
+      "cost": 22,
+      "weight": 10,
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.04},{"kind":"gear","id":"silver_edge","level":1}]
+     },
+     {
+      "id": "engineering.silverwork.02",
+      "name": "Candlelight Alloy",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 1,
+      "cost": 25,
+      "weight": 6,
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.015}]
+     },
+     {
+      "id": "engineering.silverwork.03",
+      "name": "The Silversmiths' Row",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 2,
+      "cost": 50,
+      "weight": 15,
+      "requires": ["engineering.silverwork.01"],
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.06},{"kind":"building","id":"hu_silversmiths"},{"kind":"gear","id":"silver_mail","level":1}]
+     },
+     {
+      "id": "engineering.silverwork.04",
+      "name": "Bells of Pale Silver",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 2,
+      "cost": 56,
+      "weight": 6,
+      "requiresAny": ["engineering.silverwork.01","engineering.silverwork.02"],
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.023}]
+     },
+     {
+      "id": "engineering.silverwork.05",
+      "name": "Reliquaries",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 3,
+      "cost": 100,
+      "weight": 15,
+      "requires": ["engineering.silverwork.03"],
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.08},{"kind":"building","id":"hu_reliquary"},{"kind":"gear","id":"silver_edge","level":2},{"kind":"gear","id":"silver_mail","level":2},{"kind":"gear","id":"silver_censer","level":1}]
+     },
+     {
+      "id": "engineering.silverwork.06",
+      "name": "Coins Worth Keeping",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 3,
+      "cost": 109,
+      "weight": 6,
+      "requiresAny": ["engineering.silverwork.03","engineering.silverwork.04"],
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.03}]
+     },
+     {
+      "id": "engineering.silverwork.07",
+      "name": "Thread of Silver",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 4,
+      "cost": 180,
+      "weight": 10,
+      "requires": ["engineering.silverwork.05"],
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.1},{"kind":"gear","id":"silver_censer","level":2}]
+     },
+     {
+      "id": "engineering.silverwork.08",
+      "name": "Lamps Without Oil",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 4,
+      "cost": 192,
+      "weight": 6,
+      "requiresAny": ["engineering.silverwork.05","engineering.silverwork.06"],
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.038}]
+     },
+     {
+      "id": "engineering.silverwork.09",
+      "name": "The Templars' Order",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 5,
+      "cost": 300,
+      "weight": 15,
+      "requires": ["engineering.silverwork.07"],
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.12},{"kind":"unit","id":"hu_dawnguard","name":"Brightsilver Templars"},{"kind":"gear","id":"silver_edge","level":3},{"kind":"gear","id":"silver_mail","level":3}]
+     },
+     {
+      "id": "engineering.silverwork.10",
+      "name": "Mirrors for the Crown",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 5,
+      "cost": 315,
+      "weight": 6,
+      "requiresAny": ["engineering.silverwork.07","engineering.silverwork.08"],
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.045}]
+     },
+     {
+      "id": "engineering.silverwork.11",
+      "name": "Edges That Hum",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 6,
+      "cost": 430,
+      "weight": 10,
+      "requires": ["engineering.silverwork.09"],
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.12},{"kind":"gear","id":"silver_censer","level":3}]
+     },
+     {
+      "id": "engineering.silverwork.12",
+      "name": "Silvered Gates",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 6,
+      "cost": 460,
+      "weight": 6,
+      "requires": ["engineering.metallurgy.07"],
+      "requiresAny": ["engineering.silverwork.09","engineering.silverwork.10"],
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.045}]
+     },
+     {
+      "id": "engineering.silverwork.13",
+      "name": "A Choir of Bells",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 7,
+      "cost": 600,
+      "weight": 10,
+      "requires": ["engineering.silverwork.11"],
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.14},{"kind":"bonus","target":"yield:influence","amount":0.05}]
+     },
+     {
+      "id": "engineering.silverwork.14",
+      "name": "The Bright Regalia",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 7,
+      "cost": 640,
+      "weight": 6,
+      "requiresAny": ["engineering.silverwork.11","engineering.silverwork.12"],
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.053}]
+     },
+     {
+      "id": "engineering.silverwork.15",
+      "name": "Light in the Metal",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 8,
+      "cost": 840,
+      "weight": 10,
+      "requires": ["engineering.silverwork.13","engineering.mining.09"],
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.16}]
+     },
+     {
+      "id": "engineering.silverwork.16",
+      "name": "The Crown's Own Shine",
+      "field": "engineering",
+      "branch": "Brightsilver Craft",
+      "tier": 8,
+      "cost": 900,
+      "weight": 6,
+      "requiresAny": ["engineering.silverwork.13","engineering.silverwork.14"],
+      "effects": [{"kind":"bonus","target":"yield:unity","amount":0.06}]
+     },
+     {
+      "id": "engineering.human_endless.01",
+      "name": "Another Polish",
+      "field": "engineering",
+      "branch": "Endless Study",
+      "artwork": "metallurgy",
+      "kind": "repeatable",
+      "tier": 8,
+      "cost": 900,
+      "weight": 4,
+      "effects": [{"kind":"bonus","target":"yield:brightsilver","amount":0.05}]
+     }
+    ],
+    "buildings": {"hu_reliquary":{"society":2}}
+   }
+  }
+ ],
+ "shared": {
+  "resources": [
+   {
+    "id": "brightsilver",
+    "name": "Jasne srebro",
+    "description": "Srebro, które świeci własnym światłem. Ludzie robią z niego relikwie i zbroje templariuszy.",
+    "icon": "res-brightsilver",
+    "color": "#dfe6ef",
+    "topBar": true,
+    "usedBy": ["human"]
+   }
+  ],
+  "buildings": [
+   {
+    "id": "brightsilver_mine",
+    "name": "Kopalnia jasnego srebra",
+    "description": "Wydobywa jasne srebro. Używają go ludzie, inne ludy mogą nim handlować.",
+    "resource": "brightsilver",
+    "cost": {"gold":26,"wood":10},
+    "days": 30,
+    "jobs": 2,
+    "occupation": "miner",
+    "upkeep": {"gold":0.3}
+   }
+  ],
+  "deposits": {
+   "s_stormwind": {"brightsilver":1},
+   "s_northshire": {"brightsilver":2},
+   "s_stonemasons_quarry": {"brightsilver":1},
+   "s_jasperlode_mine": {"brightsilver":2},
+   "s_jangolode_mine": {"brightsilver":2},
+   "s_stendels_pond": {"brightsilver":1},
+   "s_hearthglen_mine": {"brightsilver":3},
+   "s_hearthglen": {"brightsilver":2},
+   "s_uthers_rest": {"brightsilver":3},
+   "s_arathi_gold_mine": {"brightsilver":2},
+   "s_the_tower_of_arathor": {"brightsilver":2},
+   "s_refuge_pointe": {"brightsilver":2},
+   "s_lakeshire": {"brightsilver":1},
+   "s_darkshire": {"brightsilver":1},
+   "s_raven_hill": {"brightsilver":1},
+   "s_southshore": {"brightsilver":1},
+   "s_dalaran_crater": {"brightsilver":2},
+   "s_theramore_isle": {"brightsilver":2},
+   "s_chillwind_camp": {"brightsilver":1},
+   "s_lights_hope_chapel": {"brightsilver":3},
+   "s_tyrs_hand": {"brightsilver":3},
+   "s_scarlet_monastery": {"brightsilver":2},
+   "s_echo_ridge_mine": {"brightsilver":1},
+   "s_olsens_farthing": {"brightsilver":1},
+   "s_the_sepulcher": {"brightsilver":1},
+   "s_menethil_harbor": {"brightsilver":1},
+   "s_northpass_tower": {"brightsilver":2},
+   "s_boulder_lode_mine": {"brightsilver":1},
+   "s_auberdine": {"brightsilver":1},
+   "s_silverwind_refuge": {"brightsilver":2},
+   "s_the_talon_den": {"brightsilver":1}
+  }
+ }
+}

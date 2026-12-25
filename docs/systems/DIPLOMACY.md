@@ -87,6 +87,8 @@ Profil: blok (Przymierze, Horda, Neutralni, Plaga, Wrogowie ładu), ideologia na
 
 Cechy (`traits`), m.in.: **Honor** (zaufanie +25% szybciej, zdrada ×2 reputacji), **Kupcy** (handel ×1,5, niechęć do sojuszy), **Plaga** (bez dyplomacji, wojna totalna), **Wyklęci** (Forsaken: niższy pułap zaufania), **Izolacja** (Gilneas, Wyrmrest: niechęć do ambasad i dostępu), **Mediator** (Theramore, Kirin Tor: szybsze zaufanie), **Fanatyzm** (Szkarłatni: wrogość do nieumarłych i wszystkich), **Krucjata** (sympatia do walczących z Plagą), **Haracz** (Defias, Bloodsail: żądają opłat), **Wyjęci spod prawa** (każdy może ich ścigać), Wierni Światłości, Strażnicy natury, Upór, Wynalazcy, Wierność, Duma arkanów.
 
+Kampania zaczyna się z gotowymi relacjami (`start` w `diplomacy.json`): Orgrimmar i Thunder Bluff są rywalami Stormwind i Ironforge, a między sobą mają pełny sojusz.
+
 Stare urazy (`lore`), m.in.: Przymierze ↔ Horda −35, wszyscy ↔ Plaga −150, Stormwind ↔ Forsaken −40 (Brama Gniewu), Stormwind ↔ Defias −80 (Gildia Murarzy), Ironforge ↔ Dark Iron −70, Silvermoon ↔ Amani −90, Theramore ↔ Durotar +30 (Jaina i Thrall), Durotar ↔ Darkspear +40, Thunder Bluff ↔ Taunka +45, Gilneas ↔ wszyscy −20/−30 (Mur Greymane'a).
 
 **Defias i haracz**: co 6 miesięcy obóz z cechą Haracz żąda opłaty od frakcji, która ma najwięcej miast w zasięgu jego napadów. Zgoda: układ „Haracz za spokój” (4 złota + 1 za każde 2 miasta miesięcznie), bandy omijają jej miasta, armie przestają walczyć. Atak na obóz płatnika to zerwanie układu (zdrada). Gracz dostaje żądanie jako propozycję (2 mies. na odpowiedź, milczenie to odmowa).

@@ -34,7 +34,7 @@ describe("the dwarven set", { timeout: 20_000 }, () => {
     const { world, scenario } = await readCampaign("azeroth", (path) => JSON.parse(readFileSync(new URL(`../public/data/${path}`, import.meta.url), "utf8")));
     const joined = { content: data.content, world: ensureCities(world), scenario: playAs(scenario, DWARVES) };
     expect(validateAll(joined.world, joined.content, joined.scenario).filter((i) => i.severity === "error")).toEqual([]);
-    expect(playableSeats(joined).map((s) => s.faction.id)).toEqual([HUMANS, DWARVES]);
+    expect(playableSeats(joined).map((s) => s.faction.id)).toEqual([HUMANS, DWARVES, "f_orgrimmar", "f_thunder_bluff"]);
     const engine = Engine.newGame(joined);
     months(engine, 2);
     expect(engine.state.player).toBe(DWARVES);

@@ -21,6 +21,7 @@ PORTS = {
         "s_ruttheran_village": 1, "s_valaars_berth": 1, "s_auberdine": 2, "s_zoram_strand": 1, "s_bay_of_storms": 1,
         "s_echo_isles": 1, "s_ratchet": 2, "s_theramore_isle": 2, "s_tidefury_cove": 1, "s_feathermoon_stronghold": 1,
         "s_shadowprey_village": 1, "s_steamwheedle_port": 2, "s_lost_rigger_cove": 1,
+        "s_dranoshar_yards": 2,
     },
 }
 # The strait between Durotar and the southern Barrens: Ratchet and the Merchant Coast lie on it.

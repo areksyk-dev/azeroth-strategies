@@ -711,6 +711,7 @@ export class DelveSystem {
     place.ready = e.state.tick + (end === "done" ? rules.readyDays.done + rules.readyDays.donePerLevel * d.level : rules.readyDays.early);
     if (end === "done") {
       place.cleared++;
+      e.races.warpath.deed(f.id, "dungeon", d.city);
       run.xp += Math.round(storyXp(d.level) * d.stories * 0.5);
     }
     const party = this.party(f.id, u.id);

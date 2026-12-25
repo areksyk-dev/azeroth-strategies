@@ -692,6 +692,7 @@ export class RaidSystem {
       if (f.id !== e.state.player) delete run.report;
       return;
     }
+    e.races.warpath.deed(f.id, "raid", raid.city);
     const heroic = run.difficulty === "heroic", last = run.boss === raid.bosses.length - 1;
     const strength = raid.power * (heroic ? 1.6 : 1);
     lines.push(...this.teach(f, survivors, bossXp(run.boss, heroic)));

@@ -1,12 +1,14 @@
 import {
   canonicalBuilding, HUMAN, raceBuilding, raceBuildings, raceOfFaction,
-  type ClanDef, type DeepEffect, type DeepEventDef, type DeepOptionDef, type DeepStance, type DeepTierDef, type RaceBonus, type RaceDef,
+  type ClanDef, type DeepEffect, type DeepEventDef, type DeepOptionDef, type DeepStance, type DeepTierDef, type RaceBonus, type RaceDef, type RealmEvents,
 } from "../data/races";
 import type { BonusTarget } from "../data/research";
 import type { BuildingDef, ContentDef, Id, ResourceBag } from "../data/types";
 import { nextRandom, type CommandResult, type Engine } from "./engine";
 import { leaderBonus } from "./leaders";
 import { EstateSystem, type EstateCommand } from "./estates";
+import { EarthSystem, type EarthCommand } from "./earth";
+import { WarpathSystem, type WarpathCommand } from "./warpath";
 import type { Workplace } from "./pop";
 import { addBag, canAfford, type CityState, type DeepState, type FactionState, type Project } from "./state";
 
@@ -15,9 +17,11 @@ export type RaceCommand =
   | { type: "deepStance"; faction: Id; city: Id; stance: DeepStance }
   | { type: "deepChoice"; faction: Id; notice: number; option: number }
   | { type: "leadClan"; faction: Id; clan: Id }
-  | EstateCommand;
+  | EstateCommand
+  | WarpathCommand
+  | EarthCommand;
 
-/** Anything that waits for a decision: what stirs in the deeps, or a petition of the estates. */
+/** Anything that waits for a decision: what stirs in the deeps, a petition of the estates, a matter of the whole realm. */
 type Question = { id: Id; title: string; text: string; options: DeepOptionDef[] };
 
 /** Workplace id of the diggers in the deeps (not a building). */
@@ -47,16 +51,21 @@ export function convertProjects(content: ContentDef, race: Id, projects: Project
 /**
  * What sets the races apart: their traits, their building sets, the dwarves' two own systems,
  * the deeps (halls dug under a town, richer and more dangerous the lower they go) and the clan moot,
- * and the humans' estates (sim/estates.ts).
+ * the humans' estates (sim/estates.ts), the orcs' warpath (sim/warpath.ts) and the tauren's
+ * bond with the earth (sim/earth.ts).
  */
 export class RaceSystem {
   private readonly raceByFaction = new Map<Id, RaceDef | undefined>();
   private readonly buildingsByRace = new Map<Id, BuildingDef[]>();
 
   readonly estates: EstateSystem;
+  readonly warpath: WarpathSystem;
+  readonly earth: EarthSystem;
 
   constructor(private readonly engine: Engine) {
     this.estates = new EstateSystem(engine);
+    this.warpath = new WarpathSystem(engine);
+    this.earth = new EarthSystem(engine);
   }
 
   private get content() {
@@ -100,7 +109,7 @@ export class RaceSystem {
   private sets(faction: Id): { name: string; bonuses: RaceBonus[] }[] {
     const race = this.of(faction);
     const clan = this.clan(faction);
-    return race ? [...race.traits, ...(clan ? [clan] : []), ...this.estates.sets(faction)] : [];
+    return race ? [...race.traits, ...(clan ? [clan] : []), ...this.estates.sets(faction), ...this.warpath.sets(faction), ...this.earth.sets(faction)] : [];
   }
 
   bonus(faction: Id, target: BonusTarget): number {
@@ -131,7 +140,12 @@ export class RaceSystem {
   takeOver(city: Id) {
     const cs = this.engine.state.cities[city];
     // A charter was the old crown's word.
-    if (cs) delete cs.charter;
+    if (cs) {
+      delete cs.charter;
+      // So were the trophies and the totem of its people.
+      delete cs.trophies;
+      delete cs.totem;
+    }
     if (cs?.owner && this.content.races) convertBuildings(this.content, this.id(cs.owner), cs);
   }
 
@@ -254,13 +268,18 @@ export class RaceSystem {
   }
 
   event(faction: Id, id: Id): Question | undefined {
-    return this.of(faction)?.deeps?.events.find((ev) => ev.id === id) ?? this.estates.petition(faction, id);
+    return this.of(faction)?.deeps?.events.find((ev) => ev.id === id) ?? this.estates.petition(faction, id)
+      ?? this.warpath.event(faction, id) ?? this.earth.event(faction, id);
   }
 
   monthly(faction: Id) {
     const e = this.engine;
     const f = e.state.factions[faction];
-    if (f) this.estates.monthly(f);
+    if (f) {
+      this.estates.monthly(f);
+      this.warpath.monthly(f);
+      this.earth.monthly(f);
+    }
     const def = this.of(faction)?.deeps;
     if (!f || !def) return;
     for (const city of e.owned(faction)) {
@@ -286,6 +305,37 @@ export class RaceSystem {
     deep.quiet = QUIET_MONTHS;
     if (ev.once) (deep.seen ??= []).push(ev.id);
     this.ask(f, city, ev);
+  }
+
+  /** What a town yields each month by its people's own custom: a charter, trophies or totems. */
+  customOutput(city: Id): ResourceBag {
+    const owner = this.engine.state.cities[city]?.owner;
+    const race = owner ? this.of(owner) : undefined;
+    return race?.warpath ? this.warpath.output(city) : race?.earth ? this.earth.output(city) : this.estates.output(city);
+  }
+
+  customName(faction: Id): string {
+    const race = this.of(faction);
+    return race?.warpath ? "Słupy trofeów" : race?.earth ? "Totemy żywiołów" : "Przywileje miejskie";
+  }
+
+  /** Now and then something comes up for the whole realm. `value`: where its meter stands. */
+  stirRealm(f: FactionState, events: RealmEvents, memory: { quiet?: number; seen?: Id[] }, value: number) {
+    const e = this.engine;
+    if (memory.quiet) {
+      memory.quiet--;
+      return;
+    }
+    const capital = e.capitalCity(f.id);
+    if (!capital || f.notices?.some((n) => n.deep) || nextRandom(e.state) >= events.chance) return;
+    const pool = events.list.filter((ev) => !(ev.once && memory.seen?.includes(ev.id))
+      && (ev.when === "low" ? value < events.low : ev.when === "high" ? value >= events.high : true));
+    let roll = nextRandom(e.state) * pool.reduce((sum, ev) => sum + ev.weight, 0);
+    const ev = pool.find((x) => (roll -= x.weight) < 0);
+    if (!ev) return;
+    memory.quiet = events.quietMonths;
+    if (ev.once) (memory.seen ??= []).push(ev.id);
+    this.ask(f, capital, ev);
   }
 
   /** Puts a question to the player; a computer realm answers at once with what it can afford. */
@@ -319,7 +369,8 @@ export class RaceSystem {
     const outcome = won ? choice.success : choice.failure!;
     const lines = outcome.effects.flatMap((fx) => this.applyEffect(f, city, fx));
     const c = e.cityById.get(city)!;
-    e.log(f.id, `${this.estates.petition(f.id, ev.id) ? "Dwór" : `Głębie pod ${c.name}`}: ${ev.title}. ${choice.label}.`, c.region);
+    const place = this.estates.petition(f.id, ev.id) ? "Dwór" : this.warpath.event(f.id, ev.id) ? "Klany" : this.earth.event(f.id, ev.id) ? "Starsi" : `Głębie pod ${c.name}`;
+    e.log(f.id, `${place}: ${ev.title}. ${choice.label}.`, c.region);
     return { text: outcome.text, lines };
   }
 
@@ -333,12 +384,21 @@ export class RaceSystem {
         return [`${fx.amount > 0 ? "+" : ""}${fx.amount} niepokoju głębi`];
       }
       case "people": {
-        const lost = Math.min(cs.pop, Math.ceil(cs.pop * fx.share));
+        // A negative share: people come to stay.
+        const lost = fx.share < 0 ? -Math.ceil(cs.pop * -fx.share) : Math.min(cs.pop, Math.ceil(cs.pop * fx.share));
         cs.pop -= lost;
-        return lost ? [`-${lost} mieszkańców`] : [];
+        return lost ? [`${lost > 0 ? "-" : "+"}${Math.abs(lost)} mieszkańców`] : [];
       }
       case "favour":
         return this.estates.shift(f, fx.estate, fx.amount);
+      case "blood":
+        return this.warpath.shiftBlood(f, fx.amount);
+      case "glory":
+        return this.warpath.shiftGlory(f, fx.amount);
+      case "trophy":
+        return this.warpath.addTrophy(f, fx.trophy);
+      case "harmony":
+        return this.earth.shift(f, fx.amount);
       case "collapse":
         if (!cs.deep) return [];
         if (--cs.deep.level <= 0) delete cs.deep;
@@ -353,6 +413,19 @@ export class RaceSystem {
   apply(cmd: RaceCommand): CommandResult {
     const e = this.engine;
     const f = e.state.factions[cmd.faction];
+    switch (cmd.type) {
+      case "warCry":
+      case "warCustom":
+      case "hangTrophy":
+      case "takeTrophy":
+      case "meltTrophy":
+        return this.warpath.apply(cmd);
+      case "holdRite":
+      case "repeatRites":
+      case "wayOfLife":
+      case "raiseTotem":
+        return this.earth.apply(cmd);
+    }
     if (cmd.type === "deepen") {
       const r = this.canDelve(cmd.faction, cmd.city, cmd.unit);
       if (!r.ok) return r;
@@ -404,6 +477,8 @@ export class RaceSystem {
       this.apply({ type: "leadClan", faction, clan: list[Math.floor(nextRandom(e.state) * list.length)].id });
     }
     this.estates.aiTurn(faction);
+    this.warpath.aiTurn(faction);
+    this.earth.aiTurn(faction);
     if (!race?.deeps) return false;
     for (const city of e.owned(faction)) {
       const deep = this.deep(city);

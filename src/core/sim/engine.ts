@@ -141,6 +141,9 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       if (rid === f.capital && !engine.isCrossroads(c.id)) for (const b of engine.races.buildings(f.id)) if (b.trains) cities[c.id].buildings.push(b.id);
     }
     engine.research.initialize(factions[f.id], true);
+    // The harbour a realm begins with: its yard and the ships already lying there.
+    if (f.harbor && cities[f.harbor.city]?.owner === f.id)
+      engine.naval.state.ports[f.harbor.city] = { yard: f.harbor.yard, ships: { ...f.harbor.ships }, orders: [], offers: [], nextOffer: 1 };
     const cap = engine.capitalCity(f.id);
     if (cap) {
       const lid = state.nextId++;
@@ -260,7 +263,10 @@ export class Engine {
   }
 
   static newGame(data: GameData): Engine {
-    return new Engine(data, createInitialState(data.world, data.content, data.scenario));
+    const engine = new Engine(data, createInitialState(data.world, data.content, data.scenario));
+    // Old enemies and allies know each other from the first day.
+    if (data.content.diplomacy?.start) void engine.diplomacy.state;
+    return engine;
   }
 
   // ---------------------------------------------------------------- queries
@@ -1182,12 +1188,11 @@ export class Engine {
   armyMarchBonus(unit: Unit) {
     const general = this.unitLeader(unit);
     if (unit.kind !== "army") return 0;
-    return (general ? leaderRank(general).level * .04 : 0) + this.raids.bonus(this.state.factions[unit.faction], "march");
+    return (general ? leaderRank(general).level * .04 : 0) + this.bonus(unit.faction, "march");
   }
 
   private legDays(unit: Unit, cost: number) {
-    const speed = 1 + leaderBonus(this.unitLeader(unit), "travel") + this.armyMarchBonus(unit)
-      + (unit.kind === "army" ? this.races.bonus(unit.faction, "march") + this.diplomacy.senate.bonus(unit.faction, "march") : 0);
+    const speed = 1 + leaderBonus(this.unitLeader(unit), "travel") + this.armyMarchBonus(unit);
     return Math.max(1, Math.round(cost * (this.content.rules.unitDaysFactor ?? 1) / speed));
   }
 
@@ -1327,7 +1332,9 @@ export class Engine {
       };
       const governor = this.governor(cid);
       const specialization = citySpecializations[cs.specialization ?? "balanced"];
+      const totems = this.races.earth.share(cid);
       const boostLocal = (bag: ResourceBag, district?: Id | null) => {
+        for (const id of Object.keys(bag)) if (totems.all || totems[id]) bag[id] = (bag[id] ?? 0) * (1 + (totems.all ?? 0) + (totems[id] ?? 0));
         const specialized = !!specialization.district && !!district && this.races.role(district) === specialization.district;
         for (const id of specialized ? Object.keys(bag) : specialization.resources) if (bag[id]) bag[id] *= 1 + specializationBonus;
         if (bag.gold) bag.gold *= 1 + leaderBonus(governor, "gold");
@@ -1389,7 +1396,7 @@ export class Engine {
       }
       const localDeeps: Record<Id, number> = { ...this.races.output(cid, places) as Record<Id, number> };
       for (const id of Object.keys(localDeeps)) localDeeps[id] *= this.wilds.outputShare(cid);
-      const localCharter: Record<Id, number> = { ...this.races.estates.output(cid) as Record<Id, number> };
+      const localCharter: Record<Id, number> = { ...this.races.customOutput(cid) as Record<Id, number> };
       suitLand(localProduction);
       suitLand(localDistricts);
       boost(localProduction);
@@ -1428,13 +1435,15 @@ export class Engine {
     if (Object.keys(ports).length) lines.push({ label: "Handel w portach (stały dochód)", bag: ports });
     if (Object.keys(districtProduction).length) lines.push({ label: "Produkcja dzielnic (według obsady)", bag: districtProduction });
     if (Object.keys(deepProduction).length) lines.push({ label: "Wydobycie z Głębi (według obsady)", bag: deepProduction });
-    if (Object.keys(charterProduction).length) lines.push({ label: "Przywileje miejskie", bag: charterProduction });
+    if (Object.keys(charterProduction).length) lines.push({ label: this.races.customName(faction), bag: charterProduction });
     const military = this.militaryCapacity(faction);
     if (military.used) lines.push({ label: "Utrzymanie armii", bag: { gold: -military.used * (1 - Math.min(MAX_UPKEEP_SAVING, this.bonus(faction, "upkeep"))) } });
     if (military.surcharge > 0) lines.push({
       label: "Przekroczenie limitu wojskowego",
       bag: { gold: -military.used * military.surcharge },
     });
+    const custom = this.races.warpath.custom(faction);
+    if (custom && Object.keys(custom.upkeep).length) lines.push({ label: custom.name, bag: { ...custom.upkeep } });
     lines.push(...this.wilds.incomeLines(faction));
     const fleet = this.naval.upkeep(faction);
     if (fleet) lines.push({ label: "Utrzymanie okrętów", bag: { gold: -fleet } });
@@ -1772,6 +1781,15 @@ export class Engine {
       case "voteLaw":
       case "repealLaw":
       case "grantCharter":
+      case "warCry":
+      case "warCustom":
+      case "hangTrophy":
+      case "takeTrophy":
+      case "meltTrophy":
+      case "holdRite":
+      case "repeatRites":
+      case "wayOfLife":
+      case "raiseTotem":
         return this.races.apply(cmd);
       case "slay":
       case "assault":

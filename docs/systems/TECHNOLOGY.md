@@ -1,13 +1,15 @@
 # Technologie i badania
 
-Drzewo jest jedno dla wszystkich i ma 1019 wspólnych kart. Do tego każda rasa ma własne karty, których nikt inny nie zbada: ludzie 281, krasnoludy 251. Gracz widzi więc 1300 kart jako ludzie i 1270 jako krasnoludy. Dziedziny mają po osiem poziomów. [Katalog technologii](TECHNOLOGY_CATALOG.md) wymienia wszystkie.
+Drzewo jest jedno dla wszystkich i ma 1019 wspólnych kart. Do tego każda rasa ma własne karty, których nikt inny nie zbada: ludzie 298, krasnoludy, orkowie i taureni po 251. Gracz widzi więc 1317 kart jako ludzie i 1270 w każdej innej rasie. Dziedziny mają po osiem poziomów. [Katalog technologii](TECHNOLOGY_CATALOG.md) wymienia wszystkie.
 
 ## Co wspólne, co rasowe
 
-- **Tylko ludzie:** Parliament, Town Charters, Chivalry, Church Militant, Conjuration, High Masonry, Royal Arsenal, a z dawnych gałęzi Arcana, The Light, Battle Magic, Dreamlore, Verdant Magic, Agriculture, Orchard Engineering, Siege Engines, Military Organization, Hunter Tactics, Warlock Studies, Druidic Lore i obie gałęzie przełamywania ekwipunku.
+- **Tylko ludzie:** Parliament, Town Charters, Chivalry, Church Militant, Conjuration, High Masonry, Royal Arsenal, Brightsilver Craft, a z dawnych gałęzi Arcana, The Light, Battle Magic, Dreamlore, Verdant Magic, Agriculture, Orchard Engineering, Siege Engines, Military Organization, Hunter Tactics, Warlock Studies, Druidic Lore i obie gałęzie przełamywania ekwipunku.
 - **Tylko krasnoludy:** Blackpowder, Runecraft, Deep Delving, Ancestral Voices, Brewing and Feasts, Clan Moot, Steamworks, Stoneshaping, Vault Keeping oraz Stormcalling, War Shamanism, Hearth Rites, Cavern Farming, Bombards i Clan Musters.
+- **Tylko orkowie:** The Warpath, Songs of Glory, Wolf Kennels, Red Forges, Palisades and Spikes, Law of the Arena, Spirit Wolves, War Paint, Wrecking Crews oraz Shamanism, Spirit Mending, War Drums, Boar Herding, Demolition i Warbands.
+- **Tylko taureni:** The Great Circle, Totemcraft, Wild Shapes, The Great Herds, Lodge Building, Ancestral Herbs, Paths of the Wanderers, Council of Elders, Hide and Horn oraz Sky Reading, Earthmending, Thunder Calling, Plains Gathering, Falling Stones i Braves of the Plains.
 - Reszta jest wspólna i ma te same nazwy u każdej rasy. W danych gałęzie ze wspólnego pliku zastrzeżone dla rasy wymienia `research.exclusive`, a własne odmiany `research.variants`.
-- Ludy bez własnego zestawu (np. Undercity, Orgrimmar) korzystają na razie z kart ludzi.
+- Ludy bez własnego zestawu (np. Undercity, Darnassus) korzystają na razie z kart ludzi.
 
 ## Rodzaje kart
 
