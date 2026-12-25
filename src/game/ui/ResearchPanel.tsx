@@ -102,9 +102,6 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
   const slot = state.slots[area];
   const active = slot.active ? technology(slot.active) : undefined;
   const choices = engine.research.options(faction, area);
-  const drawn = new Set(slot.cards);
-  const drawnChoices = choices.filter((tech) => drawn.has(tech.id));
-  const extraChoices = choices.filter((tech) => !drawn.has(tech.id));
   const completed = new Set(state.completed);
   const previousTier = rules.previousTier;
   const chosen = selectedId ? technology(selectedId) : undefined;
@@ -133,8 +130,6 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
       {tech.kind === "repeatable" && <span data-kind="repeatable">Bez końca{times ? ` · ukończono ${times}×` : ""}</span>}
     </span>;
   }
-
-  const research = (technology: Id | null) => onCommand({ type: "research", faction: faction.id, field: area, technology });
 
   function prerequisites(ids: Id[]) {
     return <ul className="research-prerequisites">
@@ -182,28 +177,56 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
     );
   }
 
-  function choiceCard(tech: TechnologyDef) {
-    const progress = slot.progress[tech.id] ?? 0;
-    const researching = active?.id === tech.id;
+  /** One offer or the study in hand: its picture, what it gives, what it costs and how long it will take. */
+  function row(id: ResearchField, tech: TechnologyDef, extra = false) {
+    const branchSlot = state.slots[id], progress = branchSlot.progress[tech.id] ?? 0, cost = engine.research.cost(faction, tech);
+    const researching = branchSlot.active === tech.id;
+    const income = faction.income[RESEARCH_FIELDS[id].resource] ?? 0, banked = faction.resources[RESEARCH_FIELDS[id].resource] ?? 0;
+    const months = income > 0 ? Math.max(1, Math.ceil((cost - progress - banked) / income)) : null;
     return (
-      <article className="research-choice" key={tech.id}>
+      <article className={researching ? "tech-row active" : "tech-row"} key={tech.id}>
         <ResearchArtwork technology={tech} />
-        <div className="research-choice-body parchment">
-          <p>{tech.branch} · Poziom {researchTiers[tech.tier - 1]}</p>
+        <div className="tech-row-body">
           <h4>{tech.name}</h4>
+          <p>{tech.branch} · Poziom {researchTiers[tech.tier - 1]}{extra ? " · dodatkowe" : ""}</p>
           {badges(tech)}
           <ul>{technologyEffects(tech, data, race).map((label, index) => <li key={index}>{label}</li>)}</ul>
-          <div className="research-detail-cost">
-            <Icon name={field.icon} size={17} color={field.color} />
-            <span>{researching || progress > 0 ? amount(progress) + " / " : ""}{engine.research.cost(faction, tech)} pkt</span>
+          <div className="tech-row-cost">
+            <Icon name={RESEARCH_FIELDS[id].icon} size={14} color={RESEARCH_FIELDS[id].color} />
+            <span>{researching || progress > 0 ? amount(progress) + " / " : ""}{cost} pkt{months ? ` · ok. ${months} mies.` : " · brak dochodu"}</span>
           </div>
-          {researching && <progress aria-label="Postęp badania" value={progress} max={engine.research.cost(faction, tech)} />}
+          {researching && <progress aria-label="Postęp badania" value={progress} max={cost} />}
           <button type="button" className="research-action" aria-label={(researching ? "Wstrzymaj" : "Badaj") + " · " + tech.name}
-            onClick={() => research(researching ? null : tech.id)}>
-            {researching ? "Wstrzymaj" : progress > 0 ? "Wznów badanie" : "Rozpocznij badanie"}
+            onClick={() => onCommand({ type: "research", faction: faction.id, field: id, technology: researching ? null : tech.id })}>
+            {researching ? "Wstrzymaj" : progress > 0 ? "Wznów" : "Badaj"}
           </button>
         </div>
       </article>
+    );
+  }
+
+  /** The three fields side by side, each with what it studies now or what it may study next. */
+  function column(id: ResearchField) {
+    const item = RESEARCH_FIELDS[id], branchSlot = state.slots[id];
+    const current = branchSlot.active ? technology(branchSlot.active) : undefined;
+    const offered = current ? [] : engine.research.options(faction, id);
+    const cards = new Set(branchSlot.cards);
+    return (
+      <section className={id === area ? "tech-column focus" : "tech-column"} key={id} aria-label={item.name} style={{ "--field-color": item.color } as CSSProperties}>
+        <header>
+          <span className="research-field-emblem"><Icon name={item.icon} size={21} color={item.color} /></span>
+          <div>
+            <h3>{item.name}</h3>
+            <small>{amount(faction.resources[item.resource] ?? 0)} pkt · +{amount(faction.income[item.resource] ?? 0)}/mies.</small>
+          </div>
+        </header>
+        <div className="tech-column-body">
+          <h5>{current ? "Badane teraz" : "Wybierz technologię"}</h5>
+          {current ? row(id, current)
+            : offered.length ? [...offered.filter((tech) => cards.has(tech.id)).map((tech) => row(id, tech)), ...offered.filter((tech) => !cards.has(tech.id)).map((tech) => row(id, tech, true))]
+            : <p className="tech-empty">Brak nowych propozycji w tej dziedzinie.</p>}
+        </div>
+      </section>
     );
   }
 
@@ -214,7 +237,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
         <h2>Technologie</h2>
         <button type="button" className="city-icon-button" aria-label="Zamknij technologie" onClick={onClose}><Icon name="close" size={15} /></button>
       </header>
-      <nav className="research-areas" aria-label="Dziedziny badań">
+      {view === "tree" && <nav className="research-areas" aria-label="Dziedziny badań">
         {RESEARCH_AREAS.map((id) => {
           const item = RESEARCH_FIELDS[id];
           return (
@@ -224,7 +247,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
             </button>
           );
         })}
-      </nav>
+      </nav>}
       <div className="research-tools">
         <nav className="research-view" aria-label="Widok badań">
           <button type="button" aria-pressed={view === "choices"} onClick={() => setView("choices")}>Wybór badań</button>
@@ -248,22 +271,7 @@ export function ResearchPanel({ data, engine, initialArea = "magic", initialTech
             }} />
         </div>}
       </div>
-      {view === "choices" ? <div className={`research-board research-board-${area} research-selection`}>
-        {active ? <section className="research-selection-section" aria-label="Aktywne badanie">
-          <h3>Aktywne badanie</h3>
-          <div className="research-choice-grid">{choiceCard(active)}</div>
-        </section> : <>
-          <section className="research-selection-section" aria-label="Wylosowane propozycje">
-            <h3>Wybierz technologię</h3>
-            {drawnChoices.length ? <div className="research-choice-grid">{drawnChoices.map(choiceCard)}</div>
-              : <p>Brak nowych propozycji w tej dziedzinie.</p>}
-          </section>
-          {extraChoices.length > 0 && <section className="research-selection-section" aria-label="Badania dodatkowe">
-            <h3>Badania dodatkowe</h3>
-            <div className="research-choice-grid">{extraChoices.map(choiceCard)}</div>
-          </section>}
-        </>}
-      </div> : <div className="research-workspace">
+      {view === "choices" ? <div className="tech-columns">{RESEARCH_AREAS.map(column)}</div> : <div className="research-workspace">
         <div className={"research-board research-board-" + area}>
           {matches && <p className="research-result" role="status">{matches.size ? "Pasujące węzły · " + matches.size : "Brak pasujących technologii"}</p>}
           <ResearchGraph technologies={visibleTechnologies} selected={selected?.id} matches={matches} status={statuses} onSelect={onSelect} />

@@ -17,15 +17,15 @@
 .dip-head h3 { margin: 0; }
 .dip-head p { margin: 3px 0; }
 .dip-attitude { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.dip-attitude b { font-size: 17px; color: #512e16; }
+.dip-attitude b { font-size: 17px; color: #ffe0a0; }
 .dip-traits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .dip-chip { display: inline-block; padding: 2px 7px; border: 1px solid #a98d5a; border-radius: 10px; font-size: 12px; background: #2a211d; color: #f4e5c3; cursor: default; font-family: inherit; }
 button.dip-chip { cursor: pointer; }
-.parchment .dip-chip { background: #efe0bd; color: #3f2412; }
+.parchment .dip-chip { background: #46311f; color: #ffe0a0; }
 .dip-chip.pos { border-color: #5e8b3a; color: #b9e08f; }
 .dip-chip.neg { border-color: #b2442c; color: #ffb39c; }
-.parchment .dip-chip.pos { color: #2f5a17; }
-.parchment .dip-chip.neg { color: #8e1d0b; }
+.parchment .dip-chip.pos { color: #a9d68c; }
+.parchment .dip-chip.neg { color: #ff9f87; }
 .dip-meters { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 8px; }
 .dip-meter { padding: 7px 9px; border: 1px solid #6e5432; background: linear-gradient(#2a211b, #1b1512); color: #f1e2c0; }
 .dip-meter-head { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
@@ -41,17 +41,17 @@ button.dip-chip { cursor: pointer; }
 .dip-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px dotted rgba(216, 179, 106, .25); }
 .dip-lines .pos { color: #9fd270; }
 .dip-lines .neg { color: #ff977c; }
-.parchment .dip-lines .pos { color: #345720; }
-.parchment .dip-lines .neg { color: #852818; }
+.parchment .dip-lines .pos { color: #a9d68c; }
+.parchment .dip-lines .neg { color: #ff9f87; }
 .dip-total { font-weight: bold; border-top: 1px solid rgba(216, 179, 106, .6); }
 .dip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dip-row label { display: flex; gap: 6px; align-items: center; color: #f1e2c0; }
-.parchment .dip-row label { color: #3f2412; }
+.parchment .dip-row label { color: #ffe0a0; }
 .dip-row select, .dip-envoy select, .dip-action select { padding: 4px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
 .dip-treaties, .dip-actions, .dip-pacts, .dip-wars, .dip-inbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 9px; }
 .dip-wars { grid-template-columns: 1fr; }
 .dip-treaty, .dip-action, .dip-pact, .dip-warcard, .dip-proposal, .dip-envoy { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid #977545; }
-.dip-treaty h4, .dip-action h4, .dip-pact h4, .dip-warcard h4, .dip-proposal h4, .dip-envoy h4, .dip-peace h4 { display: flex; gap: 6px; align-items: center; margin: 0; color: #512e16; }
+.dip-treaty h4, .dip-action h4, .dip-pact h4, .dip-warcard h4, .dip-proposal h4, .dip-envoy h4, .dip-peace h4 { display: flex; gap: 6px; align-items: center; margin: 0; color: #ffe0a0; }
 .dip-treaty p, .dip-action p, .dip-pact p, .dip-proposal p, .dip-warcard p { margin: 0; font-size: 13px; }
 .dip-envoy { margin-top: 9px; max-width: 420px; }
 .dip-favors { display: flex; gap: 6px; align-items: center; color: #f1e2c0; margin-bottom: 6px; }

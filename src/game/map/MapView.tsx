@@ -1323,9 +1323,7 @@ function RegionBar({ data, state, region, canEnter, onEnter, onElwynnMap }: { da
     <div className="region-bar">
       <div className="region-bar-text">
         <strong>{region.name}</strong>
-        <small title={parentArea?.climate}>{[area, terrain].filter(Boolean).join(" · ")}</small>
-        {region.note && <small className="region-bar-note">{region.note}</small>}
-        <small>{places.map((s) => s.name).join(", ")}</small>
+        <small title={[parentArea?.climate, region.note, places.map((s) => s.name).join(", ")].filter(Boolean).join("\n")}>{[area, terrain].filter(Boolean).join(" · ")}</small>
         <small>{factions.length ? factions.map((f) => <span key={f!.id}><span className="chip" style={{ background: f!.color }} /> {f!.name} </span>) : "Ziemia niczyja"}</small>
       </div>
       <div className="region-bar-actions">

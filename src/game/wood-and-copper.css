@@ -72,8 +72,6 @@
 
 .game :is(.city-sidebar, .research-detail) { border-left-color: #a26b4a; }
 .game :is(.city-queue, .research-detail section, .leadership-card) { border-color: #9c603b80; }
-.game .research-choice { border-color: #bd875f; }
-.game .research-choice-body { border-top-color: #966041; }
 
 .game :is(.btn, .action, .rbtn, .city-button, .research-action, .modal-actions > button):not(:disabled) {
   color: #ffe8c8;

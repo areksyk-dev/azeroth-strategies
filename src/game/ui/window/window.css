@@ -1,0 +1,62 @@
+/* One window for every side panel, in the look of the raid window: dark ground, a header picture, separate gold-edged modules. */
+.leftpanel > .gwin { pointer-events: auto; }
+.gwin { display: flex; flex-direction: column; max-height: 100%; height: 100%; overflow: hidden; color: #eadcc0; background: #100d0d; container-type: inline-size; }
+.gwin-medium { width: min(660px, calc(100vw - var(--panel-left) - 12px)); }
+.gwin-wide { width: min(860px, calc(100vw - var(--panel-left) - 12px)); }
+.gwin-bar { justify-content: flex-start; flex: none; padding: 5px 12px; }
+.gwin-bar h2 { margin: 0; font-size: 15px; font-weight: 400; }
+.gwin-bar .x { position: absolute; right: 6px; top: 4px; z-index: 4; }
+.gwin-cols { display: grid; grid-template-columns: 188px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; }
+.gwin-cols.single { grid-template-columns: minmax(0, 1fr); }
+.gwin-rail { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; padding: 8px; border-right: 1px solid #6d522e; background: #171212; }
+.gwin-tab { display: grid; flex: none; gap: 2px; padding: 8px 10px; text-align: left; cursor: pointer; color: #e6d5b5; border: 1px solid #4a3a2a; border-left: 3px solid #6d522e; border-radius: 4px; background: linear-gradient(120deg, #2b201c, #17110f); }
+.gwin-tab b { font-weight: 400; font-size: 14px; color: #fff0cf; }
+.gwin-tab small { font-size: 11px; color: #bca888; }
+.gwin-tab:hover { border-color: #a9854c; }
+.gwin-tab[aria-pressed="true"] { border-color: #ffd77a; background: linear-gradient(120deg, #4a3320, #221712); box-shadow: 0 0 10px #ffd77a40; }
+.gwin-meter { display: block; height: 3px; border-radius: 2px; background: #000a; }
+.gwin-meter span { display: block; height: 100%; border-radius: 2px; background: #e8ba6e; }
+.gwin-view { overflow-y: auto; min-width: 0; }
+.gwin-hero { --hero: #8a6a3a; position: relative; padding: 16px 20px 14px; border-bottom: 1px solid color-mix(in srgb, var(--hero) 70%, #c9a15a);
+  background: radial-gradient(ellipse at 82% 0%, color-mix(in srgb, var(--hero) 55%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--hero) 28%, #17110f), #100d0d); }
+.gwin-hero h3 { margin: 0; font-size: 27px; font-weight: 400; color: #fff0cf; text-shadow: 0 2px 6px #000; overflow-wrap: anywhere; }
+.gwin-hero p { margin: 3px 0 0; font-size: 13px; font-style: italic; color: #cdbb98; }
+.gwin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 12px 0 0; }
+.gwin-stats > div { padding: 6px 10px; border: 1px solid #7b643c; border-radius: 4px; background: #0d0a0acc; }
+.gwin-stats dt { font-size: 11px; color: #bca888; }
+.gwin-stats dd { margin: 0; font-size: 17px; color: #ffe6ad; overflow-wrap: anywhere; }
+.gwin-stats small { display: block; font-size: 11px; color: #bca888; }
+.gwin-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; padding: 10px 14px 0; }
+.gwin-actions .action, .gwin-actions .btn { margin: 0; }
+.gwin-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; padding: 12px 14px 18px; }
+.gwin-module { min-width: 0; padding: 10px 12px; border: 1px solid #5f4a30; border-radius: 5px; background: linear-gradient(180deg, #221a18, #171212); }
+.gwin-module.wide, .gwin-body > .wide { grid-column: 1 / -1; }
+.gwin-module > h4 { margin: 0 0 8px; padding-bottom: 4px; font-size: 15px; font-weight: 400; color: #ffe0a0; border-bottom: 1px solid; border-image: linear-gradient(90deg, #c9a15a, transparent) 1; }
+.gwin-module p { margin: 4px 0; }
+.gwin-module .list li { border-bottom-color: #c9a15a26; }
+.gwin .muted { color: #b9a78a; }
+@container (max-width: 560px) {
+  .gwin-body { grid-template-columns: minmax(0, 1fr); }
+  .gwin-cols { grid-template-columns: 130px minmax(0, 1fr); }
+  .gwin-cols.single { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Stock and monthly flow of the realm, one row per good. */
+.realm-stock { width: 100%; border-collapse: collapse; font-size: 13px; }
+.realm-stock th { font-weight: 400; font-size: 11px; color: #bca888; text-align: right; padding: 2px 6px; }
+.realm-stock th:first-child, .realm-stock td:first-child { text-align: left; }
+.realm-stock td { padding: 3px 6px; text-align: right; border-top: 1px solid #c9a15a22; }
+.realm-line { display: grid; gap: 2px; padding: 5px 0; border-top: 1px solid #c9a15a22; font-size: 13px; }
+
+.chronicle-entry { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid #c9a15a22; }
+.chronicle-entry button { text-align: left; }
+
+/* The other big windows share the same dark modules instead of paper cards. */
+.game :is(.diplomacy-panel, .army-panel, .fleet-panel, .delve-panel, .leadership-panel, .trade-panel, .armory-panel, .research-panel, .city-panel) .parchment,
+.game :is(.diplomacy-panel, .army-panel, .fleet-panel, .delve-panel, .leadership-panel, .trade-panel, .armory-panel).parchment {
+  --ink-brown: #eadcc0;
+  color: #eadcc0;
+  background: linear-gradient(180deg, #2a201c, #181213);
+  border-color: #7b643c;
+  box-shadow: inset 0 0 0 1px #0007, 0 2px 8px #0007;
+}

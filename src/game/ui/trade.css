@@ -33,7 +33,7 @@
 .trade-months { display: flex; align-items: center; gap: 8px; color: #f1e2c0; }
 .trade-verdict { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid #977545; }
 .trade-verdict h3, .trade-verdict p { margin: 0; }
-.trade-verdict h3 { color: #512e16; }
-.trade-verdict .neg { color: #852818; }
+.trade-verdict h3 { color: #ffe0a0; }
+.trade-verdict .neg { color: #ff9f87; }
 .trade-terms { max-width: 460px; color: #e9d9b4; }
 @media (max-width: 760px) { .trade-sides { grid-template-columns: 1fr; } }
