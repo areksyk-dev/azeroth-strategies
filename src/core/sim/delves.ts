@@ -1,4 +1,4 @@
-import { HERO_ROLES, PARTY, RARITIES, SKILLS, SLOTS, STATS, type DelveEffect, type DelvesDef, type DelveStory, type GearDef, type HeroRole, type HeroSpecDef, type Skill, type Slot, type Stat } from "../data/delves";
+import { HERO_ROLES, PARTY, RARITIES, SKILLS, SLOTS, STATS, type DelveEffect, type DelvesDef, type DelveStory, type GearDef, type HeroClassDef, type HeroRaceDef, type HeroRole, type HeroSpecDef, type PerkKind, type Skill, type Slot, type Stat } from "../data/delves";
 import type { StoryChoice } from "../data/stories";
 import type { Id, ResourceBag } from "../data/types";
 import type { DigStageDef, DungeonDef, WildEffect } from "../data/wilds";
@@ -43,6 +43,8 @@ export class DelveSystem {
   readonly def: DelvesDef | undefined;
   readonly itemById: ReadonlyMap<Id, GearDef>;
   readonly specById: ReadonlyMap<Id, HeroSpecDef>;
+  readonly classById: ReadonlyMap<Id, HeroClassDef>;
+  readonly raceById: ReadonlyMap<Id, HeroRaceDef>;
   private readonly books = new Map<Id, StoryBook<DelveEffect>>();
   private readonly pars = new Map<number, Record<Skill, number> & { vigor: number }>();
 
@@ -50,6 +52,8 @@ export class DelveSystem {
     this.def = engine.content.delves;
     this.itemById = new Map(this.def?.items.map((i) => [i.id, i]));
     this.specById = new Map(this.def?.specs.map((s) => [s.id, s]));
+    this.classById = new Map(this.def?.classes.map((c) => [c.id, c]));
+    this.raceById = new Map(this.def?.races.map((r) => [r.id, r]));
   }
 
   /** New game, or a save from before the parties: every scout party gets its five members. */
@@ -57,7 +61,11 @@ export class DelveSystem {
     if (!this.def) return;
     for (const fid of this.engine.state.factionOrder) {
       const f = this.engine.state.factions[fid];
-      if (!f || f.delves) continue;
+      if (!f) continue;
+      if (f.delves) {
+        this.renew(f);
+        continue;
+      }
       const d: FactionDelves = (f.delves = { heroes: [], spare: {}, told: {}, offers: [], places: {}, runs: [] });
       // Dungeons found under the old dig sites stay found.
       for (const id of Object.keys(f.digs ?? {})) d.places[id] = { ready: 0, cleared: 0 };
@@ -67,10 +75,29 @@ export class DelveSystem {
       const random = () => nextRandom(dice as Parameters<typeof nextRandom>[0]);
       for (const u of this.engine.unitsOf(fid).filter((x) => x.kind === "scout")) {
         this.addCaptain(f, u, random);
-        for (const role of ["tank", "healer", "dps", "dps"] as const) this.addHero(f, role, 1, random).unit = u.id;
+        for (const role of ["tank", "healer", "dps", "dps"] as const) this.addHero(f, role, 1, random, u.id).unit = u.id;
       }
       this.refreshOffers(f, random);
+      this.renew(f);
     }
+  }
+
+  /** Brings a save up to today's content: scouts from before the classes get one, known towns show their dungeons. */
+  private renew(f: FactionState) {
+    const d = f.delves!;
+    for (const h of [...d.heroes, ...d.offers.map((o) => o.hero)]) {
+      h.race ??= this.folk(f.id);
+      if (this.specById.has(h.spec)) continue;
+      const fits = this.def!.specs.filter((s) => s.role === h.role && this.raceById.get(h.race!)?.classes.includes(s.class));
+      h.spec = fits[h.id % fits.length].id;
+    }
+    for (const x of this.engine.wilds.dungeons) if (f.surveyed.includes(x.city)) d.places[x.id] ??= { ready: 0, cleared: 0 };
+  }
+
+  /** The people a realm is made of. */
+  folk(faction: Id): Id {
+    const named = (this.engine.scenario.factions.find((x) => x.id === faction) as { race?: Id } | undefined)?.race;
+    return [named, this.def?.folk[faction]].find((r) => r && this.raceById.has(r)) ?? "human";
   }
 
   // ------------------------------------------------------------- queries
@@ -136,13 +163,54 @@ export class DelveSystem {
     return Object.fromEntries(STATS.map((s) => [s, Math.round(heroPoints(level) * (share[s] ?? 0.04))])) as Record<Stat, number>;
   }
 
+  /** "krasnolud paladyn, obrońca" */
+  title(hero: Hero): string {
+    return `${this.raceById.get(hero.race ?? "")?.name ?? ""} ${this.classOf(hero)?.name.toLowerCase() ?? ""}, ${ROLE_NAMES[hero.role]}`.trim();
+  }
+
   /** One number for a hero, for lists: the sum of its stats. */
   heroPower(hero: Hero): number {
     return Object.values(this.heroStats(hero)).reduce((a, v) => a + v, 0);
   }
 
   skills(party: readonly Hero[]): Record<Skill, number> & { vigor: number } {
-    return this.measure(party.map((h) => ({ role: h.role, stats: this.heroStats(h) })));
+    const out = this.measure(party.map((h) => ({ role: h.role, stats: this.heroStats(h) })));
+    for (const s of SKILLS) out[s] *= 1 + this.classEdge(party, s);
+    return out;
+  }
+
+  classOf(hero: Hero): HeroClassDef | undefined {
+    return this.classById.get(this.specById.get(hero.spec)?.class ?? "");
+  }
+
+  /** What the classes of the party add to one skill (or take away), as a share. */
+  classEdge(party: readonly Hero[], skill: Skill): number {
+    const edge = this.def?.rules.classEdge ?? 0;
+    return party.reduce((a, h) => {
+      const c = this.classOf(h);
+      return a + (c?.strong.includes(skill) ? edge : 0) - (c?.weak.includes(skill) ? edge : 0);
+    }, 0);
+  }
+
+  /** Classes that feel at home in the place, and those that dread it. Each class counts once. */
+  placeEdge(party: readonly Hero[], tags: readonly Id[]): { chance: number; home: HeroClassDef[]; dread: HeroClassDef[] } {
+    const classes = [...new Set(party.map((h) => this.classOf(h)))].filter((c): c is HeroClassDef => !!c);
+    const home = classes.filter((c) => tags.includes(c.home)), dread = classes.filter((c) => tags.includes(c.dread));
+    return { chance: (home.length - dread.length) * (this.def?.rules.placeEdge ?? 0), home, dread };
+  }
+
+  /** The party's perk of this kind, if one of its classes has it. */
+  private perk(party: readonly Hero[], kind: PerkKind) {
+    return party.map((h) => this.classOf(h)?.perk).find((p) => p?.kind === kind);
+  }
+
+  /** What the party has against what the place expects, skill by skill; 1 = just right. */
+  private ratios(party: readonly Hero[], level: number): Record<Skill, number> {
+    const have = this.skills(party), par = this.par(level);
+    const out = Object.fromEntries(SKILLS.map((s) => [s, par[s] > 0 ? have[s] / par[s] : 1])) as Record<Skill, number>;
+    const adapt = this.perk(party, "adapt");
+    if (adapt) out[SKILLS.reduce((a, s) => (out[s] < out[a] ? s : a))] *= 1 + (adapt.amount ?? 0);
+    return out;
   }
 
   private measure(members: { role: HeroRole; stats: Record<Stat, number> }[]) {
@@ -185,17 +253,17 @@ export class DelveSystem {
     return par;
   }
 
-  /** Chance of one check for a party in a dungeon of this level. */
-  chance(party: readonly Hero[], level: number, choice: StoryChoice<DelveEffect>): number {
+  /** Chance of one check for a party in this dungeon. */
+  chance(party: readonly Hero[], d: Pick<DungeonDef, "level" | "tags">, choice: StoryChoice<DelveEffect>): number {
     if (!choice.check) return 1;
-    const skill = choice.check.skill as Skill;
-    return checkChance(this.skills(party)[skill], this.par(level)[skill], choice.check);
+    const ease = (choice.check.ease ?? 0) + this.placeEdge(party, d.tags).chance;
+    return checkChance(this.ratios(party, d.level)[choice.check.skill as Skill], 1, { ...choice.check, ease });
   }
 
   /** Chance of an average check there: how hard the dungeon is for this very party. */
-  outlook(party: readonly Hero[], level: number): number {
-    const have = this.skills(party), par = this.par(level);
-    return SKILLS.reduce((a, s) => a + checkChance(have[s], par[s]), 0) / SKILLS.length;
+  outlook(party: readonly Hero[], d: Pick<DungeonDef, "level" | "tags">): number {
+    const ratios = this.ratios(party, d.level), ease = this.placeEdge(party, d.tags).chance;
+    return SKILLS.reduce((a, s) => a + checkChance(ratios[s], 1, { ease }), 0) / SKILLS.length;
   }
 
   /** Every story that can happen in a dungeon: its own scenes and those of the shared pool. */
@@ -213,7 +281,7 @@ export class DelveSystem {
     const story = this.book(d).byId.get(run.story);
     if (!story) return undefined;
     const party = this.party(faction, unit);
-    return { run, dungeon: d, story, choices: this.book(d).choices(story, this.context(d, run)).map(({ index, choice }) => ({ index, choice, chance: this.chance(party, d.level, choice) })) };
+    return { run, dungeon: d, story, choices: this.book(d).choices(story, this.context(d, run)).map(({ index, choice }) => ({ index, choice, chance: this.chance(party, d, choice) })) };
   }
 
   private context(d: DungeonDef, run: DelveRun) {
@@ -422,7 +490,7 @@ export class DelveSystem {
         addBag(f.resources, offer.cost, -1);
         own.heroes.push(offer.hero);
         this.settle(f, offer.hero);
-        e.log(f.id, `Zatrudniono zwiadowcę: ${offer.hero.name} (${ROLE_NAMES[offer.hero.role]}, poziom ${offer.hero.level}).`);
+        e.log(f.id, `Zatrudniono zwiadowcę: ${offer.hero.name} (${this.title(offer.hero)}, poziom ${offer.hero.level}).`);
         return r;
       }
       case "assignHero": {
@@ -576,7 +644,7 @@ export class DelveSystem {
     // Safe choices often give nothing, so the captain dares a check that is likely enough.
     const daring = w.choices.filter((c) => c.choice.check && c.chance >= 0.5).sort((a, b) => b.chance - a.chance)[0];
     const index = run.condition < AUTO_CONDITION ? undefined
-      : daring?.index ?? this.book(w.dungeon).pick(w.story, this.context(w.dungeon, run), (c) => this.chance(party, w.dungeon.level, c), AUTO_CHANCE);
+      : daring?.index ?? this.book(w.dungeon).pick(w.story, this.context(w.dungeon, run), (c) => this.chance(party, w.dungeon, c), AUTO_CHANCE);
     const open = w.choices.find((c) => c.index === index);
     if (!open) return this.finish(f, run, "retreat");
     this.choose(f, run, open.choice, open.chance);
@@ -585,13 +653,35 @@ export class DelveSystem {
   private choose(f: FactionState, run: DelveRun, choice: StoryChoice<DelveEffect>, chance: number) {
     const d = this.dungeon(run.dungeon)!;
     const story = this.book(d).byId.get(run.story!)!;
-    const { success, outcome } = this.book(d).resolve(choice, chance, this.random, { level: d.level });
+    const party = this.party(f.id, run.unit);
+    /** Spends a once-per-run perk, if somebody has it. */
+    const spend = (kind: PerkKind) => {
+      const p = this.perk(party, kind);
+      if (!p || run.used?.includes(kind)) return undefined;
+      (run.used ??= []).push(kind);
+      return p;
+    };
+    const roll = () => this.book(d).resolve(choice, chance, this.random, { level: d.level });
+    let { success, outcome } = roll();
+    const again = !success && choice.check ? spend("reroll") : undefined;
+    if (again) ({ success, outcome } = roll());
     delete run.story;
     run.flags.push(...(outcome.flags ?? []));
     const lines = this.applyEffects(f, run, d, story, outcome.effects ?? []);
+    if (again) lines.unshift(`${again.name}: próba powtórzona`);
     run.xp += Math.round(storyXp(d.level) * (success ? 1 : 0.5));
     const mend = this.skills(this.party(f.id, run.unit)).mend / Math.max(1, this.par(d.level).mend);
-    if (run.condition > 0) run.condition = Math.min(100, run.condition + Math.round(4 * Math.min(1.5, mend)));
+    const stand = run.condition <= 0 ? spend("laststand") : undefined;
+    if (stand) {
+      run.condition = stand.amount ?? 1;
+      lines.push(`${stand.name}: drużyna wciąż stoi`);
+    }
+    const saved = run.condition > 0 && run.condition < 40 ? spend("rescue") : undefined;
+    if (saved) {
+      run.condition += saved.amount ?? 0;
+      lines.push(`${saved.name}: +${saved.amount} kondycji drużyny`);
+    }
+    if (run.condition > 0) run.condition = Math.min(100, run.condition + Math.round(4 * Math.min(1.5, mend)) + (this.perk(party, "mending")?.amount ?? 0));
     run.log.push({ title: story.title, success });
     run.last = { title: story.title, choice: choice.label, checked: !!choice.check, success, text: outcome.text, lines };
     if (run.condition <= 0) return this.finish(f, run, "defeat");
@@ -617,13 +707,17 @@ export class DelveSystem {
       place.cleared++;
       run.xp += Math.round(storyXp(d.level) * d.stories * 0.5);
     }
+    const party = this.party(f.id, u.id);
+    const trail = this.perk(party, "trail"), greed = this.perk(party, "gold"), pact = this.perk(party, "pact"), care = this.perk(party, "recovery");
+    if (trail) place.ready = e.state.tick + Math.round((place.ready - e.state.tick) * (1 - (trail.amount ?? 0)));
     const lines: string[] = [];
     if (run.last) lines.push(`Ostatnie wydarzenie „${run.last.title}”: ${run.last.text}`);
     if (end === "defeat") {
-      u.rest = Math.round(rules.restDays.base + rules.restDays.perLevel * d.level);
-      for (const k of Object.keys(run.haul)) run.haul[k] = Math.floor((run.haul[k] ?? 0) / 2);
-      lines.push(`Drużyna leczy rany przez ${u.rest} dni. Połowa zapasów z wyprawy przepadła, ale cały sprzęt ocalał.`);
+      u.rest = Math.round((rules.restDays.base + rules.restDays.perLevel * d.level) * (1 - (care?.amount ?? 0)));
+      if (!pact) for (const k of Object.keys(run.haul)) run.haul[k] = Math.floor((run.haul[k] ?? 0) / 2);
+      lines.push(`Drużyna leczy rany przez ${u.rest} dni${care ? ` (${care.name})` : ""}. ${pact ? `${pact.name}: zapasy z wyprawy ocalały, tak jak cały sprzęt.` : "Połowa zapasów z wyprawy przepadła, ale cały sprzęt ocalał."}`);
     }
+    for (const k of Object.keys(run.haul)) run.haul[k] = Math.round((run.haul[k] ?? 0) * (1 + (pact?.amount ?? 0) + (k === "gold" ? greed?.amount ?? 0 : 0)));
     addBag(f.resources, run.haul);
     lines.push(...e.wilds.bagText(run.haul));
     for (const id of run.items) {
@@ -697,7 +791,7 @@ export class DelveSystem {
       } else if (fx.kind === "scout") {
         const h = this.addHero(f, this.neededRole(f), Math.max(1, d.level - 1), this.random);
         this.settle(f, h);
-        lines.push(`Dołącza zwiadowca: ${h.name} (${ROLE_NAMES[h.role]}, poziom ${h.level})`);
+        lines.push(`Dołącza zwiadowca: ${h.name} (${this.title(h)}, poziom ${h.level})`);
       } else if (fx.kind === "general") {
         const name = this.freeName(f, this.random);
         const xp = [0, 12, 30, 54, 84][Math.min(4, Math.floor(d.level / 7))];
@@ -731,9 +825,18 @@ export class DelveSystem {
     return a + Math.floor(this.random() * (b - a + 1));
   }
 
-  private makeHero(f: FactionState, role: HeroRole, level: number, random: () => number): Hero {
-    const specs = this.def!.specs.filter((s) => s.role === role);
-    const hero: Hero = { id: this.engine.state.nextId++, name: this.freeName(f, random), role, spec: specs[Math.floor(random() * specs.length)].id, level: Math.min(level, this.def!.rules.maxLevel), xp: 0, gear: {} };
+  /** `unit`: one of the first five of a party, all of the realm's own people and each of another class if possible. */
+  private makeHero(f: FactionState, role: HeroRole, level: number, random: () => number, unit?: number): Hero {
+    const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
+    const teaches = (race: HeroRaceDef) => this.def!.specs.filter((s) => s.role === role && race.classes.includes(s.class));
+    const own = this.raceById.get(this.folk(f.id))!;
+    // Every third newcomer comes from a friendly people.
+    const guests = own.allies.map((id) => this.raceById.get(id)!).filter((r) => teaches(r).length);
+    const race = unit === undefined && guests.length && random() < 0.35 ? pick(guests) : own;
+    const present = new Set(unit === undefined ? [] : this.party(f.id, unit).map((h) => this.classOf(h)?.id));
+    const all = teaches(race), fresh = all.filter((s) => !present.has(s.class));
+    const spec = pick(fresh.length ? fresh : all);
+    const hero: Hero = { id: this.engine.state.nextId++, name: this.freeName(f, random, race.id), role, spec: spec.id, race: race.id, level: Math.min(level, this.def!.rules.maxLevel), xp: 0, gear: {} };
     // Nobody comes empty-handed: plain gear of their own level, in some of the slots.
     const plain = this.def!.items.filter((i) => i.role === role && !i.dungeon && i.level <= Math.max(1, level) && i.level > level - 4 && RARITIES.indexOf(i.rarity) <= 1);
     for (const slot of SLOTS) {
@@ -743,15 +846,15 @@ export class DelveSystem {
     return hero;
   }
 
-  private addHero(f: FactionState, role: HeroRole, level: number, random: () => number) {
-    const h = this.makeHero(f, role, level, random);
+  private addHero(f: FactionState, role: HeroRole, level: number, random: () => number, unit?: number) {
+    const h = this.makeHero(f, role, level, random, unit);
     f.delves!.heroes.push(h);
     return h;
   }
 
   private addCaptain(f: FactionState, u: Unit, random: () => number) {
     const leader = this.engine.unitLeader(u);
-    const h = this.addHero(f, "dps", leader ? 1 + (leaderRank(leader).level - 1) * 3 : 1, random);
+    const h = this.addHero(f, "dps", leader ? 1 + (leaderRank(leader).level - 1) * 3 : 1, random, u.id);
     h.unit = u.id;
     if (leader) (h.name = leader.name), (h.leader = leader.id);
   }
@@ -771,12 +874,14 @@ export class DelveSystem {
     return roles[Math.floor(this.random() * roles.length)];
   }
 
-  private freeName(f: FactionState, random: () => number): string {
-    const race = this.engine.scenario.factions.find((x) => x.id === f.id) as { race?: string } | undefined;
-    const names = (race?.race && this.def!.names[race.race]) || this.def!.names.default;
+  private freeName(f: FactionState, random: () => number, race = this.folk(f.id)): string {
+    const names = this.def!.names[race] ?? this.def!.names.default;
     const taken = new Set([...f.leaders.map((l) => l.name), ...f.delves!.heroes.map((h) => h.name), ...f.delves!.offers.map((o) => o.hero.name)]);
     const free = names.filter((n) => !taken.has(n));
-    const list = free.length ? free : names;
+    // Three Dunjas in one party would only confuse people.
+    const firsts = new Set([...taken].map((n) => n.split(" ")[0]));
+    const fresh = free.filter((n) => !firsts.has(n.split(" ")[0]));
+    const list = fresh.length ? fresh : free.length ? free : names;
     return list[Math.floor(random() * list.length)];
   }
 
@@ -812,7 +917,7 @@ export class DelveSystem {
       if (this.random() > 0.3) continue;
       const party = this.party(fid, u.id);
       const goal = this.found(fid).reverse().find((d) =>
-        this.outlook(party, d.level) >= 0.55 && this.canDelve(fid, d.id, u.id).ok && (u.at === d.city ? 0 : e.graph.path(u.at, d.city)?.days ?? Infinity) <= AI_DAYS);
+        this.outlook(party, d) >= 0.55 && this.canDelve(fid, d.id, u.id).ok && (u.at === d.city ? 0 : e.graph.path(u.at, d.city)?.days ?? Infinity) <= AI_DAYS);
       if (goal && this.apply({ type: "delve", faction: fid, dungeon: goal.id, unit: u.id, auto: true }).ok) return true;
     }
     return false;

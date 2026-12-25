@@ -19,6 +19,10 @@ const SKILL_NAMES: Record<Skill, string> = { fight: "walka", guard: "obrona", me
 const SLOT_NAMES: Record<Slot, string> = { weapon: "Broń", offhand: "Druga ręka", head: "Głowa", chest: "Tors", hands: "Dłonie", legs: "Nogi", amulet: "Amulet", ring: "Pierścień", charm: "Talizman" };
 const RARITY_NAMES: Record<Rarity, string> = { common: "pospolity", uncommon: "niezwykły", rare: "rzadki", epic: "epicki", legendary: "legendarny" };
 const ROLE_ICONS: Record<HeroRole, string> = { tank: "shield", healer: "heart", dps: "sword" };
+const CLASS_ICONS: Record<Id, string> = { warrior: "sword", paladin: "hammer", hunter: "bow", rogue: "dagger", priest: "sun", shaman: "bolt", mage: "snow", warlock: "flame", druid: "paw" };
+/** Kinds of dungeons, as the player reads them. */
+const PLACE_NAMES: Record<Id, string> = { cave: "jaskinie", keep: "twierdze", arcane: "miejsca magii", crypt: "krypty", temple: "świątynie", wild: "dzikie ostępy", water: "wody", fire: "ogień", cult: "siedziby kultów", machine: "maszyny", mine: "kopalnie" };
+const percent = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(x * 100))}%`;
 const SLOT_ICONS: Record<Slot, string> = { weapon: "sword", offhand: "shield", head: "helm", chest: "mail", hands: "glove", legs: "boot", amulet: "amulet", ring: "ring", charm: "crystal" };
 /** Slots without an item stay grey. */
 const EMPTY = "#8d8375";
@@ -94,7 +98,26 @@ function Face({ engine, hero, big }: { engine: Engine; hero: Hero; big?: boolean
   const leader = hero.leader === undefined ? undefined : engine.state.factions[engine.state.player].leaders.find((l) => l.id === hero.leader);
   return leader
     ? <HeroPortrait leader={leader} year={engine.state.date.year} className={big ? "delve-face big" : "delve-face"} />
-    : <span className={`delve-face role-${hero.role}${big ? " big" : ""}`}><Icon name={ROLE_ICONS[hero.role]} size={big ? 34 : 24} color="#f1d290" /></span>;
+    : <span className={`delve-face${big ? " big" : ""}`}><ClassIcon engine={engine} hero={hero} size={big ? 40 : 28} /></span>;
+}
+
+function ClassIcon({ engine, hero, size }: { engine: Engine; hero: Hero; size: number }) {
+  const c = engine.delves.classOf(hero);
+  return <Icon name={CLASS_ICONS[c?.id ?? ""] ?? ROLE_ICONS[hero.role]} size={size} color={c?.color ?? "#f1d290"} />;
+}
+
+/** What the class gives the party and what it costs. */
+function ClassNotes({ engine, hero }: { engine: Engine; hero: Hero }) {
+  const c = engine.delves.classOf(hero), rules = engine.delves.def!.rules;
+  if (!c) return null;
+  return (
+    <div className="delve-class">
+      <p>{c.description}</p>
+      <p><b>{c.perk.name}.</b> {c.perk.text}</p>
+      <p className="up"><b>Mocne strony:</b> {c.strong.map((s) => SKILL_NAMES[s]).join(" i ")} drużyny +{Math.round(rules.classEdge * 100)}%. Rodzaj dungeonu „{PLACE_NAMES[c.home]}”: szanse +{Math.round(rules.placeEdge * 100)} pkt proc.</p>
+      <p className="down"><b>Słabe strony:</b> {c.weak.map((s) => SKILL_NAMES[s]).join(" i ")} drużyny −{Math.round(rules.classEdge * 100)}%. Rodzaj dungeonu „{PLACE_NAMES[c.dread]}”: szanse −{Math.round(rules.placeEdge * 100)} pkt proc.</p>
+    </div>
+  );
 }
 
 function Parties({ data, engine, onCommand, onHero, onHire, onFocusUnit, onOpenHeroes }: { data: GameData; engine: Engine; onCommand: Send; onHero: (id: number) => void; onHire: () => void; onFocusUnit: (id: number) => void; onOpenHeroes: () => void }) {
@@ -138,7 +161,7 @@ function Assign({ engine, hero, onCommand }: { engine: Engine; hero: Hero; onCom
 }
 
 function HeroTile({ engine, hero, onOpen, children }: { engine: Engine; hero: Hero; onOpen?: () => void; children?: React.ReactNode }) {
-  const spec = engine.delves.specById.get(hero.spec);
+  const spec = engine.delves.specById.get(hero.spec), heroClass = engine.delves.classOf(hero), race = engine.delves.raceById.get(hero.race ?? "");
   const cap = engine.delves.def!.rules.maxLevel;
   const need = xpToNext(hero.level);
   const upgrades = SLOTS.filter((s) => betterSpare(engine, hero, s)).length;
@@ -146,8 +169,10 @@ function HeroTile({ engine, hero, onOpen, children }: { engine: Engine; hero: He
     <article className="delve-member parchment">
       <button type="button" className="delve-open" onClick={onOpen} disabled={!onOpen} title={onOpen ? "Pokaż postać i ekwipunek" : undefined}>
         <Face engine={engine} hero={hero} />
-        <span><b>{hero.name}</b><small>{ROLE_NAMES[hero.role]} · {spec?.name}</small></span>
+        <span><b>{hero.name}</b><strong>{heroClass?.name}</strong><small>{ROLE_NAMES[hero.role]} · {race?.name}</small></span>
       </button>
+      <p className="delve-perk" title={heroClass?.perk.text}><b>{heroClass?.perk.name}</b> · {spec?.name}</p>
+      {!onOpen && <ClassNotes engine={engine} hero={hero} />}
       <div className="delve-level">
         <span>Poziom {hero.level}</span><span title="Suma statystyk postaci i ekwipunku">siła postaci {engine.delves.heroPower(hero)}</span>
       </div>
@@ -195,7 +220,10 @@ function PartyCard({ engine, unit, onCommand, onHero, onHire, onFocus }: { engin
         ))}
       </div>
       <div className="delve-party-foot">
-        <span className="tiny">{SKILLS.map((s) => `${SKILL_NAMES[s]} ${Math.round(skills[s])}`).join(" · ")}</span>
+        <span className="tiny">{SKILLS.map((s) => {
+          const edge = engine.delves.classEdge(party, s);
+          return <span key={s} className="delve-skill">{SKILL_NAMES[s]} <b>{Math.round(skills[s])}</b>{edge !== 0 && <i className={edge > 0 ? "good" : "bad"} title="Wpływ klas w drużynie"> ({percent(edge)})</i>}</span>;
+        })}</span>
         <button type="button" className="delve-small" disabled={!better} title={better ? undefined : "Nic lepszego nie leży w zbrojowni."} onClick={() => onCommand({ type: "equipParty", faction: me, unit: unit.id })}>Załóż najlepszy sprzęt</button>
       </div>
     </section>
@@ -238,8 +266,9 @@ function HeroSheet({ engine, hero, onCommand, onBack }: { engine: Engine; hero: 
     <button type="button" className="delve-small" onClick={onBack}>Wróć do drużyn</button>
     <div className="delve-sheet">
       <section className="parchment delve-doll">
-        <header><Face engine={engine} hero={hero} big /><div><h3>{hero.name}</h3><p>{ROLE_NAMES[hero.role]} · {spec?.name}</p><p>Poziom {hero.level}{hero.level < cap ? ` · doświadczenie ${hero.xp} z ${need}` : " (najwyższy)"}</p></div></header>
+        <header><Face engine={engine} hero={hero} big /><div><h3>{hero.name}</h3><p>{engine.delves.classOf(hero)?.name} · {spec?.name}</p><p>{ROLE_NAMES[hero.role]} · {engine.delves.raceById.get(hero.race ?? "")?.name}</p><p>Poziom {hero.level}{hero.level < cap ? ` · doświadczenie ${hero.xp} z ${need}` : " (najwyższy)"}</p></div></header>
         {hero.level < cap && <progress max={need} value={hero.xp} />}
+        <ClassNotes engine={engine} hero={hero} />
         <dl>{STATS.map((s) => <div key={s}><dt>{STAT_NAMES[s]}</dt><dd>{stats[s]}</dd></div>)}</dl>
         <div className="delve-slots">
           {SLOTS.map((s) => {
@@ -300,7 +329,7 @@ export function DungeonCard({ engine, dungeon: d, onCommand, onFocus }: { engine
   const parties = engine.unitsOf(me).filter((u) => u.kind === "scout");
   const [picked, setPicked] = useState<number | undefined>();
   const [auto, setAuto] = useState(false);
-  const place = engine.delves.of(me)?.places[d.id];
+  const record = engine.delves.of(me)?.places[d.id];
   const nearest = engine.delves.canDelve(me, d.id);
   const unit = parties.find((u) => u.id === picked) ?? nearest.unit ?? parties[0];
   const can = unit ? engine.delves.canDelve(me, d.id, unit.id) : nearest;
@@ -310,15 +339,17 @@ export function DungeonCard({ engine, dungeon: d, onCommand, onFocus }: { engine
   const band = difficultyOf(d.level);
   const town = engine.world.settlements.find((s) => s.id === d.city)?.name;
   const name = (id: Id) => engine.scenario.factions.find((f) => f.id === id)?.name ?? id;
-  const odds = party.length === PARTY_SIZE ? engine.delves.outlook(party, d.level) : undefined;
+  const odds = party.length === PARTY_SIZE ? engine.delves.outlook(party, d) : undefined;
+  const place = engine.delves.placeEdge(party, d.tags);
   return (
     <article className="wild-card wild-dig delve-dungeon">
       <header>
         <span className={`delve-band band-${band}`}>{d.level}</span>
-        <div><b>{d.name}</b><small>{DIFFICULTY[band].name} · poziom {d.level} · wydarzeń: {d.stories}{place?.cleared ? ` · ukończono: ${place.cleared}` : ""}</small></div>
+        <div><b>{d.name}</b><small>{DIFFICULTY[band].name} · poziom {d.level} · wydarzeń: {d.stories}{record?.cleared ? ` · ukończono: ${record.cleared}` : ""}</small></div>
         {onFocus && <button type="button" className="delve-small" onClick={onFocus}>{town}</button>}
       </header>
       <p>{d.description}</p>
+      <p className="tiny delve-tags">Rodzaj: {d.tags.map((t) => PLACE_NAMES[t] ?? t).join(", ")}</p>
       {loan && <p className="delve-loan">{loan.from === me ? `Wejścia odstąpiono: ${name(loan.to)}. Do tego czasu nie możesz tu wejść.` : `Kupiony dostęp od: ${name(loan.from)}.`} Zostało wejść: {loan.entries}, najdłużej {loan.monthsLeft} mies.</p>}
       {run ? <>
         <p><b>{partyStatus(engine, engine.state.units.find((u) => u.id === run.unit)!)}</b></p>
@@ -326,6 +357,7 @@ export function DungeonCard({ engine, dungeon: d, onCommand, onFocus }: { engine
       </> : <>
         {parties.length > 1 && <label className="delve-pick">Drużyna <select value={unit?.id} onChange={(e) => setPicked(Number(e.currentTarget.value))}>{parties.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>}
         {odds !== undefined && <p>Szansa tej drużyny w przeciętnym wydarzeniu: <b>{chance(odds)}</b></p>}
+        {(place.home.length > 0 || place.dread.length > 0) && <p className="delve-place">{place.home.length > 0 && <span className="good">U siebie: {place.home.map((c) => c.name).join(", ")}. </span>}{place.dread.length > 0 && <span className="bad">Źle się tu czuje: {place.dread.map((c) => c.name).join(", ")}.</span>}</p>}
         <label className="delve-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} /> Kapitan decyduje sam</label>
         <button className="action" disabled={!can.ok} onClick={() => onCommand({ type: "delve", faction: me, dungeon: d.id, unit: unit?.id, auto })}>
           <span className="action-label">Wyślij drużynę</span>

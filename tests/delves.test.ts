@@ -28,6 +28,12 @@ const game = () => {
 };
 const own = (e: Engine, f = me) => e.state.factions[f].delves!;
 const scouts = (e: Engine, f = me): Unit => e.unitsOf(f).find((u) => u.kind === "scout")!;
+/** The starting party, played as the given specialisations. */
+const as = (e: Engine, ...specs: string[]) => {
+  const party = e.delves.party(me, scouts(e).id);
+  specs.forEach((s, i) => { party[i].spec = s; });
+  return party;
+};
 /** The party stands at a dungeon it knows. */
 function at(e: Engine, dungeon: string, f = me) {
   const u = scouts(e, f);
@@ -56,6 +62,7 @@ describe("dungeon content", () => {
       expect(x.stories, x.id).toBeLessThanOrEqual(15);
     }
     expect(Math.min(...dungeons.map((x) => x.level))).toBe(1);
+    expect(dungeons.length).toBeGreaterThanOrEqual(84);
     expect(Math.max(...dungeons.map((x) => x.level))).toBeGreaterThanOrEqual(26);
   });
 
@@ -152,6 +159,86 @@ describe("parties of five", () => {
   });
 });
 
+describe("classes", () => {
+  it("tanks are warriors, paladins or druids; every hero has a class its people teach, each class its own perk", () => {
+    const d = data().content.delves!;
+    const of = (role: string) => new Set(d.specs.filter((s) => s.role === role).map((s) => s.class));
+    expect(of("tank")).toEqual(new Set(["warrior", "paladin", "druid"]));
+    expect(of("healer")).toEqual(new Set(["priest", "paladin", "druid", "shaman"]));
+    expect(of("dps").size).toBe(d.classes.length);
+    expect(new Set(d.classes.map((c) => c.perk.kind)).size).toBe(d.classes.length);
+    for (const c of d.classes) { expect(c.strong.length).toBe(2); expect(c.weak.length).toBe(2); }
+    for (const world of ["continent-1", "kalimdor"]) {
+      const e = Engine.newGame(data(world));
+      for (const f of Object.values(e.state.factions)) for (const h of f.delves!.heroes) {
+        expect(h.race).toBe(e.delves.folk(f.id));
+        expect(e.delves.raceById.get(h.race!)!.classes).toContain(e.delves.classOf(h)!.id);
+        expect(e.delves.specById.get(h.spec)!.role).toBe(h.role);
+      }
+    }
+  });
+
+  it("strong and weak sides, favourite places and the druid's perk change the party's chances", () => {
+    const e = game();
+    const mages = as(e, "paladin_guard", "priest_light", "mage_flame", "mage_flame", "mage_flame");
+    expect(e.delves.classEdge(mages, "lore")).toBeCloseTo(0.32);
+    expect(e.delves.classEdge(mages, "guard")).toBeCloseTo(-0.24);
+    expect(e.delves.outlook(mages, { level: 1, tags: ["arcane"] })).toBeGreaterThan(e.delves.outlook(mages, { level: 1, tags: [] }));
+    expect(e.delves.outlook(mages, { level: 1, tags: ["water"] })).toBeLessThan(e.delves.outlook(mages, { level: 1, tags: [] }));
+  });
+
+  /** One story that surely fails and wounds; returns the run's condition after it. */
+  const fail = (e: Engine, condition: number) => {
+    const u = at(e, EASY);
+    if (!e.delves.run(me, u.id)) e.apply({ type: "delve", faction: me, dungeon: EASY, unit: u.id });
+    days(e, () => !!e.delves.waiting(me, u.id));
+    const run = e.delves.run(me, u.id)!;
+    run.condition = condition;
+    const choice = { label: "test", check: { skill: "fight" }, success: { text: "" }, failure: { text: "", effects: [{ kind: "wounds" as const, amount: 30 }] } };
+    (e.delves as unknown as { choose: (...a: unknown[]) => void }).choose(e.state.factions[me], run, choice, 0);
+    return { run: e.delves.run(me, u.id), unit: u, lines: run.last!.lines };
+  };
+
+  it("a warrior keeps a falling party on its feet, once; a paladin's prayer mends it, once", () => {
+    const e = game();
+    as(e, "warrior_guard", "priest_light", "rogue_blades", "rogue_blades", "rogue_blades");
+    const first = fail(e, 5);
+    expect(first.run!.condition).toBeGreaterThanOrEqual(20);
+    const second = fail(e, 5);
+    expect(second.run).toBeUndefined();
+    // The priest halves the rest.
+    expect(second.unit.rest).toBe(16);
+
+    const p = game();
+    as(p, "paladin_guard", "shaman_water", "rogue_blades", "rogue_blades", "rogue_blades");
+    expect(fail(p, 60).run!.condition).toBeGreaterThan(50);
+    expect(fail(p, 60).run!.condition).toBeLessThan(50);
+  });
+
+  it("a mage turns back the first failure; a warlock's party loses no goods; a rogue brings more gold", () => {
+    const e = game();
+    as(e, "druid_bear", "druid_grove", "mage_flame", "warlock_doom", "rogue_blades");
+    expect(fail(e, 100).lines[0]).toContain("Cofnięta chwila");
+    expect(fail(e, 100).lines[0]).not.toContain("Cofnięta chwila");
+    const run = e.delves.run(me, scouts(e).id)!;
+    run.haul = { gold: 100, wood: 100 };
+    const before = { ...e.state.factions[me].resources };
+    expect(fail(e, 1).run).toBeUndefined();
+    expect(e.state.factions[me].resources.gold - before.gold).toBe(145);
+    expect((e.state.factions[me].resources.wood ?? 0) - (before.wood ?? 0)).toBe(115);
+  });
+
+  it("scouts from saves before the classes get one that fits their role; known towns show their dungeons", () => {
+    const d = data(), e = Engine.newGame(d);
+    for (const h of own(e).heroes) { h.spec = "shieldbearer"; delete h.race; }
+    delete own(e).places.d_stockade;
+    const back = new Engine(d, JSON.parse(JSON.stringify(e.state)));
+    for (const h of own(back).heroes) expect(back.delves.specById.get(h.spec)?.role).toBe(h.role);
+    expect(own(back).places.d_stockade).toBeTruthy();
+    expect(back.delves.party(me, scouts(back).id).every((h) => h.race === "human")).toBe(true);
+  });
+});
+
 describe("expeditions", () => {
   it("scouts find a dungeon by surveying; the player chooses in every event; the dungeon then rests", () => {
     const e = game();
@@ -188,6 +275,7 @@ describe("expeditions", () => {
   it("a beaten party comes home alive with all its gear and needs time to recover", () => {
     const e = game();
     const u = at(e, EASY);
+    as(e, "druid_bear", "druid_grove", "druid_cat", "druid_cat", "druid_cat");
     const gear = e.delves.party(me, u.id).map((h) => ({ ...h.gear }));
     const found = e.content.delves!.items[0].id;
     // Hard luck: the party is at the end of its strength and takes the worst choice, until it falls.
@@ -222,6 +310,7 @@ describe("expeditions", () => {
     };
     expect(own(play())).toEqual(own(play()));
     const e = game(), u = at(e, EASY);
+    as(e, "druid_bear", "druid_grove", "druid_cat", "druid_cat", "druid_cat");
     e.apply({ type: "delve", faction: me, dungeon: EASY, unit: u.id });
     days(e, () => !!e.delves.waiting(me, u.id));
     e.delves.run(me, u.id)!.haul.gold = 77;
@@ -235,14 +324,14 @@ describe("expeditions", () => {
   it("the hardest places are hopeless for beginners and fair for veterans", () => {
     const e = game();
     const party = e.delves.party(me, scouts(e).id);
-    expect(e.delves.outlook(party, 1)).toBeGreaterThan(0.55);
-    expect(e.delves.outlook(party, 10)).toBeLessThan(0.35);
+    expect(e.delves.outlook(party, { level: 1, tags: [] })).toBeGreaterThan(0.55);
+    expect(e.delves.outlook(party, { level: 10, tags: [] })).toBeLessThan(0.35);
     for (const h of party) h.level = 28;
     for (const h of party) for (const slot of SLOTS) {
       const fit = e.content.delves!.items.filter((i) => i.role === h.role && i.slot === slot && !i.dungeon && i.level <= 28).sort((a, b) => b.level - a.level)[0];
       if (fit) h.gear[slot] = fit.id;
     }
-    expect(e.delves.outlook(party, 28)).toBeGreaterThan(0.5);
+    expect(e.delves.outlook(party, { level: 28, tags: [] })).toBeGreaterThan(0.5);
   });
 });
 
@@ -296,7 +385,7 @@ describe("saves and computer realms", () => {
     for (const f of Object.values(old.factions)) delete f.delves;
     old.factions[me].digs = { [FARGO]: { plan: [], stage: 2, progress: 5 } };
     const loaded = reload(old);
-    expect(Object.keys(loaded.state.factions[me].delves!.places)).toEqual([FARGO]);
+    expect(Object.keys(loaded.state.factions[me].delves!.places)).toEqual(expect.arrayContaining([FARGO]));
     expect(loaded.delves.party(me, scouts(loaded).id).length).toBe(5);
   });
 

@@ -42,8 +42,43 @@ export interface GearDef {
   dungeon?: Id;
 }
 
+/**
+ * What a class adds to the whole party. One of a kind: two mages turn back time only once.
+ * laststand: a party about to fall keeps `amount` condition, once per run.
+ * rescue: when condition drops under 40, `amount` comes back, once per run.
+ * trail: the dungeon rests that share shorter. gold: that share more gold. recovery: that share less rest.
+ * mending: condition regained after every event. reroll: the first failed check of a run is tried again.
+ * pact: goods are never lost, and there is that share more of them. adapt: the weakest skill grows by that share.
+ */
+export const PERKS = ["laststand", "rescue", "trail", "gold", "recovery", "mending", "reroll", "pact", "adapt"] as const;
+export type PerkKind = (typeof PERKS)[number];
+
+export interface HeroClassDef {
+  id: Id;
+  name: string;
+  description: string;
+  color: string;
+  /** Skills of the whole party this class raises and lowers (rules.classEdge each). */
+  strong: Skill[];
+  weak: Skill[];
+  /** Kind of dungeon (its tags) where the class helps every check, and where it hinders. */
+  home: Id;
+  dread: Id;
+  perk: { name: string; text: string; kind: PerkKind; amount?: number };
+}
+
+/** Peoples of Azeroth: which classes they teach and whose scouts they welcome. */
+export interface HeroRaceDef {
+  id: Id;
+  name: string;
+  classes: Id[];
+  allies: Id[];
+}
+
+/** One way to play a class: its role and how its points are spread. */
 export interface HeroSpecDef {
   id: Id;
+  class: Id;
   name: string;
   role: HeroRole;
   /** Share of the hero's own points in each stat. */
@@ -76,13 +111,21 @@ export interface DelveRulesDef {
   restDays: { base: number; perLevel: number };
   /** Most stories a chain adds on top of the planned number. */
   chainCap: number;
+  /** Change of a party skill for each member whose class is strong or weak in it. */
+  classEdge: number;
+  /** Change of every chance where a class of the party feels at home, or dreads the place. */
+  placeEdge: number;
   hire: { gold: number; goldPerLevel: number; offers: number };
 }
 
 export interface DelvesDef {
   rules: DelveRulesDef;
+  classes: HeroClassDef[];
   specs: HeroSpecDef[];
-  /** Names of people met on the way. Lists by race where the scenario names one. */
+  races: HeroRaceDef[];
+  /** People of a realm, by faction id, where the scenario does not name its race; others are human. */
+  folk: Record<Id, Id>;
+  /** Names of people met on the way, by race; `default` is human. */
   names: { default: string[]; [race: string]: string[] };
   items: GearDef[];
   stories: DelveStory[];

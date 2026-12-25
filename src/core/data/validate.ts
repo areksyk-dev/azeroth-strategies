@@ -4,7 +4,7 @@ import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types
 import { WORLD_SCHEMA_VERSION } from "./types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
 import type { WildEffect } from "./wilds";
-import { HERO_ROLES, PARTY_SIZE, RARITIES, SKILLS, SLOTS, STATS } from "./delves";
+import { HERO_ROLES, PERKS, PARTY_SIZE, RARITIES, SKILLS, SLOTS, STATS } from "./delves";
 import { validateStories } from "../sim/stories";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
@@ -357,7 +357,17 @@ function validateDelves(content: ContentDef): Issue[] {
     if (!Object.values(i.stats).some((v) => v > 0) || Object.keys(i.stats).some((k) => !(STATS as readonly string[]).includes(k))) err(field, `Przedmiot „${i.id}” ma błędne statystyki.`);
     if (i.dungeon && content.wilds && !dungeons.has(i.dungeon)) err(field, `Nieznany dungeon „${i.dungeon}”.`);
   }
-  for (const role of HERO_ROLES) if (!data.specs.some((s) => s.role === role)) err("delves.specs", `Brak specjalizacji dla roli „${role}”.`);
+  const classes = new Set(data.classes.map((c) => c.id));
+  for (const c of data.classes) {
+    if (![...c.strong, ...c.weak].every((s) => SKILLS.includes(s)) || !PERKS.includes(c.perk.kind)) err(`delves.classes.${c.id}`, `Klasa „${c.name}” ma nieznaną umiejętność lub perk.`);
+    if (!data.specs.some((s) => s.class === c.id)) err(`delves.classes.${c.id}`, `Klasa „${c.name}” nie ma specjalizacji.`);
+  }
+  for (const s of data.specs) if (!classes.has(s.class)) err(`delves.specs.${s.id}`, `Nieznana klasa „${s.class}”.`);
+  const races = new Set(data.races.map((r) => r.id));
+  for (const r of data.races) if (![...r.classes].every((c) => classes.has(c)) || !r.allies.every((a) => races.has(a))) err(`delves.races.${r.id}`, `Rasa „${r.name}” ma nieznaną klasę lub sojusznika.`);
+  // Every realm must be able to fill a party from its own people.
+  for (const id of new Set(["human", ...Object.values(data.folk)])) for (const role of HERO_ROLES)
+    if (!data.specs.some((s) => s.role === role && data.races.find((r) => r.id === id)?.classes.includes(s.class))) err("delves.races", `Lud „${id}” nie ma nikogo do roli „${role}”.`);
   if (data.names.default.length < PARTY_SIZE) err("delves.names", "Za mało imion.");
   return out;
 }
