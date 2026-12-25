@@ -271,6 +271,8 @@ export interface DiplomacyDef {
   traits: Record<Id, TraitDef>;
   profiles: Record<Id, ProfileDef>;
   lore: LoreRelationDef[];
+  /** How a campaign begins, by profile: sworn enemies (rivals of each other, not at war yet) and full allies. */
+  start?: { rivals: [Id, Id][]; allies: [Id, Id][] };
   modifiers: Record<Id, OpinionModifierDef>;
   treaties: Record<TreatyKind, TreatyDef>;
   actions: Record<OneSidedAction, ActionDef>;

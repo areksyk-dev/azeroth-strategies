@@ -122,6 +122,10 @@ export interface FactionState {
   clan?: { id: Id; since: number };
   /** Parliament of the estates (races with estates). */
   court?: CourtState;
+  /** Blood, glory and war cries (races with a warpath). */
+  warpath?: WarpathState;
+  /** Harmony, way of life and rites (races bound to the earth). */
+  earth?: EarthState;
 }
 
 export interface ActiveModifier {
@@ -248,6 +252,31 @@ export interface CourtState {
   quiet?: number;
 }
 
+/** How the orcs fare: blood 0..100, glory to spend, cries still ringing (months left) and trophies not yet hung. */
+export interface WarpathState {
+  blood: number;
+  glory: number;
+  custom?: Id;
+  cries: { id: Id; left: number }[];
+  store: Id[];
+  quiet?: number;
+  seen?: Id[];
+}
+
+/** The tauren's bond with the land: harmony 0..100, the way they live, rites in force (their strength and months left). */
+export interface EarthState {
+  harmony: number;
+  way?: Id;
+  wayTick?: number;
+  rites: { id: Id; left: number; power: number }[];
+  /** Repeat last year's rites on their own. */
+  repeat?: boolean;
+  /** Per season, the number of the month it was last celebrated in. */
+  held?: Record<number, number>;
+  quiet?: number;
+  seen?: Id[];
+}
+
 /** Halls dug under a town (races with deeps). They stay when the town changes hands. */
 export interface DeepState {
   level: number;
@@ -305,6 +334,10 @@ export interface CityState {
   /** The charter a human town holds. */
   charter?: Id;
   deep?: DeepState;
+  /** Trophies on the poles of an orcish town. */
+  trophies?: Id[];
+  /** The totem of a tauren town, and the tick it was raised. */
+  totem?: { id: Id; since: number };
 }
 
 export interface LogEntry {

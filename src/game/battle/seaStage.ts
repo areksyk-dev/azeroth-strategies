@@ -585,7 +585,7 @@ export class SeaStage {
   private rays(k: CanvasRenderingContext2D, places: Place[]) {
     k.lineCap = "round";
     this.sim.ships.forEach((s, i) => {
-      if (s.cls.special !== "rune" || (s.state !== "fight" && s.state !== "board" && s.state !== "flee")) return;
+      if ((s.cls.special !== "rune" && s.cls.special !== "storm") || (s.state !== "fight" && s.state !== "board" && s.state !== "flee")) return;
       // The crystal gathers light before it strikes.
       const [x, y] = this.spot(places[i], 3, 0), r = (5 + 9 * clamp01(1 - s.special / 6)) * (1 + Math.sin(this.time * 9) * 0.07);
       k.globalAlpha = 0.35 + 0.6 * clamp01(1 - s.special / 6); k.drawImage(this.art.blue, x - r, y - r, r * 2, r * 2);

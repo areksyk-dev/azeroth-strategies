@@ -197,7 +197,72 @@ export const dwarfGear: GearDef[] = [
 ];
 for (const item of dwarfGear) item.race = "dwarf";
 
-export const allGear: GearDef[] = [...gearCatalogue, ...dwarfGear];
+/** Upgrades of a branch's gear come with its fifth and ninth card. */
+const later = (branch: Id): [Id, Id] => [`${branch}.05`, `${branch}.09`];
+const own = (id: Id, slot: GearSlot, name: string, branch: Id, card: number, load: number, price: ResourceBag, effects: GearStats, style?: Style[]) =>
+  gear(id, slot, name, `${branch}.0${card}`, later(branch), load, price, effects, style);
+
+/** Orcish kit: blood steel, wolves, drums and paint (docs/systems/ORCS_AND_TAURENS.md). */
+export const orcGear: GearDef[] = [
+  own("or_red_axe", "weapon", "Blood-Steel Axe", "engineering.red_forges", 1, 2, { gold: 10, bloodiron: 1 }, { melee: .16, charge: .05, defense: -.03 }, ["melee"]),
+  own("or_boar_spear", "weapon", "Barbed Boar Spear", "engineering.red_forges", 2, 1, { gold: 8, ore: 4 }, { melee: .11, brace: .05 }, ["pike"]),
+  own("or_blood_plate", "armor", "Bloodforged Plate", "engineering.red_forges", 3, 3, { gold: 14, bloodiron: 2 }, { defense: .27, morale: 3, speed: -.06 }, ["melee", "rider", "siege"]),
+  own("or_barbed_lance", "weapon", "Wolfrider's Lance", "society.wolf_kennels", 3, 2, { gold: 10, wood: 4, ore: 3 }, { charge: .24, melee: .07 }, ["rider"]),
+  own("or_wolf_harness", "armor", "Spiked Wolf Harness", "society.wolf_kennels", 1, 1, { gold: 8, goods: 3 }, { defense: .1, speed: .03 }, ["rider"]),
+  own("or_returning_axe", "weapon", "Balanced Throwing Axe", "society.arena", 2, 1, { gold: 8, ore: 4 }, { ranged: .13, melee: .05, range: -1 }, ["bow"]),
+  own("or_pit_doctrine", "doctrine", "Lessons of the Pit", "society.arena", 1, 1, { gold: 7, food: 3 }, { charge: .1, morale: 5, brace: -.03 }, ["melee", "pike", "rider"]),
+  own("or_hooked_heads", "ammunition", "Hooked Axeheads", "engineering.wreckers", 1, 2, { gold: 8, ore: 5 }, { armorPierce: .15, ranged: -.03 }, ["bow", "siege"]),
+  own("or_burning_pitch", "ammunition", "Burning Pitch", "engineering.wreckers", 2, 2, { gold: 10, wood: 5 }, { splash: .1, range: -3 }, ["siege"]),
+  { ...gear("or_ember_totem", "weapon", "Ember Totem", "magic.battle.03", later("magic.battle"), 2, { gold: 11, mana: 5 }, { ranged: .1, splash: .1, range: -1 }, ["shaman"]), school: "Fire" },
+  { ...gear("or_storm_rattle", "weapon", "Storm Rattle", "magic.arcana.01", focus, 1, { gold: 8, mana: 4 }, { ranged: .06, shock: .1 }, ["shaman"]), school: "Storm" },
+  { ...gear("or_ashen_brand", "weapon", "Ashen Brand", "magic.battle.07", ["magic.battle.09", "magic.battle.11"], 2, { gold: 12, mana: 8 }, { ranged: .12, shock: .12, defense: -.06 }, ["warlock"]), school: "Shadow" },
+  own("or_smoke_censer", "offhand", "Smoke Bowl", "magic.spirit_wolves", 2, 1, { gold: 8, mana: 4 }, { magicWardPierce: .15, range: 1 }, ["shaman", "warlock"]),
+  own("or_spirit_water", "weapon", "Spirit Water Flask", "magic.spirit_wolves", 3, 1, { gold: 9, mana: 4 }, { heal: .021, morale: 2 }, ["healer"]),
+  own("or_wolf_fetish", "talent", "Grey Wolf Fetish", "magic.spirit_wolves", 1, 1, { gold: 8, unity: 3 }, { speed: .03, morale: 3 }),
+  own("or_war_drum", "offhand", "Kodohide Drum", "society.glory", 2, 1, { gold: 8, goods: 3 }, { rally: .035, heal: -.004 }, ["healer"]),
+  own("or_war_banner", "utility", "Back Banner", "society.glory", 1, 1, { gold: 7, unity: 3 }, { morale: 7, charge: .03 }),
+  own("or_road_ration", "utility", "Dried Boar and Spite", "society.warpath", 1, 1, { gold: 5, food: 5 }, { speed: .05, morale: 2 }),
+  own("or_courage_paint", "potion", "Paint of Courage", "magic.war_paint", 1, 1, { gold: 5, ochre: 1 }, { potionMorale: 8 }),
+  own("or_warding_paint", "ward", "Warding Paint", "magic.war_paint", 3, 1, { gold: 6, ochre: 1 }, { magicGuard: .15, morale: 2 }),
+  gear("or_studded_hide", "armor", "Studded Hide", "engineering.textiles.02", cloth, 1, { gold: 7, goods: 4 }, { defense: .11, speed: .01 }, ["bow", "shaman", "warlock", "healer", "pike"]),
+];
+for (const item of orcGear) item.race = "orc";
+
+/** Tauren kit: totems, horn, hide and herbs (docs/systems/ORCS_AND_TAURENS.md). */
+export const taurenGear: GearDef[] = [
+  own("ta_totem_mace", "weapon", "Totem Mace", "magic.totemcraft", 1, 2, { gold: 10, wood: 6 }, { melee: .16, meleeArmorPierce: .06, speed: -.03 }, ["melee"]),
+  own("ta_windstone_heads", "ammunition", "Windstone Points", "magic.totemcraft", 2, 2, { gold: 8, windstone: 1 }, { armorPierce: .13, range: 1 }, ["bow"]),
+  own("ta_whisper_chimes", "offhand", "Whisper Chimes", "magic.totemcraft", 3, 1, { gold: 9, windstone: 1 }, { magicWardPierce: .14, ranged: .03 }, ["shaman"]),
+  { ...gear("ta_sky_totem", "weapon", "Sky Totem", "magic.battle.03", later("magic.battle"), 2, { gold: 11, mana: 5 }, { ranged: .1, shock: .12, speed: -.02 }, ["shaman"]), school: "Storm" },
+  { ...gear("ta_rain_stick", "weapon", "Rain Stick", "magic.arcana.01", focus, 1, { gold: 8, mana: 4 }, { chill: .05, range: 2, ranged: -.02 }, ["shaman"]), versus: { cavalry: .07 }, school: "Frost" },
+  own("ta_hide_shield", "ward", "Shield for Two", "engineering.hidework", 1, 2, { gold: 8, goods: 4 }, { projectileGuard: .13, defense: .03, speed: -.03 }, ["melee", "pike", "rider"]),
+  own("ta_longhorn_tip", "weapon", "Longhorn Spearhead", "engineering.hidework", 2, 1, { gold: 8, wood: 4 }, { melee: .1, brace: .06 }, ["pike"]),
+  own("ta_horn_bow", "weapon", "Great Horn Bow", "engineering.hidework", 3, 2, { gold: 9, wood: 6 }, { range: 5, ranged: .08, speed: -.03 }, ["bow"]),
+  own("ta_horn_caps", "weapon", "Bronze Horn Caps", "society.herds", 2, 1, { gold: 8, ore: 4 }, { charge: .18, melee: .08 }, ["rider"]),
+  own("ta_kodo_barding", "armor", "Kodo Barding", "society.herds", 3, 3, { gold: 13, goods: 6 }, { defense: .24, speed: -.04 }, ["rider"]),
+  own("ta_bark_harness", "armor", "Living Bark Harness", "magic.wildshape", 3, 2, { gold: 10, wood: 6, mana: 2 }, { defense: .19, magicGuard: .04, speed: -.03 }, ["melee", "pike", "siege"]),
+  own("ta_owl_mantle", "armor", "Owlfeather Mantle", "magic.wildshape", 1, 1, { gold: 8, goods: 3 }, { defense: .08, magicGuard: .07 }, ["bow", "shaman", "healer"]),
+  own("ta_sapling_staff", "weapon", "Sapling Staff", "magic.herbalism", 3, 1, { gold: 9, ancestor_sage: 1 }, { heal: .024, speed: -.02 }, ["healer"]),
+  own("ta_healer_pouch", "potion", "Healer's Pouch", "magic.herbalism", 1, 1, { gold: 6, ancestor_sage: 1 }, { potionHeal: .05 }),
+  own("ta_clear_tea", "potion", "Clear Mind Tea", "magic.herbalism", 2, 1, { gold: 5, food: 4 }, { potionMorale: 6, potionHeal: .012 }),
+  own("ta_eagle_feathers", "talent", "Eagle Feathers", "society.great_circle", 1, 1, { gold: 7, unity: 3 }, { morale: 5, speed: .015 }),
+  own("ta_story_pole", "utility", "Story Pole", "society.great_circle", 2, 1, { gold: 7, wood: 5 }, { rally: .025, morale: 4 }),
+  own("ta_patient_stance", "doctrine", "Patient Stance", "society.elders", 1, 1, { gold: 6, influence: 2 }, { defense: .07, brace: .05, speed: -.02 }),
+  own("ta_prayer_beads", "offhand", "Prayer Beads", "society.elders", 2, 1, { gold: 8, unity: 3 }, { heal: .012, rally: .01 }, ["healer"]),
+  own("ta_trail_wraps", "utility", "Trail Wraps", "society.wandering", 1, 1, { gold: 5, goods: 3 }, { speed: .055 }),
+  gear("ta_round_boulders", "ammunition", "Rounded Boulders", "engineering.siege.02", artillery, 2, { gold: 7, stone: 6 }, { ranged: .08, range: 3 }, ["siege"]),
+];
+for (const item of taurenGear) item.race = "tauren";
+
+/** Kit of brightsilver, the humans' own metal. */
+export const silverGear: GearDef[] = [
+  own("silver_edge", "weapon", "Brightsilver Edge", "engineering.silverwork", 1, 2, { gold: 11, brightsilver: 1 }, { melee: .13, meleeArmorPierce: .05, magicWardPierce: .05 }, ["melee", "rider"]),
+  own("silver_mail", "armor", "Brightsilver Mail", "engineering.silverwork", 3, 2, { gold: 13, brightsilver: 2 }, { defense: .2, magicGuard: .09, speed: -.03 }, ["melee", "pike", "rider"]),
+  gear("silver_censer", "offhand", "Brightsilver Censer", "engineering.silverwork.05", ["engineering.silverwork.07", "engineering.silverwork.11"], 1, { gold: 9, brightsilver: 1 }, { heal: .012, morale: 3 }, ["healer"]),
+];
+for (const item of silverGear) item.race = "human";
+
+export const allGear: GearDef[] = [...gearCatalogue, ...dwarfGear, ...orcGear, ...taurenGear, ...silverGear];
 export const gearById = new Map(allGear.map((item) => [item.id, item]));
 export function gearStyle(company: CompanyDef): Style {
   if (company.style) return company.style;

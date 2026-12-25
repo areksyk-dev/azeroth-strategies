@@ -40,7 +40,7 @@ const gearIcons = new Map(iconAtlases.flatMap(({ ids, ...atlas }) => ids.map((id
 
 export function GearIcon({ id, slot }: { id?: Id; slot: GearSlot }) {
   const atlas = id === undefined ? undefined : gearIcons.get(id);
-  const picture = id && racePicture("dwarf", "gear", id);
+  const picture = id && racePicture(gearById.get(id)?.race ?? "human", "gear", id);
   if (picture) return <span className="gear-icon" aria-hidden="true" style={{ backgroundImage: `url(${picture})`, backgroundSize: "cover" }} />;
   if (!atlas) return <span className="gear-icon gear-icon-empty" aria-hidden="true"><Icon name={icons[slot]} size={26} /></span>;
   const x = (atlas.tile % atlas.columns) * 100 / (atlas.columns - 1);

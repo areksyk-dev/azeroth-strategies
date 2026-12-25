@@ -11,15 +11,17 @@ Zasady: `src/core/sim/naval.ts` (`engine.naval`). Dane: `public/data/content/nav
 
 ## Typy statków
 
-Ludzie i krasnoludy mają osobne floty (`style`). Cena, czas, ładownia i opis są w `naval.json` (`ships`), a cechy bojowe i rozmiar pod tym samym id w `src/core/battle/shipClasses.ts`.
+Każda z czterech ras ma osobną flotę (`style`). Cena, czas, ładownia i opis są w `naval.json` (`ships`), a cechy bojowe i rozmiar pod tym samym id w `src/core/battle/shipClasses.ts`.
 
-| Rola | Ludzie | Krasnoludy |
-|---|---|---|
-| transportowe | statek transportowy, karawela (szybka, mała), galeon kupiecki (wielka ładownia, działa) | barka kuźniana, parowiec klanowy (szybki, mały), żelazna arka (największa ładownia) |
-| wojenne | kuter bojowy (szybki, tani), okręt wojenny, okręt ogniowy (miota ogień), okręt liniowy (najwięcej dział) | taran parowy (uderza dziobem), pancernik, okręt moździerzowy (bije daleko), runowa twierdza (runiczne działo) |
+| Rola | Ludzie | Krasnoludy | Orkowie | Taureni |
+|---|---|---|---|---|
+| transportowe | statek transportowy, karawela (szybka, mała), galeon kupiecki (wielka ładownia, działa) | barka kuźniana, parowiec klanowy (szybki, mały), żelazna arka (największa ładownia) | łajba klanowa, wilcza łódź (szybka, mała), pływający obóz (siedem kompanii) | wielka tratwa, długie kanu (najszybsze), pływająca wioska (największa ładownia ze wszystkich) |
+| wojenne | kuter bojowy (szybki, tani), okręt wojenny, okręt ogniowy (miota ogień), okręt liniowy (najwięcej dział) | taran parowy (uderza dziobem), pancernik, okręt moździerzowy (bije daleko), runowa twierdza (runiczne działo) | szkuner łupieżców (haki), okręt kolczasty, pływająca katapulta (bije daleko), Czerwony Postrach (haki, 118 ludzi) | kanu bojowe (szybkie, tanie), okręt rogaty (uderza dziobem), okręt totemowy (piorun), Pływająca Skała (najtwardszy kadłub, miotacze głazów) |
 
 - Krasnoludzkie statki mają pancerz, trudniej je podpalić i nie zależą od żagli, za to mają mniej dział i są zwykle wolniejsze. Utrata komina szkodzi im mniej niż ludziom utrata masztu.
-- Flotę krasnoludzką budują frakcje z `naval.styles.dwarf.factions` oraz każda z `race: "dwarf"`. Pozostałe budują ludzką. Nowa rasa potrzebuje wpisu w `styles`, statków w `ships`, klas w `shipClasses.ts` i rysunku w `seaArt.ts` (`RIGS`, `hullPicture`).
+- Okręty orków mają mało dział i dużo ludzi. Haki (`hooks`) pozwalają wejść na pokład wroga z prawie dwa razy większej odległości.
+- Okręty taurenów są lekkie i zwrotne albo wielkie i powolne. Totem burzy (`storm`) razi piorunem, który przeskakuje na sąsiedni statek, podpala i na chwilę zatrzymuje.
+- Flotę krasnoludzką budują frakcje z `naval.styles.dwarf.factions` oraz każda z `race: "dwarf"`. Pozostałe budują ludzką. Nowa rasa potrzebuje wpisu w `styles`, statków w `ships`, klas w `shipClasses.ts` i rysunku w `seaArt.ts` (`RIGS`, `hullPicture`; orkowie i taureni w `hordeShips.ts`).
 - Flota płynie tak szybko jak jej najwolniejszy statek (`speed`), a wojsko mieści się według `troops`.
 - Wydarzenia i wymagania wypraw liczą tylko role: ile statków transportowych i ile okrętów wojennych.
 

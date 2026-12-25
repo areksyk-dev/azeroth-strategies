@@ -892,6 +892,7 @@ export class NavalSystem {
       if (lost > 0) lines.push(`-${lost} ${this.shipName(k, lost)}`);
     }
     if (won) for (const [k, n] of Object.entries(result.prizes)) lines.push(`+${n} zdobyte: ${this.shipName(k, n)}`);
+    if (won) e.races.warpath.deed(v.faction, "seaBattle");
     let record: SeaBattleRecord | undefined;
     if (v.faction === e.state.player) {
       record = { id: e.state.nextId++, date: { ...e.state.date }, place: this.expedition(v.def)?.name ?? "Otwarte morze", setup, result };

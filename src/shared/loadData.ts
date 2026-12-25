@@ -5,7 +5,7 @@ import type { WildsDef } from "../core/data/wilds";
 import type { DelvesDef } from "../core/data/delves";
 import type { RaidsDef } from "../core/data/raids";
 import type { DiplomacyDef } from "../core/data/diplomacy";
-import { mergeRaces, playAs, type RacesFile } from "../core/data/races";
+import { joinRaces, mergeRaces, playAs, RACE_FILES, type RacesFile } from "../core/data/races";
 import { migrateWorld } from "../core/data/migrate";
 import { readCampaign } from "../core/data/compose";
 import type { ItemDef } from "../core/data/items";
@@ -29,7 +29,7 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [base, campaign, research, wilds, places, diplomacy, naval, items, seaStories, races, delves, spoils, relics, raids] = await Promise.all([
+  const [base, campaign, research, wilds, places, diplomacy, naval, items, seaStories, races, delves, spoils, relics, raids, ...raceFiles] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
@@ -44,13 +44,14 @@ export async function loadGameData(params = new URLSearchParams(location.search)
     json<SpoilsDef>("content/spoils.json"),
     json<ItemDef[]>("content/relics.json"),
     json<RaidsDef>("content/raids.json"),
+    ...RACE_FILES.map((race) => json<RacesFile>(`content/races/${race}.json`)),
   ]);
   const content = mergeRaces({
     ...base, diplomacy, research, delves, spoils, raids,
     items: [...items, ...relics],
     wilds: { ...wilds, monsters: [...wilds.monsters, ...places.monsters] },
     naval: { ...naval, stories: seaStories },
-  }, races);
+  }, joinRaces(races, ...raceFiles));
   // ?realm=<faction id>: the realm the player leads (one of the scenario's playable ones).
   const scenario = playAs(campaign.scenario, params.get("realm") ?? campaign.scenario.playerFaction);
   let world: WorldDef;

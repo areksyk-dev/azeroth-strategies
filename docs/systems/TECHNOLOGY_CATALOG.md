@@ -1,6 +1,6 @@
 # Katalog technologii
 
-Drzewo ma część wspólną (1018 kart) oraz karty tylko dla ludzi (281) i tylko dla krasnoludów (251). Zasady opisuje [specyfikacja badań](TECHNOLOGY.md). Dane są w [technologies.json](../../public/data/content/technologies.json) i [races.json](../../public/data/content/races.json).
+Drzewo ma część wspólną (1018 kart) oraz karty tylko dla ludzi (298) i tylko dla krasnoludów, orków i taurenów (po 251). Zasady opisuje [specyfikacja badań](TECHNOLOGY.md). Dane są w [technologies.json](../../public/data/content/technologies.json) [races.json](../../public/data/content/races.json) i w folderze `races/`.
 
 ## Wspólne
 
@@ -159,6 +159,7 @@ Bez końca: Endless Theorems, Deeper Wells, Unwritten Blessings, Lasting Wards, 
 | Counter Armaments | Armor and Shield Breaking | Counter Armament Workshop | Master Counter Armaments | – | – | – | – | – |
 | High Masonry | Master Masons’ Marks · Pointed Arches | Ribbed Vaults · Flying Buttresses | Rose Windows · Cathedral Yards | Double Town Walls · White Stone Quarters | Spires and Counterweights · Guildhall Squares | Royal Avenues · Palaces of the People | Domes Above Domes · City Within the City | The White Capital · Stone Lace |
 | Royal Arsenal | Arsenal Ledgers · Pattern Swords | Longbow Staves · Plate by Measure | Crossbow Works · Saddlers and Farriers | Proofed Armour · Ordnance Clerks | Arsenal Districts · Interchangeable Lances | The King’s Shilling · Travelling Smithies | Steel for Every Recruit · Arsenal Railheads | The Great Armoury · Ten Thousand Helmets |
+| Brightsilver Craft | Metal That Glows · Candlelight Alloy | The Silversmiths' Row · Bells of Pale Silver | Reliquaries · Coins Worth Keeping | Thread of Silver · Lamps Without Oil | The Templars' Order · Mirrors for the Crown | Edges That Hum · Silvered Gates | A Choir of Bells · The Bright Regalia | Light in the Metal · The Crown's Own Shine |
 
 ### Social Development
 
@@ -231,3 +232,97 @@ Bez końca: Older Charters, Practised Courtesy, Longer Pilgrimages.
 | The Mountain Agrees | VIII | Magma Diversion + Borrowed Hands |
 
 Bez końca: Another Ladder, Quieter Hammers, One More Round.
+
+## Tylko orkowie
+
+### Magic
+
+| Ścieżka | I | II | III | IV | V | VI | VII | VIII |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Shamanism | Listening to Fire · Embers in a Bowl | Four Voices · Totem of the Coal | The Patient Wind · Rain Over Red Rock | Oaths to the Elements · Lightning Rod Hills | The Angry Earth · A Storm Asked Kindly | Ash That Speaks · Rivers Turned Aside | The Fifth Totem · Smoke Without End | Name of the First Flame · The World Answers Back |
+| Spirit Mending | Clean Water First · Poultice Songs | Spirit Water · Rest Is an Order | The Menders' Circle · Spirit Menders | Splints of Bone · Quiet Tents | Healing at the Front · Fever Drums | The Shared Wound · Carried Home | Water That Walks · Old Hands, New Hands | No Grave Tonight · The Last Breath Returned |
+| War Drums | First Beat · Drums and Sparks | Embercallers · Hail on Shields | Rolling Fire · Ashen Whispers | Beats Beneath the Feet · Broken Wards | The Ninth Drum · Silence Before Thunder | Firestorms by Request · Drum Lines | Molten Rain · Marks of the Coven | The Sky Drum · The Beat Goes On |
+| Spirit Wolves | Smoke Shapes · The Grey Guide | Wolf at the Door · Old Teeth | Speaking in Howls · Borrowed Eyes | The Pack Between Worlds · Bones Remember | Two Shadows · Ghost Trails | Moon Over Red Sand · Teachers Without Bodies | The White Alpha · A Seat for the Dead | Running With Ancestors · The Last Hunt Never Ends |
+| War Paint | Red Hands · Fat and Pigment | Marks of Courage · Paint That Itches | The Ochre Mill · Patterns of the Clans | Second Skin · Faces of Fear | Warm in Winter · Signs Against Spells | Paint for Wolves · Colours of Oath | The Unwashed · Ink and Iron | Skin Like Stone · The Painted Host |
+
+### Engineering
+
+| Ścieżka | I | II | III | IV | V | VI | VII | VIII |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Boar Herding | Mud Is Good · Cactus Rows | Three Pens · Cactus Terraces | Smoke and Salt · Wells in Dry Beds | Great Smokehouses · Pressed Fruit | Herds Without Fences · Rivers Under Sand | Thornless Cactus · Dry Season Stores | Boars of Burden · Kitchen Camps | Meat in Every Pot · The Desert Eats Well |
+| Demolition | Heavy Things, Far Away · Oxen and Axles | Demolishers · Shields on Wheels | Burning Stones · Camp Repairs | Counting Paces · Stronger Arms | The Clan's Own Train · Forges on Wheels | Iron-Shod Rams · Ladder Crews | Fire in Barrels · Hill Watchers | The Mountain Thrower · No Wall Left |
+| Red Forges | Angry Coals · Bleeding Ore | Blood Steel · Double Smelting | The Bigger Hammer · Slag Reheated | Axes by the Hundred · Veins of the Red Cliffs | Armour for the Guard · Crimson Crucibles | Two-Shift Fires · Ore on Sledges | The Red Edge · Nothing Wasted | Steel That Remembers · The Mountain's Blood |
+| Palisades and Spikes | Sharpened Logs · Round Huts | Iron Tusks · Tents That Stay | Watchfires · Smoke Holes | The Spiked Gate · Longhouses of the Clans | Red Rock Ramparts · Cliff Dwellings | Fort in a Fortnight · Canyon Bridges | Rope Quarters · The Hollow Hill | Walls With Teeth · A City of Iron and Hide |
+| Wrecking Crews | Take It Apart · Usable Rubble | Spare Wheels · Demolisher Yard | Someone Else's Gate · Ships Into Sheds | Hull Breakers · Market of Loot | Pull, Don't Push · Nails by Weight | Goblin Advice · Goblin Prices | Whole Towers Moved · Rust Fields | The Hungry Scrapyard · Everything Has a Second Use |
+
+### Social Development
+
+| Ścieżka | I | II | III | IV | V | VI | VII | VIII |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Warbands | Every Hand an Axe · Horn Calls | Boar Spears · Thrown Steel | Raiding Parties · Fodder for the Pack | The Shield Hook · Standing Warbands | The Red Guard · Axe and Spear | The Warchief's Table · Clan Rolls | Wedges and Waves · Wars on Sand Tables | Blood Oath Legions · The Tide |
+| The Warpath | Travel Light · Hooks and Ropes | Wolves at the Vanguard · Gatebreakers | Night Marches · Open Gates or Broken Ones | No Camp Twice · Sack in Good Order | The Red Road · Towns Taken Whole | Riders Ahead of Rumour · Eat Where You Fight | Three Columns · Walls Are Suggestions | War Without Winter · The Horizon Is Ours |
+| Songs of Glory | A Name Worth Shouting · Campfire Verses | The Trophy Pole · Drums of Victory | Cries of the Clans · Songs for the Fallen | The Champion's Portion · Choirs of a Thousand | Glory in Defeat · Banners Upside Down | Second Cry · Ballads Abroad | The Long Wall of Skulls · Hymn Without Words | Every Tusk a Tale · The Song That Ends Wars |
+| Wolf Kennels | Pups by the Fire · Bones for the Pack | Saddles for Wolves · Hunting in Threes | Ashmane Bloodline · Pack Carts | Boars in Mail · Winter Dens | One Howl · Herd Wolves | The Second Litter · Scent Maps | Riders Born Mounted · Meat Caravans | Moonless Hunt · The Pack Remembers |
+| Law of the Arena | First to Fall Loses · Sand and Sawdust | Seasons of Combat · Wooden Axes | Berserker Rites · Honest Bets | Champions as Teachers · Beast Trials | The Ogre Bargain · Ladder of Names | Women's League, Men's League · Guest Fighters | Judges Who Fight · The Empty Seat | Masters of One Cut · Disputes Settled Daily |
+
+### Przełomy
+
+| Karta | Poziom | Wymaga |
+| --- | --- | --- |
+| Victory Feasts | IV | Cries of the Clans + Ashmane Bloodline |
+| Painted Steel | V | Axes by the Hundred + Second Skin |
+| Supply by Conquest | V | No Camp Twice + Inspectorate of Supply |
+| Dreams of the Pack | VI | Two Shadows + One Howl |
+| Quarry Forts | VI | Red Rock Ramparts + Realm Stone Yards |
+| The Grand Tournament of Clans | VII | Women's League, Men's League + Second Cry |
+| Rolling Scrapyards | VII | Goblin Advice + Iron-Shod Rams |
+| One Horde, One Cry | VIII | The Long Wall of Skulls + Three Columns |
+
+Bez końca: One More Verse, A Slightly Bigger Hammer, Deeper Red.
+
+## Tylko taureni
+
+### Magic
+
+| Ścieżka | I | II | III | IV | V | VI | VII | VIII |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sky Reading | Which Way the Crows Fly · Clouds With Names | Rain by Request · The Listening Mesa | Wind in a Jar · Thunder's Footsteps | Stars Over Mulgore · Two Skies | Storms at Arm's Length · The Dew Calendar | Rivers of Air · Mist That Obeys | Eclipse Songs · The Tallest Lodge | The Sky's Own Handwriting · Weather as a Friend |
+| Earthmending | Hands in the Soil · Breathing Slowly | Warm Stones · Moonlit Water | The Mending Circle · Grove Keepers | Leaves Over Wounds · Sleep of the Forest | Dawnhoof Vows · Rain on Fever | The Grown Splint · Seeds in Old Scars | Sunlit Shields · The Garden of Rest | Winter's Mercy · The Earth Gives Back |
+| Thunder Calling | Static in the Mane · Rolling Thunder | Skybreakers · Hail on Command | Forked Tongues · Skin of Stone | Storm on a Leash · Grounding Stakes | Earthwarders · The Eye of Calm | Lightning Twice · Tremors Underfoot | Black Clouds Gather · Winds That Shove | The Sky Falls Gently · Judgement of Thunder |
+| Totemcraft | Ask the Log First · Humming Stones | Totem of the Eagle · Faces to the Four Winds | Roots Under the Pole · Windstone Eyes | Voices Between Totems · Painted Wings | Totem Roads · Stone That Sings | The Fifth Face · Carvers of the High Mesa | Totems Talk at Night · Light in the Grain | One Tree, Four Spirits · The World Pole |
+| Wild Shapes | Fur and Patience · Borrowed Paws | The Bear's Sleep · Feathers in the Tent | Claws That Remember · Running on Four | Bearform · Cat in Tall Grass | The Stag's Road · Seal and Current | Two Hearts · The Flight of Storm Crows | Shapes Without Names · The Herd Mind | Bark for Skin · Every Beast a Brother |
+| Ancestral Herbs | Silver Leaves · Bitter Teas | Gardens That Listen · Bark Bandages | Smoke for Good Dreams · Roots at Midnight | The Healer's Pouch · Seeds of Mulgore | Spring Water Cures · Sage on the Wind | Plants That Remember · Moss for Deep Wounds | The Garden Tent · Blossoms in Snow | Leaves of the First Tree · Nothing Left to Cure |
+
+### Engineering
+
+| Ścieżka | I | II | III | IV | V | VI | VII | VIII |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Plains Gathering | Follow the Berries · Three Sisters | Digging Sticks · Resting Fields | Baskets on Every Back · Wild Grain | Rain Ditches · Seeds in Song | Gardens Without Rows · Terraces of the Mesa | Honey Trees · Drying Racks | Thank-You Furrows · Deep-Rooted Corn | Meadows That Feed · The Generous Plain |
+| Falling Stones | Pick It Up · Throw It | Boulder Hurlers · Carry Slings | Round Is Better · Resting Stones | Aim With the Horns · Throwing Uphill | The Stone Relay · Kodo Sledges | Shoulder the Gate · Rope and Boulder | Rolling Hills · The Long Lob | Avalanche on Foot · The Mountain Lends a Hand |
+| Lodge Building | Poles and Patience · Knots That Hold | The Long Lodge · Lifts on the Mesa | Hides Against Hail · Bridges of Rope | Totem Pillars · Homes That Move | Mesa Terraces · Counterweights | Roofs Like Wings · Villages in a Day | The Hanging Camp · Ladders to the Clouds | Halls Without Nails · The Bluff Above All Bluffs |
+| Hide and Horn | Waste Nothing · Bone Needles | Layered Hides · Shared Shields | Horn Bows · Sinew and Glue | Hide Boats · Beaded Armour | Painted Shields · Fringe and Feather | Tents by Trade · Drumskins | Hides Like Iron · The Carver's Bench | Horn, Stone and Wind · Gifts of the Last Hunt |
+
+### Social Development
+
+| Ścieżka | I | II | III | IV | V | VI | VII | VIII |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Braves of the Plains | The First Hunt · Shoulder to Shoulder | Longhorn Spears · Bows Taller Than Men | Stand and Breathe · War Camps | Horns Down · Shields for Two | Sentinels of the Bluff · Slow Is Steady | Braves and Elders · The Muster Drum | Ground That Trembles · Lessons of Retreat | The Patient Host · The Plain Itself Rises |
+| The Great Circle | Thank the Rain · First Snow, First Story | The Turning Year · Gifts Left on Stones | Four Fires · Songs for Each Moon | The Longest Night · Dancers in Rings | What the River Said · Shared Silence | Harvest Without Greed · Guests From Every Tribe | The Wheel Unbroken · Names for the Winds | A Circle Without Edge · The Year That Never Ends |
+| The Great Herds | Walk With Them · Bells on Kodo | Saddles for Giants · Milk and Blankets | Drums on Four Legs · Calving Season | Kodo in Armour · Dung Fires | Rivers of Hide · Herd Healers | The White Kodo · Caravans That Graze | A Hundred Bells · No Fences | Old Bulls Lead · The Herd Covers the Hills |
+| Paths of the Wanderers | Follow the Grass · Light Packs | Winter Camps · Stars for Maps | Camps That Stay · Old Trails Reopened | Greeting New Land · Feet Like Drums | Seven Valleys · Rain at Our Backs | The Second Homeland · Runners of the Ridge | Where Rivers Part · Trail Songs | Land That Knows Us · The Road Is Home |
+| Council of Elders | Speak Last · The Speaking Staff | Advice by Firelight · Grandmothers' Vote | Pipe Before Treaty · The Patient Answer | Peace Sticks · Every Voice Once | Letters in Bead · Judges on Foot | Envoys With Gifts · A Hundred Winters | Teaching the Hasty · The Listener's Seat | Words Carried Far · The Quiet Rule |
+
+### Przełomy
+
+| Karta | Poziom | Wymaga |
+| --- | --- | --- |
+| Totems in Bloom | IV | Roots Under the Pole + Smoke for Good Dreams |
+| The Travelling Festival | V | The Longest Night + Greeting New Land |
+| Herds as Wealth | V | Kodo in Armour + Hide Boats |
+| Speaking With Beasts | VI | The Stag's Road + Rivers of Hide |
+| Living Pillars | VI | Mesa Terraces + Totem Roads |
+| The Council of All Peoples | VII | Envoys With Gifts + Harvest Without Greed |
+| The Emerald Path | VII | Two Hearts + Plants That Remember |
+| The Earth Mother's Breath | VIII | Totems Talk at Night + The Wheel Unbroken |
+
+Bez końca: Another Turn of the Wheel, One More Face on the Totem, Better Knots.

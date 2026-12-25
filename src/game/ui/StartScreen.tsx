@@ -2,6 +2,7 @@ import { useState } from "react";
 import { HUMAN, type RaceDef } from "../../core/data/races";
 import type { FactionDef, GameData } from "../../core/data/types";
 import { Icon } from "./Icon";
+import { HordeCrest } from "./hordeArt";
 import { racePicture } from "./raceArt";
 import { BonusList, TerrainAffinity } from "./RaceSection";
 
@@ -20,6 +21,7 @@ function Crest({ race }: { race: RaceDef }) {
   const dwarf = race.id === "dwarf";
   const url = racePicture(race.id, "scenes", "start");
   if (url) return <img className="start-crest" src={url} alt="" />;
+  if (race.id === "orc" || race.id === "tauren") return <span className="start-crest"><HordeCrest race={race.id} /></span>;
   return <svg viewBox="0 0 320 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice" className="start-crest">
     <defs><linearGradient id={`sky-${race.id}`} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stopColor={dwarf ? "#1d2430" : "#31507c"} /><stop offset="1" stopColor={dwarf ? "#7a4526" : "#d8b27a"} />

@@ -110,3 +110,57 @@ img.start-crest { object-fit: cover; }
 .charter[aria-pressed="true"] { border-color: #e3b973; background: #3d3024; }
 .charter small { color: #c9b898; font-size: 12px; }
 .charter span { font-size: 12.5px; }
+
+/* Orcs and tauren: meters with bands, trophies, the wheel of the year and totems. */
+span.start-crest { overflow: hidden; }
+.start-crest > svg { display: block; width: 100%; height: 100%; }
+.band-meter { position: relative; margin: 6px 0 16px; }
+.band-meter > div { display: flex; height: 26px; border: 1px solid #1c120b; border-radius: 4px; overflow: hidden; }
+.band-meter span { display: grid; place-items: center; overflow: hidden; color: #fff3dc; font-size: 12px; white-space: nowrap; text-shadow: 0 1px 2px #000; opacity: .5; }
+.band-meter span + span { border-left: 1px solid rgba(0, 0, 0, .5); }
+.band-meter span[data-on="true"] { opacity: 1; font-weight: bold; }
+.band-meter > i { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #ffe9b0; box-shadow: 0 0 0 1px #2a1a0c, 0 0 8px #ffcf73; }
+.meter-now { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px 26px; align-items: start; }
+.meter-now h4 { margin: 0 0 4px; }
+.meter-now p { margin: 0 0 6px; }
+.leadership-section .meter-now .bonus-list li { background: rgba(120, 160, 80, .25); color: #cfe6b0; }
+.leadership-section .meter-now .bonus-list li[data-good="false"] { background: rgba(180, 70, 50, .28); color: #ffc0ae; }
+.meter-lines { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.meter-lines li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border-bottom: 1px dotted rgba(200, 170, 120, .3); }
+.meter-lines b { color: #a8d08d; }
+.meter-lines b[data-bad="true"], .deed-list b[data-bad="true"] { color: #ffac9a; }
+.glory-bar { width: 100%; height: 22px; accent-color: #d8a33a; }
+.deed-list { margin-top: 8px; font-size: 13px; }
+.deed-list summary { cursor: pointer; }
+.deed-list ul { columns: 2; margin: 6px 0 0; padding-left: 18px; }
+.custom-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
+.cry-card small { color: #6b4710; }
+.trophy-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
+.trophy-tile { display: flex; gap: 11px; padding: 9px; border: 1px solid #5c4430; border-radius: 5px; background: #241a15; color: #efe0c4; }
+.trophy-tile > div { display: grid; align-content: start; gap: 4px; flex: 1; }
+.trophy-tile small { color: #c9b898; font-size: 12px; }
+.trophy-tile > div > span { font-size: 12.5px; }
+.trophy-pole { flex: none; display: grid; justify-items: center; align-content: start; width: 46px; min-height: 72px; padding-top: 8px; background: linear-gradient(90deg, transparent 43%, #6d4526 43% 57%, transparent 57%); }
+.trophy-pole > * { padding: 4px; border: 2px solid #8d2f22; border-radius: 50%; background: #3a1712; box-sizing: content-box; }
+.trophy-empty { opacity: .55; border-style: dashed; }
+.trophy-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.rite-repeat { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; cursor: pointer; }
+.year-wheel { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.year-season { display: flex; flex-direction: column; gap: 8px; padding: 9px; border: 1px solid #5c4430; border-top: 4px solid var(--season); border-radius: 5px; opacity: .8; }
+.year-season[data-now="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--season); }
+.year-season h4 { margin: 0; }
+.year-season h5 { margin: 0; font-size: 15px; font-weight: normal; }
+.year-season .leadership-card { flex: 1; }
+.totem-circle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 10px; }
+.totem-circle span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--element); opacity: .3; }
+.totem-circle span[data-felt="true"] { opacity: 1; background: var(--element); }
+.totem-circle[data-full="true"] b { color: #ffdf8c; }
+@media (max-width: 900px) { .meter-now { grid-template-columns: minmax(0, 1fr); } .deed-list ul { columns: 1; } }
+/* Four peoples side by side on a wide screen. */
+@media (min-width: 1400px) {
+  .start-races:has(.start-race:nth-child(3)) { width: min(1780px, 100%); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .start-races:has(.start-race:nth-child(3)) .start-crest { height: clamp(80px, 15vh, 190px); }
+  .start-races:has(.start-race:nth-child(3)) .start-race-body { padding: 12px 14px; gap: 7px; font-size: 14px; line-height: 1.3; }
+  .start-races:has(.start-race:nth-child(3)) .bonus-list { font-size: 11.5px; gap: 3px; }
+  .start-races:has(.start-race:nth-child(3)) .bonus-list li { padding: 1px 5px; }
+}

@@ -15,6 +15,8 @@ const SPECIAL: Record<ShipSpecial, string> = {
   mortar: "Moździerze biją daleko ponad innymi statkami",
   ram: "Taranuje: uderzenie dziobem, potem abordaż",
   rune: "Runiczne działo: promień, który przebija pancerz",
+  hooks: "Haki na łańcuchach: przyciąga wroga i wdziera się na pokład z daleka",
+  storm: "Totem burzy: piorun, który potrafi przeskoczyć na sąsiedni statek",
 };
 export const shipTrait = (kind: ShipKind) => {
   const { special } = shipClass(kind);

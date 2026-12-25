@@ -226,8 +226,23 @@ export class DiplomacySystem {
       s.diplomacy = { relations: {}, pacts: [], wars: [], truces: [], claims: {}, reputation: {}, infamy: {}, proposals: [], tributes: [] };
       for (const fid of s.factionOrder) s.diplomacy.reputation[fid] = this.def.rules.reputationStart;
       this.fed.initialize();
+      this.firstRelations();
     }
     return s.diplomacy;
+  }
+
+  /** Old enemies and old friends of the campaign's first day (`start` in diplomacy.json). */
+  private firstRelations() {
+    const realms = (profile: Id) => this.engine.state.factionOrder.filter((f) => this.profileId(f) === profile && !this.landless(f));
+    const pairs = (list: [Id, Id][] = []) => list.flatMap(([a, b]) => realms(a).flatMap((x) => realms(b).map((y) => [x, y] as const)));
+    for (const pair of pairs(this.def.start?.rivals)) for (const [f, foe] of [pair, [pair[1], pair[0]] as const]) {
+      this.rel(f, foe).rival = true;
+      this.addMod(foe, f, "rival");
+    }
+    for (const [a, b] of pairs(this.def.start?.allies)) {
+      for (const kind of ["embassy", "nonAggression", "defensivePact", "alliance", "militaryAccess"] as const) this.signPact(kind, a, b);
+      for (const [f, friend] of [[a, b], [b, a]]) this.rel(f, friend).trust = 60;
+    }
   }
 
   // ------------------------------------------------------------------- who is who
@@ -301,6 +316,7 @@ export class DiplomacySystem {
   contact(a: Id, b: Id): boolean {
     if (a === b) return false;
     if (this.pactsBetween(a, b).length || this.atWar(a, b)) return true;
+    if (this.engine.state.diplomacy?.relations[key(a, b)]?.rival) return true;
     const seen = this.engine.seen(a);
     for (const c of seen) if (this.engine.ownerOf(c) === b) return true;
     const camp = this.engine.state.wilds?.camps[b];

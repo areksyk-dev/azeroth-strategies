@@ -1,5 +1,6 @@
 import type { ShipKind } from "../../core/data/naval";
 import { shipClass, type ShipClass, type ShipStyle } from "../../core/battle/shipClasses";
+import { hordeDeck, hordeEmblem, hordeHull, hordeOutside, hordeSail, hordeWood } from "./hordeShips";
 import { gunAlong, SEA_H, SHIP_DRAW, SEA_W, SKERRIES } from "../../core/battle/seaSim";
 
 /**
@@ -29,6 +30,20 @@ const RIGS: Record<ShipKind, Rig> = {
   ironclad: { stacks: [[-13, 0, 3]] },
   mortar: { stacks: [[-15, 0, 2.4]] },
   runeship: { stacks: [[-18, -5, 2.8], [-18, 5, 2.8]], wheel: [-8, 15] },
+  or_hauler: { masts: [[-1, 11]] },
+  or_wolfboat: { masts: [[-2, 9.5]] },
+  or_camp: { masts: [[-6, 12], [15, 10]] },
+  or_reaver: { masts: [[-9, 9], [7, 9.6]] },
+  or_spikeship: { masts: [[-12, 9.6], [7, 11.4]] },
+  or_catapult: { masts: [[2, 9.5]] },
+  or_dread: { masts: [[-20, 11.5], [-5, 14.5], [16, 12]] },
+  ta_raft: { masts: [[-4, 11.5]], lateen: true },
+  ta_canoe: { masts: [[0, 9.5]], lateen: true },
+  ta_village: { masts: [[-9, 11.5], [9, 11.5]], lateen: true },
+  ta_outrigger: { masts: [[-2, 11]], lateen: true },
+  ta_hornship: { masts: [[-12, 10], [4, 11.5]] },
+  ta_totemship: { masts: [[-11, 11.5]] },
+  ta_mesa: { masts: [[-17, 12], [19, 11]] },
 };
 export const rigOf = (kind: ShipKind): Rig => RIGS[kind] ?? RIGS.warship;
 
@@ -156,7 +171,9 @@ function hullPath(k: CanvasRenderingContext2D, cls: ShipClass, grow = 0) {
     for (const [x, y] of [...points].reverse()) k.lineTo(x, -y);
   };
   k.beginPath();
-  if (cls.style === "dwarf") {
+  const horde = hordeHull(cls);
+  if (horde) sides(horde.map(([x, y]) => [x * a, y * b]));
+  else if (cls.style === "dwarf") {
     if (cls.id === "ram") sides([[a, -b * 0.12], [a * 0.42, -b * 0.8], [a * 0.1, -b], [-a * 0.82, -b], [-a, -b * 0.55]]);
     else if (cls.id === "barge") sides([[a, -b * 0.62], [a * 0.82, -b * 0.96], [-a * 0.86, -b], [-a, -b * 0.72]]);
     else if (cls.id === "steamer") sides([[a, -b * 0.2], [a * 0.62, -b * 0.86], [a * 0.3, -b], [-a * 0.8, -b], [-a, -b * 0.6]]);
@@ -289,14 +306,14 @@ function ironDeck(k: CanvasRenderingContext2D, cls: ShipClass, color: string, r:
 /** The hull and deck, bow to the right. The guns are drawn live, because they kick (see `barrel`). */
 export function hullPicture(kind: ShipKind, color: string, look: SeaLook) {
   return once(`hull:${kind}:${color}:${look}`, () => {
-    const cls = shipClass(kind), { long, wide } = cls, id = cls.id, dwarf = cls.style === "dwarf";
+    const cls = shipClass(kind), { long, wide } = cls, id = cls.id, dwarf = cls.style === "dwarf", horde = !!hordeWood(cls);
     const [c, k] = sheet((long + PAD * 2) * SCALE, (wide + PAD * 2) * SCALE);
     const r = dice(long * 7 + wide);
     k.scale(SCALE, SCALE);
     k.translate(long / 2 + PAD, wide / 2 + PAD);
     const ghost = look === "ghost", a = long / 2, stern = -a;
-    const wood = ghost ? ["#31534f", "#5f8f86", "#44706a"] : dwarf ? ["#1f2327", "#6b7178", IRON]
-      : { transport: ["#43290f", "#bb8f58", "#9c7243"], caravel: ["#4a3116", "#d0ab72", "#b58c55"], galleon: ["#3b2310", "#b98a4d", "#94683a"], cutter: ["#33241a", "#9c7a56", "#7c5d3f"], fireship: ["#241712", "#8a5a3e", "#694130"], liner: ["#2e1a0e", "#b07d45", "#8a5c30"] }[id] ?? ["#38200f", "#a87a48", "#8b6036"];
+    const wood = ghost ? ["#31534f", "#5f8f86", "#44706a"] : dwarf ? ["#1f2327", "#6b7178", IRON] : hordeWood(cls)
+      ?? { transport: ["#43290f", "#bb8f58", "#9c7243"], caravel: ["#4a3116", "#d0ab72", "#b58c55"], galleon: ["#3b2310", "#b98a4d", "#94683a"], cutter: ["#33241a", "#9c7a56", "#7c5d3f"], fireship: ["#241712", "#8a5a3e", "#694130"], liner: ["#2e1a0e", "#b07d45", "#8a5c30"] }[id] ?? ["#38200f", "#a87a48", "#8b6036"];
     // Bowsprit or beak, side of the hull, wale in the team colour, deck.
     if (id === "ram") {
       k.fillStyle = "#15181b"; k.beginPath(); k.moveTo(a + 10, 0); k.lineTo(a - 7, -4); k.lineTo(a - 7, 4); k.closePath(); k.fill();
@@ -306,7 +323,8 @@ export function hullPicture(kind: ShipKind, color: string, look: SeaLook) {
       // A bronze face looks out from every bow: brow, nose and a square beard.
       k.fillStyle = "#6d4a21"; k.fillRect(a - 2, -3, 5.4, 6); k.fillStyle = BRONZE; k.fillRect(a - 2, -2.5, 4.7, 5);
       k.fillStyle = BRASS; k.fillRect(a + 0.4, -0.6, 3.4, 1.2); k.fillStyle = "#1c1206"; k.fillRect(a + 0.6, -1.9, 0.9, 0.9); k.fillRect(a + 0.6, 1, 0.9, 0.9);
-    } else {
+    } else if (horde) hordeOutside(k, cls, color);
+    else {
       k.strokeStyle = wood[0]; k.lineCap = "round";
       k.lineWidth = 1.5; k.beginPath(); k.moveTo(a - 3, 0); k.lineTo(a + (cls.role === "warship" || id === "caravel" ? 10 : 6), 0); k.stroke();
     }
@@ -327,6 +345,7 @@ export function hullPicture(kind: ShipKind, color: string, look: SeaLook) {
           x += l;
         }
       }
+      if (horde) hordeDeck(k, cls, color, (x, y, w, h) => cargo(k, x, y, w, h, r));
       // Quarterdeck, hatches, rails.
       const raised = (from: number, to: number, edge: number, lift: number) => {
         k.fillStyle = tint(wood[1], wood[0], lift); k.fillRect(from, -wide / 2, to - from, wide);
@@ -334,10 +353,11 @@ export function hullPicture(kind: ShipKind, color: string, look: SeaLook) {
         k.fillStyle = "rgba(20,10,4,.28)"; k.fillRect(edge + (edge > from ? 0.8 : -1.2), -wide / 2, 1.2, wide);
       };
       if (id === "liner" || id === "galleon") raised(stern, stern + long * 0.3, stern + long * 0.3, 0.2);
-      raised(stern, stern + long * (id === "caravel" || id === "cutter" ? 0.16 : 0.2), stern + long * (id === "caravel" || id === "cutter" ? 0.16 : 0.2), 0.06);
+      if (!horde) raised(stern, stern + long * (id === "caravel" || id === "cutter" ? 0.16 : 0.2), stern + long * (id === "caravel" || id === "cutter" ? 0.16 : 0.2), 0.06);
       if (id === "liner" || id === "galleon") raised(a - long * 0.17, a, a - long * 0.17, 0.12);
       const line = ghost ? "#7ab8ac" : "#c39a5f";
-      if (id === "transport") for (const x of [-8.5, 2.5]) cargo(k, x, -4.2, 8, 8.4, r);
+      if (horde) { /* its own deck, above */ }
+      else if (id === "transport") for (const x of [-8.5, 2.5]) cargo(k, x, -4.2, 8, 8.4, r);
       else if (id === "caravel") cargo(k, -2.5, -2.3, 6, 4.6, r);
       else if (id === "galleon") for (const x of [-9.5, 2, 10]) cargo(k, x, -5, x === 10 ? 5 : 9, 10, r);
       else if (id === "fireship") {
@@ -388,7 +408,7 @@ export function sailPicture(kind: ShipKind, mast: number, color: string, look: S
     k.scale(SCALE, SCALE);
     k.translate(size / 2, size / 2);
     const ghost = look === "ghost", belly = half * 0.56;
-    const base = ghost ? "#a9d8cc" : canvas ?? (kind === "fireship" ? "#a5583c" : kind === "cutter" ? "#e6e2d4" : "#efe2c2");
+    const base = ghost ? "#a9d8cc" : canvas ?? hordeSail(shipClass(kind)) ?? (kind === "fireship" ? "#a5583c" : kind === "cutter" ? "#e6e2d4" : "#efe2c2");
     const cloth = k.createLinearGradient(-1, 0, belly + 1, 0);
     cloth.addColorStop(0, tint(base, "#5a4a30", ghost ? 0.1 : 0.3));
     cloth.addColorStop(0.45, base);
@@ -415,6 +435,7 @@ export function sailPicture(kind: ShipKind, mast: number, color: string, look: S
     // A band in the team colour across every sail, seams along the cloth.
     k.fillStyle = color; k.globalAlpha = ghost ? 0.35 : 0.82;
     if (rig.lateen) { k.save(); k.rotate(0.6); k.fillRect(-half, -half * 0.12, half * 2, half * 0.3); k.restore(); } else k.fillRect(-2, -half * 0.17, 14, half * 0.34);
+    if (!ghost && !canvas && hordeSail(shipClass(kind))) { k.globalAlpha = 0.9; k.save(); if (rig.lateen) k.translate(-half * 0.12, half * 0.1); hordeEmblem(k, shipClass(kind), half); k.restore(); }
     k.globalAlpha = 0.25; k.strokeStyle = "#4b3a20"; k.lineWidth = 0.25;
     for (let y = -half; y < half; y += 2.1) { k.beginPath(); k.moveTo(-half * yard, y); k.lineTo(half, y * 0.86); k.stroke(); }
     if (torn) {
@@ -488,7 +509,8 @@ const BEARDS = ["#b5562a", "#6b4425", "#b9b2a4"];
 /** A crewman from above; frame 0/1 = strides, 2 = blow, 3 = fallen. */
 export function sailorPicture(color: string, look: SeaLook, frame: number, hat: number, style: ShipStyle = "human") {
   const dwarf = style === "dwarf" && look !== "ghost";
-  return once(`man:${color}:${look}:${frame}:${hat}:${dwarf}`, () => {
+  const horde = look === "ghost" ? undefined : style === "orc" || style === "tauren" ? style : undefined;
+  return once(`man:${color}:${look}:${frame}:${hat}:${look === "ghost" ? "" : style}`, () => {
     const S = 48, [c, k] = sheet(S, S);
     k.translate(S / 2, S / 2);
     const ghost = look === "ghost", line = ghost ? "#17403a" : "#150d07";
@@ -499,7 +521,7 @@ export function sailorPicture(color: string, look: SeaLook, frame: number, hat: 
       k.lineCap = "round"; k.strokeStyle = line; k.lineWidth = w + 2.2; k.beginPath(); k.moveTo(x, y); k.lineTo(X, Y); k.stroke();
       k.strokeStyle = fill; k.lineWidth = w; k.beginPath(); k.moveTo(x, y); k.lineTo(X, Y); k.stroke();
     };
-    const coat = ghost ? tint(color, "#dffff6", 0.55) : color, skin = ghost ? "#d9fff4" : ["#e2b48c", "#b97f55", "#d6a077"][hat % 3];
+    const coat = ghost ? tint(color, "#dffff6", 0.55) : color, skin = ghost ? "#d9fff4" : (horde === "orc" ? ["#6f8f4a", "#587a3d", "#86a05c"] : horde ? ["#7a5434", "#4d3a2c", "#b08a5e"] : ["#e2b48c", "#b97f55", "#d6a077"])[hat % 3];
     const boots = ghost ? "#5fa395" : "#3a2716", steel = ghost ? "#eafffa" : "#d8dee2";
     if (frame === 3) {
       limb(-3, -4, -9, -10, 4, boots); limb(2, -4, 6, -11, 4, boots);
@@ -519,6 +541,16 @@ export function sailorPicture(color: string, look: SeaLook, frame: number, hat: 
       el(-0.5, 0, 6.5, 11, coat); el(5.5, 0, 5, 4.2, BEARDS[hat % 3]);
       el(0, 0, 5.4, 5.4, hat % 2 ? "#8b9299" : "#6d5a3a");
       k.fillStyle = hat % 2 ? BRASS : color; k.fillRect(-5, -0.9, 10, 1.8);
+      return c;
+    }
+    if (horde) {
+      // Bare broad shoulders; tusks and a topknot, or a muzzle and horns.
+      const big = horde === "tauren" ? 1.2 : 1.08;
+      el(0, 0, 6.4 * big, 10.4 * big, skin); el(-1, 0, 4.4, 6, coat);
+      if (horde === "tauren") for (const side of [-1, 1]) limb(1, side * 4, 7, side * 9, 1.9, "#eadfc4");
+      el(1.5, 0, 5 * big, 4.8 * big, skin);
+      if (horde === "tauren") el(6.6, 0, 2.7, 2.6, tint(skin, "#ffffff", 0.25));
+      else { limb(-3, 0, -7, 0, 2, "#1d1612"); for (const side of [-1, 1]) limb(5, side * 1.6, 7.6, side * 2, 1, "#f0e6c8"); }
       return c;
     }
     el(0, 0, 6, 9.5, coat);

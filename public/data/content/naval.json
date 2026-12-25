@@ -488,6 +488,243 @@
    "upkeep": 2.5,
    "hold": 50,
    "speed": 0.75
+  },
+  {
+   "id": "or_hauler",
+   "style": "orc",
+   "yard": 1,
+   "name": "Łajba klanowa",
+   "many": "łajb klanowych",
+   "text": "Mieści trzy kompanie, tuzin dzików i jeden spór o to, kto śpi przy maszcie.",
+   "cost": {
+    "gold": 38,
+    "wood": 45
+   },
+   "days": 28,
+   "upkeep": 0.5,
+   "hold": 115,
+   "speed": 1,
+   "troops": 3
+  },
+  {
+   "id": "or_wolfboat",
+   "style": "orc",
+   "yard": 1,
+   "name": "Wilcza łódź",
+   "many": "wilczych łodzi",
+   "text": "Wąska, szybka i mokra. Wilki siedzą na dziobie i udają, że to one sterują.",
+   "cost": {
+    "gold": 33,
+    "wood": 32
+   },
+   "days": 20,
+   "upkeep": 0.4,
+   "hold": 50,
+   "speed": 1.4,
+   "troops": 1
+  },
+  {
+   "id": "or_camp",
+   "style": "orc",
+   "yard": 2,
+   "name": "Pływający obóz",
+   "many": "pływających obozów",
+   "text": "Cały obóz z ogniskiem na środku. Pożar pokładu liczy się dopiero wtedy, gdy przeszkadza.",
+   "cost": {
+    "gold": 95,
+    "wood": 105
+   },
+   "days": 55,
+   "upkeep": 1.1,
+   "hold": 210,
+   "speed": 0.8,
+   "troops": 7
+  },
+  {
+   "id": "or_reaver",
+   "style": "orc",
+   "yard": 1,
+   "name": "Szkuner łupieżców",
+   "many": "szkunerów łupieżców",
+   "text": "Zarzuca haki na łańcuchach i ciągnie. Nikt jeszcze nie odmówił zaproszenia.",
+   "cost": {
+    "gold": 55,
+    "wood": 50,
+    "ore": 8
+   },
+   "days": 34,
+   "upkeep": 0.9,
+   "hold": 25,
+   "speed": 1.25
+  },
+  {
+   "id": "or_spikeship",
+   "style": "orc",
+   "yard": 1,
+   "name": "Okręt kolczasty",
+   "many": "okrętów kolczastych",
+   "text": "Kolce na burtach mówią wszystko o tym, jak załoga lubi się witać.",
+   "cost": {
+    "gold": 72,
+    "wood": 65,
+    "ore": 12
+   },
+   "days": 44,
+   "upkeep": 1,
+   "hold": 30,
+   "speed": 1
+  },
+  {
+   "id": "or_catapult",
+   "style": "orc",
+   "yard": 2,
+   "name": "Pływająca katapulta",
+   "many": "pływających katapult",
+   "text": "Rzuca płonącymi beczkami. Czasem nawet w dobrą stronę.",
+   "cost": {
+    "gold": 90,
+    "wood": 80,
+    "ore": 10
+   },
+   "days": 52,
+   "upkeep": 1.2,
+   "hold": 20,
+   "speed": 0.8
+  },
+  {
+   "id": "or_dread",
+   "style": "orc",
+   "yard": 3,
+   "name": "Czerwony Postrach",
+   "many": "Czerwonych Postrachów",
+   "text": "Trzy maszty, sto toporów i czaszka czegoś, co lepiej nie wracało z głębin.",
+   "cost": {
+    "gold": 175,
+    "wood": 165,
+    "ore": 35
+   },
+   "days": 82,
+   "upkeep": 2.3,
+   "hold": 45,
+   "speed": 0.85
+  },
+  {
+   "id": "ta_raft",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Wielka tratwa",
+   "many": "wielkich tratw",
+   "text": "Pnie powiązane linami i dobrym słowem. Płynie wolno, za to zawsze dopływa.",
+   "cost": {
+    "gold": 34,
+    "wood": 55
+   },
+   "days": 30,
+   "upkeep": 0.4,
+   "hold": 150,
+   "speed": 0.85,
+   "troops": 3
+  },
+  {
+   "id": "ta_canoe",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Długie kanu",
+   "many": "długich kanu",
+   "text": "Czterech wioślarzy i żadnych pytań. Woda sama się rozstępuje.",
+   "cost": {
+    "gold": 34,
+    "wood": 34
+   },
+   "days": 20,
+   "upkeep": 0.4,
+   "hold": 55,
+   "speed": 1.45,
+   "troops": 1
+  },
+  {
+   "id": "ta_village",
+   "style": "tauren",
+   "yard": 2,
+   "name": "Pływająca wioska",
+   "many": "pływających wiosek",
+   "text": "Namioty, ogródek i babcia, która wie, skąd wieje. Najwygodniejszy transport na morzu.",
+   "cost": {
+    "gold": 95,
+    "wood": 130
+   },
+   "days": 62,
+   "upkeep": 1,
+   "hold": 290,
+   "speed": 0.75,
+   "troops": 6
+  },
+  {
+   "id": "ta_outrigger",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Kanu bojowe",
+   "many": "kanu bojowych",
+   "text": "Dwa pływaki po bokach i załoga, która nie zna pojęcia zadyszki.",
+   "cost": {
+    "gold": 48,
+    "wood": 45
+   },
+   "days": 26,
+   "upkeep": 0.7,
+   "hold": 20,
+   "speed": 1.4
+  },
+  {
+   "id": "ta_hornship",
+   "style": "tauren",
+   "yard": 1,
+   "name": "Okręt rogaty",
+   "many": "okrętów rogatych",
+   "text": "Rogi na dziobie nie są ozdobą. Są argumentem.",
+   "cost": {
+    "gold": 76,
+    "wood": 75,
+    "stone": 8
+   },
+   "days": 46,
+   "upkeep": 1,
+   "hold": 30,
+   "speed": 1.1
+  },
+  {
+   "id": "ta_totemship",
+   "style": "tauren",
+   "yard": 2,
+   "name": "Okręt totemowy",
+   "many": "okrętów totemowych",
+   "text": "Totem burzy na pokładzie. Pogoda jest zawsze taka, jakiej życzy sobie szaman.",
+   "cost": {
+    "gold": 95,
+    "wood": 75,
+    "mana": 8
+   },
+   "days": 54,
+   "upkeep": 1.2,
+   "hold": 20,
+   "speed": 0.95
+  },
+  {
+   "id": "ta_mesa",
+   "style": "tauren",
+   "yard": 3,
+   "name": "Pływająca Skała",
+   "many": "Pływających Skał",
+   "text": "Kawałek płaskowyżu, który nauczono pływać. Miotacze głazów stoją na nim jak w domu.",
+   "cost": {
+    "gold": 185,
+    "wood": 170,
+    "stone": 60
+   },
+   "days": 88,
+   "upkeep": 2.3,
+   "hold": 55,
+   "speed": 0.72
   }
  ],
  "yards": [
@@ -1089,6 +1326,26 @@
     "Kuźnia okrętowa",
     "Królewski dok żelazny",
     "Wielka stocznia runiczna"
+   ]
+  },
+  "orc": {
+   "factions": [
+    "f_orgrimmar"
+   ],
+   "yards": [
+    "Klanowa pochylnia",
+    "Kolczasta stocznia",
+    "Wielka stocznia Hordy"
+   ]
+  },
+  "tauren": {
+   "factions": [
+    "f_thunder_bluff"
+   ],
+   "yards": [
+    "Plaża łodziarzy",
+    "Krąg szkutników",
+    "Przystań wielkich pni"
    ]
   }
  }

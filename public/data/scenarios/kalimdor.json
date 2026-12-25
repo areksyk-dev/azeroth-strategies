@@ -12,7 +12,7 @@
   "playerFaction": "f_orgrimmar",
   "factions": [
     {
-      "id": "f_orgrimmar",
+      "id": "f_orgrimmar", "race": "orc",
       "profile": "orgrimmar",
       "name": "Orgrimmar",
       "adjective": "Orgrimmar",
@@ -39,7 +39,7 @@
       }
     },
     {
-      "id": "f_thunder_bluff",
+      "id": "f_thunder_bluff", "race": "tauren",
       "profile": "thunder_bluff",
       "name": "Thunder Bluff",
       "adjective": "Thunder Bluff",

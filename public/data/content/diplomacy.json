@@ -1401,6 +1401,17 @@
    "oneWay": true
   }
  ],
+ "start": {
+  "rivals": [
+   ["orgrimmar", "stormwind"],
+   ["orgrimmar", "ironforge"],
+   ["thunder_bluff", "stormwind"],
+   ["thunder_bluff", "ironforge"]
+  ],
+  "allies": [
+   ["orgrimmar", "thunder_bluff"]
+  ]
+ },
  "modifiers": {
   "tradesWithEnemy": {
    "name": "Handlują z naszym wrogiem",

@@ -1,6 +1,6 @@
 # Rasy: ludzie i krasnoludy
 
-Gracz wybiera rasę na początku kampanii: ludzi (Stormwind) albo krasnoludy (Ironforge). Każda rasa ma własne budynki, kompanie, bohaterów i część drzewa badań. Drugim królestwem kieruje wtedy AI. Rasy nie zmienia się w trakcie kampanii.
+Gracz wybiera rasę na początku kampanii: ludzi (Stormwind), krasnoludy (Ironforge), orków (Orgrimmar) albo taurenów (Thunder Bluff). Dwie ostatnie opisuje [ORCS_AND_TAURENS.md](ORCS_AND_TAURENS.md). Każda rasa ma własne budynki, kompanie, bohaterów i część drzewa badań. Pozostałymi królestwami kieruje wtedy AI. Rasy nie zmienia się w trakcie kampanii.
 
 ## Czym różnią się rasy
 
@@ -64,8 +64,8 @@ AI dostaje co miesiąc `rules.aiIncome` i buduje najpierw żywność, potem zło
 - `src/game/ui/StartScreen.tsx`, `EstatesPanel.tsx`, `DeepsPanel.tsx`, `RaceSection.tsx`, `raceArt.tsx`.
 - `?realm=f_ironforge` albo `?realm=f_crown` w adresie pomija wybór rasy.
 
-Nowa rasa to wpis w `races.json` i `race` przy frakcji w scenariuszu. Frakcja bez `race` używa ludzkich budynków, wojsk i kart, ale nie ma ludzkich cech ani Parlamentu.
+Nowa rasa to wpis w `races.json` albo osobny plik w `races/` (`RACE_FILES`) i `race` przy frakcji w scenariuszu. Frakcja bez `race` używa ludzkich budynków, wojsk i kart, ale nie ma ludzkich cech ani Parlamentu.
 
 ## Grafiki
 
-Plik w `src/game/art/<rasa>/<grupa>/` (`dwarf` albo `human`) pokazuje się sam po nazwie. Dopóki go nie ma, gra rysuje zastępnik. Grupy: `scenes`, `companies`, `leaders`, `buildings`, `research`, `gear`. Przyrostek `-1` do `-5` oznacza poziom budynku lub rangę kompanii.
+Plik w `src/game/art/<rasa>/<grupa>/` (`dwarf`, `human`, `orc` albo `tauren`) pokazuje się sam po nazwie. Dopóki go nie ma, gra rysuje zastępnik. Grupy: `scenes`, `companies`, `leaders`, `buildings`, `research`, `gear`. Przyrostek `-1` do `-5` oznacza poziom budynku lub rangę kompanii.

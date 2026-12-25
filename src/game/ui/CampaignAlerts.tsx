@@ -20,10 +20,15 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
   const court = engine.races.estates.court(faction.id);
   const parliament = court?.session ? "Parlament obraduje i czeka na głosowanie"
     : court && court.laws.length < engine.races.estates.lawSlots(faction.id) && engine.races.estates.canSummon(faction.id).ok ? "Można zwołać Parlament" : "";
+  const { warpath, earth } = engine.races;
+  const path = warpath.state(faction.id), bond = earth.state(faction.id);
+  const custom = path ? (warpath.def(faction.id)!.cries.list.some((cry) => warpath.canCry(faction.id, cry.id).ok) ? "Starczy chwały na okrzyk wojenny"
+      : path.store.some((id) => engine.owned(faction.id).some((city) => warpath.canHang(faction.id, city, id).ok)) ? "Trofeum czeka na słup w osadzie" : "")
+    : bond && earth.def(faction.id)!.rites.list.some((rite) => earth.canHold(faction.id, rite.id).ok) ? "Ta pora roku czeka na rytuał" : "";
   const threshold = race?.deeps?.threshold ?? Infinity;
   const restless = engine.owned(faction.id).map((city) => ({ city, unrest: engine.races.deep(city)?.unrest ?? 0 }))
     .filter((deep) => deep.unrest >= threshold).sort((a, b) => b.unrest - a.unrest);
-  if (!idleResearch.length && !foodShortage && !unledArmies && !openMoot && !parliament && !restless.length) return null;
+  if (!idleResearch.length && !foodShortage && !unledArmies && !openMoot && !parliament && !custom && !restless.length) return null;
 
   const researchLabel = idleResearch.length === RESEARCH_AREAS.length ? "Brak aktywnych badań"
     : idleResearch.length === 1 ? "Bezczynna dziedzina badań" : "Bezczynne dziedziny badań";
@@ -62,6 +67,10 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
     {openMoot && <button type="button" className="campaign-alert" aria-label="Rada klanów czeka na wybór przewodniego klanu"
       title="Wybierz klan, który poprowadzi radę" onClick={() => onOpen({ type: "clans" })}>
       <Icon name="crown" size={21} />
+      <span aria-hidden="true">!</span>
+    </button>}
+    {custom && <button type="button" className="campaign-alert" aria-label={custom} title={custom} onClick={() => onOpen({ type: "clans" })}>
+      <Icon name={path ? "horns" : "sun"} size={21} />
       <span aria-hidden="true">!</span>
     </button>}
     {parliament && <button type="button" className="campaign-alert" aria-label={parliament} title={parliament} onClick={() => onOpen({ type: "clans" })}>
