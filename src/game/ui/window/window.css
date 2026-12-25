@@ -60,3 +60,15 @@
   border-color: #7b643c;
   box-shadow: inset 0 0 0 1px #0007, 0 2px 8px #0007;
 }
+
+/* The wide panels (armies, fleets, diplomacy and the rest) wear the same list, header and boxed sections. */
+.game .leadership-panel.raid-look { container-type: inline-size; background: #100d0d; }
+.raid-look .gwin-view { display: flex; flex-direction: column; min-height: 0; }
+.raid-look .gwin-hero { flex: none; padding: 12px 18px; }
+.raid-look .gwin-hero h3 { font-size: 23px; }
+.raid-look .gwin-stats { margin-top: 8px; }
+.game .raid-look .leadership-body { flex: none; overflow: visible; padding: 12px 14px 18px; background: none; }
+.raid-look .leadership-section { margin-bottom: 10px; padding: 10px 12px; border: 1px solid #5f4a30; border-radius: 5px; background: linear-gradient(180deg, #221a18, #171212); }
+.raid-look .leadership-section > h3:first-child { margin-top: 0; color: #ffe0a0; }
+.gwin-tab b { display: flex; align-items: center; gap: 6px; }
+.gwin-tab.attention { border-color: #e0912f; box-shadow: 0 0 10px #e0912f55; }

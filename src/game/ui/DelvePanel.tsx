@@ -7,6 +7,7 @@ import type { Command, Engine } from "../../core/sim/engine";
 import type { DelveRun, Hero, Unit } from "../../core/sim/state";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
+import { RailWindow } from "./window/Window";
 import { HeroPortrait } from "./Portraits";
 import { chanceWord, StoryWindow } from "./StoryWindow";
 import "./delve-panel.css";
@@ -66,20 +67,10 @@ export function DelvePanel({ data, engine, onCommand, onClose, onFocusUnit, onFo
     { id: "hire", name: "Werbunek", icon: "coins", count: own?.offers.length },
   ];
   return (
-    <aside className="leadership-panel delve-panel wframe" aria-label="Wyprawy do dungeonów">
-      <header className="titlebar leadership-head">
-        <Icon name="gate" size={18} />
-        <h2>Wyprawy do dungeonów</h2>
-        <button type="button" className="x" aria-label="Zamknij panel wypraw" onClick={onClose}><Icon name="close" size={14} /></button>
-      </header>
-      <nav className="city-tabs" aria-label="Części panelu wypraw">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" aria-pressed={view === t.id} onClick={() => { setView(t.id); setHeroId(null); }}>
-            <Icon name={t.icon} size={16} /> {t.name}{t.count !== undefined && <span className="delve-count">{t.count}</span>}
-          </button>
-        ))}
-      </nav>
-      <div className="leadership-body">
+    <RailWindow className="leadership-panel delve-panel" label="Wyprawy do dungeonów" icon="gate" heading="Wyprawy do dungeonów" closeLabel="Zamknij panel wypraw" onClose={onClose} color="#5a3f8c"
+      chosen={view} onChoose={(id) => { setView(id as DelveView); setHeroId(null); }}
+      rail={tabs.map((t) => ({ id: t.id, icon: t.icon, title: t.name, note: t.count === undefined ? undefined : String(t.count) }))}
+      title={tabs.find((t) => t.id === view)!.name}>
         {!own ? <p className="muted">Ten świat nie ma dungeonów.</p>
           : view === "parties" ? (hero
             ? <HeroSheet key={hero.id} engine={engine} hero={hero} onCommand={onCommand} onBack={() => setHeroId(null)} />
@@ -87,8 +78,7 @@ export function DelvePanel({ data, engine, onCommand, onClose, onFocusUnit, onFo
           : view === "dungeons" ? <Dungeons engine={engine} onCommand={onCommand} onFocusCity={onFocusCity} />
           : view === "armoury" ? <Armoury engine={engine} />
           : <Hiring data={data} engine={engine} onCommand={onCommand} />}
-      </div>
-    </aside>
+      </RailWindow>
   );
 }
 

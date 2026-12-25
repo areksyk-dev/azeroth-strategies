@@ -4,6 +4,7 @@ import { councilSeats, leaderAge, leaderCareer, leaderEffect, leaderRank, type L
 import type { Leader } from "../../core/sim/state";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
+import { RailWindow } from "./window/Window";
 import { HeroPortrait } from "./Portraits";
 import { RaceSection } from "./RaceSection";
 
@@ -51,17 +52,13 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
   const council = race?.clans ? "Rada klanów" : race?.warpath ? "Wojenna Ścieżka" : race?.earth ? "Starsi i ziemia" : "Rada królestwa";
   const careers = { ...defaultCareers };
   for (const seat of councilSeats) careers[seat] = { ...careers[seat], office: race?.offices?.[seat] ?? careers[seat].office };
-  return <aside className="leadership-panel wframe" aria-label="Bohaterowie i rada">
-    <header className="titlebar leadership-head">
-      <Icon name="crown" size={18} />
-      <h2>{politics ? "Polityka królestwa" : "Bohaterowie"}</h2>
-      <button type="button" className="x" aria-label="Zamknij panel przywódców" onClick={onClose}><Icon name="close" size={14} /></button>
-    </header>
-    <nav className="city-tabs" aria-label="Bohaterowie i polityka">
-      <button type="button" aria-pressed={!politics} onClick={() => onOpen(false)}><Icon name="helm" size={16} /> Bohaterowie</button>
-      <button type="button" aria-pressed={politics} onClick={() => onOpen(true)}><Icon name="crown" size={16} /> {council}</button>
-    </nav>
-    <div className="leadership-body">
+  return <RailWindow className="leadership-panel" label="Bohaterowie i rada" icon="crown" heading={politics ? "Polityka królestwa" : "Bohaterowie"} closeLabel="Zamknij panel przywódców" onClose={onClose} color="#8a6a2a"
+    chosen={politics ? "politics" : "heroes"} onChoose={(id) => onOpen(id === "politics")} rail={[
+      { id: "heroes", icon: "helm", title: "Bohaterowie", note: `zatrudnieni: ${faction.leaders.length}` },
+      { id: "politics", icon: "crown", title: council },
+    ]}
+    title={politics ? council : "Bohaterowie"}
+    stats={[{ label: "Bohaterowie", value: faction.leaders.length }, { label: "Obsadzone urzędy", value: `${councilSeats.filter((seat) => engine.councillor(faction.id, seat)).length} / ${councilSeats.length}` }]}>
       {politics ? <><section className="leadership-section">
         <h3>Stanowiska rady</h3>
         <div className="leadership-grid">
@@ -134,6 +131,5 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
           {!candidates.length && <p>Wszyscy kandydaci służą już królestwu.</p>}
         </section>
       </>}
-    </div>
-  </aside>;
+    </RailWindow>;
 }
