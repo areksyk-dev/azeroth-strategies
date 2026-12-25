@@ -454,9 +454,7 @@ function validateSpoils(content: ContentDef): Issue[] {
     if (any + shared(`kind:${kind}`) < EVENTS_PER_BOSS) err("spoils.stories", `Za mało wydarzeń dla gatunku „${kind}”.`);
   const own = new Map<string, number>();
   for (const s of data.stories) if (s.scope && !s.chained) own.set(s.scope, (own.get(s.scope) ?? 0) + 1);
-  // A boss nobody has written for yet draws from the shared pool: a gap to fill, not broken data.
-  for (const m of foesOf(content)) if (!m.pack && (own.get(m.id) ?? 0) < OWN_EVENTS_PER_BOSS)
-    out.push({ severity: own.has(m.id) ? "error" : "warning", file: "content", field: `spoils.${m.id}`, message: `Za mało własnych wydarzeń bossa „${m.name}”.` });
+  for (const m of foesOf(content)) if (!m.pack && (own.get(m.id) ?? 0) < OWN_EVENTS_PER_BOSS) err(`spoils.${m.id}`, `Za mało własnych wydarzeń bossa „${m.name}”.`);
   return out;
 }
 

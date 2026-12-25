@@ -59,7 +59,7 @@ describe("boss content", () => {
   it("every single boss may be followed by at least 20 different events, with every kind of outcome", () => {
     const { e } = game();
     const bosses = e.spoils.foes.filter((m) => !m.pack);
-    expect(bosses.length).toBeGreaterThan(300);
+    expect(bosses.length).toBeGreaterThan(550);
     for (const m of bosses) {
       const pool = e.spoils.pool(m), kinds = new Set<string>();
       let nothing = false;
