@@ -2,55 +2,37 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import type { Id, Vec2, WorldDef } from "../../core/data/types";
 import { regionRings } from "../../core/geo/geometry";
+import atlases from "./pencilAtlases.json";
 
 /** An engraved parchment atlas of one region, drawn in campaign coordinates. */
 export interface PencilAtlas {
   area: Id;
-  file: string;
+  /** public/art/atlases/<name>-pencil.svg, shown as the squares tools/atlas/raster.mjs draws from it. */
+  name: string;
   /** The SVG's viewBox: x, y, width, height in world units. */
   view: [number, number, number, number];
   /** Raster pixels per world unit (sharpness against texture memory). */
-  ppu?: number;
+  ppu: number;
 }
 
-export const PENCIL_ATLASES: PencilAtlas[] = [
-  { area: "a_region_18", file: "art/atlases/elwynn-pencil.svg", view: [1696, 6550, 1506, 981] },
-  { area: "a_region_27", file: "art/atlases/westfall-pencil.svg", view: [1598, 7084, 586, 696], ppu: 4.4 },
-  { area: "a_region_22", file: "art/atlases/duskwood-pencil.svg", view: [1742, 7282, 1393, 589], ppu: 4 },
-];
+export const PENCIL_ATLASES = atlases as PencilAtlas[];
 export const PENCIL_AREAS = new Set(PENCIL_ATLASES.map(({ area }) => area));
 
-// The atlas is rasterised in tiles so the engraving stays sharp when the camera comes close.
-const MAX_TILE_PX = 2048;
-const DEFAULT_PPU = 4.07;
 // How far past the region's border the parchment shows, and how soft that edge is (world units).
 const MARGIN = 16;
 const FEATHER = 9;
+const TILES = `${import.meta.env.BASE_URL}art/atlases/tiles/`;
 
-/** How the atlas is cut: columns, rows and the pixel size of one tile. */
-function tiling({ view: [, , vw, vh], ppu = DEFAULT_PPU }: PencilAtlas) {
-  const cols = Math.ceil(vw * ppu / MAX_TILE_PX), rows = Math.ceil(vh * ppu / MAX_TILE_PX);
-  return { cols, rows, w: vw / cols, h: vh / rows, px: Math.round(vw * ppu / cols), py: Math.round(vh * ppu / rows) };
-}
-
-async function svgTile(text: string, atlas: PencilAtlas, col: number, row: number) {
-  const [vx, vy] = atlas.view;
-  const { w, h, px: width, py: height } = tiling(atlas);
-  const tile = text.replace(/<svg([^>]*?)\swidth="[^"]*"\s+height="[^"]*"\s+viewBox="[^"]*"/,
-    `<svg$1 width="${width}" height="${height}" viewBox="${vx + col * w} ${vy + row * h} ${w} ${h}"`);
-  const url = URL.createObjectURL(new Blob([tile], { type: "image/svg+xml" }));
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    canvas.getContext("2d")!.drawImage(image, 0, 0, width, height);
-    return canvas;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+/** A picture decoded off the game's thread, ready for the graphics card. */
+async function picture(file: string) {
+  const response = await fetch(`${TILES}${file}`);
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+  const texture = new THREE.Texture(await createImageBitmap(await response.blob(), { imageOrientation: "flipY" }));
+  texture.flipY = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 /** White inside the region (plus a soft margin), black elsewhere. */
@@ -89,25 +71,33 @@ function AtlasPlane({ world, atlas, height }: { world: WorldDef; atlas: PencilAt
   useEffect(() => {
     let cancelled = false;
     const made: Tile[] = [];
+    const tile = async (file: string, col: number, row: number, cols: number, rows: number) => {
+      const texture = await picture(file);
+      const [vx, vy, vw, vh] = atlas.view;
+      const w = vw / cols, h = vh / rows;
+      const alpha = new THREE.CanvasTexture(mask);
+      alpha.repeat.set(1 / cols, 1 / rows);
+      alpha.offset.set(col / cols, 1 - (row + 1) / rows);
+      const next = { key: file, texture, mask: alpha, x: vx + (col + .5) * w, z: vy + (row + .5) * h, w, h };
+      if (cancelled) return release(next);
+      made.push(next);
+      setTiles([...made]);
+    };
     (async () => {
-      const text = await (await fetch(`${import.meta.env.BASE_URL}${atlas.file}`)).text();
-      const [vx, vy] = atlas.view;
-      const { cols, rows, w, h } = tiling(atlas);
-      for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-        if (cancelled) return;
-        const texture = new THREE.CanvasTexture(await svgTile(text, atlas, col, row));
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = 8;
-        const alpha = new THREE.CanvasTexture(mask);
-        alpha.repeat.set(1 / cols, 1 / rows);
-        alpha.offset.set(col / cols, 1 - (row + 1) / rows);
-        made.push({ key: `${col}-${row}`, texture, mask: alpha, x: vx + (col + .5) * w, z: vy + (row + .5) * h, w, h });
-        if (!cancelled) setTiles([...made]);
-      }
-    })().catch((error) => console.warn("Atlas could not be drawn", atlas.file, error));
+      // A small picture of the whole atlas first, then the sharp squares, which replace it once all are here.
+      await tile(`${atlas.name}-preview.webp`, 0, 0, 1, 1);
+      const { cols, rows } = ((await (await fetch(`${TILES}tiles.json`)).json()) as Record<string, { cols: number; rows: number }>)[atlas.name];
+      const jobs = [];
+      for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) jobs.push(tile(`${atlas.name}-${col}-${row}.webp`, col, row, cols, rows));
+      await Promise.all(jobs);
+      if (cancelled) return;
+      release(made.shift()!);
+      setTiles([...made]);
+    })().catch((error) => console.warn("Atlas could not be shown", atlas.name, error));
     return () => {
       cancelled = true;
-      for (const tile of made) { tile.texture.dispose(); tile.mask.dispose(); }
+      for (const entry of made) release(entry);
+      setTiles([]);
     };
   }, [atlas, mask]);
   return <>{tiles.map((tile) => (
@@ -116,6 +106,12 @@ function AtlasPlane({ world, atlas, height }: { world: WorldDef; atlas: PencilAt
       <meshBasicMaterial map={tile.texture} alphaMap={tile.mask} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   ))}</>;
+}
+
+function release({ texture, mask }: Tile) {
+  (texture.image as ImageBitmap).close();
+  texture.dispose();
+  mask.dispose();
 }
 
 /** The engraved atlases, laid over the terrain in their own regions. */

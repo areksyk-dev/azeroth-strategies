@@ -1,0 +1,17 @@
+{
+  "elwynn": {
+    "cols": 3,
+    "rows": 2,
+    "svg": "8a5d01da8e029db144a9f91403227eeefdd1ffd9337b3b8e643b71409161b232"
+  },
+  "westfall": {
+    "cols": 2,
+    "rows": 2,
+    "svg": "b045af5eef54cdf4d8aabf6e7594ee5bc43601636ad45b83cfed633c9f1bccf2"
+  },
+  "duskwood": {
+    "cols": 3,
+    "rows": 2,
+    "svg": "c4f319d40a8b77f998975e2390b9a14367fbf1e8f878744734f7a80721e3d42a"
+  }
+}

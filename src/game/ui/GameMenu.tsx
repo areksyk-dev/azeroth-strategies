@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameData, Id } from "../../core/data/types";
 import type { SaveFile } from "../../core/sim/save";
-import type { MapStyle } from "../map/MapView";
 import { Icon } from "./Icon";
 
 export function GameMenu(p: {
@@ -13,8 +12,6 @@ export function GameMenu(p: {
   data: GameData;
   /** The realm the player leads now. */
   realm: Id;
-  mapStyle?: MapStyle;
-  onMapStyle: (style: MapStyle) => void;
   onElwynnMap?: () => void;
 }) {
   const menu = useRef<HTMLDialogElement>(null);
@@ -47,23 +44,6 @@ export function GameMenu(p: {
         onClick={(event) => { if (event.target === event.currentTarget) p.onClose(); }}>
         <div className="titlebar" id="game-menu-title"><Icon name="book" size={17} /> Menu gry</div>
         <div className="modal-body parchment">
-          {p.mapStyle && (
-            <section aria-labelledby="map-style-heading">
-              <h2 id="map-style-heading">Ustawienia mapy</h2>
-              <label>
-                Styl widoku terenu{" "}
-                <select value={p.mapStyle} onChange={(event) => {
-                  const style = event.target.value;
-                  p.onMapStyle(style === "atlas" || style === "aerial" || style === "scenic" ? style : "pencil");
-                }}>
-                  <option value="pencil">Rycina na pergaminie</option>
-                  <option value="scenic">Widok z lotu ptaka</option>
-                  <option value="aerial">Teren w skali (test: Elwynn)</option>
-                  <option value="atlas">Klasyczny atlas</option>
-                </select>
-              </label>
-            </section>
-          )}
           <section aria-label="Zapisy kampanii">
             <h2>Zapisy kampanii</h2>
             <div className="modal-actions">
