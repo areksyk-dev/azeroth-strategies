@@ -52,6 +52,10 @@ Kamień runiczny (`runestone`) i ognista sól (`firesalt`) leżą też na ziemia
 
 Budynek krasnoludzki wskazuje ludzki odpowiednik (`counterpart`). Po podboju, traktacie albo sprzedaży miasta budynki zamieniają się na odpowiedniki nowego właściciela, z zachowaniem poziomów i dzielnic. Budynki bez odpowiednika zostają i działają. Tak samo wczytywany jest starszy zapis, w którym Ironforge miało ludzkie budynki.
 
+## Królestwa komputera
+
+AI dostaje co miesiąc `rules.aiIncome` i buduje najpierw żywność, potem złoto. To ta sama reguła co w PR 109, rozszerzona o budynki rasy: krasnoludy stawiają własne groty uprawne, a nie ludzkie farmy.
+
 ## Kod
 
 - `src/core/data/races.ts`: typy, łączenie danych ras z treścią wspólną, `playAs`.

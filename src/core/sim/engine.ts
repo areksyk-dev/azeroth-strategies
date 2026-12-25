@@ -166,6 +166,9 @@ const BASE_BUILDING_LEVEL: BuildingLevelDef = { level: 1, cost: 1, days: 1, outp
  * The simulation core. Pure TypeScript, no DOM: runs in a Web Worker, in tests
  * and in headless balance runs alike. All mutation goes through apply() and step().
  */
+/** Monthly surplus a computer realm keeps before it builds anything but farms and markets, and before it takes another town. */
+const AI_SPARE = { food: 1, gold: 3, claim: 1 };
+
 export class Engine {
   readonly world: WorldDef;
   readonly content: ContentDef;
@@ -1189,6 +1192,7 @@ export class Engine {
     const base = { ...this.content.rules.baseIncome };
     if (base.manpower) base.manpower *= 1 + leaderBonus(this.councillor(faction, "marshal"), "manpower");
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: base }];
+    if (this.content.rules.aiIncome && this.aiOf(faction) !== "none") lines.push({ label: "Zaplecze stolicy", bag: { ...this.content.rules.aiIncome } });
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
     const districtProduction: Record<Id, number> = {}, deepProduction: Record<Id, number> = {}, charterProduction: Record<Id, number> = {}, ports: Record<Id, number> = {};
@@ -1901,7 +1905,8 @@ export class Engine {
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;
-    const value = (cid: Id) => this.deposits(cid).reduce((a, d) => a + d.amount, 0) + (this.portIncome(cid)?.gold ?? 0) + nextRandom(this.state); // random tie-break, deterministic
+    const need = (cid: Id) => (hungry && this.deposits(cid).some((d) => d.resource === "food") ? 5 : 0) + (poor && this.deposits(cid).some((d) => d.resource === "gold") ? 5 : 0);
+    const value = (cid: Id) => need(cid) + this.deposits(cid).reduce((a, d) => a + d.amount, 0) + (this.portIncome(cid)?.gold ?? 0) + nextRandom(this.state); // random tie-break, deterministic
 
     // Put buildings on the deposits of held cities first, then claim, then survey.
     if (ai === "turtle") {
@@ -1909,15 +1914,22 @@ export class Engine {
       if (cap && this.canUpgrade(fid, cap).ok) return void this.apply({ type: "upgrade", faction: fid, city: cap });
       if ((f.resources.influence ?? 0) < 150) return;
     }
-    for (const cid of own) {
-      for (const d of this.deposits(cid)) {
-        const b = this.buildingFor(d.resource, fid);
-        if (b && this.canBuild(fid, cid, b.id).ok) return void this.apply({ type: "build", faction: fid, city: cid, building: b.id });
-      }
+    // Bread first, then coin, then the rest while the treasury can bear the upkeep.
+    const income = this.monthlyBalance(fid).total;
+    const hungry = (income.food ?? 0) < AI_SPARE.food, poor = (income.gold ?? 0) < AI_SPARE.gold;
+    const sites = own.flatMap((cid) => this.deposits(cid).map((d) => [cid, this.buildingFor(d.resource, fid)] as const))
+      .filter(([cid, b]) => b && this.canBuild(fid, cid, b.id).ok);
+    const wanted = (hungry && sites.find(([, b]) => b!.resource === "food")) || (poor ? sites.find(([, b]) => b!.resource === "gold") : sites[0]);
+    if (wanted) return void this.apply({ type: "build", faction: fid, city: wanted[0], building: wanted[1]!.id });
+    const farms = this.races.building(fid, "district_farm");
+    if (hungry) for (const city of own) {
+      if (this.apply({ type: "build", faction: fid, city, building: farms }).ok) return;
+      if (this.apply({ type: "expandDistrict", faction: fid, city, building: farms }).ok) return;
     }
     if (this.races.aiTurn(fid)) return;
     const frontier = [...new Set(own.flatMap((c) => this.graph.neighbours(c).map((e) => e.to)))].filter((c) => this.ownerOf(c) === null).sort();
-    const claimable = frontier.filter((c) => this.canClaim(fid, c).ok);
+    // Every town costs upkeep: a poor realm settles what it has before it takes more.
+    const claimable = (income.gold ?? 0) < AI_SPARE.claim ? [] : frontier.filter((c) => this.canClaim(fid, c).ok);
     if (claimable.length) {
       const best = claimable.map((c) => [c, value(c)] as const).sort((a, b) => b[1] - a[1])[0][0];
       return void this.apply({ type: "claim", faction: fid, city: best });

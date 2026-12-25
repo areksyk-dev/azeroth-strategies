@@ -597,6 +597,13 @@
       "research": 2,
       "gold": 2
     },
+    "aiIncome": {
+      "gold": 8,
+      "food": 5,
+      "wood": 2,
+      "stone": 1,
+      "manpower": 2
+    },
     "survey": {
       "cost": {
         "gold": 10

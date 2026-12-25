@@ -232,4 +232,16 @@ describe("a dwarven campaign", { timeout: 20_000 }, () => {
     expect(engine.state.factions[DWARVES].clan).toBeDefined();
     expect(engine.state.factions[DWARVES].notices?.some((n) => n.deep) ?? false).toBe(false);
   });
+
+  it("keeps computer realms of either race fed for years", () => {
+    const engine = Engine.newGame(structuredClone(fullData("f_silvermoon")));
+    const people = (id: string) => engine.owned(id).reduce((sum, city) => sum + engine.popOf(city), 0);
+    const realms = [HUMANS, DWARVES, "f_undercity"];
+    const before = realms.map(people);
+    months(engine, 96);
+    for (const [i, id] of realms.entries()) {
+      expect(people(id), id).toBeGreaterThan(before[i]);
+      expect(engine.monthlyBalance(id).total.food, id).toBeGreaterThan(0);
+    }
+  });
 });
