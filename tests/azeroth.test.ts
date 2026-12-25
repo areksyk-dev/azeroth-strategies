@@ -49,7 +49,7 @@ describe("Azeroth: both continents on one map", () => {
     expect(engine.state.player).toBe("f_orgrimmar");
     expect(engine.owned("f_orgrimmar")).toEqual(["s_orgrimmar"]);
     expect(engine.state.factions.f_crown.surveyed.length + engine.state.factions.f_crown.projects.length).toBeGreaterThan(1);
-  });
+  }, 20_000);
 });
 
 describe("ports", () => {

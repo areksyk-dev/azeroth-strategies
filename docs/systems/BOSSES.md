@@ -6,8 +6,8 @@ Uzupełnia `WILDS.md`. Kod: `src/core/sim/spoils.ts` (kto żyje, co zostawia, ko
 
 | | Ile | Jak dochodzi do walki | Po porażce |
 |---|---|---|---|
-| Boss | 264 | trzeba go zaatakować armią stojącą na miejscu | znika na zawsze, zawsze zostawia wydarzenie |
-| Mniejszy przeciwnik | ok. 200 miejsc | napada od razu na każdą armię, która wejdzie | drobny łup; wraca po 18 miesiącach, jeśli ziemia nadal jest niczyja |
+| Boss | 524 | trzeba go zaatakować armią stojącą na miejscu | znika na zawsze, zawsze zostawia wydarzenie |
+| Mniejszy przeciwnik | ok. 500 miejsc | napada od razu na każdą armię, która wejdzie | drobny łup; wraca po 18 miesiącach, jeśli ziemia nadal jest niczyja |
 | Władca krainy | 50 (1 na krainę) | śpi, potem jak boss | znika na zawsze, legendarny relikt i wydarzenie |
 | Pradawny | 4 | budzi się po śmierci 4, 8, 12 i 16 władców | jak wyżej |
 
@@ -28,6 +28,8 @@ Pierwsze własne wydarzenie bossa jest w `scripts/spoils/bosses-*.txt` (władcy:
 
 Skutki: surowce (rosną z siłą bossa), zwiadowca, przedmiot dla zwiadowców, relikt, premia czasowa, złoże, straty w armii, nic albo przebudzenie. Zwiadowcy i przedmioty trafiają do systemu z `DELVES.md` (`grantScout`, `grantItem`), relikty do `FactionState.items`.
 
+260 bossów z gęstych krain nie ma jeszcze własnych wydarzeń: losują z puli gatunku, krajobrazu i wspólnej (ok. 30). Walidator zgłasza je jako ostrzeżenia, nie błędy.
+
 ## Budzenie
 
 - Skutek „przebudzenie”: jeśli nie żyje co najmniej 34% bossów krainy, wstaje jej władca. W innym razie jeden z żywych bossów robi się wrogi i silniejszy o 35%.
@@ -40,4 +42,4 @@ Skutki: surowce (rosną z siłą bossa), zwiadowca, przedmiot dla zwiadowców, r
 
 ## Dane
 
-Treść pisze się w arkuszach `scripts/spoils/*.txt`, a `npx tsx scripts/spoils/build.ts` składa z nich `spoils.json` i `relics.json` oraz ustawia siły w `wilds.json`. Siły potworów zmieniaj więc przez arkusze, nie wprost w JSON-ie.
+Treść pisze się w arkuszach `scripts/spoils/*.txt`, a `npx tsx scripts/spoils/build.ts` składa z nich `spoils.json` i `relics.json` oraz ustawia siły w `wilds.json` i `wilds-places.json` (potwory gęstych krain; po zmianie ich arkusza `scripts/zones/dense/monsters.txt` uruchom najpierw `npx tsx scripts/places-wilds.ts`). Siły potworów zmieniaj więc przez arkusze, nie wprost w JSON-ie.

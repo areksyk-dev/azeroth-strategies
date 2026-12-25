@@ -380,7 +380,7 @@ export class FederationSystem {
       if (x.centralization >= 3) {
         const all = new Set<Id>();
         for (const m of x.members) for (const c of this.e.state.factions[m]?.surveyed ?? []) all.add(c);
-        for (const m of x.members) { const f = this.e.state.factions[m]; if (f) for (const c of all) if (!f.surveyed.includes(c)) f.surveyed.push(c); }
+        for (const m of x.members) { const f = this.e.state.factions[m]; if (f) this.e.learnPlaces(f, all); }
       }
       if (x.vote && --x.vote.monthsLeft <= 0) this.tally(x, true);
     }

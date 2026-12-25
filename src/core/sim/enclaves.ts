@@ -241,8 +241,8 @@ export class EnclaveSystem {
       if (!u.contract) continue;
       const broke = (e.state.factions[u.faction]?.resources.gold ?? 0) < 0;
       if (u.contract.monthsLeft > 0) u.contract.monthsLeft--;
-      // Nobody jumps off a ship or leaves in the middle of a march.
-      if (u.leg) continue;
+      // Nobody jumps off a ship, leaves in the middle of a march or walks out of a raid.
+      if (u.leg || u.inRaid) continue;
       if (broke) this.leave(u, "odchodzą, bo nie dostali żołdu");
       else if (!u.contract.monthsLeft) this.leave(u, "koniec kontraktu");
     }

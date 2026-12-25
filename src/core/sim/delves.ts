@@ -553,6 +553,12 @@ export class DelveSystem {
 
   // ------------------------------------------------------------- hooks
 
+  /** A dungeon there becomes known, without a word to the player. */
+  reveal(f: FactionState, city: Id) {
+    const d = this.engine.wilds.dungeonAt(city);
+    if (d && f.delves) f.delves.places[d.id] ??= { ready: 0, cleared: 0 };
+  }
+
   /** Scouts surveyed a place with a dungeon. Returns text for the log. */
   onSurvey(f: FactionState, city: Id): string {
     const d = this.engine.wilds.dungeonAt(city);

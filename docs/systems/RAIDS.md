@@ -45,4 +45,4 @@ Rajdy zajęły miejsce dziewięciu dawnych dungeonów (`replaces`). Necropolis o
 ## Czego jeszcze nie ma
 
 - Frakcje AI nie chodzą na rajdy.
-- Armia nie przepłynie morza na tej gałęzi, więc rajdy Kalimdoru są dostępne dla frakcji z Kalimdoru, a Eastern Kingdoms dla frakcji stamtąd. Transport armii statkami jest w PR 108 (`sail`); po połączeniu trzeba dodać go do drogi liczonej w panelu rajdu.
+- Panel rajdu nie układa drogi przez morze. Na rajd na drugim kontynencie gracz prowadzi armię sam w trzech krokach: marsz do portu, przeprawa statkami (`sail`, [NAVAL.md](NAVAL.md)), marsz do bramy.

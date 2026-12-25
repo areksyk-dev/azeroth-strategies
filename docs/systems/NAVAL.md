@@ -25,7 +25,7 @@ Ludzie i krasnoludy mają osobne floty (`style`). Cena, czas, ładownia i opis s
 
 ## Przeprawy
 
-Oddział w porcie płynie do innego portu (`sail`). Potrzebne statki użycza najbliższy własny port: statek transportowy bierze trzy kompanie, mniejsze jedną, a największe sześć. Po wyładunku wracają same. Armia potrzebuje prawa wejścia na ziemie cudzego portu, tak jak na lądzie. Pobita po wylądowaniu wraca morzem.
+Oddział w porcie płynie do innego portu (`sail`). Potrzebne statki użycza najbliższy własny port: statek transportowy bierze trzy kompanie, mniejsze jedną, a największe sześć. Po wyładunku wracają same. Granice działają jak na lądzie: armia może wysiąść w każdym porcie, ale lądowanie bez zgody psuje relacje, a zamknięta granica zatrzymuje wszystkich poza wojskiem. Pobita po wylądowaniu wraca morzem.
 
 Drogi morskie liczy `src/core/geo/seaGrid.ts`: siatka wody co 40 jednostek, bez przechodzenia przez ląd.
 

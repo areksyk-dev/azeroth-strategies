@@ -375,9 +375,11 @@ export class NavalSystem {
     if (e.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
     if (u.kind === "army" && e.state.factions[faction].projects.some((p) => p.kind === "company" && p.army === u.id && p.companySlot !== undefined))
       return { ok: false, reason: "Armia szkoli oddział w koszarach." };
-    const owner = e.ownerOf(city);
-    if (u.kind === "army" && owner && owner !== faction && !e.diplomacy.hasAccess(faction, owner))
-      return { ok: false, reason: `Brak dostępu wojskowego do ziem ${e.diplomacy.name(owner)}.` };
+    const busy = e.delves.busy(u) ?? e.raids.busy(u);
+    if (busy) return { ok: false, reason: busy };
+    // Borders work as on land: an army may go ashore anywhere, at a price; a closed port turns the others away.
+    if (e.borders.blocked(u, u.at, city)) return { ok: false, reason: "Granice są zamknięte: przejdzie tam tylko wojsko." };
+    const warning = u.kind === "army" ? e.borders.warning(faction, [city], u.trespass) : undefined;
     const sea = seaOf(e.world);
     const lenders = this.portsOf(faction).flatMap((c) => { const ships = this.transportsFor(u, this.port(c).ships); return ships ? [{ c, ships }] : []; })
       .map(({ c, ships }) => ({ c, ships, way: c === u.at ? 0 : Math.hypot(this.dock(c)![0] - from[0], this.dock(c)![1] - from[1]) }))
@@ -387,7 +389,7 @@ export class NavalSystem {
     const path = sea.path(from, to);
     if (!path) return { ok: false, reason: "Nie ma drogi morskiej." };
     const fetch = home === u.at ? 0 : polylineLength(sea.path(this.dock(home)!, from) ?? []);
-    return { ok: true, need: countShips(ships), ships, home, path, days: Math.max(2, Math.round((polylineLength(path) + fetch) / speed)) };
+    return { ok: true, ...(warning ? { warning } : {}), need: countShips(ships), ships, home, path, days: Math.max(2, Math.round((polylineLength(path) + fetch) / speed)) };
   }
 
   canFerry(faction: Id, from: Id, city: Id, ships: Ships): CommandResult {
@@ -818,7 +820,7 @@ export class NavalSystem {
       case "survey": {
         const near = Object.values(e.world.settlements).filter((s) => !f.surveyed.includes(s.id) && !e.isImpassable(s.id) && !s.id.startsWith("s_auto_"))
           .map((s) => ({ s, d: Math.hypot(s.pos[0] - v.target[0], s.pos[1] - v.target[1]) })).sort((a, b) => a.d - b.d || a.s.id.localeCompare(b.s.id)).slice(0, fx.count);
-        for (const { s } of near) f.surveyed.push(s.id);
+        e.learnPlaces(f, near.map(({ s }) => s.id));
         f.surveyed.sort();
         return near.map(({ s }) => `Opisano wybrzeże: ${s.name}`);
       }

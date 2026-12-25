@@ -824,6 +824,7 @@ function SeaCrossing({ engine, unit, at, onCommand }: { engine: Engine; unit: nu
       </select></label>
       {way && <button className="ctx-item" disabled={!way.ok} title={way.reason} onClick={() => onCommand({ type: "sail", faction: me, unit, city: to })}>
         <span>Wejść na pokład</span><span className="tiny muted">{way.ok ? `${way.days} dni, statki transportowe: ${way.need}` : way.reason}</span>
+        {way.warning && <span className="tiny neg">{way.warning}</span>}
       </button>}
     </div>
   );

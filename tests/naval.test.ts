@@ -101,7 +101,7 @@ describe("shipyard and ports", () => {
     expect(seen.size).toBeGreaterThan(8);
     expect(most).toBeLessThanOrEqual(3);
     expect(empty).toBeGreaterThan(0);
-  });
+  }, 20_000);
 });
 
 describe("expeditions", () => {

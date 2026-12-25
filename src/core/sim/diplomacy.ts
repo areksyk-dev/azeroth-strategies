@@ -1985,7 +1985,7 @@ export class DiplomacySystem {
     for (const p of s.pacts) if (p.kind === "intelSharing") {
       const fa = e.state.factions[p.a], fb = e.state.factions[p.b];
       if (!fa || !fb) continue;
-      for (const [x, y] of [[fa, fb], [fb, fa]]) for (const c of y.surveyed) if (!x.surveyed.includes(c)) x.surveyed.push(c);
+      for (const [x, y] of [[fa, fb], [fb, fa]]) e.learnPlaces(x, y.surveyed);
     }
     // Every pair bound by a treaty keeps a record (trust lives there).
     for (const p of s.pacts) { this.rel(p.a, p.b); this.rel(p.b, p.a); }

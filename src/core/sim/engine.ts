@@ -1112,7 +1112,7 @@ export class Engine {
     if (!u.leg && u.at === city) return { ok: false, reason: "Oddział już tam jest." };
     if (u.leg && (city === u.leg.to || city === u.leg.from)) return { ok: true };
     const path = from === city ? undefined : this.borders.path(u, from, city);
-    if (from !== city && !path) return { ok: false, reason: this.graph.path(from, city) ? "Granice są zamknięte: przejdzie tam tylko wojsko." : "Żadna droga tam nie prowadzi." };
+    if (from !== city && !path) return { ok: false, reason: this.graph.path(from, city) ? "Granice są zamknięte: przejdzie tam tylko wojsko." : this.content.naval ? "Żadna droga tam nie prowadzi. Trzeba przepłynąć morze z portu do portu." : "Żadna droga tam nie prowadzi." };
     // Armies may cross any border; without leave each subregion entered costs goodwill.
     const warning = u.kind === "army" ? this.borders.warning(faction, path?.cities.slice(1) ?? [city], u.trespass) : undefined;
     return warning ? { ok: true, warning } : { ok: true };
@@ -1252,6 +1252,17 @@ export class Engine {
     this.research.initialize(f, true);
     text += this.wilds.onSurvey(u, u.at);
     this.log(u.faction, text, c.region);
+  }
+
+  /** Places a realm learns of from others' maps: known as if its own scouts had been there, dungeons included. */
+  learnPlaces(f: FactionState, cities: Iterable<Id>) {
+    const known = new Set(f.surveyed);
+    for (const city of cities) {
+      if (known.has(city)) continue;
+      known.add(city);
+      f.surveyed.push(city);
+      this.delves.reveal(f, city);
+    }
   }
 
   // ---------------------------------------------------------------- economy

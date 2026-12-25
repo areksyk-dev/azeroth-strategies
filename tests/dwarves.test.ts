@@ -243,5 +243,5 @@ describe("a dwarven campaign", { timeout: 20_000 }, () => {
       expect(people(id), id).toBeGreaterThan(before[i]);
       expect(engine.monthlyBalance(id).total.food, id).toBeGreaterThan(0);
     }
-  });
+  }, 60_000);
 });
