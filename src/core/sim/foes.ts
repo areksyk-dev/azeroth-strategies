@@ -63,8 +63,8 @@ export function foeCompany(id: Id, monster: (id: Id) => MonsterDef | undefined):
   const [, monsterId, part, power] = id.split(":");
   const m = monster(monsterId);
   if (!m) return undefined;
-  const look = part === "boss" ? { ...BOSS, name: m.name } : RETINUE[m.kind][Number(part)];
-  const base: CompanyDef = { id, name: look.name, role: look.role, soldiers: look.soldiers, barracksLevel: 1, days: 0, cost: {}, recruitable: false, combat: look.combat };
+  const look = part === "boss" ? BOSS : RETINUE[m.kind][Number(part)];
+  const base: CompanyDef = { id, name: part === "boss" ? m.name : m.guards?.[Number(part)] ?? look.name, role: look.role, soldiers: look.soldiers, barracksLevel: 1, days: 0, cost: {}, recruitable: false, combat: look.combat };
   const p = profileOf(base);
   // Better, not more: a stronger pack hits harder and takes more, in equal parts.
   const want = Number(power) / look.soldiers, scale = want / soldierPower(p);

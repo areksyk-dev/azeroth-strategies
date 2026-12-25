@@ -3,6 +3,7 @@ import type { ResearchDef } from "../core/data/research";
 import type { SpoilsDef } from "../core/data/spoils";
 import type { WildsDef } from "../core/data/wilds";
 import type { DelvesDef } from "../core/data/delves";
+import type { RaidsDef } from "../core/data/raids";
 import type { DiplomacyDef } from "../core/data/diplomacy";
 import { migrateWorld } from "../core/data/migrate";
 import { readCampaign } from "../core/data/compose";
@@ -27,7 +28,7 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [content, campaign, research, wilds, diplomacy, naval, delves, items, spoils, relics] = await Promise.all([
+  const [content, campaign, research, wilds, diplomacy, naval, delves, items, spoils, relics, raids] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
@@ -38,6 +39,7 @@ export async function loadGameData(params = new URLSearchParams(location.search)
     json<ItemDef[]>("content/items.json"),
     json<SpoilsDef>("content/spoils.json"),
     json<ItemDef[]>("content/relics.json"),
+    json<RaidsDef>("content/raids.json"),
   ]);
   // ?realm=<faction id>: the realm the player leads (one of the scenario's playable ones).
   const realm = campaign.scenario.factions.find((f) => f.id === params.get("realm") && f.playable);
@@ -49,6 +51,7 @@ export async function loadGameData(params = new URLSearchParams(location.search)
   content.wilds = wilds;
   content.delves = delves;
   content.spoils = spoils;
+  content.raids = raids;
   let world: WorldDef;
   if (params.get("world") === "editor" && localStorage.getItem(LOCAL_WORLD_KEY)) {
     world = ensureCities(migrateWorld(JSON.parse(localStorage.getItem(LOCAL_WORLD_KEY)!)));

@@ -53,6 +53,8 @@ export interface MonsterDef {
    * nobody claims the land. Without it: a single boss, which has to be attacked and dies for good.
    */
   pack?: boolean;
+  /** Names of its two kinds of guards, when they are not the usual ones of its kind. */
+  guards?: [string, string];
 }
 
 /** A scene that can only happen in this dungeon. Expeditions draw their stories from these and from the shared pool. */

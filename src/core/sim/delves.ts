@@ -319,7 +319,7 @@ export class DelveSystem {
         continue;
       }
       const from = u.leg?.to ?? u.at;
-      const way = from === d.city ? 0 : e.graph.path(from, d.city)?.days;
+      const way = from === d.city ? 0 : e.borders.path(u, from, d.city)?.days;
       if (way === undefined) why = "Żadna droga tam nie prowadzi.";
       else if (way < days) (best = u), (days = way);
     }
@@ -917,7 +917,7 @@ export class DelveSystem {
       if (this.random() > 0.3) continue;
       const party = this.party(fid, u.id);
       const goal = this.found(fid).reverse().find((d) =>
-        this.outlook(party, d) >= 0.55 && this.canDelve(fid, d.id, u.id).ok && (u.at === d.city ? 0 : e.graph.path(u.at, d.city)?.days ?? Infinity) <= AI_DAYS);
+        this.outlook(party, d) >= 0.55 && this.canDelve(fid, d.id, u.id).ok && (u.at === d.city ? 0 : e.borders.path(u, u.at, d.city)?.days ?? Infinity) <= AI_DAYS);
       if (goal && this.apply({ type: "delve", faction: fid, dungeon: goal.id, unit: u.id, auto: true }).ok) return true;
     }
     return false;

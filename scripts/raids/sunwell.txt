@@ -1,0 +1,145 @@
+@raid sunwell | Sunwell Plateau | s_sunwell_plateau | sun | 6800 | 20
+tagline: Kael'thas otworzył drzwi. Ktoś właśnie przez nie wchodzi.
+desc: Święte miejsce elfów na Isle of Quel'Danas. Burning Legion zajął plateau i ciągnie przez Sunwell samego Kil'jaedena. Najtrudniejszy rajd Eastern Kingdoms.
+guards: Straż Legionu | Krwawi magowie
+* kalecgos | Kalecgos | dragonkin | Błękitny smok walczy z nami i sam ze sobą. W jego głowie siedzi demon Sathrovarr i ciągnie za sznurki. | Demon wypada z cudzej głowy, a smok patrzy na nas, jakby się obudził. „Dziękuję”.
+% Łuska Kalecgosa | Dał ją sam, z ukłonem. Jedyne trofeum w galerii, które było prezentem. | research:magic=6%
+* brutallus | Brutallus | demon | Demon większy od bramy odwraca się od martwego smoka. „Kolejne owieczki do rzezi!” Jest zachwycony. | Brutallus pada na plecy i cała wyspa podskakuje o cal.
+% Ostrze Brutallusa | Waży tyle, że galeria musiała zejść na parter. | war=4%
+* felmyst | Felmyst | undead | Z ciała smoczycy Madrigosy wstaje coś zielonego i bardzo głodnego. Mgła idzie przed nią. | Mgła opada, a w niej leży już tylko błękitna smoczyca, wreszcie spokojna.
+% Kropla Felmyst | Zielony dym w butelce. Korek ma własnego strażnika. | yield:mana=8%
+* twins | Eredar Twins | demon | Alythess i Sacrolash kończą po sobie zdania i zaklęcia. Jedna jest cieniem, druga ogniem. | Zdanie, które zaczęła jedna, zostaje bez końca.
+% Bliźniacze diademy | Trzeba je nosić we dwoje. Rada ustala, kto z kim, od trzech tygodni. | research:magic=4% u2
+* muru | M'uru | elemental | Uwięziony naaru, którego elfy piły jak źródło. Światła zostało w nim już niewiele, a ciemności sporo. | Ciemność zapada się w sobie. Zostaje jedna iskra i nikt nie śmie jej dotknąć.
+% Iskra M'uru | Najmniejsze światło w galerii. Kustosz gasi wszystkie inne, żeby je było widać. | refill=10% growth=3%
+* kiljaeden | Kil'jaeden | demon | Z Sunwell wystaje do pasa jeden z władców Burning Legion. „Nie ma ratunku. Zbędni są ci, którzy zawiedli!” | Kil'jaeden zapada się w studnię z wrzaskiem, a nad wyspą wstaje zwykły, żółty, piękny dzień.
+! Thori'dal, the Stars' Fury | Łuk bez kołczana. Strzały bierze skądś i lepiej nie pytać skąd. | war=4% | Gniew gwiazd | war=42% | 6 | i80 m80 | 46
+! Sunwell Mote | Drobina słońca w kryształowym jajku. W jej pokoju nic nie więdnie. | yield:mana=6% growth=3% | Wschód Sunwell | yield:mana=60% research:magic=60% growth=30% | 12 | i60 m100 | 48
+! Blade of Harbingers | Miecz z kruszcu, który pamięta oba końce świata. | training=6% | Zapowiedź zwycięstwa | war=25% training=50% refill=50% | 8 | i70 g100 | 44
+! Shifting Naaru Sliver | Odłamek światła, który co godzinę przechodzi w inny kąt pokoju. | u3 | Pieśń naaru | u30 growth=40% refill=100% | 10 | i50 u80 | 44
+! Golden Bow of Quel'Thalas | Łuk królów elfów. Cięciwa nuci, gdy ktoś mówi prawdę. | march=6% | Królewski gościniec | march=50% yield:gold=40% claim=25% | 12 | i60 g80 | 46
+== 1
+# Wdzięczny smok | Kalecgos siedzi na dachu i pyta, co by nam pomogło. Boi się tylko, że znów nie będzie sobą.
+> Poprosić o skrzydła na zwiad | Wraca z planem całego plateau i nową blizną. | weak9 days-1
+> Poprosić o opowieść | O tym, że Brutallus zawsze pierwszy podnosi lewą nogę. | weak8 u6
+# Ciało Madrigosy | Na dziedzińcu leży błękitna smoczyca. Zginęła, próbując zatrzymać Brutallusa sama.
+> Oddać jej honory | Kalecgos schodzi z dachu i stoi z nami do końca. | u25 might5
+> Przykryć ją lodem ?55 | Kto leży w lodzie, tego trudniej obudzić złą magią. | weak8 | Lód topnieje. Coś w środku już się poruszyło. | hurt4
+# Elfy bez magii | Trzech Sin'dorei siedzi pod ścianą i drży z głodu many. Nie sięgnęli po broń.
+> Podzielić się maną | Jeden z nich zna tylne schody. Pozostali znają słowo „dziękuję”. | m-15 days-3
+> Dać koc i zupę | Zupa też działa, tylko wolniej. | f-6 u15 weak3
+# Naczynia z zielonym ogniem | Wzdłuż muru stoją naczynia z fel. Kapią tak, że kamień robi się miękki.
+> Zepchnąć je na drogę Legionu ?60 | Legion ma dziś bardzo miękką drogę. | weak9 | Naczynia były cięższe z naszej strony. | hurt6
+> Zasypać wapnem | Smród znika, kamień twardnieje. | s-10 heal10
+# Rozkaz z pieczęcią | Goniec Legionu zgubił rozkaz: „Brutallus ma nie jeść jeńców przed południem”.
+> Zaatakować przed południem | Głodny, zły i nieostrożny. | weak9
+> Uwolnić jeńców przed południem ?60 | Trzydziestu wdzięcznych i jeden głodny demon. | heal18 | Południe przyszło wcześniej. | hurt5
+# Zegar słoneczny elfów | Zegar słoneczny działa nawet w nocy, bo Sunwell świeci mu pod spodem.
+> Ruszyć o elfiej godzinie | Dokładnie między dwiema zmianami straży. | days-2
+> Zanotować budowę | Uczeni biją się o miejsce przy kopii. | rs15 rm15
+# Dwie kolumny | Na jednym z dziedzińców obok siebie stoją Aldor i Scryers i udają, że się nie widzą.
+> Pogodzić ich przy zupie | Zgadzają się tylko co do zupy. Wystarczy. | f-8 heal12 might4
+> Wykorzystać rywalizację | Która grupa pierwsza zdejmie posterunek? Obie. | weak8
+# Lekcja uników | Zwiadowca ustalił, że Brutallus rozcina wszystko, co stoi w linii prostej.
+> Ćwiczyć szyk w łuk | Ładny, wygodny półksiężyc. | might8
+> Ćwiczyć na sucho z balią ?60 | Balia toczy się po dziedzińcu, ludzie skaczą. Kto przeżył balię, przeżyje demona. | xp12 weak3 | Balia wygrywa cztery do zera. | hurt4
+== 2
+# Zielona mgła | Mgła pełznie po ziemi pod prąd wiatru. Kto w niej stanie, zaczyna mówić cudzym głosem.
+> Wiązać się taśmą po troje | Gdy jeden bredzi, dwóch prowadzi. | heal6 weak4
+> Rozwiać skrzydłami Kalecgosa | Wystarczą trzy machnięcia i jeden kichający smok. | weak8
+# Ogon Brutallusa | Saperzy pytają, czy mogą zatrzymać ogon demona. „Do badań”.
+> Pozwolić | Badania polegają na tym, że robią z niego taran. Znakomity. | might8
+> Nie pozwolić | Ogon jedzie do stolicy jako dowód, że to wszystko prawda. | u20
+# Szkielet, który oddycha | Kości smoczycy podnoszą się i opadają, choć nie powinny.
+> Powiązać łańcuchami ?55 | Jutro ruszy się wolniej, niż chciała. | weak10 | Obudziła się w trakcie wiązania. | hurt7
+> Pilnować i słuchać | Oddech ma rytm, a rytm da się policzyć. | weak6
+# Handlarka lustrami | Elfka sprzedaje lustra, w których demony widzą siebie takimi, jakimi były kiedyś.
+> Kupić dwa duże | Jeden demon płacze, drugi odchodzi. Lustra pękają. | g-25 weak10
+> Kupić małe dla generała | Generał ogląda się długo i robi się milszy. | g-5 u10
+# Ogród Quel'Danas | W ogrodzie wciąż kwitną złote róże. Ogrodnik też wciąż tu jest, z nożycami i wściekłością.
+> Pomóc mu podlać | Mówi, którędy wieczorami przechodzi mgła. | weak7 u6
+> Poprosić o nasiona | Daje trzy. Za trzy lata stolica będzie nie do poznania. | mod(Złote róże;u2,g2;18)
+# Sygnał z morza | Statki Shattered Sun Offensive pytają latarnią, czy nadal żyjemy.
+> Odpowiedzieć żartem | „Kto pyta?”. Rano na plaży leżą skrzynie z zaopatrzeniem i liścik ze śmiechem. | f25 heal10
+> Poprosić o ostrzał ?60 | Pół południowego muru znika z mapy. | weak9 | Trochę za blisko. | hurt5
+# Kamień z nieba | Każdej nocy z zielonej komety odpada okruch i spada na ten sam dach.
+> Podstawić skrzynię | Rano jest pełna. Alchemicy tańczą. | m40
+> Podstawić dach koszar Legionu ?50 | Dach trzeba tylko trochę przesunąć. Saperzy kochają to słowo. | weak10 | Okruch spada jednak na nas. | hurt6
+# Bajka na dobranoc | Kapitan czyta ludziom na głos. Trafia na rozdział o smoku i wszyscy udają, że się nie boją.
+> Czytać dalej | Smok w książce przegrywa. Dobra książka. | might6 heal4
+> Zmienić zakończenie na głupsze | Smok zostaje piekarzem. Obóz śpi z uśmiechem. | heal12
+== 3
+# Podwójne echo | W tej sali echo odpowiada dwoma głosami. Jeden mówi prawdę, drugi się śmieje.
+> Pytać ten poważny ?60 | „Najpierw ta od cienia”. Zapisane. | weak9 | Oba się śmiały. | hurt4
+> Krzyknąć „cisza” | Cisza zapada. Druga cisza zapada chwilę później. | days-1 u4
+# Spalona czy zaciemniona | Połowa oddziału jest poparzona, połowa ma dreszcze. Bliźniaczki podobno walczą i na odległość.
+> Posadzić ich razem | Ciepło i zimno się znoszą, choć nie lubią tego przyznać. | heal16
+> Zapisać, kogo co trafiło | Lekarz widzi wzór i podsuwa go generałowi. | weak7
+# Pierwsza rozmowa | Jeniec, uczeń Alythess, mówi, że siostry nie rozmawiały ze sobą od lat. Kończą zdania, żeby się nie słuchać.
+> Podrzucić im list „od siostry” | Z góry dobiega pierwsza od stuleci kłótnia. | weak11
+> Zapytać, o co poszło | O spinkę do włosów. Trzy tysiące lat temu. | u8 weak4
+# Komnata luster | Pokój pełen luster, w których stoi wielu nas. Jeden z nas salutuje odwrotnie.
+> Złapać tego jednego ?55 | Szpieg z iluzji. Kiedy pęka, zostawia kluczyk. | days-2 g25 | Tych jednych było sześciu. | hurt6
+> Zasłonić lustra | Teraz jest nas dokładnie tylu, ilu powinno. Uspokajające. | heal6
+# Suknia na manekinie | Dwie suknie, dwa manekiny, jedna metka: „nie zakładać do tej samej kolacji”.
+> Zamienić im miejsca | Drobiazg, a jaka awantura. | weak8
+> Wysłać do domu mody | Krawcowa mdleje, budzi się i kupuje obie. | g55
+# Krąg soli | Kapłanka rysuje solą krąg i mówi, że w środku przez godzinę nic złego nie ma prawa się stać.
+> Zmieścić ilu się da | Czterystu ludzi w jednym kręgu. Ktoś zna dowcip na tę okazję. | heal18
+> Zabrać sól na bitwę | Krąg w walce też jest kręgiem. | might8
+# Ognisty kurier | Mały płomyk biegnie korytarzem z listem, który dopiero zacznie się palić.
+> Zgasić go rękawicą ?65 | W liście jest rozkład dyżurów i ładny ozdobnik na marginesie. | weak8 days-1 | Płomyk miał temperament. | hurt4
+> Biec za nim | Prowadzi na skróty, bo mu się spieszy. | days-3 hurt2
+# Nauka milczenia | Elfi kapitan uczy naszych porozumiewać się dotknięciem ramienia. Dwa razy znaczy „teraz”.
+> Ćwiczyć do skutku | W cieniu bliźniaczek krzyk i tak do nikogo nie dociera. | might8 xp4
+> Nauczyć go naszych gestów | Jest zgorszony i natychmiast używa wszystkich. | u12 might3
+== 4
+# Światło, które gaśnie | Z następnej sali sączy się blask. Każdego dnia trochę słabszy i trochę zimniejszy.
+> Zanieść tam światło własne | Czterysta świec na progu. Naaru to czuje. | weak9
+> Poczekać na kapłanów | Śpiewają do rana i nikt nie śmie im przerwać. | days+1 heal14
+# Pusta czara | W przedsionku stoi czara, z której elfy piły światło. Na dnie została ostatnia kropla.
+> Dać ją rannemu | Wstaje i przez godzinę mówi samą prawdę. | heal12 u6
+> Wylać z powrotem do M'uru ?55 | Nikt nigdy niczego mu nie oddał. | weak12 | Kropla jest za ciężka od cudzych próśb. | hurt5
+# Blood Knight | Rycerz z Blood Knights klęka przed drzwiami, bo wie, co im zrobił. I że M'uru wiedział.
+> Zaprosić go do szeregu | Bije się tak, jakby ktoś mu wreszcie wybaczył. | might8 heal4
+> Zostawić go z jego myślami | Rano już go nie ma. Straż przed drzwiami też zniknęła. | weak8
+# Pieśń bez słów | Słychać pieśń, której nikt nie śpiewa. Wszyscy przestają się kłócić, nawet kucharze.
+> Zatrzymać się i słuchać | Ktoś przypomina sobie twarz matki. | heal16 u8
+> Zapisać melodię | Dzwony w stolicy uczą się jej do niedzieli. | u28
+# Pustka na podłodze | Na podłodze są plamy czystej ciemności. Kto na nie wejdzie, zapomina, po co przyszedł.
+> Przykryć je tarczami ?65 | Suchą stopą przez nicość. | days-2 | Tarcza też zapomniała, po co jest. | hurt5
+> Zapomnieć na chwilę o strachu ?50 | Plama zabiera strach i zostawia resztę. | might11 | Plama wzięła resztę. | hurt5 days+1
+# Dwaj strażnicy | Dwaj magowie krwi pilnują drzwi i cicho płaczą. Mówią, że to od światła.
+> Powiedzieć im, że wolno | Otwierają drzwi. | weak7 days-1
+> Dać im chusteczki | Kwatermistrz wpisuje: „chusteczki, sztuk dwie, skuteczne”. | weak5 u8
+# Kryształy na sznurku | Pod sufitem wisi tysiąc kryształów. Każdy pamięta jedną modlitwę.
+> Zdjąć kilkadziesiąt | Magowie obchodzą się z nimi jak z jajkami. | m45
+> Zostawić i dodać swoją | Tysiąc i jeden. Ten ostatni prosi o niewiele. | heal8 might5
+# Entropius | Elfi uczony tłumaczy, że gdy światło w M'uru zgaśnie, urodzi się z niego coś, co je pożre.
+> Zapytać, jak to pożreć pierwszemu | „Szybko”. To była cała odpowiedź, ale bardzo dobra. | weak9
+> Zabrać uczonego ze sobą | Tłumaczy wszystko, przez cały czas, wszystkim. | rm20 rs15
+== 5
+# Studnia | Przed nami Sunwell. Światło bije w niebo jak kolumna, a w środku kolumny ktoś się rusza.
+> Podejść bliżej ?55 | Widać, że na razie wystaje tylko do ramion. Zdążymy. | weak10 | Zobaczył nas też. | hurt7
+> Trzymać się w cieniu murów | Cień jest dziś najlepszym przyjacielem piechoty. | days-1 heal4
+# Anveena | Dziewczyna, która jest światłem Sunwell, pyta, czy smok jeszcze żyje. Mówimy, że tak. Uśmiecha się.
+> Obiecać jej, że się uda | „To dobrze”, mówi. I świeci mocniej. | might10
+> Przekazać słowa Kalecgosa | Żadne z nich nie mówi „żegnaj”. Wszyscy to słyszą. | weak10 u10
+# Armia trzech sztandarów | Obok naszych sztandarów stają cudze. Wczoraj byśmy do siebie strzelali.
+> Wymienić się przepustkami i chlebem | Chleb jest dobry po każdej stronie. | heal14
+> Ustalić wspólny sygnał ?60 | Trzy trąbki, jedna melodia. Nikt się nie pomylił. | might10 | Trzy trąbki, trzy melodie. | hurt3 might3
+# Stado błękitne | Nad plateau krążą cztery błękitne smoki. Mówią, że mogą pomóc cztery razy i ani razu więcej.
+> Zapisać sygnały | Cztery kolorowe flary w rękach najspokojniejszych ludzi. | weak10
+> Poprosić o jedną pomoc teraz | Ranni lecą do Silvermoon, a wracają zdrowi. | heal22
+# Trzej wysłannicy | Trzy cienie w kapturach otwierają drogę swojemu panu i recytują bez przerwy na oddech.
+> Uderzyć w środkowego ?55 | Recytacja się rwie, a przejście kurczy się o łokieć. | weak11 | Środkowy recytował coś o nas. | hurt6
+> Recytować głośniej | Czterystu ludzi zna na pamięć tylko regulamin. Wystarczy. | weak6 u8
+# Zielone gwiazdy | Nad studnią układa się obca konstelacja. Mag mówi, że to rozkaz dla floty.
+> Narysować ją i odesłać uczonym | Jeśli kiedyś przylecą, będziemy wiedzieć skąd. | rm35
+> Zepsuć ją lustrami ?50 | Legion dostaje rozkaz „wracać na kolację”. | weak11 | Legion dostaje rozkaz „szybciej”. | strong5
+# Skrzynka dowódcy | Przed ostatnią walką generał otwiera skrzynkę. Są w niej cukierki. Dla każdego jeden.
+> Zjeść od razu | Miodowe. Przez chwilę wszyscy mają po osiem lat. | heal8 might5
+> Schować na potem | „Potem” brzmi dziś bardzo pięknie. | might9
+# Świt | Wstaje słońce, prawdziwe, i na moment jest jaśniejsze niż studnia.
+> Ruszać ze słońcem w plecy | On mruży oczy, my nie musimy. | weak9
+> Odśpiewać poranek | Elfy śpiewają po swojemu, reszta jak umie. Studnia odpowiada. | might8 heal4

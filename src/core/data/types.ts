@@ -353,6 +353,8 @@ export interface ContentDef {
   delves?: import("./delves").DelvesDef;
   /** Stories after slain bosses, elder bosses and packs (content/spoils.json). */
   spoils?: SpoilsDef;
+  /** Raids, their artifacts and trophies (public/data/content/raids.json). */
+  raids?: import("./raids").RaidsDef;
   companies?: CompanyDef[];
   /** Relics realms can own (content/items.json). */
   items?: import("./items").ItemDef[];

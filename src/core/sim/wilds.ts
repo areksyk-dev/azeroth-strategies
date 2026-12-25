@@ -1,6 +1,7 @@
 import type { Id, ResourceBag } from "../data/types";
 import { type DungeonDef, type MonsterDef, type WildEffect, type WildEventDef, type WildsDef } from "../data/wilds";
 import { livingFoes } from "../data/spoils";
+import { scoutDungeons } from "../data/raids";
 import type { CommandResult, Engine } from "./engine";
 import { nextRandom } from "./engine";
 import { addBag, type FactionState, type Unit, type WildsState } from "./state";
@@ -38,7 +39,7 @@ export class WildsSystem {
   constructor(private readonly engine: Engine) {
     this.def = engine.content.wilds;
     // Content is shared by all worlds: only what lies in this world takes part.
-    this.dungeons = (this.def?.dungeons ?? []).filter((d) => engine.cityById.has(d.city));
+    this.dungeons = scoutDungeons(engine.content).filter((d) => engine.cityById.has(d.city));
     this.eventById = new Map(this.def?.events.map((e) => [e.id, e]));
   }
 
@@ -188,7 +189,7 @@ export class WildsSystem {
   private aiMuster(fid: Id, need: number): boolean {
     const e = this.engine, f = e.state.factions[fid];
     const armies = e.unitsOf(fid).filter((u) => u.kind === "army");
-    const idle = armies.filter((u) => !u.leg && !u.route.length);
+    const idle = armies.filter((u) => !u.leg && !u.route.length && !u.inRaid);
     const total = armies.reduce((a, u) => a + e.armyPower(u), 0);
     const home = e.owned(fid).find((c) => e.state.cities[c].buildings.includes("barracks")) ?? e.capitalCity(fid);
     if (!home || f.projects.some((p) => p.kind === "company")) return false;
@@ -218,11 +219,13 @@ export class WildsSystem {
     // Already there or on the way.
     if (e.unitsOf(fid).some((u) => u.kind === "army" && (u.leg?.to === city || u.route.at(-1) === city))) return false;
     const camps = new Map<Id, Unit[]>();
-    for (const u of e.unitsOf(fid)) if (u.kind === "army" && !u.leg && !u.route.length && u.at !== city) camps.set(u.at, [...(camps.get(u.at) ?? []), u]);
+    for (const u of e.unitsOf(fid)) if (u.kind === "army" && !u.leg && !u.route.length && !u.inRaid && u.at !== city) camps.set(u.at, [...(camps.get(u.at) ?? []), u]);
     let best: Unit[] | undefined, bestDays = Infinity;
     for (const [at, units] of camps) {
       if (units.reduce((a, u) => a + e.armyPower(u), 0) < power) continue;
-      const days = e.graph.path(at, city)?.days ?? Infinity;
+      const path = e.graph.path(at, city), days = path?.days ?? Infinity;
+      // Monsters are not worth a quarrel with a neighbour.
+      if (!path || e.borders.crossing(fid, path.cities.slice(1)).trespass.length) continue;
       if (days < bestDays) { best = units; bestDays = days; }
     }
     if (!best || bestDays > AI_HUNT_DAYS) return false;

@@ -107,7 +107,7 @@ export class SpoilsSystem {
 
   /** An army stands on the ground of a pack: it is attacked at once. True when a battle began. */
   ambush(u: Unit, from?: Id): boolean {
-    if (u.kind !== "army" || u.leg || !u.companies?.length) return false;
+    if (u.kind !== "army" || u.leg || u.inRaid || !u.companies?.length) return false;
     const pack = this.engine.wilds.monstersAt(u.at).find((m) => m.pack);
     if (!pack) return false;
     // The player's troops wait their turn: one battle at a time.
@@ -244,7 +244,7 @@ export class SpoilsSystem {
           lines.push(this.awaken(city));
           break;
         case "hurt":
-          if (party) lines.push(this.wound(party, fx.share));
+          if (party) lines.push(`-${e.war.wound(party, fx.share)} żołnierzy (${party.name})`);
           break;
         default:
           plain(fx);
@@ -252,17 +252,6 @@ export class SpoilsSystem {
     }
     if (f.id === e.state.player) f.income = e.monthlyBalance(f.id).total;
     return lines;
-  }
-
-  private wound(u: Unit, share: number): string {
-    let lost = 0;
-    (u.companies ?? []).forEach((_, slot) => {
-      const men = this.engine.war.men(u, slot), now = Math.max(1, Math.round(men * (1 - share)));
-      if (now >= men) return;
-      lost += men - now;
-      (u.companyMen ??= {})[slot] = now;
-    });
-    return `-${lost} żołnierzy (${u.name})`;
   }
 
   // ------------------------------------------------------------- waking

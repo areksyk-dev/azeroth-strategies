@@ -15,7 +15,7 @@ export type TreatyKind =
   | "vassal" | "protectorate" | "tributary";
 
 export type OneSidedAction =
-  | "gift" | "insult" | "denounce" | "rival" | "unrival" | "embargo" | "unembargo" | "apologize"
+  | "gift" | "insult" | "denounce" | "rival" | "unrival" | "embargo" | "unembargo" | "closeBorders" | "openBorders" | "apologize"
   | "claim" | "dropClaim" | "demandTribute" | "ultimatum";
 
 export interface TraitEffects {

@@ -1,6 +1,7 @@
 import type { HeroRole, Slot } from "../data/delves";
 import type { StoryMemory } from "./stories";
 import type { WarState } from "./war";
+import type { RaidRealmState } from "./raids";
 import type { DiplomacyState } from "./diplomacy";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
 import type { OwnedItem } from "../data/items";
@@ -62,6 +63,8 @@ export interface Unit {
   companyKits?: Record<number, EquippedKit>;
   /** Soldiers left in companies that took losses, keyed by roster slot. Missing entries are at full strength. */
   companyMen?: Record<number, number>;
+  /** Experience companies gathered in raids towards their next level, keyed by roster slot. */
+  companyXp?: Record<number, number>;
   /** The city it stands in (or has just left, while on a leg). */
   at: Id;
   /** Cities still to visit after `at` (or after the end of the current leg). */
@@ -70,6 +73,10 @@ export interface Unit {
   leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number };
   /** A raiding band of a nomadic faction: where it strikes, where it returns, how strong it is and what it carries. */
   raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
+  /** The raid the army is inside of: until it comes out it takes no other orders. */
+  inRaid?: Id;
+  /** Foreign subregions entered on this march ("owner:region"): each is a crossed border. */
+  trespass?: string[];
   /** Days a beaten scout party still recovers: until then it takes no orders. */
   rest?: number;
 }
@@ -95,6 +102,8 @@ export interface FactionState {
   delves?: FactionDelves;
   /** Dungeons found in saves from before the expeditions; taken over into `delves` on load. */
   digs?: Record<Id, unknown>;
+  /** Raids: armies inside, what opens when, artifacts and trophies. */
+  raids?: RaidRealmState;
   /** Relics in the treasury. */
   items?: OwnedItem[];
   /** Stories after beaten bosses, waiting for the player's choice (or to be read to the end). */

@@ -50,6 +50,8 @@ export interface RelationState {
   favors?: number;
   rival?: boolean;
   embargo?: boolean;
+  /** A's borders are shut to B: only B's armies get in (core/sim/borders.ts). */
+  closed?: boolean;
   /** A's envoy working on B. */
   envoy?: EnvoyTask;
   cooldowns?: Record<string, number>;
@@ -1052,6 +1054,15 @@ export class DiplomacySystem {
         return { ok: true };
       case "unembargo":
         return r?.embargo ? { ok: true } : { ok: false, reason: "Nie ma embarga." };
+      case "closeBorders": {
+        if (r?.closed) return { ok: false, reason: "Nasza granica jest już dla nich zamknięta." };
+        if (this.nomadic(target)) return { ok: false, reason: "Koczownicy nie pytają o granice." };
+        const open = this.pactsBetween(f, target).find((p) => p.kind === "tradeAgreement" || p.kind === "migrationPact");
+        if (open) return { ok: false, reason: `Najpierw zakończ układ: ${this.def.treaties[open.kind].name}.` };
+        return this.hasAccess(target, f) && !this.atWar(f, target) ? { ok: false, reason: "Układ daje im prawo przejścia: najpierw go zakończ." } : { ok: true };
+      }
+      case "openBorders":
+        return r?.closed ? { ok: true } : { ok: false, reason: "Nasza granica jest dla nich otwarta." };
       case "apologize":
         return this.grudges(target, f).length ? { ok: true } : { ok: false, reason: "Nie mają do nas żalu, za który można przeprosić." };
       case "demandTribute":
@@ -1069,7 +1080,7 @@ export class DiplomacySystem {
   /** Wrongs `by` did to `to` that an apology can soothe. */
   grudges(to: Id, by: Id) {
     const r = this.peek(to, by);
-    return (r?.mods ?? []).filter((m) => ["insulted", "denounced", "betrayed", "aggressor", "refusedCall", "envoyHarm", "humiliatedUs"].includes(m.id));
+    return (r?.mods ?? []).filter((m) => ["insulted", "denounced", "betrayed", "aggressor", "refusedCall", "envoyHarm", "humiliatedUs", "borderViolation"].includes(m.id));
   }
 
   canDeclareWar(f: Id, target: Id, cb: Id, goal: Id, targets?: Id[]): CommandResult & { breaks?: Pact[]; truce?: boolean } {
@@ -1329,6 +1340,18 @@ export class DiplomacySystem {
       case "unembargo":
         this.rel(f, target).embargo = false;
         this.removeMods(target, f, "embargo");
+        break;
+      case "closeBorders":
+        this.rel(f, target).closed = true;
+        this.addMod(target, f, "closedBorders");
+        e.log(f, `Zamknęliśmy granice: ${this.name(target)}.`);
+        this.notify(target, `${this.name(f)} zamyka granice`, "Szlabany opadły, a na drogach stoją straże. Nasi zwiadowcy i budowniczowie tam nie przejdą.", ["Armia może wejść siłą, ale takie wejście kosztuje więcej niż zwykle."]);
+        break;
+      case "openBorders":
+        this.rel(f, target).closed = false;
+        this.removeMods(target, f, "closedBorders");
+        e.log(f, `Otworzyliśmy granice: ${this.name(target)}.`);
+        this.notify(target, `${this.name(f)} otwiera granice`, "Szlabany poszły w górę. Drogi znów są dla nas wolne.", []);
         break;
       case "apologize": {
         const g = this.grudges(target, f).sort((x, y) => x.value - y.value)[0];
