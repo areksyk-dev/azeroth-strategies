@@ -13,6 +13,7 @@
   "factions": [
     {
       "id": "f_crown",
+      "race": "human",
       "profile": "stormwind",
       "name": "Królestwo Stormwind",
       "adjective": "Stormwind",
@@ -40,6 +41,7 @@
     },
     {
       "id": "f_coast",
+      "race": "human",
       "profile": "coastmen",
       "name": "Coastmen",
       "adjective": "coastal",

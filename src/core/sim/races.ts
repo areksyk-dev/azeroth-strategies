@@ -1,11 +1,12 @@
 import {
   canonicalBuilding, HUMAN, raceBuilding, raceBuildings, raceOfFaction,
-  type ClanDef, type DeepEffect, type DeepEventDef, type DeepStance, type DeepTierDef, type RaceBonus, type RaceDef,
+  type ClanDef, type DeepEffect, type DeepEventDef, type DeepOptionDef, type DeepStance, type DeepTierDef, type RaceBonus, type RaceDef,
 } from "../data/races";
 import type { BonusTarget } from "../data/research";
 import type { BuildingDef, ContentDef, Id, ResourceBag } from "../data/types";
 import { nextRandom, type CommandResult, type Engine } from "./engine";
 import { leaderBonus } from "./leaders";
+import { EstateSystem, type EstateCommand } from "./estates";
 import type { Workplace } from "./pop";
 import { addBag, canAfford, type CityState, type DeepState, type FactionState, type Project } from "./state";
 
@@ -13,7 +14,11 @@ export type RaceCommand =
   | { type: "delve"; faction: Id; city: Id; unit?: number }
   | { type: "deepStance"; faction: Id; city: Id; stance: DeepStance }
   | { type: "deepChoice"; faction: Id; notice: number; option: number }
-  | { type: "leadClan"; faction: Id; clan: Id };
+  | { type: "leadClan"; faction: Id; clan: Id }
+  | EstateCommand;
+
+/** Anything that waits for a decision: what stirs in the deeps, or a petition of the estates. */
+type Question = { id: Id; title: string; text: string; options: DeepOptionDef[] };
 
 /** Workplace id of the diggers in the deeps (not a building). */
 export const DEEP_WORKPLACE = "deeps";
@@ -40,14 +45,19 @@ export function convertProjects(content: ContentDef, race: Id, projects: Project
 }
 
 /**
- * What sets the races apart: their traits, their building sets, and the dwarves' two own systems,
- * the deeps (halls dug under a town, richer and more dangerous the lower they go) and the clan moot.
+ * What sets the races apart: their traits, their building sets, the dwarves' two own systems,
+ * the deeps (halls dug under a town, richer and more dangerous the lower they go) and the clan moot,
+ * and the humans' estates (sim/estates.ts).
  */
 export class RaceSystem {
   private readonly raceByFaction = new Map<Id, RaceDef | undefined>();
   private readonly buildingsByRace = new Map<Id, BuildingDef[]>();
 
-  constructor(private readonly engine: Engine) {}
+  readonly estates: EstateSystem;
+
+  constructor(private readonly engine: Engine) {
+    this.estates = new EstateSystem(engine);
+  }
 
   private get content() {
     return this.engine.content;
@@ -90,7 +100,7 @@ export class RaceSystem {
   private sets(faction: Id): { name: string; bonuses: RaceBonus[] }[] {
     const race = this.of(faction);
     const clan = this.clan(faction);
-    return race ? [...race.traits, ...(clan ? [clan] : [])] : [];
+    return race ? [...race.traits, ...(clan ? [clan] : []), ...this.estates.sets(faction)] : [];
   }
 
   bonus(faction: Id, target: BonusTarget): number {
@@ -120,6 +130,8 @@ export class RaceSystem {
   /** After a town changed hands. */
   takeOver(city: Id) {
     const cs = this.engine.state.cities[city];
+    // A charter was the old crown's word.
+    if (cs) delete cs.charter;
     if (cs?.owner && this.content.races) convertBuildings(this.content, this.id(cs.owner), cs);
   }
 
@@ -241,13 +253,14 @@ export class RaceSystem {
     return this.unrestLines(city).reduce((sum, line) => sum + line.amount, 0);
   }
 
-  event(faction: Id, id: Id): DeepEventDef | undefined {
-    return this.of(faction)?.deeps?.events.find((ev) => ev.id === id);
+  event(faction: Id, id: Id): Question | undefined {
+    return this.of(faction)?.deeps?.events.find((ev) => ev.id === id) ?? this.estates.petition(faction, id);
   }
 
   monthly(faction: Id) {
     const e = this.engine;
     const f = e.state.factions[faction];
+    if (f) this.estates.monthly(f);
     const def = this.of(faction)?.deeps;
     if (!f || !def) return;
     for (const city of e.owned(faction)) {
@@ -272,18 +285,23 @@ export class RaceSystem {
     if (!ev) return;
     deep.quiet = QUIET_MONTHS;
     if (ev.once) (deep.seen ??= []).push(ev.id);
-    if (f.id === e.state.player) e.wilds.notify(f, { title: ev.title, text: ev.text, lines: [], city, deep: ev.id });
+    this.ask(f, city, ev);
+  }
+
+  /** Puts a question to the player; a computer realm answers at once with what it can afford. */
+  ask(f: FactionState, city: Id, ev: Question) {
+    if (f.id === this.engine.state.player) this.engine.wilds.notify(f, { title: ev.title, text: ev.text, lines: [], city, deep: ev.id });
     else this.resolve(f, city, ev, Math.max(0, ev.options.findIndex((o) => canAfford(f.resources, o.cost ?? {}))));
   }
 
   /** Chance (0..1) that a risky decision ends well, with the troops now in the town. */
-  optionChance(faction: Id, city: Id, ev: DeepEventDef, option: number): number {
+  optionChance(faction: Id, city: Id, ev: Question, option: number): number {
     const risk = ev.options[option]?.risk;
     if (!risk) return 1;
     return Math.min(.95, risk.chance + (this.engine.armiesAt(faction, city).length ? risk.army ?? 0 : 0));
   }
 
-  canChoose(faction: Id, ev: DeepEventDef, option: number): CommandResult {
+  canChoose(faction: Id, ev: Question, option: number): CommandResult {
     const choice = ev.options[option];
     if (!choice) return { ok: false, reason: "Nie ma takiej decyzji." };
     // A way out is always open: with nothing affordable the last option comes free.
@@ -293,7 +311,7 @@ export class RaceSystem {
     return broke && option === ev.options.length - 1 ? { ok: true } : { ok: false, reason: "Brak zasobów." };
   }
 
-  private resolve(f: FactionState, city: Id, ev: DeepEventDef, option: number): { text: string; lines: string[] } {
+  private resolve(f: FactionState, city: Id, ev: Question, option: number): { text: string; lines: string[] } {
     const e = this.engine;
     const choice = ev.options[option];
     if (choice.cost && canAfford(f.resources, choice.cost)) addBag(f.resources, choice.cost, -1);
@@ -301,7 +319,7 @@ export class RaceSystem {
     const outcome = won ? choice.success : choice.failure!;
     const lines = outcome.effects.flatMap((fx) => this.applyEffect(f, city, fx));
     const c = e.cityById.get(city)!;
-    e.log(f.id, `Głębie pod ${c.name}: ${ev.title}. ${choice.label}.`, c.region);
+    e.log(f.id, `${this.estates.petition(f.id, ev.id) ? "Dwór" : `Głębie pod ${c.name}`}: ${ev.title}. ${choice.label}.`, c.region);
     return { text: outcome.text, lines };
   }
 
@@ -319,6 +337,8 @@ export class RaceSystem {
         cs.pop -= lost;
         return lost ? [`-${lost} mieszkańców`] : [];
       }
+      case "favour":
+        return this.estates.shift(f, fx.estate, fx.amount);
       case "collapse":
         if (!cs.deep) return [];
         if (--cs.deep.level <= 0) delete cs.deep;
@@ -347,6 +367,8 @@ export class RaceSystem {
       if (e.ownerOf(cmd.city) !== cmd.faction || !deep || !stances || !Object.hasOwn(stances, cmd.stance))
         return { ok: false, reason: "Pod tą osadą nie ma głębi." };
       deep.stance = cmd.stance;
+    } else if (cmd.type !== "leadClan" && cmd.type !== "deepChoice") {
+      return this.estates.apply(cmd);
     } else if (cmd.type === "leadClan") {
       const r = this.canLeadClan(cmd.faction, cmd.clan);
       if (!r.ok) return r;
@@ -381,6 +403,7 @@ export class RaceSystem {
       const list = race.clans.list;
       this.apply({ type: "leadClan", faction, clan: list[Math.floor(nextRandom(e.state) * list.length)].id });
     }
+    this.estates.aiTurn(faction);
     if (!race?.deeps) return false;
     for (const city of e.owned(faction)) {
       const deep = this.deep(city);

@@ -1,6 +1,6 @@
 import { raceTechnologies, type RaceDef } from "../data/races";
 import type { ContentDef, Id } from "../data/types";
-import { RESEARCH_AREAS, RESEARCH_FIELDS, type BonusTarget, type ResearchDef, type ResearchField, type TechnologyDef } from "../data/research";
+import { REPEAT_COST, RESEARCH_AREAS, RESEARCH_FIELDS, type BonusTarget, type ResearchDef, type ResearchField, type TechnologyDef } from "../data/research";
 import { hashString } from "../geo/cities";
 import type { FactionState } from "./state";
 
@@ -14,6 +14,8 @@ interface ResearchSlot {
 
 export interface ResearchState {
   completed: Id[];
+  /** How many times each endless study has been finished. */
+  repeats?: Record<Id, number>;
   slots: Record<ResearchField, ResearchSlot>;
 }
 
@@ -95,8 +97,18 @@ export class ResearchSystem {
     }
   }
 
+  /** What a card costs this realm now: endless studies grow dearer. */
+  cost(faction: FactionState, tech: TechnologyDef): number {
+    return tech.kind === "repeatable" ? Math.round(tech.cost * REPEAT_COST ** (faction.research?.repeats?.[tech.id] ?? 0)) : tech.cost;
+  }
+
+  /** Studied and closed: endless studies never are. */
+  private done(completed: { has(id: Id): boolean }, tech: TechnologyDef | undefined) {
+    return !!tech && tech.kind !== "repeatable" && completed.has(tech.id);
+  }
+
   private available(tech: TechnologyDef, completed: ReadonlySet<Id>, previousTier: ReadonlyMap<number, number>) {
-    return !completed.has(tech.id)
+    return !this.done(completed, tech)
       && (tech.tier <= 1 || (previousTier.get(tech.tier - 1) ?? 0) >= this.data!.previousTier)
       && (tech.requires ?? []).every((id) => completed.has(id))
       && (!tech.requiresAny?.length || tech.requiresAny.some((id) => completed.has(id)));
@@ -113,11 +125,16 @@ export class ResearchSystem {
       if (tech?.field === field) tiers.set(tech.tier, (tiers.get(tech.tier) ?? 0) + 1);
     }
     const pool = this.view(faction.id).technologies.filter((tech) => tech.field === field && !tech.discoveryOnly && this.available(tech, completed, tiers));
+    // The further a realm has come, the less it is offered the basics it skipped. Cards that open buildings and troops keep their weight.
+    let open = 1;
+    while ((tiers.get(open) ?? 0) >= this.data!.previousTier) open++;
+    const weight = (tech: TechnologyDef) => tech.weight * (previous.has(tech.id) ? 0.5 : 1)
+      * (tech.effects.some((fx) => fx.kind === "building" || fx.kind === "unit") ? 1 : 0.7 ** Math.max(0, open - tech.tier - 1));
     const cards: Id[] = [];
     slot.draw++;
     while (cards.length < this.data!.choices && pool.length) {
       let total = 0;
-      const weights = pool.map((tech) => total += tech.weight * (previous.has(tech.id) ? 0.5 : 1));
+      const weights = pool.map((tech) => total += weight(tech));
       const hash = hashString(`${this.seed}:${faction.id}:${field}:${slot.draw}:${cards.length}`);
       const mixed = Math.imul(hash ^ (hash >>> 16), 0x7feb352d);
       const roll = ((mixed ^ (mixed >>> 15)) >>> 0) / 4294967296 * total;
@@ -131,9 +148,10 @@ export class ResearchSystem {
     const state = faction.research;
     if (!state || !RESEARCH_AREAS.includes(field)) return [];
     const slot = state.slots[field];
+    const completed = new Set(state.completed);
     return [...new Set([...slot.cards, ...slot.discoveries, ...Object.keys(slot.progress)])]
-      .filter((id) => !state.completed.includes(id) && this.technology(faction.id, id)?.field === field)
-      .map((id) => this.technology(faction.id, id)!);
+      .map((id) => this.technology(faction.id, id))
+      .filter((tech): tech is TechnologyDef => tech?.field === field && !this.done(completed, tech));
   }
 
   select(faction: FactionState, field: ResearchField, technology: Id | null) {
@@ -159,23 +177,24 @@ export class ResearchSystem {
     for (const field of RESEARCH_AREAS) {
       const slot = state.slots[field];
       if (!slot.active && autonomous) {
-        slot.active = this.options(faction, field).sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))[0]?.id ?? null;
+        slot.active = this.options(faction, field).sort((a, b) => this.cost(faction, a) - this.cost(faction, b) || a.id.localeCompare(b.id))[0]?.id ?? null;
       }
       const tech = slot.active && this.technology(faction.id, slot.active);
-      if (!tech || state.completed.includes(tech.id)) {
+      if (!tech || (tech.kind !== "repeatable" && state.completed.includes(tech.id))) {
         slot.active = null;
         continue;
       }
       const resource = RESEARCH_FIELDS[field].resource;
       const progress = slot.progress[tech.id] ?? 0;
-      const remaining = Math.max(0, tech.cost - progress);
+      const remaining = Math.max(0, this.cost(faction, tech) - progress);
       const used = Math.min(Math.max(0, faction.resources[resource] ?? 0), remaining);
       if (used > 0) faction.resources[resource] -= used;
       if (used < remaining) {
         if (used > 0) slot.progress[tech.id] = progress + used;
         continue;
       }
-      state.completed.push(tech.id);
+      if (!state.completed.includes(tech.id)) state.completed.push(tech.id);
+      if (tech.kind === "repeatable") (state.repeats ??= {})[tech.id] = (state.repeats[tech.id] ?? 0) + 1;
       slot.active = null;
       delete slot.progress[tech.id];
       slot.discoveries = slot.discoveries.filter((id) => id !== tech.id);
@@ -204,14 +223,16 @@ export class ResearchSystem {
     const completed = faction?.research?.completed;
     if (!faction || !completed?.length) return 0;
     let cache = this.bonusCache.get(faction);
-    if (cache?.completed !== completed.length) {
+    const repeats = faction.research!.repeats ?? {};
+    const studied = completed.length + Object.values(repeats).reduce((sum, n) => sum + n, 0);
+    if (cache?.completed !== studied) {
       const modifiers = new Map<BonusTarget, number>();
       for (const id of completed) {
         for (const effect of this.technology(faction.id, id)?.effects ?? []) {
-          if (effect.kind === "bonus") modifiers.set(effect.target, (modifiers.get(effect.target) ?? 0) + effect.amount);
+          if (effect.kind === "bonus") modifiers.set(effect.target, (modifiers.get(effect.target) ?? 0) + effect.amount * (repeats[id] ?? 1));
         }
       }
-      cache = { completed: completed.length, modifiers };
+      cache = { completed: studied, modifiers };
       this.bonusCache.set(faction, cache);
     }
     return cache.modifiers.get(target) ?? 0;

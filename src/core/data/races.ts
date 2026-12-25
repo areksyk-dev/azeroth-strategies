@@ -51,6 +51,69 @@ export interface DeepTierDef {
   unrest: number;
 }
 
+/** One of the estates of the human realm: what it holds, what a pledge to it costs, what its mood brings. */
+export interface EstateDef {
+  id: Id;
+  name: string;
+  /** Genitive, for sentences: "przychylność gildii". */
+  short: string;
+  color: string;
+  icon: string;
+  description: string;
+  /** Buildings (shared roles) that give it weight in Parliament. */
+  power: Id[];
+  pledge: ResourceBag;
+  content: RaceBonus[];
+  angry: RaceBonus[];
+}
+
+export interface LawDef {
+  id: Id;
+  name: string;
+  description: string;
+  bonuses: RaceBonus[];
+  /** -2 (hates it) … 2 (dreams of it); missing = indifferent. */
+  stances: Record<Id, number>;
+}
+
+/** A town charter: monthly output per outpost level, and an estate that is grateful for it. */
+export interface CharterDef {
+  id: Id;
+  name: string;
+  estate: Id;
+  icon: string;
+  description: string;
+  output: ResourceBag;
+  growth: number;
+  housing: number;
+}
+
+export interface PetitionDef {
+  id: Id;
+  estate: Id;
+  title: string;
+  text: string;
+  weight: number;
+  /** Comes only when the estate is angry or content. */
+  when?: "low" | "high";
+  options: DeepOptionDef[];
+}
+
+export interface EstatesDef {
+  sessionMonths: number;
+  cost: ResourceBag;
+  lawSlots: number;
+  start: number;
+  contentAt: number;
+  angryAt: number;
+  /** How far favour moves each month towards where it settles. */
+  drift: number;
+  list: EstateDef[];
+  laws: LawDef[];
+  charters: { level: number; cost: ResourceBag; changeCost: ResourceBag; list: CharterDef[] };
+  petitions: { chance: number; quietMonths: number; list: PetitionDef[] };
+}
+
 export type DeepEffect =
   | { kind: "resources"; bag: ResourceBag }
   | { kind: "modifier"; name: string; income: ResourceBag; months: number }
@@ -59,7 +122,9 @@ export type DeepEffect =
   /** Share of the town's people lost. */
   | { kind: "people"; share: number }
   /** The lowest tier caves in. */
-  | { kind: "collapse" };
+  | { kind: "collapse" }
+  /** An estate of the realm is won over or offended. */
+  | { kind: "favour"; estate: Id; amount: number };
 
 export interface DeepOptionDef {
   label: string;
@@ -121,6 +186,8 @@ export interface RaceDef {
   research?: {
     /** Branches of the shared tree this race has no use for: "magic.shadowcraft". */
     hidden: string[];
+    /** Branches of the shared file no other race can study, unless it has a variant of its own. */
+    exclusive?: string[];
     /** Shared cards under another name, with effects of their own added. */
     variants: Record<Id, { name?: string; branch?: string; add?: ResearchEffect[] }>;
     technologies: TechnologyDef[];
@@ -128,6 +195,7 @@ export interface RaceDef {
     buildings: Record<Id, ResearchPoints>;
   };
   deeps?: DeepDef;
+  estates?: EstatesDef;
   clans?: { cost: ResourceBag; cooldownMonths: number; list: ClanDef[] };
 }
 
@@ -164,8 +232,10 @@ export function mergeRaces(content: ContentDef, file: RacesFile): ContentDef {
 }
 
 export function raceOfFaction(content: Pick<ContentDef, "races">, scenario: Pick<ScenarioDef, "factions">, faction: Id): RaceDef | undefined {
-  const id = scenario.factions.find((f) => f.id === faction)?.race ?? HUMAN;
-  return content.races?.find((race) => race.id === id);
+  const id = scenario.factions.find((f) => f.id === faction)?.race;
+  const race = content.races?.find((r) => r.id === (id ?? HUMAN));
+  // Peoples without a set of their own borrow the human buildings, troops and cards, not the human character.
+  return race && !id ? { ...race, traits: [], estates: undefined } : race;
 }
 
 /** The building this race raises in the place of a shared one: "barracks" → its own barracks. */
@@ -192,24 +262,30 @@ export function playAs(scenario: ScenarioDef, faction: Id): ScenarioDef {
     ? { ...scenario, playerFaction: faction, originalPlayer: seat } : scenario;
 }
 
-/** The technologies as one race knows them: without useless branches, with its own names and cards. */
+/**
+ * The technologies as one race knows them: the common tree, minus what belongs to others,
+ * plus its own cards. Cards nobody else can study carry `race`.
+ */
 export function raceTechnologies(content: ContentDef, race: RaceDef | undefined): TechnologyDef[] {
   const shared = content.research?.technologies ?? [];
   const own = race?.research;
   if (!own || !race) return shared;
+  const within = (tech: TechnologyDef, branches: string[]) => branches.some((branch) => tech.id.startsWith(`${branch}.`));
+  const foreign = [...own.hidden, ...(content.races ?? []).flatMap((r) => r.id === race.id ? [] : r.research?.exclusive ?? [])];
   const companies = new Map(content.companies?.map((c) => [c.id, c]));
   const usable = (effect: ResearchEffect): ResearchEffect[] => {
     if (effect.kind === "building") return [{ ...effect, id: raceBuilding(content, race.id, effect.id) }];
     if (effect.kind === "bonus" && effect.target.startsWith("output:"))
       return [{ ...effect, target: `output:${raceBuilding(content, race.id, effect.target.slice(7))}` }];
-    if (effect.kind === "unit") return companies.get(effect.id)?.race === race.id ? [effect] : [];
+    if (effect.kind === "unit") return !content.companies || (companies.get(effect.id)?.race ?? HUMAN) === race.id ? [effect] : [];
     return [effect];
   };
   const list = shared.flatMap((tech) => {
-    if (own.hidden.some((branch) => tech.id.startsWith(`${branch}.`))) return [];
     const variant = own.variants[tech.id];
+    if (!variant && within(tech, foreign)) return [];
     const effects = [...tech.effects.flatMap(usable), ...variant?.add ?? []];
-    return effects.length ? [{ ...tech, name: variant?.name ?? tech.name, branch: variant?.branch ?? tech.branch, effects }] : [];
+    return effects.length ? [{ ...tech, name: variant?.name ?? tech.name, branch: variant?.branch ?? tech.branch, effects,
+      ...(variant?.branch || within(tech, own.exclusive ?? []) ? { race: race.id } : {}) }] : [];
   });
-  return [...list, ...own.technologies];
+  return [...list, ...own.technologies.map((tech) => ({ ...tech, race: race.id }))];
 }

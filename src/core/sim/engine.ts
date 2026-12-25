@@ -65,6 +65,8 @@ export interface CommandResult {
 
 const MAX_LOG = 200;
 const BASE_MILITARY_CAPACITY = 12;
+/** However well an army is supplied, it still costs this share less at most. */
+const MAX_UPKEEP_SAVING = 0.6;
 
 const LEADER_NAMES = ["Aldric Voss", "Brenna Hale", "Corwin Ash", "Dara Finch", "Edric Thorn", "Fenna Marsh", "Garrick Lowe", "Hilda Crane", "Ivor Stone", "Jessa Reed", "Kellan Rook", "Lysa Dunn"];
 
@@ -674,7 +676,8 @@ export class Engine {
     const queued = this.state.factions[state?.owner ?? ""]?.projects.filter((p) =>
       p.city === city && p.kind === "building" && !p.level && p.building != null && districtIds.has(p.building)).length ?? 0;
     const limit = (this.content.rules.outpostLevels.find((level) => level.level === state?.level)?.districtSlots ?? 0)
-      + (state?.clearedLand ? 1 : 0) + (this.races.tier(city)?.districtSlots ?? 0);
+      + (state?.clearedLand ? 1 : 0) + (this.races.tier(city)?.districtSlots ?? 0)
+      + (state?.level ? this.bonus(state.owner ?? "", "districtSlots") : 0);
     return { built, queued, limit };
   }
 
@@ -822,7 +825,7 @@ export class Engine {
       total += Math.round((building?.housing ?? 0) * this.buildingProfile(city, id).housing * sectors);
     }
     total += this.races.tier(city)?.housing ?? 0;
-    return Math.round(total * (1 + this.bonus(state?.owner ?? "", "housing")));
+    return Math.round(total * (1 + this.bonus(state?.owner ?? "", "housing") + (this.races.estates.charter(city)?.housing ?? 0)));
   }
 
   /** Only a faction's own inhabitants and workplaces participate in its local workforce. */
@@ -1188,7 +1191,7 @@ export class Engine {
     const lines: IncomeBreakdown["lines"] = [{ label: "Dochód podstawowy", bag: base }];
     const levels = this.content.rules.outpostLevels;
     const production: Record<Id, number> = {}, upkeep: Record<Id, number> = {}, eaten: Record<Id, number> = {};
-    const districtProduction: Record<Id, number> = {}, deepProduction: Record<Id, number> = {}, ports: Record<Id, number> = {};
+    const districtProduction: Record<Id, number> = {}, deepProduction: Record<Id, number> = {}, charterProduction: Record<Id, number> = {}, ports: Record<Id, number> = {};
     const science: Record<Id, number> = {};
     const recipes: RecipeStatus[] = [];
     const cityBalances: IncomeBreakdown["cities"] = {};
@@ -1281,11 +1284,14 @@ export class Engine {
       }
       const localDeeps: Record<Id, number> = { ...this.races.output(cid, places) as Record<Id, number> };
       for (const id of Object.keys(localDeeps)) localDeeps[id] *= this.wilds.outputShare(cid);
+      const localCharter: Record<Id, number> = { ...this.races.estates.output(cid) as Record<Id, number> };
       suitLand(localProduction);
       suitLand(localDistricts);
       boost(localProduction);
       boost(localDistricts);
       boost(localDeeps);
+      boost(localCharter);
+      boostScience(localCharter);
       const society = RESEARCH_FIELDS.society.resource;
       if (research && localProduction.research) {
         localScience[society] = (localScience[society] ?? 0) + localProduction.research;
@@ -1296,10 +1302,11 @@ export class Engine {
       boostLocal(localDeeps);
       boostLocal(localScience);
       boostScience(localScience);
-      for (const bag of [localProduction, localDistricts, localDeeps, localScience, localPort, localUpkeep]) addBag(local, bag);
+      for (const bag of [localProduction, localDistricts, localDeeps, localCharter, localScience, localPort, localUpkeep]) addBag(local, bag);
       addBag(production, localProduction);
       addBag(districtProduction, localDistricts);
       addBag(deepProduction, localDeeps);
+      addBag(charterProduction, localCharter);
       addBag(upkeep, localUpkeep);
       addBag(science, localScience);
     }
@@ -1316,8 +1323,9 @@ export class Engine {
     if (Object.keys(ports).length) lines.push({ label: "Handel w portach (stały dochód)", bag: ports });
     if (Object.keys(districtProduction).length) lines.push({ label: "Produkcja dzielnic (według obsady)", bag: districtProduction });
     if (Object.keys(deepProduction).length) lines.push({ label: "Wydobycie z Głębi (według obsady)", bag: deepProduction });
+    if (Object.keys(charterProduction).length) lines.push({ label: "Przywileje miejskie", bag: charterProduction });
     const military = this.militaryCapacity(faction);
-    if (military.used) lines.push({ label: "Utrzymanie armii", bag: { gold: -military.used } });
+    if (military.used) lines.push({ label: "Utrzymanie armii", bag: { gold: -military.used * (1 - Math.min(MAX_UPKEEP_SAVING, this.bonus(faction, "upkeep"))) } });
     if (military.surcharge > 0) lines.push({
       label: "Przekroczenie limitu wojskowego",
       bag: { gold: -military.used * military.surcharge },
@@ -1632,6 +1640,11 @@ export class Engine {
       case "deepStance":
       case "deepChoice":
       case "leadClan":
+      case "summonParliament":
+      case "pledgeEstate":
+      case "voteLaw":
+      case "repealLaw":
+      case "grantCharter":
         return this.races.apply(cmd);
       case "slay":
       case "excavate":
@@ -1814,13 +1827,14 @@ export class Engine {
       f.income = bal.total;
       for (const technology of this.research.advance(f, this.aiOf(fid) !== "none"))
         this.log(fid, `Ukończono badanie: ${technology.name}.`);
+      const learning = 1 + this.bonus(fid, "experience");
       for (const seat of councilSeats) {
         const leader = this.councillor(fid, seat);
-        if (leader) leader.xp = (leader.xp ?? 0) + 2;
+        if (leader) leader.xp = (leader.xp ?? 0) + 2 * learning;
       }
       for (const city of this.owned(fid)) {
         const governor = this.governor(city);
-        if (governor) governor.xp = (governor.xp ?? 0) + 2;
+        if (governor) governor.xp = (governor.xp ?? 0) + 2 * learning;
         if (this.state.cities[city].automated) this.automateCity(fid, city);
       }
     }
@@ -1867,7 +1881,7 @@ export class Engine {
     const rules = this.content.rules.pop;
     const state = this.state.cities[city];
     const room = this.housing(city);
-    const growth = rules.growth * (1 + this.bonus(state.owner ?? "", "growth") + leaderBonus(this.governor(city), "growth")
+    const growth = rules.growth * (1 + this.bonus(state.owner ?? "", "growth") + (this.races.estates.charter(city)?.growth ?? 0) + leaderBonus(this.governor(city), "growth")
       + leaderBonus(this.councillor(state.owner ?? "", "steward"), "growth"));
     if (starving) return Math.max(0, state.pop - Math.max(1, Math.floor(state.pop * rules.starvation)));
     if (state.pop < room) return Math.min(room, state.pop + Math.max(1, Math.round(state.pop * growth)));

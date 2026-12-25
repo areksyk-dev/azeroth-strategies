@@ -2,7 +2,7 @@ import { gearById, gearLevels, gearRequirements } from "./armory";
 import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
-import { PLAIN_BONUSES, RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
+import { FLAT_BONUSES, PLAIN_BONUSES, RESEARCH_TIERS, RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
 import { raceTechnologies, type RaceDef } from "./races";
 import { DIG_PHASES, type WildEffect } from "./wilds";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
@@ -358,6 +358,36 @@ function validateRace(c: ContentDef, race: RaceDef): Issue[] {
   for (const set of [...race.traits, ...race.clans?.list ?? []]) for (const bonus of set.bonuses)
     if (!targets.has(bonus.target) || !Number.isFinite(bonus.amount) || !bonus.amount) err(set.id, "Nieprawidłowa premia.");
   for (const t of [...race.terrain?.favoured ?? [], ...race.terrain?.poor ?? [], ...race.deeps?.terrains ?? []]) if (!terrains.has(t)) err("terrain", `Nieznany teren „${t}”.`);
+  const estates = race.estates;
+  if (estates) {
+    const known = new Set(estates.list.map((estate) => estate.id));
+    const ids = [estates.list, estates.laws, estates.charters.list, estates.petitions.list].flatMap((list) => list.map((x) => x.id));
+    for (const id of dupes(ids)) err("estates", `Zdublowany identyfikator „${id}”.`);
+    for (const estate of estates.list) {
+      bag(`estates.${estate.id}`, estate.pledge);
+      for (const id of estate.power) if (!shared.has(id)) err(`estates.${estate.id}`, `Nieznany budynek „${id}”.`);
+    }
+    for (const set of [...estates.laws, ...estates.list.flatMap((x) => [{ id: x.id, bonuses: x.content }, { id: x.id, bonuses: x.angry }])]) for (const bonus of set.bonuses)
+      if (!targets.has(bonus.target) || !Number.isFinite(bonus.amount) || !bonus.amount) err(`estates.${set.id}`, "Nieprawidłowa premia.");
+    for (const law of estates.laws) for (const [id, stance] of Object.entries(law.stances))
+      if (!known.has(id) || !Number.isInteger(stance) || Math.abs(stance) > 2) err(`estates.${law.id}`, "Nieprawidłowe stanowisko stanu.");
+    for (const charter of estates.charters.list) {
+      if (!known.has(charter.estate)) err(`estates.${charter.id}`, `Nieznany stan „${charter.estate}”.`);
+      bag(`estates.${charter.id}`, charter.output);
+    }
+    for (const petition of estates.petitions.list) {
+      if (!known.has(petition.estate)) err(`estates.${petition.id}`, `Nieznany stan „${petition.estate}”.`);
+      for (const option of petition.options) {
+        bag(`estates.${petition.id}`, option.cost);
+        if (option.risk && !option.failure) err(`estates.${petition.id}`, "Ryzykowna decyzja wymaga skutku porażki.");
+        for (const fx of [...option.success.effects, ...option.failure?.effects ?? []]) {
+          if (fx.kind === "favour" && !known.has(fx.estate)) err(`estates.${petition.id}`, `Nieznany stan „${fx.estate}”.`);
+          if (fx.kind === "resources") bag(`estates.${petition.id}`, fx.bag);
+          if (fx.kind === "modifier") bag(`estates.${petition.id}`, fx.income);
+        }
+      }
+    }
+  }
   const deeps = race.deeps;
   if (deeps) {
     if (!shared.has(deeps.calm.ward) && !own.some((b) => b.id === deeps.calm.ward)) err("deeps.calm", "Nieznany budynek.");
@@ -415,7 +445,7 @@ function validateResearch(content: ContentDef, race?: RaceDef): Issue[] {
   for (const id of dupes(data.technologies.map((tech) => tech.id))) err("research.technologies", `Powtórzony identyfikator „${id}”.`);
   for (const tech of data.technologies) {
     const field = `research.technologies.${tech.id}`;
-    if (!RESEARCH_AREAS.includes(tech.field) || !Number.isInteger(tech.tier) || tech.tier < 1 || tech.tier > 5
+    if (!RESEARCH_AREAS.includes(tech.field) || !Number.isInteger(tech.tier) || tech.tier < 1 || tech.tier > RESEARCH_TIERS
       || !Number.isFinite(tech.cost) || tech.cost <= 0 || !Number.isFinite(tech.weight) || tech.weight <= 0 || !tech.effects.length)
       err(field, "Nieprawidłowa dziedzina, poziom, koszt, waga lub brak efektów.");
     for (const id of [...(tech.requires ?? []), ...(tech.requiresAny ?? [])]) {
@@ -424,7 +454,7 @@ function validateResearch(content: ContentDef, race?: RaceDef): Issue[] {
     if (tech.discoveryOnly && !data.sites.some((site) => site.unlock === tech.id)) err(field, "Brak źródła odkrycia tej technologii.");
     for (const effect of tech.effects) {
       if (effect.kind === "bonus") {
-        const capacity = effect.target === "armyCapacity" || effect.target === "militaryCapacity";
+        const capacity = FLAT_BONUSES.has(effect.target);
         if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || (effect.target === "deepUnrest" ? effect.amount >= 0 : effect.amount <= 0) || (capacity && !Number.isInteger(effect.amount)))
           err(field, "Nieprawidłowy cel lub wartość premii.");
       }

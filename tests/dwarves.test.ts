@@ -72,7 +72,18 @@ describe("the dwarven set", { timeout: 20_000 }, () => {
     const ids = new Set(list.map((t) => t.id));
     expect(ids.size).toBe(list.length);
     expect(list.some((t) => t.branch === "Deep Delving")).toBe(true);
-    expect(list.some((t) => race.research!.hidden.some((h) => t.id.startsWith(`${h}.`)))).toBe(false);
+    for (const branch of ["Blackpowder", "Runecraft", "Steamworks", "Stormcalling"]) expect(list.find((t) => t.branch === branch)?.race).toBe("dwarf");
+    const people = human.content.races!.find((r) => r.id === HUMAN)!;
+    const theirs = raceTechnologies(human.content, people);
+    for (const branch of ["Parliament", "Chivalry", "The Light", "Hunter Tactics"]) {
+      expect(theirs.find((t) => t.branch === branch)?.race).toBe(HUMAN);
+      expect(list.some((t) => t.branch === branch), branch).toBe(false);
+    }
+    // Everything unmarked is the same card for both.
+    const common = list.filter((t) => !t.race);
+    expect(common.length).toBeGreaterThan(900);
+    expect(common.map((t) => [t.id, t.name])).toEqual(theirs.filter((t) => !t.race).map((t) => [t.id, t.name]));
+    for (const tree of [list, theirs]) expect(tree.length).toBeGreaterThan(1250);
     for (const tech of list) for (const fx of tech.effects)
       if (fx.kind === "building") expect(data.content.buildings.find((b) => b.id === fx.id)?.race ?? "dwarf").toBe("dwarf");
     expect(raceTechnologies(human.content, human.content.races!.find((r) => r.id === HUMAN)).some((t) => t.branch === "Runecraft")).toBe(false);

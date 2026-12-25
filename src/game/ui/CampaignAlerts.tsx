@@ -17,10 +17,13 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
   const unledArmies = engine.unitsOf(faction.id).filter((unit) => unit.kind === "army" && unit.leader == null).length;
   const race = engine.races.of(faction.id);
   const openMoot = !!race?.clans && !faction.clan;
+  const court = engine.races.estates.court(faction.id);
+  const parliament = court?.session ? "Parlament obraduje i czeka na głosowanie"
+    : court && court.laws.length < engine.races.estates.lawSlots(faction.id) && engine.races.estates.canSummon(faction.id).ok ? "Można zwołać Parlament" : "";
   const threshold = race?.deeps?.threshold ?? Infinity;
   const restless = engine.owned(faction.id).map((city) => ({ city, unrest: engine.races.deep(city)?.unrest ?? 0 }))
     .filter((deep) => deep.unrest >= threshold).sort((a, b) => b.unrest - a.unrest);
-  if (!idleResearch.length && !foodShortage && !unledArmies && !openMoot && !restless.length) return null;
+  if (!idleResearch.length && !foodShortage && !unledArmies && !openMoot && !parliament && !restless.length) return null;
 
   const researchLabel = idleResearch.length === RESEARCH_AREAS.length ? "Brak aktywnych badań"
     : idleResearch.length === 1 ? "Bezczynna dziedzina badań" : "Bezczynne dziedziny badań";
@@ -58,6 +61,10 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
     </button>}
     {openMoot && <button type="button" className="campaign-alert" aria-label="Rada klanów czeka na wybór przewodniego klanu"
       title="Wybierz klan, który poprowadzi radę" onClick={() => onOpen({ type: "clans" })}>
+      <Icon name="crown" size={21} />
+      <span aria-hidden="true">!</span>
+    </button>}
+    {parliament && <button type="button" className="campaign-alert" aria-label={parliament} title={parliament} onClick={() => onOpen({ type: "clans" })}>
       <Icon name="crown" size={21} />
       <span aria-hidden="true">!</span>
     </button>}

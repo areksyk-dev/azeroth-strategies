@@ -85,3 +85,28 @@
 .research-art-fallback { background: radial-gradient(circle, #4a3a2c, #1c1614 75%); }
 .research-art-fallback svg { width: 42%; height: 42%; }
 img.start-crest { object-fit: cover; }
+
+/* Humans: the estates, Parliament and town charters. */
+.estate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 9px; }
+.estate-card { border-top: 4px solid var(--estate); }
+.estate-card[data-mood="angry"] { box-shadow: inset 0 0 0 2px #a8382a; }
+.estate-card[data-mood="content"] { box-shadow: inset 0 0 0 2px #6f8f3c; }
+.estate-card .city-button, .estate-card .clan-leads, .law-card .city-button { margin-top: auto; }
+.estate-favour { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 13px; }
+.estate-favour progress { width: 100%; accent-color: var(--estate); }
+.law-stances { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.law-stances li { color: #3d5a1c; }
+.law-stances li[data-good="false"] { color: #8a2c1a; }
+.law-votes { display: flex; gap: 2px; height: 14px; }
+.law-votes i { flex-basis: 0; border-radius: 2px; }
+.law-votes i[data-yes="false"] { opacity: .28; }
+.law-pass { color: #3d5a1c; }
+.law-fail { color: #8a2c1a; }
+.parliament-call { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.charter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.charter { display: grid; align-content: start; gap: 4px; padding: 9px 11px; text-align: left; font: inherit; color: var(--city-text); background: #20242a; border: 1px solid var(--city-line); border-radius: 5px; cursor: pointer; }
+.charter:hover:not(:disabled) { background: #3b2b21; }
+.charter:disabled { opacity: .62; cursor: default; }
+.charter[aria-pressed="true"] { border-color: #e3b973; background: #3d3024; }
+.charter small { color: #c9b898; font-size: 12px; }
+.charter span { font-size: 12.5px; }

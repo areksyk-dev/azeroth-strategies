@@ -92,6 +92,8 @@ export interface FactionState {
   notices?: WildNotice[];
   /** The clan leading the moot, and the tick it took the lead (races with clans). */
   clan?: { id: Id; since: number };
+  /** Parliament of the estates (races with estates). */
+  court?: CourtState;
 }
 
 export interface ActiveModifier {
@@ -122,8 +124,21 @@ export interface WildNotice {
   city?: Id;
   /** A battle report: the battle can be watched again. */
   battle?: number;
-  /** A decision about the deeps under `city`: closed by choosing, not by dismissing. */
+  /** A decision (the deeps under `city`, or a petition of the estates): closed by choosing, not by dismissing. */
   deep?: Id;
+}
+
+/** The estates of the realm: their favour, the laws in force and the sitting of Parliament. */
+export interface CourtState {
+  /** 0..100 per estate. */
+  favour: Record<Id, number>;
+  laws: Id[];
+  /** The open sitting: the bills on the table and the estates already won over with a pledge. */
+  session?: { bills: Id[]; pledged: Id[] };
+  /** Tick of the last vote. */
+  last?: number;
+  /** Months before anyone petitions again. */
+  quiet?: number;
 }
 
 /** Halls dug under a town (races with deeps). They stay when the town changes hands. */
@@ -179,6 +194,8 @@ export interface CityState {
   automated?: boolean;
   clearedLand?: boolean;
   suspendedBuildings?: Id[];
+  /** The charter a human town holds. */
+  charter?: Id;
   deep?: DeepState;
 }
 

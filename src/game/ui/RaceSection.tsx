@@ -1,6 +1,8 @@
+import { FLAT_BONUSES } from "../../core/data/research";
 import type { RaceBonus, RaceDef } from "../../core/data/races";
 import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
+import { EstatesSection } from "./EstatesPanel";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
 
@@ -8,16 +10,19 @@ const TARGETS: Record<string, string> = {
   housing: "miejsca mieszkalne", growth: "przyrost ludności", construction: "tempo budowy", training: "tempo szkolenia",
   claim: "tańsze nowe osady", armyCapacity: "limit armii", militaryCapacity: "limit wojskowy", march: "tempo marszu armii",
   occupy: "tempo zajmowania osad", deepYield: "wydobycie z Głębi", deepUnrest: "niepokój Głębi",
+  upkeep: "mniejsze utrzymanie armii", recovery: "uzupełnianie strat na własnej ziemi", experience: "doświadczenie bohaterów",
+  districtSlots: "sektor w każdej osadzie", favour: "przychylność stanów", lawSlots: "miejsce na prawo", charter: "plony z przywilejów miejskich",
   "research:magic": "badania magii", "research:engineering": "badania inżynierii", "research:society": "badania społeczne",
 };
 const LOWER_IS_BETTER = new Set(["deepUnrest"]);
 
 export function bonusText(content: GameData["content"], { target, amount }: RaceBonus) {
-  const flat = target === "armyCapacity" || target === "militaryCapacity";
+  const flat = FLAT_BONUSES.has(target);
   const sign = amount > 0 ? "+" : "−";
   const size = Math.abs(amount);
   const value = `${sign}${flat ? size : `${Math.round(size * 100)}%`}`;
   if (target === "claim" && amount < 0) return { text: `+${Math.round((1 / (1 + amount) - 1) * 100)}% kosztu nowych osad`, good: false };
+  if (target === "upkeep" && amount < 0) return { text: `+${Math.round(size * 100)}% kosztu utrzymania armii`, good: false };
   const name = TARGETS[target] ?? (target.startsWith("yield:")
     ? content.resources.find((r) => r.id === target.slice(6))?.name.toLocaleLowerCase("pl") ?? target : target);
   return { text: `${value} ${name}`, good: LOWER_IS_BETTER.has(target) ? amount < 0 : amount > 0 };
@@ -69,6 +74,7 @@ export function RaceSection({ data, engine, onCommand }: { data: GameData; engin
         })}
       </div>
     </section>}
+    <EstatesSection data={data} engine={engine} onCommand={onCommand} />
     <section className="leadership-section">
       <h3>Cechy ludu: {race.name}</h3>
       <div className="leadership-grid">

@@ -2,6 +2,7 @@ import type { GameData, Id } from "../../core/data/types";
 import { citySpecializations, specializationBonus, type CitySpecialization } from "../../core/sim/cityPolicy";
 import type { Command, Engine } from "../../core/sim/engine";
 import { leaderCareer, leaderEffect, leaderRank } from "../../core/sim/leaders";
+import { CharterSection } from "./EstatesPanel";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import { HeroPortrait } from "./Portraits";
@@ -51,6 +52,7 @@ export function CityGovernment({ data, engine, city, onCommand }: {
       </label>
       <p className="muted">Raz w miesiącu osada może zlecić budowę mieszkań lub rozwój specjalizacji. Korzysta ze skarbca i wolnych budowniczych.</p>
     </section>
+    <CharterSection data={data} engine={engine} city={city} onCommand={onCommand} />
     <section>
       <h3>Gubernator</h3>
       {governor && rank ? <div className="city-governor-current">

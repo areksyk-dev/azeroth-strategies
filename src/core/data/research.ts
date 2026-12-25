@@ -13,6 +13,10 @@ export type ResearchPoints = Partial<Record<ResearchField, number>>;
 export type BonusTarget = "housing" | "growth" | "construction" | "training" | "claim" | "armyCapacity" | "militaryCapacity"
   /** Speed of marching armies, days needed to take a town, yield of the deeps and how fast they stir. */
   | "march" | "occupy" | "deepYield" | "deepUnrest"
+  /** Gold saved on the army, men regained at home, what heroes learn, sectors in every town. */
+  | "upkeep" | "recovery" | "experience" | "districtSlots"
+  /** Humans: how the estates feel by default, seats for laws, yield of town charters. */
+  | "favour" | "lawSlots" | "charter"
   | `yield:${Id}` | `output:${Id}` | `research:${ResearchField}`;
 export type ResearchEffect =
   | { kind: "bonus"; target: BonusTarget; amount: number }
@@ -32,11 +36,20 @@ export interface TechnologyDef {
   requires?: Id[];
   requiresAny?: Id[];
   discoveryOnly?: boolean;
+  /** Breakthroughs join two branches; repeatables come back for more, dearer each time. */
+  kind?: "breakthrough" | "repeatable";
+  /** Known to this race only. Filled in by raceTechnologies. */
+  race?: Id;
   effects: ResearchEffect[];
 }
 
 export const PLAIN_BONUSES = ["housing", "growth", "construction", "training", "claim", "armyCapacity", "militaryCapacity",
-  "march", "occupy", "deepYield", "deepUnrest"] as const;
+  "march", "occupy", "deepYield", "deepUnrest", "upkeep", "recovery", "experience", "districtSlots", "favour", "lawSlots", "charter"] as const;
+/** Bonuses counted in whole points rather than percent. */
+export const FLAT_BONUSES: ReadonlySet<string> = new Set(["armyCapacity", "militaryCapacity", "districtSlots", "favour", "lawSlots"]);
+export const RESEARCH_TIERS = 8;
+/** Each repeat of an endless study costs this much more than the last. */
+export const REPEAT_COST = 1.2;
 
 export interface ResearchDef {
   choices: number;
