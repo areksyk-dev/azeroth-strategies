@@ -127,7 +127,7 @@ function outcome(text: string, codes = ""): StoryOutcome<SpoilEffect> {
   const list = effects(codes.replace(/next:\S+/, ""));
   // The story names the thing it leaves: the gear must be of that sort.
   const slot = SLOT_WORDS.find(([words]) => words.test(text))?.[1];
-  if (slot) for (const fx of list) if (fx.kind === "item") fx.slot = slot;
+  if (slot) for (const fx of list) if (fx.kind === "item") fx.slot ??= slot;
   return { text, ...(list.length ? { effects: list } : {}), ...(next ? { next } : {}) };
 }
 
@@ -240,7 +240,8 @@ for (const name of ["ancients", "elders"]) {
 }
 {
   /** The further stories of each boss: own_<boss>_2, own_<boss>_3 and so on. */
-  const count = new Map(stories.filter((s) => s.scope).map((s) => [s.scope!, 1]));
+  const count = new Map(wilds.monsters.filter((m) => !m.pack).map((m) => [m.id, 0]));
+  for (const s of stories) if (s.scope) count.set(s.scope, 1);
   for (let sheets = 1; existsSync(new URL(`scripts/spoils/own-${sheets}.txt`, root)); sheets++) {
     let boss = "", story: SpoilStory | undefined;
     for (const line of sheet(`own-${sheets}`)) {
@@ -250,7 +251,7 @@ for (const name of ["ancients", "elders"]) {
       } else if (line.startsWith("# ")) {
         const [title, text] = line.slice(2).split("|").map((x) => x.trim()), n = (count.get(boss) ?? 0) + 1;
         count.set(boss, n);
-        stories.push((story = { ...own(boss, title, text), id: `own_${boss}_${n}` }));
+        stories.push((story = { ...own(boss, title, text), id: n > 1 ? `own_${boss}_${n}` : `own_${boss}` }));
       } else if (line.startsWith(">")) {
         const made = choice(line);
         for (const o of [made.success, made.failure].flat()) for (const fx of o?.effects ?? []) if (fx.kind === "item") fx.slot ??= ownSlot(o!.text, made.label, story!.title);
