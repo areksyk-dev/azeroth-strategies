@@ -1,0 +1,199 @@
+@raid blackwing_lair | Blackwing Lair | s_terror_wing_path | dragon | 5000 | 20
+tagline: Na szczycie góry smok hoduje nowe smoki.
+desc: W twierdzy pod samym szczytem Blackrock Mountain czarny smok prowadzi pracownię. Krzyżuje krew wszystkich smoczych stad i notuje wyniki, a w jego słojach dojrzewają kolory, których natura nie przewidziała.
+guards: Smocza straż | Pisklęta z laboratorium
+* skarrix | Broodwarden Skarrix | dragonkin | Strażnik wylęgarni nosi najmniejsze jajo pod pachą i walczy drugą ręką. Prosi, żebyśmy mówili ciszej. | Skarrix odkłada jajo na słomę, przykrywa je i dopiero wtedy pada.
+% Skorupa czarnego jaja | Twarda jak kocioł. W pałacowej kuchni robi się w niej jajecznicę na trzysta osób. | yield:food=8%
+* rhaelis | Rhaelis the Unlocked | dragonkin | Czerwona smoczyca siedzi w otwartej klatce. Tak długo była więźniem, że teraz sama pilnuje drzwi, i to przed nami. | Rhaelis patrzy na otwartą klatkę, jakby widziała ją pierwszy raz, i zamyka oczy na zewnątrz.
+% Kłódka Rhaelis | Otwarta. Żołnierze dotykają jej przed każdą wyprawą. | refill=10% growth=3%
+* threxis | Commandant Threxis | dragonkin | Komendant sam zbudował każdą pułapkę w tym korytarzu i chętnie o nich opowie. Najlepiej na przykładach. | Komendant wpada we własną zapadnię i z dołu słychać jeszcze: „Działa”.
+% Dziennik służby Threxisa | Zero spóźnień przez jedenaście lat. Nasi sierżanci czytają go na głos nowym. | training=8%
+* gustrake | Gustrake the Bellows | dragonkin | Smok napędza swoim oddechem wszystkie piece w twierdzy. Teraz odwraca pysk od pieców. | Gustrake wydycha ostatni raz i w całej twierdzy gasną paleniska.
+% Płat skrzydła Gustrake'a | Żagiel, który nie boi się ognia. Okręty już się o niego biją. | march=5%
+* umbrith | Umbrith the Quiet | dragonkin | Smoczyca nie rzuca cienia. Pożycza go od gości i oddaje zniszczony. | Pożyczone cienie rozchodzą się do właścicieli, a jeden zostaje, bo nie ma dokąd.
+% Bezpański cień | Czarna plama na ścianie galerii. Przesuwa się, gdy nikt nie patrzy. | research:magic=5%
+* kharvane | Kharvane the Doorbreaker | dragonkin | Ostatni smok z tego gniazda nigdy nie nauczył się klamek. Przez jedenaście lat wymieniono tu dwieście bram. | Kharvane pada w progu, który sam sobie zrobił.
+% Pazur Kharvane'a | Służy do otwierania listów i, w razie potrzeby, bram. | war=4%
+* motley | Motley, the Seventh Attempt | dragonkin | Dwugłowy pies smoczej krwi co chwila zmienia kolor i nigdy nie jest z niego zadowolony. Głowy kłócą się, która nas ugryzie. | Kolory blakną, aż zostaje zwykła, zmęczona szarość. Głowy opierają się o siebie.
+% Pstre łuski | Tyle kolorów, że malarze przychodzą tu płakać. | yield:goods=8% research:magic=3%
+* vharoxis | Vharoxis, the Dragonsmith | dragonkin | Elegancki pan odkłada pióro, zdejmuje rękawiczki, a potem człowieka. „Brakowało mi próbki kontrolnej”, mówi smok i ogląda całą naszą armię. | Smok pada na własne notatki. Ostatnie słowo brzmi „nieudane” i dotyczy jego.
+! Skull of the Dragonsmith | Wisi u bramy. Kupcy skarżą się, że konie nie chcą wjeżdżać, a potem, że chcą. | war=4% | Okrzyk pogromców | war=35% training=25% | 6 | i70 g80 | 44
+! Scepter of Quarreling Colors | Berło, w którym pięć kolorów kłóci się o to, który ma rację. | research:magic=5% | Zgoda pięciu kolorów | research:magic=60% research:engineering=40% research:society=40% | 12 | i60 m90 | 48
+! The Mountain's Tear | Łza, którą uroniła góra, gdy zaczęto w niej kopać. Cięższa, niż wygląda. | yield:stone=6% yield:ore=6% | Góra pomaga | yield:stone=50% yield:ore=50% construction=40% | 12 | i50 u60 | 44
+! Blade of the Returned Company | Miecz z wyrytą listą obecności całej kompanii. Weterani milkną, kiedy go zobaczą. | training=6% | Wszyscy obecni | training=60% xp=50% war=10% | 10 | i50 u80 | 44
+! The Hourly Heart | Serce z metalu, który nie powinien dać się stopić. Bije raz na godzinę. | yield:alloys=6% | Tętno kuźni | yield:alloys=60% upkeep=30% armyCapacity=2 | 10 | i60 a40 | 48
+== 1
+# Jajo z pukaniem | Jedno z jaj ocalało i ktoś w nim uprzejmie puka od środka.
+> Odpukać | Pęka. Pisklę ma pięć kolorów i dobre maniery. Idzie z nami. | mod(Pisklę w taborze;rm4,u1;14)
+> Zostawić w słomie | Wrócimy po nie ze skrzynią i kimś, kto się na tym zna. | u10
+# Orki z podziemi | Oddział Blackrock Orcs biegnie ratować jaja, które już nie istnieją. Jeszcze o tym nie wiedzą.
+> Przepuścić ich bokiem | Wracają po chwili, bardzo cisi, i odchodzą do domu. | days-1 weak4
+> Zatrzymać w przejściu ?60 | Wąskie drzwi walczą za nas. | xp12 g30 | Drzwi okazały się szersze. | hurt6
+# Dzwonek karmiciela | Po Skarrixie został mosiężny dzwonek. Na jego dźwięk wszystko, co się tu wykluło, staje na baczność.
+> Oddać na złom | Pisklęta pierwszy raz siadają, jak chcą. Niektóre dziękują. | weak6 u15
+> Zadzwonić na dobranoc ?50 | Straż przy następnych drzwiach śpi. | weak11 | To był dzwonek na kolację. | hurt5 days+1
+# Ciepłe gniazdo | Wylęgarnia jest najcieplejszym miejscem w górze, a ludzie nie spali od dwóch dni.
+> Rozłożyć posłania między skorupami | Śnią im się skrzydła. | heal16
+> Zebrać skorupy na sprzedaż | Alchemicy płacą od łuta, kolekcjonerzy od historii. | g45
+# Laboratorium numer pięć | Na stołach stoją słoje. W każdym jest kolor i etykieta „prawie”.
+> Zabrać notatki | Gospodarz pisze równo i bez skreśleń. To najbardziej niepokoi. | rm35
+> Stłuc słoje ?60 | Kolory uciekają pod drzwi i po drodze parzą straż. | weak8 | Jeden kolor wybrał nas. | hurt6
+# Znajomy głos | Zza kraty odzywa się głos z naszych stron. Chłopak służył tu do sprzątania i ma już dosyć.
+> Zabrać go ze sobą | Zna każdy schowek, bo każdy zamiatał. | days-2 scout
+> Przekupić, żeby został ?55 | Zamiata dalej, tylko że teraz nasze ślady. | weak7 days-1 | Zamiata także ku drzwiom straży. | strong4
+# Rozkład posiłków | Na ścianie wisi rozkład: o której karmi się smoki i czym. Dziś jest nas tam zaskakująco dużo.
+> Zmienić menu | „Dziś głodówka”. Straż jest osłabiona i bardzo nerwowa. | weak8
+> Przyjść w porze karmienia | Kuchnia pełna, kucharzy brak. | f40 heal6
+# Zsyp | W rogu jest zsyp, a z niego dobiega szum powietrza z samego szczytu.
+> Wspiąć się na linach ?55 | Wychodzimy dwa piętra wyżej, brudni jak kominiarze. | days-3 | Zsypem właśnie coś jechało w dół. | hurt6
+> Wrzucić tam dymiące szmaty | Na górze ktoś długo i obficie kaszle. | weak6
+== 2
+# Ciepło smoczycy | Klatka Rhaelis wciąż grzeje jak piec. Kto przy niej posiedzi, przez godzinę nie czuje zmęczenia.
+> Wykorzystać tę godzinę | Idziemy jak nigdy. Potem śpimy jak nigdy. | days-3
+> Ogrzać przy niej broń | Ostatni dar czerwonego stada. Nie zmarnujemy go. | might10
+# Modlitwa za smoczycę | Kapelan pyta, czy wypada modlić się za smoczycę. Żołnierze już klęczą.
+> Pomodlić się razem | Echo odpowiada głosem cieplejszym, niż powinno. | heal14 u15
+> Postawić kamień z imieniem | Pierwszy grobowiec w tej górze postawiony z szacunku. | u25 s-5
+# Korytarz pułapek | Przed nami długi korytarz. Podłoga ma płytki w dwóch odcieniach i oba są podejrzane.
+> Iść po jaśniejszych ?55 | Jasne były dobre. Kapral, który to zgadł, będzie nieznośny. | days-2 xp6 | Jasne były bardzo złe. | hurt7
+> Rozbroić każdą | Trwa to dwa dni, za to saperzy wreszcie są szczęśliwi. | days+2 re25
+# Kółko zębate | Z rozbitej pułapki wypadło kółko zębate. Bez niego coś w ścianie przestało tykać.
+> Oddać inżynierom | Rysują, mierzą i klepią się po plecach. | re30
+> Wsadzić je w następną pułapkę | Zacina się razem ze strażnikiem, który ją obsługuje. | weak7
+# Pisklęta pod sufitem | Setki piskląt śpią głowami w dół. Jedno ma czkawkę i każda iskra leci na nas.
+> Przejść w ciszy ?60 | Czterysta osób na palcach. Widok nie do opisania. | days-1 xp8 | Czkawka jest zaraźliwa. | hurt7
+> Zasłonić się mokrymi płachtami | Iskry syczą, płachty śmierdzą, ludzie idą. | heal5
+# Miejsce na siedzenie | Na końcu korytarza stoi fotel komendanta. Ma podgrzewane oparcie i widok na wszystkie pułapki.
+> Zabrać fotel | Generał udaje, że to dla rannych. | mod(Fotel komendanta;u2;18)
+> Usiąść i popatrzeć | Z tego miejsca widać, którą ścieżką chodzi komendant. | weak8
+# Spóźniony żołnierz | Jedna kompania zgubiła człowieka. Wraca po godzinie, spokojny, z sakiewką i bez wyjaśnień.
+> Nie pytać | Oddaje połowę. Uczciwy chłop. | g35
+> Zapytać ?50 | Trafił do skarbczyka straży. Pokazuje drogę, tym razem wszystkim. | g70 | Sam nie wie, jak tam trafił. Szukamy całą noc. | days+2
+# Tabliczka na ścianie | „Dni bez wypadku: 0”. Ktoś codziennie odnawia to zero świeżą farbą.
+> Zostawić po sobie jedynkę | Straż na jej widok traci głowę ze zdenerwowania. | weak5
+> Zabrać tabliczkę do koszar | Nasi saperzy traktują ją jak wyzwanie. | xp10
+== 3
+# Rozkaz dzienny | Przy pasie komendanta był rozkaz na jutro: „Nikogo nie wpuszczać”. Pieczęć jest prawdziwa.
+> Dopisać „oprócz tych” | Dwa posterunki oddają nam honory. | days-3
+> Schować do archiwum | Pierwszy rozkaz smoka w naszych rękach. Drugi też będzie. | rs25
+# Miecz ze skóry smoka | Kowal znalazł stojak z oręża i jeden pusty hak. Zawiesza na nim swój młotek i patrzy znacząco.
+> Dać mu zabrać resztę | Hak się nie marnuje, stojak też. | might7 g15
+> Rozdać broń zwycięzcom zawodów | Zawody trwają pół nocy. Wygrywa kucharka. | xp14
+# Wiatr od środka | W korytarzu wieje, choć nie ma okien. To Gustrake oddycha za ścianą.
+> Ćwiczyć szyk pod wiatr | Klękać, tarcza w ziemię, ramię w ramię. Działa. | might9
+> Poczekać, aż przestanie | Nie przestaje. Za to ludzie odpoczęli. | heal9 days+1
+# Okopcony portret | Na ścianie wisi rodzinny portret trzech smoków. Wszyscy w ludzkich strojach, nikt się nie uśmiecha.
+> Wyciąć z ramy | Kolekcjonerzy pytają o cenę szeptem. | g60
+> Poszukać czegoś za obrazem ?55 | Za rodziną kryje się sejf. Oczywiście. | g35 item | Za rodziną kryje się pułapka. Oczywiście. | hurt5
+# Kompania z zaprzeszłego roku | Za kotłownią koczuje garstka najemników. Weszli tu po złoto rok temu i nie znają drogi powrotnej.
+> Wcielić ich | Są chudzi, dziwni i świetnie strzelają w ciemności. | heal20
+> Pokazać im wyjście | Zostawiają nam mapę wszystkich miejsc, które nie są wyjściem. | days-2
+# Smocza mowa | Mag tłumaczy napis nad bramą: „Kto wchodzi, ten zostaje. W jakiejś postaci”.
+> Kazać go zamalować | Nowy napis brzmi: „Wracamy jutro”. | u18
+> Zapisać dla akademii | Trzy nowe czasowniki, wszystkie nieprzyjemne. | rs15 rm15
+# Beczki z olejem | W magazynie stoi dziewięć beczek oleju. Obok śpi strażnik z fajką.
+> Zabrać fajkę | Budzi się bez fajki, bez beczek i bez pracy. | o10 g30
+> Zabrać strażnika ?60 | Opowiada, który ze smoków lata nisko na lewo. | weak8 | Obudził się z krzykiem, i to jakim. | hurt5
+# Łańcuchy windy | Wielka winda wisi na trzech łańcuchach z czterech. Skróciłaby drogę o dwa piętra.
+> Zaryzykować ?60 | Skrzypi całą drogę, ale dojeżdża. | days-3 | Trzeci łańcuch też był tylko na pokaz. | hurt8
+> Naprawić czwarty łańcuch | Teraz wozi też zaopatrzenie. | days+1 heal12
+== 4
+# Pożegnanie | Zza ściany dobiega cisza, w której jest tyle samo gniewu co żalu. Umbrith już wie o Gustrake'u.
+> Uderzyć, póki żałuje | Nikt nie jest z tego dumny, ale działa. | weak8
+> Dać jej tę noc | Jutro będzie walczyć gorzej lub lepiej. My na pewno lepiej. | heal14
+# Ukradzione cienie | Kilku ludzi rano nie ma cieni. Czują się lekko i trochę smutno.
+> Pożyczyć im cienie od sąsiadów | Kapral chodzi z podwójnym i bardzo to przeżywa. | heal8 u6
+> Szukać ich pod drzwiami ?55 | Cienie wiszą w kącie jak pranie. Obok wisi cień samej Umbrith. Zdejmujemy go. | weak10 | Znaleźliśmy tylko więcej ciemności. | hurt4
+# Ambona | W sali stoi ambona, a na niej notatki do przemówienia: „Dlaczego jestem najwspanialszy”. Stron jest czterdzieści.
+> Czytać na głos dla rozrywki | Na stronie dziewiątej nikt już nie może oddychać. | might6 u10
+> Szukać czegoś między stronami | Strona trzydziesta pierwsza jest szyfrem. | rs30
+# Stado bez pana | Kilka młodych smoków siedzi na belkach. Nikt nie wydał im rozkazu, więc nie wiedzą, co robić.
+> Otworzyć im okno | Wylatują jeden za drugim, ostatni ogląda się dwa razy. | weak6 u12
+> Spróbować oswoić ?45 | Jedno siada na ramieniu dobosza. Dobosz płacze. | mod(Smok zwiadowczy;rm3,i1;14) | Dobosz ma teraz jedną brew. | hurt4
+# Skarbczyk piwowara | W ścianie jest nisza z trzema beczułkami. Na każdej widnieje „nie otwierać, eksperyment”.
+> Otworzyć jedną ?60 | Piwo ze smoczego chmielu. Eksperyment uważamy za udany. | heal15 might4 | Eksperyment trwa. Lekarz notuje. | hurt5
+> Oddać alchemikom | Oni i tak ją otworzą, ale w okularach. | rm20 g15
+# Kratka w podłodze | Przez kratkę widać salę niżej, a w niej sztandary. To nasz własny ślad sprzed dwóch dni.
+> Spuścić linę po zapasy | Zapomniane worki wracają do właścicieli. | f25 w10
+> Zostawić linę na odwrót | Dobrze jest wiedzieć, że się nie musi. | heal6 u8
+# Sygnał rogiem | Straż sygnalizuje rogami. Nasz trębacz słucha z zamkniętymi oczami i mówi, że już umie.
+> Zagrać „wszystko w porządku” ?60 | Trzy posterunki idą spać. | weak9 days-1 | To było „pożar w spiżarni”. Przybiegli wszyscy. | hurt6 f15
+> Zebrać rogi po strażach | Kolekcja rośnie, posterunki milczą. | weak4 g10
+# Lekcja latania | Rekrut pyta, jak pokonać kogoś, kto lata. Cisza przy ognisku robi się bardzo długa.
+> Zapytać kuszników | „Celuj tam, gdzie będzie”. Powtarzają to do rana. | might8
+> Zapytać rekruta | „Zamknąć okna?” Okazuje się, że to działa. | weak7
+== 5
+# Ostatni z gniazda | Kharvane wyrwał z zawiasów trzy bramy i ustawił je jak barykadę. Jest zły, ale nie głupi.
+> Przesunąć barykadę po cichu ?55 | Stoi teraz tak, że to on ma ciasno. | weak9 | Bramy skrzypią tak samo jak u nas. | hurt6
+> Porąbać ją na opał | Dobre, stare drewno. Ciepła noc. | w30 heal8
+# Podwójna warta | Po trzech nocach pobudek ludzie przestają odróżniać ryk smoka od chrapania sierżanta.
+> Zarządzić pół dnia snu | Sierżant śpi oddzielnie, za dwiema ścianami. | heal16 days+1
+> Trzymać podwójną wartę | Nikt nas nie zaskoczy, bo nikt nie śpi. | xp10
+# Złota misa | Pod posadzką dźwięczy pustka. Saperzy pukają i kiwają głowami jak znawcy melonów.
+> Kuć ?60 | Misa z wygrawerowanymi imionami dawnych właścicieli. Są cztery i wszyscy zjedzeni. | g70 | Pustka była szybem. | hurt6
+> Zostawić pukanie na kiedy indziej | Znaczymy miejsce krzyżykiem. Krzyżyk ktoś kupi. | g20
+# Obrażony ogień | Kiedy Kharvane się wścieka, wszystkie pochodnie w korytarzu wydłużają płomień na łokieć.
+> Obrażać go z daleka ?55 | Spala cały gniew na ściany. | weak9 | Gniewu starczyło i dla ścian, i dla nas. | hurt7
+> Nieść lampy zamiast pochodni | Lampy są obojętne na uczucia. | heal5 days-1
+# Człowiek w czerni | Elegancki jegomość w czarnym płaszczu pyta uprzejmie, jak nam się podoba w jego domu.
+> Odpowiedzieć szczerze | Jegomość śmieje się i znika. Zapomniał rękawiczek. | item weak3
+> Chwycić go ?35 | W dłoni zostaje rękaw i odrobina łusek. | weak10 rm20 | W dłoni zostaje ogień. | hurt7
+# Suszarnia skór | Na sznurach wiszą zrzucone smocze skóry. Każda ma metkę z datą i rozmiarem.
+> Uszyć z nich płaszcze | Ludzie wyglądają jak bardzo niski smok. | might6 heal4
+> Sprzedać garbarzom | Garbarze klękają. Potem się targują. | g40 d15
+# Szachownica | Ktoś zostawił niedokończoną partię. Czarne wygrywają w dwóch ruchach, białe w jednym, jeśli je zauważyć.
+> Zrobić ten ruch | W ścianie obok otwiera się schowek. | item
+> Przewrócić króla czarnych | Gdzieś wysoko ktoś zgrzyta zębami. | weak5 u8
+# Przepaść za oknem | Z okna widać całe Burning Steppes. Jest ładnie, jeśli ktoś lubi szare i czerwone.
+> Rysować mapę | Z tej wysokości widać każdą drogę Blackrock Orcs. | i6 rs10
+> Po prostu popatrzeć | Pierwszy raz od tygodnia niebo. | heal10 u8
+== 6
+# Warczenie na dwa głosy | Zza kraty dobiega warczenie w dwóch tonacjach. Kapelmistrz twierdzi, że to czysta kwinta.
+> Odpowiedzieć trąbką ?50 | Obie głowy słuchają i tylko jedna warczy dalej. | weak9 | Obie głowy nie lubią trąbek. | hurt5
+> Notować kolory łusek | Każdy kolor boi się czegoś innego. Robimy tabelkę. | weak7
+# Pięć fiolek | W stojaku tkwi pięć fiolek w pięciu kolorach. Na szóstej wisi zero i trupia czaszka.
+> Wziąć żółtą | Wszystko smakuje cytryną i robi się bardzo wyraźne. | might9
+> Wziąć tę z czaszką ?40 | To najlepszy miód pitny w górze. Czaszka była od złodziei. | heal20 g25 | Czaszka była od czaszki. | hurt8
+# Dźwignia przy bramie | Bramę do Motleya otwiera dźwignia po naszej stronie. Ktoś dorysował przy niej uśmiech.
+> Otworzyć o świcie, z marszu | On jeszcze śpi. Jedna głowa na pewno. | weak8
+> Zablokować i przygotować pole | Krąg ze zwojów, słupów i nadziei. | might7 days+1
+# Kucharz dwugłowca | W kuchni pracuje kobold, który gotuje dla Motleya. Dla każdej głowy osobno, bo są wybredne.
+> Dorzucić coś do lewej miski | Lewa głowa ma dziś zgagę. | weak9
+> Zatrudnić go | Gotuje dziwnie, ale nikt jeszcze nie odesłał talerza. | mod(Kuchnia dwugłowca;f5,u1;12)
+# Szklane korytarze | Ściany są tu ze szkliwa po smoczym ogniu. Każdy krok słychać podwójnie, a czasem o jeden krok więcej.
+> Policzyć kroki ?55 | O jeden za dużo. Szpieg oddaje sztylet i sakiewkę. | g45 xp5 | Liczenie przerwał krok tuż za plecami. | hurt5
+> Owinąć buty szmatami | Cisza taka, że słychać własne myśli. | days-1 heal4
+# Zapach deszczu | Mag wyczuwa deszcz tam, gdzie go nie ma. To znak, że ktoś obok bawił się błękitną smoczą magią.
+> Iść za zapachem | Zakurzona pracownia i dwie kule błękitnego światła. | m45
+> Otworzyć zawory ?50 | Deszcz naprawdę pada. Czarne łuski go nie znoszą. | weak10 | To nie był deszcz. | hurt6
+# Pas transmisyjny | Gobliny zainstalowały tu taśmę do przewożenia jaj. Wciąż działa i wciąż jedzie do góry.
+> Jechać na niej | Generał wjeżdża na szczyt siedząc. Nigdy nam tego nie zapomni. | days-3
+> Zdemontować dla stolicy | Kupcy z targu zbożowego nie posiadają się ze szczęścia. | mod(Taśma do zboża;g3,f2;16)
+# Przysięga przy ogniu | Najstarszy żołnierz przysięga, że ogoli brodę, jeśli wszyscy przeżyją jutrzejszy dzień.
+> Zebrać zakłady | Jutro broda będzie miała swoją publiczność. | g20 might5
+> Przysiąc razem z nim | Czterdzieści bród w jednym worku nadziei. | u25
+== 7
+# Drzwi do sali tronowej | Drzwi mają trzy piętra. Na wysokości człowieka ktoś wyskrobał nożem: „Nie śmiej się z jego żartów”.
+> Zapamiętać radę | Kto się nie śmieje, ten psuje mu cały dzień. | weak7
+> Zaśmiać się na głos | Echo niesie śmiech pod samo sklepienie. Coś tam przestaje się śmiać. | might8
+# Kości pod balkonem | Pod balkonem leżą kości tych, którzy walczyli dla niego. Vharoxis nie rozumie słowa „urlop”.
+> Rozsypać je i pobłogosławić | Kości mają tej nocy spokój, a on ma mniej sług. | weak11 days+1
+> Zebrać blachy i ordery | Trafią do rodzin, a rodziny pamiętają, kto je przyniósł. | u30
+# Głos w głowie | Każdy żołnierz słyszy w myślach własne imię i propozycję awansu. Niektóre awanse są bardzo dobre.
+> Spisać propozycje i wyśmiać | Kucharz miał zostać księciem. Od dziś tak go nazywamy. | might6 u12
+> Rozstawić magów w kręgu ?60 | Krąg trzyma. Głos przeprasza, że pomylił adres. | weak8 | Dwóch magów chciało zostać książętami. | hurt6
+# Deszcz łusek | Z góry sypią się czarne łuski. Ktoś tam na górze zrzuca ludzką postać i robi to niedbale.
+> Zbierać do hełmów | Każda łuska to tarcza dla palca. Albo dla kuszy. | might8
+> Schować się pod sklepieniem | Kilka łusek przebija deski. Nas nie przebija. | heal7
+# Ostatni magazyn | W magazynie leży wszystko, czego nie spalił: suknie, zegary, trzy trony na zapas.
+> Załadować zegary | Wszystkie pokazują tę samą godzinę: jego. | g55
+> Spalić zapasowe trony | Zostaje mu jeden i ten też mu zabierzemy. | u15 weak4
+# Rozmowa z generałem | Młodziutki chorąży pyta generała, czy ten się boi. Dookoła robi się nagle cicho.
+> „Tak” | Cała armia wypuszcza powietrze. Od razu lżej. | heal10 might6
+> „Zapytaj jego” | Śmiech niesie się aż na balkon. | might9
+# Kreda komendanta | Znaleźliśmy skrzynkę kredy i czystą podłogę. Wszyscy naraz mają plan.
+> Połączyć trzy najlepsze | Powstaje plan, którego nikt nie rozumie, ale każdy zna swoją strzałkę. | might10 days+1
+> Wybrać najprostszy | „Wszyscy z lewej”. Genialne. | days-1 might4
+# Ptak na parapecie | Na parapecie balkonu siedzi zwykły wróbel. Nie wiadomo, jak tu doleciał, i nic sobie nie robi ze smoka.
+> Nakarmić go | Siedzi tam przez całą bitwę. Wielu patrzyło właśnie na niego. | heal6 might7
+> Posłać z nim wiadomość ?45 | Doleciał. W stolicy zaczynają świętować dzień wcześniej. | u40 | Poleciał w drugą stronę, ale był szczęśliwy. | u5

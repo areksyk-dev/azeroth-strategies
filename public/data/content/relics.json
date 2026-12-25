@@ -1,0 +1,1221 @@
+[
+  {
+    "id": "relic_morvathos_reaper",
+    "name": "Kosa Przysiąg",
+    "text": "Każde słowo dane w jej obecności waży tyle, ile powinno.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 5,
+      "unity": 3
+    },
+    "unique": true,
+    "value": 1200
+  },
+  {
+    "id": "relic_ylthara_root",
+    "name": "Zdrowa Drzazga",
+    "text": "Wetknięta w ziemię zamyka każdą ranę ziemi.",
+    "rarity": "legendary",
+    "income": {
+      "food": 4,
+      "wood": 4,
+      "unity": 2
+    },
+    "unique": true,
+    "value": 1200
+  },
+  {
+    "id": "relic_aketh_ra",
+    "name": "Trzynasta Godzina",
+    "text": "Raz dziennie daje jedną godzinę więcej. Budowniczowie płaczą ze zmęczenia i wdzięczności.",
+    "rarity": "legendary",
+    "income": {
+      "research_engineering": 5,
+      "research_society": 3
+    },
+    "unique": true,
+    "value": 1200
+  },
+  {
+    "id": "relic_nharoxxis_unlit",
+    "name": "Iskra Niezapalonej Gwiazdy",
+    "text": "Ostatni relikt świata. W jej świetle widać, że królestwo jest już czymś więcej.",
+    "rarity": "legendary",
+    "income": {
+      "mana": 4,
+      "research_magic": 4,
+      "gold": 6,
+      "unity": 4
+    },
+    "unique": true,
+    "value": 1200
+  },
+  {
+    "id": "relic_ysmerelle_last",
+    "name": "Kryształ Tysięcznej Świecy",
+    "text": "Świeci tylko temu, kto wie, dokąd idzie.",
+    "rarity": "legendary",
+    "income": {
+      "mana": 2,
+      "research_magic": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_aurelm_of",
+    "name": "Uwięziony Zmierzch",
+    "text": "Kula ciepłego światła. Gdzie stoi, tam zboże dojrzewa dwa razy.",
+    "rarity": "legendary",
+    "income": {
+      "food": 3,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_vessanthe_mourner",
+    "name": "Chusta Ostatniej Łzy",
+    "text": "Zawsze wilgotna. Kto ją nosi, temu nikt nie umie odmówić.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_ormund_carrionwright",
+    "name": "Cyrkiel Carrionwrighta",
+    "text": "Wyznacza proste linie nawet tam, gdzie nic już nie jest proste.",
+    "rarity": "legendary",
+    "income": {
+      "stone": 2,
+      "research_engineering": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_harvest_that",
+    "name": "Pierwszy Zdrowy Kłos",
+    "text": "Rośnie w doniczce i nigdy nie więdnie. Chłopi zdejmują przed nim czapki.",
+    "rarity": "legendary",
+    "income": {
+      "food": 3,
+      "manpower": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_sexton_hollowbell",
+    "name": "Dzwonek Kościelnego",
+    "text": "Ma jeden ton. Żywi się przy nim prostują, umarli kładą.",
+    "rarity": "legendary",
+    "income": {
+      "unity": 2,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_kheshra_thousandfeather",
+    "name": "Lotka Kheshry",
+    "text": "Długa jak włócznia. Położona na mapie wskazuje najkrótszą drogę.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 1,
+      "goods": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_old_fathom",
+    "name": "Kieł z Mgły",
+    "text": "Czasem go nie widać, ale zawsze czuć, że jest pod ręką.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_tollgate_colossus",
+    "name": "Moneta Bramna",
+    "text": "Wydaje resztę, choć nikt nie wie skąd.",
+    "rarity": "legendary",
+    "income": {
+      "gold": 4
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_gormund_unquarried",
+    "name": "Kamień Odmowy",
+    "text": "Nie da się go obrobić, przetopić ani sprzedać. Mury, w które go wmurowano, nie padają.",
+    "rarity": "legendary",
+    "income": {
+      "stone": 3,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_lord_candlewick",
+    "name": "Świecznik bez Płomienia",
+    "text": "Rzuca cień w stronę kłamcy.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2,
+      "research_society": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_lamplit_congregation",
+    "name": "Drugi Wers",
+    "text": "Kartka z resztą pieśni. Miasta, które ją znają, nie poddają się nocy.",
+    "rarity": "legendary",
+    "income": {
+      "unity": 3
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_umbrathaxis_folded",
+    "name": "Łuska Złożonego Mroku",
+    "text": "Z jednej strony jest nocą. Druga strona jest gorsza.",
+    "rarity": "legendary",
+    "income": {
+      "research_magic": 3,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_grandfather_undertow",
+    "name": "Wąs Undertowa",
+    "text": "Zanurzony w wodzie pokazuje, gdzie jest ryba, a gdzie wróg.",
+    "rarity": "legendary",
+    "income": {
+      "food": 3,
+      "goods": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_warden_nought",
+    "name": "Klucz Numer Zero",
+    "text": "Otwiera wszystko oprócz tego, co powinno zostać zamknięte.",
+    "rarity": "legendary",
+    "income": {
+      "research_society": 3,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_hralnir_coldhearth",
+    "name": "Węgielek Hralnira",
+    "text": "Pali się na niebiesko i nigdy nie gaśnie. W najgorszą zimę wystarcza za piec.",
+    "rarity": "legendary",
+    "income": {
+      "alloys": 1,
+      "unity": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_mother_barnacle",
+    "name": "Perła Stu Kapitanów",
+    "text": "Kto ją trzyma, słyszy sto sprzecznych, ale fachowych rad.",
+    "rarity": "legendary",
+    "income": {
+      "goods": 2,
+      "gold": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_dredge_keeper",
+    "name": "Zawór Dredge'a",
+    "text": "Obrócony w prawo podnosi wodę, obrócony w lewo podnosi pensje.",
+    "rarity": "legendary",
+    "income": {
+      "research_engineering": 3,
+      "stone": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_unburied_titan",
+    "name": "Kamienny Paznokieć",
+    "text": "Zapisane nim słowa stają się przepisami prawa.",
+    "rarity": "legendary",
+    "income": {
+      "research_society": 2,
+      "research_engineering": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_slagmother_orsk",
+    "name": "Serce z Żużlu",
+    "text": "Stopione z nim żelazo zapomina, że umie pękać.",
+    "rarity": "legendary",
+    "income": {
+      "alloys": 2,
+      "ore": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_vharkoth_cinder",
+    "name": "Pierwszy Popiół",
+    "text": "Szczypta wystarczy, by ogień pamiętał, kto tu rządzi.",
+    "rarity": "legendary",
+    "income": {
+      "alloys": 2,
+      "research_magic": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_aldertusk_buried",
+    "name": "Korona z Trzewi",
+    "text": "Pokazana chłopom budzi szacunek. Pokazana królowi budzi pytania.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 3,
+      "gold": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_captain_marrow",
+    "name": "Lont Marrowa",
+    "text": "Nigdy się nie wypalił. Ci, którzy go widzą, wolą negocjować.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 3
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_threshing_queen",
+    "name": "Klucz Żniw",
+    "text": "Pasuje do każdej maszyny, jaką kiedykolwiek zbudowano, i do kilku, których jeszcze nie ma.",
+    "rarity": "legendary",
+    "income": {
+      "food": 2,
+      "research_engineering": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_mumra_weeping",
+    "name": "Fiolka Szczerych Łez",
+    "text": "Jedna kropla leczy. Dwie wywołują wspomnienia.",
+    "rarity": "legendary",
+    "income": {
+      "manpower": 2,
+      "research_magic": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_nightfall_evermore",
+    "name": "Skrawek Świtu",
+    "text": "Różowy, ciepły i nie większy niż dłoń. Rozprasza koszmary w promieniu wsi.",
+    "rarity": "legendary",
+    "income": {
+      "unity": 3,
+      "research_magic": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_echo_of",
+    "name": "Uwięzione Echo",
+    "text": "Przyłożone do ucha mówi pierwsze słowo każdego zaklęcia.",
+    "rarity": "legendary",
+    "income": {
+      "research_magic": 4
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_zhul_ravath",
+    "name": "Tabliczka „Pierwszy”",
+    "text": "Własnoręcznie wykonana przez demona. Działa na innych jak rozkaz.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2,
+      "alloys": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_xolatl_green",
+    "name": "Nasiono Xolatla",
+    "text": "Nie wolno go podlewać. Pola wokół rosną z samego strachu.",
+    "rarity": "legendary",
+    "income": {
+      "food": 3,
+      "wood": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_yrsa_whitebreath",
+    "name": "Róg Białego Oddechu",
+    "text": "Zatrąbiony na przełęczy zamyka ją na tydzień.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2,
+      "stone": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_rootless",
+    "name": "Sęk Pojednania",
+    "text": "Drewno, które przebaczyło drewnu. Domy z nim nie skrzypią.",
+    "rarity": "legendary",
+    "income": {
+      "wood": 2,
+      "unity": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_red_remainder",
+    "name": "Pryzmat Pozostałości",
+    "text": "Światło przechodzi przez niego i wychodzi rozsądniejsze.",
+    "rarity": "legendary",
+    "income": {
+      "research_magic": 2,
+      "research_engineering": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_skyfallen_ulo",
+    "name": "Iskra Ulo",
+    "text": "Lekko ciągnie ku górze. Nosi się ją na łańcuszku, bo inaczej odlatuje.",
+    "rarity": "legendary",
+    "income": {
+      "research_engineering": 2,
+      "research_magic": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_thal_emin",
+    "name": "Diadem Żalu",
+    "text": "Pasuje każdemu, kto kiedyś podjął złą decyzję.",
+    "rarity": "legendary",
+    "income": {
+      "research_magic": 2,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_he_who",
+    "name": "Srebrny Ślad",
+    "text": "Odcisk łapy w srebrze. Zwierzęta przepuszczają tego, kto go nosi.",
+    "rarity": "legendary",
+    "income": {
+      "unity": 2,
+      "food": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_archivist_of",
+    "name": "Katalog Rozkładu",
+    "text": "Wie dokładnie, kiedy co się zepsuje, także sojusze.",
+    "rarity": "legendary",
+    "income": {
+      "research_society": 3,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_nuvalka_long",
+    "name": "Gwiazda w Lodzie",
+    "text": "Świeci światłem czegoś, co dawno zgasło. Astronomowie całują ją przed snem.",
+    "rarity": "legendary",
+    "income": {
+      "research_society": 2,
+      "research_magic": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_admiral_of",
+    "name": "Rozkaz Dzienny Admirała",
+    "text": "Pusta kartka. Każdy czyta na niej to, co powinien zrobić.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2,
+      "goods": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_sorrowbark_first",
+    "name": "Pierwsza Siekiera",
+    "text": "Tkwiła w pniu od początku. Nie ścina drzew, tylko spory.",
+    "rarity": "legendary",
+    "income": {
+      "wood": 2,
+      "influence": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_gravewind_ossa",
+    "name": "Worek Oddechów",
+    "text": "Rozwiązany na chwilę daje wiatr w żagle i odwagę w płuca.",
+    "rarity": "legendary",
+    "income": {
+      "goods": 2,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_gashrak_sun",
+    "name": "Pancerz Południa",
+    "text": "Zawsze ciepły. Sucharki przy nim smakują jak świeże.",
+    "rarity": "legendary",
+    "income": {
+      "alloys": 2,
+      "food": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_hundred_year",
+    "name": "Pełny Bukłak",
+    "text": "Nie da się go opróżnić. Próbowano, z pieśnią na ustach.",
+    "rarity": "legendary",
+    "income": {
+      "food": 3,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_ancestor_longhorn",
+    "name": "Róg Przodka",
+    "text": "Zadęty o świcie zwołuje stada, zadęty o zmierzchu wspomnienia.",
+    "rarity": "legendary",
+    "income": {
+      "food": 2,
+      "unity": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_pale_drover",
+    "name": "Bicz bez Rzemienia",
+    "text": "Strzela w powietrzu i wszyscy ustawiają się w kolejce.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2,
+      "manpower": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_ogdru_sunken",
+    "name": "Mokra Korona",
+    "text": "Cieknie z niej woda. Kałuże odbijają przyszłego właściciela.",
+    "rarity": "legendary",
+    "income": {
+      "gold": 3,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_ithmarel_whose",
+    "name": "Poduszka ze Skrzydła",
+    "text": "Kto na niej śpi, budzi się z odpowiedzią. Pytanie bywa cudze.",
+    "rarity": "legendary",
+    "income": {
+      "unity": 2,
+      "research_society": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_needle_that",
+    "name": "Igła Świata",
+    "text": "Zszywa granice, umowy i czasem ludzi.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 3,
+      "stone": 1
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_kharuun_prince",
+    "name": "Ostatnia Rata",
+    "text": "Klepsydra, w której piasek leci w górę. Budowniczowie zyskują przy niej godziny.",
+    "rarity": "legendary",
+    "income": {
+      "research_engineering": 2,
+      "gold": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_tok_tok",
+    "name": "Skorupa Początku",
+    "text": "Pusta w środku i większa w środku niż na zewnątrz.",
+    "rarity": "legendary",
+    "income": {
+      "food": 2,
+      "research_magic": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_zekh_tar",
+    "name": "Skradziony Głos",
+    "text": "W bursztynowej kuli ktoś szepcze imiona wszystkich zdrajców, alfabetycznie.",
+    "rarity": "legendary",
+    "income": {
+      "influence": 2,
+      "research_society": 2
+    },
+    "unique": true,
+    "value": 450
+  },
+  {
+    "id": "relic_oath_ring",
+    "name": "Pierścień dotrzymanego słowa",
+    "text": "Zaciska się lekko, gdy właściciel zamierza skłamać. Politycy oddają go po jednym dniu.",
+    "rarity": "rare",
+    "income": {
+      "influence": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_first_nail",
+    "name": "Pierwszy gwóźdź",
+    "text": "Wbity w pierwszą belkę pierwszego domu. Cieśle całują go przed pracą.",
+    "rarity": "common",
+    "income": {
+      "wood": 2
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_blind_mirror",
+    "name": "Ślepe lustro",
+    "text": "Nie odbija niczego poza tym, co stoi za plecami.",
+    "rarity": "rare",
+    "income": {
+      "research_magic": 1,
+      "research_society": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_wolf_flute",
+    "name": "Wilczy flet",
+    "text": "Na jego dźwięk stado siada. Owce niestety też.",
+    "rarity": "common",
+    "income": {
+      "food": 2
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_frozen_flame",
+    "name": "Zamarznięty płomień",
+    "text": "Parzy zimnem i świeci ciepłem. Uczeni odmawiają komentarza.",
+    "rarity": "rare",
+    "income": {
+      "mana": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_cracked_crown",
+    "name": "Pęknięta korona",
+    "text": "Pękła dokładnie na pół, przy dwóch braciach. Połówki do dziś się nie lubią.",
+    "rarity": "rare",
+    "income": {
+      "influence": 1,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_giants_thimble",
+    "name": "Naparstek olbrzyma",
+    "text": "Służył już jako dzwon, kocioł i areszt.",
+    "rarity": "common",
+    "income": {
+      "goods": 2
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_silent_bell",
+    "name": "Niemy dzwon",
+    "text": "Uderzony nie wydaje dźwięku, ale każdy w okolicy podnosi głowę.",
+    "rarity": "common",
+    "income": {
+      "unity": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_grave_lantern",
+    "name": "Nagrobna latarenka",
+    "text": "Zapala się sama przy dobrych ludziach. Skarbnik chodzi po ciemku.",
+    "rarity": "common",
+    "income": {
+      "unity": 1,
+      "research_society": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_iron_seed",
+    "name": "Żelazne ziarno",
+    "text": "Zasadzone daje kłos z rudy. Raz na rok i pod warunkiem, że nikt nie patrzy.",
+    "rarity": "rare",
+    "income": {
+      "ore": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_dragon_ledger",
+    "name": "Smocza księga rachunkowa",
+    "text": "Tylko jedna kolumna: „moje”.",
+    "rarity": "rare",
+    "income": {
+      "gold": 3
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_healer_ladle",
+    "name": "Chochla uzdrowicielki",
+    "text": "Każda zupa mieszana nią leczy katar i większość smutków.",
+    "rarity": "common",
+    "income": {
+      "manpower": 1,
+      "food": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_star_nail",
+    "name": "Gwóźdź z gwiazdy",
+    "text": "Trzyma wszystko, co się nim przybije, także słowa.",
+    "rarity": "rare",
+    "income": {
+      "research_engineering": 1,
+      "research_magic": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_bone_dice",
+    "name": "Kości przegranego boga",
+    "text": "Zawsze wypada tyle, ile potrzeba przeciwnikowi. Wróg grywa chętnie i dużo mówi.",
+    "rarity": "common",
+    "income": {
+      "influence": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_marching_drum",
+    "name": "Bęben niekończącego się marszu",
+    "text": "Nogi same trzymają rytm. Zatrzymać się jest trudniej.",
+    "rarity": "rare",
+    "income": {
+      "manpower": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_amber_hour",
+    "name": "Bursztynowa godzina",
+    "text": "W bursztynie zastygło jedno popołudnie. Pachnie sianem.",
+    "rarity": "rare",
+    "income": {
+      "unity": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_masons_tear",
+    "name": "Łza kamieniarza",
+    "text": "Kamień polany nią sam układa się równo.",
+    "rarity": "common",
+    "income": {
+      "stone": 2
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_moth_cloak",
+    "name": "Płaszcz z ciem",
+    "text": "Trzeba go karmić swetrami. W zamian nikt nie pyta właściciela, kim jest.",
+    "rarity": "rare",
+    "income": {
+      "influence": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_king_salt",
+    "name": "Królewska sól",
+    "text": "Solniczka, od której zaczęły się dwie wojny i skończyła jedna.",
+    "rarity": "common",
+    "income": {
+      "gold": 1,
+      "food": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_sleeping_stone",
+    "name": "Śpiący kamień",
+    "text": "Chrapie. Kto śpi obok, budzi się wyspany.",
+    "rarity": "common",
+    "income": {
+      "manpower": 1,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_rune_hammer",
+    "name": "Młotek bezimiennej runy",
+    "text": "Każde uderzenie brzmi jak słowo. Nikt nie wie, jakie zdanie układa.",
+    "rarity": "rare",
+    "income": {
+      "alloys": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_river_thread",
+    "name": "Nić rzeki",
+    "text": "Srebrna, mokra i zawsze biegnie w dół. Budowniczowie kanałów płacą za sam widok.",
+    "rarity": "rare",
+    "income": {
+      "food": 2,
+      "goods": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_raven_quill",
+    "name": "Krucze pióro prawdy",
+    "text": "Pisze tylko to, co się zdarzyło. Kronikarze nienawidzą go z całego serca.",
+    "rarity": "rare",
+    "income": {
+      "research_society": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_cloud_jar",
+    "name": "Słój z chmurą",
+    "text": "Trochę pada w środku. W suszę bywa wart miasto.",
+    "rarity": "rare",
+    "income": {
+      "food": 2,
+      "mana": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_troll_comb",
+    "name": "Grzebień trolla",
+    "text": "Ma dwa zęby i więcej nie potrzebował.",
+    "rarity": "common",
+    "income": {
+      "goods": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_broken_oar",
+    "name": "Wiosło ostatniego kursu",
+    "text": "Wiosłuje samo, zawsze do domu.",
+    "rarity": "common",
+    "income": {
+      "goods": 1,
+      "gold": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_fox_mask",
+    "name": "Maska lisa",
+    "text": "Kto ją nosi, ten zna wyjście z każdej sali.",
+    "rarity": "rare",
+    "income": {
+      "influence": 1,
+      "research_society": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_ember_apple",
+    "name": "Żarzące się jabłko",
+    "text": "Nie wolno go gryźć. Ktoś ugryzł. Od tej pory dobrze gotuje.",
+    "rarity": "rare",
+    "income": {
+      "food": 2,
+      "alloys": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_glass_heart",
+    "name": "Szklane serce",
+    "text": "Bije cicho i stłucze się tylko raz.",
+    "rarity": "rare",
+    "income": {
+      "unity": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_tin_general",
+    "name": "Blaszany generał",
+    "text": "Zabawka, która co rano stoi w innym miejscu mapy. Zwykle w lepszym.",
+    "rarity": "rare",
+    "income": {
+      "manpower": 1,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_well_coin",
+    "name": "Moneta ze studni życzeń",
+    "text": "Czyjeś życzenie nadal na niej siedzi i czeka.",
+    "rarity": "common",
+    "income": {
+      "gold": 2
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_thorn_needle",
+    "name": "Cierniowa igła",
+    "text": "Szew nią położony trzyma nawet to, co nie chce być zszyte.",
+    "rarity": "common",
+    "income": {
+      "goods": 2
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_storm_tuning_fork",
+    "name": "Kamerton burzy",
+    "text": "Uderzony, nastraja pogodę do marszu.",
+    "rarity": "rare",
+    "income": {
+      "research_engineering": 1,
+      "mana": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_ancient_acorn",
+    "name": "Prastary żołądź",
+    "text": "Szeleści, jakby miał już liście.",
+    "rarity": "rare",
+    "income": {
+      "wood": 3
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_shepherd_bell",
+    "name": "Dzwonek zagubionej owcy",
+    "text": "Słychać go tylko wtedy, gdy ktoś naprawdę zabłądził.",
+    "rarity": "common",
+    "income": {
+      "unity": 1,
+      "food": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_obsidian_tongue",
+    "name": "Obsydianowy język",
+    "text": "Położony na stole narad skraca je o połowę.",
+    "rarity": "rare",
+    "income": {
+      "influence": 1,
+      "research_society": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_mining_canary",
+    "name": "Kamienny kanarek",
+    "text": "Śpiewa przy żyle, milknie przy zawale.",
+    "rarity": "rare",
+    "income": {
+      "ore": 2,
+      "stone": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_moon_spoon",
+    "name": "Księżycowa łyżka",
+    "text": "Zupa w niej zawsze odbija pełnię.",
+    "rarity": "common",
+    "income": {
+      "mana": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_beggars_seal",
+    "name": "Pieczęć żebraka",
+    "text": "Przyłożył ją kiedyś król, za kromkę chleba. Do dziś jest ważna.",
+    "rarity": "rare",
+    "income": {
+      "influence": 1,
+      "gold": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_sand_book",
+    "name": "Piaskowa księga",
+    "text": "Każde otwarcie to inna strona i nigdy ta sama dwa razy.",
+    "rarity": "rare",
+    "income": {
+      "research_magic": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_gallows_rope",
+    "name": "Sznur ułaskawionego",
+    "text": "Pękł trzy razy z rzędu. Potem dali spokój.",
+    "rarity": "common",
+    "income": {
+      "manpower": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_honey_stone",
+    "name": "Miodowy kamień",
+    "text": "Pszczoły przylatują do niego z trzech królestw.",
+    "rarity": "common",
+    "income": {
+      "food": 3
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_copper_heron",
+    "name": "Miedziana czapla",
+    "text": "Stoi na jednej nodze i zmienia ją na wiosnę. Mechanicy czekają na to cały rok.",
+    "rarity": "rare",
+    "income": {
+      "research_engineering": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_wax_treaty",
+    "name": "Woskowy traktat",
+    "text": "Pokój, który mięknie w słońcu, ale jeszcze trzyma.",
+    "rarity": "rare",
+    "income": {
+      "influence": 1,
+      "unity": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_night_ink",
+    "name": "Nocny atrament",
+    "text": "Widać go tylko o północy. Szpiedzy zamawiają hurtem.",
+    "rarity": "rare",
+    "income": {
+      "research_society": 1,
+      "influence": 1
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_tower_key",
+    "name": "Klucz do wieży, której nie ma",
+    "text": "Drzwi do niej już się podobno znalazły.",
+    "rarity": "common",
+    "income": {
+      "research_magic": 1,
+      "research_engineering": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_hunters_eye",
+    "name": "Oko łowczyni",
+    "text": "Szklane, zielone i nie mruga, gdy ktoś się skrada.",
+    "rarity": "common",
+    "income": {
+      "manpower": 1,
+      "goods": 1
+    },
+    "unique": true,
+    "value": 80
+  },
+  {
+    "id": "relic_drowned_lute",
+    "name": "Topielcza lutnia",
+    "text": "Gra tylko mokra. Wtedy płaczą nawet krasnoludy, choć mówią, że to deszcz.",
+    "rarity": "rare",
+    "income": {
+      "unity": 2
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_ledger_stone",
+    "name": "Kamień dłużników",
+    "text": "Kto winien, tego parzy. Skarbiec odzyskał spokój, a skarbnik rękawice.",
+    "rarity": "rare",
+    "income": {
+      "gold": 3
+    },
+    "unique": true,
+    "value": 160
+  },
+  {
+    "id": "relic_sunrise_tile",
+    "name": "Kafelek świtu",
+    "text": "Z posadzki pałacu, którego nikt nie wybudował. Co rano robi się ciepły.",
+    "rarity": "rare",
+    "income": {
+      "unity": 1,
+      "mana": 1
+    },
+    "unique": true,
+    "value": 160
+  }
+]

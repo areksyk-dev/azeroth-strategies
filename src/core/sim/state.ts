@@ -1,6 +1,15 @@
+import type { HeroRole, Slot } from "../data/delves";
+import type { StoryMemory } from "./stories";
 import type { WarState } from "./war";
+import type { RaidRealmState } from "./raids";
 import type { DiplomacyState } from "./diplomacy";
+import type { NavalState, SeaLeg } from "./naval";
+import type { TradeState } from "./trade";
+import type { Contract, EnclaveState } from "./enclaves";
 import type { CompanyTemplate, EquippedKit } from "../data/armory";
+import type { OwnedItem } from "../data/items";
+import type { DeepStance } from "../data/races";
+import type { FoeState } from "../data/spoils";
 import type { Id, ResourceBag } from "../data/types";
 import type { ResearchState } from "./research";
 import type { CouncilSeat, LeaderCareer, LeaderTrait } from "./leaders";
@@ -14,7 +23,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve";
 
 export interface Project {
   id: number;
@@ -58,14 +67,24 @@ export interface Unit {
   companyKits?: Record<number, EquippedKit>;
   /** Soldiers left in companies that took losses, keyed by roster slot. Missing entries are at full strength. */
   companyMen?: Record<number, number>;
+  /** Experience companies gathered in raids towards their next level, keyed by roster slot. */
+  companyXp?: Record<number, number>;
   /** The city it stands in (or has just left, while on a leg). */
   at: Id;
   /** Cities still to visit after `at` (or after the end of the current leg). */
   route: Id[];
   /** The road it is walking now. */
-  leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number };
+  leg?: { from: Id; to: Id; daysLeft: number; daysTotal: number; sea?: SeaLeg };
   /** A raiding band of a nomadic faction: where it strikes, where it returns, how strong it is and what it carries. */
   raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
+  /** Mercenaries: a hired army that leaves when its time or the gold runs out. */
+  contract?: Contract;
+  /** The raid the army is inside of: until it comes out it takes no other orders. */
+  inRaid?: Id;
+  /** Foreign subregions entered on this march ("owner:region"): each is a crossed border. */
+  trespass?: string[];
+  /** Days a beaten scout party still recovers: until then it takes no orders. */
+  rest?: number;
 }
 
 export interface FactionState {
@@ -85,10 +104,24 @@ export interface FactionState {
   templates?: CompanyTemplate[];
   /** Event bonuses running out after some months. */
   modifiers?: ActiveModifier[];
-  /** Dungeons this faction has found, by dungeon id. */
-  digs?: Record<Id, DigState>;
+  /** Scout parties, their gear and their dungeon expeditions. */
+  delves?: FactionDelves;
+  /** Dungeons found in saves from before the expeditions; taken over into `delves` on load. */
+  digs?: Record<Id, unknown>;
+  /** Raids: armies inside, what opens when, artifacts and trophies. */
+  raids?: RaidRealmState;
+  /** Relics in the treasury. */
+  items?: OwnedItem[];
+  /** Stories after beaten bosses, waiting for the player's choice (or to be read to the end). */
+  tales?: BossTale[];
+  /** How often this realm has met each boss story. */
+  talesTold?: Record<Id, number>;
   /** Event pop-ups waiting for the player to read them. */
   notices?: WildNotice[];
+  /** The clan leading the moot, and the tick it took the lead (races with clans). */
+  clan?: { id: Id; since: number };
+  /** Parliament of the estates (races with estates). */
+  court?: CourtState;
 }
 
 export interface ActiveModifier {
@@ -97,15 +130,92 @@ export interface ActiveModifier {
   monthsLeft: number;
 }
 
-/** An expedition into a dungeon: one drawn stage per phase, worked through in order. */
-export interface DigState {
-  plan: Id[];
-  /** Index into `plan` of the stage being worked on; plan.length when finished. */
-  stage: number;
-  /** Days of work done on the current stage. */
-  progress: number;
-  /** The scout party assigned to the dig. */
+/** One scout: a member of a party of five. Never dies; a beaten party only needs time. */
+export interface Hero {
+  id: number;
+  name: string;
+  role: HeroRole;
+  /** Class and the way it is played (content.delves.specs). */
+  spec: Id;
+  /** People (content.delves.races). */
+  race?: Id;
+  level: number;
+  /** Experience gathered on the current level. */
+  xp: number;
+  gear: Partial<Record<Slot, Id>>;
+  /** The scout party it belongs to; missing = in reserve. */
   unit?: number;
+  /** The hired leader this captain is. */
+  leader?: number;
+}
+
+/** An expedition into a dungeon, from the order to the way home. */
+export interface DelveRun {
+  dungeon: Id;
+  unit: number;
+  phase: "travel" | "inside";
+  /** The captain decides instead of the player. */
+  auto?: boolean;
+  /** Planned stories told so far (chained ones do not count). */
+  step: number;
+  /** Chained stories told since the last planned one. */
+  chain: number;
+  /** Days until the next story. */
+  daysLeft: number;
+  /** 100 = fresh, 0 = beaten. */
+  condition: number;
+  /** Goods and gear carried home. */
+  haul: ResourceBag;
+  items: Id[];
+  xp: number;
+  /** The story waiting for a decision. */
+  story?: Id;
+  told: Id[];
+  flags: Id[];
+  /** Once-per-run class perks already spent. */
+  used?: string[];
+  log: { title: string; success: boolean }[];
+  /** What came of the last choice, until the player has read it. */
+  last?: { title: string; choice: string; checked: boolean; success: boolean; text: string; lines: string[] };
+}
+
+/** Entries to a dungeon given to another realm in a deal; the owner stays out until they are used. */
+export interface DelveLoan {
+  dungeon: Id;
+  from: Id;
+  to: Id;
+  entries: number;
+  monthsLeft: number;
+}
+
+export interface FactionDelves {
+  heroes: Hero[];
+  /** Gear nobody wears: copies by item id. */
+  spare: Record<Id, number>;
+  told: StoryMemory;
+  /** Scouts looking for work, renewed every quarter. */
+  offers: { hero: Hero; cost: ResourceBag }[];
+  /** Dungeons found, by id: when they open again (tick), how often they were cleared, one-time finds taken. */
+  places: Record<Id, { ready: number; cleared: number; finds?: Id[] }>;
+  runs: DelveRun[];
+}
+
+/** A story told after a boss fell. */
+export interface BossTale {
+  id: number;
+  date: GameDate;
+  /** Id of the story in content/spoils.json. */
+  story: Id;
+  monster: Id;
+  city: Id;
+  /** Strength of the beaten boss: spoils grow with it. */
+  strength: number;
+  /** The army that won. */
+  unit?: number;
+  /** By how much the army was stronger than the boss (0.5 = by half): it makes the rest safer. */
+  edge: number;
+  /** What came of the choice made. */
+  result?: { success: boolean; checked: boolean; choice: string; text: string; lines: string[] };
 }
 
 export interface WildNotice {
@@ -119,11 +229,41 @@ export interface WildNotice {
   city?: Id;
   /** A battle report: the battle can be watched again. */
   battle?: number;
+  /** A sea battle report: the battle can be watched. */
+  seaBattle?: number;
+  /** A decision (the deeps under `city`, or a petition of the estates): closed by choosing, not by dismissing. */
+  deep?: Id;
+}
+
+/** The estates of the realm: their favour, the laws in force and the sitting of Parliament. */
+export interface CourtState {
+  /** 0..100 per estate. */
+  favour: Record<Id, number>;
+  laws: Id[];
+  /** The open sitting: the bills on the table and the estates already won over with a pledge. */
+  session?: { bills: Id[]; pledged: Id[] };
+  /** Tick of the last vote. */
+  last?: number;
+  /** Months before anyone petitions again. */
+  quiet?: number;
+}
+
+/** Halls dug under a town (races with deeps). They stay when the town changes hands. */
+export interface DeepState {
+  level: number;
+  /** 0..100: how much has been woken down there. */
+  unrest: number;
+  stance: DeepStance;
+  /** Months until something may stir again. */
+  quiet?: number;
+  /** One-time events that already happened here. */
+  seen?: Id[];
 }
 
 /** The wilds' shared state: slain monsters, bandit camps, plundered towns, deposits found by events. */
-export interface WildsState {
-  slain: Id[];
+export interface WildsState extends FoeState {
+  /** Months until an elder that is awake raids again. */
+  menace?: Record<Id, number>;
   /** Camps of nomadic factions, by faction. */
   camps: Record<Id, { city: Id; strength: number; raiders: number; nextRaid: number }>;
   /** Towns recently plundered: months they still work at reduced output. */
@@ -162,6 +302,9 @@ export interface CityState {
   automated?: boolean;
   clearedLand?: boolean;
   suspendedBuildings?: Id[];
+  /** The charter a human town holds. */
+  charter?: Id;
+  deep?: DeepState;
 }
 
 export interface LogEntry {
@@ -191,10 +334,18 @@ export interface GameState {
   units: Unit[];
   log: LogEntry[];
   wilds?: WildsState;
+  /** Dungeon entries lent between realms. */
+  delveLoans?: DelveLoan[];
   /** Battles: the one waiting for the player, and the last few fought. */
   war?: WarState;
+  /** Shipyards, ships, expeditions and sea battles. Created on first use. */
+  naval?: NavalState;
   /** Relations, treaties, claims, wars and peace. Created on first use. */
   diplomacy?: DiplomacyState;
+  /** Market prices, contracts and trade ties. Created on first use. */
+  trade?: TradeState;
+  /** Neutral enclaves, by faction. Created on first use. */
+  enclaves?: Record<Id, EnclaveState>;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {

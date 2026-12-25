@@ -1,0 +1,24 @@
+# The four ancients: each wakes when this many elders are dead.
+# = city hint (area) | name | kind | description | wakes after | strength
+= a_region_3 | Morvathos, the Reaper of Oaths | undead | Zbiera przysięgi, których nie dotrzymano. Ma ich dość, by zbudować z nich armię. Kiedy padają władcy krain, przychodzi po spadek. | 4 | 7000
+@ Kosa Przysiąg | Każde słowo dane w jej obecności waży tyle, ile powinno. | i5 u3
+# Księga przysiąg | W jego ręku została księga z nazwiskami tych, którzy złamali słowo. Połowa żyje. Trzecia część siedzi na tronach.
+> Oddać im ich przysięgi | Świat przez tydzień jest dziwnie uprzejmy. | i120 u60
+> Zażądać ich dotrzymania ?55 | Stare długi, stare armie, stare skarbce. Wszystko przychodzi na czas. | g400 p80 | Niektórzy wolą złamać je drugi raz. | hurt6 i40
+> Spalić księgę | Dym pachnie ulgą. Troje ludzi, wolnych od słowa danego Morvathosowi, staje w naszym szeregu. | scout scout u40
+= a_felwood | Ylthara, Root of All Wounds | elemental | Korzeń, który łączy wszystkie chore lasy świata. Póki śpi, chorują powoli. | 8 | 9000
+@ Zdrowa Drzazga | Wetknięta w ziemię zamyka każdą ranę ziemi. | f4 w4 u2
+# Świat przestaje boleć | We wszystkich lasach naraz liście odwracają się ku słońcu. W Felwood ktoś słyszy ptaka i siada na ziemi.
+> Zasadzić to, co zostało z korzenia ?65 | Wyrasta drzewo, pod którym nikt nie umie się kłócić. | mod(Drzewo zgody;u5,i3;60) | Wyrasta drzewo. Zwykłe, ale ładne. | u60
+> Posłać drzazgi wszystkim ludom | Nawet wrogowie przysyłają podziękowania. Krótkie. | i150
+= a_tanaris | Aketh-Ra, the Hour That Waits | construct | Godzina, której zabrakło w kalendarzu bogów. Stoi na pustyni i czeka, aż ktoś ją nakręci. Ktoś ją nakręcił. | 12 | 11500
+@ Trzynasta Godzina | Raz dziennie daje jedną godzinę więcej. Budowniczowie płaczą ze zmęczenia i wdzięczności. | re5 rs3
+# Reszta czasu | W piasku leżą sprężyny, każda z czyimś zmarnowanym popołudniem. Można je oddać albo zużyć.
+> Zużyć ?60 | Rok pracy w jeden dzień. Nikt nie pamięta tego dnia, ale mury stoją. | s200 w200 a80 | Czas nie lubi, gdy się go zużywa. Połowa armii ma brody. | hurt8 xp30
+> Oddać | Tysiące ludzi nagle wspomina jedno dobre popołudnie. | u140
+= a_region_17 | Nharoxxis, the Unlit Star | dragonkin | Gwiazda, która miała się zapalić i nie zdążyła. Przez wieki spała pod górą i słuchała, jak giną jej strażnicy. Wszyscy władcy krain byli strażnikami. | 16 | 15000
+@ Iskra Niezapalonej Gwiazdy | Ostatni relikt świata. W jej świetle widać, że królestwo jest już czymś więcej. | m4 rm4 g6 u4
+# Ostatnia cisza | Góra jest pusta. Po raz pierwszy od początku świata nic pod nią nie śpi i nic nie czeka.
+> Zapalić gwiazdę ?50 | Na niebie przybywa jedno światło i wszyscy na świecie wiedzą, czyje. | mod(Nowa gwiazda;u6,i6,m4;120) | Mruga raz i gaśnie. Wszyscy na świecie i tak to widzieli. | u120 i80
+> Zostawić ją ciemną i postawić straż | Jedna osoba zgłasza się na strażnika na całe życie. Potem zgłasza się cała armia. | u100 xp50
+> Rozdać jej skarb tym, którzy tu doszli | Weterani odchodzą bogaci. Prawie nikt nie odchodzi. | g500 p60

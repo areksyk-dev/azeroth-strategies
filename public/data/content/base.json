@@ -215,6 +215,57 @@
       "moveCost": 2.5
     },
     {
+      "id": "snow",
+      "name": "Śnieżna kraina",
+      "color": "#dfe6ea",
+      "yields": {
+        "stone": 2,
+        "ore": 1,
+        "food": 1
+      },
+      "moveCost": 1.5
+    },
+    {
+      "id": "desert",
+      "name": "Pustynia",
+      "color": "#dcbf86",
+      "yields": {
+        "gold": 2,
+        "stone": 1
+      },
+      "moveCost": 1.4
+    },
+    {
+      "id": "savanna",
+      "name": "Sawanna",
+      "color": "#cdb06a",
+      "yields": {
+        "food": 3,
+        "gold": 1
+      },
+      "moveCost": 1
+    },
+    {
+      "id": "plague",
+      "name": "Skażona ziemia",
+      "color": "#8a7a52",
+      "yields": {
+        "mana": 1,
+        "research": 1
+      },
+      "moveCost": 1.3
+    },
+    {
+      "id": "enchanted",
+      "name": "Zaczarowany las",
+      "color": "#7d86a8",
+      "yields": {
+        "wood": 2,
+        "mana": 2
+      },
+      "moveCost": 1.3
+    },
+    {
       "id": "peaks",
       "name": "Nieprzebyte szczyty",
       "color": "#7b746b",
@@ -545,6 +596,13 @@
       "unity": 1,
       "research": 2,
       "gold": 2
+    },
+    "aiIncome": {
+      "gold": 8,
+      "food": 5,
+      "wood": 2,
+      "stone": 1,
+      "manpower": 2
     },
     "survey": {
       "cost": {

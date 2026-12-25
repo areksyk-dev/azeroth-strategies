@@ -1,4 +1,5 @@
 import type { ResearchDef } from "./research";
+import type { SpoilsDef } from "./spoils";
 import type { WildsDef } from "./wilds";
 
 /**
@@ -33,6 +34,12 @@ export interface WorldDef {
   dataVersion: number;
   /** Map extent in map units: [width, height]. */
   size: Vec2;
+  /** North-west corner of the map (default [0, 0]). */
+  origin?: Vec2;
+  /** A joined world: the world files it is made of and where each lies (core/data/compose.ts). */
+  parts?: { id: Id; offset: Vec2; size: Vec2; areas: Id[] }[];
+  /** Names lettered on the open sea. */
+  seas?: { name: string; pos: Vec2; width: number }[];
   /** Shared vertices. Regions reference them, so a moved vertex moves every border that uses it. */
   vertices: Record<Id, Vec2>;
   continents: ContinentDef[];
@@ -64,6 +71,8 @@ export interface AreaDef {
   continent?: Id;
   /** Colour in the "regions" map mode. */
   color?: string;
+  /** Climate and look of the land, one sentence shown to the player. */
+  climate?: string;
 }
 
 /** Smallest map unit ("subregion" in the UI). */
@@ -78,6 +87,8 @@ export interface RegionDef {
   label?: Vec2;
   /** The larger subregion this one was cut from (Elwynn's 40 from its 6): paintings and terrain go by it. */
   parent?: Id;
+  /** What this place looks like, one sentence shown to the player. */
+  note?: string;
 }
 
 /**
@@ -159,6 +170,8 @@ export interface ResourceDef {
   color: string;
   /** Shown in the top bar. */
   topBar: boolean;
+  /** Races that have a use for it. Others can only dig it up and sell it; missing: everyone. */
+  usedBy?: Id[];
 }
 
 export type ResourceBag = Partial<Record<Id, number>>;
@@ -236,6 +249,8 @@ export interface RulesDef {
   /** Real milliseconds per game day for speeds 1..5. */
   speedsMs: number[];
   baseIncome: ResourceBag;
+  /** Added every month to realms led by the computer, which plan their towns more simply than a player. */
+  aiIncome?: ResourceBag;
   /** Sending scouts to a region costs supplies; `days` is no longer used (the trip takes as long as the road). */
   survey: { cost: ResourceBag; days: number };
   /** Chance (0..1) that surveying a city finds an anomaly. */
@@ -304,6 +319,10 @@ export interface BuildingDef {
     /** Retired district ids merged into this one (old saves). */
     replaces?: Id[];
   };
+  /** Raised only by this race (content/races.json); missing: human or shared. */
+  race?: Id;
+  /** The human building this one stands in for: shared rules treat them alike, captured towns swap them. */
+  counterpart?: Id;
   /** Monthly inputs and outputs at full staffing. */
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
@@ -336,7 +355,21 @@ export interface ContentDef {
   research?: ResearchDef;
   /** Monsters, events, dungeons and bandit rules (content/wilds.json). */
   wilds?: WildsDef;
+  /** Scout parties, gear and dungeon stories (content/delves.json). */
+  delves?: import("./delves").DelvesDef;
+  /** Stories after slain bosses, elder bosses and packs (content/spoils.json). */
+  spoils?: SpoilsDef;
+  /** Raids, their artifacts and trophies (public/data/content/raids.json). */
+  raids?: import("./raids").RaidsDef;
   companies?: CompanyDef[];
+  /** Relics realms can own (content/items.json). */
+  items?: import("./items").ItemDef[];
+  /** Ports and the sea (content/naval.json). */
+  naval?: import("./naval").NavalDef;
+  /** Extra deposits by settlement, on top of what the map gives (raw materials of the races). */
+  deposits?: Record<Id, ResourceBag>;
+  /** Playable races, merged in by core/data/races.ts. */
+  races?: import("./races").RaceDef[];
   /** Relations, treaties and wars (content/diplomacy.json). */
   diplomacy?: import("./diplomacy").DiplomacyDef;
   rules: RulesDef;
@@ -348,6 +381,10 @@ export interface CompanyDef {
   /** Names for levels 2–5. Level 1 uses name. */
   rankNames?: [string, string, string, string];
   role: "infantry" | "ranged" | "cavalry" | "support" | "siege";
+  /** Missing: human. */
+  race?: Id;
+  /** Equipment family, when the role and combat values do not tell it. */
+  style?: import("./armory").GearStyle;
   /** False for reserve designs that still exist in old armies and training queues. */
   recruitable?: boolean;
   /** Capacity points used by this company at every training level. Older content defaults to 1. */
@@ -357,6 +394,8 @@ export interface CompanyDef {
   barracksLevel: number;
   days: number;
   cost: ResourceBag;
+  /** Sappers: share by which this company shortens the taking of a town. */
+  sapping?: number;
   /** Battle values over the role's defaults (src/core/battle/profiles.ts). */
   combat?: Partial<import("../battle/profiles").CombatProfile>;
 }
@@ -367,12 +406,16 @@ export interface FactionDef {
   adjective: string;
   color: string;
   playable: boolean;
+  /** Missing: human. */
+  race?: Id;
   ai: "none" | "expander" | "turtle";
   capital: Id;
   regions: Id[];
   resources: ResourceBag;
   /** A nomadic faction (bandits) holds no land: one camp, from which it raids nearby towns. */
   nomadic?: { camp: Id };
+  /** A neutral enclave: lives in one town without owning it and stays there whoever holds it (content/enclaves.json). */
+  enclave?: { city: Id };
   /** Lore profile in content/diplomacy.json (bloc, ideology, traits). */
   profile?: Id;
 }
@@ -386,6 +429,8 @@ export interface ScenarioDef {
   seed: number;
   factions: FactionDef[];
   playerFaction: Id;
+  /** The realm the scenario was written for, when the player chose another: it then plays itself. */
+  originalPlayer?: Id;
 }
 
 export interface GameData {

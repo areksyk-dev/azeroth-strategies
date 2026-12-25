@@ -1,8 +1,11 @@
 import type { GameData } from "../data/types";
 import { mergeRetiredDistricts } from "./districtMigration";
 import { initialLeaderBirthYear } from "./leaders";
+import { createInitialState, Engine } from "./engine";
 import { ResearchSystem } from "./research";
-import { SAVE_SCHEMA_VERSION, type FactionState, type GameState } from "./state";
+import { HUMAN, raceOfFaction } from "../data/races";
+import { convertBuildings, convertProjects } from "./races";
+import { SAVE_SCHEMA_VERSION, type CityState, type FactionState, type GameState } from "./state";
 
 export interface SaveFile {
   format: "azeroth-strategies-save";
@@ -40,7 +43,9 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   const warnings: string[] = [];
   const save = raw as Partial<SaveFile>;
   if (!save || save.format !== "azeroth-strategies-save" || !save.state) return { error: "To nie jest plik zapisu gry.", warnings };
-  if (save.worldId !== data.world.id) return { error: `Zapis dotyczy świata „${save.worldId}”, a wczytany jest „${data.world.id}”.`, warnings };
+  // A save of one continent goes on in the joined world: the other continent starts from its beginning.
+  const joined = save.worldId !== data.world.id && data.world.parts?.some((p) => p.id === save.worldId);
+  if (save.worldId !== data.world.id && !joined) return { error: `Zapis dotyczy świata „${save.worldId}”, a wczytany jest „${data.world.id}”.`, warnings };
   let version = save.saveVersion ?? 0;
   if (version > SAVE_SCHEMA_VERSION) return { error: `Zapis pochodzi z nowszej wersji gry (format ${version}).`, warnings };
   if (version < 6) return { error: "Ten zapis pochodzi ze starej wersji gry (zajmowanie podregionów) i nie da się go wczytać.", warnings };
@@ -51,13 +56,31 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
     state = m(state);
     version++;
   }
-  if (save.worldDataVersion !== data.world.dataVersion)
+  if (joined) {
+    joinWorld(state, data);
+    warnings.push("Zapis przeniesiono na wspólną mapę: drugi kontynent zaczyna od stanu początkowego.");
+  } else if (save.worldDataVersion !== data.world.dataVersion)
     warnings.push(`Dane świata zmieniły się od zapisu (wersja ${save.worldDataVersion} → ${data.world.dataVersion}). Nowe miejsca dostały stan początkowy.`);
+  // A save from before the neutral enclaves: they move in now.
+  const enclaves = data.scenario.factions.filter((f) => f.enclave && !state.factions[f.id]);
+  if (enclaves.length) {
+    const fresh = createInitialState(data.world, data.content, data.scenario);
+    for (const { id } of enclaves) {
+      state.factions[id] = fresh.factions[id];
+      state.factionOrder.push(id);
+    }
+  }
   // Reconcile with the current world: drop removed cities, add new ones as unheld.
   for (const id of Object.keys(state.cities)) if (!data.world.settlements.some((s) => s.id === id)) delete state.cities[id];
   for (const s of data.world.settlements) if (!state.cities[s.id]) state.cities[s.id] = { owner: null, level: 0, pop: 0, buildings: [] };
   mergeRetiredDistricts(state, data.content);
-  const research = new ResearchSystem(data.content.research, data.scenario.seed);
+  const raceOf = (faction: string) => raceOfFaction(data.content, data.scenario, faction);
+  // Campaigns begun before a realm got its own race still hold human buildings there.
+  if (data.content.races) {
+    for (const cs of Object.values<CityState>(state.cities)) if (cs.owner) convertBuildings(data.content, raceOf(cs.owner)?.id ?? HUMAN, cs);
+    for (const f of Object.values<FactionState>(state.factions)) convertProjects(data.content, raceOf(f.id)?.id ?? HUMAN, f.projects);
+  }
+  const research = new ResearchSystem(data.content.research, data.scenario.seed, data.content, raceOf);
   for (const f of Object.values<FactionState>(state.factions)) {
     f.leaders ??= [];
     for (const leader of f.leaders) {
@@ -92,6 +115,26 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   state.unitDaysFactor = travelFactor;
   state.worldDataVersion = data.world.dataVersion;
   return { state, warnings };
+}
+
+/** Adds the realms and towns of the continents the save does not know, as they are at the start of a campaign. */
+function joinWorld(state: GameState, data: GameData) {
+  const fresh = new Engine(data, createInitialState(data.world, data.content, data.scenario)).state;
+  const added = fresh.factionOrder.filter((id) => !state.factions[id]);
+  // People and parties get numbers after the save's own.
+  const shift = state.nextId;
+  for (const id of added) {
+    const f = (state.factions[id] = fresh.factions[id]);
+    for (const leader of f.leaders) leader.id += shift;
+  }
+  for (const unit of fresh.units) if (added.includes(unit.faction))
+    state.units.push({ ...unit, id: unit.id + shift, ...(unit.leader !== undefined ? { leader: unit.leader + shift } : {}) });
+  state.nextId = shift + fresh.nextId;
+  state.factionOrder = [...state.factionOrder, ...added];
+  for (const [id, city] of Object.entries(fresh.cities)) if (!state.cities[id]) state.cities[id] = city;
+  for (const [id, camp] of Object.entries(fresh.wilds?.camps ?? {})) if (state.wilds && added.includes(id)) state.wilds.camps[id] = camp;
+  state.worldId = data.world.id;
+  state.scenarioId = data.scenario.id;
 }
 
 /** Stable fingerprint of a state, for determinism tests and desync checks. */

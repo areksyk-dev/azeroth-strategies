@@ -75,6 +75,7 @@ export class EspionageSystem {
     if (!def) return { ok: false, reason: "Nieznana operacja." };
     if (by === target || !this.e.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
     if (!this.d.contact(by, target)) return { ok: false, reason: "Nie znamy ich." };
+    if (this.d.enclave(target) || (third && this.d.enclave(third))) return { ok: false, reason: "Neutralna enklawa nie ma tajemnic wartych agentów." };
     if (this.running(by, target).length) return { ok: false, reason: "Nasi agenci już działają u nich." };
     if (this.network(by, target) < def.network) return { ok: false, reason: `Za słaba sieć informatorów (${Math.round(this.network(by, target))} z ${def.network}).` };
     if (op === "frame" && (!third || third === target || third === by || !this.d.contact(by, third))) return { ok: false, reason: "Wskaż trzecią stronę, którą znamy." };

@@ -82,7 +82,11 @@ export class CityGraph {
     for (const n of nodes) this.adj.set(n.id, []);
     for (const road of [...world.roads].sort((a, b) => a.id.localeCompare(b.id))) {
       if (road.points.length < 2) continue;
+      // Most places lie nowhere near this road: skip them before measuring.
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of road.points) (x0 = Math.min(x0, x), y0 = Math.min(y0, y), x1 = Math.max(x1, x), y1 = Math.max(y1, y));
       const on = nodes
+        .filter(({ pos: [x, y] }) => x >= x0 - ON_ROAD && x <= x1 + ON_ROAD && y >= y0 - ON_ROAD && y <= y1 + ON_ROAD)
         .map((n) => ({ n, ...project(n.pos, road.points) }))
         .filter((x) => x.d <= (helpers.has(x.n.id) ? 6 : ON_ROAD))
         .sort((a, b) => a.along - b.along || a.d - b.d);
@@ -124,8 +128,8 @@ export class CityGraph {
     return this.adj.get(id) ?? [];
   }
 
-  /** Fastest route (Dijkstra on travel days): city ids from start to goal. */
-  path(start: Id, goal: Id): { cities: Id[]; days: number } | null {
+  /** Fastest route (Dijkstra on travel days): city ids from start to goal, never along a road that is `shut`. */
+  path(start: Id, goal: Id, shut?: (from: Id, to: Id) => boolean): { cities: Id[]; days: number } | null {
     if (!this.adj.has(start) || !this.adj.has(goal)) return null;
     const dist = new Map<Id, number>([[start, 0]]);
     const prev = new Map<Id, Id>();
@@ -136,6 +140,7 @@ export class CityGraph {
       open.delete(cur!);
       if (cur === goal) break;
       for (const e of this.neighbours(cur!)) {
+        if (shut?.(cur!, e.to)) continue;
         const nd = dist.get(cur!)! + e.cost;
         if (nd < (dist.get(e.to) ?? Infinity)) {
           dist.set(e.to, nd);

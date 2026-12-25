@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import type { GameData, Id } from "../../core/data/types";
+import { foesOf, isElder, livingFoes } from "../../core/data/spoils";
 import { anomalyOf } from "../../core/geo/cities";
 import type { GameState } from "../../core/sim/state";
 import { wildBadgeTexture, type WildBadge } from "./wildIcons";
@@ -17,16 +18,16 @@ const GAP = 23;
 const HEIGHT = 10;
 
 /**
- * Badges over the places of the map: rare monsters (red skull when hostile, amber paw when
- * neutral, with their strength), bandit camps, dig sites, anomalies and plundered towns.
- * Monsters and camps show once the place is in sight; dig sites and anomalies once surveyed.
+ * Badges over the places of the map: single bosses (red skull when hostile, amber paw when
+ * neutral, with their strength), awake lords of regions, lesser enemies that attack on sight, bandit camps, dungeons, anomalies and plundered towns.
+ * Monsters and camps show once the place is in sight; dungeons and anomalies once surveyed.
  */
 export function WildMarkers({ data, state, seen }: { data: GameData; state: GameState; seen: Set<Id> }) {
   const me = state.factions[state.player];
   const rows = useMemo(() => {
     const wild = data.content.wilds;
     const out: { city: Id; pos: [number, number]; badges: Badge[] }[] = [];
-    const slain = new Set(state.wilds?.slain ?? []);
+    const foes = livingFoes(foesOf(data.content), state.wilds, data.content.spoils?.rules);
     const camps = Object.entries(state.wilds?.camps ?? {});
     for (const s of data.world.settlements) {
       if (!seen.has(s.id)) continue;
@@ -37,13 +38,16 @@ export function WildMarkers({ data, state, seen }: { data: GameData; state: Game
           const out = state.units.some((u) => u.faction === faction && u.kind === "raiders");
           badges.push({ key: `camp:${faction}`, kind: "camp", power: camp.strength + (out ? 0 : camp.raiders) });
         }
-      const monsters = (wild?.monsters ?? []).filter((m) => m.city === s.id && !slain.has(m.id)).sort((a, b) => Number(b.hostile) - Number(a.hostile));
-      for (const m of monsters) badges.push({ key: m.id, kind: m.hostile ? "hostile" : "neutral", power: m.strength });
+      const monsters = foes.filter((m) => m.city === s.id).sort((a, b) => Number(b.hostile) - Number(a.hostile));
+      for (const m of monsters) badges.push({ key: m.id, kind: isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral", power: m.strength });
       if (state.wilds?.plundered[s.id]) badges.push({ key: "plundered", kind: "plundered" });
+      const raids = data.content.raids?.raids.filter((r) => r.city === s.id) ?? [];
+      if (raids.length) badges.push({ key: "raid", kind: "raid", power: Math.min(...raids.map((r) => r.power)) });
       if (surveyed) {
         for (const d of wild?.dungeons ?? []) {
-          const dig = d.city === s.id ? me?.digs?.[d.id] : undefined;
-          if (dig) badges.push({ key: d.id, kind: dig.stage >= dig.plan.length ? "digDone" : "dig" });
+          const place = d.city === s.id ? me?.delves?.places[d.id] : undefined;
+          // Bright while it can be entered, dim until it opens again.
+          if (place) badges.push({ key: d.id, kind: place.ready > state.tick ? "digDone" : "dig" });
         }
         if (anomalyOf(data.content, data.scenario.seed, s.id)) badges.push({ key: "anomaly", kind: "anomaly" });
       }

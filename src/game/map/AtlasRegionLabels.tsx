@@ -5,7 +5,7 @@ import type { WorldDef } from "../../core/data/types";
 import { bbox, regionRings } from "../../core/geo/geometry";
 import { bannerTexture, textTexture } from "./meshes";
 
-export function AtlasRegionLabels({ world, height }: { world: WorldDef; height: number }) {
+export function AtlasRegionLabels({ world, height, waters = true }: { world: WorldDef; height: number; /** Names of lakes and bays; the engraved map letters its lakes itself. */ waters?: boolean }) {
   const materials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const labels = useMemo(() => {
     const banners = [
@@ -22,20 +22,20 @@ export function AtlasRegionLabels({ world, height }: { world: WorldDef; height: 
       return [{ id, tex: bannerTexture(region.name), x: west + (east - west) * offsetX, z: north + (south - north) * offsetZ,
         width, height: width * 144 / 640, range }];
     });
-    const features = [
+    const features = (waters ? [
       { id: "stv_nazferiti_lake", x: 2435, z: 7955, width: 110, color: "#e5f2d6" },
       { id: "stv_south_seas", x: 3080, z: 8800, width: 218, color: "#d0e0cb" },
       { id: "sos_reedflood", x: 3510, z: 7422, width: 80, color: "#e1ead5" },
       { id: "sos_pool_of_tears", x: 3848, z: 7478, width: 99, color: "#e1ead5" },
       { id: "redridge_lake_everstill", x: 3328, z: 7155, width: 153, color: "#eff1d8" },
-    ].flatMap(({ id, x, z, width, color }) => {
+    ] : []).flatMap(({ id, x, z, width, color }) => {
       const feature = world.features?.find((f) => f.id === id);
       if (!feature?.name) return [];
       const { tex, aspect } = textTexture(feature.name, { italic: true, color, stroke: "#2c4a46" });
       return [{ id, tex, x, z, width, height: width / aspect, range: 1660 }];
     });
     return [...banners, ...features];
-  }, [world]);
+  }, [world, waters]);
   useFrame(({ camera }) => {
     for (const [i, mat] of materials.current.entries()) {
       if (mat) mat.opacity = THREE.MathUtils.clamp(((labels[i]?.range ?? 0) - camera.position.y) / 390, 0, 1);

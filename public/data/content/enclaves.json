@@ -1,0 +1,76 @@
+{
+  "enclaves": {
+    "steamwheedle": {
+      "welcome": "Flaga nad portem się zmieniła, ale kantor, doki i karczma działają dalej. Kartel nie służy żadnej koronie. Gospodarzowi miasta daje jednak lepsze ceny.",
+      "minOpinion": -50,
+      "ships": { "transport": { "cost": 0.6, "days": 0.75 } },
+      "marketFee": 0.05,
+      "treaties": ["embassy", "tradeAgreement"],
+      "actions": ["gift", "apologize", "insult", "embargo", "unembargo"],
+      "stock": { "gold": 800, "food": 300, "wood": 300, "stone": 200, "ore": 200, "goods": 200, "alloys": 100, "mana": 80 },
+      "restock": 0.15,
+      "rest": 6,
+      "renew": 0.5,
+      "bands": [
+        {
+          "id": "tidecoin",
+          "name": "Tidecoin Company",
+          "text": "Dokerzy, przemytnicy i byli żołnierze. Biją się dobrze, dopóki wypłata przychodzi na czas.",
+          "companies": [
+            { "company": "tidecoin_blades", "level": 2 },
+            { "company": "tidecoin_blades", "level": 2 },
+            { "company": "harbor_arbalests", "level": 2 }
+          ],
+          "hire": { "gold": 90 }, "wage": 8, "months": 24, "minOpinion": -50
+        },
+        {
+          "id": "powderkeg",
+          "name": "Powderkeg Guild",
+          "text": "Goblińscy saperzy z własnymi moździerzami. Kartel poleca ich tylko klientom, których lubi.",
+          "companies": [
+            { "company": "powderkeg_crew", "level": 2 },
+            { "company": "tidecoin_blades", "level": 2 },
+            { "company": "harbor_arbalests", "level": 2 }
+          ],
+          "hire": { "gold": 150 }, "wage": 12, "months": 24, "minOpinion": 20
+        },
+        {
+          "id": "gilded_anchor",
+          "name": "Gilded Anchor Veterans",
+          "text": "Osobista straż konwojów Kartelu. Najdrożsi najemnicy na południowych morzach.",
+          "companies": [
+            { "company": "tidecoin_blades", "level": 4 },
+            { "company": "tidecoin_blades", "level": 4 },
+            { "company": "harbor_arbalests", "level": 4 },
+            { "company": "harbor_arbalests", "level": 4 },
+            { "company": "powderkeg_crew", "level": 3 }
+          ],
+          "hire": { "gold": 320 }, "wage": 22, "months": 24, "minOpinion": 60
+        }
+      ]
+    }
+  },
+  "companies": [
+    {
+      "id": "tidecoin_blades", "name": "Tidecoin Blades",
+      "rankNames": ["Trained Tidecoin Blades", "Veteran Tidecoin Blades", "Elite Tidecoin Blades", "Renowned Tidecoin Blades"],
+      "role": "infantry", "recruitable": false, "commandCost": 1, "soldiers": 20, "barracksLevel": 1, "days": 1, "cost": { "gold": 30 },
+      "tactics": { "strength": "Szybkie pierwsze uderzenie krótkimi szablami.", "weakness": "Morale niższe niż w regularnej armii." },
+      "combat": { "melee": 1.15, "defense": 0.9, "speed": 0.7, "morale": 60, "charge": 0.3 }
+    },
+    {
+      "id": "harbor_arbalests", "name": "Harbor Arbalests",
+      "rankNames": ["Trained Harbor Arbalests", "Veteran Harbor Arbalests", "Elite Harbor Arbalests", "Renowned Harbor Arbalests"],
+      "role": "ranged", "recruitable": false, "commandCost": 1, "soldiers": 18, "barracksLevel": 1, "days": 1, "cost": { "gold": 32 },
+      "tactics": { "strength": "Ciężkie kusze przebijają połowę dodatkowego pancerza.", "weakness": "Słabi w zwarciu." },
+      "combat": { "ranged": 1, "range": 34, "armorPierce": 0.5, "melee": 0.4, "morale": 60 }
+    },
+    {
+      "id": "powderkeg_crew", "name": "Powderkeg Crew",
+      "rankNames": ["Trained Powderkeg Crew", "Veteran Powderkeg Crew", "Elite Powderkeg Crew", "Renowned Powderkeg Crew"],
+      "role": "siege", "recruitable": false, "commandCost": 2, "soldiers": 12, "barracksLevel": 1, "days": 1, "cost": { "gold": 60 },
+      "tactics": { "strength": "Pociski obszarowe rozbijają zwarte szyki.", "weakness": "Bardzo wolni i bezbronni w zwarciu." },
+      "combat": { "melee": 0.2, "ranged": 1.6, "range": 55, "speed": 0.28, "defense": 0.5, "splash": 0.5, "morale": 58 }
+    }
+  ]
+}

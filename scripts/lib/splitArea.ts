@@ -20,6 +20,8 @@ export interface SplitOptions {
   /** Short tag for new vertex and road ids (v_<tag>_N, road_<tag>_N). */
   tag: string;
   seed?: number;
+  /** Side roads never start from another land (false in the first splits, which relied on it). */
+  keepInside?: boolean;
 }
 
 /** Splits in place; returns what it made. Throws if a place lies outside its district or a district is already split. */
@@ -155,6 +157,7 @@ export function splitArea(world: WorldDef, opts: SplitOptions) {
     }
   }
   const wobble = new Map<string, string[]>();
+  const keepInside = opts.keepInside ?? false;
   let seed = opts.seed ?? 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (const [k, who] of owners) {
@@ -201,7 +204,9 @@ export function splitArea(world: WorldDef, opts: SplitOptions) {
     if (b && (districts.includes(b.parent ?? "") || districts.includes(r.b))) r.b = b.id;
   }
   const ON_ROAD = 20;
-  function nearestOnRoads(p: Vec2, roads: RoadDef[]) {
+  // Side roads stay inside their own land when they can: mountains usually part it from the next one.
+  const areaOf = (q: Vec2) => locator.at(q)?.area;
+  function nearestOnRoads(p: Vec2, roads: RoadDef[], area?: string) {
     let best = { d: Infinity, at: p as Vec2 };
     for (const r of roads) for (let i = 1; i < r.points.length; i++) {
       const a = r.points[i - 1], b = r.points[i];
@@ -209,7 +214,7 @@ export function splitArea(world: WorldDef, opts: SplitOptions) {
       const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
       const q: Vec2 = [a[0] + dx * t, a[1] + dy * t];
       const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      if (d < best.d) best = { d, at: q };
+      if (d < best.d && (!area || areaOf(q) === area)) best = { d, at: q };
     }
     return best;
   }
@@ -218,7 +223,8 @@ export function splitArea(world: WorldDef, opts: SplitOptions) {
   let rn = 0;
   for (const p of places) {
     const nearRoads = world.roads.filter((r) => r.points.some((q) => Math.abs(q[0] - p.pos[0]) < 400 && Math.abs(q[1] - p.pos[1]) < 400));
-    const near = nearestOnRoads(p.pos, nearRoads);
+    const home = keepInside ? nearestOnRoads(p.pos, nearRoads, areaOf(p.pos)) : undefined;
+    const near = home && home.d < Infinity ? home : nearestOnRoads(p.pos, nearRoads);
     if (near.d <= ON_ROAD) continue;
     // A lane from the nearest road, bending a little, kept off the lakes.
     const [sx, sy] = near.at, [ex, ey] = p.pos;

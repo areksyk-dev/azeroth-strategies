@@ -1,12 +1,26 @@
 # Technologie i badania
 
-Zakres M4 dla ludzi według [GDD §14](../GDD.md#14-badania-technologiczne). Gra wczytuje [679 kart z danych](../../public/data/content/technologies.json), w tym 168 kart Magii, 199 Inżynierii i 312 Rozwoju Społecznego. Każda dziedzina ma pięć poziomów. Osobny [katalog technologii](TECHNOLOGY_CATALOG.md) opisuje 69 ścieżek.
+Drzewo jest jedno dla wszystkich i ma 1018 wspólnych kart. Do tego każda rasa ma własne karty, których nikt inny nie zbada: ludzie 281, krasnoludy 251. Gracz widzi więc 1299 kart jako ludzie i 1269 jako krasnoludy. Dziedziny mają po osiem poziomów. [Katalog technologii](TECHNOLOGY_CATALOG.md) wymienia wszystkie.
+
+## Co wspólne, co rasowe
+
+- **Tylko ludzie:** Parliament, Town Charters, Chivalry, Church Militant, Conjuration, High Masonry, Royal Arsenal, a z dawnych gałęzi Arcana, The Light, Battle Magic, Dreamlore, Verdant Magic, Agriculture, Orchard Engineering, Siege Engines, Military Organization, Hunter Tactics, Warlock Studies, Druidic Lore i obie gałęzie przełamywania ekwipunku.
+- **Tylko krasnoludy:** Blackpowder, Runecraft, Deep Delving, Ancestral Voices, Brewing and Feasts, Clan Moot, Steamworks, Stoneshaping, Vault Keeping oraz Stormcalling, War Shamanism, Hearth Rites, Cavern Farming, Bombards i Clan Musters.
+- Reszta jest wspólna i ma te same nazwy u każdej rasy. W danych gałęzie ze wspólnego pliku zastrzeżone dla rasy wymienia `research.exclusive`, a własne odmiany `research.variants`.
+- Ludy bez własnego zestawu (np. Undercity, Orgrimmar) korzystają na razie z kart ludzi.
+
+## Rodzaje kart
+
+- **Zwykłe** tworzą ścieżki. Od poziomu VI każda ścieżka wymaga też wiedzy z innej, więc drzewo jest siecią, a nie zbiorem kolumn.
+- **Przełomy** łączą dwie ścieżki, często z różnych dziedzin. Są rzadkie i mają mocniejsze efekty.
+- **Badania bez końca** z poziomu VIII można kończyć wielokrotnie. Każde powtórzenie dodaje premię i kosztuje o 20% więcej.
+- Karty z niskich poziomów losują się coraz rzadziej, im dalej zaszło królestwo. Nie dotyczy to kart, które odblokowują budynki i oddziały.
 
 Nazwy dziedzin, ścieżek i technologii są po angielsku. Karty specjalistycznych ścieżek korzystają z ilustracji odpowiadających ich tematyce. Wcześniejsze karty zachowują identyfikatory, dzięki czemu rozpoczęte badania i wylosowane zestawy pozostają dostępne przy wczytaniu zapisu.
 
 ## Wnioski z analizy Stellaris
 
-Punktem odniesienia dla skali jest katalog Stellaris 4.5.2 z 679 wpisami. Fizyka ma 168 wpisów, Inżynieria 199, a Społeczeństwo 312. To liczby całego katalogu tej wersji, obejmujące też technologie startowe, szczególne i powtarzalne. Autorskie technologie dla ludzi odwzorowują ten rozkład w pięciu poziomach naszego systemu. [StellarisDB 4.5.2](https://stellarisdb.com/technologies)
+Punktem odniesienia dla skali jest katalog Stellaris 4.5.2 z 679 wpisami. Fizyka ma 168 wpisów, Inżynieria 199, a Społeczeństwo 312. To liczby całego katalogu tej wersji, obejmujące też technologie startowe, szczególne i powtarzalne. Nasze drzewo jest prawie dwa razy większe. [StellarisDB 4.5.2](https://stellarisdb.com/technologies)
 
 W grze widoczny jest zestaw kart, za którym istnieje graf wymagań. Trzy dziedziny pracują równolegle. Na wybór karty wpływają spełnione wymagania, dostępny poziom, waga, stan kampanii i warunki specjalne. Wpisy katalogowe obejmują technologie startowe, zwykłe, rzadkie, ryzykowne, pozyskiwane z wydarzeń i powtarzalne. Część odkryć pozostaje stale dostępna, a przerwanie badań zachowuje zdobyty postęp. [Zasady technologii](https://agentmystia.github.io/StellarisWiki/Technologies.html)
 
@@ -18,11 +32,11 @@ Panel badań otwiera się na ilustrowanych propozycjach wybranej dziedziny. Wyb�
 
 Ikona w prawym górnym rogu liczy dziedziny, które mają dostępne propozycje, ale nie prowadzą aktywnego badania. Wybranie dziedziny z listy otwiera jej karty. Po uruchomieniu projektu dziedzina znika z alertu.
 
-Zakładka drzewa służy do przeglądania technologii na pięciu poziomach. Można ograniczyć widok do jednej ścieżki, wyszukać kartę i przejść do jej warunków. Połączenia ciągłe przedstawiają wymagane technologie, a przerywane warianty, z których wystarczy ukończyć jeden.
+Zakładka drzewa służy do przeglądania technologii na ośmiu poziomach. Można obejrzeć wszystkie dziedziny naraz, przybliżać i przesuwać drzewo, skakać po minimapie, ograniczyć widok do jednej ścieżki, kart dostępnych, rasowych lub przełomów, wyszukać kartę i przejść do jej warunków. Połączenia ciągłe przedstawiają wymagane technologie, a przerywane warianty, z których wystarczy ukończyć jeden.
 
 - Każda frakcja ma do jednej aktywnej technologii w każdej dziedzinie. Panel pokazuje trzy propozycje z kwalifikującej się puli, wymagania, koszt, źródła dochodu i efekt. Po zakończeniu projektu losuje następne karty. Niewybrane wcześniej karty mają mniejszą wagę w następnym doborze. Wybór, propozycje i zachowany postęp są częścią zapisu kampanii.
 - Dostęp do kolejnego poziomu otwiera sześć ukończonych technologii z poprzedniego poziomu w tej samej dziedzinie. Poszczególne karty mają też wymagania konkretnych technologii, a część korzysta z odkryć na mapie. Dane rozróżniają wymagania „wszystkie” i „co najmniej jedno”.
-- Zwykłe karty korzystają z ważonego doboru bez duplikatów. Rzadkie karty mają własne wagi, a odkrycia specjalne mogą dodać stałą propozycję. Dobór przechodzi przez deterministyczne losowanie symulacji. Ponowne otwarcie panelu lub wczytanie kampanii pokazuje ten sam zestaw.
+- Karty korzystają z ważonego doboru bez duplikatów. Rzadkie karty mają własne wagi, a odkrycia specjalne mogą dodać stałą propozycję. Dobór przechodzi przez deterministyczne losowanie symulacji. Ponowne otwarcie panelu lub wczytanie kampanii pokazuje ten sam zestaw.
 - Trzy zasoby badań są rozliczane co miesiąc. Bez aktywnej technologii pozostają w zapasie. Niezużyte punkty po ukończeniu karty przechodzą na kolejne miesiące. Rozpoznanie Wieży Azory i latarni Westfall przyznaje punkty oraz stałą propozycję odpowiedniej karty. Przy wczytywaniu starszego zapisu ogólny zapas badań dzieli się równo między dziedziny. Ogólny miesięczny dochód z bibliotek i administracji zasila Rozwój Społeczny.
 
 ## Źródła i odblokowania

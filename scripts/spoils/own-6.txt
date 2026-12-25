@@ -1,0 +1,480 @@
+= m_forest_howler
+# Lista obecności | Na tablicy kopalni widnieje: „Pełnia: brygadzista nieobecny z powodów osobistych”.
+> Wykreślić go z honorami | Górnicy stukają kilofami w skałę, raz. Echo stuka drugi raz. | u30
+> Zatrudnić resztę brygady | Nie pytają o premię za noce. | o35 mod(Brygada z Deep Elem;o2;10)
+# Kilof z zadrapaniami | Trzonek kilofa ma ślady dłoni i, głębiej, ślady pazurów.
+> Naostrzyć | Trafia w skałę i w tarczę z tą samą łatwością. | item:weapon
+> Powiesić przy szybie | Nikt nie wchodzi bez dotknięcia go. Wypadków jest mniej. | u20 s15
+# Zamknięty chodnik | Co pełnię zamykał się w chodniku numer cztery i oddawał klucz chłopakowi od lamp.
+> Obejrzeć chodnik ?55 | Pazurami, przez lata, odsłonił żyłę i coś, co w niej tkwiło. | relic | Zawał czekał tylko na gościa. | hurt5
+> Pogadać z lampiarzem | Chłopak nigdy nie zgubił klucza i nigdy się nie wygadał. Taki się przyda. | scout
+# Drugi głos | Wycie w lesie urywa się w połowie. Druga połowa dochodzi z kopalni.
+> Zasypać wylot | Druga połowa jest teraz bardzo zirytowana. | wake
+> Dać mu dokończyć | Wycie kończy się nutą, którą zna każdy górnik: fajrant. | u25 xp5
+# Niewypłacone zmiany | Kasa kopalni trzyma jego dniówki z siedmiu lat, w kopertach.
+> Przekazać rodzinie | Rodzina oddaje połowę na bandaże dla armii. | g30 p20 u10
+> Otworzyć koperty | Praktycznie. W ostatniej jest kartka „na dzieci”. | g75 u-20
+= m_lakeshore_hexfin
+# Zielona zupa | W muszli bulgocze wywar z glonów. Rana, którą nim obmyto, zniknęła razem z tatuażem.
+> Leczyć nim wszystkich | Rany znikają, trzech marynarzy traci kotwice na przedramieniu. | p40
+> Oddać zielarzom | Zapach zostaje w laboratorium na zawsze, wiedza też. | rs35
+# Przekleństwo na łodzie | Łodzie z Southshore od lat płyną trochę w lewo.
+> Odczynić śpiewem | Śpiewamy źle, ale w dobrym kierunku. | u20 f20
+> Zostawić klątwę | Kapitanowie nauczyli się już celować w prawo. | d25
+# Mała szamanka | Uczennica Hexfin, murlok wielkości kota, uzdrawia nam kucharza. Kucharz był zdrowy, ale docenia.
+> Przyjąć ją | Bulgocze modlitwy i zamyka rany. | scout:healer
+> Zwrócić jezioru | Odpływa, machając laską dwa razy dłuższą od siebie. | u25
+# Kocioł na dnie | Na dnie zatoczki stoi drugi, większy kocioł i ktoś go dogląda.
+> Wrzucić sieć | Sieć się gotuje. | wake
+> Wrzucić sól ?60 | Zupa jest przesolona i na zawsze porzucona. Kucharka zostawia biżuterię. | relic | Dziękuje za sól. | u5
+# Laska z rogu ryby | Laska wiedźmy pachnie przypływem i jest zawsze wilgotna.
+> Wysuszyć i nosić | Broń, od której mokną wrogowie. | item
+> Wbić w wyschniętą studnię | Studnia wraca. Trochę słona. | f25 u15
+= m_bluff_leaper
+# Skoczkowie | Miejscowa młodzież skacze z tej samej krawędzi do jeziora. Lew pilnował, żeby nikt nie skakał sam.
+> Postawić ratownika | Stawiamy sierżanta. Skaczą równo i na rozkaz. | u30
+> Skoczyć ?60 | Na dnie, dokładnie pod krawędzią, leży to, co spadało z wozów. | g55 | Woda jest twardsza, niż wygląda. | hurt4
+# Półka pod krawędzią | Cztery sążnie niżej jest półka z legowiskiem i widokiem na wszystkie drogi.
+> Zrobić punkt obserwacyjny | Żaden wóz nie przejeżdża bez naszej wiedzy. | mod(Półka lwa;i1,g1;12)
+> Przeszukać legowisko | Wśród kości leży szkatuła i jeden sandałowy pantofel. | relic
+# Woźnica, który uchylił głowę | Lew skakał na niego trzy razy i trzy razy trafiał w kozioł.
+> Zapytać o technikę | „Słychać, kiedy przestaje oddychać”. Bierzemy go na uszy. | scout
+> Podarować mu nowy kozioł | Rzeźbi na nim lwa, łeb w łeb z sobą. | w-5 u20
+# Lwiątko na krawędzi | Małe stoi na krawędzi i mierzy odległość do wozu z sianem.
+> Podstawić siano bliżej | Pierwszy skok w życiu, brawa całej armii. | u35
+> Płoszyć | Płacze. Matka wcale nie była ostatnia. | wake
+# Ścięgna | Ścięgna tylnych łap mają sprężystość, o której balistom się śniło.
+> Dać inżynierom | Katapulta rzuca o trzecią część dalej, inżynierowie też. | re35 a10
+> Naciągnąć kuszę | Kusza ze ścięgna lwa, dwóch ludzi do naciągania. | item
+= m_two_stomach_hurg
+# Drugi żołądek | Pierwszy był na obiad. Drugi, według ogrów, „na skarby”.
+> Otworzyć ?60 | Pierścienie, korona dziecięca i rzecz, która wciąż świeci. | relic g25 | Drugi też był na obiad. | hurt3
+> Zostawić to ogrom | Ogry robią to sprawnie i dzielą się. | g40
+# Wykład przy stole | Hurg mówił cały czas i ktoś to notował: siedemset stron o historii Alteraku, z plamami z sosu.
+> Oddać historykom | Pomijając sos, najlepsze źródło epoki. | rs45
+> Oddać kucharzom | Pomijając Alterak, najlepsza książka kucharska. | f35 u10
+# Protokolant | Protokolant Hurga umie pisać, jeść i uchylać się przed kością jednocześnie.
+> Zatrudnić | Podzielność uwagi ratuje zwiadowcy życie co tydzień. | scout
+> Oddać do sztabu | Meldunki są nareszcie czytelne. I tłuste. | i25
+# Sala z echem | W ruinach keepu echo powtarza jego ostatnie zdanie. Codziennie dodaje jedno słowo.
+> Czekać na koniec zdania | „…a najlepiej smakuje mój starszy brat, który właśnie idzie”. | wake
+> Odpowiedzieć „na zdrowie” | Echo milknie, wyraźnie zadowolone. | u20
+# Widelec | Widelec Hurga to trójząb z królewskiej zbrojowni Alteraku.
+> Umyć i oddać zbrojowni | Broń z historią. Z dwiema historiami. | item
+> Odesłać dziedzicom | Dziedzice Alteraku kłócą się o niego i płacą nam, żebyśmy nie słuchali. | g45 i15
+= m_direfang_matron
+# Kurnik bogini | W świątyni żyje sto kur. Pajęczyca nie zjadła ani jednej, wolała trolle.
+> Zabrać kury | Jajka codziennie, i to poświęcone. | mod(Poświęcone kury;f3;12)
+> Oddać trollom | Trolle patrzą na kury inaczej niż dotąd. | u20 i15
+# Arcykapłan przeprasza | Arcykapłan przychodzi i pyta, czy teraz ma czcić nas.
+> Zgodzić się na próbę | Dostajemy kurę, koronę z piór i wielkie pretensje do pogody. | f10 g45 u-5
+> Odmówić grzecznie | Rozważa kury. | u15 i10
+# Posąg z nici | Trolle utkały jej posąg z jej własnej sieci. Jest naturalnej wielkości i trochę się rusza.
+> Podpalić | Topi się i odsłania to, na czym był rozpięty. | relic
+> Pokłonić się dla świętego spokoju | Posąg przyjmuje pokłon. Osobiście. | wake
+# Kapłanka z zatkanym nosem | Nowicjuszka miała alergię na kury i kichała na każdym obrzędzie. Bogini zawsze patrzyła na nią.
+> Zabrać ją od kur | Bez kur nie kicha, za to zakrada się jak pająk. | scout
+> Dać jej chustkę | Wzruszona, wskazuje spiżarnię świątyni. | f45
+# Jad ofiarny | Kapłani zbierali jad do złotych czarek.
+> Zatrzymać czarki | Jad wylewamy. Złoto myjemy trzy razy. | g60
+> Zatrzymać jad ?60 | Mała dawka zdejmuje ból na dobę. | rs30 p25 | Mała dawka była za duża. | hurt5
+= m_oozemother
+# Wszystko, co wchłonęła | Szlam rozlewa się i zostawia na trawie idealnie czyste przedmioty: garnki, wóz, dwa krzesła.
+> Urządzić obóz | Mamy krzesła. Dowództwo zmienia zdanie o tej kampanii. | d45 u10
+> Szukać dalej ?55 | W samym środku trzymała to, czego nie umiała strawić. | relic | W samym środku jest jeszcze trochę szlamu. | hurt4
+# Szlam pod prysznicem | Mały szlam wchodzi do kociołków i wychodzi. Kociołki lśnią.
+> Zatrudnić w kuchni | Kucharz go kocha i mówi do niego „panie kolego”. | mod(Szlam kuchenny;f2,u1;12)
+> Zamknąć w beczce | Zjada beczkę. | w-5 xp5
+# Zielona droga | Tam, gdzie pełzła, droga jest śliska i czysta jak talerz.
+> Zjeżdżać na tarczach | Cała rota, z krzykiem, dwa razy. | u35
+> Posypać piaskiem | Najczystsza droga w Hillsbrad. | s-5 g30
+# Człowiek, który nie krzyczał | W galarecie, zatrzymany w pół kroku, tkwił mężczyzna. Mówi, że był rozluźniony i dlatego żyje.
+> Zapytać o resztę życia | Chce spędzić ją spokojnie, więc w zwiadzie. Nikt nie rozumie. | scout:tank
+> Umyć go | Jest już bardzo czysty. | u20
+# Krople łączą się | Małe szlamy toczą się do siebie i cicho plaskają. Jest ich coraz mniej i coraz większe.
+> Rozgonić miotłami | Miotły kończą się szybciej niż szlamy. | u10 d-10
+> Obserwować naukowo | Notatka: „urosła”. | wake rs20
+= m_goldfeather
+# Dzieci z Aerie Peak | Przychodzi dwanaścioro dzieci i nikt nie wie, co im powiedzieć.
+> Powiedzieć prawdę | Pytają, czy bolało. Potem przynoszą kwiaty nam. | u15 xp15
+> Dać po piórku | Każde piórko gryzie dorosłych, a dzieci łaskocze. | u35
+# Jajo ze złota | W gnieździe leży jajo o złotej skorupce. Coś puka.
+> Zawołać dzieci | Wykluwa się przy nich i od razu daje się głaskać. | u35 mod(Złote pisklę;i1,u1;12)
+> Zabrać do siodlarni gryfów ?60 | Rośnie szybko i ufa jednemu z naszych. | scout | Wykluwa się i gryzie wszystkich powyżej dwunastu lat. | hurt3
+# Gniazdo z lalek | Gniazdo było wyścielone zabawkami, które dzieci jej przynosiły.
+> Oddać zabawki | Każde dziecko oddaje swoją z powrotem: „weźcie na drogę”. | relic
+> Zostawić gniazdo | Wiosną siada na nim inna para gryfów. | u20
+# Pierwszy lot | Krasnolud, który kiedyś jako chłopiec na niej poleciał, chce pokazać trasę.
+> Polecieć z nim | Z góry widać trzy skróty i jedną zasadzkę. | xp20 i15
+> Spisać trasę | Mapa ma nagłówek „tam, gdzie wiatr niesie”. | rs25 g15
+# Pusty szczyt | Nad Aerie Peak nic nie krąży. To niezwykłe i widać to z daleka.
+> Wystawić własną straż gryfów | Niebo znów ma właściciela. | p15 g-10 u30
+> Zostawić puste | Puste niebo ktoś zajmuje. | wake
+= m_highland_thresher
+# Naostrzony krąg | Raptor naostrzył menhiry tak, że wiatr przecięty na nich gwiżdże w dwóch tonach.
+> Dostroić | Kamieniarz stuka, słucha, stuka. Teraz to akord. | u30
+> Odciąć kawałek | Kamienne ostrze, które nigdy się nie stępi. | item
+# Kamień i żyto | Na farmie Galena raptor wycinał pazurami równe pasy zboża. Jak kosiarz.
+> Zebrać skoszone | Trzeba tylko związać snopy. | f55
+> Zaprzęgnąć młode ?45 | Udaje się! Farmer nie dowierza i podwaja zagon. | mod(Raptory żniwne;f4;10) | Nie udaje się. | hurt5
+# Znaki pod mchem | Pazury zdarły mech i odsłoniły pismo na najwyższym menhirze.
+> Odczytać na głos | „Nie na głos”. | wake
+> Odczytać po cichu | Miejsce pochówku wodza i co z nim złożono. | relic
+# Pazury | Każdy pazur to brzytwa z własnym uchwytem.
+> Rozdać balwierzom | Najgładziej ogolona armia w Arathi. | u20 d15
+> Rozdać kompanii | Każdy ma nóż, którego nie trzeba ostrzyć. | xp10 a15
+# Kamieniarka z Galen's Fall | Kamieniarka przychodziła tu nocą i podpatrywała, jak ostrzył. Widzieli się codziennie, z grzecznej odległości.
+> Zabrać ją na wyprawę | Umie zbliżyć się do wszystkiego, co ma zęby. | scout:dps
+> Zamówić drogowskazy | Ostre krawędzie, ostre strzałki. | s-10 g15 u20
+= m_the_witherbark_ancestor
+# Pierwsza chata | Przodek chciał tylko, żeby drzwi jego chaty znów były od wschodu.
+> Przestawić drzwi | Klan wzdycha. Duch też, już z daleka. | w-10 u35
+> Zrobić drzwi z obu stron | Kompromis, po którym chata się zawala i odsłania piwnicę. | relic
+# Rada młodszych | Młodzi trolle chcą, żebyśmy napisali im, że mogą urządzać wioskę po swojemu.
+> Napisać | Wioska ma teraz okna, huśtawkę i bardzo głośną muzykę. | u25 i10
+> Odmówić | Sami piszą. Z błędami i entuzjazmem. | rs10 u10
+# Naszyjnik pokoleń | Na szyi nosił po jednym zębie z każdego pokolenia. Ostatnie trzy są mleczne.
+> Oddać wodzowi | Naszyjnik zmienia właściciela, a granica zmienia położenie. | i35
+> Zatrzymać | Od czasu do czasu komentuje nasz marsz. | item
+# Duchowa rada | Pozostali przodkowie słyszeli, że można wrócić i narzekać.
+> Wysłuchać wszystkich | Trwa to trzy noce. Czwartej już nikt nie przychodzi. | u25 xp10
+> Nie wysłuchać | Przychodzą osobiście. | wake
+# Wnuczka wnuczki | Trollka rozumiała jego narzekania i tłumaczyła je na „dobrze, że jesteście”.
+> Potrzebujemy takiej tłumaczki | Bardzo jej potrzebujemy, zwłaszcza w sztabie. | scout:healer
+> Zostawić ją wiosce | Wioska pierwszy raz myśli o przodkach ciepło. | u30
+= m_mist_stalker
+# Poroże we mgle | Poroże trzyma mgłę między odnogami, jak tacę.
+> Postawić przy obozie | Kto nie wie, gdzie jesteśmy, ten się nie dowie. | item
+> Zanieść druidom | Mgła schodzi z całego Northgate i odpoczywa. | u25 rm15
+# Zęby nie od jelenia | Zęby są z trzech różnych zwierząt. Ktoś je tam wstawił.
+> Szukać dentysty ?55 | Chata w lesie, narzędzia i zapłata od kogoś z góry. | rare | Chata w lesie i właściciel w domu. | wake
+> Wyrwać zęby | Jeleń po śmierci wygląda spokojniej. | u15
+# Trop na rosie | Jeleń chodził po rosie i zostawiał kopytami litery.
+> Złożyć słowa | „Nie za mną”. Skręcamy i omijamy przepaść. | xp20 u10
+> Iść za literami ?60 | Prowadzą do polany, na której ktoś porzucił dary dla lasu. | relic | Litera „R” kończy się w bagnie. | hurt4
+# Myśliwy bez łuku | Myśliwy odłożył łuk, gdy pierwszy raz go zobaczył. Zna każde źdźbło tej mgły.
+> Oddać mu łuk | Bierze. „Do dużych i złych, zgoda”. | scout:dps
+> Zapytać o drogę | Prowadzi nas przez las jednym korytarzem ciszy. | f25 xp10
+# Białe łanie | Z mgły wychodzą trzy łanie i czekają. Nie mają zębów, tylko pytanie.
+> Położyć sól | Liżą i zostają przy obozie. | mod(Białe łanie;u2;10)
+> Upolować | Mięso smakuje chłodem. Nikt nie bierze dokładki. | f50 u-20
+= m_pit_boss_gorrak
+# Zapisy na walkę | W kasie leży lista „godnych rywali”. Wszyscy wykreśleni jako „niegodni”, prócz ostatniej kreski.
+> Podpisać się na niej | Orkowie salutują i wydają nagrodę główną. | item u10
+> Poszukać ostatniej kreski | Kreska miała imię i właśnie przyszła. | wake
+# Trybuny | Trzystu orków wciąż siedzi i czeka na program.
+> Wystawić nasz teatr | Komedia. Orkowie śmieją się w złych miejscach, ale szczerze. | u30 i15
+> Ogłosić przerwę | Kupują wszystko, co mamy w kotle. | g50 f-10
+# Pit | Na dnie areny jest krata, pod kratą „druga liga”.
+> Wypuścić ich | Dwunastu gladiatorów pyta tylko, gdzie jest brama. Jedna woli zostać przy nas. | scout:tank
+> Opuścić drabinę i kufel ?60 | Druga liga jest wdzięczna i zna skrytkę. | p35 g25 | Druga liga jest głodna. | hurt5
+# Łańcuch zarządcy | Nosił łańcuch z ogniw po każdej wygranej walce cudzych rąk.
+> Rozkuć go | Ogniwa oddajemy tym, którzy wygrali naprawdę. | u30
+> Zważyć | Trochę złota, dużo brązu, zero honoru. | g45
+# Kronika Bloodgulch | Na ścianie wyryto sto lat walk, a obok wejście do skarbca „dla mistrza mistrzów”.
+> Wejść ?50 | Bez sprzeciwu. Dziś to my. | relic | Skarbiec sprawdza kandydatów. | hurt6
+> Przepisać kronikę | Połowa ciosów nie ma jeszcze nazw. | rs25 xp15
+= m_slate_drake
+# Dachówki | Łuski to czysty łupek, równy i cienki. Dekarze przestają oddychać.
+> Pokryć dachy | Stare domy nie przeciekają od dziś do wnuków. | s45 u10
+> Zrobić tabliczki do pisania | Każda szkoła ma swoją klasę smoczą. | rs35
+# Sprawdzanie skał | Od wczoraj nikt nie siada na kamieniu, zanim go nie szturchnie.
+> Wprowadzić do regulaminu | „Paragraf czwarty: szturchnij”. Ratuje nam drugą kompanię. | xp25
+> Szturchnąć wszystkie | Dziewięć skał. I jedna, która wzdycha. | wake
+# Kopalnia w smoku | W brzuchu kamiennego smoka biegną prawdziwe żyły rudy.
+> Kopać | Górnicy pierwszy raz mają widok na serce. | o55
+> Kopać do serca ?55 | Serce jest z kryształu i bije raz na godzinę. | relic | Bije częściej, kiedy się je szturcha. | hurt5
+# Rzeźbiarka | Rzeźbiarka przez lata poprawiała skale brwi, nie wiedząc, że skała udaje.
+> Powiedzieć jej | Blednie, śmieje się i pakuje dłuta. „Skoro on mi pozwolił, to nic mnie nie ruszy”. | scout
+> Zamówić pomnik | Smok z bardzo ładnymi brwiami. | s-10 u40
+# Gniazdo z widokiem | Udawał skałę w miejscu, z którego widać trzy obozowiska smoków.
+> Udawać skałę na jego miejscu | Raporty są świetne, zwiadowcy sztywni. | i30
+> Oznaczyć na mapie | „Skała (nie jest)”. | rs15 xp10
+= m_fen_creeper_bogroot
+# Czapla wysiaduje | Czapla nie wstała z gniazda przez całą bitwę. Patrzy na nas z góry, dosłownie.
+> Podeprzeć gniazdo palami | Cztery pisklęta i pierwsza armia, która chodziła na palcach. | u35
+> Przenieść w trzciny ?65 | Pod gniazdem było drugie gniazdo, sroki. | relic | Czapla celuje w oczy. | hurt3
+# Torf | Z cielska zostaje góra torfu, suchego i lekkiego.
+> Palić | Ciepła zima, pachnąca wrzosem. | w45
+> Podsypać pod pola | Mosshide pierwszy raz rodzi coś poza komarami. | dep(f1)
+# Korzenie w butach | Drobne korzonki próbują zakotwiczyć nas w miejscu.
+> Zdjąć buty i iść | Buty rosną. Wracamy po nie w przyszłym roku. | d-10 xp15
+> Podlać | Korzenie puszczają z wdzięczności i z czegoś większego też. | wake
+# Bagienna babka | Zielarka zostawiała stworowi miskę mleka, a on trzymał od niej z daleka gnolle.
+> Zaproponować jej tę samą umowę | Mleko dajemy my. Gnolle bierze na siebie ona. | scout:healer f-5
+> Kupić zioła | Każda wiązka ma przepis i ostrzeżenie. | g-10 rs35
+# Bagienne serce | Między korzeniami pulsuje kula błota i nie chce wyschnąć.
+> Zanieść w suche miejsce | Rok później jest tam staw z żabami i miasteczko. | u20 mod(Nowy staw;f2;12)
+> Wysuszyć ?50 | Zostaje perła wielkości jajka. | g65 | Zostaje kurz i poczucie winy. | u-10
+= m_clutch_guardian_rakka
+# Spis zapachów | Przed gniazdem leżą rękawice złodziei, posortowane zapachem.
+> Pozwolić psom powąchać | Do wieczora mamy ośmiu złodziei jaj i ich kasę. | g60 u10
+> Zakopać rękawice | Raptory uspokajają się o ton. | u10
+# Jaja bez straży | Dwadzieścia jaj, wszystkie ciepłe, i my, trochę niezręcznie.
+> Pilnować do wyklucia | Rakka byłaby zadowolona. Młode idą za nami dwa dni i pokazują skrót. | u30 xp10
+> Sprzedać hodowcom | Hodowcy płacą. W nocy ktoś węszy przy namiotach. | g80 u-15
+# Jajo nie od pary | Jedno z jaj jest zimne, gładkie i na pewno nie jej.
+> Zabrać tylko to | Nikt nie protestuje. Ona też go nie rozumiała. | relic
+> Zostawić z innymi | Wykluwa się pierwsze i ma mnóstwo głów. | wake
+# Złodziej z zasadami | Złodziej jaj siedzi związany lianą. Przyszedł jedno odnieść.
+> Uwierzyć i rozwiązać | Naprawdę odnosi. Potem pyta, komu jeszcze coś odnieść. | scout
+> Oddać miasteczku | Miasteczko ma do niego jeszcze cztery kury. | f15 g15
+# Grzebień z piór | Rakka miała na karku pióra sztywne jak lotki i czerwone jak świt.
+> Zrobić strzały | Wracają tym samym łukiem, trochę urażone. | item
+> Zostawić młodym | Noszą je na zmianę. | u15
+= m_frostmane_snowcaller
+# Zamieć na zawołanie | Śnieg wisi w powietrzu i czeka, jakby szamanka miała jeszcze coś dodać.
+> Powiedzieć „dziękuję, to wszystko” | Śnieg opada naraz, z cichym plaskiem. | u25
+> Gwizdnąć ?45 | Zamieć idzie tam, gdzie pokażemy. Pokazujemy wrogi obóz. | f25 a15 | Zamieć idzie tam, gdzie stoimy. | hurt5
+# Futra i bębny | W Frostmane Hold trolle grzeją się w dziesięć osób pod jedną skórą. Zaklęcia były drogie, drewno też.
+> Dać drewno | Bębny biją przez całą noc. Podobno o nas i dobrze. | w-20 i30 u10
+> Wymienić na futra | Uczciwa wymiana, obie strony myślą, że wygrały. | w-10 d45
+# Bałwany | Wokół osady stoi dwanaście bałwanów. Rano stały dalej.
+> Dać im miotły | Odchodzą zamiatać. Naprawdę. | u20 f5
+> Rozbić pierwszego | Pozostałe odwracają głowy. | wake
+# Córka zamieci | Trollka z białymi włosami nigdy nie zmarzła i nudzi się w górach jak mops.
+> Zabrać ją na południe | „Co to jest lato?” Uczy się szybko. | scout
+> Zostawić gwizdek | Śnieg pada odtąd tylko tam, gdzie dzieci mają sanki. | u25
+# Lodowy totem | Totem nie topi się nawet na ognisku, a w środku ma cień.
+> Rozłupać ?55 | Cień był kluczem. Zamek jest dwa kroki dalej. | relic | Ostrze zamarza do totemu. | hurt3
+> Wstawić do spiżarni | Lato bez zepsutego mięsa. | mod(Lodowy totem;f3;12)
+= m_wendigo_of_the_den
+# Skarpeta | Nad legowiskiem wisi jedna, bardzo elegancka skarpeta. Reszta zbioru to buty.
+> Szukać drugiej | Druga jest na nodze dyrektora kopalni. Dyrektor wolałby nie rozmawiać. | g50
+> Zostawić ją na gwoździu | Ktoś był z niej dumny. | u10
+# Kości ułożone w ognisko | Wendigo układał ognisko, ale nie umiał go zapalić. Siedział przy zimnym i się grzał.
+> Zapalić je | W grocie robi się pierwszy raz ciepło. Przez chwilę coś wzdycha. | u30
+> Rozebrać | Pod kamieniami leżą krzesiwa. Wszystkie, które ukradł. | o15 d20
+# Futro bez końca | Białe futro nie chce zejść w jednym kawałku. Ciągnie się i ciągnie.
+> Skroić płaszcze | Czterdzieści par rękawic, dziewięć płaszczy i dywan. | d50
+> Skroić jeden, bardzo dobry | Płaszcz, w którym śnieg uważa cię za swego. | item
+# Zapasowa grota | Za głównym legowiskiem jest drugie, też wyścielone. Dla kogoś mniejszego.
+> Zostawić jedzenie | Rano na misce leży błyszczący kamyk. Potem drugi. | relic f-10
+> Zajrzeć | Mniejszy urósł. | wake
+# Górnik w jednym bucie | Górnik ganiał za swoim butem do samej groty i siedział tu trzy dni, w skarpetce.
+> Wyrazić podziw | Podziwiamy go całą kompanią. Dostaje dwa buty i przydział. | scout:tank
+> Oddać mu but | Prawy. Szukał lewego. | u20
+= m_trogg_hill_breaker
+# Rozprawa o górę | Troggi domagają się rozprawy. Mają świadków: trzy kamienie i brata.
+> Urządzić rozprawę | Kamienie zeznają na naszą korzyść. Brat też. | i25 u15
+> Oddalić | Brat idzie po wujka. | wake
+# Pęknięta góra | Trogg bił w jedno miejsce tak uparcie, że góra ma teraz drzwi.
+> Wejść ?55 | Stara krasnoludzka izba, zapomniana, z butami przy progu. | rare | Góra była jednak jego. | hurt5
+> Otworzyć kamieniołom | Bloki wychodzą przez drzwi jak goście. | dep(s2)
+# Głaz imieniem Skarb | Trogg woził ze sobą głaz owinięty w koc i mówił do niego „Skarb”.
+> Rozwinąć koc | Nie kłamał. | relic
+> Zostawić głaz w kocu | Brat zabiera go i wreszcie przestaje krzyczeć. | u25
+# Kamieniarze z Gol'Bolar | Kamieniarze wracają i widzą robotę za trzy miesiące, wykonaną głową.
+> Wypłacić troggom dniówkę | Biorą w kamieniach. Bardzo tani sojusz. | s-5 mod(Troggi w kamieniołomie;s3;10)
+> Podpisać robotę swoim nazwiskiem | Premia od króla, wstyd od troggów. | g55 u-5
+# Najmniejszy trogg | Najmniejszy trogg nie chce góry. Chce zobaczyć morze.
+> Zabrać go | Patrzy na wszystko, jakby było pierwsze. Bo jest. | scout
+> Opowiedzieć mu o morzu | Siedzi do nocy z otwartymi ustami. | u25
+= m_mogrosh_bone_chewer
+# Fotel | Fotel jest zadziwiająco wygodny, tylko pomrukuje, gdy się wstaje.
+> Oddać generałowi | Generał awansuje fotel na adiutanta. | u25 i10
+> Sprzedać na aukcji | „Styl dziki, sygnowany zębami”. | g60
+# Niedźwiedzica przed bramą | Do bramy przychodzi niedźwiedzica i wącha fotel. Długo.
+> Odsunąć się | Zabiera jedno żebro i odchodzi. | u20
+> Zasłonić fotel | Zły pomysł. Bardzo duży, zły pomysł. | wake
+# Szpik | Kucharz odkrywa, że ogr gromadził szpik w glinianych garnkach, przyprawiony jak trzeba.
+> Zupa na szpiku | Ranni wstają z łóżek po dokładkę. | p35 f20
+> Zapytać ogry o przepis | Pokazują: tłuc, tłuc, zjeść stołek. | f30
+# Czaszka z tronu | W oparciu, zamiast gałki, tkwi czaszka z bursztynowymi oczami.
+> Wydłubać bursztyn ?60 | W jednym zatopiona jest rzecz starsza niż las. | relic | Czaszka gryzie. | hurt3
+> Zostawić całość | Dobrze pilnuje drzwi. | i15
+# Jeniec-tapicer | Tapicer z Ironforge spędził tu zimę i zrobił ogrom poduszki. Wyplatał też sieci.
+> Zabrać tapicera | Chodzi po kościach, i nie trzaskają. | scout
+> Zamówić siodła | Kawaleria dziękuje na stojąco, bo pierwszy raz może siedzieć. | d40
+= m_dark_iron_sapper
+# Zapasowe lonty | W plecaku ma siedemnaście lontów, a dwa się palą.
+> Zgasić je językiem ?60 | Bohater dnia sepleni do piątku. | xp25 a20 | Nie ten koniec. | hurt6
+> Rzucić plecakiem | Mamy nową przełęcz. | s35 u5
+# Plan podkopu | Plan pokazuje podkop pod nasz własny obóz. Brakuje dwóch łokci.
+> Dokończyć i zrobić piwnicę | Najlepsza spiżarnia na linii. | f35 mod(Piwnica z podkopu;f1,g1;10)
+> Zasypać | Ktoś puka z tamtej strony i pyta, czemu tak ciasno. | wake
+# Fajka | Fajka tli się od pokoleń i nigdy nie była nabita dwa razy tym samym.
+> Zapalić ?50 | Dym układa się w mapę składu prochu i skarbca obok. | relic | Fajka była nabita prochem. | hurt5
+> Oddać do izby pamięci | Ironforge stawia ją za bardzo grubym szkłem. | u20 g15
+# Trzy palce | Drugi saper ma trzy palce i nienaganną reputację. „Inni mają mniej”.
+> Zatrudnić | Podkłada, odchodzi, nie ogląda się. | scout:dps
+> Odesłać na emeryturę | Zakłada fabrykę fajerwerków. | u25 g10
+# Pył czarny jak noc | W wykopie leżą beczki prochu z odciskiem pieczęci, której król zabronił.
+> Zabrać po cichu | Artyleria pyta, czy jest jeszcze. | a45
+> Zgłosić królowi | Król dziękuje i natychmiast ma parę pytań do ministra. | i35
+= m_magma_brood_tender
+# Szklana mapa | Nić z magmy zastygła w szklaną sieć, a w węzłach widać wszystkie gorące szczeliny.
+> Skopiować | Geologowie kupują ją od nas na kolanach. | rs30 g15
+> Podłączyć piec ?60 | Kuźnia w Searing Gorge nie potrzebuje węgla. | mod(Magmowa kuźnia;a2;12) | Kuźnia w Searing Gorge potrzebuje dachu. | w-20
+# Żarnik | Odwłok wciąż świeci i grzeje jak piec.
+> Postawić w lazarecie | Ranni zdrowieją i grają w karty do rana. | p35
+> Rozebrać | W środku jest żar, a w żarze serce ze szkła. | relic
+# Pęknięte jajo | Z jednego jaja wychodzi pajączek ze szkła, stuka nóżkami i patrzy przez siebie.
+> Zanieść do pałacu | Dworzanie mdleją, król zachwycony. | i30
+> Oddać grocie | Stuk, stuk, stuk. Teraz stuka ich więcej. | wake
+# Dmuchacz szkła | Człowiek o osmalonych rzęsach wkładał rurkę do pajęczej magmy i robił z niej wazony.
+> Obejrzeć kolekcję | Kupujemy cztery, piąty jest dla „tego pana z mieczem”. Ten pan jest wzruszony. | g-15 u30
+> Zatrudnić go | Kto wsadza rurkę pająkowi, ten nadaje się na zwiad. | scout
+# Kły na pół | Kły są puste w środku i trzymają temperaturę.
+> Zrobić grot włóczni | Broń syczy, kiedy pada deszcz, i kiedy trafi. | item
+> Zrobić ogrzewacze | Dwie sztuki, sierżant ma jeden, drugi losujemy. | u15
+= m_canyon_drake_whelpkeeper
+# Lekcja latania | Pisklęta stoją na krawędzi w rządku, a nauczyciela już nie ma.
+> Pokazać im ?50 | Żołnierz macha rękami, spada w siano, pisklęta lecą. | u40 | Żołnierz macha rękami. | hurt4
+> Zaczekać | O zachodzie najmniejsze skacze pierwsze. Reszta ze wstydu. | u25 xp5
+# Różne kolory | Pisklęta są czerwone, niebieskie i jedno fioletowe. Ukradł je czy ocalił?
+> Szukać śladów | Ocalił. Każde miało obok skorupę i strzałę. | rs25 u15
+> Odesłać do ich stad ?60 | Trzy stada smoków przyjmują to z chłodną wdzięcznością. | i30 relic | Jedno stado zjawia się bez wdzięczności. | wake
+# Kocyk | W gnieździe leży kocyk z żołnierskiego płaszcza. Naszego kroju.
+> Znaleźć właściciela płaszcza | Dezerter pomagał przy pisklętach. Wraca z podniesioną głową. | scout:healer
+> Zostawić kocyk | Najmniejsze śpi zwinięte w guzikach. | u20
+# Resztki z obiadu | Smoki jadły to, co wiozły karawany. Skrzynki po pomarańczach służą za szafki.
+> Zebrać skrzynki | W jednej wciąż są pomarańcze, w innej wciąż jest kasa. | f20 g45
+> Zostawić pisklętom | Trzy miesiące później ktoś zrzuca nam z nieba skrzynkę. Pełną. | f45
+# Łuska opiekuna | Na piersi miał jedno miejsce wytarte do gładka. Tam, gdzie się tuliły.
+> Zabrać tę łuskę | Tarcza ciepła od środka. | item
+> Zostawić im | Śpią na niej do wiosny. | u25
+= m_buzzard_king
+# Lista krążeń | Obserwator zapisał, nad kim krążył. Lista zgadza się z cmentarzem co do dnia.
+> Sprawdzić ostatni wpis | „Nad nikim. Czekał na siebie”. | rs25 u10
+> Spalić listę | Trzy osoby w Badlands piją dziś na zdrowie. Własne. | u30
+# Skarb umierających | Pod skałą leżą rzeczy tych, nad którymi krążył. Oddawali mu wszystko, żeby odleciał.
+> Zebrać | Nie odlatywał. | g65 u-10
+> Szukać daru, który przyjął ?55 | Jeden przyjął. Ta osoba żyje do dziś. | relic | Wszystkie przyjął z zainteresowaniem. | xp10
+# Niebo się rozchodzi | Sępy krążą teraz nad każdym po trochu. Nikt nie wie, co to znaczy.
+> Uznać, że nic | Ludzie nagle bardzo uważają przy goleniu. | u15
+> Zestrzelić najwyższego ?50 | Miał obrączkę i wieść dla wrogiego sztabu. | i30 | Najwyższy nie był sępem. | wake
+# Człowiek, nad którym krążył | Siwy poszukiwacz miał go nad głową dziewięć lat i nic sobie z tego nie robił.
+> Zapytać o sekret | „Chodziłem zygzakiem”. | scout
+> Postawić obiad | Je za dziewięć lat. | f-15 u25
+# Pióropusz | Pióra króla nie mokną i ciążą trochę ku dołowi.
+> Wpiąć w hełm | Hełm, na widok którego nawet weterani robią rachunek sumienia. | item
+> Wypchać materac | Sny są ponure, ale kręgosłup odpoczywa. | p20
+= m_spectral_turnkey
+# Pęk bez końca | Na kółku jest zawsze o jeden klucz więcej, niż się naliczyło.
+> Używać kolejno | Każdy śpiący w okolicy ma dziś otwarty sen i zostawia w nim drobiazg. | g35 u15
+> Wziąć ten dodatkowy ?50 | Pasuje do szuflady w pokoju, który się komuś śnił. | relic | Pasuje do nas. | u-10 hurt3
+# Cudzy sen o domu | Drzwi otwierają się na sen kogoś, kto wraca do domu. Pachnie chlebem.
+> Zjeść kawałek | Prawdziwy chleb. Nikt tego nie rozumie, wszyscy jedzą. | f45
+> Zamknąć cicho | Ktoś w stolicy śpi do południa, uśmiechnięty. | u25
+# Koszmar numer dziewięć | Dziewiąte drzwi mają łańcuch, kłódkę i kartkę „naprawdę nie”.
+> Otworzyć | Naprawdę nie. | wake
+> Dołożyć drugą kłódkę | Klucznik byłby z nas dumny. | o-5 u15 xp5
+# Więzień snu | W jednym ze snów siedzi człowiek i czeka na obudzenie. Zasnął w lochu jedenaście lat temu.
+> Obudzić | Wypoczęty jak nikt na świecie. Nie potrzebuje już wart ze zmianą. | scout
+> Spytać o sny | Widział wszystkie sny wieży i pamięta plany budynku. | rs35
+# Latarnia bez płomienia | Klucznik nosił latarnię, która oświetla tylko rzeczy ukryte.
+> Zabrać | Lampa zwiadowcy marzeń, dosłownie. | item
+> Zawiesić w korytarzu | Widać czternaście tajnych drzwi i jednego podsłuchującego. | i30
+= m_ember_worg
+# Mapa wypalona w trawie | Wypalone tropy tworzą krąg wokół obozu Flame Camp, coraz ciaśniejszy.
+> Obejrzeć środek kręgu | Zakopany znak wojenny i dar dla ognia. | relic
+> Zadeptać krąg | Trawa odrasta. Coś zaczyna nowy krąg, trochę większy. | wake
+# Ognisko, które warczy | Kucharz wrzuca węgiel z tropów i ognisko zaczyna warczeć.
+> Zostawić | Mięso piecze się szybciej ze strachu. | f35
+> Pogłaskać je ?55 | Mości się i grzeje jak pies. | mod(Warczące ognisko;f2,u1;10) | Pogłaskało nas. | hurt4
+# Wypalone kule | Wokół legowiska leżą szklane kule: piasek, na którym spał.
+> Sprzedać je szklarzom | Każda ma w środku iskrę, która mruga do dzieci. | g50
+> Wziąć jedną w drogę | Grzeje kieszeń i nie gaśnie na wietrze. | item
+# Sfora z popiołu | Na wzgórzu siedzi pięć szarych wilków. Kiedy mrugają, sypie się popiół.
+> Rzucić im mięso | Biorą, i odtąd nikt nie napada na naszą drogę. | f-15 g20 u20
+> Zgasić deszczem ?60 | Mag dumny, wilki mokre i zwyczajne. | rm25 u10 | Para. Dużo pary i zębów. | hurt5
+# Strażak | Człowiek z wiadrem biegał za wilkiem przez całe lato i gasił łąki. Nigdy go nie dogonił.
+> Zatrudnić | Kondycja godna podziwu. | scout
+> Kupić mu większe wiadro | Trzy wsie ustawiają się, by mu dziękować. | d-5 u35
+= m_gnoll_trapmaster_skarn
+# Plan pułapek | Plan ma sto krzyżyków i pięćdziesiąt podpisów „tu ja wpadłem”.
+> Obejść wszystkie sto | Potem my wiemy, a wrogowie nie. | xp20 mod(Pole pułapek;i1,p1;10)
+> Rozbroić | Linki, sprężyny, kolce i dwa sery. | o30 re15 f5
+# Pułapka w pułapce | Na dnie jednego dołu ktoś wykopał drugi, a w nim trzeci.
+> Schodzić dalej ?55 | W siódmym jest skarbiec Skarna. Też w nim utknął. | relic g25 | W czwartym jest sierżant. | hurt4
+> Zasypać wszystkie | Trwa to do soboty. | u5 s10
+# Uczeń, który nie wpadał | Mały gnoll nigdy nie wpadł w pułapkę, bo zawsze szedł za mistrzem.
+> Zaproponować pójście przodem | Zgadza się. Pułapki go omijają z przyzwyczajenia. | scout:dps
+> Dać mu plan | Zakłada wesołe miasteczko. Naprawdę. | u30
+# Klatka na niedźwiedzia | Klatka zadziałała. Tylko nie na niedźwiedzia.
+> Podnieść plandekę | Komornik z Redridge, z pełną teczką. Dziękuje umorzeniem. | g55
+> Nie podnosić | Coś w środku nauczyło się otwierać klatkę. | wake
+# Złota łapka na myszy | Skarn miał jedną pułapkę, z której był dumny. Mała, złota i nigdy nie użyta.
+> Położyć ser ?50 | Łapie coś, co podkradało nam szczęście. | relic | Łapie palec kwatermistrza. | hurt2
+> Dać zwiadowcy | Zapięta na nadgarstku łapie strzałę. Raz to wystarcza. | item:hands
+= m_drowned_exile
+# Mokre ślady | Ślady wygnańca idą w kółko i zawsze kończą się krok od suchej drogi.
+> Dosypać ten jeden krok | Ślady przechodzą i nie wracają. | s-5 u35
+> Iść w kółko z nim | Za siódmym razem widać w wodzie kufer. | relic
+# Skąd go wygnano | Za pasem miał wyrok wygnania. Za „zbyt częste pytania”.
+> Zadać w jego imieniu ostatnie | Sędzia w Misty Valley nie umie odpowiedzieć i ustępuje. | i25 u10
+> Zapisać jego pytania | Dwieście. Uczeni odpowiadają na sześć. | rs40
+# Tobołek | W tobołku ma suchy koc. Nie używał, trzymał na lepsze czasy.
+> Okryć go nim | Dolina jest nagle trochę cieplejsza. | u25
+> Zachować koc | Płaszcz uszyty z niego nie moknie od środka ani od zewnątrz. | item
+# Przewodnicy z błota | O zmroku na bagnie zapala się dziewięć latarek i dziewięć głosów pyta o suchą drogę.
+> Pokazać wszystkim | Dziewięć „dziękuję”, coraz dalej. | u30 xp5
+> Udać, że nas nie ma | Dziesiąty głos nie pyta. | wake
+# Podróżna, która mu odpowiadała | Kobieta spotykała go co rok i co rok rysowała mu mapę. Mapa się rozmywała.
+> Poprosić o mapę dla nas | Rysuje na skórze, tym razem nie rozmyje się nic. | rs20 g25
+> Poprosić, żeby poszła z nami | „Dobrze. Wy przynajmniej słuchacie do końca”. | scout
+= m_ogre_dust_prophet
+# Menu na wieki | Prorok wywróżył obiady na dwieście lat naprzód. Na dziś przewidział nas.
+> Zjeść jego obiad ?60 | Gulasz jest świetny i nie z nas. | f45 | Gulasz też miał przeczucia. | hurt3
+> Sprawdzić jutro | „Ziemniaki”. Są ziemniaki. Kucharz blednie. | u20 rs10
+# Kurz z chaty | Kurz z podłogi układa się sam, kiedy nikt nie patrzy.
+> Podpatrzeć kątem oka ?50 | Rysuje strzałkę i kreskę pod podłogą. | relic | Rysuje nas z zaskoczoną miną. | wake
+> Zamieść | Koniec z przyszłością. Czysto. | u10
+# Kolejka po wróżbę | Dwanaście ogrów czeka na wróżbę. Trzynasta osoba to dama z Darkshire, incognito.
+> Wróżyć damie | „Dobrze, ale nie z nim”. Płaci i jest wolna. | g60 u10
+> Wróżyć ogrom | „Dziś przeprowadzka”. Pakują się i idą. | i20 u10
+# Asystent z miotełką | Gnom podsypywał kurz tak, żeby wróżby wychodziły dobrze dla niewolników.
+> Zatrudnić gnoma | Fałszuje ślady lepiej niż wróżby. | scout
+> Dać mu nagrodę | Dwudziestu wolnych ludzi dokłada się do nagrody. | g-10 u40
+# Różdżka z piszczela | Kijek do rysowania w kurzu był piszczelem kogoś, kto przewidywał pogodę.
+> Używać do pogody | Boli w nim zawsze przed deszczem. | mod(Kijek pogodowy;f2,g1;10)
+> Oprawić | Broń, która wie, gdzie będzie głowa. | item
+= m_hellhound_of_the_coil
+# Czkawka | Pies po śmierci czka zaklęciami. Trzecia czkawka zmienia namiot w gęś.
+> Czekać na lepsze | Siódma to leczenie, ósma to złoto. Uciekamy przed dziewiątą. | g45 p20
+> Zatkać pysk ?55 | Zaklęcia zbijają się w jedno i twardnieją. | relic | Gęsi jest teraz sześć. | f15 hurt3
+# Zagryziona różdżka | Między zębami tkwi różdżka, wciąż czynna, tylko pogryziona.
+> Naprawić | Strzela trochę w bok. Wrogowie zawsze uskakują w bok. | item
+> Oddać czarodziejom | Wzruszeni, oddają nam trzy inne, niepogryzione. | rm35
+# Smycz z węża | Wokół Serpent's Coil wiją się wypalone kręgi. Smycz prowadzi pod ziemię.
+> Pociągnąć za smycz | Po drugiej stronie też ktoś ją trzyma. | wake
+> Odciąć | Smycz wciąga się pod ziemię jak makaron. | u15
+# Uczeń, który uciekał z zaklęciem | Uczeń rzucał psu zaklęcia na przynętę i miał dzięki temu rok na nauczenie się biegania.
+> Zatrudnić biegacza | Czaruje słabo, ucieka genialnie. | scout:dps
+> Zwrócić go mistrzowi | Mistrz nie zauważył nieobecności. Dziękuje mimo to. | rm20 g15
+# Najedzona cisza | W promieniu mili nie działa żadna magia. Pies wylizał wszystko.
+> Trzymać tu jeńców-magów | Najspokojniejsza straż w historii. | i30
+> Rozbić na noc obóz | Pierwszy raz nikomu się nic nie śni. | p25 u10
+= m_jungle_stalker_silverback
+# Rewia mody | W jaskini jest lustro z polerowanej miedzi, a przed nim ławka i pudełko piór.
+> Zorganizować rewię | Cała rota w kapeluszach. Kronikarz odmawia zapisania, ale rysuje. | u40
+> Zabrać lustro | Miedź i jeden odcisk nosa. | o25 g15
+# Kapitan bez kapelusza | Do mostku przychodzi kapitan z gołą, spaloną głową i bardzo spokojnie prosi o swoją własność.
+> Oddać kapelusz | Pod wstążką ma mapę i odcina nam połowę. | relic
+> Pomylić się specjalnie | Dostaje inny. Wygląda w nim lepiej i wie o tym. | g35 u15
+# Kapelusz z piórem | Najlepszy kapelusz goryl trzymał osobno, w liściu bananowca.
+> Nosić | Kto go włoży, temu nikt nie patrzy w oczy, bo patrzą na kapelusz. | item
+> Zawiesić w Booty Bay | Goblin otwiera wokół niego karczmę. | mod(Karczma „Pod Kapeluszem”;g3;12)
+# Załoga na bananach | Pięciu piratów, którym zabrał kapelusze, zbudowało sobie wioskę, bo bez kapeluszy nie wypadało wracać.
+> Zwrócić kapelusze | Płaczą i wracają na morze. Majtek zostaje: woli drzewa. | scout
+> Zwerbować wszystkich | Piraci na lądzie chodzą chwiejnie, ale walczą. | p45
+# Drugi zbiór | W sąsiedniej jaskini też jest kolekcja. Hełmy. Kolekcjoner musi być większy.
+> Zabrać jeden | Kolekcjoner zna swoje hełmy na pamięć. | wake
+> Dołożyć hełm sierżanta | Rano na wejściu leży owoc. Sierżant ma już nowy hełm. | f30 u10
+= m_snake_priest_zunjo
+# Trawa wciąż się rusza | Tysiąc węży krąży wokół ciała i nie wie, co dalej.
+> Zagrać na fujarce | Trębacz prowadzi je w dżunglę i wraca bez głosu, ale dumny. | u35
+> Stać bardzo spokojnie ?60 | Rozchodzą się. Ostatni zostawia coś z pyska pod naszymi butami. | relic | Kichnięcie. | hurt5
+# Terrarium | W ruinach stoi czterysta glinianych garnków. Każdy syczy innym tonem.
+> Uporządkować tonami | Uczony odkrywa gamę węży i trzy odtrutki. | rs40
+> Otworzyć największy | Największy był pusty. Właściciel wyszedł wcześniej. | wake
+# Skóra po bogu | Na ścianie wisi zrzucona skóra długa na sto kroków.
+> Uszyć pasy | Trzystu ludzi trzyma spodnie dzięki bogu. | d50
+> Uszyć jedną zbroję | Cicha, giętka i trochę syczy. | item
+# Karmicielka | Trollka nosiła wężom myszy, a sama zjadała ich strach. Tak mówi. Żmije słuchają jej na skinienie.
+> Zaprosić ją | Obóz śpi z butami wysoko, ale bezpiecznie. | scout:healer
+> Kupić odtrutkę | Cała skrzynka. Zapakowana w węża, na szczęście śpiącego. | g-10 p35
+# Kły w pierścieniach | Kapłan miał dziesięć pierścieni z kłów, po jednym na każdy rodzaj jadu.
+> Oddać aptece | Aptekarz jest wniebowzięty i nosi grube rękawice. | rs25 g20
+> Oddać dżungli | Kalai cichnie. Droga przez ruiny jest otwarta. | mod(Droga przez Kal'ai;g3;12)

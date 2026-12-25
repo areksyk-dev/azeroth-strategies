@@ -1,7 +1,7 @@
 import type { CompanyDef, Id } from "../data/types";
 import { CELL, GROUND_NAME, MOVE_COST, cellAt, groundAt, heightAt, passable, type Field, type Ground } from "./field";
 import { walkable } from "./paths";
-import { attackDefense, isRanged, profileOf, type CombatProfile, type Role } from "./profiles";
+import { attackDefense, isRanged, profileOf, soldierPower, type CombatProfile, type Role } from "./profiles";
 
 /**
  * Field battle between two armies in one town: a small real-time simulation on the town's
@@ -517,7 +517,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         // Melee: everyone fights the nearest enemy in contact, archers too (badly).
         engaged.add(r.id); engaged.add(near.id);
         r.state = "fighting";
-        let m = r.men * r.p.melee * K_MELEE * generalBonus[r.side];
+        let m = r.men * r.p.melee * K_MELEE * generalBonus[r.side] * (r.p.ferocity ?? 1);
         const ga = groundAt(field, r.x, r.y), gt = groundAt(field, near.x, near.y);
 
         if (r.run >= 5) {
@@ -535,8 +535,9 @@ export function runBattle(setup: BattleSetup): BattleResult {
         // Flank and rear: compare where the target faces with where the blow comes from.
         const vx = (r.x - near.x) / (nd || 1), vy = (r.y - near.y) / (nd || 1);
         const cos = vx * near.fx + vy * near.fy;
-        if (cos < -0.3) { m *= 1.7; shock[near.id] = Math.max(shock[near.id], 1.6); }
-        else if (cos < 0.4) { m *= 1.3; shock[near.id] = Math.max(shock[near.id], 1.25); }
+        const open = 1 - (near.p.fearless ?? 0);
+        if (cos < -0.3) { m *= 1 + 0.7 * open; shock[near.id] = Math.max(shock[near.id], 1 + 0.6 * open); }
+        else if (cos < 0.4) { m *= 1 + 0.3 * open; shock[near.id] = Math.max(shock[near.id], 1 + 0.25 * open); }
         dmg[near.id] += m * (0.9 + rnd() * 0.2) * attackDefense(r.p, near.p, near.role, false) / (gt === "forest" ? 1.15 : 1);
         r.run = 0;
         continue;
@@ -552,7 +553,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
           r.state = "ready";
           r.run = 0;
           r.fx = (target.x - r.x) / td; r.fy = (target.y - r.y) / td;
-          let m = r.men * r.p.ranged * K_RANGED * generalBonus[r.side];
+          let m = r.men * r.p.ranged * K_RANGED * generalBonus[r.side] * (r.p.ferocity ?? 1);
 
           if (heightAt(field, r.x, r.y) - heightAt(field, target.x, target.y) > 2) m *= 1.15;
           if (td > range * 0.7) m *= 0.8;
@@ -626,7 +627,7 @@ export function runBattle(setup: BattleSetup): BattleResult {
         r.men -= lost;
         // A fraction of casualties are fatal; the rest can still be treated.
         r.fallen = Math.min(r.maxMen - r.men, r.fallen + lost * .35);
-        r.morale -= (lost / r.maxMen) * 85 * shock[r.id];
+        r.morale -= (lost / r.maxMen) * 85 * shock[r.id] * (1 - 0.5 * (r.p.fearless ?? 0));
       } else if (!engaged.has(r.id) && !shotAt.has(r.id)) r.morale = Math.min(100, r.morale + 0.05);
       if (r.men < 0.5) {
         r.men = 0; r.state = "gone"; r.destroyed = true;
@@ -673,8 +674,11 @@ export function runBattle(setup: BattleSetup): BattleResult {
   }
   const ticks = Math.min(t, MAX_TICKS);
   if (winner === null) {
-    winner = setup.sides[0].attacker ? 1 : 0;
-    say(ticks, (1 - winner) as 0 | 1, "Atakujący nie przełamali obrony i wycofują się");
+    const attacker = setup.sides[0].attacker ? 0 : 1;
+    // Scattered remnants out of reach do not hold a field: by dusk it belongs to an attacker at least twice as strong.
+    const left = [0, 1].map((s) => regs.reduce((a, r) => a + (r.side === s && active(r) ? r.men * soldierPower(r.p) : 0), 0));
+    winner = left[attacker] >= 2 * left[1 - attacker] ? attacker : (1 - attacker) as 0 | 1;
+    if (winner !== attacker) say(ticks, attacker, "Atakujący nie przełamali obrony i wycofują się");
   }
   if (frames[frames.length - 1]?.t !== ticks) frames.push(snap(ticks));
   const losses: [number, number] = [0, 0];

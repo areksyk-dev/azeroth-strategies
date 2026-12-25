@@ -1,0 +1,106 @@
+/* Scout parties, their gear, dungeons and hiring. Pictures are placeholders (glyphs) until the art is ready. */
+.delve-panel { width: min(1020px, calc(100vw - var(--panel-left) - 12px)); }
+.delve-count { padding: 0 6px; font-size: 11.5px; color: #ffdfa8; background: #0006; border-radius: 8px; }
+.delve-note { margin: 0 0 14px; color: var(--ink-dim); line-height: 1.45; }
+.delve-party h3 small { margin-left: 8px; font-size: 12.5px; color: var(--ink-dim); }
+.delve-name, .delve-link { padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: #a9781f; text-underline-offset: 3px; }
+.delve-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); gap: 9px; }
+.delve-member { display: flex; flex-direction: column; gap: 6px; padding: 9px; color: #4a3018; border: 1px solid #977545; }
+.delve-open { display: flex; gap: 9px; align-items: center; padding: 0; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.delve-open:disabled { cursor: default; }
+.delve-open b { display: block; font-size: 15px; line-height: 1.2; color: #512e16; }
+.delve-open:not(:disabled):hover b { text-decoration: underline; }
+.delve-open small, .delve-level { font-size: 12px; color: #6b4c2a; }
+.delve-face { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; background: radial-gradient(circle at 40% 30%, #4a3a2e, #19130f); border: 1px solid #977545; }
+.delve-face.big { width: 72px; height: 72px; }
+.delve-level { display: flex; justify-content: space-between; gap: 6px; }
+.delve-panel progress, .story-window progress { width: 100%; height: 9px; overflow: hidden; appearance: none; background: #2a1c1266; border: 1px solid #6b4c2a; border-radius: 4px; }
+:is(.delve-panel, .story-window) progress::-webkit-progress-bar { background: transparent; }
+:is(.delve-panel, .story-window) progress::-webkit-progress-value { background: linear-gradient(#c78a3c, #8a5320); }
+:is(.delve-panel, .story-window) progress::-moz-progress-bar { background: linear-gradient(#c78a3c, #8a5320); }
+.delve-dots { display: flex; flex-wrap: wrap; gap: 2px; }
+.gear-slot { display: grid; flex: none; place-items: center; padding: 2px; background: #211b17; border: 1px solid #6d6255; border-radius: 2px; }
+.gear-slot.none { opacity: .55; }
+.gear-slot.uncommon { border-color: #4f9a3c; }
+.gear-slot.rare { border-color: #3f82c6; }
+.gear-slot.epic { border-color: #9a55c8; }
+.gear-slot.legendary { border-color: #e08a22; }
+.delve-upgrade { font-size: 12px; color: #2f5a1c; }
+.delve-actions { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: auto; }
+.delve-actions .tiny.muted { color: #6b4c2a; }
+.delve-small { padding: 4px 10px; font: inherit; font-size: 12.5px; color: #ffe9b8; background: linear-gradient(#55432b, #362a1c); border: 1px solid #a08250; border-radius: 3px; cursor: pointer; }
+.delve-small:hover:not(:disabled) { background: #715233; }
+.delve-small:disabled { color: #b0a393; background: #35312e; border-color: #5b5147; cursor: default; }
+.delve-free { display: grid; gap: 4px; place-content: center; justify-items: center; min-height: 130px; padding: 9px; font: inherit; color: var(--ink-dim); background: #0003; border: 1px dashed #977545; cursor: pointer; }
+.delve-free:hover { background: #0000; color: #ffe9b8; }
+.delve-free b { font-weight: normal; }
+.delve-party-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; margin-top: 8px; color: var(--ink-dim); }
+.delve-raise { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.delve-run { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; padding: 8px 10px; margin-bottom: 9px; background: #0004; }
+.delve-run ol { width: 100%; margin: 2px 0 0; padding-left: 20px; }
+.delve-run li.good { color: #a6d89c; }
+.delve-run li.bad { color: #f0a091; }
+.delve-condition { display: flex; flex: 1; gap: 9px; align-items: center; min-width: 240px; font-size: 13px; }
+.delve-condition span { white-space: nowrap; }
+.delve-auto { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.delve-auto input { accent-color: #a9781f; }
+.delve-story-foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; }
+
+.delve-sheet { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; margin-top: 10px; align-items: start; }
+.delve-doll { padding: 14px; color: #4a3018; }
+.delve-doll header { display: flex; gap: 12px; align-items: center; }
+.delve-doll h3 { margin: 0; font-size: 20px; font-weight: normal; color: #512e16; }
+.delve-doll p { margin: 2px 0 0; }
+.delve-doll dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 16px; margin: 10px 0; }
+.delve-doll dl div { display: flex; justify-content: space-between; border-bottom: 1px solid #97754555; }
+.delve-doll dd { margin: 0; font-variant-numeric: tabular-nums; color: #512e16; }
+.delve-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.delve-slot { display: flex; gap: 8px; align-items: center; padding: 5px; text-align: left; font: inherit; color: #4a3018; background: #d8b27f44; border: 1px solid #97754588; cursor: pointer; }
+.delve-slot:hover { background: #dbb17c99; }
+.delve-slot[aria-pressed="true"] { background: #dbb17c; border-color: #6b3a18; }
+.delve-slot small { display: block; font-size: 11.5px; }
+.delve-slot b { display: block; font-size: 13px; font-weight: normal; line-height: 1.2; color: #3f2412; }
+.delve-choose h3 { margin: 0 0 8px; font-weight: normal; color: var(--brass-hi); }
+.delve-choose h3:not(:first-child) { margin-top: 14px; }
+.delve-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.delve-item { display: flex; gap: 10px; align-items: center; padding: 8px 10px; color: #4a3018; border: 1px solid #977545; }
+.delve-choose .delve-item + .delve-item { margin-top: 6px; }
+.delve-item > div { flex: 1; min-width: 0; }
+.delve-item b { display: block; font-size: 14.5px; font-weight: normal; color: #3f2412; }
+.delve-item small { font-size: 12px; color: #6b4c2a; }
+.delve-item p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 0; font-size: 13px; }
+.delve-item i { font-style: normal; }
+.delve-item i.up { color: #2f5a1c; }
+.delve-item i.down { color: #852818; }
+
+.delve-dungeons { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.delve-dungeon { display: flex; flex-direction: column; }
+.delve-dungeon header .delve-small { margin-left: auto; }
+.delve-dungeon .action { margin-top: auto; }
+.delve-dungeon .delve-auto { margin: 2px 0 8px; }
+.delve-pick select { margin-left: 6px; padding: 4px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
+.delve-loan { color: #f0c65c !important; }
+.parchment .delve-loan { color: #7a3a10 !important; }
+.delve-band { display: grid; flex: none; place-items: center; width: 34px; height: 34px; font-size: 16px; color: #fff4d6; background: #37542c; border: 1px solid #b08a4a; border-radius: 50%; }
+.delve-band.band-1 { background: #5d5a22; }
+.delve-band.band-2 { background: #7a4d1a; }
+.delve-band.band-3 { background: #7c2a1a; }
+.delve-band.band-4 { background: #4c215f; }
+
+@media (max-width: 900px) { .delve-sheet { grid-template-columns: 1fr; } }
+
+.delve-waiting { position: absolute; top: calc(var(--hud-top, 60px) + 34px); left: 50%; z-index: 6; padding: 7px 18px; transform: translateX(-50%); }
+
+.delve-open strong { display: block; font-size: 13px; font-weight: normal; color: #7a2f16; }
+.delve-perk { margin: 0; font-size: 12px; color: #6b4c2a; }
+.delve-perk b { font-weight: normal; color: #3f2412; }
+.delve-class { font-size: 12.5px; line-height: 1.4; }
+.delve-class p { margin: 4px 0; }
+.delve-class .up b { color: #2f5a1c; }
+.delve-class .down b { color: #852818; }
+.delve-skill { margin-right: 14px; white-space: nowrap; }
+.delve-skill i { font-style: normal; }
+.delve-party-foot .good, .delve-place .good { color: #a6d89c; }
+.delve-party-foot .bad, .delve-place .bad { color: #f0a091; }
+.parchment .delve-place .good { color: #2f5a1c; }
+.parchment .delve-place .bad { color: #852818; }

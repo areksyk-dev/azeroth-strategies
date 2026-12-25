@@ -1,3 +1,4 @@
+import { isBossCompany } from "../../core/sim/foes";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
@@ -716,6 +717,10 @@ function kitClip(act: Action, variant: Variant, cue: number, k: number): Clip | 
   }
 }
 
+/** A single boss is one figure, a head above everybody, however many "wounds" the simulation counts. */
+const BOSS_SIZE = 2.6;
+const figures = (r: ViewRegiment, men: number) => (isBossCompany(r.company.id) ? Math.min(1, Math.ceil(men - 0.5)) : men);
+
 export function Regiments({ field, regs, placements, result, play, own, onGrab, onHover }: {
   field: Field;
   regs: ViewRegiment[];
@@ -753,11 +758,11 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
   const soldiers = useMemo(() => {
     const out = {} as Record<string, Soldier[]>;
     regs.forEach((r, i) => {
-      const slots = formation(looks[i], r.men);
+      const slots = formation(looks[i], figures(r, r.men));
       const order = slots.map((_, k) => k).sort((a, b) => hash(i * 31 + a, 5) - hash(i * 31 + b, 5));
       const rank: number[] = new Array(slots.length);
       order.forEach((k, n) => (rank[k] = n));
-      slots.forEach((_, k) => (out[groupOf[i]] ??= []).push({ reg: i, k, jx: (hash(k, i + 7) - 0.5) * 0.4, jz: (hash(i + 3, k) - 0.5) * 0.45, pace: 0.85 + hash(k * 3, i) * 0.3, rank: rank[k], phase: hash(i, k) * 10, size: 0.94 + hash(k * 7, i + 1) * 0.1, x: 0, z: 0, yaw: 0, placed: false, diedAt: -1, fallYaw: (hash(k, i) - 0.5) * 1.2 }));
+      slots.forEach((_, k) => (out[groupOf[i]] ??= []).push({ reg: i, k, jx: (hash(k, i + 7) - 0.5) * 0.4, jz: (hash(i + 3, k) - 0.5) * 0.45, pace: 0.85 + hash(k * 3, i) * 0.3, rank: rank[k], phase: hash(i, k) * 10, size: isBossCompany(r.company.id) ? BOSS_SIZE : 0.94 + hash(k * 7, i + 1) * 0.1, x: 0, z: 0, yaw: 0, placed: false, diedAt: -1, fallYaw: (hash(k, i) - 0.5) * 1.2 }));
     });
     return out;
   }, [regs, looks, groupOf]);
@@ -829,9 +834,9 @@ export function Regiments({ field, regs, placements, result, play, own, onGrab, 
     lastT.current = t;
     const time = clock.elapsedTime;
     const now = regs.map((r, i) => {
-      if (!result) return { x: placements[i].x, y: placements[i].y, men: r.men, state: 0 };
+      if (!result) return { x: placements[i].x, y: placements[i].y, men: figures(r, r.men), state: 0 };
       const s = sample(frames, t, i);
-      return { x: s[0], y: s[1], men: s[2], state: s[4] };
+      return { x: s[0], y: s[1], men: figures(r, s[2]), state: s[4] };
     });
     // Each company faces its nearest standing enemy; a broken one turns its back.
     const face = now.map((a, i) => {

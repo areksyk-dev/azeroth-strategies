@@ -15,8 +15,10 @@ export interface CameraFocus {
  * cursor, WASD/arrows pan, Home recentres. Distance is clamped; the look-at
  * point stays inside the map.
  */
-export function CameraRig({ size, focus, active = true, regional = false, onZoomIn, onZoomOut, aerial = false, initialView, minDistance }: {
+export function CameraRig({ size, origin = [0, 0], focus, active = true, regional = false, onZoomIn, onZoomOut, aerial = false, initialView, minDistance }: {
   size: Vec2;
+  /** North-west corner of the map. */
+  origin?: Vec2;
   focus?: CameraFocus;
   active?: boolean;
   regional?: boolean;
@@ -28,13 +30,14 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
   minDistance?: number;
 }) {
   const { camera, gl } = useThree();
-  const target = useRef(new THREE.Vector3(initialView?.x ?? size[0] / 2, 0, initialView?.z ?? size[1] / 2));
+  const target = useRef(new THREE.Vector3(initialView?.x ?? origin[0] + size[0] / 2, 0, initialView?.z ?? origin[1] + size[1] / 2));
   const initialDistance = Math.max(...size) * (regional ? 1.65 : 0.75);
   const dist = useRef(initialView?.distance ?? initialDistance);
   const goal = useRef({ x: target.current.x, z: target.current.z, d: dist.current });
   const keys = useRef(new Set<string>());
   const minD = minDistance ?? (regional ? 24 : 120);
-  const maxD = Math.max(minD, Math.max(...size) * (regional ? 2 : 1.4));
+  // Far enough to see the whole map: a wide one fits a wide screen, so its width counts for less.
+  const maxD = Math.max(minD, regional ? Math.max(...size) * 2 : Math.max(size[0] * (size[0] > size[1] ? 1 : 1.4), size[1] * 1.4));
 
   useEffect(() => {
     if (!focus) return;
@@ -97,7 +100,7 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
       if ((e.target as HTMLElement)?.tagName === "INPUT") return;
       keys.current.add(e.key.toLowerCase());
       if (e.key === "Home") {
-        goal.current = { x: size[0] / 2, z: size[1] / 2, d: initialDistance };
+        goal.current = { x: origin[0] + size[0] / 2, z: origin[1] + size[1] / 2, d: initialDistance };
       }
     };
     const ku = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
@@ -119,7 +122,7 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
       window.removeEventListener("keyup", ku);
       keys.current.clear();
     };
-  }, [camera, gl, size[0], size[1], active, initialDistance, minD, maxD, onZoomIn, onZoomOut]);
+  }, [camera, gl, size[0], size[1], origin[0], origin[1], active, initialDistance, minD, maxD, onZoomIn, onZoomOut]);
 
   useFrame((_, dt) => {
     if (!active) return;
@@ -129,8 +132,8 @@ export function CameraRig({ size, focus, active = true, regional = false, onZoom
     if (k.has("s") || k.has("arrowdown")) goal.current.z += speed;
     if (k.has("a") || k.has("arrowleft")) goal.current.x -= speed;
     if (k.has("d") || k.has("arrowright")) goal.current.x += speed;
-    goal.current.x = THREE.MathUtils.clamp(goal.current.x, 0, size[0]);
-    goal.current.z = THREE.MathUtils.clamp(goal.current.z, 0, size[1]);
+    goal.current.x = THREE.MathUtils.clamp(goal.current.x, origin[0], origin[0] + size[0]);
+    goal.current.z = THREE.MathUtils.clamp(goal.current.z, origin[1], origin[1] + size[1]);
     const s = 1 - Math.pow(0.0005, dt);
     target.current.x += (goal.current.x - target.current.x) * s;
     target.current.z += (goal.current.z - target.current.z) * s;

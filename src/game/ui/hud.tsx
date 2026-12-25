@@ -1,5 +1,5 @@
 import { formatPower } from "../../core/battle/profiles";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { WildsSection } from "./WildsPanel";
 import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
 import { researchBag } from "../../core/data/research";
@@ -10,7 +10,9 @@ import { regionCenter } from "../../core/geo/geometry";
 import type { GameState, Project } from "../../core/sim/state";
 import type { MapMenu, MapMode } from "../map/MapView";
 import { resourceSites, resourceStatus } from "../location/resourceSites";
+import { partyStatus } from "./DelvePanel";
 import { Icon } from "./Icon";
+import { EnclaveSection } from "./EnclaveSection";
 import { ResourceLedger } from "./ResourceLedger";
 import { unitIconTexture } from "../map/meshes";
 import { ArmyPortrait, HeroPortrait } from "./Portraits";
@@ -68,11 +70,14 @@ export const LEFT_TABS: { id: string; name: string; icon: string; ready: boolean
   { id: "tech", name: "Technologie", icon: "book", ready: true },
   { id: "traditions", name: "Tradycje", icon: "banner", ready: false },
   { id: "armies", name: "Armie", icon: "sword", ready: true },
-  { id: "fleets", name: "Floty", icon: "ship", ready: false },
+  { id: "fleets", name: "Floty", icon: "ship", ready: true },
   { id: "heroes", name: "Bohaterowie", icon: "helm", ready: true },
+  { id: "delves", name: "Dungeony", icon: "gate", ready: true },
+  { id: "raids", name: "Rajdy", icon: "torch", ready: true },
+  { id: "hunt", name: "Łowy", icon: "skull", ready: true },
   { id: "diplomacy", name: "Dyplomacja", icon: "dove", ready: true },
   { id: "politics", name: "Polityka", icon: "people", ready: true },
-  { id: "trade", name: "Handel", icon: "crate", ready: false },
+  { id: "trade", name: "Handel", icon: "crate", ready: true },
   { id: "espionage", name: "Szpiegostwo", icon: "eye", ready: false },
   { id: "chronicle", name: "Kronika", icon: "scroll", ready: true },
 ];
@@ -161,7 +166,7 @@ export function Occupations({ data, workforce, onPriority }: { data: GameData; w
   );
 }
 
-export function RegionPanel({ data, state, engine, id, selectedCity, onClose, onCommand, selectedUnit }: { data: GameData; state: GameState; engine: Engine; id: Id; selectedCity?: Id | null; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null }) {
+export function RegionPanel({ data, state, engine, id, selectedCity, onClose, onCommand, selectedUnit, onOpenRaid }: { data: GameData; state: GameState; engine: Engine; id: Id; selectedCity?: Id | null; onClose: () => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; selectedUnit?: number | null; onOpenRaid?: (raid: Id) => void }) {
   const region = data.world.regions.find((r) => r.id === id);
   if (!region) return null;
   const terrain = data.content.terrains.find((t) => t.id === region.terrain);
@@ -180,6 +185,8 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
   }
   return (
     <Panel title={region.name} kind="Podregion" crumbs={[continent?.name, area?.name, terrain?.name ?? region.terrain].filter((x): x is string => !!x)} parchment onClose={onClose}>
+      {region.note && <p>{region.note}</p>}
+      {area?.climate && <p className="muted tiny">{area.name}: {area.climate}</p>}
       <div className="kv">
         <span>Miejsca w podregionie</span>
         <b>{cities.length}</b>
@@ -201,13 +208,13 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
       {terrain?.impassable && <p className="muted">Teren nie do przebycia.</p>}
       {!terrain?.impassable &&
         cities.map((c) => (
-          <CityBlock key={c.id} data={data} state={state} engine={engine} city={c.id} main={c.id === center?.id} known={seen.has(c.id)} selected={c.id === selectedCity} selectedUnit={selectedUnit} onCommand={onCommand} recipes={recipes} workplaces={workforce.places.filter((place) => place.city === c.id)} />
+          <CityBlock key={c.id} data={data} state={state} engine={engine} city={c.id} main={c.id === center?.id} known={seen.has(c.id)} selected={c.id === selectedCity} selectedUnit={selectedUnit} onCommand={onCommand} onOpenRaid={onOpenRaid} recipes={recipes} workplaces={workforce.places.filter((place) => place.city === c.id)} />
         ))}
     </Panel>
   );
 }
 
-function CityBlock({ data, state, engine, city, main, known, selected, selectedUnit, onCommand, recipes, workplaces }: { data: GameData; state: GameState; engine: Engine; city: Id; main: boolean; known: boolean; selected: boolean; selectedUnit?: number | null; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; recipes: RecipeStatus[]; workplaces: Workplace[] }) {
+function CityBlock({ data, state, engine, city, main, known, selected, selectedUnit, onCommand, onOpenRaid, recipes, workplaces }: { data: GameData; state: GameState; engine: Engine; city: Id; main: boolean; known: boolean; selected: boolean; selectedUnit?: number | null; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onOpenRaid?: (raid: Id) => void; recipes: RecipeStatus[]; workplaces: Workplace[] }) {
   const me = state.player;
   const def = data.world.settlements.find((s) => s.id === city)!;
   const cs = state.cities[city];
@@ -233,7 +240,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
         <div className="kv">
           <span>Właściciel</span>
           <b>{owner ? <><span className="chip" style={{ background: owner.color }} /> {owner.name}</> : "nikt"}</b>
-          {owner && !crossroads && <><span>Posterunek</span><b>{level ? `${level.name} (poz. ${level.level})` : "brak"}</b></>}
+          {owner && !crossroads && <><span>Posterunek</span><b>{level ? `${engine.races.outpostName(cs.owner ?? me, level.level)} (poz. ${level.level})` : "brak"}</b></>}
           {mine && !crossroads && <><span>Ludność</span><b>{engine.popOf(city)} / {engine.housing(city)}</b></>}
           <span>Rozpoznanie</span>
           <b>{surveyed ? "pełne" : "tylko z daleka"}</b>
@@ -248,11 +255,15 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
               <h4>Źródła badań</h4>
               <ul className="list compact">
                 {researchSites.map((site, index) => <li key={index}>
-                  <span>{site.building ? data.content.buildings.find((building) => building.id === site.building)?.name : "Badania lokalne"}</span>
+                  <span>{site.building ? data.content.buildings.find((building) => building.id === engine.races.building(me, site.building!))?.name : "Badania lokalne"}</span>
                   <span><Cost bag={researchBag(site.income!)} data={data} /> / mies.</span>
                 </li>)}
               </ul>
             </section>
+          )}
+          {engine.enclaves.at(city) && <EnclaveSection data={data} engine={engine} enclave={engine.enclaves.at(city)!} onCommand={onCommand} compact />}
+          {engine.portIncome(city) && (
+            <p><Icon name="anchor" size={14} /> <b>{engine.harbor(city)!.size === 2 ? "Wielki port handlowy" : "Port morski"}</b> · stały dochód właściciela, bez budynków i załogi: <Cost bag={engine.portIncome(city)!} data={data} /> / mies.</p>
           )}
           <div className="muted tiny">Złoża (każde wymaga budynku, który zbudują budowniczowie):</div>
           <ul className="list compact">
@@ -287,7 +298,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
           <h4>Punkty zainteresowania</h4>
           <ul className="list compact">
             {points.map((point) => {
-              const b = data.content.buildings.find((x) => x.id === point.building);
+              const b = point.building && data.content.buildings.find((x) => x.id === engine.races.building(me, point.building!)) || undefined;
               const recipe = b?.recipe;
               const built = !!b && cs.buildings.includes(b.id);
               const active = recipes.find((r) => r.city === city && r.building === b?.id);
@@ -344,7 +355,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
         <>
           <div className="muted tiny">Budynki miejskie (zbudują je budowniczowie):</div>
           <ul className="list compact">
-            {data.content.buildings.filter((b) => b.trains).map((b) => {
+            {engine.races.buildings(me).filter((b) => b.trains).map((b) => {
               const built = cs.buildings.includes(b.id);
               const inProgress = projects.find((p) => p.kind === "building" && p.building === b.id);
               return (
@@ -363,7 +374,7 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
         </>
       )}
       {known && !surveyed && <p className="muted tiny">Wyślij zwiadowców, aby odkryć złoża, anomalie, lochy i punkty zainteresowania.</p>}
-      {known && <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} />}
+      {known && <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} onOpenRaid={onOpenRaid} />}
       <div className="actions">
         {selectedUnit != null && known && (
           <ActionButton label="Wyślij tu zaznaczony oddział" result={engine.canMove(me, selectedUnit, city)} onClick={() => onCommand({ type: "move", faction: me, unit: selectedUnit, city })}>
@@ -375,14 +386,14 @@ function CityBlock({ data, state, engine, city, main, known, selected, selectedU
             <Cost bag={data.content.rules.survey.cost} data={data} have={have} /> · po drodze
           </ActionButton>
         )}
-        {projects.filter((p) => p.kind !== "building").map((p) => <ProjectRow key={p.id} p={p} data={data} queued={engine.isProjectQueued(me, p)} paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes("barracks")} onCancel={() => onCommand({ type: "cancel", faction: me, project: p.id })} />)}
+        {projects.filter((p) => p.kind !== "building").map((p) => <ProjectRow key={p.id} p={p} data={data} queued={engine.isProjectQueued(me, p)} paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes(engine.races.building(state.player, "barracks"))} onCancel={() => onCommand({ type: "cancel", faction: me, project: p.id })} />)}
         {known && surveyed && !cs.owner && (
           <ActionButton label={crossroads ? "Zajmij skrzyżowanie" : `Załóż posterunek: ${def.name}`} result={engine.canClaim(me, city)} onClick={() => onCommand({ type: "claim", faction: me, city })}>
             <Cost bag={engine.outpostCost(me, city)} data={data} have={have} /> · {data.content.rules.outpost.days} dni
           </ActionButton>
         )}
         {mine && nextLevel && !crossroads && (
-          <ActionButton label={`Rozbuduj: ${nextLevel.name}`} result={engine.canUpgrade(me, city)} onClick={() => onCommand({ type: "upgrade", faction: me, city })}>
+          <ActionButton label={`Rozbuduj: ${engine.races.outpostName(me, nextLevel.level)}`} result={engine.canUpgrade(me, city)} onClick={() => onCommand({ type: "upgrade", faction: me, city })}>
             <Cost bag={nextLevel.upgradeCost} data={data} have={have} /> · {nextLevel.upgradeDays} dni
           </ActionButton>
         )}
@@ -401,7 +412,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek", clearLand: "Przygotowanie terenu" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean; paused?: boolean }) {
   const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
@@ -451,10 +462,11 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
         {myUnits.map((u) => {
           const destination = u.route.at(-1) ?? u.leg?.to;
           const where = data.world.settlements.find((c) => c.id === (destination ?? u.at))?.name ?? "";
+          const scouts = u.kind === "scout" && engine.delves.of(u.faction) ? partyStatus(engine, u) : undefined;
           return (
             <button key={u.id} className={"ol-row" + (selectedUnits.includes(u.id) ? " sel" : "")} onClick={() => onSelectUnit(selectedUnits.length === 1 && selectedUnits[0] === u.id ? null : u.id)}>
               <span>{u.name}</span>
-              <span className="muted tiny">{destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`}</span>
+              <span className="muted tiny">{scouts ?? engine.raids.busy(u) ?? (destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`)}</span>
             </button>
           );
         })}
@@ -478,11 +490,10 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
       <Section id="territory" title="Terytorium" count={owned.length}>
         {owned.map((c) => {
           const def = data.world.settlements.find((x) => x.id === c)!;
-          const lvl = data.content.rules.outpostLevels.find((l) => l.level === state.cities[c].level);
           return (
             <button key={c} className="ol-row" onClick={() => onFocus(c)}>
               <span>{def.name}</span>
-              <span className="muted tiny">{lvl?.name}</span>
+              <span className="muted tiny">{engine.races.outpostName(state.player, state.cities[c].level)}</span>
             </button>
           );
         })}
@@ -492,7 +503,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
         {me.projects.map((p) => (
           <ProjectRow key={p.id} p={p} data={data}
             queued={engine.isProjectQueued(me.id, p)}
-            paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes("barracks")}
+            paused={p.kind === "company" && state.cities[p.city]?.suspendedBuildings?.includes(engine.races.building(state.player, "barracks"))}
             onFocus={() => onFocus(p.city)} onCancel={() => onCommand({ type: "cancel", faction: state.player, project: p.id })} />
         ))}
       </Section>
@@ -507,7 +518,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
                 <span>
                   <span className="chip" style={{ background: f.color }} /> {f.name}
                 </span>
-                <span className="muted tiny">{n} miast</span>
+                <span className="muted tiny">{f.enclave ? "neutralna enklawa" : `${n} miast`}</span>
               </button>
             );
           })}
@@ -550,6 +561,8 @@ export function RealmPanel({ data, state, engine, onClose }: { data: GameData; s
   return (
     <Panel title={fdef.name} kind="Państwo" parchment onClose={onClose}>
       <div className="kv">
+        {fdef.race && <><span>Lud</span>
+        <b>{engine.races.of(state.player)?.name}{engine.races.clan(state.player) && ` · klan ${engine.races.clan(state.player)!.name}`}</b></>}
         <span>Stolica</span>
         <b>{data.world.settlements.find((c) => c.id === engine.capitalCity(state.player))?.name}</b>
         <span>Miasta w posiadaniu</span>
@@ -605,7 +618,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
   onClose: () => void;
 }) {
   const me = state.player;
-  type Item = { label: string; sub?: string; result: { ok: boolean; reason?: string }; run: () => void };
+  type Item = { label: string; sub?: string; result: { ok: boolean; reason?: string; warning?: string }; run: () => void };
   const items: Item[] = [];
   let title = "";
   if (menu.unit != null) {
@@ -673,6 +686,10 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
         run: () => onCommand({ type: "moveGroup", faction: me, units: selectedUnits, city: id }),
       });
     } else if (sel) {
+      if (engine.harbor(id) && engine.harbor(sel.at) && sel.at !== id && !sel.leg) {
+        const way = engine.naval.crossing(me, sel.id, id);
+        items.push({ label: "Przepraw się morzem", sub: way.ok ? `${way.days} dni, statki transportowe: ${way.need}` : undefined, result: way, run: () => onCommand({ type: "sail", faction: me, unit: sel.id, city: id }) });
+      }
       items.push({ label: "Idź tutaj", result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
       if (sel.kind === "scout") {
         items.unshift({ label: "Zbadaj", sub: "rozpoznanie złóż i anomalii", result: known ? engine.canSurvey(me, id, sel.id) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: sel.id }) });
@@ -715,6 +732,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
           <button key={i} className="ctx-item" disabled={!it.result.ok} title={it.result.reason} onClick={() => (it.run(), onClose())}>
             <span>{it.label}</span>
             {(it.sub || (!it.result.ok && it.result.reason)) && <span className="tiny muted">{!it.result.ok ? it.result.reason : it.sub}</span>}
+            {it.result.ok && it.result.warning && <span className="tiny ctx-warning">{it.result.warning}</span>}
           </button>
         ))}
       </div>
@@ -733,7 +751,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   const dest = data.world.settlements.find((c) => c.id === (u.route.at(-1) ?? u.leg?.to));
   const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
   const occ = engine.war.occupation(u.id);
-  const status = dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`;
+  const status = u.kind === "scout" && mine && engine.delves.of(me) ? partyStatus(engine, u) : engine.raids.busy(u) ?? (dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`);
   const cs = state.cities[u.at];
   const standing = !u.leg && !u.route.length;
   type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };
@@ -753,9 +771,9 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
       }
     }
     if (u.kind === "army" && standing && cs?.owner && cs.owner !== me && !engine.war.occupation(u.id)) {
-      acts.push({ label: `Zajmij miasto: ${here?.name ?? ""}`, sub: `${engine.war.occupyDays(u.at)} dni postoju, bez wrogich oddziałów w mieście`, res: engine.war.canOccupy(me, u.id), run: () => onCommand({ type: "occupy", faction: me, unit: u.id }) });
+      acts.push({ label: `Zajmij miasto: ${here?.name ?? ""}`, sub: `${engine.war.occupyDays(u.at, u)} dni postoju, bez wrogich oddziałów w mieście`, res: engine.war.canOccupy(me, u.id), run: () => onCommand({ type: "occupy", faction: me, unit: u.id }) });
     }
-    acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+    if (!u.leg?.sea) acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
     const home = engine.homeCity(me);
     if (home) acts.push({ label: "Wróć do stolicy", res: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
   }
@@ -780,8 +798,34 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
             {(a.sub || (!a.res.ok && a.res.reason)) && <span className="tiny muted">{!a.res.ok ? a.res.reason : a.sub}</span>}
           </button>
         ))}
+        {mine && standing && engine.harbor(u.at) && u.kind !== "raiders" && <SeaCrossing key={`${u.id}:${u.at}`} engine={engine} unit={u.id} at={u.at} onCommand={onCommand} />}
         <button className="ctx-item" onClick={onClose}><span>Odznacz (Esc)</span></button>
       </div>
+    </div>
+  );
+}
+
+/** Crossing the sea from the port a party stands in: pick a port, see the days, set sail. */
+function SeaCrossing({ engine, unit, at, onCommand }: { engine: Engine; unit: number; at: Id; onCommand: (c: Parameters<Engine["apply"]>[0]) => void }) {
+  const me = engine.state.player;
+  const [to, setTo] = useState("");
+  const from = engine.cityById.get(at)!.pos;
+  const ports = Object.keys(engine.content.naval?.harbors ?? {}).filter((id) => id !== at && engine.cityById.has(id))
+    .map((id) => { const c = engine.cityById.get(id)!; return { id, name: c.name, own: engine.ownerOf(id) === me, d: Math.hypot(c.pos[0] - from[0], c.pos[1] - from[1]) }; })
+    .sort((a, b) => Number(b.own) - Number(a.own) || a.d - b.d);
+  // The course is looked up on the sea chart, so only for the chosen port and only when something about it changes.
+  const lent = engine.naval.portsOf(me).map((c) => JSON.stringify(engine.naval.port(c).ships)).join();
+  const way = useMemo(() => (to ? engine.naval.crossing(me, unit, to) : undefined), [to, unit, me, lent]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="up-sea">
+      <label>Przepraw morzem do<select value={to} onChange={(e) => setTo(e.currentTarget.value)}>
+        <option value="">wybierz port</option>
+        {ports.map((p) => <option key={p.id} value={p.id}>{p.name}{p.own ? " (Twój)" : ""}</option>)}
+      </select></label>
+      {way && <button className="ctx-item" disabled={!way.ok} title={way.reason} onClick={() => onCommand({ type: "sail", faction: me, unit, city: to })}>
+        <span>Wejść na pokład</span><span className="tiny muted">{way.ok ? `${way.days} dni, statki transportowe: ${way.need}` : way.reason}</span>
+        {way.warning && <span className="tiny neg">{way.warning}</span>}
+      </button>}
     </div>
   );
 }

@@ -33,7 +33,10 @@ export function ResourceLedger({ engine, onOpenDiplomacy }: { engine: Engine; on
   const activeTrigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const faction = engine.state.factions[engine.state.player];
-  const resources = engine.content.resources.filter((resource) => resource.topBar);
+  // A raw material this people has no use for shows up once it is in the stores or on its way there.
+  const race = engine.races.id(faction.id);
+  const resources = engine.content.resources.filter((resource) => resource.topBar
+    && (!resource.usedBy || resource.usedBy.includes(race) || faction.resources[resource.id] || faction.income[resource.id]));
   const selected = resources.find((resource) => resource.id === opened);
   const preview = hovered && resources.find((resource) => resource.id === hovered.id);
   const envoyLimit = engine.diplomacy.envoys(faction.id);

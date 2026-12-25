@@ -2,11 +2,17 @@ import { useMemo, type ReactNode } from "react";
 import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
+import type { MonsterDef } from "../../core/data/wilds";
+import { isElder } from "../../core/data/spoils";
+import { Cost } from "./hud";
 import { wildBadgeTexture, type WildBadge } from "../map/wildIcons";
+import { raidState } from "./raids/RaidPanel";
+import { RaidScene } from "./raids/RaidScene";
+import { DungeonCard } from "./DelvePanel";
 import "./wilds.css";
 
 /** The map badge as a small picture, so the panel speaks the same visual language as the map. */
-function Badge({ kind, power }: { kind: WildBadge; power?: number }) {
+export function Badge({ kind, power }: { kind: WildBadge; power?: number }) {
   const src = useMemo(() => (wildBadgeTexture(kind, power).tex.image as HTMLCanvasElement).toDataURL(), [kind, power]);
   return <img className="wild-badge" src={src} alt="" />;
 }
@@ -21,21 +27,32 @@ function Act({ label, result, onClick, children }: { label: string; result: { ok
   );
 }
 
+/** What an army of this many times the foe's power may expect (scripts/spoils/trials.ts). */
+export const oddsWord = (ratio: number) => (ratio < 0.85 ? "raczej porażka" : ratio < 1.15 ? "rzut monetą" : ratio < 1.5 ? "szansa na krwawe zwycięstwo" : "powinno wystarczyć");
+
+function FoeState({ engine, monster }: { engine: Engine; monster: MonsterDef }) {
+  const w = engine.state.wilds, wound = w?.wounds?.[monster.id] ?? 0;
+  const lines = [w?.roused?.includes(monster.id) && "Rozjuszony śmiercią innego bossa: silniejszy i wrogi.", wound > 0.02 && `Ranny: brakuje mu ${Math.round(wound * 100)}% siły.`].filter(Boolean);
+  return lines.length ? <p className="wild-foe-state">{lines.join(" ")}</p> : null;
+}
+
 /**
- * What lives at a place besides its people: rare monsters, a bandit camp, a dig site,
+ * What lives at a place besides its people: rare monsters, a bandit camp, a dungeon,
  * and whether bandits plundered it. Shown in the subregion panel and in a held town's panel.
  */
-export function WildsSection({ data, engine, city, onCommand }: { data: GameData; engine: Engine; city: Id; onCommand: (c: Command) => void }) {
+export function WildsSection({ data, engine, city, onCommand, onOpenRaid }: { data: GameData; engine: Engine; city: Id; onCommand: (c: Command) => void; onOpenRaid?: (raid: Id) => void }) {
   const me = engine.state.player;
   const wilds = engine.wilds;
   const monsters = wilds.monstersAt(city);
   const camp = wilds.campAt(city);
   const plundered = engine.state.wilds?.plundered[city];
   const dungeon = wilds.dungeonAt(city);
-  const dig = dungeon ? engine.state.factions[me].digs?.[dungeon.id] : undefined;
+  const found = dungeon ? engine.delves.of(me)?.places[dungeon.id] : undefined;
   const armies = engine.armiesAt(me, city);
+  const joined = armies.reduce((a, u) => a + engine.armyPower(u), 0);
   const best = armies.reduce((a, u) => Math.max(a, engine.armyPower(u)), 0);
-  if (!monsters.length && !camp && !plundered && !dig) return null;
+  const raids = engine.raids.raidsAt(city);
+  if (!raids.length && !monsters.length && !camp && !plundered && !found) return null;
   const armyNote = armies.length ? `najsilniejsza armia na miejscu: ⚔ ${best}` : "brak armii na miejscu";
 
   return (
@@ -56,63 +73,41 @@ export function WildsSection({ data, engine, city, onCommand }: { data: GameData
       })()}
       {monsters.map((m) => (
         <article key={m.id} className={`wild-card ${m.hostile ? "wild-hostile" : "wild-neutral"}`}>
-          <header><Badge kind={m.hostile ? "hostile" : "neutral"} power={m.strength} /><div><b>{m.name}</b><small>rzadki potwór · {m.hostile ? "wrogi: blokuje założenie posterunku" : "neutralny"}</small></div></header>
+          <header><Badge kind={isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral"} power={m.strength} /><div><b>{m.name}</b><small>{
+            isElder(m) ? (m.wakesAfter ? "pradawny" : "władca krainy") : m.pack ? "mniejszy przeciwnik · napada na każdą armię, która tu wejdzie" : `boss · ${m.hostile ? "wrogi: blokuje założenie posterunku" : "neutralny"}`
+          }</small></div></header>
           <p>{m.description}</p>
-          <Act label="Zabij potwora" result={wilds.canSlay(me, m.id)} onClick={() => onCommand({ type: "slay", faction: me, monster: m.id })}>
-            moc ⚔ {m.strength} · {armyNote} · {Math.round((data.content.wilds?.slayEventChance ?? 0.5) * 100)}% szans na wydarzenie
-          </Act>
+          <FoeState engine={engine} monster={m} />
+          {m.pack
+            ? <p>Bitwa zaczyna się od razu po wejściu armii. Rozbity przeciwnik wraca po {engine.spoils.def?.rules.packReturn} miesiącach, jeśli nikt nie zajmie tej ziemi.</p>
+            : <>
+              <Act label={isElder(m) ? "Rzuć wyzwanie" : "Zaatakuj bossa"} result={wilds.canSlay(me, m.id)} onClick={() => onCommand({ type: "slay", faction: me, monster: m.id })}>
+                moc ⚔ {m.strength} · {armies.length ? `Twoje armie: ⚔ ${joined}, ${oddsWord(joined / m.strength)}` : "brak armii na miejscu"}
+              </Act>
+              <p className="tiny">Po zwycięstwie zawsze czeka wydarzenie. Pokonany boss znika na zawsze.</p>
+            </>}
         </article>
       ))}
-      {dungeon && dig && <DigCard engine={engine} dungeonId={dungeon.id} onCommand={onCommand} />}
+      {raids.map((r) => (
+        <article key={r.id} className="wild-card raid-card"><RaidScene theme={r.theme} still />
+          <header><Badge kind="raid" power={r.power} /><div><b>{r.name}</b><small>rajd dla armii · {raidState(engine, r).word}</small></div></header>
+          <p>{r.tagline}</p>
+          {onOpenRaid && <button type="button" className="action" onClick={() => onOpenRaid(r.id)}><span className="action-label">Otwórz okno rajdu</span><span className="action-cost">sugerowana moc na pierwszego bossa ⚔ {r.power}</span></button>}
+        </article>
+      ))}
+      {dungeon && found && <DungeonCard engine={engine} dungeon={dungeon} onCommand={onCommand} />}
     </div>
   );
 }
 
-function DigCard({ engine, dungeonId, onCommand }: { engine: Engine; dungeonId: Id; onCommand: (c: Command) => void }) {
-  const me = engine.state.player;
-  const wilds = engine.wilds;
-  const d = wilds.dungeons.find((x) => x.id === dungeonId)!;
-  const dig = engine.state.factions[me].digs![d.id];
-  const current = wilds.currentStage(me, d);
-  const done = !current;
-  const days = wilds.stageDays(me, d);
-  const working = current ? wilds.working(me, d, dig, current) : false;
-  const scout = engine.state.units.find((u) => u.id === dig.unit);
-  return (
-    <article className="wild-card wild-dig">
-      <header><Badge kind={done ? "digDone" : "dig"} /><div><b>{d.name}</b><small>wykopaliska · etap {Math.min(dig.stage + 1, dig.plan.length)} z {dig.plan.length}{done ? " · zbadane" : ""}</small></div></header>
-      <p>{d.description}</p>
-      <ol className="dig-stages">
-        {dig.plan.map((id, i) => {
-          const s = wilds.stage(d, id)!;
-          if (i < dig.stage) return <li key={id} className="dig-done">✓ {s.title}</li>;
-          if (i > dig.stage) return <li key={id} className="dig-next">Etap {i + 1}: ???</li>;
-          return (
-            <li key={id} className="dig-now">
-              <b>{s.title}</b>{s.raid ? <span className="dig-raid"> · rajd: armia o mocy ⚔ {s.raid}</span> : null}
-              <p>{s.text}</p>
-              <div className="dig-bar"><div style={{ width: `${Math.round((dig.progress / Math.max(1, days)) * 100)}%` }} /></div>
-              <small>{dig.progress} / {days} dni · {working ? (s.raid ? "armia szturmuje" : "zwiadowcy kopią") : s.raid ? `czeka na armię o mocy ${s.raid}` : scout ? (scout.leg || scout.route.length ? `${scout.name} w drodze` : `${scout.name} poza wykopaliskiem`) : "nikt nie pracuje"}</small>
-            </li>
-          );
-        })}
-      </ol>
-      {current && !current.raid && (
-        <Act label={scout ? "Wróć do wykopalisk / zmień zwiadowców" : "Wyślij zwiadowców na wykopaliska"} result={wilds.canExcavate(me, d.id)} onClick={() => onCommand({ type: "excavate", faction: me, dungeon: d.id })}>
-          etap trwa ok. {days} dni na miejscu · doświadczony przywódca kopie szybciej
-        </Act>
-      )}
-    </article>
-  );
-}
-
 /** Event pop-ups (as in Stellaris): one at a time, the oldest first, until the player reads them. */
-export function EventPopup({ data, engine, onCommand, onFocus, onBattle }: { data: GameData; engine: Engine; onCommand: (c: Command) => void; onFocus: (city: Id) => void; onBattle?: (record: number) => void }) {
+export function EventPopup({ data, engine, onCommand, onFocus, onBattle, onSeaBattle }: { data: GameData; engine: Engine; onCommand: (c: Command) => void; onFocus: (city: Id) => void; onBattle?: (record: number) => void; onSeaBattle?: (record: number) => void }) {
   const me = engine.state.player;
   const notices = engine.state.factions[me]?.notices ?? [];
   const n = notices[0];
   if (!n) return null;
   const city = n.city ? data.world.settlements.find((s) => s.id === n.city) : undefined;
+  const deep = n.deep ? engine.races.event(me, n.deep) : undefined;
   return (
     <div className="wild-event-wrap">
       <div className="wild-event wframe" role="dialog" aria-label={n.title}>
@@ -122,11 +117,21 @@ export function EventPopup({ data, engine, onCommand, onFocus, onBattle }: { dat
           <p className="wild-event-text">{n.text}</p>
           {n.lines.length > 0 && <ul className="wild-event-lines">{n.lines.map((l, i) => <li key={i} className={l.startsWith("-") ? "neg" : l.startsWith("+") ? "pos" : ""}>{l}</li>)}</ul>}
         </div>
+        {deep && city && <div className="deep-options">{deep.options.map((option, index) => {
+          const check = engine.races.canChoose(me, deep, index);
+          return <button type="button" className="btn" key={option.label} disabled={!check.ok} title={check.reason} autoFocus={index === 0}
+            onClick={() => onCommand({ type: "deepChoice", faction: me, notice: n.id, option: index })}>
+            <b>{option.label}{option.risk && ` · ${Math.round(engine.races.optionChance(me, city.id, deep, index) * 100)}% szans`}</b>
+            <small>{option.hint}{option.cost && <> Koszt: <Cost bag={option.cost} data={data} have={engine.state.factions[me].resources} /></>}</small>
+          </button>;
+        })}</div>}
         <div className="wild-event-buttons">
           {city && <button type="button" className="btn wild-ghost" onClick={() => onFocus(city.id)}>Pokaż na mapie</button>}
           {n.battle != null && onBattle && engine.war.state.history.some((b) => b.id === n.battle) &&
             <button type="button" className="btn wild-ghost" onClick={() => onBattle(n.battle!)}>Zobacz bitwę</button>}
-          <button type="button" className="btn" autoFocus onClick={() => onCommand({ type: "dismiss", faction: me, notice: n.id })}>{n.button ?? "Rozumiem"}</button>
+          {n.seaBattle != null && onSeaBattle && engine.state.naval?.battles.some((b) => b.id === n.seaBattle) &&
+            <button type="button" className="btn" onClick={() => onSeaBattle(n.seaBattle!)}>Zobacz bitwę</button>}
+          {!deep && <button type="button" className="btn" autoFocus onClick={() => onCommand({ type: "dismiss", faction: me, notice: n.id })}>{n.button ?? "Rozumiem"}</button>}
         </div>
       </div>
     </div>

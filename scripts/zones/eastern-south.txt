@@ -1,0 +1,183 @@
+# a_region_13 | Twilight Highlands | hills | Chłodne wrzosowiska, ciężkie chmury i czerwone zachody nad pogiętymi skałami.
+Grim Batol|M|18,50|volcanic|Wykuta w górze twierdza o wielkich wrotach, z której sączy się żar.
+Highbank|p|82,82|hills|Portowy fort z kamienną groblą na południowym brzegu.
+Dragonmaw Port|p|86,36|hills|Osada z dębowych bali i smoczych kości nad zatoką.
+Thundermar|v|52,28|hills|Krasnoludzka wioska z gołębnikami gryfów na dachach.
+Kirthaven|v|64,16|hills|Zielone podwórza i kuźnia za pierścieniem skał.
+Bloodgulch|c|56,56|hills|Obóz wojenny w czerwonym wąwozie.
+Crushblow|w|50,82|barren|Ostrokół na południowym zboczu, pod ciągłym ostrzałem wiatru.
+Victor's Point|w|38,66|hills|Punkt widokowy na dolinę i drogę do twierdzy.
+Vermillion Redoubt|t|28,18|hills|Gniazdo czerwonych smoków między ciepłymi źródłami.
+Glopgut's Hollow|c|40,36|hills|Bagniste ogrze legowisko.
+Dunwald Ruins|r|50,68|hills|Zburzona wieś z kamiennymi kominami.
+The Gullet|m|36,48|hills|Długa jaskinia z żyłami obsydianu.
+Obsidian Forest|l|44,92|volcanic|Las czarnych, zeszklonych pni.
+The Black Breach|r|66,42|blasted|Pęknięcie w ziemi, z którego bije gorące powietrze.
+Firebeard's Patrol|v|62,68|farmland|Rodzinne zagrody jęczmienia wokół karczmy.
+Twilight Shore|c|78,58|hills|Kamienista plaża zasłana pławionym drewnem.
+Humboldt Conflagration|m|28,34|volcanic|Kopalnia, w której od lat pali się pokład węgla.
+> Grim Batol > Victor's Point > Dunwald Ruins > Firebeard's Patrol > Highbank
+> Victor's Point > Bloodgulch > Dragonmaw Port
+~ Bloodgulch > Thundermar > Kirthaven
+~ Dunwald Ruins > Crushblow
+^ 8,30 14,38 10,48 12,60
+^ 74,10 84,16 92,26
+^ 20,70 28,78 36,84
+!Hollowhorn|dragonkin|2100|Obsidian Forest|Smok o wydrążonych rogach, w których wiatr gra jak w piszczałkach.
+!Emberwright|elemental|1900|Humboldt Conflagration|Płonący górnik z żużla, który wciąż pogłębia szyb.
+* forge|Halls of Grim Batol|Grim Batol|Pod górą ciągną się hale kowali i smocze wylęgarnie, a żar nie wygasa od pokoleń.
+
+# a_region_11 | Wetlands | marsh | Ciepła, deszczowa delta z mokradłami, trzciną i mgłą schodzącą z gór.
+Menethil Harbor|M|18,62|marsh|Warowny port na grobli, wiecznie mokry od deszczu.
+Dun Modr|w|46,12|hills|Krasnoludzka strażnica przy wielkim moście.
+Thandol Span South|x|52,5|hills|Południowy przyczółek mostu nad cieśniną.
+Greenwarden's Grove|c|58,40|marsh|Suchy zagajnik z platformami strażników lasu.
+Whelgar's Excavation|q|36,48|hills|Głębokie wykopalisko z rusztowaniami i skamielinami.
+Angerfang Encampment|c|48,46|marsh|Orczy obóz z namiotami na palach.
+Ironbeard's Tomb|r|44,26|marsh|Kamienny grobowiec zapadający się w błoto.
+Direforge Hill|m|62,28|hills|Kuźnie ciemnych krasnoludów na nagim wzgórzu.
+Raptor Ridge|c|72,36|hills|Skalny grzbiet usłany skorupami jaj.
+The Green Belt|l|54,32|marsh|Zalany las z kładkami drwali.
+Mosshide Fen|c|64,64|marsh|Torfowisko pełne gnollich legowisk.
+Thelgen Rock|m|52,64|hills|Jaskinia pająków z dobrą rudą.
+Sundown Marsh|f|28,28|marsh|Pola ryżu wśród płytkich rozlewisk.
+Bluegill Marsh|c|18,40|marsh|Murlocze chaty na wybrzeżu.
+Black Channel Marsh|r|24,50|marsh|Czarne kanały pełne wraków łodzi.
+Dun Algaz|x|50,90|mountains|Tunele i mosty prowadzące w góry.
+> Thandol Span South > Dun Modr > Ironbeard's Tomb > Angerfang Encampment > Whelgar's Excavation > Menethil Harbor
+> Angerfang Encampment > Thelgen Rock > Dun Algaz
+~ Angerfang Encampment > Greenwarden's Grove > Raptor Ridge
+^ 26,92 38,84 44,92
+^ 60,90 72,84 84,88
+= Green Run|70,46 58,50 44,56 30,58 14,56
+!Mudmaw|aquatic|1250|Black Channel Marsh|Krokolisk, na którego grzbiecie wyrosły trzciny.
+!Foreman Ashbraid|humanoid|1400|Direforge Hill|Nadzorca, który brodę wiąże rozgrzanym drutem.
+
+# a_region_1_base | Dun Morogh | snow | Wieczna zima, ośnieżone świerki, zamarznięte jeziora i dym z krasnoludzkich kominów.
+Ironforge|C|66,34|snow|Stolica wykuta we wnętrzu góry wokół wielkiej kuźni.
+Kharanos|M|56,58|snow|Wieś z ciepłą karczmą na rozstaju głównych dróg.
+Anvilmar|w|28,78|snow|Kamienna sala rekrutów w osłoniętej dolinie.
+Coldridge Valley|v|22,88|snow|Biała kotlina z zagrodami i torem saneczkowym.
+Coldridge Pass|x|38,76|mountains|Tunel pod granią, oświetlony lampami górników.
+Gnomeregan|M|20,40|snow|Miasto gnomów pod ziemią, z włazami świecącymi na zielono.
+Brewnall Village|v|30,42|snow|Browary nad zamarzniętym jeziorem.
+Iceflow Lake|f|34,30|snow|Przeręble i chatki rybaków na grubym lodzie.
+Frostmane Hold|r|24,60|snow|Trolla jaskinia z totemami z lodu.
+The Grizzled Den|m|44,64|snow|Jaskinia białych stworów i żyła miedzi.
+Shimmer Ridge|c|42,42|snow|Grań o śniegu tak jasnym, że bolą oczy.
+Steelgrill's Depot|q|60,48|hills|Warsztaty machin i skład części.
+Misty Pine Refuge|l|66,60|snow|Leśna osada drwali wśród wysokich świerków.
+Amberstill Ranch|f|74,62|snow|Hodowla baranów z ciepłymi stajniami.
+Gol'Bolar Quarry|q|80,70|hills|Odkrywka granitu z rampami dla wozów.
+Helm's Bed Lake|c|90,66|snow|Górskie jezioro pod ścianą lodu.
+North Gate Outpost|w|88,48|mountains|Brama i tunel w drodze do Loch Modan.
+South Gate Outpost|w|92,78|mountains|Strażnica przy południowym tunelu.
+Bahrum's Post|c|88,86|snow|Stacja pogodowa zasypywana co tydzień.
+Ironforge Airfield|w|70,18|snow|Płaski szczyt z hangarami i pasem startowym.
+The Tundrid Hills|c|52,74|snow|Pofałdowane wzgórza, na których wyją wilki.
+> Coldridge Valley > Anvilmar > Coldridge Pass > Kharanos > Steelgrill's Depot > Ironforge
+> Kharanos > Misty Pine Refuge > Amberstill Ranch > Gol'Bolar Quarry > South Gate Outpost
+> Amberstill Ranch > North Gate Outpost
+~ Kharanos > The Grizzled Den > Shimmer Ridge > Brewnall Village > Gnomeregan
+~ Brewnall Village > Iceflow Lake
+^ 4,10 16,16 28,12 40,16 50,10
+^ 10,50 14,62 12,76
+^ 56,22 60,28 70,28 78,30
+^ 34,90 44,88 52,92
+^ 80,40 90,36 97,32
+o Iceflow Water|37,33|4
+!Icebeard the Uncounted|beast|1100|Shimmer Ridge|Śnieżny olbrzym, którego każdy myśliwy opisuje inaczej.
+!Leaking Lurcher|construct|1300|Gnomeregan|Rozhermetyzowany automat, który zostawia świecące ślady.
+* tech|Depths of Gnomeregan|Gnomeregan|Winda zjeżdża do miasta zębatek, w którym alarm wyje bez przerwy.
+
+# a_region_14 | Loch Modan | hills | Łagodny górski klimat, sosny i czyste powietrze wokół ogromnego jeziora.
+Thelsamar|M|34,50|hills|Miasteczko o miedzianych dachach nad jeziorem.
+Stonewrought Dam|w|50,14|hills|Olbrzymia tama z kamiennymi twarzami, trzymająca całe jezioro.
+Valley of Kings|x|18,82|mountains|Droga między posągami królów górników.
+Ironband's Excavation|q|72,66|hills|Tarasowe wykopalisko z żurawiami i namiotami.
+Farstrider Lodge|c|82,62|forest|Dom myśliwych z trofeami na werandzie.
+Mo'grosh Stronghold|r|76,20|hills|Ogrze jaskinie za palisadą z pni.
+Silver Stream Mine|m|32,22|hills|Srebrna kopalnia nad potokiem.
+Algaz Station|w|22,18|mountains|Posterunek przy tunelach na północ.
+Stonesplinter Valley|c|32,76|hills|Dolina troggów pełna rozrzuconych kości.
+Grizzlepaw Ridge|c|42,68|forest|Las niedźwiedzi nad południowym brzegiem.
+The Loch|p|56,46|plains|Osada rybaków na wyspie, dostępna długim pomostem.
+Dun Algaz Gate|x|16,10|mountains|Górny wylot górskich tuneli.
+> Dun Algaz Gate > Algaz Station > Thelsamar > Valley of Kings
+~ Algaz Station > Silver Stream Mine > Stonewrought Dam > Mo'grosh Stronghold
+~ Thelsamar > Grizzlepaw Ridge > Ironband's Excavation > Farstrider Lodge
+o Loch Water|55,38|7
+^ 6,30 8,46 10,62
+^ 90,30 94,46 92,60
+!Lochshadow|aquatic|1600|The Loch|Długi cień, który przepływa pod łodziami przed burzą.
+!Bonegnaw Chief|humanoid|1200|Stonesplinter Valley|Wódz troggów, liczący zwycięstwa kamieniami w brzuchu.
+
+# a_region_15 | Searing Gorge | volcanic | Żar, popiół i żużel; powietrze faluje nad odkrywką, a deszcz wyparowuje w locie.
+Thorium Point|M|34,34|volcanic|Górska osada kowali z jednym zielonym drzewem.
+The Cauldron|q|50,52|volcanic|Olbrzymia odkrywka z pomostami nad ogniem.
+Blackrock Gate|x|38,82|volcanic|Kamienna droga do czarnej góry.
+Blackchar Cave|m|24,72|volcanic|Jaskinia węgla zamieszkana przez pająki.
+Firewatch Ridge|w|18,44|volcanic|Grań z ogniskami sygnałowymi.
+The Slag Pit|m|46,38|volcanic|Tunele pełne wózków i dymu.
+The Sea of Cinders|c|58,74|volcanic|Popielna równina, w której giną ślady.
+Grimesilt Dig Site|q|72,66|volcanic|Wykop archeologów w miękkim tufie.
+Dustfire Valley|c|78,36|volcanic|Dolina płonących krzewów i spękanej gliny.
+Tanner Camp|v|76,82|barren|Garbarnia przy zasłoniętej od żaru skale.
+Stonewrought Pass|x|86,14|mountains|Zamknięty tunel w kierunku Loch Modan.
+Pyrox Flats|r|8,66|volcanic|Szklista równina z popękanymi posągami.
+> Stonewrought Pass > Dustfire Valley > The Sea of Cinders > Blackrock Gate
+> Thorium Point > The Slag Pit > The Cauldron > The Sea of Cinders
+~ Thorium Point > Firewatch Ridge > Pyrox Flats
+^ 40,12 52,8 64,10
+^ 6,84 14,92 26,94
+!Old Crucible|construct|1700|The Slag Pit|Golem odlewniczy, który nie dostał rozkazu, by przestać.
+!Cinderlash|elemental|1550|The Sea of Cinders|Wąż z żaru, płynący pod warstwą popiołu.
+
+# a_region_16 | Badlands | barren | Suche wąwozy z warstwami czerwonej i żółtej skały; upał za dnia, mróz nocą.
+Kargath|M|14,48|barren|Osada na skale nad drogą, z namiotami i wieżą.
+New Kargath Flats|c|20,66|barren|Równina kaktusów pod osadą.
+Uldaman|M|44,16|hills|Wrota do podziemnego miasta starszego niż góry.
+Hammertoe's Digsite|q|54,28|barren|Rozgrzebane zbocze z linami i sitami.
+Angor Fortress|r|46,34|barren|Fort ciemnych krasnoludów w ścianie kanionu.
+Lethlor Ravine|r|84,54|barren|Szeroki wąwóz ze szkieletami smoków.
+Agmond's End|c|52,74|barren|Wyschnięte koryto i namioty badaczy.
+Camp Cagg|c|14,84|barren|Ogrzy obóz za skalnym łukiem.
+Camp Boff|c|60,80|barren|Zagroda z bali i żeber wielkich bestii.
+Camp Kosh|c|66,28|barren|Warownia ogrów przy północnej ścieżce.
+Mirage Flats|f|34,66|savanna|Pasterska dolina, nad którą drżą miraże.
+Apocryphan's Rest|r|22,56|barren|Stosy głazów na grobach wędrowców.
+The Dustbowl|m|34,50|barren|Kopalnia soli w pylistej niecce.
+Dustwind Gulch|x|46,56|barren|Skrzyżowanie wąwozów, gdzie wiatr wyje całą noc.
+> Kargath > Apocryphan's Rest > The Dustbowl > Dustwind Gulch > Lethlor Ravine
+~ Dustwind Gulch > Angor Fortress > Uldaman
+~ Kargath > New Kargath Flats > Camp Cagg
+^ 28,10 36,8 40,12
+^ 56,10 66,14 76,18
+^ 64,58 68,66 66,72
+^ 24,34 32,38 38,36
+!Ribcage Runner|undead|1500|Lethlor Ravine|Szkielet drapieżnika biegnący szybciej niż jego cień.
+!Granite Notary|construct|1900|Uldaman|Kamienny urzędnik, żądający od każdego podania imienia.
+* cave|Vaults of Uldaman|Uldaman|Archeolodzy odkopali wrota do sal, których budowniczowie byli z kamienia.
+
+# a_region_29 | Tol Barad | tainted | Posępna wyspa, zimny wiatr i niskie chmury nad więziennymi murami.
+Baradin Hold|M|50,48|tainted|Okrągła twierdza-więzienie pośrodku wyspy.
+Ironclad Garrison|w|44,24|hills|Pancerna baszta na północnym wale.
+Warden's Vigil|w|66,56|tainted|Strażnica z rzędem zgaszonych latarni.
+The Slagworks|m|34,64|barren|Huta i hałdy żużla przy zachodnim klifie.
+Cursed Depths|r|54,70|tainted|Zalane kazamaty pod południowym murem.
+Rustberg Village|p|74,18|tainted|Rybacka wieś za powalonym falochronem.
+Farson Hold|r|22,48|hills|Zburzony fort na urwisku.
+The Hole|r|40,82|tainted|Szyb, z którego słychać kapanie i śmiech.
+> Rustberg Village > Ironclad Garrison > Baradin Hold > Warden's Vigil
+~ Baradin Hold > The Slagworks > Farson Hold
+~ Baradin Hold > Cursed Depths > The Hole
+!The Nameless Inmate|demon|2000|The Hole|Więzień bez akt, którego cela zamknięta jest od zewnątrz i od środka.
+* crypt|Cells of Baradin Hold|Baradin Hold|Pod twierdzą leżą poziomy cel, których nie ma na żadnym planie.
+
+# a_region_30 | Tol Barad Peninsula | hills | Skaliste skrawki lądu, sól w powietrzu i krzyk mew.
+Largo's Overlook|w|42,28|hills|Skalna półka z widokiem na całą cieśninę.
+Wellson Shipyard|p|74,50|hills|Pochylnie i szkielety okrętów pod żurawiami.
+Restless Front|c|30,64|tainted|Pole okopów i połamanych tarcz.
+Cape of Lost Hope|c|68,82|hills|Cypel z wrakami i ogniskami rozbitków.
+> Largo's Overlook > Restless Front > Cape of Lost Hope > Wellson Shipyard
+!Keelbreaker|aquatic|1500|Cape of Lost Hope|Krab wielki jak szalupa, zbierający kotwice.

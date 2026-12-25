@@ -6,20 +6,27 @@ import type { BuildingZone, Command, Engine } from "../../core/sim/engine";
 import { citySpecializations } from "../../core/sim/cityPolicy";
 import { Cost, Occupations } from "./hud";
 import { Icon } from "./Icon";
+import { EnclaveSection } from "./EnclaveSection";
 import { BuildingArtwork, hasLevelArtwork } from "./BuildingArtwork";
 import { CityGovernment, GovernorPerk } from "./CityGovernment";
+import { DwarfTownScene } from "./raceArt";
+import { DeepsPanel } from "./DeepsPanel";
+import { DEEP_WORKPLACE } from "../../core/sim/races";
 import { HeroPortrait } from "./Portraits";
 
 const tabs = [
   { id: "construction", name: "Zabudowa", icon: "castle" },
+  { id: "deeps", name: "Głębie", icon: "ore" },
   { id: "population", name: "Ludność", icon: "people" },
   { id: "government", name: "Zarządzanie", icon: "crown" },
   { id: "places", name: "Miejsca i teren", icon: "compass" },
 ] as const;
+export type CityTab = (typeof tabs)[number]["id"];
 
 const districtIcons: Record<Id, string> = {
   district_housing: "people", district_farm: "wheat", district_mining: "ore",
   district_administration: "crown", district_military: "shield", district_magic: "crystal",
+  dw_district_great_forge: "anvil",
 };
 
 const signed = (amount: number) => (amount > 0 ? "+" : "") + amount.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
@@ -38,7 +45,7 @@ function buildingArt(building: BuildingDef) {
   const resource = building.resource ?? Object.keys(building.district?.output ?? {})[0];
   if (resource === "food") return "fields";
   if (resource === "wood") return "timber";
-  if (resource === "ore" || resource === "stone") return "quarry";
+  if (resource === "ore" || resource === "stone" || resource === "runestone" || resource === "firesalt") return "quarry";
   if (building.trains || resource === "mana" || resource === "research" || resource === "unity") return "houses";
   return "workshop";
 }
@@ -47,7 +54,7 @@ function CityArt({ scene }: { scene: string }) {
   return <div className={`city-art city-art-${scene}`} aria-hidden="true"><div /></div>;
 }
 
-export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, onOpenArmies, onOpenTechnology, onView3D }: {
+export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, onOpenArmies, onOpenTechnology, onOpenRaid, onView3D, initialTab = "construction" }: {
   data: GameData;
   engine: Engine;
   city: Id;
@@ -56,10 +63,12 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   onRegion: () => void;
   onOpenArmies: () => void;
   onOpenTechnology: (technology: TechnologyDef) => void;
+  onOpenRaid?: (raid: Id) => void;
   /** Opens the town in 3D (its battlefield, with the armies standing there). */
   onView3D?: () => void;
+  initialTab?: CityTab;
 }) {
-  const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("construction");
+  const [tab, setTab] = useState<CityTab>(initialTab);
   const [selection, setSelection] = useState<{ district: Id | null; building?: Id }>({ district: null });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const content = useRef<HTMLDivElement>(null);
@@ -83,7 +92,6 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   const faction = factions[player];
   const region = data.world.regions.find((region) => region.id === place.region);
   const kind = data.content.settlementKinds.find((kind) => kind.id === place.kind);
-  const level = data.content.rules.outpostLevels.find((level) => level.level === state.level);
   const nextLevel = data.content.rules.outpostLevels.find((level) => level.level === state.level + 1);
   const slots = engine.districtSlots(city);
   const projects = faction.projects.filter((project) => project.city === city && project.kind !== "scout" && project.kind !== "builder");
@@ -110,6 +118,9 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   const governor = engine.governor(city);
   const specialization = citySpecializations[state.specialization ?? "balanced"];
   const obstacle = engine.landObstacle(city);
+  const races = engine.races;
+  const barracks = races.building(player, "barracks");
+  const isOpen = (id: CityTab) => id === "government" ? !engine.isCrossroads(city) : id === "deeps" ? races.diggable(player, city) : true;
   const clearing = projects.find((project) => project.kind === "clearLand");
   const clearCheck = obstacle && engine.canClearLand(player, city);
   const upgrade = nextLevel && engine.canUpgrade(player, city, undefined, true);
@@ -128,9 +139,9 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
     const expand = building.district && built && !project ? engine.canExpandDistrict(player, city, building.id, undefined, true) : null;
     const demolition = built && engine.canDemolish(player, city, building.id);
     const suspended = state.suspendedBuildings?.includes(building.id) ?? false;
-    const technologies = engine.research.buildingTechnologies(building.id);
+    const technologies = engine.research.buildingTechnologies(building.id, player);
     const target = `output:${building.id}` as const;
-    const outputFactor = 1 + engine.research.bonus(faction, target);
+    const outputFactor = 1 + engine.bonus(player, target);
     const sectors = building.district ? Math.max(1, engine.districtSectors(city, building.id)) : 1;
     const deposit = building.resource && engine.deposits(city).find((item) => item.resource === building.resource);
     const output = engine.districtOutput(city, building) ?? (deposit ? { [deposit.resource]: deposit.amount } : null);
@@ -141,7 +152,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
       [id, (amount ?? 0) * outputFactor]));
     const studies = researchBag(data.content.research?.buildings[building.id] ?? {});
     for (const site of researchSites) {
-      if (site.building !== building.id || !site.income) continue;
+      if (!site.building || races.building(player, site.building) !== building.id || !site.income) continue;
       for (const [id, value] of Object.entries(researchBag(site.income))) studies[id] = (studies[id] ?? 0) + (value ?? 0);
     }
     return (
@@ -154,7 +165,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
         <div className="city-card-body">
           <h4>{building.name}</h4>
           {building.description && <span>{building.description}</span>}
-          {building.id === "barracks" && built && <button type="button" className="city-button" onClick={onOpenArmies}>Werbunek oddziałów</button>}
+          {building.id === barracks && built && <button type="button" className="city-button" onClick={onOpenArmies}>Werbunek oddziałów</button>}
           {hasLevelArtwork(building.id) && <button type="button" className="city-artwork-link" onClick={() => artworkDialog.current?.showModal()}>Ilustracje poziomów</button>}
           {project && <progress aria-label="Postęp budowy" max={project.daysTotal} value={project.daysTotal - project.daysLeft} />}
           {building.district && <span>Sektory {built ? sectors : 0} / {building.district.maxSectors ?? 1}</span>}
@@ -245,14 +256,14 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   return (
     <aside className="city-panel" aria-label={`Zarządzanie osadą ${place.name}`}>
       <header className="city-banner">
-        <CityArt scene={banner} />
+        {races.id(player) === "dwarf" ? <DwarfTownScene capital={place.kind === "capital"} /> : <CityArt scene={banner} />}
         <div className="city-banner-shade" />
         <button type="button" className="city-icon-button city-close" onClick={onClose} aria-label="Zamknij zarządzanie miastem"><Icon name="close" /></button>
         <div className="city-banner-content">
           <button type="button" className="city-back" onClick={onRegion}>← {region?.name ?? "Podregion"}</button>
           {onView3D && <button type="button" className="city-back city-view3d" onClick={onView3D}>Widok 3D osady ›</button>}
           <h2>{place.name}</h2>
-          <p>{kind?.name} · {level?.name} {state.level}{!engine.isCrossroads(city) && ` · ${specialization.name}`}</p>
+          <p>{engine.harbor(city) ? `Port morski (+${engine.portIncome(city)?.gold ?? 0} złota / mies.) · ` : ""}{kind?.name} · {races.outpostName(player, state.level)} {state.level}{!engine.isCrossroads(city) && ` · ${specialization.name}`}</p>
         </div>
         {!engine.isCrossroads(city) && <button className="city-governor-banner" type="button" onClick={() => openTab("government")}
           aria-label="Wybierz gubernatora">
@@ -269,7 +280,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
         <CityMeter icon="gear" label="Obsada stanowisk" value={employed} max={jobs} />
       </div>
       <nav className="city-tabs" aria-label="Zarządzanie miastem">
-        {tabs.filter((item) => item.id !== "government" || !engine.isCrossroads(city)).map((item) => (
+        {tabs.filter((item) => isOpen(item.id)).map((item) => (
           <button type="button" key={item.id} aria-pressed={tab === item.id} onClick={() => openTab(item.id)}>
             <Icon name={item.icon} size={16} /> {item.name}
           </button>
@@ -291,7 +302,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                 {parcels(zones[0])}
               </article>}
               {!engine.isCrossroads(city) && <div className="city-quarter-grid">
-                {data.content.buildings.filter((building) => building.district).map((building) => {
+                {races.buildings(player).filter((building) => building.district).map((building) => {
                   const district = zones.find((item) => item.id === building.id);
                   const sectors = engine.districtSectors(city, building.id);
                   const level = engine.buildingProfile(city, building.id).level;
@@ -306,7 +317,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                       onClick={() => inspect({ district: building.id, building: building.id })}>
                       <div className="city-quarter-art"><BuildingArtwork id={building.id} level={level} fallback={buildingArt(building)} /></div>
                       <span className="city-quarter-caption">
-                        <Icon name={districtIcons[building.id] ?? "castle"} size={21} />
+                        <Icon name={districtIcons[races.role(building.id)] ?? "castle"} size={21} />
                         <span>
                         <b>{building.name}</b>
                         <small>{sectors ? `${sectors} / ${max} sektorów · poz. ${level}`
@@ -331,13 +342,15 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
             <h3>Ludność osady</h3>
             <p className={growth < 0 ? "city-blocker" : "city-perk"}>{signed(growth)} mieszkańców w następnym miesiącu{starving ? " · Brakuje żywności we frakcji" : ""}</p>
             <dl className="workforce-table">{workplaces.map((job) => <div key={job.building}>
-              <dt>{data.content.buildings.find((item) => item.id === job.building)?.name}</dt><dd>{job.filled} / {job.capacity}</dd>
+              <dt>{job.building === DEEP_WORKPLACE ? "Głębie" : data.content.buildings.find((item) => item.id === job.building)?.name}</dt><dd>{job.filled} / {job.capacity}</dd>
             </div>)}</dl>
             <Occupations data={data} workforce={workforce} onPriority={(occupation) => onCommand({ type: "workPriority", faction: player, region: place.region, occupation })} />
           </section>}
+          {tab === "deeps" && <DeepsPanel data={data} city={city} engine={engine} onCommand={onCommand} />}
           {tab === "government" && <CityGovernment data={data} city={city} engine={engine} onCommand={onCommand} />}
           {tab === "places" && (
             <section>
+              {engine.enclaves.at(city) && <EnclaveSection data={data} engine={engine} enclave={engine.enclaves.at(city)!} onCommand={onCommand} />}
               {obstacle && <div className="city-obstacle">
                 <h3>Teren pod zabudowę</h3>
                 <h4>{state.clearedLand ? "Teren przygotowany" : obstacle.name}</h4>
@@ -362,11 +375,11 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
               ) : <p className="muted">Brak odkrytych punktów w tym miejscu.</p>}
               {researchSites.length > 0 && <ul className="city-places">
                 {researchSites.map((site, index) => <li key={index}>
-                  {site.income && <p>Źródło badań{site.building ? ` · ${data.content.buildings.find((b) => b.id === site.building)?.name ?? site.building}` : ""} · <Cost bag={researchBag(site.income)} data={data} /> / mies.</p>}
-                  {site.unlock && <p>Badanie terenowe · {engine.research.byId.get(site.unlock)?.name}</p>}
+                  {site.income && <p>Źródło badań{site.building ? ` · ${data.content.buildings.find((b) => b.id === races.building(player, site.building!))?.name ?? site.building}` : ""} · <Cost bag={researchBag(site.income)} data={data} /> / mies.</p>}
+                  {site.unlock && <p>Badanie terenowe · {engine.research.technology(player, site.unlock)?.name}</p>}
                 </li>)}
               </ul>}
-              <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} />
+              <WildsSection data={data} engine={engine} city={city} onCommand={onCommand} onOpenRaid={onOpenRaid} />
             </section>
           )}
         </div>
@@ -410,8 +423,9 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
           {projects.length ? projects.map((project) => {
             const building = data.content.buildings.find((item) => item.id === project.building);
             const builder = engine.state.units.find((unit) => unit.id === project.builder);
-            const name = building?.name ?? (project.kind === "clearLand" ? "Przygotowanie terenu" : project.kind === "company"
-              ? data.content.companies?.find((item) => item.id === project.company)?.name : nextLevel?.name) ?? "Rozbudowa osady";
+            const name = building?.name ?? (project.kind === "clearLand" ? "Przygotowanie terenu" : project.kind === "delve"
+              ? races.of(player)?.deeps?.tiers.find((tier) => tier.level === project.level)?.name : project.kind === "company"
+              ? data.content.companies?.find((item) => item.id === project.company)?.name : nextLevel && races.outpostName(player, nextLevel.level)) ?? "Rozbudowa osady";
             return <div className="city-project" key={project.id}>
               <div className="city-project-title"><b>{name}</b>
                 {project.waitingForBuilder && project !== projects.find((item) => item.waitingForBuilder) && <button type="button"
@@ -423,14 +437,14 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
               <progress aria-label={`Postęp: ${name}`} max={project.daysTotal} value={project.daysTotal - project.daysLeft} />
               <small>{project.waitingForBuilder ? "Czeka na budowniczych" : builder && (builder.leg || builder.at !== city)
                 ? "Budowniczowie w drodze" : engine.isProjectQueued(player, project) ? "W kolejce"
-                : project.kind === "company" && engine.state.cities[city].suspendedBuildings?.includes("barracks") ? "Wstrzymano · koszary zawieszone"
+                : project.kind === "company" && engine.state.cities[city].suspendedBuildings?.includes(barracks) ? "Wstrzymano · budynek szkolenia zawieszony"
                 : `Pozostało ${project.daysLeft} dni`}</small>
             </div>;
           }) : <p className="muted">Brak zleceń.</p>}
           {nextLevel && upgrade && !projects.some((project) => project.kind === "upgrade") && (
             <div className="city-upgrade">
               <h4>Rozbudowa posterunku</h4>
-              <p>{nextLevel.name} · poz. {nextLevel.level}</p>
+              <p>{races.outpostName(player, nextLevel.level)} · poz. {nextLevel.level}</p>
               <Cost bag={nextLevel.upgradeCost} data={data} have={faction.resources} />
               <button type="button" className="city-button" disabled={!upgrade.ok}
                 onClick={() => onCommand({ type: "upgrade", faction: player, city, enqueue: true })}>Rozbuduj</button>

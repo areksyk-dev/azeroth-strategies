@@ -1,0 +1,425 @@
+== smoke_isle | Dym nad drzewami | isle
+Cienka smuga dymu, równa ścieżka od plaży i tabliczka: „Proszę wycierać buty”.
+> Wytrzeć buty i wejść
++ Kolonia pustelników, którzy mają dość siebie nawzajem. Wymienili zapasy na nowinki. {food 30, goods 8}
+> Zakraść się z drugiej strony [55]
++ Z drugiej strony jest magazyn i też tabliczka: „Częstujcie się, i tak wiemy”. {food 25, gold 20}
+- Z drugiej strony są pułapki na dziki. {!manpower -1}
+
+== stone_faces | Kamienne twarze | isle
+Czterdzieści posągów patrzy na morze. Czterdziesty pierwszy cokół jest pusty i świeżo zamieciony.
+> Zabrać jeden posąg [55]
++ Ten z krawędzi wyglądał na zmęczonego. W kraju postawią go na rynku. {stone 35, !soc 12}
+- Wszystkie odwróciły głowy. {!unity -5, dmg 15}
+> Stanąć na pustym cokole [50]
++ Przez chwilę widać było morze tak, jak widzą je one: wszystkie statki, wszystkie drogi. {!magic 20, survey 2}
+- Kapitana znaleziono po trzech dniach. Był spokojny i pokryty mchem. {delay 4}
+> Zamieść resztę
++ Rano przy szalupach leżały owoce. {food 25, !unity 4}
+
+== castaway_king | Król bezludnej wyspy | isle
+Korona z muszli, płaszcz z żagla, dwór złożony z kóz. „Klęknijcie albo handlujcie”.
+> Klęknąć
++ Mianował kapitana admirałem i dał prowincję, czyli palmę. Kozy biły brawo racicami. {!unity 6, food 15}
+> Handlować [70]
++ Król nie wie, ile warte są bursztyny. Kozy wiedzą, ale milczą. {item sea_amber_sail, !goods -5}
+- Kozy powiedziały. {!goods -5}
+> Zabrać go do domu
++ Rodzina opłakała go dwadzieścia lat temu i teraz musi to odwołać. {gold 45, !influence 4}
+
+== jungle_well | Studnia w dżungli | isle
+Ocembrowana studnia, a woda w niej podnosi się i opada jak oddech.
+> Spuścić człowieka na linie [55]
++ Boczny korytarz prowadzi pod morze. >>under_sea_hall
+- Lina wróciła z uprzejmą kartką: „Proszę pukać”. {!unity 2}
+> Wrzucić monetę
++ Studnia oddała dwie. {gold 20}
+> Napełnić beczki
++ Woda jest słodka i lekko świeci. Nikt nie choruje od tygodnia. {food 15, !unity 4}
+
+== under_sea_hall | Sala pod morzem | chain
+Strop jest ze szkła, nad nim pływają ryby. Na końcu sali stoi tron, a na tronie śpi ktoś w koronie z wodorostów.
+> Przejść na palcach i zabrać berło [45]
++ Śpiący westchnął i odwrócił się na drugi bok. {gold 90, !magic 15}
+- Podłoga skrzypnęła. Szkło też. {!manpower -2, dmg 20}
+> Obudzić z szacunkiem [60]
++ „Już wiosna?” zapytał i za dobrą wiadomość oddał łzę, która mu ciążyła od wieków. {item sea_tidemother_tear}
+- Nie była to dobra pora. Morze weszło przez sufit. {dmg 40, !manpower -1}
+> Wyjść i zasypać studnię
++ Niektórzy królowie powinni spać. {!unity 6}
+
+== volcano | Wyspa, która chrapie | isle
+Ziemia drży równo co minutę. Ze szczytu unosi się dymek i zapach jajek.
+> Zebrać siarkę z krateru [60]
++ Rusznikarze całują worki. {alloys 15, ore 15}
+- Chrapanie ustało. >>eruption
+> Zbadać czarne szkło na zboczu
++ Ostrza z niego nie tępią się od lat. {goods 15, stone 20}
+
+== eruption | Wulkan się budzi | chain
+Pierwszy kamień wpada do morza ze świstem. Drugi już bliżej.
+> Uciekać [70 +warships.03]
++ Statki gonił deszcz popiołu. Popiół, jak się okazało, jest świetny pod uprawy. {food 15}
+- Trzeci kamień trafił. {dmg 60}
+> Zostać i patrzeć z bliska [35]
++ Lawa odsłoniła żyłę, a uczeni dostali rysunki, za które oddaliby rękę. {ore 40, !eng 20}
+- Najpiękniejszy widok ich życia. {t-1, dmg 30}
+
+== turtle_isle | Wyspa oddycha | isle,beast
+W nocy wyspa przesunęła się o milę. Rano mrugnęła.
+> Zejść z niej bardzo grzecznie
++ Wielki żółw odprowadził statki wzrokiem i kawałkiem prądu morskiego. {!unity 7}
+> Oskrobać mu skorupę z pąkli [65]
++ Trwało to trzy dni. W zamian żółw oddał to, co utkwiło mu między płytami. {delay 3, item sea_jade_turtle, gold 30}
+- Ma łaskotki. {dmg 45}
+
+== ruined_port | Port bez statków | isle,mystery
+Nabrzeże, dźwigi, tawerna z zapalonym światłem. Trapy opuszczone, jakby ktoś miał właśnie zejść na ląd.
+> Wejść do tawerny
++ Stół zastawiony dla załogi, dokładnie tylu ludzi, ilu macie. Rachunek czeka i jest niski. {!gold -10, food 20, !unity 6}
+> Przeszukać kantor [60]
++ Kasa jest pełna, a w księdze ostatni wpis z jutrzejszą datą. {gold 75}
+- W kantorze ktoś pisze. Nie podnosi głowy, ale pyta o nazwiska. {!unity -4}
+> Odpłynąć przed zmrokiem
++ O zmroku światła zgasły jedno po drugim, idąc w stronę morza. {}
+
+== giant_eggs | Gniazdo na szczycie | isle,beast
+Trzy jaja wielkości beczek. Skorupy są ciepłe, a w jednym ktoś puka.
+> Zabrać jedno [50]
++ Królewska menażeria zapłaciła, zanim się wykluło. Mądrze. {gold 90}
+- Matka wróciła. {dmg 50, !manpower -1}
+> Pomóc temu, które puka
++ Pisklę wzięło bosmana za ojca. Matka była wzruszona i przyniosła pół tuńczyka. {food 35, !unity 8}
+
+== twin_tribes | Wyspa przecięta linią | isle,trade
+Na środku plaży namalowano białą linię. Po obu stronach stoją ludzie z włóczniami i nie patrzą na siebie.
+> Rozsądzić spór [60]
++ Poszło o to, kto namalował linię. Namalował ją przypływ, znosząc kredę. Uczta trwała do rana. {!influence 9, food 20}
+- Obie strony zgodziły się po raz pierwszy od pokoleń: precz z sędzią. {dmg 15, !influence -2}
+> Handlować z lewą stroną
++ Lewa strona ma pióra i miód. {goods 20}
+> Handlować z prawą stroną
++ Prawa strona ma bursztyn i złe wieści o lewej. {gold 40}
+
+== abandoned_garden | Ogród bez ogrodnika | isle
+Żywopłoty przycięte w kształt statków. Jeden wygląda zupełnie jak Wasz. Jest w nim dziura na wysokości dzioba.
+> Obejrzeć dziurę w żywopłocie
++ Cieśla sprawdził własny dziób: deska była spróchniała i ledwie trzymała. Naprawiono na czas. {dmg -35, !unity 4}
+> Zebrać owoce [80]
++ Sady rodzą tu same, dwa razy w roku. {food 40}
+- Owoce są pyszne i bardzo, bardzo usypiające. {delay 4, food 20}
+
+== idol | Bożek z rubinowym okiem | isle
+Złoty bożek, jedno oko rubinowe, drugie puste. Na dłoni trzyma wagę.
+> Wyjąć oko i położyć na wadze równy ciężar [55]
++ Waga ani drgnęła. Ściana za plecami owszem, i stało za nią dużo więcej złota. {gold 110}
+- Równy, ale nie dość. {!manpower -2}
+> Włożyć w puste miejsce szklaną kulkę
++ Bożek mrugnął i przez miesiąc nikt nie zgubił niczego, nawet guzika. {mod Łaska bożka|gold 3|8}
+> Zostawić
++ Mądrość rzadko daje się przeliczyć na monety. {!unity 5}
+
+== hermit_library | Biblioteka na skale | isle,stars
+Na skale mniejszej od statku stoi szafa pełna książek i fotel. W fotelu nikogo, herbata jeszcze ciepła.
+> Pożyczyć jedną książkę
++ Na karcie wypożyczeń ostatni podpis należy do pradziadka kapitana. {!soc 18}
+> Zabrać wszystko [50]
++ Dwadzieścia osiem tomów i szafa. {!soc 15, !eng 15, !magic 10}
+- Morze przyszło po przetrzymane książki. {dmg 45}
+> Oddać coś własnego
++ Dziennik okrętowy z zeszłego roku stoi teraz między dramatem a komedią. {!unity 6}
+
+== clay_army | Gliniani żołnierze | isle
+W jaskini stoi setka żołnierzy z gliny, każdy z inną twarzą. Jeden wygląda na znudzonego.
+> Zabrać kilku do kraju [65]
++ Ustawiono ich przed pałacem. Warta zmienia się teraz trochę dokładniej. {!soc 14, !influence 6}
+- Szeregi wyrównały się o krok w Waszą stronę. {dmg 20, !unity -3}
+> Wydać komendę „spocznij” [50]
++ Setka westchnień. Za nimi otworzyły się wrota zbrojowni. {alloys 28}
+- To nie była ta komenda. {!manpower -3}
+
+== orphan_isle | Wyspa dzieci | isle
+Rozbił się statek ze szkołą. Od dwóch lat rządzą sami: mają sejm, monetę z muszli i zakaz szpinaku.
+> Zabrać wszystkich do domu [80 +transports.05]
++ Sejm głosował trzy dni. Rodzice nie głosowali, tylko płakali. {!influence 12, !unity 8}
+- Miejsca nie starczyło dla kóz, więc bez kóz nie jadą. {delay 5}
+> Uznać ich państwo i podpisać traktat
++ Traktat zawiera klauzulę o budyniu. Dają za to dostęp do plaży pełnej bursztynu. {gold 50, !influence 5}
+
+== quarry | Obcy kamieniołom | isle
+Równe tarasy, porzucone wózki i bloki białego kamienia, gotowe do drogi.
+> Załadować bloki
++ Biały kamień, o jakim marzą budowniczowie. {stone 60}
+> Pójść za śladami wózków [60]
++ Prowadzą do nabrzeża i niezapłaconej faktury. Dłużnik mieszka niedaleko i jest zawstydzony. {gold 60, stone 20}
+- Prowadzą do dziury, z której słychać kilofy. Od lat nikt nie powiedział im, że zmiana się skończyła. {!unity -3}
+
+== hot_springs | Gorące źródła | isle
+Para, ciepła woda i kamienne ławki wygładzone przez pokolenia pleców.
+> Odpocząć
++ Trzy dni bez ani jednej kłótni. Nawet kucharz się uśmiechnął. {delay 3, !unity 11}
+> Sprawdzić, skąd bierze się ciepło [55]
++ Rury. Równe, brązowe rury, i zawór z napisem, którego nikt nie umie przeczytać. {!eng 24}
+- Zaworu nie należało kręcić. {dmg 30}
+
+== ridge_beacon | Stos sygnałowy | isle,pirate
+Na szczycie leży ułożony stos, obok kocioł smoły. Czeka tylko na iskrę. Dla kogo miał być sygnał?
+> Zapalić i czekać w ukryciu [55 +warships.08]
++ Przypłynęli po umówiony ładunek. Byli bardzo zaskoczeni. {battle pirates 1, gold 90}
+- Przypłynęło ich więcej, niż mieści zatoka. {battle pirates 4, gold 110}
+> Rozebrać stos
++ Drewno się przyda, a komuś nie. {wood 25}
+
+== star_gap | Dziura w niebie | stars
+W gwiazdozbiorze Wozu brakuje jednego koła. Wczoraj jeszcze było.
+> Zmierzyć i zapisać [75]
++ Obserwatorium przyśle gońca, a potem drugiego, z pieniędzmi. {!magic 20, gold 25}
+- Chmury. Oczywiście. {}
+> Płynąć pod to miejsce [50 +distance.04]
++ Na wodzie, dokładnie pod dziurą, unosi się coś jasnego i zimnego. >>fallen_wheel
+- Dziura przesuwa się razem ze statkami. {delay 4}
+
+== fallen_wheel | Koło od Wozu | chain
+Świetlista obręcz obraca się powoli na wodzie. Kompasy kręcą się razem z nią.
+> Podnieść na pokład [50]
++ Jest lekka jak obietnica. Mapy narysowane w jej świetle nigdy się nie mylą. {item sea_star_chart, !magic 15}
+- Obręcz potoczyła się dalej, prosto przez relingi. {dmg 35}
+> Popchnąć ją ku górze
++ Wzniosła się bez dźwięku. Nocą Wóz był w komplecie, a wiatr bardzo sprzyjający. {!unity 10}
+
+== map_seller | Mapy na sprzedaż | stars,trade
+Kartograf na łódce sprzedaje mapy miejsc, których jeszcze nie ma. „Będą. Proszę poczekać”.
+> Kupić najtańszą
++ Wyspa z mapy wynurzyła się po trzech dniach, zgodnie z opisem. {!gold -10, survey 1} >>half_island
+> Kupić najdroższą [55]
++ Przedstawia ten skarbiec tak dokładnie, że wystarczy zakopać nazwę i odkopać złoto. {!gold -40, gold 120}
+- Przedstawia Waszą sakiewkę, pustą. {!gold -40}
+> Sprzedać mu własne mapy
++ Kupił z entuzjazmem te z błędami. {gold 40}
+
+== reef_measure | Głębokość bez dna | stars,mystery
+Sonda poszła na dwieście sążni, potem na czterysta. Lina się skończyła, a ktoś na dole pociągnął dwa razy.
+> Pociągnąć dwa razy z powrotem
++ Lina wróciła z zawiązaną kokardką i małym, idealnie okrągłym kamieniem. {!magic 14, gold 30}
+> Spuścić dłuższą linę [50]
++ Dno jest, a na nim ulice. Pomiar trafi do podręczników. {!eng 18, !soc 12}
+- Teraz ciągnie mocniej. {dmg 35}
+
+== north_wrong | Północ się przesunęła | stars
+Trzy kompasy, trzy północe. Sternik proponuje głosowanie.
+> Głosować
++ Wygrał kompas kucharza. Jako jedyny miał rację. {!unity 5, !eng 6}
+> Odszukać to, co przyciąga igły [60]
++ Skała z czystej rudy, wystająca z wody jak ząb. {ore 45}
+- Skała z czystej rudy, wystająca z wody dokładnie na kursie. {dmg 45, ore 15}
+
+== eclipse | Zaćmienie, którego nie zapowiadano | stars
+W południe zapada noc. Ryby wyskakują z wody, a na horyzoncie zapalają się ogniska, tam gdzie w dzień nic nie widać.
+> Policzyć ogniska i zapisać kierunki
++ Siedem ognisk, siedem nieznanych osad. {survey 3, !influence 5}
+> Zrobić użytek z ciemności [55 +warships.05]
++ Pod osłoną nocy przepłynęli tuż obok pirackiej warowni i odcumowali jej jeden statek. {t+1}
+- W ciemności słyszeć można dalej, niż widać. {battle pirates 2, gold 50}
+
+== sextant | Cudzy sekstans | stars,wreck
+Na rafie leży sekstans z wygrawerowanymi współrzędnymi i dopiskiem: „nie wracać”.
+> Popłynąć tam [50 +warships.04]
++ Autor nie chciał, by ktoś mu zakłócał emeryturę. Zapłacił za dyskrecję. {gold 80}
+- Autor miał rację. >>loose_thing
+> Zatrzymać narzędzie
++ Dokładniejszy od wszystkich, jakie mamy. {!eng 15}
+
+== coast_portrait | Portret wybrzeża | stars,isle
+Ląd wygląda z tej odległości jak profil śpiącej kobiety. Kartograf chce opłynąć go dookoła.
+> Opłynąć cały [75]
++ Pełny obrys, trzy zatoki, dwa źródła i jeden bardzo zadowolony kartograf. {survey 2, delay 4, !influence 5}
+- Przy podbródku są skały. {dmg 30, survey 1}
+> Narysować z daleka
++ Ładny rysunek. Nawigatorzy powieszą go sobie na ścianie. {!unity 4, gold 15}
+
+== silent_a | Mapa bez słów | stars,mystery | need -silence_b
+Na bezludnej skale wykuto mapę morza. Nie ma na niej nazw, tylko puste miejsce w kształcie łzy.
+> Odcisnąć w glinie [80]
++ Odcisk gotów. To fragment czegoś większego. {mark silence_b, !eng 8}
+- Glina pękła, ale rysunek zapamiętano z grubsza. {!eng 5}
+> Zamalować, żeby nikt inny nie znalazł
++ Jedna tajemnica mniej na świecie. {!influence 4}
+
+== silent_b | Człowiek, który milczy | trade,mystery | need -silence_c
+Kupiec bez języka pokazuje rękami, że ma trzecią część mapy. Pokazuje też cenę.
+> Zapłacić
++ Skinął głową i wyglądał, jakby zdjęto mu z pleców dom. {!gold -40, mark silence_c}
+> Zagrać o nią w kości [50]
++ Dwie szóstki. Kupiec wzruszył ramionami i oddał pergamin. {mark silence_c}
+- Dwie jedynki. {!gold -20}
+
+== silence_two | Dwie części pasują | need +silence_b +silence_c w=5
+Odcisk z gliny i pergamin milczącego kupca złożone razem pokazują trasę. Brakuje jednego odcinka, ale da się go zgadnąć.
+> Płynąć według mapy [70]
++ Cisza zapada nagle: ani fali, ani wiatru, ani skrzypnięcia. >>silent_sea
+- Zgadywanie poszło gorzej, niż się wydawało. {dmg 30, delay 4}
+> Sprzedać obie części kolekcjonerowi
++ Kolekcjoner płacił i płakał. {gold 120}
+
+== silent_sea | Ciche Morze | chain
+Usta się poruszają, dźwięku nie ma. Pośrodku zatoki stoi okrągła wieża bez drzwi, a na jej szczycie leży zwinięty pergamin.
+> Wspiąć się w milczeniu
++ Nikt nie krzyknął „mam!”, bo nie mógł. Mapa jest wreszcie cała. {item sea_map_of_silence, gold 60}
+> Uderzyć w dzwon okrętowy [40]
++ Dźwięk wrócił falą i zwalił wieżę. W gruzach leżało wszystko, co tu kiedykolwiek ucichło. {gold 170, !magic 20}
+- Dźwięk wrócił falą. {dmg 80}
+
+== pearl_divers | Poławiaczki pereł | reef
+Sześć kobiet nurkuje bez lin i bez strachu. Po godzinie wracają i pytają, na co się patrzycie.
+> Zapłacić za wspólne nurkowanie
++ Znają każdą muszlę po imieniu. {!gold -10, gold 65}
+> Założyć się, kto dłużej wytrzyma [35]
++ Bosman wytrzymał. Nie wiadomo jak i on też nie wie. {gold 55, !unity 6}
+- Bosman nie wytrzymał, ale został honorowym wujkiem. {!gold -15, !unity 3}
+
+== stone_fish | Kolczaste dno | reef
+Rafa jest pełna ryb, które udają kamienie, i kamieni, które udają ryby. Po drugiej stronie widać wrak z herbem.
+> Przejść w brodzie w drewnianych butach [65]
++ Cieśla wymyślił chodaki na szczudłach. Wyglądały okropnie, działały pięknie. {gold 65}
+- Jeden kamień był rybą. {!manpower -1, gold 20}
+> Poczekać na przypływ i wpłynąć szalupą
++ Powoli, ale bez bólu. {gold 40, delay 2}
+
+== coral_king | Koral rośnie na oczach | reef
+Gałązka koralu, zostawiona wieczorem na burcie, rano oplata pół koła sterowego.
+> Pozwolić mu rosnąć [55]
++ Po tygodniu burty są twarde jak skała i rosną tam małe kwiaty. {dmg -60, !magic 8}
+- Po tygodniu statek jest rafą. {delay 5, dmg 30}
+> Odłamać i sprzedać
++ Jubilerzy płacą od centymetra. {gold 50, item sea_coral_crown}
+
+== lagoon_party | Laguna w świetle pochodni | reef
+Dziesiątki łódek, bębny i zapach pieczonej ryby. Ktoś wręcza kapitanowi kubek, zanim ten zdąży się przedstawić.
+> Bawić się do rana
++ Zawarto cztery przyjaźnie, jedno narzeczeństwo i jedną umowę handlową. {!unity 10, goods 12}
+> Wykorzystać okazję i obejrzeć ich łodzie [60]
++ Kadłuby z dwóch pni i pióropusza lin, a szybsze od naszych. Cieśla rysuje jak w gorączce. {!eng 20}
+- Przyłapano go z miarką. Wytłumaczył się, że mierzy ryby. Nikt nie uwierzył. {!unity -2}
+
+== blue_hole | Granatowe oko | reef,mystery
+W środku płytkiej laguny czeka idealnie okrągła, granatowa głębia. Ryby omijają ją szerokim łukiem.
+> Zanurkować do krawędzi [60]
++ W ścianach studni tkwią dzbany, setki dzbanów, zapieczętowanych i pełnych. {goods 25, gold 35}
+- Prąd ciągnie w dół. {!manpower -2}
+> Wrzucić pustą beczkę
++ Następnego dnia beczka wypłynęła po drugiej stronie wyspy. Z listem. >>bottom_letter
+
+== bottom_letter | List z głębi | chain
+„Prosimy nie wrzucać beczek. Odsyłamy z upominkiem i prośbą o sól”. Pismo jest staranne, papier z wodorostów.
+> Odesłać beczkę soli
++ Wróciła pełna. W środku harfa bez strun, która gra. {!goods -5, item sea_siren_harp}
+> Zapytać, kim są
++ Odpowiedź miała czterdzieści stron i pytania na końcu. Uczeni oszaleli ze szczęścia. {!soc 25}
+
+== sandbar_race | Mielizna wędruje | reef
+Piaszczysta łacha była po lewej, teraz jest po prawej, a za chwilę będzie z tyłu.
+> Przemknąć na najwyższej fali [65 -transports.04]
++ Piasek otarł się o kil, jak kot o nogę. Na łasze zostały wyrzucone wczoraj skrzynki. {goods 18}
+- Statki osiadły równo jak na wystawie. {dmg 30, delay 2}
+> Zaprosić miejscowego pilota
++ Pilot ma sześć lat i ani razu się nie pomylił. {!gold -5, survey 1}
+
+== giant_clam | Małż jak brama | reef,beast
+Muszla otwiera się i zamyka co sto uderzeń serca. W środku leży perła wielkości głowy.
+> Wejść i wyjść przed setnym uderzeniem [50]
++ Dziewięćdziesiąt osiem. {gold 130}
+- Serce biło szybciej niż zwykle. {!manpower -1}
+> Podeprzeć belką [60]
++ Belka jęczała, ale dała czas. {gold 100, wood 0}
+- Belka była za krótka o jedno uderzenie. {dmg 10}
+> Zostawić w środku śpiącego kraba
++ Małż wygląda na mniej samotnego. {!unity 4}
+
+== monkey_reef | Małpy z rafy | reef,isle
+Na skalistej wysepce żyją małpy w kamizelkach. Porządnych, z guzikami. Zbierają cło w bananach.
+> Zapłacić bananami
++ Małpi celnik postawił pieczęć na czole bosmana. Od tej pory inne małpy pomagają przy linach. {!food -5, !unity 6}
+> Poszukać krawca [60]
++ Krawiec rozbił się tu przed laty i ma dość klienteli, która je guziki. Chętnie wróci do kraju. {goods 20, !influence 3}
+- Małpy strzegą krawca jak skarbu. {!unity -2, dmg 10}
+
+== ice_wreck | Statek w lodzie | ice,wreck
+Bryg wmarznięty po reje, z załogą przy stole. Wszyscy trzymają kubki. Świeca wciąż się pali.
+> Wejść i zgasić świecę [55]
++ Lód westchnął i puścił. Kubki stuknęły o stół, a załoga zapytała, kto wygrał bitwę sprzed stu lat. {w+1, !unity 4}
+- Zrobiło się ciemno i bardzo, bardzo zimno. {!manpower -2}
+> Zabrać ładunek, świecy nie ruszać
++ Futra, bursztyn i trochę szronu. {goods 30}
+
+== seal_council | Narada fok | ice,fish
+Foki leżą w kręgu, środkiem pełza najstarsza. Milkną, gdy podpływacie.
+> Przywitać się i położyć rybę na środku
++ Najstarsza foka klepnęła płetwą. Od tej chwili drogę między krami wskazują foki. {!food -5, survey 1, !unity 5}
+> Polować [70]
++ Skóry są grube i ciepłe. {goods 25, food 20}
+- Lód był cieńszy, niż wyglądał, i foki o tym wiedziały. {!manpower -1, dmg 20}
+
+== frozen_fire | Zamarznięty ogień | ice,mystery
+W bryle lodu tkwi płomień. Porusza się, tylko bardzo wolno, jeden języczek na godzinę.
+> Wyrąbać i zabrać [55]
++ Czarodzieje biją się o miejsce przy stole. {!magic 28}
+- Pęknięcie dotarło do płomienia. Dogonił stracony czas w jedną chwilę. {dmg 55}
+> Ogrzać przy nim ręce
++ Działa. Wolno, ale działa. {!unity 5}
+
+== white_bear | Niedźwiedź na krze | ice,beast
+Biały niedźwiedź płynie na krze i wygląda, jakby wiedział dokąd. Za nim druga kra, z młodymi.
+> Holować krę do lądu [70]
++ Niedźwiedzica zeszła pierwsza, obejrzała się i kopnęła w stronę szalupy zmarzniętego łososia. {food 20, !unity 7}
+- Niedźwiedzie nie ufają linom. {!manpower -1}
+> Zostawić ich w spokoju
++ Kry zniknęły w białej mgle. {}
+
+== ice_maze | Labirynt z kry | ice
+Ściany lodu wysokie na trzy maszty. Droga dzieli się co kwadrans, a za rufą cicho się zamyka.
+> Trzymać się lewej ściany [65]
++ Stara sztuczka z labiryntów działa także na wodzie. W środku czekało opuszczone zimowisko. {goods 20, food 25}
+- Lewa ściana się roztopiła. {dmg 40, delay 3}
+> Strzelić i słuchać echa [60 +warships.05]
++ Echo wskazało przejście, a przy okazji strąciło bryłę z żyłą srebra. {gold 60}
+- Echo strąciło bryłę. Bez srebra. {dmg 45}
+
+== northern_lights | Zorza schodzi nisko | ice,stars
+Zielona zasłona dotyka masztów. Kto ją przetnie dłonią, przez chwilę widzi swój dom.
+> Pozwolić każdemu dotknąć
++ Potem długo nikt nie mówił, a wszyscy pisali listy. {!unity 12}
+> Zebrać do słoika [45]
++ Słoik świeci i nuci. {!magic 24}
+- Zorza zebrała jednego z marynarzy. Oddała go następnego dnia, trochę bardziej zielonego. {delay 2}
+
+== mammoth_tusks | Kły w lodzie | ice
+Klif się oberwał i odsłonił cmentarzysko olbrzymów o zakręconych kłach.
+> Wyrąbać kły [70]
++ Kość słoniowa bez jednego słonia. {goods 30, gold 25, item sea_whale_carving}
+- Klif nie skończył się obrywać. {dmg 35, goods 10}
+> Wyrysować szkielety
++ Uczeni ustawią je w sali głównej i będą się bali wchodzić po zmroku. {!soc 20}
+
+== ice_fishers | Ludzie z lodu | ice,trade
+Z białych domków wychodzą ludzie w białych futrach i pokazują na Wasze kotły. Bardzo chcą kotły.
+> Wymienić kotły
++ Za trzy kotły dostali stos futer wyższy od bosmana. {goods 35, !ore -5}
+> Naprawić im dzwon [65]
++ Dzwon bije pierwszy raz od dziesięciu zim. Z radości rozdają wszystko, co mają, a mają głównie ryby. {food 45, !influence 5}
+- Pękł do reszty. Uprzejmie odprowadzono ich do statków. {}
+
+== frost_giant_boot | But olbrzyma | ice
+Na plaży stoi but. Można by w nim mieszkać i ktoś najwyraźniej mieszkał.
+> Przeszukać [65]
++ Pod wkładką leżały oszczędności całego życia. {gold 70}
+- Olbrzym wrócił po but. {dmg 40}
+> Postawić obok drugi, z lodu
++ Rano oba zniknęły, a na piasku ktoś wielkim palcem narysował uśmiech. {!unity 7, food 20}
+
+== cold_whisper | Imiona w parze | ice,ghost
+Oddech zamarza i układa się w litery. Każdy widzi inne imię.
+> Przeczytać na głos [50]
++ Wywołani odpowiedzieli. To załoga zaginionej przed laty wyprawy, wciąż na warcie. Wskazała miejsce, gdzie zostawiła ładunek. {goods 25, gold 40}
+- Nie wszystkie imiona należały do zmarłych. {!manpower -2}
+> Zasłonić usta szalikiem
++ Rozsądnie. {}

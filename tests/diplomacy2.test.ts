@@ -120,6 +120,7 @@ describe("federations", () => {
     meetAll(e);
     const d = e.diplomacy;
     sign(e, "nonAggression", me, hills); sign(e, "defensivePact", me, hills); sign(e, "alliance", me, hills);
+    e.state.diplomacy!.federations = []; // the crown and Ironforge start in the Alliance
     d.rel(hills, me).mods = [{ id: "bigGift", value: 120 }];
     expect(act(e, me, { kind: "federation", op: "found", partner: hills }).ok).toBe(true);
     const x = d.fed.of(me)!;

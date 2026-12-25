@@ -5,8 +5,9 @@ import type { Leader } from "../../core/sim/state";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import { HeroPortrait } from "./Portraits";
+import { RaceSection } from "./RaceSection";
 
-const careers: Record<LeaderCareer, { name: string; icon: string; office: string }> = {
+const defaultCareers: Record<LeaderCareer, { name: string; icon: string; office: string }> = {
   scout: { name: "Przywódca zwiadowców", icon: "compass", office: "w oddziale zwiadowców" },
   marshal: { name: "Generał", icon: "sword", office: "Marszałek królestwa" },
   steward: { name: "Zarządca", icon: "coins", office: "Kanclerz gospodarki" },
@@ -23,6 +24,9 @@ const benefitNames = {
   magic: "dochód badań Magic",
   engineering: "dochód badań Engineering",
   society: "dochód badań Social Development",
+  smithing: "wydajność kuźni",
+  growth: "przyrost ludności",
+  deeps: "wydobycie z Głębi",
 };
 
 function Trait({ leader }: { leader: Pick<Leader, "xp" | "trait" | "rarity"> }) {
@@ -41,6 +45,10 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
   const faction = engine.state.factions[engine.state.player];
   const candidates = engine.leaderCandidates(faction.id);
   const year = engine.state.date.year;
+  const race = engine.races.of(faction.id);
+  const council = race?.clans ? "Rada klanów" : "Rada królestwa";
+  const careers = { ...defaultCareers };
+  for (const seat of councilSeats) careers[seat] = { ...careers[seat], office: race?.offices?.[seat] ?? careers[seat].office };
   return <aside className="leadership-panel wframe" aria-label="Bohaterowie i rada">
     <header className="titlebar leadership-head">
       <Icon name="crown" size={18} />
@@ -49,10 +57,10 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
     </header>
     <nav className="city-tabs" aria-label="Bohaterowie i polityka">
       <button type="button" aria-pressed={!politics} onClick={() => onOpen(false)}><Icon name="helm" size={16} /> Bohaterowie</button>
-      <button type="button" aria-pressed={politics} onClick={() => onOpen(true)}><Icon name="crown" size={16} /> Rada królestwa</button>
+      <button type="button" aria-pressed={politics} onClick={() => onOpen(true)}><Icon name="crown" size={16} /> {council}</button>
     </nav>
     <div className="leadership-body">
-      {politics ? <section className="leadership-section">
+      {politics ? <><section className="leadership-section">
         <h3>Stanowiska rady</h3>
         <div className="leadership-grid">
           {councilSeats.map((seat) => {
@@ -72,7 +80,8 @@ export function LeadershipPanel({ data, engine, politics, onCommand, onOpen, onC
             </article>;
           })}
         </div>
-      </section> : <>
+      </section>
+      <RaceSection data={data} engine={engine} onCommand={onCommand} /></> : <>
         <section className="leadership-section">
           <h3>Zatrudnieni bohaterowie</h3>
           <div className="leadership-grid">

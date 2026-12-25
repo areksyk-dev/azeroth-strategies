@@ -6,7 +6,7 @@ import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
 import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
-import { MapView, type MapMenu, type MapMode, type MapStyle } from "./map/MapView";
+import { isContinental, MapView, type MapMenu, type MapMode, type MapStyle } from "./map/MapView";
 import { ELWYNN_AREA, ElwynnPencilMap } from "./map/ElwynnPencilMap";
 import type { CameraFocus } from "./map/CameraRig";
 import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
@@ -15,15 +15,24 @@ import { CityPanel } from "./ui/CityPanel";
 import { ResearchPanel } from "./ui/ResearchPanel";
 import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { DiplomacyPanel } from "./ui/DiplomacyPanel";
+import { TradePanel } from "./ui/TradePanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
+import { HuntPanel, TaleWindow } from "./ui/HuntPanel";
+import { DelvePanel, DelveStoryWindow, pendingDelve } from "./ui/DelvePanel";
+import { RaidPanel } from "./ui/raids/RaidPanel";
+import { raidCall, RaidCallWindow, RaidWatch } from "./ui/raids/RaidWatch";
 import { EventPopup } from "./ui/WildsPanel";
+import { FleetPanel } from "./ui/FleetPanel";
+import { SeaStory } from "./ui/SeaStory";
+import { SeaBattleView } from "./battle/SeaBattleView";
 import { sandboxScenario } from "../shared/sandbox";
 import { TestBattle } from "./battle/TestBattle";
 import { TownView } from "./battle/TownView";
 import { BattlePrompt, CampaignBattle } from "./battle/CampaignBattle";
 
-const SAVE_KEY = "azs.save.quick";
+/** One quick save per world, so a game in Kalimdor does not replace the one in the Eastern Kingdoms. */
+export const saveKey = (world: string) => (world === "kalimdor" ? "azs.save.quick.kalimdor" : "azs.save.quick");
 // A new key: the engraved atlas became the main map style, so earlier choices start over from it.
 const MAP_STYLE_KEY = "azs.map.style.v2";
 
@@ -32,7 +41,7 @@ function storedMapStyle(): MapStyle {
   catch { return "pencil"; }
 }
 
-export function App({ data: rawData }: { data: GameData }) {
+export function App({ data: rawData, save: initialSave }: { data: GameData; save?: SaveFile }) {
   // A world drawn in the editor may not match the shipped scenario: fall back to a sandbox start.
   const { data, notice } = useMemo(() => {
     const errs = validateScenario(rawData.scenario, rawData.world, rawData.content).filter((i) => i.severity === "error");
@@ -40,13 +49,13 @@ export function App({ data: rawData }: { data: GameData }) {
     return { data: { ...rawData, scenario: sandboxScenario(rawData.world, rawData.content) }, notice: "Mapa z edytora nie pasuje do scenariusza – uruchomiono tryb piaskownicy." };
   }, [rawData]);
 
-  const client = useMemo(() => new GameClient(data), [data]);
+  const client = useMemo(() => new GameClient(data, initialSave), [data]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => client.dispose(), [client]);
   // Dev hook for automated checks (screenshots of campaign battles).
   useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __game?: GameClient }).__game = client; }, [client]);
   useSyncExternalStore(client.subscribe, client.getVersion);
   const state = client.state;
-  const canOpenElwynn = data.world.id === "continent-1" && data.world.areas.some((area) => area.id === ELWYNN_AREA);
+  const canOpenElwynn = data.world.areas.some((area) => area.id === ELWYNN_AREA);
   const [elwynnOpen, setElwynnOpen] = useState(() => canOpenElwynn && location.hash === "#elwynn");
 
   /** Subregion opened as its 2D location map (#podregion=<id> opens one straight away). */
@@ -60,9 +69,15 @@ export function App({ data: rawData }: { data: GameData }) {
   const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
+  const [tradePartner, setTradePartner] = useState<Id>();
   const [mode, setMode] = useState<MapMode>("terrain");
   const [mapStyle, setMapStyle] = useState<MapStyle>(storedMapStyle);
-  const [focus, setFocus] = useState<CameraFocus>();
+  const [focus, setFocus] = useState<CameraFocus | undefined>(() => {
+    // The map opens over the realm its scenario was written for; anyone else is taken home.
+    if (client.state.player === (data.scenario.originalPlayer ?? data.scenario.playerFaction)) return undefined;
+    const home = client.view.cityById.get(client.view.capitalCity(client.state.player) ?? "");
+    return home && { x: home.pos[0], y: home.pos[1], n: 1 };
+  });
   const [menu, setMenu] = useState(false);
   const [battle, setBattle] = useState<Id | null>(() => (location.hash === "#bitwa" ? "s_goldshire" : null));
   /** Town opened in 3D (double click on the map, or the button under a selected town). */
@@ -70,6 +85,8 @@ export function App({ data: rawData }: { data: GameData }) {
   const [toast, setToast] = useState<string | null>(notice);
   /** A campaign battle open in the battle view: the waiting one (deploying) or one fought earlier (replay). */
   const [fight, setFight] = useState<{ record: number; deploying: boolean } | null>(null);
+  /** A sea battle being watched, by its record. */
+  const [seaBattle, setSeaBattle] = useState<number | null>(null);
   const lastSpeed = useRef(1);
   const changeRegionView = useCallback((region: Id | null) => {
     setRegional(region);
@@ -113,7 +130,7 @@ export function App({ data: rawData }: { data: GameData }) {
   const onCommand = async (c: Command) => {
     const r = await client.command(c);
     if (!r.ok) say(r.reason ?? "Nie można wykonać polecenia.");
-    else if (c.type === "diplomacy" && r.reason) say(r.reason);
+    else if ((c.type === "diplomacy" || c.type === "trade") && r.reason) say(r.reason);
   };
   const setSpeed = (s: number) => {
     if (s > 0) lastSpeed.current = s;
@@ -157,6 +174,34 @@ export function App({ data: rawData }: { data: GameData }) {
     if (pendingBattle != null && client.speed > 0) setSpeed(0);
   }, [pendingBattle]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // So does an expedition that waits for an answer.
+  const seaQuestion = state.naval?.voyages.find((v) => v.faction === state.player && v.phase === "decision")?.id;
+  useEffect(() => {
+    if (seaQuestion != null && client.speed > 0) setSpeed(0);
+  }, [seaQuestion]); // eslint-disable-line react-hooks/exhaustive-deps
+  // So does a decision in a dungeon, once per story; the player may put it off.
+  const delve = pendingDelve(client.view);
+  const delveKey = delve?.story ? `${delve.unit}:${delve.dungeon}:${delve.told.length}` : undefined;
+  const [putOff, setPutOff] = useState<string>();
+  useEffect(() => {
+    if (delveKey && client.speed > 0) setSpeed(0);
+  }, [delveKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // And the event after a slain boss, on the same terms.
+  const tale = state.factions[state.player]?.tales?.[0];
+  const [taleLater, setTaleLater] = useState<number>();
+  useEffect(() => {
+    if (tale && !tale.result && client.speed > 0) setSpeed(0);
+  }, [tale?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A raid stops the clock whenever the army waits for a word: an event, the end of a battle, a boss's door.
+  const raidNow = raidCall(client.view);
+  const [raidLater, setRaidLater] = useState<string>();
+  const [raidId, setRaidId] = useState<Id>();
+  useEffect(() => {
+    if (raidNow && client.speed > 0) setSpeed(0);
+  }, [raidNow?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = async (toFile: boolean) => {
     const s = await client.save();
     if (toFile) {
@@ -165,7 +210,7 @@ export function App({ data: rawData }: { data: GameData }) {
       a.download = `zapis-${s.state.date.year}-${s.state.date.month}-${s.state.date.day}.json`;
       a.click();
     } else {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      localStorage.setItem(saveKey(s.worldId), JSON.stringify(s));
       say("Gra zapisana.");
     }
   };
@@ -176,6 +221,8 @@ export function App({ data: rawData }: { data: GameData }) {
   };
 
   const engine = client.view;
+  /** A window of the raid to read, unlike an army that only stands at a door. */
+  const raidTalk = !!raidNow && !!(raidNow.run.story || raidNow.run.report || raidNow.run.answer), raidOpen = raidTalk && raidLater !== raidNow!.key;
   const changeMapStyle = (style: MapStyle) => {
     setMapStyle(style);
     setMode("terrain");
@@ -183,7 +230,13 @@ export function App({ data: rawData }: { data: GameData }) {
   };
   const openAlert = (target: CampaignAlertTarget) => {
     setAlertPanel((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
-    setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : "realm");
+    if (target.type === "deeps") focusCity(target.city);
+    else setTab(target.type === "research" ? "tech" : target.type === "army" ? "armies" : target.type === "clans" ? "politics" : "realm");
+  };
+  const focusPoint = (x: number, y: number) => {
+    setRegional(null);
+    setTab(null);
+    setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
   const focusUnit = (id: number | null) => {
     setSelectedUnit(id);
@@ -195,14 +248,21 @@ export function App({ data: rawData }: { data: GameData }) {
     if (viewed && !pointInRegion(data.world, viewed, point)) setRegional(null);
     setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
+  const openRaid = (id: Id) => {
+    setRaidId(id);
+    setTab("raids");
+  };
   const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
+  const deepAlert = alertPanel?.target.type === "deeps" && alertPanel.target.city === managedCity ? alertPanel.sequence : 0;
   const panel =
     tab === "region" && selected && !managedCity ? (
-      <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} />
+      <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} onOpenRaid={openRaid} />
     ) : tab === "realm" ? (
       <RealmPanel data={data} state={state} engine={engine} onClose={() => setTab(null)} />
     ) : tab === "chronicle" ? (
       <ChroniclePanel data={data} state={state} onClose={() => setTab(null)} onFocus={focusRegion} />
+    ) : tab === "hunt" ? (
+      <HuntPanel data={data} engine={engine} onClose={() => setTab(null)} onFocusCity={focusCity} />
     ) : null;
 
   return (
@@ -217,7 +277,7 @@ export function App({ data: rawData }: { data: GameData }) {
         focus={focus}
         regional={regional}
         onRegionView={changeRegionView}
-        atlasOpen={elwynnOpen}
+        atlasOpen={elwynnOpen || seaBattle !== null}
         onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
         dayFraction={client.dayFraction}
         selectedUnits={selectedUnits}
@@ -230,6 +290,7 @@ export function App({ data: rawData }: { data: GameData }) {
         }}
         onOrder={(id, at) => setCtx({ ...at, city: id })}
         onContext={setCtx}
+        onFleets={() => { setAlertPanel(undefined); setTab("fleets"); }}
         onSelect={(id) => {
           setSelected(id);
           if (id) setTab("region");
@@ -242,11 +303,12 @@ export function App({ data: rawData }: { data: GameData }) {
       <CampaignAlerts engine={engine} onOpen={openAlert} />
       <LeftNav tab={tab} onTab={(t) => {
         setAlertPanel(undefined);
+        setTradePartner(undefined);
         setTab(t === "region" && !selected ? "realm" : t);
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
-      {managedCity && <CityPanel key={managedCity} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
+      {managedCity && <CityPanel key={`${managedCity}.${deepAlert}`} initialTab={deepAlert ? "deeps" : undefined} data={data} engine={engine} city={managedCity} onCommand={onCommand}
+        onOpenRaid={openRaid} onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
         onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
       {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}
         initialArea={alertPanel?.target.type === "research" ? alertPanel.target.field : undefined}
@@ -254,7 +316,16 @@ export function App({ data: rawData }: { data: GameData }) {
         onCommand={onCommand} onClose={() => setTab(alertPanel?.target.type === "research" && alertPanel.target.technology ? "region" : null)} />}
       {(tab === "heroes" || tab === "politics") && <LeadershipPanel data={data} engine={engine} politics={tab === "politics"}
         onOpen={(politics) => setTab(politics ? "politics" : "heroes")} onCommand={onCommand} onClose={() => setTab(null)} />}
-      {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
+      {tab === "fleets" && <FleetPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
+        onFocusCity={focusCity} onFocusPoint={focusPoint} onBattle={setSeaBattle} />}
+      {tab === "diplomacy" && <DiplomacyPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
+        onTrade={(partner) => { setTradePartner(partner); setTab("trade"); }} />}
+      {tab === "trade" && <TradePanel engine={engine} onCommand={onCommand} onClose={() => setTab(null)} initialPartner={tradePartner} />}
+      {tab === "delves" && <DelvePanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
+        onFocusUnit={(id) => { focusUnit(id); setTab(null); }} onFocusCity={focusCity} onOpenHeroes={() => setTab("heroes")} />}
+      {tab === "raids" && <RaidPanel key={raidId} data={data} engine={engine} initial={raidId} onCommand={onCommand} onClose={() => setTab(null)}
+        onFocusCity={focusCity} onFocusUnit={(id) => { focusUnit(id); setTab(null); }} />}
+      <RaidWatch engine={engine} onCommand={onCommand} onOpen={openRaid} />
       {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
@@ -275,7 +346,24 @@ export function App({ data: rawData }: { data: GameData }) {
           {state.log[state.log.length - 1].text}
         </button>
       )}
-      {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onBattle={(record) => setFight({ record, deploying: false })} />}
+      {!fight && !newestNotice && !state.war?.pending && <SeaStory data={data} engine={engine} onCommand={onCommand} />}
+      {!fight && <EventPopup data={data} engine={engine} onCommand={onCommand} onFocus={focusCity} onSeaBattle={setSeaBattle} onBattle={(record) => setFight({ record, deploying: false })} />}
+      {(() => {
+        const record = seaBattle == null ? undefined : state.naval?.battles.find((b) => b.id === seaBattle);
+        return record && <SeaBattleView data={data} record={record} onClose={() => setSeaBattle(null)} />;
+      })()}
+      {raidTalk && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && raidLater !== raidNow!.key &&
+        <RaidCallWindow data={data} engine={engine} run={raidNow!.run} onCommand={onCommand} onLater={() => setRaidLater(raidNow!.key)} onBattle={(record) => setFight({ record, deploying: false })} />}
+      {raidTalk && raidLater === raidNow!.key &&
+        <button type="button" className="btn delve-waiting raid-waiting" onClick={() => setRaidLater(undefined)}>Rajd czeka na decyzję</button>}
+      {tale && !raidOpen && !fight && !state.war?.pending && !state.factions[state.player]?.notices?.length && taleLater !== tale.id &&
+        <TaleWindow data={data} engine={engine} tale={tale} onCommand={onCommand} onLater={() => setTaleLater(tale.id)} />}
+      {delve && !raidOpen && !fight && (!tale || taleLater === tale.id) && !state.war?.pending && !state.factions[state.player]?.notices?.length && (!delveKey || putOff !== delveKey) &&
+        <DelveStoryWindow engine={engine} run={delve} onCommand={onCommand} onLater={() => setPutOff(delveKey)} />}
+      {delve && delveKey && putOff === delveKey &&
+        <button type="button" className="btn delve-waiting" onClick={() => setPutOff(undefined)}>Drużyna czeka na decyzję</button>}
+      {tale && taleLater === tale.id &&
+        <button type="button" className="btn delve-waiting tale-waiting" onClick={() => setTaleLater(undefined)}>Wydarzenie czeka na decyzję</button>}
       {client.speed === 0 && <div className="paused">PAUZA</div>}
       {toast && <div className="toast">{toast}</div>}
       {issues.length > 0 && <div className="dataerr">Dane mapy mają {issues.length} błędów walidacji – sprawdź w edytorze.</div>}
@@ -297,12 +385,14 @@ export function App({ data: rawData }: { data: GameData }) {
       {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
-          mapStyle={data.world.id === "continent-1" ? mapStyle : undefined}
+          mapStyle={isContinental(data.world) ? mapStyle : undefined}
+          data={data}
+          realm={state.player}
           onMapStyle={changeMapStyle}
           onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
           onClose={() => setMenu(false)}
           onQuickSave={() => save(false)}
-          onQuickLoad={() => load(JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null"))}
+          onQuickLoad={() => load(JSON.parse(localStorage.getItem(saveKey(data.world.id)) ?? localStorage.getItem(saveKey("kalimdor")) ?? "null"))}
           onExport={() => save(true)}
           onImport={(s) => load(s)}
         />

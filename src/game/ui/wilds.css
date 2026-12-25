@@ -9,6 +9,8 @@
 .wild-card .action { width: 100%; margin-top: 4px; }
 .wild-hostile { border-left-color: #e0412f; }
 .wild-neutral { border-left-color: #e6b43c; }
+.wild-foe-state { color: #f0a65c !important; }
+.parchment .wild-foe-state { color: #8a3a10 !important; }
 .wild-camp { border-left-color: #c8262b; }
 .wild-dig { border-left-color: #e7bb72; }
 .wild-plundered { display: flex; gap: 8px; align-items: center; color: #f0a65c; font-size: 12.5px; margin: 0; }

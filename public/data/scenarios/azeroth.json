@@ -1,0 +1,10 @@
+{
+ "schemaVersion": 1,
+ "id": "azeroth-1",
+ "name": "Azeroth",
+ "world": "azeroth",
+ "parts": ["continent-1", "kalimdor"],
+ "startDate": { "year": 1, "month": 1, "day": 1 },
+ "seed": 1337,
+ "playerFaction": "f_crown"
+}

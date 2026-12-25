@@ -2,6 +2,7 @@ import type { Id, ResourceBag } from "../data/types";
 import type { DiplomacyDef, OneSidedAction, ProfileDef, TraitEffects, TreatyDef, TreatyKind } from "../data/diplomacy";
 import DEFAULT_DIPLOMACY from "../../../public/data/content/diplomacy.json";
 import type { CommandResult, Engine } from "./engine";
+import type { TradeOffer } from "./trade";
 import { addBag, canAfford, type GameDate } from "./state";
 import type { BattleRecord } from "./war";
 import { FederationSystem, type Federation, type FedAct } from "./federations";
@@ -50,6 +51,8 @@ export interface RelationState {
   favors?: number;
   rival?: boolean;
   embargo?: boolean;
+  /** A's borders are shut to B: only B's armies get in (core/sim/borders.ts). */
+  closed?: boolean;
   /** A's envoy working on B. */
   envoy?: EnvoyTask;
   cooldowns?: Record<string, number>;
@@ -104,7 +107,7 @@ export interface PeaceTerm {
   city?: Id;
 }
 
-export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum" | "fedFound" | "fedVote" | "councilJoin" | "councilVote";
+export type ProposalKind = "treaty" | "peace" | "callToArms" | "protection" | "tribute" | "ultimatum" | "fedFound" | "fedVote" | "councilJoin" | "councilVote" | "trade";
 
 export interface Proposal {
   id: number;
@@ -116,6 +119,8 @@ export interface Proposal {
   terms?: PeaceTerm[];
   gold?: number;
   city?: Id;
+  /** An exchange, seen from the proposer's side. */
+  offer?: TradeOffer;
   /** The proposer would be the subject (a request for protection). */
   inverse?: boolean;
   /** Federation: a name for a new one, or the one we are invited to. */
@@ -195,6 +200,7 @@ export const ATTITUDE_NAMES: Record<Attitude, string> = {
 };
 
 const BIG = 1000;
+const NEUTRAL = "To neutralna enklawa: nie zawiera sojuszy, nie bierze stron i nikt z nią nie walczy.";
 const MAX_TRUST = 100;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const round = (v: number) => Math.round(v * 10) / 10;
@@ -271,8 +277,19 @@ export class DiplomacySystem {
     return !!this.factionDef(f)?.nomadic;
   }
 
+  /** A neutral enclave in someone's town: no wars, no sides, only business. */
+  enclave(f: Id) {
+    return !!this.factionDef(f)?.enclave;
+  }
+
+  /** Holds no towns by nature: nobody can take, sell or claim any from it. */
+  landless(f: Id) {
+    return this.nomadic(f) || this.enclave(f);
+  }
+
   /** Factions still in the game (holding a town, or a camp for a nomadic one). */
   alive(f: Id) {
+    if (this.enclave(f)) return true;
     return this.nomadic(f) ? !!this.engine.state.wilds?.camps[f] : this.engine.owned(f).length > 0;
   }
 
@@ -288,6 +305,10 @@ export class DiplomacySystem {
     for (const c of seen) if (this.engine.ownerOf(c) === b) return true;
     const camp = this.engine.state.wilds?.camps[b];
     if (camp && seen.has(camp.city)) return true;
+    // An enclave is known to whoever has seen its town, and its merchants call at every sea port.
+    for (const [x, y] of [[a, b], [b, a]]) if (this.enclave(y)) {
+      if ((x === a ? seen : this.engine.seen(x)).has(this.engine.enclaves.seat(y)!) || this.engine.owned(x).some((c) => this.engine.harbor(c))) return true;
+    }
     return this.engine.state.units.some((u) => u.faction === b && seen.has(u.at));
   }
 
@@ -543,6 +564,7 @@ export class DiplomacySystem {
     if (this.border(a, b) && !this.has(a, b, "nonAggression") && !this.has(a, b, "alliance")) push("Wspólna granica bez paktu", -10);
     const common = this.commonEnemies(a, b);
     if (common.length) push(`Wspólny wróg: ${common.map((x) => this.name(x)).join(", ")}`, 20);
+    push("Udane interesy", this.engine.trade.tiesOpinion(a, b));
     push("Zaufanie", this.trust(a, b) / 4);
     push(`Reputacja (${Math.round(this.reputation(b))})`, (this.reputation(b) - 50) * 0.4);
     if (this.infamy(b) > 5) push(`Postrach (${Math.round(this.infamy(b))})`, -this.infamy(b) * 0.5);
@@ -587,6 +609,7 @@ export class DiplomacySystem {
   /** How much A fears B. */
   fearLines(a: Id, b: Id): Line[] {
     const lines: Line[] = [];
+    if (this.enclave(a) || this.enclave(b)) return lines;
     const ratio = this.power(b) / Math.max(1, this.power(a));
     const byPower = clamp((ratio - 0.6) * 40, 0, 60);
     if (byPower) lines.push({ label: `Siła (×${round(ratio)})`, value: Math.round(byPower) });
@@ -624,7 +647,7 @@ export class DiplomacySystem {
 
   /** What A may see about B in the panel. */
   sees(a: Id, b: Id, what: keyof DiplomacyDef["rules"]["intelLevels"]) {
-    return a === b || this.intel(a, b) >= this.def.rules.intelLevels[what];
+    return a === b || this.enclave(b) || this.intel(a, b) >= this.def.rules.intelLevels[what];
   }
 
   trustCap(a: Id, b: Id) {
@@ -982,6 +1005,7 @@ export class DiplomacySystem {
     if (!t) return { ok: false, reason: "Nieznany układ." };
     if (inverse && t.shape !== "directed") return { ok: false, reason: "Tego układu nie da się odwrócić." };
     if (f === target || !this.engine.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
+    for (const x of [f, target]) if (this.enclave(x) && !this.engine.enclaves.def(x)?.treaties.includes(kind)) return { ok: false, reason: NEUTRAL };
     const lord = this.overlordOf(f);
     if (lord && lord !== target && !this.subjectTerms(this.subjectPact(f)!.kind).ownTreaties) return { ok: false, reason: `Polityką zagraniczną kieruje nasz senior: ${this.name(lord)}.` };
     const theirLord = this.overlordOf(target);
@@ -1029,6 +1053,7 @@ export class DiplomacySystem {
       return this.canClaim(f, city);
     }
     if (f === target || !e.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
+    if (this.enclave(target) && !this.engine.enclaves.def(target)?.actions.includes(action)) return { ok: false, reason: NEUTRAL };
     if (!this.contact(f, target)) return { ok: false, reason: "Nie nawiązaliśmy jeszcze kontaktu." };
     if (this.hasTrait(target, "noDiplomacy") && action !== "rival" && action !== "denounce") return { ok: false, reason: "Plaga nie słucha." };
     const cd = this.peek(f, target)?.cooldowns?.[action];
@@ -1052,6 +1077,15 @@ export class DiplomacySystem {
         return { ok: true };
       case "unembargo":
         return r?.embargo ? { ok: true } : { ok: false, reason: "Nie ma embarga." };
+      case "closeBorders": {
+        if (r?.closed) return { ok: false, reason: "Nasza granica jest już dla nich zamknięta." };
+        if (this.nomadic(target)) return { ok: false, reason: "Koczownicy nie pytają o granice." };
+        const open = this.pactsBetween(f, target).find((p) => p.kind === "tradeAgreement" || p.kind === "migrationPact");
+        if (open) return { ok: false, reason: `Najpierw zakończ układ: ${this.def.treaties[open.kind].name}.` };
+        return this.hasAccess(target, f) && !this.atWar(f, target) ? { ok: false, reason: "Układ daje im prawo przejścia: najpierw go zakończ." } : { ok: true };
+      }
+      case "openBorders":
+        return r?.closed ? { ok: true } : { ok: false, reason: "Nasza granica jest dla nich otwarta." };
       case "apologize":
         return this.grudges(target, f).length ? { ok: true } : { ok: false, reason: "Nie mają do nas żalu, za który można przeprosić." };
       case "demandTribute":
@@ -1069,12 +1103,13 @@ export class DiplomacySystem {
   /** Wrongs `by` did to `to` that an apology can soothe. */
   grudges(to: Id, by: Id) {
     const r = this.peek(to, by);
-    return (r?.mods ?? []).filter((m) => ["insulted", "denounced", "betrayed", "aggressor", "refusedCall", "envoyHarm", "humiliatedUs"].includes(m.id));
+    return (r?.mods ?? []).filter((m) => ["insulted", "denounced", "betrayed", "aggressor", "refusedCall", "envoyHarm", "humiliatedUs", "borderViolation"].includes(m.id));
   }
 
   canDeclareWar(f: Id, target: Id, cb: Id, goal: Id, targets?: Id[]): CommandResult & { breaks?: Pact[]; truce?: boolean } {
     const e = this.engine;
     if (f === target || !e.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
+    if (this.enclave(target) || this.enclave(f)) return { ok: false, reason: NEUTRAL };
     if (this.atWar(f, target)) return { ok: false, reason: "Już jesteśmy w stanie wojny." };
     if (!this.contact(f, target)) return { ok: false, reason: "Nie nawiązaliśmy jeszcze kontaktu." };
     if (this.hasTrait(f, "noDiplomacy")) return { ok: true };
@@ -1202,6 +1237,7 @@ export class DiplomacySystem {
       fedVote: `Głosowanie w federacji`,
       councilJoin: `${this.name(p.from)} zwołuje Radę Azeroth`,
       councilVote: `Głosowanie w Radzie Azeroth`,
+      trade: `${this.name(p.from)} proponuje wymianę`,
     };
     this.notify(p.to, title[p.kind], "Odpowiedz w panelu Dyplomacji, zanim minie termin.", [`Termin: ${full.monthsLeft} mies.`]);
     return full;
@@ -1329,6 +1365,18 @@ export class DiplomacySystem {
       case "unembargo":
         this.rel(f, target).embargo = false;
         this.removeMods(target, f, "embargo");
+        break;
+      case "closeBorders":
+        this.rel(f, target).closed = true;
+        this.addMod(target, f, "closedBorders");
+        e.log(f, `Zamknęliśmy granice: ${this.name(target)}.`);
+        this.notify(target, `${this.name(f)} zamyka granice`, "Szlabany opadły, a na drogach stoją straże. Nasi zwiadowcy i budowniczowie tam nie przejdą.", ["Armia może wejść siłą, ale takie wejście kosztuje więcej niż zwykle."]);
+        break;
+      case "openBorders":
+        this.rel(f, target).closed = false;
+        this.removeMods(target, f, "closedBorders");
+        e.log(f, `Otworzyliśmy granice: ${this.name(target)}.`);
+        this.notify(target, `${this.name(f)} otwiera granice`, "Szlabany poszły w górę. Drogi znów są dla nas wolne.", []);
         break;
       case "apologize": {
         const g = this.grudges(target, f).sort((x, y) => x.value - y.value)[0];
@@ -1652,6 +1700,7 @@ export class DiplomacySystem {
     const holder = cs.owner;
     const old = loser && loser !== to ? loser : holder !== to ? holder : null;
     cs.owner = to;
+    e.races.takeOver(city);
     delete cs.governor;
     if (holder && holder !== to && e.state.factions[holder]) e.state.factions[holder].projects = e.state.factions[holder].projects.filter((p) => p.city !== city);
     if (!returned && old) {
@@ -1718,6 +1767,9 @@ export class DiplomacySystem {
         if (accept && c && !c.members.includes(p.to)) c.members.push(p.to);
         return;
       }
+      case "trade":
+        if (!accept || !this.engine.trade.conclude(p.from, p.to, p.offer!)) e.log(p.from, `${this.name(p.to)}: do wymiany nie doszło.`);
+        return;
       case "councilVote": {
         const c = this.council.state;
         if (c?.vote && c.vote.votes[p.to] === undefined) { c.vote.votes[p.to] = accept; this.council.tally(); }
@@ -1933,7 +1985,7 @@ export class DiplomacySystem {
     for (const p of s.pacts) if (p.kind === "intelSharing") {
       const fa = e.state.factions[p.a], fb = e.state.factions[p.b];
       if (!fa || !fb) continue;
-      for (const [x, y] of [[fa, fb], [fb, fa]]) for (const c of y.surveyed) if (!x.surveyed.includes(c)) x.surveyed.push(c);
+      for (const [x, y] of [[fa, fb], [fb, fa]]) e.learnPlaces(x, y.surveyed);
     }
     // Every pair bound by a treaty keeps a record (trust lives there).
     for (const p of s.pacts) { this.rel(p.a, p.b); this.rel(p.b, p.a); }

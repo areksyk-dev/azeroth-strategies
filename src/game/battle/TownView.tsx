@@ -27,7 +27,7 @@ export function TownView({ data, engine, city, onClose, onBattle }: {
   const state = engine.state;
   const settlement = data.world.settlements.find((s) => s.id === city);
   const owner = data.scenario.factions.find((f) => f.id === state.cities[city]?.owner);
-  const companyById = (id: Id) => data.content.companies?.find((c) => c.id === id);
+  const companyById = (id: Id) => engine.companyById.get(id);
 
   // Armies in town: the player's come in from the west, everyone else's stand on the east side.
   const armies = useMemo(() => state.units

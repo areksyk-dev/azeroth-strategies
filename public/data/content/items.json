@@ -1,0 +1,277 @@
+[
+ {
+  "id": "sea_brass_compass",
+  "name": "Mosiężny kompas szypra",
+  "text": "Igła drży, ale nigdy nie kłamie. Na kopercie ktoś wydrapał: „Wracaj, choćby z pustą ładownią”.",
+  "rarity": "common",
+  "income": {
+   "gold": 1
+  },
+  "value": 40
+ },
+ {
+  "id": "sea_pearl_string",
+  "name": "Sznur mlecznych pereł",
+  "text": "Trzydzieści dziewięć pereł i jeden rybi ząb. Kupcy pytają o perły, poławiacze o ząb.",
+  "rarity": "common",
+  "income": {
+   "gold": 2
+  },
+  "value": 70
+ },
+ {
+  "id": "sea_whale_carving",
+  "name": "Rzeźba z fiszbinu",
+  "text": "Cała załoga wieloryba nosiła ją po kolei. Każdy dodał jedną postać.",
+  "rarity": "common",
+  "income": {
+   "unity": 1
+  },
+  "value": 45
+ },
+ {
+  "id": "sea_storm_bottle",
+  "name": "Butelka z burzą",
+  "text": "W szkle błyska się co kwadrans. Korka nikt nie rusza.",
+  "rarity": "rare",
+  "income": {
+   "mana": 2
+  },
+  "value": 120
+ },
+ {
+  "id": "sea_tide_clock",
+  "name": "Zegar pływów",
+  "text": "Pokazuje godzinę przypływu w porcie, którego nie ma na żadnej mapie.",
+  "rarity": "rare",
+  "income": {
+   "research_engineering": 2
+  },
+  "value": 130
+ },
+ {
+  "id": "sea_coral_crown",
+  "name": "Koronka z czerwonego koralu",
+  "text": "Za mała na ludzką głowę, za ciężka na dziecięcą.",
+  "rarity": "rare",
+  "income": {
+   "influence": 1
+  },
+  "value": 140
+ },
+ {
+  "id": "sea_salt_ledger",
+  "name": "Księga solnego kupca",
+  "text": "Atrament wyblakł, ale ceny nadal są dobre.",
+  "rarity": "common",
+  "income": {
+   "gold": 2
+  },
+  "value": 60
+ },
+ {
+  "id": "sea_drowned_bell",
+  "name": "Dzwon z zatopionej wieży",
+  "text": "Bije sam, gdy na morzu ktoś woła o pomoc.",
+  "rarity": "rare",
+  "income": {
+   "unity": 2
+  },
+  "value": 130
+ },
+ {
+  "id": "sea_kraken_beak",
+  "name": "Dziób morskiego potwora",
+  "text": "Mieści się w nim cała beczka. W karczmach płacą, żeby obok niego usiąść.",
+  "rarity": "rare",
+  "income": {
+   "influence": 1
+  },
+  "value": 150
+ },
+ {
+  "id": "sea_star_chart",
+  "name": "Mapa obcych gwiazd",
+  "text": "Gwiazdozbiory zgadzają się tylko raz w roku, w noc bez wiatru.",
+  "rarity": "rare",
+  "income": {
+   "research_magic": 2
+  },
+  "value": 150
+ },
+ {
+  "id": "sea_jade_turtle",
+  "name": "Nefrytowy żółw",
+  "text": "Rybacy stawiają go na burcie. Sieci wracają pełniejsze.",
+  "rarity": "common",
+  "income": {
+   "food": 3
+  },
+  "value": 65
+ },
+ {
+  "id": "sea_pirate_flag",
+  "name": "Zdobyta piracka bandera",
+  "text": "Podarta, przypalona i warta każdej z tych dziur.",
+  "rarity": "common",
+  "income": {
+   "influence": 0.5
+  },
+  "value": 50
+ },
+ {
+  "id": "sea_captains_astrolabe",
+  "name": "Astrolabium zaginionej wyprawy",
+  "text": "Ostatnia nastawa wskazuje miejsce, z którego nikt nie wrócił. Poza nim.",
+  "rarity": "rare",
+  "income": {
+   "research_engineering": 1,
+   "research_magic": 1
+  },
+  "value": 140
+ },
+ {
+  "id": "sea_moon_lens",
+  "name": "Soczewka księżycowej latarni",
+  "text": "Światło, które przez nią przejdzie, nie rzuca cienia.",
+  "rarity": "rare",
+  "income": {
+   "mana": 1,
+   "research_magic": 1
+  },
+  "value": 150
+ },
+ {
+  "id": "sea_amber_sail",
+  "name": "Bursztyn z żaglem",
+  "text": "Zatopiony w żywicy skrawek płótna i trzy nuty zapachu żywicy, soli i dymu.",
+  "rarity": "common",
+  "income": {
+   "goods": 1
+  },
+  "value": 70
+ },
+ {
+  "id": "sea_singing_shell",
+  "name": "Śpiewająca muszla",
+  "text": "Śpiewa kołysankę w języku, którego nikt nie zna, a każdy pamięta.",
+  "rarity": "common",
+  "income": {
+   "unity": 1
+  },
+  "value": 55
+ },
+ {
+  "id": "sea_iron_lobster",
+  "name": "Żelazny homar",
+  "text": "Gnomi zabytek albo gnomi żart. Szczypce działają.",
+  "rarity": "rare",
+  "income": {
+   "ore": 2
+  },
+  "value": 110
+ },
+ {
+  "id": "sea_sunken_seal",
+  "name": "Pieczęć zatopionego dworu",
+  "text": "Wosk trzyma się jej nawet pod wodą.",
+  "rarity": "rare",
+  "income": {
+   "influence": 1.5
+  },
+  "value": 170
+ },
+ {
+  "id": "sea_tidemother_tear",
+  "name": "Łza Matki Pływów",
+  "text": "Woda w kształcie kamienia. Przy odpływie jest cieplejsza.",
+  "rarity": "legendary",
+  "income": {
+   "mana": 4,
+   "influence": 1
+  },
+  "value": 420,
+  "unique": true
+ },
+ {
+  "id": "sea_last_lighthouse",
+  "name": "Płomień ostatniej latarni",
+  "text": "Pali się bez oliwy. Statki, które go zobaczą, trafiają do domu.",
+  "rarity": "legendary",
+  "income": {
+   "research_magic": 3,
+   "unity": 2
+  },
+  "value": 400,
+  "unique": true
+ },
+ {
+  "id": "sea_admirals_sabre",
+  "name": "Szabla admirał Miry Vance",
+  "text": "Jej flota zaginęła w całości. Szabla wróciła sama, wbita w dryfujący maszt.",
+  "rarity": "legendary",
+  "income": {
+   "influence": 2,
+   "manpower": 1
+  },
+  "value": 430,
+  "unique": true
+ },
+ {
+  "id": "sea_map_of_silence",
+  "name": "Mapa Cichego Morza",
+  "text": "Złożona z trzech części, z których każda osobno prowadziła na skały.",
+  "rarity": "legendary",
+  "income": {
+   "gold": 5,
+   "research": 2
+  },
+  "value": 450,
+  "unique": true
+ },
+ {
+  "id": "sea_leviathan_scale",
+  "name": "Łuska Starego Lewiatana",
+  "text": "Tarcza z niej wytrzymałaby salwę. Kowale kłócą się, kto pierwszy spróbuje ją przeciąć.",
+  "rarity": "legendary",
+  "income": {
+   "alloys": 2,
+   "influence": 1
+  },
+  "value": 440,
+  "unique": true
+ },
+ {
+  "id": "sea_merchant_king_ring",
+  "name": "Pierścień króla kupców",
+  "text": "Dłużnicy rozpoznają go z drugiego końca portu.",
+  "rarity": "legendary",
+  "income": {
+   "gold": 6,
+   "goods": 1
+  },
+  "value": 460,
+  "unique": true
+ },
+ {
+  "id": "sea_glass_anchor",
+  "name": "Szklana kotwica",
+  "text": "Nie tonie. Nikt nie wie, po co komu kotwica, która nie tonie.",
+  "rarity": "rare",
+  "income": {
+   "mana": 1,
+   "unity": 1
+  },
+  "value": 135
+ },
+ {
+  "id": "sea_siren_harp",
+  "name": "Harfa bez strun",
+  "text": "Gra, kiedy nikt nie patrzy. Wartownicy przysięgają, że tylko smutne rzeczy.",
+  "rarity": "rare",
+  "income": {
+   "unity": 1.5
+  },
+  "value": 130
+ }
+]

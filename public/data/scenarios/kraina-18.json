@@ -13,6 +13,7 @@
   "factions": [
     {
       "id": "f_crown",
+      "race": "human",
       "profile": "stormwind",
       "name": "Królestwo Stormwind",
       "adjective": "Stormwind",
@@ -68,6 +69,7 @@
     },
     {
       "id": "f_hills",
+      "race": "human",
       "profile": "hill_clan",
       "name": "Hill Clan",
       "adjective": "clan",

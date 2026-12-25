@@ -16,6 +16,7 @@ import { loadPartySprites } from "./partySprites";
 import { partyRoles, type PartyMotion } from "./partySpriteFormat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
+import { foesOf, isElder, livingFoes } from "../../core/data/spoils";
 import type { CityGraph } from "../../core/geo/cityGraph";
 import type { GameState, Unit } from "../../core/sim/state";
 import type { MapMenu } from "../map/MapView";
@@ -450,8 +451,8 @@ function LocationScene(props: Live) {
     };
   }, [loc, tracks]);
 
-  const slain = new Set(props.state.wilds?.slain ?? []);
-  const monsters = (props.data.content.wilds?.monsters ?? []).filter((m) => m.city === loc.place && props.seen.has(m.city) && !slain.has(m.id));
+  const monsters = useMemo(() => livingFoes(foesOf(props.data.content), props.state.wilds, props.data.content.spoils?.rules)
+    .filter((m) => m.city === loc.place && props.seen.has(m.city)), [props.data, props.state, props.seen, loc.place]);
   const owner = props.state.cities[loc.place]?.owner;
   const ownerName = props.data.scenario.factions.find((f) => f.id === owner)?.name;
   return (
@@ -460,7 +461,7 @@ function LocationScene(props: Live) {
         <div className="location-centre" ref={(n) => { if (n) labels.current.set("centre", n); else labels.current.delete("centre"); }}>
           <strong>{centreName}</strong>
           {ownerName && <small>{ownerName}</small>}
-          {monsters.map((m) => <span key={m.id} className={`location-monster${m.hostile ? " hostile" : ""}`}>{m.hostile ? "☠" : "◆"} {m.name}</span>)}
+          {monsters.map((m) => <span key={m.id} className={`location-monster${m.hostile ? " hostile" : ""}`}>{isElder(m) ? "♛" : m.pack ? "⚔" : m.hostile ? "☠" : "◆"} {m.name}</span>)}
         </div>
         {sites.map((site) => {
           const label = [site.name, site.amount === undefined ? "" : `+${site.amount}`, site.building?.name,

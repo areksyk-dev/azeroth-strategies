@@ -1,0 +1,45 @@
+# Bossowie, mniejsi przeciwnicy i wydarzenia
+
+Uzupełnia `WILDS.md`. Kod: `src/core/sim/spoils.ts` (kto żyje, co zostawia, kogo budzi), `src/core/sim/foes.ts` (potwór jako kompanie na polu bitwy), `src/core/sim/war.ts` (sama bitwa), `src/core/data/spoils.ts` (typy). Interfejs: `HuntPanel.tsx` („Łowy”, okno wydarzenia), `WildsPanel.tsx`.
+
+## Kto mieszka na mapie
+
+| | Ile | Jak dochodzi do walki | Po porażce |
+|---|---|---|---|
+| Boss | 524 | trzeba go zaatakować armią stojącą na miejscu | znika na zawsze, zawsze zostawia wydarzenie |
+| Mniejszy przeciwnik | ok. 500 miejsc | napada od razu na każdą armię, która wejdzie | drobny łup; wraca po 18 miesiącach, jeśli ziemia nadal jest niczyja |
+| Władca krainy | 50 (1 na krainę) | śpi, potem jak boss | znika na zawsze, legendarny relikt i wydarzenie |
+| Pradawny | 4 | budzi się po śmierci 4, 8, 12 i 16 władców | jak wyżej |
+
+Zwiadowcy i budowniczowie przechodzą bez walki. Wrogi boss i mniejszy przeciwnik blokują założenie posterunku.
+
+## Trudność
+
+- Siła rośnie z odległością (liczbą dróg) od najbliższej stolicy startowej, od ok. 320 do ok. 8000. Dawna siła z lore (`scripts/spoils/lore-strength.json`) przesuwa wynik w górę lub w dół.
+- Boss walczy naprawdę: jedna bardzo twarda „kompania” (55% siły) i świta zależna od gatunku. Pola `fearless` (nie łamie się od otoczenia) i `ferocity` (bije mocniej, niż mówi jego siła) wyrównują to, że jest sam przeciw szeregom.
+- Cel strojenia: równa siła to rzut monetą, 1,25 siły zwykle wygrywa i traci ok. 40–50% ludzi, 1,6 siły wygrywa prawie zawsze i traci ok. 30%. Sprawdzenie: `npx tsx scripts/spoils/trials.ts beast,undead boss foot`.
+- Boss, który wygrał, zostaje ranny i odzyskuje 10% siły na miesiąc. Można go więc zmęczyć kilkoma armiami.
+
+## Wydarzenia
+
+Po każdym bossie losuje się jedno wydarzenie z wyborami (`StoryBook`, ten sam silnik co w dungeonach). Pula każdego bossa ma ok. 37 pozycji: 6 własnych (tylko dla tego bossa, waga 80 każda), 10 dla gatunku, 5 dla krajobrazu, 16 wspólnych. Własne wypadają w ok. 9 na 10 losowań. W 5% przypadków pada stare krótkie wydarzenie z `wilds.json`. Walidator pilnuje minimum 20 w puli i minimum 6 własnych.
+
+Pierwsze własne wydarzenie bossa jest w `scripts/spoils/bosses-*.txt` (władcy: `elders.txt`, `ancients.txt`), dalsze w `scripts/spoils/own-*.txt`. Żeby dopisać następne, wystarczy dodać pod `= id bossa` kolejny wpis `# Tytuł | tekst` z wyborami i uruchomić `npx tsx scripts/spoils/build.ts`.
+
+Skutki: surowce (rosną z siłą bossa), zwiadowca, przedmiot dla zwiadowców, relikt, premia czasowa, złoże, straty w armii, nic albo przebudzenie. Zwiadowcy i przedmioty trafiają do systemu z `DELVES.md` (`grantScout`, `grantItem`), relikty do `FactionState.items`.
+
+260 bossów z gęstych krain nie ma jeszcze własnych wydarzeń: losują z puli gatunku, krajobrazu i wspólnej (ok. 30). Walidator zgłasza je jako ostrzeżenia, nie błędy.
+
+## Budzenie
+
+- Skutek „przebudzenie”: jeśli nie żyje co najmniej 34% bossów krainy, wstaje jej władca. W innym razie jeden z żywych bossów robi się wrogi i silniejszy o 35%.
+- Po śmierci 67% bossów krainy władca wstaje na pewno.
+- Obudzony władca co 6 miesięcy pustoszy zajętą osadę w zasięgu 2 dróg (pradawny 4), chyba że stoi tam armia warta co najmniej 60% jego siły.
+
+## Państwa komputera
+
+`WildsSystem.aiHunt`/`aiMuster`: stawiają koszary, zbierają jedną armię, atakują to, co im zagradza drogę, gdy mają 1,25 siły przeciwnika. `runAi` pilnuje najpierw jedzenia i złota, dopiero potem bierze kolejne osady. `rules.aiIncome` w `base.json` to stały dodatek dla państw komputera („Zaplecze stolicy”): bez niego i bez tej kolejności bankrutowały w ok. 5 lat. W próbach po 25 latach mają od 3 do 18 osad.
+
+## Dane
+
+Treść pisze się w arkuszach `scripts/spoils/*.txt`, a `npx tsx scripts/spoils/build.ts` składa z nich `spoils.json` i `relics.json` oraz ustawia siły w `wilds.json` i `wilds-places.json` (potwory gęstych krain; po zmianie ich arkusza `scripts/zones/dense/monsters.txt` uruchom najpierw `npx tsx scripts/places-wilds.ts`). Siły potworów zmieniaj więc przez arkusze, nie wprost w JSON-ie.

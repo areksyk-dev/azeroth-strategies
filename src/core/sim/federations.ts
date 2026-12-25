@@ -77,7 +77,7 @@ export class FederationSystem {
     s.federations ??= [];
     for (const [bloc, def] of Object.entries(this.d.def.blocs)) {
       if (!def.federation || s.federations.some((x) => x.bloc === bloc)) continue;
-      const members = this.e.state.factionOrder.filter((f) => this.d.bloc(f) === bloc && !this.d.nomadic(f));
+      const members = this.e.state.factionOrder.filter((f) => this.d.bloc(f) === bloc && !this.d.landless(f));
       if (members.length < 2) continue;
       const tagged = members.find((f) => this.d.profileId(f) === def.federation!.leaderTag);
       s.federations.push({
@@ -380,7 +380,7 @@ export class FederationSystem {
       if (x.centralization >= 3) {
         const all = new Set<Id>();
         for (const m of x.members) for (const c of this.e.state.factions[m]?.surveyed ?? []) all.add(c);
-        for (const m of x.members) { const f = this.e.state.factions[m]; if (f) for (const c of all) if (!f.surveyed.includes(c)) f.surveyed.push(c); }
+        for (const m of x.members) { const f = this.e.state.factions[m]; if (f) this.e.learnPlaces(f, all); }
       }
       if (x.vote && --x.vote.monthsLeft <= 0) this.tally(x, true);
     }

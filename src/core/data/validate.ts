@@ -1,9 +1,15 @@
+import { isShipClass, shipClass } from "../battle/shipClasses";
+import { validateStories } from "../sim/stories";
 import { gearById, gearLevels, gearRequirements } from "./armory";
 import { BASE_ARMY_CAPACITY } from "../sim/companies";
 import type { ContentDef, Id, ResourceBag, ScenarioDef, WorldDef } from "./types";
 import { WORLD_SCHEMA_VERSION } from "./types";
-import { RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
-import { DIG_PHASES, type WildEffect } from "./wilds";
+import { FLAT_BONUSES, PLAIN_BONUSES, RESEARCH_TIERS, RESEARCH_AREAS, RESEARCH_FIELDS, type ResearchPoints } from "./research";
+import { raceTechnologies, type RaceDef } from "./races";
+import type { WildEffect } from "./wilds";
+import { foesOf } from "./spoils";
+import { RAID_BONUS_KEYS } from "./raids";
+import { HERO_ROLES, PERKS, PARTY_SIZE, RARITIES, SKILLS, SLOTS, STATS } from "./delves";
 import { edgeOwners, pointInRegion, regionRings, segmentsIntersect, area, bbox } from "../geo/geometry";
 
 export interface Issue {
@@ -163,7 +169,10 @@ export function validateScenario(s: ScenarioDef, world: WorldDef, content: Conte
   for (const d of dupes(s.factions.map((f) => f.id))) err({ kind: "faction", record: d, message: `Zdublowana frakcja „${d}”.` });
   for (const f of s.factions) {
     if (!regionIds.has(f.capital)) err({ kind: "faction", record: f.id, field: "capital", message: `Stolica frakcji „${f.id}” („${f.capital}”) nie istnieje.` });
-    if (f.nomadic) {
+    if (f.enclave) {
+      if (!world.settlements.some((c) => c.id === f.enclave!.city)) err({ kind: "faction", record: f.id, field: "enclave", message: `Miasto enklawy „${f.id}” („${f.enclave.city}”) nie istnieje.` });
+      if (f.regions.length) err({ kind: "faction", record: f.id, field: "regions", message: `Enklawa „${f.id}” nie może posiadać podregionów.` });
+    } else if (f.nomadic) {
       // Bandits hold no land: the camp must be a real place, and the "capital" is just the subregion of the camp.
       const camp = world.settlements.find((c) => c.id === f.nomadic!.camp);
       if (!camp) err({ kind: "faction", record: f.id, field: "nomadic", message: `Obóz frakcji „${f.id}” („${f.nomadic.camp}”) nie istnieje.` });
@@ -196,6 +205,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const t of c.terrains) check(`terrains.${t.id}.yields`, t.yields);
   for (const k of c.settlementKinds) check(`settlementKinds.${k.id}.yields`, k.yields);
   check("rules.baseIncome", c.rules.baseIncome);
+  check("rules.aiIncome", c.rules.aiIncome ?? {});
   check("rules.outpost.cost", c.rules.outpost.cost);
   check("rules.survey.cost", c.rules.survey.cost);
   check("rules.scout.cost", c.rules.scout.cost);
@@ -297,7 +307,7 @@ export function validateContent(c: ContentDef): Issue[] {
   for (const d of dupes(c.roadKinds.map((r) => r.id))) out.push({ severity: "error", file: "content", message: `Zdublowany rodzaj drogi „${d}”.` });
   for (const k of c.roadKinds) if (!(k.speed > 0)) out.push({ severity: "error", file: "content", field: `roadKinds.${k.id}.speed`, message: `Rodzaj drogi „${k.id}” musi mieć dodatnią prędkość.` });
   if (c.rules.speedsMs.length !== 5) out.push({ severity: "error", file: "content", field: "rules.speedsMs", message: "Potrzeba dokładnie 5 prędkości gry." });
-  return [...out, ...validateResearch(c), ...validateWilds(c)];
+  return [...out, ...validateResearch(c), ...(c.races ?? []).flatMap((race) => [...validateRace(c, race), ...(race.research ? validateResearch(c, race) : [])]), ...validateWilds(c), ...validateDelves(c), ...validateSpoils(c), ...validateRaids(c)];
 }
 
 function validateWilds(content: ContentDef): Issue[] {
@@ -327,22 +337,227 @@ function validateWilds(content: ContentDef): Issue[] {
   }
   for (const d of data.dungeons) {
     for (const id of dupes(d.stages.map((s) => s.id))) err(`wilds.dungeons.${d.id}`, `Zdublowany etap „${id}”.`);
-    for (let phase = 1; phase <= DIG_PHASES; phase++)
-      if (!d.stages.some((s) => s.phase === phase)) err(`wilds.dungeons.${d.id}`, `Loch „${d.id}” nie ma etapu w fazie ${phase}.`);
+    if (!(d.level >= 1 && d.level <= 30)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” musi mieć poziom od 1 do 30.`);
+    if (!(d.stories >= 3 && d.stories <= 15)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” musi mieć od 3 do 15 wydarzeń.`);
+    if (!d.stages.some((s) => s.raid)) err(`wilds.dungeons.${d.id}`, `Dungeon „${d.id}” nie ma sceny finałowej.`);
     for (const s of d.stages) effects(`wilds.dungeons.${d.id}.${s.id}`, s.effects);
   }
   return out;
 }
 
-function validateResearch(content: ContentDef): Issue[] {
-  const data = content.research;
+/** A race needs its own stand-in for every shared rule, and references that exist. */
+function validateRace(c: ContentDef, race: RaceDef): Issue[] {
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field: `races.${race.id}.${field}`, message });
+  const resources = new Set(c.resources.map((r) => r.id)), terrains = new Set(c.terrains.map((t) => t.id));
+  const shared = new Set(c.buildings.filter((b) => !b.race).map((b) => b.id));
+  const targets = new Set<string>([...PLAIN_BONUSES, ...RESEARCH_AREAS.map((f) => `research:${f}`), ...[...resources].map((id) => `yield:${id}`)]);
+  const bag = (field: string, amounts: Record<Id, number | undefined> = {}) => {
+    for (const id of Object.keys(amounts)) if (!resources.has(id)) err(field, `Nieznany zasób „${id}”.`);
+  };
+  for (const id of dupes(c.buildings.map((b) => b.id))) err("buildings", `Zdublowany budynek „${id}”.`);
+  const own = c.buildings.filter((b) => b.race === race.id);
+  for (const id of dupes(own.flatMap((b) => b.counterpart ?? []))) err("buildings", `Budynek „${id}” ma więcej niż jeden odpowiednik.`);
+  for (const b of own) if (b.counterpart && !shared.has(b.counterpart)) err(`buildings.${b.id}`, `Nieznany odpowiednik „${b.counterpart}”.`);
+  // Works that dig a race's raw material serve everyone.
+  const open = new Set(c.resources.filter((r) => r.usedBy).map((r) => r.id));
+  if (own.length) for (const b of c.buildings) {
+    if (!b.race && !open.has(b.resource ?? "") && (b.district || b.requiresDistrict || b.resource || b.trains) && !own.some((x) => x.counterpart === b.id))
+      err("buildings", `Brak odpowiednika budynku „${b.id}”.`);
+  }
+  for (const set of [...race.traits, ...race.clans?.list ?? []]) for (const bonus of set.bonuses)
+    if (!targets.has(bonus.target) || !Number.isFinite(bonus.amount) || !bonus.amount) err(set.id, "Nieprawidłowa premia.");
+  for (const t of [...race.terrain?.favoured ?? [], ...race.terrain?.poor ?? [], ...race.deeps?.terrains ?? []]) if (!terrains.has(t)) err("terrain", `Nieznany teren „${t}”.`);
+  const estates = race.estates;
+  if (estates) {
+    const known = new Set(estates.list.map((estate) => estate.id));
+    const ids = [estates.list, estates.laws, estates.charters.list, estates.petitions.list].flatMap((list) => list.map((x) => x.id));
+    for (const id of dupes(ids)) err("estates", `Zdublowany identyfikator „${id}”.`);
+    for (const estate of estates.list) {
+      bag(`estates.${estate.id}`, estate.pledge);
+      for (const id of estate.power) if (!shared.has(id)) err(`estates.${estate.id}`, `Nieznany budynek „${id}”.`);
+    }
+    for (const set of [...estates.laws, ...estates.list.flatMap((x) => [{ id: x.id, bonuses: x.content }, { id: x.id, bonuses: x.angry }])]) for (const bonus of set.bonuses)
+      if (!targets.has(bonus.target) || !Number.isFinite(bonus.amount) || !bonus.amount) err(`estates.${set.id}`, "Nieprawidłowa premia.");
+    for (const law of estates.laws) for (const [id, stance] of Object.entries(law.stances))
+      if (!known.has(id) || !Number.isInteger(stance) || Math.abs(stance) > 2) err(`estates.${law.id}`, "Nieprawidłowe stanowisko stanu.");
+    for (const charter of estates.charters.list) {
+      if (!known.has(charter.estate)) err(`estates.${charter.id}`, `Nieznany stan „${charter.estate}”.`);
+      bag(`estates.${charter.id}`, charter.output);
+    }
+    for (const petition of estates.petitions.list) {
+      if (!known.has(petition.estate)) err(`estates.${petition.id}`, `Nieznany stan „${petition.estate}”.`);
+      for (const option of petition.options) {
+        bag(`estates.${petition.id}`, option.cost);
+        if (option.risk && !option.failure) err(`estates.${petition.id}`, "Ryzykowna decyzja wymaga skutku porażki.");
+        for (const fx of [...option.success.effects, ...option.failure?.effects ?? []]) {
+          if (fx.kind === "favour" && !known.has(fx.estate)) err(`estates.${petition.id}`, `Nieznany stan „${fx.estate}”.`);
+          if (fx.kind === "resources") bag(`estates.${petition.id}`, fx.bag);
+          if (fx.kind === "modifier") bag(`estates.${petition.id}`, fx.income);
+        }
+      }
+    }
+  }
+  const deeps = race.deeps;
+  if (deeps) {
+    if (!shared.has(deeps.calm.ward) && !own.some((b) => b.id === deeps.calm.ward)) err("deeps.calm", "Nieznany budynek.");
+    deeps.tiers.forEach((tier, i) => {
+      if (tier.level !== i + 1) err("deeps.tiers", "Poziomy muszą być kolejne od 1.");
+      bag(`deeps.tiers.${tier.level}`, { ...tier.cost, ...tier.output });
+    });
+    for (const event of deeps.events) for (const option of event.options) {
+      bag(`deeps.events.${event.id}`, option.cost);
+      if (option.risk && !option.failure) err(`deeps.events.${event.id}`, "Ryzykowna decyzja wymaga skutku porażki.");
+      for (const fx of [...option.success.effects, ...option.failure?.effects ?? []])
+        bag(`deeps.events.${event.id}`, fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {});
+    }
+  }
+  bag("clans", race.clans?.cost);
+  return out;
+}
+
+/** Every boss must have at least this many different events that may follow its death. */
+export const EVENTS_PER_BOSS = 20;
+/** And at least this many of them belong to that boss alone. */
+export const OWN_EVENTS_PER_BOSS = 6;
+
+function validateSpoils(content: ContentDef): Issue[] {
+  const data = content.spoils;
   if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id)), relics = new Map((content.items ?? []).map((i) => [i.id, i]));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  out.push(...validateStories("spoils.stories", data.stories, [], (field, list) => {
+    for (const fx of list) {
+      const bag = fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {};
+      for (const k of Object.keys(bag)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`);
+      if (fx.kind === "relic" && fx.id && !relics.has(fx.id)) err(field, `Nieznany relikt „${fx.id}”.`);
+      if (fx.kind === "hurt" && !(fx.share > 0 && fx.share < 1)) err(field, "Straty muszą być ułamkiem armii.");
+    }
+  }));
+  for (const id of dupes(foesOf(content).map((m) => m.id))) err(`spoils.${id}`, `Zdublowany identyfikator „${id}”.`);
+  const packs = new Set(data.packs.map((p) => p.id));
+  for (const p of data.packPlaces) {
+    if (!packs.has(p.pack)) err(`spoils.packPlaces.${p.city}`, `Nieznany przeciwnik „${p.pack}”.`);
+    if (!(p.strength > 0)) err(`spoils.packPlaces.${p.city}`, "Przeciwnik musi mieć dodatnią siłę.");
+  }
+  for (const m of data.elders) {
+    if (!relics.has(m.relic)) err(`spoils.elders.${m.id}`, `Nieznany relikt „${m.relic}”.`);
+    if (!m.area === !m.wakesAfter) err(`spoils.elders.${m.id}`, `„${m.name}” budzi się albo z krainą, albo po śmierci władców.`);
+  }
+  // How many stories may follow a boss of this kind on any land, without counting those written for it alone.
+  const shared = (tag: string) => data.stories.filter((s) => !s.scope && (s.tags ?? []).includes(tag)).length;
+  const any = data.stories.filter((s) => !s.scope && !s.tags?.length).length;
+  for (const kind of new Set(content.wilds?.monsters.map((m) => m.kind)))
+    if (any + shared(`kind:${kind}`) < EVENTS_PER_BOSS) err("spoils.stories", `Za mało wydarzeń dla gatunku „${kind}”.`);
+  const own = new Map<string, number>();
+  for (const s of data.stories) if (s.scope && !s.chained) own.set(s.scope, (own.get(s.scope) ?? 0) + 1);
+  // A boss nobody has written for yet draws from the shared pool: a gap to fill, not broken data.
+  for (const m of foesOf(content)) if (!m.pack && (own.get(m.id) ?? 0) < OWN_EVENTS_PER_BOSS)
+    out.push({ severity: own.has(m.id) ? "error" : "warning", file: "content", field: `spoils.${m.id}`, message: `Za mało własnych wydarzeń bossa „${m.name}”.` });
+  return out;
+}
+
+/** Between any two bosses of a raid at least this many different events may happen. */
+export const EVENTS_PER_PASSAGE = 8;
+/** The last boss of every raid has at least this many artifacts to give. */
+export const ARTIFACTS_PER_RAID = 5;
+
+function validateRaids(content: ContentDef): Issue[] {
+  const data = content.raids;
+  if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id)), buildings = new Set(content.buildings.map((b) => b.id));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  const bag = (field: string, b: ResourceBag = {}) => { for (const k of Object.keys(b)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`); };
+  const known = (key: string) => {
+    const [kind, id] = key.split(":");
+    return id === undefined ? RAID_BONUS_KEYS.includes(key) : kind === "yield" ? resources.has(id) : kind === "output" ? buildings.has(id) : kind === "research" && id in RESEARCH_FIELDS;
+  };
+  const gift = (field: string, g: { bonuses?: Record<string, number>; income?: ResourceBag }) => {
+    bag(field, g.income);
+    for (const k of Object.keys(g.bonuses ?? {})) if (!known(k)) err(field, `Nieznana premia „${k}”.`);
+    if (!Object.keys(g.bonuses ?? {}).length && !Object.keys(g.income ?? {}).length) err(field, "Zdobycz musi coś dawać.");
+  };
+  out.push(...validateStories("raids.stories", data.stories, [], (field, list) => {
+    for (const fx of list) {
+      if (fx.kind === "loot") bag(field, fx.bag);
+      else if (fx.kind === "modifier") bag(field, fx.income);
+      else if ((fx.kind === "hurt" || fx.kind === "heal" || fx.kind === "might") && !(fx.share > 0 && fx.share < 1)) err(field, "Udział musi być ułamkiem.");
+    }
+  }));
+  for (const id of dupes(data.raids.map((r) => r.id))) err(`raids.${id}`, `Zdublowany rajd „${id}”.`);
+  for (const id of dupes(data.raids.flatMap((r) => r.bosses.map((b) => b.id)))) err(`raids.${id}`, `Zdublowany boss „${id}”.`);
+  for (const id of dupes(data.raids.flatMap((r) => r.artifacts.map((a) => a.id)))) err(`raids.${id}`, `Zdublowany artefakt „${id}”.`);
+  const dungeons = new Set(content.wilds?.dungeons.map((d) => d.id));
+  if (content.wilds) for (const id of data.replaces) if (!dungeons.has(id)) err("raids.replaces", `Nieznany dungeon „${id}”.`);
+  const events = (scope: Id) => data.stories.filter((s) => s.scope === scope && !s.chained).length;
+  for (const r of data.raids) {
+    const field = `raids.${r.id}`;
+    if (!r.bosses.length || !(r.power > 0) || !(r.room > 0)) err(field, `Rajd „${r.name}” musi mieć bossów, siłę i miejsce na armię.`);
+    if (r.artifacts.length < ARTIFACTS_PER_RAID) err(field, `Ostatni boss rajdu „${r.name}” ma za mało artefaktów.`);
+    for (const a of r.artifacts) {
+      gift(`${field}.${a.id}`, a.passive);
+      gift(`${field}.${a.id}`, a.active);
+      bag(`${field}.${a.id}`, a.cost);
+      if (!(a.active.months > 0 && a.cooldown > a.active.months)) err(`${field}.${a.id}`, "Artefakt musi spać dłużej, niż działa.");
+    }
+    r.bosses.forEach((b, i) => {
+      // The id travels inside company ids, split at colons.
+      if (b.id.includes(":")) err(`${field}.${b.id}`, "Identyfikator bossa nie może mieć dwukropka.");
+      if (!b.trophy === i < r.bosses.length - 1) err(`${field}.${b.id}`, "Trofeum ma każdy boss poza ostatnim.");
+      if (b.trophy) gift(`${field}.${b.id}`, b.trophy);
+      if ((i > 0 || r.bosses.length === 1) && events(`${r.id}:${i}`) < EVENTS_PER_PASSAGE) err(`${field}.${b.id}`, `Za mało wydarzeń przed bossem „${b.name}”.`);
+    });
+  }
+  return out;
+}
+
+function validateDelves(content: ContentDef): Issue[] {
+  const data = content.delves;
+  if (!data) return [];
+  const resources = new Set(content.resources.map((r) => r.id));
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  out.push(...validateStories("delves.stories", data.stories, SKILLS, (field, list) => {
+    for (const fx of list) {
+      const bag = fx.kind === "modifier" ? fx.income : "bag" in fx ? fx.bag : {};
+      for (const k of Object.keys(bag)) if (!resources.has(k)) err(field, `Nieznany zasób „${k}”.`);
+    }
+  }));
+  const dungeons = new Set(content.wilds?.dungeons.map((d) => d.id));
+  for (const id of dupes([...data.items.map((i) => i.id), ...data.specs.map((s) => s.id)])) err(`delves.${id}`, `Zdublowany identyfikator „${id}”.`);
+  for (const i of data.items) {
+    const field = `delves.items.${i.id}`;
+    if (!SLOTS.includes(i.slot) || !RARITIES.includes(i.rarity) || !HERO_ROLES.includes(i.role)) err(field, `Przedmiot „${i.id}” ma nieznane miejsce, jakość lub rolę.`);
+    if (!Object.values(i.stats).some((v) => v > 0) || Object.keys(i.stats).some((k) => !(STATS as readonly string[]).includes(k))) err(field, `Przedmiot „${i.id}” ma błędne statystyki.`);
+    if (i.dungeon && content.wilds && !dungeons.has(i.dungeon)) err(field, `Nieznany dungeon „${i.dungeon}”.`);
+  }
+  const classes = new Set(data.classes.map((c) => c.id));
+  for (const c of data.classes) {
+    if (![...c.strong, ...c.weak].every((s) => SKILLS.includes(s)) || !PERKS.includes(c.perk.kind)) err(`delves.classes.${c.id}`, `Klasa „${c.name}” ma nieznaną umiejętność lub perk.`);
+    if (!data.specs.some((s) => s.class === c.id)) err(`delves.classes.${c.id}`, `Klasa „${c.name}” nie ma specjalizacji.`);
+  }
+  for (const s of data.specs) if (!classes.has(s.class)) err(`delves.specs.${s.id}`, `Nieznana klasa „${s.class}”.`);
+  const races = new Set(data.races.map((r) => r.id));
+  for (const r of data.races) if (![...r.classes].every((c) => classes.has(c)) || !r.allies.every((a) => races.has(a))) err(`delves.races.${r.id}`, `Rasa „${r.name}” ma nieznaną klasę lub sojusznika.`);
+  // Every realm must be able to fill a party from its own people.
+  for (const id of new Set(["human", ...Object.values(data.folk)])) for (const role of HERO_ROLES)
+    if (!data.specs.some((s) => s.role === role && data.races.find((r) => r.id === id)?.classes.includes(s.class))) err("delves.races", `Lud „${id}” nie ma nikogo do roli „${role}”.`);
+  if (data.names.default.length < PARTY_SIZE) err("delves.names", "Za mało imion.");
+  return out;
+}
+
+/** The tree is checked as each race sees it: a race hides, renames and adds cards. */
+function validateResearch(content: ContentDef, race?: RaceDef): Issue[] {
+  if (!content.research) return [];
+  const data = { ...content.research, technologies: raceTechnologies(content, race) };
   const out: Issue[] = [];
   const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
   const byId = new Map(data.technologies.map((technology) => [technology.id, technology]));
   const buildings = new Set(content.buildings.map((building) => building.id));
   const resources = new Set(content.resources.map((resource) => resource.id));
-  const targets = new Set(["housing", "growth", "construction", "training", "claim", "armyCapacity", "militaryCapacity",
+  const targets = new Set<string>([...PLAIN_BONUSES,
     ...RESEARCH_AREAS.map((field) => `research:${field}`), ...[...resources].map((id) => `yield:${id}`),
     ...content.buildings.filter((building) => building.resource || building.recipe || building.district?.output || data.buildings[building.id])
       .map((building) => `output:${building.id}`)]);
@@ -365,14 +580,14 @@ function validateResearch(content: ContentDef): Issue[] {
   for (const site of data.sites) {
     const field = `research.sites.${site.city}`;
     if (!site.city || (site.building && !buildings.has(site.building))) err(field, "Źródło wymaga miejsca i istniejącego budynku, jeśli go określono.");
-    if (site.unlock && !byId.get(site.unlock)?.discoveryOnly) err(field, "Odkrycie musi wskazywać technologię odkrywczą.");
+    if (site.unlock && !byId.get(site.unlock)?.discoveryOnly && !race) err(field, "Odkrycie musi wskazywać technologię odkrywczą.");
     if (site.income) checkBag(field, site.income);
     if (site.discovery) checkBag(field, site.discovery);
   }
   for (const id of dupes(data.technologies.map((tech) => tech.id))) err("research.technologies", `Powtórzony identyfikator „${id}”.`);
   for (const tech of data.technologies) {
     const field = `research.technologies.${tech.id}`;
-    if (!RESEARCH_AREAS.includes(tech.field) || !Number.isInteger(tech.tier) || tech.tier < 1 || tech.tier > 5
+    if (!RESEARCH_AREAS.includes(tech.field) || !Number.isInteger(tech.tier) || tech.tier < 1 || tech.tier > RESEARCH_TIERS
       || !Number.isFinite(tech.cost) || tech.cost <= 0 || !Number.isFinite(tech.weight) || tech.weight <= 0 || !tech.effects.length)
       err(field, "Nieprawidłowa dziedzina, poziom, koszt, waga lub brak efektów.");
     for (const id of [...(tech.requires ?? []), ...(tech.requiresAny ?? [])]) {
@@ -381,8 +596,8 @@ function validateResearch(content: ContentDef): Issue[] {
     if (tech.discoveryOnly && !data.sites.some((site) => site.unlock === tech.id)) err(field, "Brak źródła odkrycia tej technologii.");
     for (const effect of tech.effects) {
       if (effect.kind === "bonus") {
-        const capacity = effect.target === "armyCapacity" || effect.target === "militaryCapacity";
-        if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || effect.amount <= 0 || (capacity && !Number.isInteger(effect.amount)))
+        const capacity = FLAT_BONUSES.has(effect.target);
+        if (!targets.has(effect.target) || !Number.isFinite(effect.amount) || (effect.target === "deepUnrest" ? effect.amount >= 0 : effect.amount <= 0) || (capacity && !Number.isInteger(effect.amount)))
           err(field, "Nieprawidłowy cel lub wartość premii.");
       }
       if (effect.kind === "gear") {
@@ -417,6 +632,61 @@ function validateResearch(content: ContentDef): Issue[] {
   return out;
 }
 
+/** Relics: unique ids, texts and known resources. */
+export function validateItems(content: ContentDef): Issue[] {
+  const out: Issue[] = [];
+  const known = new Set(content.resources.map((r) => r.id)), seen = new Set<Id>();
+  for (const item of content.items ?? []) {
+    const err = (message: string) => out.push({ severity: "error", file: "content", field: `items.${item.id}`, message });
+    if (seen.has(item.id)) err(`Zdublowany relikt „${item.id}”.`);
+    seen.add(item.id);
+    if (!item.name || !item.text) err(`Relikt „${item.id}” musi mieć nazwę i opis.`);
+    for (const r of Object.keys(item.income ?? {})) if (!known.has(r)) err(`Relikt „${item.id}”: nieznany surowiec „${r}”.`);
+  }
+  return out;
+}
+
+/** The sea: expeditions, foes and the stories told there. */
+export function validateNaval(content: ContentDef): Issue[] {
+  const naval = content.naval;
+  if (!naval) return [];
+  const out: Issue[] = [];
+  const err = (field: string, message: string) => out.push({ severity: "error", file: "content", field, message });
+  const known = new Set(content.resources.map((r) => r.id));
+  const bag = (field: string, b: ResourceBag) => { for (const k of Object.keys(b)) if (!known.has(k)) err(field, `Nieznany surowiec „${k}”.`); };
+  for (const s of naval.ships ?? []) {
+    bag(`naval.ships.${s.id}`, s.cost);
+    if (!isShipClass(s.id)) err(`naval.ships.${s.id}`, "Brak danych bojowych statku w shipClasses.ts.");
+    else if (shipClass(s.id).style !== s.style) err(`naval.ships.${s.id}`, "Styl statku nie zgadza się z shipClasses.ts.");
+    else if (shipClass(s.id).role === "transport" && !(s.troops && s.troops > 0)) err(`naval.ships.${s.id}`, "Statek transportowy musi zabierać wojsko (troops).");
+    if (!(naval.yards ?? [])[s.yard - 1]) err(`naval.ships.${s.id}`, "Nieznany poziom stoczni.");
+  }
+  for (const y of naval.yards ?? []) bag("naval.yards", y.cost);
+  for (const e of naval.expeditions ?? []) {
+    bag(`naval.expeditions.${e.id}`, e.cost);
+    bag(`naval.expeditions.${e.id}`, e.costPerShip);
+    for (const p of e.ports ?? []) if (!naval.harbors[p]) err(`naval.expeditions.${e.id}`, `Nieznany port „${p}”.`);
+    if (!(e.range[0] < e.range[1]) || !(e.min.transport + e.min.warship > 0)) err(`naval.expeditions.${e.id}`, "Zły zasięg albo brak wymaganych statków.");
+  }
+  const items = new Set(content.items?.map((i) => i.id)), foes = new Set(naval.foes?.map((f) => f.id));
+  const marks = new Set<Id>(), wanted: [Id, Id][] = [];
+  out.push(...validateStories("naval.stories", naval.stories ?? [], [], (field, list) => {
+    for (const fx of list) {
+      if (fx.kind === "loot" || fx.kind === "gain") bag(field, fx.bag);
+      if (fx.kind === "modifier") bag(field, fx.income);
+      if (fx.kind === "item" && content.items && !items.has(fx.id)) err(field, `Nieznany relikt „${fx.id}”.`);
+      if (fx.kind === "battle" && !foes.has(fx.foe)) err(field, `Nieznany przeciwnik „${fx.foe}”.`);
+      if (fx.kind === "mark") marks.add(fx.id);
+    }
+  }));
+  for (const s of naval.stories ?? []) {
+    for (const o of s.choices.flatMap((c) => [c.success, c.failure ?? []].flat())) for (const f of o.flags ?? []) marks.add(f);
+    for (const t of s.when?.all ?? []) wanted.push([s.id, t]);
+  }
+  for (const [story, tag] of wanted) if (!marks.has(tag) && !["rival", "armed", "laden"].includes(tag)) err(`naval.stories.${story}`, `Nic nie nadaje znacznika „${tag}”.`);
+  return out;
+}
+
 export function validateAll(world: WorldDef, content: ContentDef, scenario: ScenarioDef): Issue[] {
-  return [...validateContent(content), ...validateWorld(world, content), ...validateScenario(scenario, world, content)];
+  return [...validateContent(content), ...validateItems(content), ...validateNaval(content), ...validateWorld(world, content), ...validateScenario(scenario, world, content)];
 }

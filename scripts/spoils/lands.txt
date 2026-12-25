@@ -1,0 +1,197 @@
+@land forest
+# for_stump | Pień z drzwiami
+W pniu starego dębu są drzwiczki na wysokości kolan. Zawias skrzypi, jakby ktoś wyszedł przed chwilą.
+> Zapukać ?60 | Drzwiczki uchylają się i wypada przez nie zawiniątko. Potem słychać zasuwę. | item | Ktoś mówi „nie ma nas” i więcej się nie odzywa. |
+> Ściąć dąb na belki | Belki są zdrowe. Drwale przez tydzień gubią siekiery. | w45
+# for_charcoal | Mielerz bez węglarza
+Kopiec węglarza dymi równo, a obok stoi jego kubek, jeszcze ciepły.
+> Poczekać | Węglarz wraca z grzybami. Widział wszystko z drzewa i ma dość pracy w samotności. | scout
+> Dopilnować wypału | Węgiel wychodzi pierwsza klasa. | o15 w25 g20
+# for_ring | Krąg z grzybów
+Na polanie rośnie krąg czerwonych grzybów. W środku nie ma ani jednego śladu, nawet ptasiego.
+> Wejść do środka ?50 | Wychodzi po chwili, choć zegar mówi, że minęły trzy godziny. W kieszeni ma coś, czego nie wkładał. | relic | Wychodzi po drugiej stronie lasu, boso, i prosi, by nie pytać. |
+> Obejść | Z kręgu dobiega ciche, rozczarowane westchnienie. | xp6
+# for_felled | Wiatrołom
+Walka położyła pół zbocza starych drzew. Leżą równo, jak ułożone do liczenia.
+> Zwołać drwali | Tartaki pracują do pierwszych mrozów. | w70
+> Posadzić nowe | Gajowy zapisuje datę na desce. Ktoś kiedyś będzie mu wdzięczny. | mod(Nowe nasadzenia;w2,u1;36)
+# for_owl | Sowa z listem
+Sowa siada na lufie działa i wyciąga nogę. List jest zaadresowany: „Do tego, kto wygrał”.
+> Otworzyć | „Dziękuję. Teraz już nic nie stoi między mną a wami”. Charakter pisma jest śliczny. | wake g35
+> Odesłać nieotwarty ?65 | Sowa wraca po godzinie z sakiewką i wyrazem ulgi. | g65 | Sowa wraca z tym samym listem. Tym razem ktoś dopisał „proszę”. |
+
+@land fields
+# fie_plough | Pług zaczepił o kamień
+Pierwsza bruzda na odzyskanym polu i pług od razu staje. To nie kamień, to żelazna obręcz.
+> Odkopać | Beczka jest zakopana starannie, od dobrych czterdziestu lat. | g75
+> Zostawić rolnikowi | Rolnik zaprasza cały oddział na dożynki. Wszystkie następne też. | u20 f35
+# fie_miller | Młynarz ma pytanie
+Młynarz pyta, czy może znowu mleć w nocy. Dotąd coś przychodziło słuchać.
+> Pozwolić | Młyn pracuje bez przerwy, a mąka ma ładniejszy kolor. | mod(Nocny przemiał;f3;30)
+> Zapytać, co przychodziło ?60 | Pokazuje ślady. Prowadzą do szopy, a w szopie ktoś zostawił swój dobytek. | item | Pokazuje ślady. Są świeże i nie należą do tego, co zabiliśmy. | wake
+# fie_fair | Jarmark na pobojowisku
+Zanim uprzątnięto pole, stanęły na nim trzy stragany. Jeden sprzedaje „prawdziwe zęby potwora”, bardzo dużo zębów.
+> Pobrać opłatę targową | Sprzedawca zębów płaci zębami. Pozostali monetą. | g70
+> Dać im prawdziwy ząb | Wystawiają go na honorowym miejscu i ludzie przychodzą z daleka. | mod(Jarmark zwycięstwa;g2,d1;30)
+# fie_scarecrow | Strach na wróble w nowej kurtce
+Strach na wróble na skraju pola ma na sobie prawdziwy, dobry płaszcz. I mruga.
+> Zagadać | „Nie wydajcie mnie” – szepcze. Ukrywał się tu przed potworem od zimy i umie stać nieruchomo jak nikt. | scout:dps
+> Zdjąć mu płaszcz ?55 | Pod płaszczem jest tylko słoma. Płaszcz pasuje. | item | Pod płaszczem jest ktoś bardzo oburzony. | u-10
+# fie_storm | Burza nad łanem
+Burza kładzie zboże, ale omija jeden równy prostokąt pośrodku pola.
+> Kopać w prostokącie ?55 | Dwa łokcie pod ziemią leży płyta, a pod płytą dar dla kogoś, kto miał ją znaleźć. | relic | Pod ziemią jest więcej ziemi. Prostokąt znika następnego dnia. |
+> Zebrać, co stoi | Najlepsza pszenica od lat, prostokątna. | f55
+
+@land hills
+# hil_echo | Echo ma inne zdanie
+Kapitan woła imię poległego żołnierza. Echo odpowiada innym.
+> Iść za echem ?60 | W żlebie leży ranna przewodniczka, która wołała od rana. | scout | Echo prowadzi w kółko i chyba dobrze się bawi. | xp5
+> Zawołać jeszcze raz | „Tutaj” – mówi echo całkiem wyraźnie. Coś zaczyna schodzić ze szczytu. | wake
+# hil_cairn | Kopiec z listą
+W kopcu z kamieni jest puszka, a w niej lista wszystkich, którzy tu weszli. Ostatni wpis jest niedokończony.
+> Dopisać armię | Trzeba dołożyć kartki. Wejście wszystkich trwa cały dzień. | u25 xp8
+> Szukać autora ostatniego wpisu ?55 | Niżej, na półce skalnej, został jego plecak. Porządny, wyprawowy. | item item | Śladów brak, tylko ołówek. |
+# hil_quarry | Świeży przełom
+Walka odsłoniła ścianę skalną. Kamieniarze klepią ją jak dobrego konia.
+> Otworzyć kamieniołom | Bloki odchodzą równo jak chleb. | dep(s2)
+> Zabrać tylko to, co spadło | Wystarczy na mur i na jeden pomnik kucharza. | s60
+# hil_goat | Koza w hełmie
+Na skale stoi koza w starym hełmie i patrzy z góry na trzy tysiące lat wojskowości.
+> Zdjąć jej hełm ?50 | Koza oddaje go z godnością. Hełm jest starszy niż królestwo. | relic | Koza wygrywa. | u10
+> Uznać ją za maskotkę | Żołd kozy to jedna rzepa dziennie. | u25 f-5
+# hil_beacon | Zgasła strażnica
+Nad przełęczą stoi stos sygnałowy, którego nikt nie zapalił od pokoleń, bo potwór mieszkał za blisko.
+> Zapalić | Na horyzoncie odpowiada drugi ogień, potem trzeci. Ktoś tam ciągle czekał. | mod(Łańcuch ogni;i1,u1;36)
+> Zabrać drewno | Suche jak pieprz. | w35
+
+@land snow
+# sno_hut | Chata pod zaspą
+Komin wystaje ze śniegu i dymi. Reszty chaty trzeba się domyślać.
+> Odkopać drzwi | W środku siedzi osoba, która grała w karty sama ze sobą od listopada i przegrywała. | scout
+> Zapukać w komin ?55 | Ktoś z dołu podaje w górę kubek, a potem jeszcze coś ciężkiego, zawiniętego w koc. | item | Ktoś z dołu wylewa na nich herbatę. | f10
+# sno_glacier | Coś w lodzie
+W ścianie lodowca widać człowieka w dziwnej zbroi. Wygląda, jakby właśnie miał coś powiedzieć.
+> Wykuć go ?50 | Zbroja jest pusta i nietknięta. Człowieka nigdy w niej nie było. | rare | Lód pęka nie tam, gdzie powinien. | hurt6
+> Postawić przy nim straż | Z każdym tygodniem jego mina staje się trochę bardziej znacząca. | rm25 rs15
+# sno_aurora | Zorza bez dźwięku
+Zorza schodzi tak nisko, że żołnierze próbują jej dotknąć. Jednemu się udaje.
+> Zapytać, co poczuł ?55 | „Drogę” – mówi i prowadzi przez zaspy do wystygłego ogniska i jednego przedmiotu przy nim. | relic | „Zimno” – mówi, co wszystkich trochę rozczarowuje. |
+> Rozstawić zwierciadła | Do rana szkła są pełne światła i nikt nie wie, jak je opróżnić. | m45
+# sno_tracks | Ślady obok śladów
+Obok każdego śladu żołnierza jest drugi, trochę większy. Pojawiły się w nocy.
+> Zostawić na szlaku jedzenie ?60 | Rano jedzenia nie ma, jest za to stos futer. | d25 g35 | Rano jest o dwa ślady więcej. | wake
+> Maszerować w dzień i w nocy | Zmęczeni, ale sami. Prawie na pewno sami. | xp10
+# sno_ice | Lodowa piwnica
+Pod chatą traperów jest piwnica z lodem i mięsem, którego starczyłoby na oblężenie.
+> Zabrać zapasy | Kucharz znajduje też notatnik z przepisami i oddala się czytać. | f65
+> Urządzić punkt etapowy | Od tej pory każda kolumna zatrzymuje się tu na gorącą zupę. | mod(Zimowy etap;f2,p1;30)
+
+@land desert
+# des_well | Studnia bez dna
+Kamień wrzucony do studni spada i spada. Po kwadransie ktoś z dołu odrzuca go z powrotem.
+> Spuścić kosz z jedzeniem | Kosz wraca pusty, z uprzejmym podziękowaniem i garścią klejnotów. | g95
+> Zejść po linie ?50 | Na dole jest osoba, która czekała, aż ktoś rzuci coś lepszego niż kamień. | scout | Lina wraca bez zejścia. Schodzący wraca pieszo po dwóch dniach i nie umie wyjaśnić skąd. | hurt3
+# des_caravan | Karawana, która się spóźniła
+Karawana zjawia się o dwanaście lat za późno. Przewodnik przysięga, że wyszli w zeszły wtorek.
+> Kupić cały ładunek | Ceny sprzed dwunastu lat. Kwatermistrz całuje przewodnika w czoło. | d40 f30 g-30
+> Zapytać o drogę ?60 | Rysuje na piasku trasę, której nie ma. Prowadzi do miejsca, które też nie powinno istnieć. | relic | Rysuje na piasku trasę. Wiatr jest szybszy. |
+# des_glass | Szkło po piorunie
+Tam, gdzie padł ostatni cios, piasek stopił się w szklane korzenie.
+> Wykopać ostrożnie ?65 | Jubilerzy ustawiają się w kolejce. | g100 | Szkło jest piękne przez całe trzy sekundy. | g20
+> Potłuc dla hutników | Nowe soczewki są czyste jak łza. | re35 d10
+# des_bones | Żebra jak łuk triumfalny
+Z wydmy wystają żebra czegoś, przy czym nasz potwór był młody.
+> Rozbić w nich obóz | Wiatr gra na żebrach całą noc. Rano wszyscy znają melodię. | u25 xp8
+> Odkopać czaszkę ?55 | W oczodole gnieździło się coś z zamiłowaniem do błyskotek. | item g40 | Czaszka się odwraca. | wake
+# des_oasis | Oaza, której nie było
+Za wydmą jest woda i trzy palmy. Na żadnej mapie nie ma ani wody, ani palm.
+> Zaznaczyć na mapie | Oaza zostaje tam, gdzie ją narysowano, jakby tylko na to czekała. | mod(Nowa oaza;f2,g2;30)
+> Napełnić bukłaki i ruszać | Kiedy się odwracają, za wydmą jest tylko wydma. | f25
+
+@land marsh
+# mar_lights | Światełka
+Nad bagnem unoszą się światełka i grzecznie wskazują drogę. Wszyscy wiedzą, że nie wolno za nimi iść.
+> Pójść za nimi ?45 | Prowadzą prosto, sucho i uczciwie do skrzyni na kępie. Najwyraźniej miały złą prasę. | relic | Wszyscy mieli rację. | hurt6
+> Iść w przeciwną stronę ?60 | W przeciwnej stronie leży wóz kupca, który poszedł za światełkami. | g70 | W przeciwnej stronie jest głębiej. | f-15
+# mar_peat | Człowiek z torfu
+Kopacze torfu wyciągają z bagna wojownika sprzed wieków. Wygląda, jakby spał, i ma na sobie lepszy ekwipunek niż oni.
+> Pochować i wziąć broń | Broń zdaje się zadowolona, że znowu ktoś ją nosi. | item
+> Oddać uczonym | Uczeni kłócą się o niego tak głośno, że prawie wstaje. | rs45
+# mar_hut | Chatka na palach
+Na środku bagna stoi chatka na palach. Drabina jest wciągnięta, a ze środka pachnie ziołami.
+> Zawołać, że potwora już nie ma | Drabina spada od razu. Za nią schodzi zielarka z walizką, spakowana od pół roku. | scout:healer
+> Poprosić o zioła | Koszyk zjeżdża na sznurku. Na kartce jest dawkowanie i cena. | p25 rm20 g-15
+# mar_drain | Grobla
+Inżynierowie mówią, że bez potwora można osuszyć pół doliny. Potrzebują tylko kamienia i spokoju.
+> Budować | Pierwsze pole ma kształt buta, ale jest suche. | dep(f3) s-30
+> Zostawić bagno żabom | Koncert trwa całą noc i nie wszystkim się podoba. | u10
+# mar_bubbles | Bąble
+W miejscu, gdzie zatonął potwór, wciąż wychodzą bąble. Regularnie, jak oddech.
+> Wrzucić ładunek ?60 | Wybuch wyrzuca na brzeg błoto, ryby i okutą skrzynkę. | item f20 | Bąble ustają. Potem zaczynają się w trzech miejscach. | wake
+> Odejść na palcach | Trzy tysiące ludzi na palcach to widok, którego nikt nie zapomni. | xp7
+
+@land jungle
+# jun_idol | Posąg z odłamaną dłonią
+Pnącza puściły i odsłoniły posąg. Brakuje mu dłoni, a w pobliżu na ziemi leży dłoń.
+> Przyłożyć dłoń ?55 | Posąg zamyka palce, otwiera je i w środku leży podziękowanie. | relic | Pasowała aż za dobrze. Posąg się przeciąga. | wake
+> Zabrać dłoń | Złota tylko z wierzchu, ale to był gruby wierzch. | g85
+# jun_vines | Most z lian
+Nad wąwozem wisi most, który ktoś splatał przez lata i skończył dziś rano. Po drugiej stronie nikogo.
+> Przejść ?65 | Po drugiej stronie jest obóz budowniczych i list: „weźcie, co chcecie, idziemy dalej”. | item d15 | Most ma opinię o liczbie osób. | hurt5
+> Wzmocnić i pobierać myto | Handlarze klną i płacą. | mod(Most nad wąwozem;g3;30)
+# jun_parrot | Papuga świadek
+Papuga na gałęzi powtarza rozmowę dwóch osób o zakopanej skrzyni. Bardzo dokładnie, z pauzami.
+> Słuchać do końca ?60 | „…pod trzecią palmą, głupcze”. Jest i palma, i skrzynia. | g95 | Papuga kończy cennikiem owoców. | f15
+> Zabrać papugę do sztabu | Od tej pory narady są o połowę krótsze. | rs20 i15
+# jun_fever | Gorączka
+Dziesięciu ludzi leży z gorączką. Ktoś z dżungli zostawia co noc pod namiotem liście i odchodzi.
+> Zaczaić się i podziękować | „Myślałem, że mnie zjecie” – mówi szaman w okularach z muszelek. Zostaje na stałe. | scout:healer
+> Podawać liście | Do piątku wszyscy stoją na nogach i narzekają na smak. | p25 rm15
+# jun_fruit | Owoc bez nazwy
+Na drzewie, które wyrosło w nocy na pobojowisku, wisi jeden owoc wielkości głowy.
+> Zjeść ?50 | Kucharz twierdzi, że zrozumiał rachunkowość. Kwatermistrz potwierdza ze łzami. | mod(Zrozumiana rachunkowość;g3;24) | Kucharz twierdzi, że zrozumiał ptaki. Ptaki go nie lubią. | u5
+> Posadzić pestki | Sad rośnie na oczach i nikt nie wie, komu płacić dziesięcinę. | dep(f2)
+
+@land dead
+# dea_grave | Świeża ziemia
+Obok pobojowiska jest rząd nowych grobów. Policzono poległych, a grobów jest o jeden za dużo.
+> Rozkopać ten jeden ?55 | Trumna jest wypełniona rzeczami, które ktoś chciał ukryć przed żywymi. | item g45 | Trumna jest pusta i otwarta od środka. | wake
+> Postawić na nim krzyż bez nazwiska | Rano ktoś położył na nim jeden kwiat, w krainie bez kwiatów. | u30
+# dea_doctor | Doktor bez twarzy
+Lekarz w masce bada poległych i zapisuje coś w zeszycie. Pyta, czy ma ruszyć dalej z nami, czy sam.
+> Z nami | Zdejmuje maskę dopiero po tygodniu. Pod spodem jest zwykła, bardzo zmęczona twarz. | scout:healer
+> Sam, ale zeszyt zostaje | W zeszycie jest połowa lekarstwa. Druga połowa będzie kosztować uczonych rok. | rm50
+# dea_seed | Jeden zielony liść
+Między zgnilizną rośnie jedna zdrowa roślina. Pszczoła, która na niej siada, odlatuje cała.
+> Ogrodzić i pilnować | Dyżury przy roślinie są lepiej obsadzone niż przy bramie. | mod(Zdrowe ziarno;f2,u2;36)
+> Wykopać z korzeniem ?50 | Korzeń oplata coś, co trzymało całą tę ziemię przy życiu. | relic | Usycha w dłoni. Nikt nie patrzy na tego, kto ją trzymał. | u-20
+# dea_wagon | Wóz z dzwonkami
+Pusty wóz jedzie sam, bez koni, i dzwoni. Mijał to miejsce co noc od lat.
+> Wsiąść ?50 | Wóz dowozi pasażera pod magazyn starej armii i grzecznie czeka. | item item | Wóz nie zatrzymuje się tam, gdzie obiecał. | hurt5
+> Zatarasować drogę | Wóz staje, wzdycha drewnem i rozpada się na bardzo przyzwoite deski. | w30 o10
+# dea_fog | Mgła opada
+Mgła, która wisiała tu od zarazy, opada w jedno popołudnie. Widać pola, płoty i zdziwione wrony.
+> Wezwać dawnych mieszkańców | Wraca co trzecia rodzina. To więcej, niż ktokolwiek liczył. | p30 u25
+> Przeszukać domy ?65 | Szuflady, strychy, podwójne dna. | g80 d15 | W jednym domu ktoś wciąż mieszka i nie życzy sobie wizyt. | hurt4
+
+@land fire
+# fir_flow | Lawa skręciła
+Od śmierci potwora strumień lawy płynie inaczej. Odsłonił półkę skalną, na której coś błyszczy.
+> Przeskoczyć ?55 | Buty do wyrzucenia, reszta bezcenna. | relic | Buty do wyrzucenia. Reszta też. | hurt6
+> Czekać, aż wystygnie | Po tygodniu błyszczy tak samo, tylko bezpieczniej. To ruda. | o50
+# fir_smith | Kowal, który nie uciekł
+W ruinie kuźni pracuje kowal. Nie zauważył bitwy, bo kończył coś ważnego.
+> Zapytać, co kończy | „To” – mówi i podaje ostrze pierwszej osobie, która zapytała uprzejmie. | rare
+> Zaproponować posadę | „A jest u was głośno?” – pyta z nadzieją. | scout:tank
+# fir_ash | Deszcz popiołu
+Popiół pada trzeci dzień. Skrybowie zauważają, że układa się na stole w litery.
+> Czytać ?55 | „Pod kowadłem, dureń”. Pod kowadłem faktycznie coś jest. | g100 | „Biegnijcie”. | wake
+> Zmieść i użyźnić pola | Ogrodnicy przyjeżdżają z własnymi workami. | f45
+# fir_vent | Ciepło spod ziemi
+Szczelina zieje stałym, równym żarem. Inżynierowie patrzą na nią jak na darmowy piec.
+> Postawić hutę | Komin stoi krzywo, bo grunt też stoi krzywo. | mod(Huta nad szczeliną;a2,o1;36)
+> Zatkać | Ziemia mruczy z niezadowoleniem i przechodzi mrucząc pod sąsiadów. | wake s20
+# fir_black | Czarna skała
+Zostało wypalone koło i czarna skała, gładka jak stół. Nic na niej nie leży.
+> Wykuć datę bitwy | Dłuto tępi się co literę. Napis przetrwa góry. | u25
+> Stłuc kawałek ?50 | W środku jest pusta i ktoś z tego skorzystał. | item | W środku jest skała. | s25

@@ -1,0 +1,14 @@
+.enclave h3, .enclave h4 { display: flex; align-items: center; gap: 6px; }
+.enclave-perks { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.enclave-perks li { opacity: 0.65; }
+.enclave-perks li.on { opacity: 1; color: #8fd18a; }
+.enclave-compact { margin: 8px 0; padding: 8px; border: 1px solid rgba(63, 154, 122, 0.6); border-radius: 4px; }
+.enclave-compact .enclave-perks li.on { color: #2f6b2a; }
+.enclave-compact h3, .enclave-compact h4 { margin: 2px 0 4px; }
+.enclave-bands { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.enclave-band { padding: 10px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.enclave-band p, .enclave-band h4, .enclave-band ul { margin: 0; }
+.enclave-band ul { padding-left: 18px; }
+.enclave-band > .city-button, .enclave-band > .enclave-contract { margin-top: auto; }
+.enclave-contract { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.enclave-contract p { flex-basis: 100%; margin: 0; }

@@ -7,7 +7,7 @@ import * as THREE from "three";
  * underneath. A soft sheen across the top makes them look slightly glossy, like enamel.
  * Drawn on a canvas: original art, no image files.
  */
-export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders";
+export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders" | "port" | "ship";
 
 const DISC = "#0d1219";
 const GLYPH = "#f4ead2";
@@ -68,6 +68,8 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
   if (kind === "army") shield(ctx, ring);
   else if (kind === "scout") spyglass(ctx);
   else if (kind === "builder") hammer(ctx);
+  else if (kind === "port") anchor(ctx);
+  else if (kind === "ship") ship(ctx);
   else daggers(ctx);
   ctx.restore();
 
@@ -94,7 +96,9 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
     roundRect(ctx, x, y, w, h, 10); ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,0.12)";
     roundRect(ctx, x + 3, y + 3, w - 6, h / 2 - 3, 7); ctx.fill();
-    // Crossed swords, then the strength.
+    // Crossed swords, then the strength. Ships only show how many they are.
+    const swords = kind !== "ship";
+    if (swords) {
     ctx.save();
     ctx.translate(x + 19, y + h / 2);
     ctx.strokeStyle = mix(ring, "#ffffff", 0.3); ctx.lineWidth = 3.5;
@@ -104,11 +108,12 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
       ctx.restore();
     }
     ctx.restore();
+    }
     ctx.fillStyle = GLYPH;
-    ctx.font = `bold ${power.length > 4 ? 22 : 26}px Georgia, serif`;
+    ctx.font = `bold ${!swords ? 32 : power.length > 4 ? 22 : 26}px Georgia, serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(power, x + 64, y + h / 2 + 1);
+    ctx.fillText(power, swords ? x + 64 : cx, y + h / 2 + 1);
   }
   return c;
 }
@@ -185,4 +190,24 @@ function withAlpha(color: string, a: number) {
 function mix(color: string, other: string, t: number) {
   const a = rgb(color), b = rgb(other);
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+}
+
+function anchor(ctx: CanvasRenderingContext2D) {
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(0, -21, 6, 0, 7); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -14); ctx.lineTo(0, 26);
+  ctx.moveTo(-13, -6); ctx.lineTo(13, -6);
+  ctx.moveTo(-24, 7); ctx.quadraticCurveTo(-20, 26, 0, 27); ctx.quadraticCurveTo(20, 26, 24, 7);
+  ctx.moveTo(-29, 13); ctx.lineTo(-24, 5); ctx.lineTo(-17, 11);
+  ctx.moveTo(29, 13); ctx.lineTo(24, 5); ctx.lineTo(17, 11);
+  ctx.stroke();
+}
+
+function ship(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath(); ctx.moveTo(-28, 12); ctx.lineTo(28, 12); ctx.quadraticCurveTo(24, 27, 12, 27); ctx.lineTo(-14, 27); ctx.quadraticCurveTo(-25, 26, -28, 12); ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4, -28); ctx.quadraticCurveTo(28, -14, 25, 6); ctx.lineTo(4, 6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-4, -20); ctx.quadraticCurveTo(-20, -8, -22, 6); ctx.lineTo(-4, 6); ctx.fill();
 }

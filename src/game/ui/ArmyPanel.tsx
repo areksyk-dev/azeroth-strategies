@@ -8,6 +8,7 @@ import { companyCommandCost, companyLevels, companyName } from "../../core/sim/c
 import { leaderAge, leaderCareer, leaderRank } from "../../core/sim/leaders";
 import { Cost, ProjectRow } from "./hud";
 import { ArmoryPanel, CompanyRefit } from "./ArmoryPanel";
+import { ContractRow } from "./EnclaveSection";
 import { Icon } from "./Icon";
 import { ArmyPortrait, CompanyPortrait, HeroPortrait } from "./Portraits";
 
@@ -32,13 +33,15 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
 }) {
   const faction = engine.state.factions[engine.state.player];
   const cities = engine.owned(faction.id);
+  const barracks = engine.races.building(faction.id, "barracks");
+  const hall = engine.buildingName(barracks);
   const [view, setView] = useState<"recruit" | "field" | "armory">(initialView);
   const [recruitTemplates, setRecruitTemplates] = useState<Record<Id, number | undefined>>({});
   const [cityId, setCityId] = useState(preferredCity);
   const [target, setTarget] = useState<number>();
   const [role, setRole] = useState<CompanyDef["role"] | "all">("all");
   const [selectedLevels, setSelectedLevels] = useState<Record<Id, number>>({});
-  const city = cityId && cities.includes(cityId) ? cityId : cities.find((id) => engine.state.cities[id].buildings.includes("barracks")) ?? cities[0];
+  const city = cityId && cities.includes(cityId) ? cityId : cities.find((id) => engine.races.standing(id, "barracks")) ?? cities[0];
   const roleOptions = Object.keys(roles) as CompanyDef["role"][];
   const catalogue = engine.recruitableCompanies();
   const armies = engine.unitsOf(faction.id).filter((unit) => unit.kind === "army");
@@ -65,7 +68,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
         <p className="military-capacity">
           Limit wojskowy frakcji <strong>{military.used}/{military.limit} pkt</strong>
           {military.surcharge > 0 && <strong className="military-over-cap">+{Math.round(military.surcharge * 100)}% kosztów utrzymania</strong>}
-          <small>Utrzymanie kosztuje 1 złoto miesięcznie za punkt limitu. Limit rośnie dzięki koszarom, technologiom i marszałkowi w radzie.</small>
+          <small>Utrzymanie kosztuje 1 złoto miesięcznie za punkt limitu. Limit rośnie dzięki budynkowi: {hall}, technologiom i marszałkowi w radzie.</small>
         </p>
         {view === "recruit" ? <>
           {city ? <section className="leadership-section">
@@ -78,12 +81,12 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                 {stationed.map((army) => <option key={army.id} value={army.id}>{army.name} · {engine.armyCommandCost(army)}/{engine.armyCapacity(faction.id, engine.unitLeader(army))}</option>)}
               </select></label>
             </div>
-            {!engine.state.cities[city].buildings.includes("barracks") && <p>Koszary można zbudować w osadzie od poziomu 2.</p>}
-            <h3>Kolejka koszar</h3>
+            {!engine.state.cities[city].buildings.includes(barracks) && <p>Potrzebny budynek: {hall}. Można go postawić w osadzie od poziomu 2.</p>}
+            <h3>Kolejka szkolenia</h3>
             {projects.length ? projects.map((project) => (
               <ProjectRow key={project.id} data={data} p={project}
                 queued={engine.isProjectQueued(faction.id, project)}
-                paused={engine.state.cities[city].suspendedBuildings?.includes("barracks")}
+                paused={engine.state.cities[city].suspendedBuildings?.includes(barracks)}
                 onCancel={() => onCommand({ type: "cancel", faction: faction.id, project: project.id })} />
             )) : <p>Kolejka jest pusta.</p>}
             <div className="army-role-filters" role="group" aria-label="Typ jednostki">
@@ -126,7 +129,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                     </dl>}
                     <p className="company-stats">Pancerz {combat.defense} · morale {combat.morale}
                       {isRanged(combat) && ` · zasięg ${combat.range}`}</p>
-                    <p>Koszary poz. {company.barracksLevel} · {engine.companyDays(faction.id, city, company)} dni</p>
+                    <p>{hall} poz. {company.barracksLevel} · {engine.companyDays(faction.id, city, company)} dni</p>
                     <Cost bag={company.cost} data={data} have={faction.resources} />
                     <button type="button" className="city-button" disabled={!check.ok} aria-label={`Werbuj ${company.name}`}
                       onClick={() => onCommand({ type: "recruitCompany", faction: faction.id, city, company: company.id, army: canTarget ? target : undefined, level, template: template?.id })}>Dodaj do kolejki</button>
@@ -149,7 +152,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                 <p>Limit dowodzenia <strong>{engine.armyCommandCost(army)}/{capacity} pkt</strong> · {companies.length} kompanii
                   {general && capacity > engine.armyCapacity(faction.id) && <small> · +{capacity - engine.armyCapacity(faction.id)} od generała</small>}
                 </p>
-                <p>{destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`}</p>
+                <p>{engine.raids.busy(army) ?? (destination ? `Cel: ${engine.cityById.get(destination)?.name} · ${engine.travelDaysRemaining(army)} dni` : `Postój: ${engine.cityById.get(army.at)?.name}`)}</p>
                 <ul className="army-roster">{companies.map((company, slot) => {
                   if (!company) return <li key={slot}>{army.companies?.[slot]}</li>;
                   const upgrade = engine.companyUpgrade(faction.id, army.id, slot);
@@ -157,7 +160,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                     <div className="army-company-row"><CompanyPortrait company={company} />
                       <span>{company.name} · poz. {company.level} · {engine.armyCommandCost(army, [slot])} pkt</span>
                     </div>
-                    <CompanyRefit data={data} engine={engine} army={army.id} slot={slot} company={company} onCommand={onCommand} />
+                    {!army.contract && <CompanyRefit data={data} engine={engine} army={army.id} slot={slot} company={company} onCommand={onCommand} />}
                     {upgrade && <div className="army-company-training">
                       <Cost bag={upgrade.cost} data={data} have={faction.resources} /> <small>{upgrade.days} dni</small>
                       <button type="button" className="city-button" disabled={!upgrade.check.ok} title={upgrade.check.reason}
@@ -176,19 +179,20 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
                   <HeroPortrait leader={general} year={engine.state.date.year} /> {general.name} · wiek {leaderAge(general, engine.state.date.year)}
                 </p>}
                 {army.leader != null && <small>+{Math.round(100 * engine.armyMarchBonus(army))}% do tempa marszu</small>}
-                {!destination && <ArmyTransfer key={JSON.stringify([army.companies, army.companyLevels, army.companyKits])}
+                {army.contract && <ContractRow data={data} engine={engine} army={army} onCommand={onCommand} />}
+                {!destination && !army.contract && <ArmyTransfer key={JSON.stringify([army.companies, army.companyLevels, army.companyKits])}
                   army={army} engine={engine} onCommand={onCommand} />}
                 <button type="button" className="city-button" onClick={() => onFocus(army.id)}>Pokaż na mapie</button>
               </article>;
             })}
-          </div> : <p>Zwerbuj pierwszy oddział w koszarach.</p>}
+          </div> : <p>Zwerbuj pierwszy oddział.</p>}
           {view === "field" && onTestBattle && <button type="button" className="city-button" onClick={onTestBattle}>Bitwa próbna pod Goldshire</button>}
         </section>}
         {view === "field" && projects.length > 0 && <section className="leadership-section">
           <h3>Werbunek i szkolenie</h3>
           {projects.map((project) => <ProjectRow key={project.id} data={data} p={project}
             queued={engine.isProjectQueued(faction.id, project)}
-            paused={engine.state.cities[project.city]?.suspendedBuildings?.includes("barracks")}
+            paused={engine.state.cities[project.city]?.suspendedBuildings?.includes(barracks)}
             onCancel={() => onCommand({ type: "cancel", faction: faction.id, project: project.id })} />)}
         </section>}
         </>}

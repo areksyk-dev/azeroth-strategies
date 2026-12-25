@@ -356,6 +356,33 @@ const SPECIAL: Record<Id, (p: Plan) => BattleSiteDef> = {
   },
 };
 
+/** What stands in the halls of a raid, by its look: terrain, props, and the thing behind the boss. */
+const RAID_HALLS: Record<string, { terrain: Id; look?: string; culture: Culture; props: [LandmarkStyle, number, number, Vec2][]; heart: LandmarkStyle; size: Vec2 }> = {
+  fire: { terrain: "volcanic", look: "burning steppes", culture: "dwarf", props: [["stones", 90, 10, [6, 6]], ["brazier", 80, 8, [1.8, 1.8]]], heart: "altar", size: [18, 18] },
+  dragon: { terrain: "volcanic", look: "burning steppes", culture: "orc", props: [["brazier", 90, 12, [1.8, 1.8]], ["ruin", 100, 5, [12, 8]]], heart: "keep", size: [30, 20] },
+  jungle: { terrain: "jungle", culture: "troll", props: [["stones", 100, 9, [4, 4]], ["ruin", 100, 6, [11, 9]], ["brazier", 70, 6, [1.6, 1.6]]], heart: "ziggurat", size: [36, 36] },
+  temple: { terrain: "forest", culture: "troll", props: [["hut", 100, 5, [9, 9]], ["brazier", 80, 8, [1.6, 1.6]], ["stones", 90, 6, [4, 4]]], heart: "ziggurat", size: [32, 32] },
+  sand: { terrain: "barren", culture: "human", props: [["ruin", 110, 10, [12, 9]], ["stones", 90, 10, [5, 5]]], heart: "spire", size: [14, 14] },
+  tower: { terrain: "blasted", look: "deadwind pass", culture: "human", props: [["statue", 90, 8, [4, 4]], ["brazier", 80, 8, [1.6, 1.6]], ["grave", 90, 8, [1.4, 2.4]]], heart: "spire", size: [20, 20] },
+  sun: { terrain: "plains", culture: "human", props: [["statue", 90, 8, [5, 5]], ["brazier", 90, 10, [1.6, 1.6]]], heart: "church", size: [36, 18] },
+  time: { terrain: "forest", culture: "human", props: [["tent", 110, 10, [8, 8]], ["post", 90, 8, [2, 2]], ["logs", 80, 6, [7, 3]]], heart: "altar", size: [16, 16] },
+  cave: { terrain: "marsh", culture: "orc", props: [["stones", 110, 16, [6, 5]], ["grave", 80, 8, [1.4, 2.4]]], heart: "ruin", size: [24, 18] },
+};
+
+/** The battlefield inside a raid: rock on both sides, the props of the place, and behind the boss the heart of its hall. */
+export function raidSite(raid: Id, boss: number, name: string, theme: string): BattleSiteDef {
+  const hall = RAID_HALLS[theme] ?? RAID_HALLS.cave, id = `${raid}:${boss}`;
+  const p = new Plan({ ...generateSite(id, name, hall.terrain, false, 0, hall.look), ...(hall.look ? { look: hall.look } : {}), culture: hall.culture }, rng(id));
+  p.features = p.features.filter((f) => f.kind !== "farm" && f.kind !== "ridge" && f.kind !== "road" && f.kind !== "river" && f.kind !== "ford" && f.kind !== "bridge");
+  for (const y of [2, H - 2]) p.features.push({ kind: "ridge", path: Array.from({ length: 7 }, (_, k) => [-140 + k * ((W + 280) / 6), y + (p.rnd() - 0.5) * 22] as Vec2), width: 66, h: 46 });
+  if (theme === "fire" || theme === "dragon") for (const x of [100 + p.rnd() * 40, 210 + p.rnd() * 40]) for (const s of [-1, 1])
+    p.features.push({ kind: "river", path: [[x, CY + s * 34], [x + (p.rnd() - 0.5) * 40, CY + s * (64 + p.rnd() * 20)]], width: 9 + p.rnd() * 7, lava: true });
+  // A free lane down the middle, where the lines meet.
+  for (const [style, r, n, size] of hall.props) p.scatter(style, [CX, CY], r, n, size, (q) => Math.abs(q[1] - CY) < 14 || q[0] < 60 || q[0] > W - 60);
+  p.add(hall.heart, [W - 24, CY], hall.size, Math.PI / 2, name);
+  return p.done();
+}
+
 /** A town by size only (tests and old callers): a great town or a village. */
 export const townSite = (id: Id, name: string, terrain: Id, major: boolean, look?: string) => placeSite(id, name, terrain, major ? "major_site" : "village", look);
 

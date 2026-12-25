@@ -1,0 +1,423 @@
+# teldrassil | Teldrassil | enchanted | Łagodny, wilgotny półmrok pod koronami drzew większych niż wieże.
+Darnassus|C|28,46|enchanted|Stolica z marmuru i żywego drewna, z ogrodami nad kanałami.
+Dolanaar|v|60,54|enchanted|Wioska pod fioletowymi koronami, z karczmą na gałęzi.
+Shadowglen|v|62,28|enchanted|Zaciszna dolina wokół olbrzymiego pnia.
+Rut'theran Village|p|54,90|enchanted|Rybackie pomosty u samych korzeni drzewa.
+Lake Al'Ameth|f|56,72|enchanted|Ciche jezioro z ogrodami lotosów.
+Ban'ethil Hollow|r|44,56|enchanted|Zarośnięte kurhany w wąskiej kotlinie.
+Starbreeze Village|r|72,60|enchanted|Opuszczone altany, w których mieszkają furbolgi.
+Wellspring Lake|c|42,32|enchanted|Zatoczki pełne harpii i srebrnych ryb.
+The Oracle Glade|t|32,26|enchanted|Polana z kręgiem kamieni i spokojnym strumieniem.
+Pools of Arlithrien|c|42,72|enchanted|Trzy stawy odbijające gwiazdy nawet w dzień.
+> Shadowglen > Dolanaar > Lake Al'Ameth > Rut'theran Village
+> Dolanaar > Ban'ethil Hollow > Darnassus
+~ Darnassus > The Oracle Glade > Wellspring Lake
+o Ameth Water|60,76|5
+!Rootgnaw|beast|520|Starbreeze Village|Oszalały furbolg, obgryzający korzenie wielkiego drzewa.
+!Silkmother of Shadowglen|spider|420|Shadowglen|Pajęczyca, której sieci dzwonią jak struny.
+
+# azuremyst | Azuremyst Isle | enchanted | Ciepła bryza, błękitne sosny i odłamki kryształów w trawie.
+The Exodar|C|28,42|enchanted|Rozbity statek z kryształu i metalu, dziś świetliste miasto.
+Azure Watch|v|50,50|enchanted|Osada z kopuł ustawiona na rozstaju dróg.
+Ammen Vale|v|80,44|enchanted|Dolina krateru, w której rozbitkowie leczyli rannych.
+Odesyus' Landing|c|48,72|enchanted|Obóz żeglarzy przy wraku na plaży.
+Stillpine Hold|r|46,22|enchanted|Jaskiniowa warownia zaprzyjaźnionych furbolgów.
+Silting Shore|c|34,16|enchanted|Płytkie łachy z chatami murloków.
+Bristlelimb Village|c|26,66|enchanted|Wioska wrogich furbolgów w sosnowym lesie.
+Silvermyst Isle|c|16,80|enchanted|Wysepka mgły i syrenich ruin.
+Valaar's Berth|p|22,54|enchanted|Przystań statków płynących na kontynent.
+> Ammen Vale > Azure Watch > The Exodar > Valaar's Berth
+> Azure Watch > Stillpine Hold
+~ Azure Watch > Odesyus' Landing
+!Shardback Ravager|beast|560|Ammen Vale|Drapieżnik, któremu kryształy wrosły w grzbiet.
+
+# bloodmyst | Bloodmyst Isle | tainted | Szkarłatna mgła i czerwone kryształy zatruwające wodę oraz drzewa.
+Blood Watch|M|54,56|tainted|Obwarowany obóz z oczyszczoną studnią.
+Kessel's Crossing|x|62,90|tainted|Most i strażnica na południowym przesmyku.
+The Vector Coil|r|18,52|tainted|Skręcony wrak silnika, iskrzący o zmierzchu.
+Axxarien|r|42,30|tainted|Krąg czerwonych kryształów pilnowany przez satyry.
+Wyrmscar Island|c|74,20|tainted|Wyspa gniazd czerwonych i czarnych smocząt.
+The Warp Piston|m|46,16|tainted|Metaliczny odłamek wbity w północne zbocze.
+Nazzivian|r|38,80|tainted|Ruina ze spalonym ogrodem.
+Bladewood|l|44,66|tainted|Las drzew o ostrych jak nóż liściach.
+> Kessel's Crossing > Blood Watch > Axxarien > The Warp Piston
+~ Blood Watch > Bladewood > The Vector Coil
+!Crimson Antler|beast|760|Bladewood|Jeleń o szklanym porożu, za którym rośnie czerwona trawa.
+
+# darkshore | Darkshore | tainted | Długie, zimne wybrzeże; mżawka, ciemne drzewa i szkielety morskich olbrzymów.
+Auberdine|p|40,42|tainted|Drewniany port w wiecznej mgle.
+Ruins of Mathystra|r|68,14|tainted|Marmurowe kolumny zanurzone w przypływie.
+Bashal'Aran|r|52,34|tainted|Krąg ruin z rozbójnikami i duchami.
+Ameth'Aran|r|48,56|tainted|Rozległe zgliszcza elfiego miasta.
+Cliffspring River|c|60,24|tainted|Wodospad i jaskinia nag za ścianą wody.
+Tower of Althalaxx|w|62,30|tainted|Wieża czarnoksiężników z zielonym światłem.
+Grove of the Ancients|t|50,70|enchanted|Zdrowa polana, na której drzewa rozmawiają.
+Blackwood Den|c|60,48|tainted|Legowiska furbolgów wśród czarnych pni.
+The Long Wash|c|38,56|tainted|Plaża ze szczątkami morskich stworów.
+Remtravel's Excavation|q|42,82|hills|Wykop krasnoludów pełen starych cegieł.
+The Master's Glaive|r|50,88|tainted|Olbrzymi miecz wbity w ziemię na wzgórzu.
+> Auberdine > Ameth'Aran > Grove of the Ancients > The Master's Glaive
+> Auberdine > Bashal'Aran > Cliffspring River > Ruins of Mathystra
+~ Bashal'Aran > Tower of Althalaxx
+!Barnacle Colossus|aquatic|900|The Long Wash|Krab tak stary, że na jego skorupie rosną drzewa.
+!Whisper in the Hilt|demon|1300|The Master's Glaive|Głos z rękojeści, obiecujący każdemu to samo.
+
+# moonglade | Moonglade | enchanted | Bezwietrzna górska dolina, ciepła noc i księżyc odbity w jeziorze.
+Nighthaven|M|54,40|enchanted|Osada druidów na tarasach nad wodą.
+Lake Elune'ara|t|50,64|enchanted|Święte jezioro z kapliczką na wyspie.
+Shrine of Remulos|t|30,42|enchanted|Zielony pawilon wśród olbrzymich paproci.
+Stormrage Barrow Dens|r|66,66|enchanted|Korytarze korzeni, w których śpią druidzi.
+Timbermaw Tunnel|x|34,76|mountains|Wylot futrzastych tuneli prowadzących w dolinę.
+> Timbermaw Tunnel > Shrine of Remulos > Nighthaven
+~ Nighthaven > Stormrage Barrow Dens > Lake Elune'ara
+o Elune'ara Water|46,56|7
+?Moon-Dappled Stag|beast|700|Shrine of Remulos|Biały jeleń, który przychodzi tylko do cierpliwych.
+
+# felwood | Felwood | tainted | Kwaśny deszcz, zielonkawy opar i drzewa gnijące na stojąco.
+Bloodvenom Post|M|34,52|tainted|Orczy posterunek na klifie nad zieloną rzeką.
+Emerald Sanctuary|t|52,82|forest|Zagajnik, w którym druidzi leczą ziemię.
+Talonbranch Glade|l|62,26|forest|Obóz drwali na północnym, czystym stoku.
+Jaedenar|M|38,60|tainted|Podziemna warownia kultystów, wejście w kurhanie.
+Shatter Scar Vale|r|44,42|blasted|Pas kraterów, po których stąpają demony.
+Irontree Woods|l|50,24|tainted|Drzewa twarde jak metal, w połowie martwe.
+Ruins of Constellas|r|34,66|tainted|Zatrute fontanny i satyrze ołtarze.
+Deadwood Village|c|48,90|tainted|Wioska oszalałych furbolgów przy południowej drodze.
+Felpaw Village|c|60,12|tainted|Szałasy pod północnym wąwozem.
+Timbermaw Hold|x|66,8|mountains|Tunele furbolgów łączące trzy krainy.
+Jadefire Run|r|42,18|tainted|Zbocze pełne satyrzych ogni.
+> Deadwood Village > Emerald Sanctuary > Bloodvenom Post > Shatter Scar Vale > Irontree Woods > Talonbranch Glade > Timbermaw Hold
+~ Bloodvenom Post > Jaedenar > Ruins of Constellas
+= Bloodvenom|58,34 46,46 36,48 22,54
+!Slimeheart Ancient|elemental|1700|Irontree Woods|Drzewiec, któremu zamiast soków płynie zielony szlam.
+!Whip-Mistress Azhira|demon|1900|Jadefire Run|Satyrzyca zapisująca długi na skórze dłużników.
+
+# winterspring | Winterspring | snow | Mroźna wysoka dolina, puszysty śnieg i zorza nad gorącymi źródłami.
+Everlook|M|60,38|snow|Goblińskie miasteczko za wałem, pełne pary i neonów z lamp.
+Starfall Village|v|48,28|snow|Elfia osada z błękitnymi lampionami.
+Frostfire Hot Springs|t|34,36|snow|Tarasy parujących basenów wśród zasp.
+Lake Kel'Theril|r|48,42|snow|Zamarznięte jezioro z ruinami pod lodem.
+Mazthoril|M|54,52|snow|Lodowa jaskinia niebieskich smoków.
+Winterfall Village|c|68,38|snow|Szałasy furbolgów rozgrzane ogniskami.
+The Hidden Grove|t|62,18|snow|Zielona polana, której śnieg nie dotyka.
+Ice Thistle Hills|c|68,56|snow|Pagórki stworów o białych futrach.
+Owl Wing Thicket|l|62,66|snow|Las sowich bestii pod południową ścianą.
+Darkwhisper Gorge|r|58,84|snow|Czarna rozpadlina, z której bije siarka.
+Frostsaber Rock|w|46,12|snow|Skała śnieżnych panter z obozem tresera.
+Frostwhisper Quarry|q|76,48|snow|Kamieniołom błękitnego lodu i arkanitu.
+Timbermaw Post|x|24,44|mountains|Wyjście z tunelu na ośnieżone zbocze.
+> Timbermaw Post > Frostfire Hot Springs > Starfall Village > Everlook > Winterfall Village
+> Everlook > Ice Thistle Hills > Owl Wing Thicket > Darkwhisper Gorge
+~ Starfall Village > Frostsaber Rock > The Hidden Grove
+~ Lake Kel'Theril > Mazthoril
+^ 10,24 20,16 32,12
+^ 80,20 88,34 86,54
+^ 36,66 42,78 46,90
+!Frosthide Patriarch|beast|1700|Ice Thistle Hills|Yeti z sopli i blizn, dowodzący całym stadem.
+!Azure Ledgerkeeper|dragonkin|2000|Mazthoril|Smok spisujący każde zaklęcie rzucone w dolinie.
+
+# azshara | Azshara | redridge | Wieczna jesień na klifach, sztormowe morze i złote trawy.
+Bitter Reaches|r|72,16|redridge|Cypel zrujnowanych tarasów na krańcu świata.
+Valormok|M|22,54|redridge|Orczy posterunek na skalnej półce.
+Talrendis Point|w|14,72|forest|Elfia strażnica przy zachodniej bramie.
+Ruins of Eldarath|r|36,56|redridge|Rozległe świątynie zalane po kolana.
+Timbermaw Slope|c|38,34|redridge|Osada furbolgów w rudym lesie.
+Lake Mennar|t|40,78|redridge|Jezioro, nad którym unoszą się odłamki skał.
+Forlorn Ridge|q|22,78|redridge|Grań piaskowca i samotnych wież.
+Bay of Storms|p|56,48|redridge|Zatoka wraków w cieniu błyskawic.
+Legash Encampment|r|54,22|redridge|Satyrze namioty na szczycie klifu.
+Hetaera's Clutch|r|70,30|redridge|Gniazda wodnych smoczyc w morskich grotach.
+The Ruined Reaches|c|64,86|redridge|Południowa plaża pełna nag.
+Southridge Beach|c|50,70|redridge|Czerwony piasek i skorupy olbrzymów.
+> Talrendis Point > Valormok > Ruins of Eldarath > Bay of Storms
+~ Valormok > Timbermaw Slope > Legash Encampment > Bitter Reaches
+~ Ruins of Eldarath > Lake Mennar > Southridge Beach > The Ruined Reaches
+^ 12,40 20,30 30,22
+!Stormhusk|aquatic|1900|Bay of Storms|Olbrzym morski, noszący maszty jak kostur.
+!Matron of the Drowned Court|humanoid|1800|The Ruined Reaches|Naga w koronie z korala, prowadząca dwór topielców.
+
+# ashenvale | Ashenvale | enchanted | Prastara puszcza, chłodny cień i srebrna mgła nad jeziorami.
+Astranaar|M|36,50|enchanted|Wyspa-miasteczko pośrodku leśnego jeziora.
+Splintertree Post|M|74,62|forest|Orczy fort z grubych bali przy wschodniej drodze.
+Zoram Strand|c|10,24|plains|Szeroka plaża z obozowiskiem i nagami.
+Blackfathom Depths|M|14,12|enchanted|Zatopiona świątynia pod nadmorskim klifem.
+Maestra's Post|w|26,38|enchanted|Strażnica na wzgórzu przy drodze na wybrzeże.
+Thistlefur Village|c|36,34|enchanted|Osada furbolgów wśród ostów.
+Raynewood Retreat|t|60,50|enchanted|Pawilon na polanie bitwy duchów.
+Mystral Lake|c|50,70|enchanted|Jezioro żywiołaków u stóp gór.
+Silverwind Refuge|v|50,64|enchanted|Schronienie łowców nad południową drogą.
+Fire Scar Shrine|r|22,62|tainted|Wypalony ołtarz pośród zielonych ogni.
+Felfire Hill|r|84,72|blasted|Wzgórze demonów i dymiących żeber.
+Warsong Lumber Camp|l|88,58|forest|Rozległa wycinka z piłami i wieżami.
+Satyrnaar|r|80,48|tainted|Gaj satyrów za kolcami.
+Bough Shadow|t|92,38|enchanted|Drzewo-portal, wokół którego śpi mgła.
+Iris Lake|f|44,46|enchanted|Sady i pasieki nad małym jeziorem.
+Bathran's Haunt|r|30,22|enchanted|Zatopione ruiny, po których krążą duchy.
+Night Run|x|66,56|enchanted|Skrzyżowanie leśnych dróg pod dwoma mostami.
+> Zoram Strand > Maestra's Post > Astranaar > Silverwind Refuge > Night Run > Splintertree Post > Warsong Lumber Camp
+~ Zoram Strand > Blackfathom Depths
+~ Astranaar > Fire Scar Shrine
+~ Night Run > Raynewood Retreat > Satyrnaar > Bough Shadow
+= Falfarren|66,20 64,40 68,54 66,84
+!Barrowtusk|beast|1000|Thistlefur Village|Szaman furbolgów zakopany po szyję, wciąż wydaje rozkazy.
+!Mistress Thornveil|demon|1400|Satyrnaar|Satyrzyca, która pod kolcami ukrywa ludzką twarz.
+* tide|Temple of Blackfathom|Blackfathom Depths|Pod klifem zalane korytarze prowadzą do świątyni, w której modli się coś z głębin.
+
+# stonetalon | Stonetalon Mountains | hills | Strome szczyty, wiatr w kanionach i wycięte przez spółkę doliny.
+Sun Rock Retreat|M|48,60|hills|Osada taurenów na nasłonecznionym tarasie.
+Stonetalon Peak|w|38,14|hills|Szczyt z zagajnikiem i strażnicą elfów.
+Windshear Crag|l|68,46|barren|Wyrąbana dolina pełna pni i kurzu.
+Cragpool Lake|c|60,56|hills|Jezioro zabarwione rdzą i olejem.
+Mirkfallon Lake|t|50,40|hills|Czyste jezioro w kotlinie duchów.
+The Charred Vale|r|34,68|blasted|Spalony las, w którym mieszkają harpie.
+Webwinder Path|c|60,74|hills|Wąska droga obwieszona sieciami.
+Malaka'jin|v|72,94|savanna|Chaty przy południowym wejściu do gór.
+Boulderslide Ravine|m|64,88|hills|Kopalnia koboldów pod osypiskiem.
+The Talon Den|r|40,24|hills|Jaskinie pod szczytem, pełne śpiących.
+Greatwood Vale|f|80,84|savanna|Dolina olbrzymich drzew i pastwisk.
+> Malaka'jin > Webwinder Path > Sun Rock Retreat > Mirkfallon Lake > Stonetalon Peak
+~ Webwinder Path > Cragpool Lake > Windshear Crag
+~ Sun Rock Retreat > The Charred Vale
+^ 14,30 20,44 18,60
+^ 54,14 62,24 72,28
+^ 82,40 88,54 86,68
+!Overseer Nine-Saws|construct|1100|Windshear Crag|Gobliński leśny automat z dziewięcioma piłami i jedną nutą.
+!Ashfeather|beast|900|The Charred Vale|Matka harpii, wijąca gniazdo ze zwęglonych sztandarów.
+
+# desolace | Desolace | barren | Szara, sucha równina kości, burze bez deszczu i sól na wargach.
+Nijel's Point|M|66,10|hills|Zielona półka skalna nad pustkowiem.
+Shadowprey Village|p|22,72|savanna|Rybacka osada trolli na palach.
+Ghost Walker Post|c|56,56|barren|Namioty na wzgórzu pośród kości.
+Kodo Graveyard|r|50,60|barren|Cmentarzysko olbrzymich zwierząt.
+Maraudon|M|30,58|barren|Wrota w skale, za którymi pachnie mokrą ziemią.
+Magram Village|v|72,70|barren|Wioska centaurów za ostrokołem.
+Gelkis Village|v|38,86|barren|Namioty klanu centaurów na południu.
+Kolkar Village|v|72,46|barren|Obóz jeźdźców przy wschodnich skałach.
+Thunder Axe Fortress|w|54,28|barren|Twierdza kultystów z zieloną wieżą.
+Ethel Rethor|r|38,28|barren|Wieża i ruiny w przybrzeżnej wodzie.
+Sargeron|r|74,20|blasted|Polana satyrów ukryta za graniami.
+Mannoroc Coven|r|52,80|blasted|Krater z filarami demonów.
+Shadowbreak Ravine|r|80,82|tainted|Wąwóz fioletowych ogni.
+Valley of Bones|c|64,88|barren|Dolina żeber, przez którą prowadzi stary szlak.
+> Nijel's Point > Kolkar Village > Ghost Walker Post > Kodo Graveyard > Shadowprey Village
+~ Nijel's Point > Thunder Axe Fortress > Ethel Rethor
+~ Kodo Graveyard > Maraudon
+> Ghost Walker Post > Mannoroc Coven > Valley of Bones
+!Khan Dustmane|humanoid|1300|Magram Village|Chan centaurów z bębnem ze skóry poprzednika.
+!Grave-Kodo|undead|1500|Kodo Graveyard|Kości wielkiego zwierzęcia wstają, by dojść na miejsce spoczynku.
+* grove|Caverns of Maraudon|Maraudon|W głębi pustyni kwitną podziemne ogrody, a w nich śpi coś z kamienia i korzeni.
+
+# durotar | Durotar | desert | Czerwona, spieczona ziemia, upał i rzeka dająca cień skąpym palmom.
+Orgrimmar|C|46,14|desert|Stolica w kanionie, z żelaznymi wieżami i czerwonymi dachami.
+Razor Hill|M|52,44|desert|Koszary i studnia przy głównym trakcie.
+Valley of Trials|v|44,68|desert|Pierścień skał, w którym ćwiczą rekruci.
+Sen'jin Village|v|56,76|desert|Trolla osada z totemami nad brzegiem.
+Echo Isles|c|66,88|jungle|Zielone wysepki z bębnami i palmami.
+Tiragarde Keep|w|58,58|hills|Ludzki fort na nadmorskim klifie.
+Kolkar Crag|c|48,82|desert|Obóz centaurów w wąskim parowie.
+Razormane Grounds|c|42,50|desert|Cierniste nory przy granicy.
+Drygulch Ravine|m|54,26|desert|Suchy wąwóz z kopalnią miedzi.
+Skull Rock|r|56,14|desert|Jaskinia kultystów pod czaszką olbrzyma.
+Ragefire Chasm|M|40,20|volcanic|Lawowe jaskinie pod samą stolicą.
+Southfury Ferry|x|34,32|savanna|Prom i targ na granicznej rzece.
+Jaggedswine Farm|f|46,34|savanna|Farma świń na skrawku nawodnionej ziemi.
+> Orgrimmar > Drygulch Ravine > Razor Hill > Sen'jin Village > Echo Isles
+~ Razor Hill > Valley of Trials > Kolkar Crag
+~ Razor Hill > Tiragarde Keep
+> Orgrimmar > Southfury Ferry
+^ 62,10 70,20 68,34
+!Dustclaw Reaver|aquatic|480|Echo Isles|Krab w hełmie orka, z którym nikt się nie targuje.
+!Thornsnout|humanoid|520|Razormane Grounds|Kolcząb zbierający włócznie wbite we własny grzbiet.
+* cave|Chasm of Ragefire|Ragefire Chasm|Pod stolicą pęka skała, a w czerwonym świetle zbierają się spiskowcy.
+
+# barrens | The Barrens | savanna | Rozległa, złota sawanna; upał, susza i zielone oazy.
+The Crossroads|M|52,28|savanna|Palisada, karczma i studnia w sercu sawanny.
+Ratchet|p|74,38|savanna|Gobliński port z dźwigami i wiecznym targiem.
+Camp Taurajo|M|44,62|savanna|Obóz łowców z garbarnią i wysokim namiotem.
+Wailing Caverns|M|44,34|jungle|Oaza i jaskinia, z której słychać jęk.
+Razorfen Kraul|M|42,86|savanna|Olbrzymi kłąb cierni zamieszkany przez kolczęby.
+Razorfen Downs|M|56,92|tainted|Martwe ciernie i zimny zapach grobu.
+Forgotten Pools|f|42,22|savanna|Północna oaza z ogrodami i centaurami.
+The Stagnant Oasis|f|58,40|savanna|Zamulona oaza o dziwnie bujnej trawie.
+Mor'shan Rampart|w|48,4|savanna|Mur i brama ku wielkiej puszczy.
+The Sludge Fen|m|60,6|savanna|Szyby naftowe spółki i tłusta woda.
+Boulder Lode Mine|m|68,8|hills|Kopalnia za płotem i trzema wieżami.
+Honor's Stand|w|34,30|savanna|Fort przy drodze w góry.
+Northwatch Hold|w|72,56|hills|Kamienna twierdza ludzi nad zatoką.
+Fields of Giants|c|48,72|savanna|Równina, po której kroczą olbrzymie zwierzęta.
+Bael Modan|q|50,84|hills|Krasnoludzki wykop i fort na wzgórzu.
+Blackthorn Ridge|r|42,76|savanna|Cierniowe zasieki kolczębów.
+Far Watch Post|w|66,24|savanna|Posterunek przy moście do Durotaru.
+The Merchant Coast|c|70,46|savanna|Plaża piratów i przemytników.
+The Great Lift|x|46,97|barren|Windy na krawędzi olbrzymiego kanionu.
+Gold Road Junction|x|52,50|savanna|Rozstaje przy samotnym baobabie.
+Raptor Grounds|c|60,54|savanna|Gniazda raptorów i ogołocone szkielety.
+> Mor'shan Rampart > The Crossroads > Gold Road Junction > Camp Taurajo > Fields of Giants > Bael Modan > The Great Lift
+> Far Watch Post > The Crossroads > Honor's Stand
+> The Crossroads > The Stagnant Oasis > Ratchet
+~ Mor'shan Rampart > The Sludge Fen > Boulder Lode Mine
+~ The Crossroads > Wailing Caverns
+~ Gold Road Junction > Raptor Grounds > Northwatch Hold
+~ Bael Modan > Razorfen Downs
+~ Fields of Giants > Blackthorn Ridge > Razorfen Kraul
+o Southern Oasis|42,36|2
+!Thunderstep|beast|1100|Fields of Giants|Błyskawiczny jaszczur; ziemia drży, zanim go widać.
+!Zhevra-Tooth|beast|650|Forgotten Pools|Lwica, która poluje wyłącznie na przewodników karawan.
+!Bramblequeen Orrsha|humanoid|950|Blackthorn Ridge|Wiedźma kolczębów, której włosy są z żywych cierni.
+* grove|Caverns of Wailing|Wailing Caverns|Pod oazą bujna zieleń rośnie z cudzego snu.
+* jungle|Thorns of Razorfen|Razorfen Kraul|Cierniowy labirynt, w którym ścieżki zarastają za wędrowcem.
+* crypt|Barrows of Razorfen|Razorfen Downs|Uschnięte ciernie skrywają kopce, z których zimno wychodzi nogami naprzód.
+
+# mulgore | Mulgore | plains | Bezkresne zielone łąki, łagodny wiatr i ciepłe światło między górami.
+Thunder Bluff|C|40,24|plains|Stolica na płaskowyżach połączonych mostami linowymi.
+Bloodhoof Village|M|48,56|plains|Wielkie namioty i totemy nad jeziorem.
+Red Cloud Mesa|v|44,82|hills|Czerwony płaskowyż, na którym dorastają łowcy.
+Stonebull Lake|f|54,64|plains|Pola kukurydzy nad błękitną wodą.
+The Golden Plains|f|52,30|plains|Złote pastwiska z wędrującymi stadami.
+Red Rocks|t|60,18|hills|Rdzawe skały, na których żegna się zmarłych.
+Palemane Rock|c|36,64|hills|Gnolle legowiska w białej skale.
+Venture Co. Mine|m|62,44|hills|Nielegalna kopalnia z barakami i pompą.
+Thunderhorn Well|x|44,44|plains|Studnia przy głównym trakcie.
+Bael'dun Digsite|q|34,48|hills|Krasnoludzkie namioty i wykopy.
+Winterhoof Well|c|54,72|plains|Wodopój z totemem i obozem łowców.
+> Red Cloud Mesa > Bloodhoof Village > Thunderhorn Well > Thunder Bluff
+> Thunderhorn Well > The Golden Plains > Red Rocks
+~ Bloodhoof Village > Stonebull Lake > Winterhoof Well
+^ 10,20 16,40 14,60 22,80
+^ 80,14 86,34 82,56 76,76
+o Stonebull Water|50,66|4
+!Matted Foreman|humanoid|420|Venture Co. Mine|Goblin w za dużej koronie, ogłosił kopalnię królestwem.
+?Cloudmane|beast|700|The Golden Plains|Biały kodo, który pojawia się przed deszczem.
+
+# dustwallow | Dustwallow Marsh | marsh | Gorące bagna, ciemna woda, burze i krzyk żurawi.
+Theramore Isle|M|80,48|hills|Port-twierdza z białą wieżą na skalistej wyspie.
+Brackenwall Village|v|36,32|marsh|Orczo-ogrza osada za palisadą.
+Mudsprocket|v|42,74|marsh|Goblińska stacja na skrzyżowaniu błot.
+Onyxia's Lair|M|52,78|volcanic|Smocza jaskinia, której wejście ma kształt paszczy.
+Shady Rest Inn|r|30,48|marsh|Spalona karczma przy drodze.
+North Point Tower|w|46,24|marsh|Kamienna wieża nad mokradłem.
+Sentry Point|w|60,40|marsh|Strażnica u nasady grobli.
+Tidefury Cove|p|60,64|marsh|Zatoczka z wrakami i krokoliskami.
+Dreadmurk Shore|c|58,14|marsh|Mulisty brzeg z siecią kanałów.
+Stonemaul Ruins|r|44,66|marsh|Ogrza osada spalona przez smoki.
+Wyrmbog|r|56,84|volcanic|Zwęglone bagno z kośćmi i jajami.
+Alcaz Island|c|78,16|marsh|Samotna wyspa z tajemniczą twierdzą.
+Direhorn Post|w|46,46|marsh|Drewniany fort w środku mokradeł.
+Blackhoof Causeway|x|28,38|marsh|Kamienna droga wychodząca z sawanny.
+> Blackhoof Causeway > Shady Rest Inn > Direhorn Post > Sentry Point > Theramore Isle
+> Shady Rest Inn > Brackenwall Village > North Point Tower
+> Shady Rest Inn > Stonemaul Ruins > Mudsprocket > Onyxia's Lair
+!Sootmarsh Broodling|dragonkin|1600|Wyrmbog|Młody smok, który topi swoje zdobycze w torfie.
+!Lady Lichenhair|undead|1200|Shady Rest Inn|Zjawa karczmarki, wciąż pobierająca opłatę za pokój.
+* cave|Lair of the Broodmother|Onyxia's Lair|Ściany jaskini są gładkie od łusek, a w bocznych komorach stygną skorupy jaj.
+
+# feralas | Feralas | jungle | Ciepłe deszcze, olbrzymie drzewa i ruiny tonące w zieleni.
+Feathermoon Stronghold|M|18,44|enchanted|Elfia twierdza na wyspie pełnej białych kwiatów.
+Camp Mojache|M|76,44|jungle|Wioska przy wodospadzie z drewnianymi mostami.
+Dire Maul|M|60,38|jungle|Rozbite miasto uczonych, opanowane przez ogry.
+The Twin Colossals|w|44,12|forest|Dwie skały jak wieże, na których gniazdują gryfy.
+Dream Bough|t|50,10|enchanted|Drzewo strzeżone przez śpiące smoki.
+Ruins of Isildien|r|60,72|jungle|Czerwony kamień pokryty bluszczem i ogrzym praniem.
+Ruins of Ravenwind|r|40,14|jungle|Kolumny pełne harpich gniazd.
+Rage Scar Hold|c|52,32|jungle|Jaskinia białych yeti.
+Gordunni Outpost|c|74,30|jungle|Ogrza osada na starej platformie.
+The Writhing Deep|r|72,62|barren|Kopiec olbrzymich owadów.
+Frayfeather Highlands|c|56,66|forest|Płaskowyż hipogryfów.
+Woodpaw Hills|c|72,54|forest|Pagórki gnolli przy głównej drodze.
+The Forgotten Coast|p|44,48|jungle|Dziki brzeg z łódkami i obozem.
+Lower Wilds|l|86,44|jungle|Wycinka i mokradła przy wschodniej przełęczy.
+Isle of Dread|M|28,78|jungle|Wyspa gór i olbrzymich, dwugłowych bestii.
+> Lower Wilds > Camp Mojache > Woodpaw Hills > Frayfeather Highlands > The Forgotten Coast
+~ Camp Mojache > Dire Maul > Rage Scar Hold > The Twin Colossals > Ruins of Ravenwind
+~ The Twin Colossals > Dream Bough
+s The Forgotten Coast > Feathermoon Stronghold
+s Feathermoon Stronghold > Isle of Dread
+!Two-Crowns|humanoid|1600|Ruins of Isildien|Dwugłowy ogr, którego głowy toczą ze sobą wojnę.
+!Verdant Sleeper|dragonkin|2100|Dream Bough|Zielony smok, który mówi przez sen imiona nieznajomych.
+* arcane|Halls of Dire Maul|Dire Maul|Trzy skrzydła dawnej uczelni: biblioteka, ogród i arena.
+
+# thousand_needles | Thousand Needles | barren | Kanion setek skalnych iglic; suchy żar i wiatr niosący piasek.
+Freewind Post|M|44,50|barren|Osada na szczycie iglicy, z windą i mostami.
+The Great Lift Base|x|30,20|barren|Dolna stacja wielkich wind.
+Mirage Raceway|M|78,76|desert|Tor wyścigowy na lśniącej, solnej równinie.
+Whitereach Post|v|20,34|barren|Namioty na zachodnim zakręcie kanionu.
+Highperch|c|12,38|barren|Gniazda wiwern na półkach skalnych.
+Camp E'thok|c|18,22|barren|Obóz centaurów przy drodze w dżunglę.
+Darkcloud Pinnacle|w|34,34|barren|Połączone iglice wrogiego plemienia.
+Splithoof Crag|c|46,40|barren|Jaskinie centaurów pod iglicą.
+The Screeching Canyon|r|28,52|barren|Kanion harpii, w którym echo nigdy nie milknie.
+Windbreak Canyon|m|60,56|barren|Jaskinia pełna owadów i rudy.
+The Weathered Nook|t|54,42|barren|Pustelnia staruszki w bocznej grocie.
+Tahonda Ruins|r|66,88|desert|Resztki murów w solnym pyle.
+Shimmering Salt Works|q|72,60|desert|Warzelnia soli z brygadą goblinów.
+> Camp E'thok > Whitereach Post > The Great Lift Base > Splithoof Crag > Shimmering Salt Works > Mirage Raceway
+~ Splithoof Crag > Freewind Post
+!Saltglass Skimmer|elemental|1000|Tahonda Ruins|Wir z solnych płytek, tnący koła wozów.
+!Echo-of-Many|beast|900|The Screeching Canyon|Harpia, która mówi głosami swoich ofiar.
+
+# tanaris | Tanaris | desert | Złote wydmy, palące słońce i ruiny odsłaniane przez burze piaskowe.
+Gadgetzan|M|50,24|desert|Goblińskie miasto za murem, z areną pośrodku.
+Zul'Farrak|M|36,14|desert|Trolle miasto z piaskowca, zasypane po dachy.
+Steamwheedle Port|p|68,24|desert|Drewniany port z zapachem smoły i soli.
+Caverns of Time|M|64,52|desert|Jaskinia, w której gwiazdy świecą pod ziemią.
+Lost Rigger Cove|p|74,46|desert|Piracka zatoka z okrętem w suchym doku.
+Uldum Gate|t|38,80|desert|Posągi przy zapieczętowanych wrotach.
+Broken Pillar|r|52,46|desert|Obalona kolumna i obozy wędrowców.
+Dunemaul Compound|c|40,58|desert|Ogrze zagrody między wydmami.
+Eastmoon Ruins|r|48,66|desert|Trolle mury zasypane do połowy.
+Southmoon Ruins|r|42,72|desert|Okrągły plac ze zdobioną studnią.
+The Gaping Chasm|r|56,72|desert|Nora olbrzymich owadów.
+Thistleshrub Valley|f|30,66|savanna|Dolina kłujących roślin i podziemnej wody.
+Abyssal Sands|c|44,38|desert|Morze wydm z wędrującymi żywiołakami.
+Waterspring Field|f|62,38|desert|Zbiorniki wody oblegane przez rozbójników.
+Land's End Beach|c|56,92|desert|Południowa plaża żółwi i wraków.
+Sandsorrow Watch|w|42,22|desert|Baszta przy drodze do miasta trolli.
+> Gadgetzan > Sandsorrow Watch > Zul'Farrak
+> Gadgetzan > Steamwheedle Port
+> Gadgetzan > Abyssal Sands > Broken Pillar > Caverns of Time > Lost Rigger Cove
+~ Broken Pillar > Eastmoon Ruins > Southmoon Ruins > Uldum Gate
+~ Gadgetzan > Waterspring Field
+~ Southmoon Ruins > Thistleshrub Valley
+!Dunewhisper|elemental|1400|Abyssal Sands|Burza piaskowa, w której ktoś woła po imieniu.
+!Queen of the Gaping Dark|spider|1700|The Gaping Chasm|Owadzia królowa słyszy kroki z odległości mili.
+* jungle|City of Zul'Farrak|Zul'Farrak|Po schodach piaskowej piramidy schodzą obrońcy, którzy zginęli wieki temu.
+* arcane|Paths of Time|Caverns of Time|Każdy korytarz jaskini prowadzi do innego stulecia.
+
+# ungoro | Un'Goro Crater | jungle | Parna, odcięta od świata niecka; gorące źródła, wulkan i olbrzymie paprocie.
+Marshal's Refuge|M|46,14|jungle|Obóz badaczy pod skalnym nawisem.
+Fire Plume Ridge|M|50,48|volcanic|Wulkan pośrodku krateru z jeziorem lawy.
+Lakkari Tar Pits|m|48,28|marsh|Bulgoczące smoliste doły z kośćmi.
+Golakka Hot Springs|t|30,50|jungle|Gejzery i ciepłe sadzawki.
+The Marshlands|c|68,60|marsh|Mokradła wielkich jaszczurów.
+Terror Run|c|34,72|jungle|Zarośla, w których drzewa są połamane na wysokości dachu.
+The Slithering Scar|r|50,82|jungle|Podziemny kopiec owadów.
+Ironstone Plateau|q|78,46|hills|Skalisty próg z widokiem na dżunglę.
+Fungal Rock|c|64,18|jungle|Grota goryli porośnięta grzybami.
+Crystal Glade|t|58,34|jungle|Polana kolorowych kryształów mocy.
+> Marshal's Refuge > Lakkari Tar Pits > Crystal Glade > Ironstone Plateau > The Marshlands
+~ Lakkari Tar Pits > Golakka Hot Springs > Terror Run > The Slithering Scar > The Marshlands
+~ Crystal Glade > Fire Plume Ridge
+^ 6,30 4,50 8,72
+^ 94,26 96,50 92,72
+^ 24,94 44,97 66,95
+!Kingjaw the Elder|beast|2000|Terror Run|Olbrzymi jaszczur, od którego kroków drży woda.
+!Tarbound Hulk|elemental|1500|Lakkari Tar Pits|Smolista bryła ze szkieletem wielkiego zwierza w środku.
+
+# silithus | Silithus | desert | Rozpalona pustynia owadów, brzęczenie w ziemi i fioletowe niebo o zmierzchu.
+Cenarion Hold|M|52,38|desert|Druidyczna twierdza na suchej ziemi, z młodym zagajnikiem.
+Ahn'Qiraj|M|32,88|desert|Miasto obelisków za olbrzymim murem.
+The Scarab Wall|t|34,74|desert|Kamienna zapora z runami skarabeusza.
+Hive'Ashi|r|50,20|desert|Północny ul o żebrowanych wieżach.
+Hive'Zora|r|30,54|desert|Zachodni ul, w którym ziemia oddycha.
+Hive'Regal|r|60,68|desert|Południowy ul z tunelami szerszymi niż ulice.
+Southwind Village|r|62,52|desert|Elfie ruiny opanowane przez duchy i owady.
+Valor's Rest|c|82,18|desert|Cmentarzysko i obóz przy wschodniej drodze.
+Staghelm Point|w|68,60|desert|Punkt obserwacyjny z zasiekami.
+Twilight Base Camp|c|24,34|desert|Namioty kultystów na zachodnich wydmach.
+The Crystal Vale|q|24,14|desert|Dolina fioletowych kryształów i jaskiń.
+Ravaged Caravan|c|40,44|desert|Rozbite wozy, które piasek odsłania co kilka lat.
+> Valor's Rest > Cenarion Hold > Ravaged Caravan > The Scarab Wall > Ahn'Qiraj
+~ Cenarion Hold > Hive'Ashi > The Crystal Vale > Twilight Base Camp
+~ Cenarion Hold > Southwind Village > Staghelm Point > Hive'Regal
+!Drone-Mother Xix'ara|spider|2200|Hive'Zora|Karmicielka roju; brzęczenie wokół niej układa się w słowa.
+!Obelisk Warden|construct|2300|The Scarab Wall|Kamienny strażnik o głowie skarabeusza, bez rozkazów od wieków.
+* cave|Temple of Ahn'Qiraj|Ahn'Qiraj|Za murem leży miasto roju, a głębiej coś otwiera jedno oko.

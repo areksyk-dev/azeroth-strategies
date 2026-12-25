@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { DwarfBuildingArt, racePicture } from "./raceArt";
 
 const atlasRows = {
   resources: ["farmstead", "sawmill", "quarry_works", "mine_works", "forge"],
@@ -22,10 +23,11 @@ const districtTiles = [
 ];
 
 export function hasLevelArtwork(id: string) {
-  return buildingImages.has(civicArtwork[id] ?? id);
+  return buildingImages.has(civicArtwork[id] ?? id) || !!racePicture("dwarf", "buildings", id, 5);
 }
 
 export function BuildingArtwork({ id, level, fallback }: { id: string; level: number; fallback: string }) {
+  if (id.startsWith("dw_")) return <DwarfBuildingArt id={id} level={level} />;
   const tile = districtTiles.indexOf(id);
   if (tile >= 0) return <div className="building-art" aria-hidden="true"><div style={{
     backgroundImage: `url(${import.meta.env.BASE_URL}art/city-district-buildings.jpg)`,

@@ -1,0 +1,145 @@
+@raid aq_ruins | Ruins of Ahn'Qiraj | s_ahnqiraj | sand | 2800 | 12
+tagline: Miasto za murem, który miał nigdy nie pęknąć.
+desc: Otwarte ruiny u bram Ahn'Qiraj w Silithus. Generałowie Qiraji zbierają tu armię, a piasek pamięta wojnę sprzed tysiąca lat. Lżejsza z dwóch wypraw do miasta.
+guards: Wojownicy Qiraji | Skrzydlate osy
+* tshakkar | Tshakkar, the Dune That Walks | spider | Wydma wstaje, strzepuje z grzbietu dwie palmy i okazuje się mieć szczypce. | Wydma kładzie się ostatni raz i tym razem jest już tylko wydmą.
+% Szczypce Tshakkara | Otwierają każdą beczkę i kilka drzwi, których nie trzeba było. | yield:stone=8%
+* zikkhesh | Warmaster Zikkhesh | humanoid | Generał siedzi przy pięciu ogniskach naraz i przy każdym jest innym sobą. Najpierw wstaje ten najbardziej obrażony. | Ogniska gasną, a armia pierwszy raz nie wie, dokąd iść.
+% Buława Zikkhesha | Z jej pomocą nasi oficerowie uciszają zebrania. | training=6%
+* umm | Umm, the Thirsting Stone | construct | Pośrodku dziedzińca stoi czarny głaz z twarzą kogoś, kto od wieków nie dostał szklanki wody. | Głaz wzdycha, matowieje i zostaje tym, czym był: bardzo drogim kamieniem.
+% Rdzeń Umm | Wciąga manę z całego piętra. Magowie proszą, żeby go wystawić na dwór. | yield:mana=7%
+* ghorrash | Ghorrash, Who Follows | beast | Bestia wybiera jeden zapach i idzie za nim, aż go dogoni. Dziś wybrała zapach naszej kuchni. | Pancerz pęka na pół, a w środku nie ma nic, tylko głód.
+% Skorupa Ghorrasha | Wanna dla całej kompanii. Woda długo trzyma ciepło. | refill=9%
+* vizzara | Vizzara, Queen of Noon | spider | Osa wielkości statku wisi dokładnie między nami a słońcem i to ona decyduje, kiedy będzie południe. | Skrzydła milkną, a południe wreszcie mija.
+% Żądło Vizzary | Kopia dla olbrzyma albo maszt dla kutra. Wybraliśmy gablotę. | march=4%
+* khepat | Khepat, the Unfinished | construct | Budowniczowie rzeźbili go tysiąc lat i nie skończyli jednej stopy. Kolos nie lubi, gdy się na nią patrzy. | Kolos siada, ogląda swoją stopę i zostaje w tej pozie na zawsze.
+! Chisel of the Thousand Years | Dłuto, którym ostatni raz uderzono tysiąc lat temu. Jest jeszcze ciepłe. | march=4% yield:stone=4% | Burza piaskowa | march=55% war=15% | 8 | i45 u60 | 40
+! Ring Without a Shadow | Kto go nosi, tego omijają gałęzie, krople i pytania. | refill=6% | Nikt nas nie widział | refill=120% war=12% | 8 | i45 g60 | 40
+! Heart of the Thirsting Stone | Czarne serce, które pije zaklęcia. Magowie kłaniają mu się z daleka. | yield:mana=5% | Głód kamienia | yield:mana=60% research:magic=40% | 12 | i40 m60 | 44
+! Horn of the Underdune | Róg z chityny. Słychać go bardziej w kościach niż w uszach. | armyCapacity=1 | Rój maszeruje | armyCapacity=3 upkeep=30% training=30% | 10 | i50 g80 | 42
+! The Unread Law | Kamienna tablica z prawami, których nikt nie złamał, bo nikt nie umiał przeczytać. | construction=6% | Dekret budowniczych | construction=70% yield:stone=20% housing=10% | 12 | i40 s60 | 42
+== 1
+# Piasek w bucie | Piasek jest w butach, w chlebie i w planach. Kucharz twierdzi, że zawsze tak smakowało.
+> Trzepać wszystko co godzinę | Dyscyplina, porządek, suche skarpety. | heal10
+> Pogodzić się z piaskiem | Kto się pogodził, ten idzie szybciej. | days-2
+# Studnia Cenarion Circle | Druidzi z Cenarion Hold zostawili studnię i tabliczkę: „Po jednym wiadrze. Dziękujemy”.
+> Po jednym wiadrze | Druidzi patrzyli. Wieczorem przysyłają drugie i zioła. | heal16 u6
+> Do dna ?55 | Beczki pełne na tydzień. | heal20 | Druidzi patrzyli. Teraz patrzy też niedźwiedź. | hurt5
+# Żołnierz sprzed tysiąca lat | Spod wydmy wystaje zbroja elfa z War of the Shifting Sands. Ma ją na sobie ktoś, kto wciąż trzyma włócznię.
+> Zasalutować i pochować | Czterysta osób staje na baczność bez rozkazu. | u25 might4
+> Zabrać włócznię | Tysiąc lat w piasku i ani śladu rdzy. | item
+# Pięć ognisk | W ruinach płonie pięć ognisk. Przy każdym ten sam generał i inny powód do gniewu.
+> Zgasić dwa po cichu ?60 | Pięć minus dwa to dużo lepsza liczba. | weak10 | Trzecie ognisko miało dobry widok na drugie. | hurt6
+> Policzyć i narysować | Wiemy już, który wstanie pierwszy, a to on jest najgorszy. | weak7
+# Jaszczurka na mapie | Jaszczurka zasnęła na mapie dokładnie tam, gdzie mieliśmy iść.
+> Obejść jaszczurkę | Na mapie i w terenie. W terenie była tam jama silithidów. | heal6 weak3
+> Przesunąć jaszczurkę | Wraca. Trzy razy. Szanujemy to i idziemy za nią. | days-2
+# Handlarz wodą | Goblin z beczką na kółkach sprzedaje wodę po cenie wina i wino po cenie wody.
+> Kupić wino | Do rana wszyscy są przyjaciółmi. Rano wszyscy potrzebują wody. | g-10 might5 heal4
+> Kupić beczkę razem z goblinem | „To się da załatwić”, mówi goblin i siada na koźle. | mod(Goblin od wody;g3;12)
+# Szczątki machiny | Z piasku wystaje rama machiny oblężniczej tysiącletnich elfów. Jedno koło jeszcze się kręci.
+> Dokończyć ją naszym drewnem | Rzuca dalej niż nasze. Elfy były cierpliwe. | w-20 might9
+> Rozłożyć na rysunki | Inżynierowie kłócą się o każdą zapadkę. | re30
+# Rozkaz: nie śpiewać | Druidka ostrzega, że silithidy słyszą śpiew przez piasek. Śpiewaliśmy od rana.
+> Śpiewać na drugim końcu obozu ?60 | Rój wychodzi tam, gdzie już nikogo nie ma. | weak9 | Rój ma dwa końce. | hurt6
+> Zamilknąć | Słychać za to dzwonienie naszych kuchni. Dajemy im na to koce. | days-1 heal4
+== 2
+# Czarny kamień | Na placu leży kamień, od którego bolą zęby. Magowie bledną, reszta nie czuje nic.
+> Zabrać magów daleko | Umm zasypia spragniony. | weak9
+> Rozkuć i wywieźć ?55 | Obsydian z najwyższej półki. Zęby przestają boleć po tygodniu. | s20 m25 | Kamień miał kuzynów. | hurt5
+# Wiatr czyta gazetę | Wiatr przywiał stronę z gazety z zeszłego roku. Horoskop dla nas: „nie kop”.
+> Nie kopać | Tam, gdzie mieliśmy kopać, rano jest dziura. Coś z niej wyszło i poszło. | heal6 u6
+> Kopać ?50 | Horoskopy są dla bogatych. Dziś jesteśmy bogaci. | g70 | Horoskopy są dla mądrych. | hurt6
+# Kapitan bez armii | Oficer Qiraji siedzi na kamieniu i patrzy w piasek. Jego generał nie żyje, a rozkazów brak.
+> Wydać mu rozkaz | Zakopuje broń dokładnie tam, gdzie kazaliśmy. Cała kompania za nim. | weak8 o15
+> Zostawić go | Siedzi tam nadal. Podobno liczy ziarnka. | days-1
+# Beczka śniegu | Karawana z Winterspring wiezie beczkę śniegu dla szejka, który nie zapłacił.
+> Odkupić | Bitwa na śnieżki na pustyni. Trzy godziny szczęścia. | g-12 heal16
+> Schłodzić nim pancerze | Jutro w południe będziemy jedyną zimną armią w Silithus. | g-12 might7
+# Klątwa pustego placu | Kto wejdzie na plac z pełną sakiewką many, ten wychodzi z pustą.
+> Wejść z pustymi rękami | Umm odwraca się na drugi bok. | weak8 days-1
+> Napoić go czymś innym ?50 | Beczka zepsutej many od goblina. Kamień ma zgagę. | weak12 | Kamień lubi zepsutą. | strong5
+# Ptasznik | Pod murem mieszka pustelnik z dwoma sępami. Sępy mają imiona i lepsze maniery niż on.
+> Poprosić o widok z góry | Sępy pokazują, gdzie jest cień i gdzie nikt nie patrzy. | days-3
+> Zjeść z nim kolację | Kaktus, piasek i najlepsza opowieść tygodnia. | heal8 rs12
+# Złoty skarabeusz | Po ścianie idzie skarabeusz ze szczerego złota. Idzie donikąd, ale z godnością.
+> Złapać | Zegarmistrz przysięga, że słyszał, jak ziewa. | g45
+> Iść za nim | Donikąd okazuje się skarbczykiem kapłanów. | days+1 g60 item
+# Obrona wydmy | Rekrut zbudował zamek z piasku z czterema wieżami. Stoi już trzy godziny pod ostrzałem wiatru.
+> Obejrzeć konstrukcję | Trik polega na podwójnej fosie. Przyda się dziś w nocy. | heal8 weak4
+> Awansować rekruta | Buduje teraz prawdziwe. Też z czterema wieżami. | xp10 u6
+== 3
+# Gorące dzbany | Przy drodze leżą wielkie gliniane dzbany, zapieczętowane tysiąc lat temu. Kiedy podejść, bulgoczą.
+> Rozstawić je na trasie Ghorrasha ?60 | Kto goni, ten nie patrzy pod nogi. | weak11 | Dzbany nie lubią podróży. | hurt6
+> Ominąć szerokim łukiem | Słusznie. Dwie minuty później jeden wybuchł bez nas. | heal4 days+1
+# Biegacz | Szukamy ochotnika, który będzie biegał przed Ghorrashem. Zgłasza się listonosz.
+> Zmierzyć mu czas | Szybszy od konia, bardziej uparty od osła. | weak9
+> Zorganizować eliminacje | Listonosz wygrywa, ale po drodze wszyscy nabrali formy. | xp12 weak4
+# Ślady ciągnięcia | Na piasku widać szeroki ślad, jakby ktoś ciągnął za sobą dom.
+> Posypać go solą ?55 | Ghorrash jej nie znosi. Zaczyna chodzić bokiem. | weak8 | Ghorrash ją uwielbia. | strong4
+> Rozbić na nim obóz | Najrówniejsza ziemia w Silithus. Każdy śpi jak zabity i nikt nie jest zabity. | heal14
+# Kwas w manierkach | Coś kapnęło nam do wody i teraz woda lekko dymi.
+> Zakwasić nią groty | Pancerz Ghorrasha właśnie stracił na znaczeniu. | might9
+> Wylać i cierpieć | Druidzi litują się dopiero wieczorem. | days+1 heal10
+# Dowód rzeczowy | W żołądku silithida saperzy znajdują but, zegar i nieotwartą butelkę rumu.
+> Nakręcić zegar | Działa. Pokazuje czas w Gadgetzan. | g30 u5
+> Otworzyć rum | „Za właściciela buta”. | heal10 might3
+# Namiot bez środka | Jeden z namiotów rano jest pusty. Jest w nim dziura, a w dziurze schody.
+> Zejść ?55 | Tunel idzie dokładnie pod legowisko i z powrotem. | weak9 days-1 | Tunel był w użyciu. | hurt7
+> Zasypać i przestawić namiot | Śpimy w kółku, stopami do środka. | heal5 xp5
+# Fatamorgana | Na horyzoncie widać jezioro z łabędziami. Jeden z łabędzi macha.
+> Odmachać i nie iść | Fatamorgana znika obrażona. | days-1 u6
+> Wysłać jednego, na linie ?50 | Jezioro jest prawdziwe. Łabędzie to dzbany z wodą. | heal18 | Lina wraca z pętelką. | hurt3
+# Rozmowa z piaskiem | Szaman kładzie ucho na ziemi i mówi: „On jest dziś ciężki, bo jadł”.
+> Uderzyć po posiłku | Pełny brzuch, wolne nogi. | weak9
+> Poczekać, aż strawi | My też zdążymy zjeść. | f-8 heal14
+== 4
+# Bzyczenie | Bzyczenie jest tak głośne, że nie da się usłyszeć własnych myśli. Sierżanci są zachwyceni.
+> Wosk do uszu, rozkazy flagami | Nauczyli się wszyscy oprócz sierżantów. | heal6 might5
+> Podążyć za bzyczeniem ?60 | Gniazdo młodych os, jeszcze bez żądeł. Już go nie ma. | weak9 | Żądła miały, i to nowe. | hurt6
+# Ołtarz z miękkim posłaniem | Na ołtarzu ofiarnym leży poduszka. Vizzara jest okrutna, ale nie bez serca.
+> Zabrać poduszkę | Lekarz oddaje ją najciężej rannemu. | heal10
+> Położyć na niej kukłę z miodem | Osa poświęca kukłę, a potem długo myje łapki. | weak10
+# Dym z ziela | Druidzi mówią, że osy śpią od dymu z pewnego ziela. Konie też. I kapitan.
+> Zapalić o świcie ?60 | Osy śpią. Wiatr był z nami. | weak11 | Wiatr był z osami. Kapitan chrapie. | days+1 hurt3
+> Rozdać ziele rannym | Pierwsza spokojna noc w lazarecie. | heal18
+# Kusznicy narzekają | Kusznicy mówią, że cel jest za wysoko. Kucharz mówi, że może im podwyższyć stołki.
+> Zbudować wieżyczki z ław | Stołki, stoły i trzy ołtarze. Wystarczy. | w-12 might10
+> Zwabić cel niżej ?55 | Słodka zupa działa na wszystko, co lata. | f-8 weak9 | Zleciało też wszystko, co chodzi. | hurt5
+# Znicze w piasku | Ktoś ustawił setkę zniczy. Każdy płonie dla innego nazwiska, wszystkie z jednego wieku.
+> Zapalić zgaszone | Trwa to do nocy. Druidzi pomagają bez słowa. | u25 heal5
+> Przepisać nazwiska | Archiwum Cenarion Circle odsyła list na sześć stron i medal. | rs22 i2
+# Zgubiony patrol | Nasz patrol wraca z drugiej strony i twierdzi, że cały czas szedł prosto.
+> Narysować ich drogę | Jest to koło, a w środku koła ołtarz. | weak8
+> Zrobić z nich pocztę | Zawsze trafiają. Nigdy tam, gdzie trzeba, ale tam też czekano. | u12 days-1
+# Pancerz do wzięcia | Na słońcu suszą się świeże chitynowe pancerze. Właściciele się w nich nie zmieścili.
+> Przymierzyć ?60 | Lekkie, twarde i trzeszczą przy ukłonach. | might9 | W jednym ktoś jeszcze mieszkał. | hurt5
+> Sprzedać do Gadgetzan | Gobliny robią z nich łódki. | g40
+# Cisza przed skrzydłami | Bzyczenie urywa się nagle. Nikt nie jest z tego zadowolony.
+> Położyć się w cieniu muru | Cień wielkości statku przelatuje i nie zawraca. | heal5 weak4
+> Skorzystać i przebiec plac ?60 | Czterysta osób i ani jednego świadka. | days-3 | Był jeden, latający. | hurt6
+== 5
+# Kryształy na kiju | Na rozstajach stoją kryształy, którymi budowniczowie świecili sobie przy pracy. Świecą do dziś.
+> Zapamiętać miejsca | Khepat nie znosi tego światła. Widać w nim, czego mu nie dokończono. | weak9
+> Wykopać jeden dla siebie ?50 | Kiedy go rzucimy, zrobi się kolorowo. | might11 | Kiedy go upuściliśmy, zrobiło się kolorowo. | hurt6
+# Kamienny sfinks | Sfinks zadaje zagadkę: „Rano na czterech, w południe na dwóch, wieczorem w karczmie”.
+> „Żołnierz” | Sfinks śmieje się tak, że odpada mu nos. Zostawia go w prezencie. | g35 weak4
+> „Nie mamy czasu” | „To też prawidłowa odpowiedź”. | days-3
+# Burza na zawołanie | Na horyzoncie stoi burza piaskowa i czeka. Khepat trzyma ją jak psa na smyczy.
+> Zakopać się i przeczekać ?60 | Burza przeszła, a pies wrócił do pana bez zębów. | weak9 | Piasek był szybszy od łopat. | hurt6
+> Szyć maski z chust | Wyglądamy jak bandyci, za to oddychamy. | heal8 xp4
+# Stopa kolosa | Z piasku wystaje kamienna stopa. Zmieściłby się na niej cały nasz sztab i mieści się.
+> Narada na wielkim palcu | Z góry widać wszystko. Plan robi się sam. | might8
+> Skuć trochę złota z paznokci | Kolos nie zauważył. Jeszcze. | g50 strong2
+# Zapis w kamieniu | Hieroglify mówią, że Khepata złożono z „wszystkiego, czego nie dało się skruszyć”.
+> Poszukać, czego nie dokończono ?55 | Lewej stopy. Zawsze lewa stopa. | weak11 | „Resztę jutro”. Pisarz też nie skończył. | u4
+> Przerysować całość | Akademia przysyła dyplom i prosi o ciąg dalszy. | rs28
+# Pojedynek na spojrzenia | Kamienny sokół patrzy na nas z wieży od rana. Nikt nie chce mrugnąć pierwszy.
+> Założyć mu kaptur ?55 | Ktoś z naszych był sokolnikiem. Kaptur ma rozmiar żagla. | weak10 | Sokół nie był oswojony. | hurt5
+> Mrugnąć i iść dalej | Spór o honor przegrany, dzień wygrany. | days-2
+# Ostatnia oaza | Za murem jest oaza: trzy palmy, staw i osioł, który twierdzi, że był tu pierwszy.
+> Poprosić osła o zgodę | Rozważa to długo i wspaniałomyślnie kiwa uszami. | heal18
+> Napełnić bukłaki i ruszać | Osioł idzie z nami. Nikt go nie zapraszał. | heal8 mod(Osioł z Silithus;f2;12)
+# Nocne niebo | Tak czystego nieba nie widział nikt z nas. Pisarz mówi, że gwiazdy były tu przed Qiraji i będą po.
+> Leżeć i patrzeć | Trochę maleją nam zmartwienia. | heal10 u8
+> Nawigować po nich | Trafiamy pod sam mur Khepata godzinę przed świtem. | days-2 weak4

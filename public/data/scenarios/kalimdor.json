@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "kalimdor-1",
+  "name": "Kalimdor",
+  "world": "kalimdor",
+  "startDate": {
+    "year": 1,
+    "month": 1,
+    "day": 1
+  },
+  "seed": 1337,
+  "playerFaction": "f_orgrimmar",
+  "factions": [
+    {
+      "id": "f_orgrimmar",
+      "profile": "orgrimmar",
+      "name": "Orgrimmar",
+      "adjective": "Orgrimmar",
+      "color": "#a3271f",
+      "playable": true,
+      "ai": "none",
+      "capital": "r_durotar",
+      "regions": [
+        "r_durotar"
+      ],
+      "resources": {
+        "gold": 150,
+        "food": 100,
+        "wood": 80,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 100,
+        "manpower": 50
+      }
+    },
+    {
+      "id": "f_thunder_bluff",
+      "profile": "thunder_bluff",
+      "name": "Thunder Bluff",
+      "adjective": "Thunder Bluff",
+      "color": "#b98a3c",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_mulgore",
+      "regions": [
+        "r_mulgore"
+      ],
+      "resources": {
+        "gold": 120,
+        "food": 80,
+        "wood": 60,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 80,
+        "manpower": 40
+      }
+    },
+    {
+      "id": "f_darnassus",
+      "profile": "darnassus",
+      "name": "Darnassus",
+      "adjective": "Darnassus",
+      "color": "#6a55a8",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_teldrassil",
+      "regions": [
+        "r_teldrassil"
+      ],
+      "resources": {
+        "gold": 120,
+        "food": 80,
+        "wood": 60,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 80,
+        "manpower": 40
+      }
+    },
+    {
+      "id": "f_exodar",
+      "profile": "exodar",
+      "name": "The Exodar",
+      "adjective": "Exodar",
+      "color": "#4f8fc4",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_azuremyst",
+      "regions": [
+        "r_azuremyst"
+      ],
+      "resources": {
+        "gold": 120,
+        "food": 80,
+        "wood": 60,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 80,
+        "manpower": 40
+      }
+    },
+    {
+      "id": "f_theramore",
+      "race": "human",
+      "profile": "theramore",
+      "name": "Theramore",
+      "adjective": "Theramore",
+      "color": "#3f6fae",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_dustwallow",
+      "regions": [
+        "r_dustwallow"
+      ],
+      "resources": {
+        "gold": 120,
+        "food": 80,
+        "wood": 60,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 80,
+        "manpower": 40
+      }
+    }
+  ]
+}

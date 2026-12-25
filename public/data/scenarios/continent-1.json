@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "continent-1-1",
-  "name": "Elwynn Forest, Westfall, Duskwood, Stranglethorn Vale, Deadwind Pass, Swamp of Sorrows, Blasted Lands, Redridge Mountains i Burning Steppes",
+  "name": "Eastern Kingdoms",
   "world": "continent-1",
   "startDate": {
     "year": 1,
@@ -13,6 +13,7 @@
   "factions": [
     {
       "id": "f_crown",
+      "race": "human",
       "profile": "stormwind",
       "name": "Królestwo Stormwind",
       "adjective": "Stormwind",
@@ -68,6 +69,7 @@
     },
     {
       "id": "f_hills",
+      "race": "human",
       "profile": "hill_clan",
       "name": "Hill Clan",
       "adjective": "clan",
@@ -95,6 +97,7 @@
     },
     {
       "id": "f_coast",
+      "race": "human",
       "profile": "coastmen",
       "name": "Coastmen",
       "adjective": "coastal",
@@ -118,6 +121,116 @@
         "unity": 0,
         "influence": 60,
         "manpower": 30
+      }
+    },
+    {
+      "id": "f_ironforge",
+      "profile": "ironforge",
+      "name": "Ironforge",
+      "race": "dwarf",
+      "adjective": "Ironforge",
+      "color": "#8c6a3a",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_region_1_base",
+      "regions": [
+        "r_region_1_base"
+      ],
+      "resources": {
+        "gold": 140,
+        "food": 130,
+        "wood": 90,
+        "stone": 100,
+        "ore": 30,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 90,
+        "manpower": 45
+      }
+    },
+    {
+      "id": "f_undercity",
+      "profile": "undercity",
+      "name": "Undercity",
+      "adjective": "Undercity",
+      "color": "#5f4a86",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_region_5",
+      "regions": [
+        "r_region_5"
+      ],
+      "resources": {
+        "gold": 120,
+        "food": 80,
+        "wood": 60,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 80,
+        "manpower": 40
+      }
+    },
+    {
+      "id": "f_silvermoon",
+      "profile": "silvermoon",
+      "name": "Silvermoon",
+      "adjective": "Silvermoon",
+      "color": "#b5302f",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_unnumbered_north",
+      "regions": [
+        "r_unnumbered_north"
+      ],
+      "resources": {
+        "gold": 120,
+        "food": 80,
+        "wood": 60,
+        "stone": 60,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 80,
+        "manpower": 40
+      }
+    },
+    {
+      "id": "f_steamwheedle",
+      "profile": "steamwheedle",
+      "name": "Steamwheedle Cartel",
+      "adjective": "Steamwheedle",
+      "color": "#3f9a7a",
+      "playable": false,
+      "ai": "none",
+      "capital": "r_region_30_iii",
+      "regions": [],
+      "resources": {
+        "gold": 800,
+        "food": 300,
+        "wood": 300,
+        "stone": 200,
+        "ore": 200,
+        "alloys": 100,
+        "goods": 200,
+        "mana": 80,
+        "research": 0,
+        "unity": 0,
+        "influence": 0,
+        "manpower": 0
+      },
+      "enclave": {
+        "city": "s_booty_bay"
       }
     }
   ]

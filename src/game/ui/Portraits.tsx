@@ -1,6 +1,7 @@
 import type { CompanyDef } from "../../core/data/types";
 import { leaderAge } from "../../core/sim/leaders";
 import type { Leader } from "../../core/sim/state";
+import { DwarfCompanyArt, DwarfHeroArt } from "./raceArt";
 
 const epicPortraits = [
   "bolvar_fordragon", "khadgar", "varian_wrynn", "mathias_shaw",
@@ -19,7 +20,7 @@ const scoutPortraits: Record<string, number> = {
 };
 
 function PortraitTile({ atlas, index, columns, rows, className, rank, format = "png" }: {
-  atlas: string; index: number; columns: number; rows: number; className?: string; rank?: number; format?: "png" | "webp";
+  atlas: string; index: number; columns: number; rows: number; className?: string; rank?: number; format?: "png" | "webp" | "svg";
 }) {
   return <span aria-hidden="true" className={`leadership-portrait${className ? ` ${className}` : ""}`} style={{
     backgroundImage: `url(${import.meta.env.BASE_URL}art/${atlas}.${format})`,
@@ -31,6 +32,9 @@ function PortraitTile({ atlas, index, columns, rows, className, rank, format = "
 export function HeroPortrait({ leader, candidate = leader.candidate, year, className }: {
   leader: Pick<Leader, "name" | "birthYear" | "candidate">; candidate?: string; year: number; className?: string;
 }) {
+  // Dwarven scouts carry no candidate key, only a name from their own list.
+  if (candidate?.startsWith("dw_") || (!candidate && !(leader.name in scoutPortraits)))
+    return <DwarfHeroArt id={candidate} name={leader.name} className={className} />;
   const age = leaderAge(leader, year);
   const epic = epicPortraits.indexOf(candidate ?? "");
   if (epic >= 0) {
@@ -63,9 +67,13 @@ const specializationPortraits = [
 
 const stormwindPortraits = ["royal_guard", "velvet_duelists", "mounted_patrol", "iron_lancers"];
 
+/** Mercenary companies of the enclaves (content/enclaves.json). */
+const hiredPortraits = ["tidecoin_blades", "harbor_arbalests", "powderkeg_crew"];
+
 type PortrayedCompany = CompanyDef & { level?: number };
 
 export function CompanyPortrait({ company, className }: { company: PortrayedCompany; className?: string }) {
+  if (company.id.startsWith("dw_")) return <DwarfCompanyArt company={company} className={className} />;
   const level = company.level ?? 1;
   const stormwind = stormwindPortraits.indexOf(company.id);
   if (stormwind >= 0 && (company.id !== "royal_guard" || level < 3))
@@ -76,6 +84,8 @@ export function CompanyPortrait({ company, className }: { company: PortrayedComp
   const specialization = specializationPortraits.indexOf(company.id);
   if (specialization >= 0) return <PortraitTile atlas="companies-specializations" index={specialization} columns={4} rows={3}
     className={className} rank={level} />;
+  if (hiredPortraits.includes(company.id))
+    return <PortraitTile atlas="companies-hired" index={hiredPortraits.indexOf(company.id)} columns={3} rows={1} className={className} rank={level} format="svg" />;
   const image = companyPortraits.get(company.id);
   if (!image) return <PortraitTile atlas="army-portraits" index={armyPortraits[company.role]} columns={2} rows={2} className={className} />;
   return <PortraitTile atlas={image.atlas} index={image.row * 5 + level - 1} columns={5} rows={3} className={className} />;
