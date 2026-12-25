@@ -127,6 +127,29 @@ export interface SenateResolutionDef {
   traits?: Record<Id, number>;
 }
 
+export interface LawOption {
+  id: Id;
+  name: string;
+  desc: string;
+  /** Added to the cohesion the alliance drifts towards. */
+  cohesion?: number;
+  /** Added to the share of gold income paid into the chest. */
+  dues?: number;
+  /** How the senate weighs votes under this law. */
+  votes?: "equal" | "power";
+  /** For every member. */
+  bonuses?: RaceBonus[];
+  ethos?: Partial<Record<EthosAxis, number>>;
+  traits?: Record<Id, number>;
+}
+
+/** A standing rule of an alliance its members can change; the first option is the one it starts with. */
+export interface LawDef {
+  id: Id;
+  name: string;
+  options: LawOption[];
+}
+
 export interface AlliancesDef {
   rules: {
     foundCost: ResourceBag;
@@ -165,6 +188,9 @@ export interface AlliancesDef {
     conviction: number;
     /** What it takes to move a realm from the way things are. */
     inertia: number;
+    /** Changing a law: the price of the motion, and how long the law then rests. */
+    lawCost: ResourceBag;
+    lawWaitMonths: number;
     /** Help from the chest: the least it must hold, and how often it may be sent. */
     aidChest: number;
     aidEveryMonths: number;
@@ -173,6 +199,7 @@ export interface AlliancesDef {
   types: AllianceTypeDef[];
   lines: { id: Id; name: string; icon: string }[];
   resolutions: SenateResolutionDef[];
+  laws: LawDef[];
 }
 
 /** Mistakes in the data, in words (empty: all is well). */
@@ -201,6 +228,13 @@ export function checkAlliances(def: AlliancesDef, resources: Id[], traits: Id[],
     if (r.tier > 1 && !def.resolutions.some((x) => x.line === r.line && x.tier === r.tier - 1)) out.push(`${r.id}: brak poprzedniego kroku`);
     // Something for something: a standing law always has both sides.
     if (!r.target && (!r.gains.length && !r.effects?.length || !r.costs.length && !Object.values(r.monthly ?? {}).some((v) => v! < 0))) out.push(`${r.id}: uchwała musi coś dawać i coś kosztować`);
+  }
+  for (const law of def.laws) {
+    if (law.options.length < 2) out.push(`${law.id}: prawo potrzebuje dwóch opcji`);
+    for (const o of law.options) {
+      bonuses(`${law.id}.${o.id}`, o.bonuses);
+      for (const t of Object.keys(o.traits ?? {})) if (!traits.includes(t)) out.push(`${law.id}: nieznana cecha ${t}`);
+    }
   }
   return out;
 }

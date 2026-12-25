@@ -36,6 +36,21 @@ Nic nie jest żelazne: uchwałę można jawnie **złamać** (znika jej działani
 
 Premie uchwał i poziomów idą przez `Engine.bonus` (`senate.bonus`), jak technologie, rasy i rajdy.
 
+## Prawa sojuszu
+
+Jak prawa federacji w Stellaris: stałe zasady, które członkowie zmieniają głosowaniem (karta „Sojusz”). Starsze trzy to centralizacja, sukcesja i sposób ogłaszania wojen zaczepnych. Sześć kolejnych leży w `alliances.json` (`laws`), pierwsza opcja obowiązuje na start:
+
+| Prawo | Opcje |
+|---|---|
+| Przyjmowanie nowych | większość, sam przywódca, jednomyślność |
+| Siła głosu w senacie | zwyczaj izby, jeden członek jeden głos, według siły |
+| Składka | zwykła, lekka, ciężka |
+| Osadnictwo | każdy u siebie, wolne (przyrost za jedność) |
+| Cła | myta, wspólny rynek (złoto za dobra) |
+| Wojska | własne chorągwie, wspólny pobór (limit za utrzymanie) |
+
+Wniosek kosztuje 40 wpływów, zmienione prawo odpoczywa 24 miesiące. Państwa komputera głosują nad prawami według ideologii, cech i tego, czy stracą na sile głosu, ale same ich nie zgłaszają.
+
 ## Państwa komputera
 
 To prosta reguła, nie strategia: co miesiąc jeden członek po kolei wnosi to, co najbliższe jego ideologii i cechom, bez kosztu (wpływy zostają mu na ziemie). Głosuje według ideologii, cech, opinii, wojny i braków w spichlerzu oraz skarbcu. Państwa komputera nie zabiegają o głosy, nie wydają rozkazów i nie rzucają wyzwań. To zostaje dla wspólnego systemu AI. Nie ma też jeszcze wspólnej armii sojuszu.

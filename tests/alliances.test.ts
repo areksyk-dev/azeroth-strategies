@@ -225,3 +225,45 @@ describe("the senate", () => {
     expect(x.senate.passed).toEqual([]);
   });
 });
+
+describe("alliance laws", () => {
+  const change = (e: Engine, law: string, option: string) => {
+    const x = e.diplomacy.fed.of(crown)!;
+    const r = act(e, crown, { kind: "federation", op: "vote", vote: "law", law, option });
+    // Every member for, to test what the law does rather than how they vote.
+    if (x.vote) { for (const m of x.members) x.vote.votes[m] = true; e.diplomacy.fed.tally(x, true); }
+    return r;
+  };
+
+  it("a changed law costs influence, then rests for a while", () => {
+    const e = game(), x = e.diplomacy.fed.of(crown)!;
+    const influence = e.state.factions[crown].resources.influence!;
+    const cohesion = () => e.diplomacy.fed.cohesionTarget(x).reduce((s, l) => s + l.value, 0);
+    const before = cohesion(), dues = e.diplomacy.fed.budgetShare(x);
+    expect(change(e, "dues", "high").ok).toBe(true);
+    expect(e.state.factions[crown].resources.influence).toBe(influence - e.diplomacy.alliances.rules.lawCost.influence!);
+    expect(e.diplomacy.fed.budgetShare(x)).toBeCloseTo(dues + 0.04);
+    expect(cohesion()).toBeCloseTo(before - 5, 0);
+    expect(change(e, "dues", "low").ok).toBe(false);
+  });
+
+  it("laws give their gifts and prices to members, and survive a save", () => {
+    const e = game(), capacity = e.bonus(crown, "militaryCapacity");
+    change(e, "levy", "common");
+    expect(e.bonus(crown, "militaryCapacity")).toBe(capacity + 2);
+    const copy = new Engine(fullData(crown), fromSave(JSON.parse(JSON.stringify(toSave(e.state))), fullData(crown)).state!);
+    expect(copy.diplomacy.fed.law(copy.diplomacy.fed.of(crown)!, "levy").id).toBe("common");
+  });
+
+  it("equal voices make every member weigh the same", () => {
+    const e = game(), d = e.diplomacy, x = d.fed.of(crown)!;
+    change(e, "weights", "equal");
+    expect(new Set(x.members.map((m) => d.senate.weight(x, m))).size).toBe(1);
+  });
+
+  it("when the leader alone admits, members cannot invite", () => {
+    const e = game(), d = e.diplomacy, x = d.fed.of(crown)!;
+    change(e, "admission", "leader");
+    expect(d.fed.canVote(x.members.find((m) => m !== x.leader)!, "invite", coast).ok).toBe(false);
+  });
+});

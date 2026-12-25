@@ -15,7 +15,7 @@ import { emptySenate, type SenateState } from "./senate";
  * Every member can leave (with notice, or at once at a price), and the leader can be challenged.
  */
 
-export type FedVoteKind = "invite" | "expel" | "centralize" | "succession" | "warVote" | "reform";
+export type FedVoteKind = "invite" | "expel" | "centralize" | "succession" | "warVote" | "reform" | "law";
 
 export interface FederationVote {
   kind: FedVoteKind;
@@ -26,6 +26,8 @@ export interface FederationVote {
   type?: Id;
   votes: Record<Id, boolean>;
   monthsLeft: number;
+  law?: Id;
+  option?: Id;
 }
 
 export interface Federation {
@@ -43,6 +45,10 @@ export interface Federation {
   centralization: number;
   succession: Succession;
   warVote: WarVote;
+  /** Laws changed from their first option. */
+  laws?: Record<Id, Id>;
+  /** Months before a changed law may be moved again. */
+  lawWait?: Record<Id, number>;
   cohesion: number;
   budget: number;
   founded: GameDate;
@@ -60,7 +66,7 @@ export interface Federation {
 export type FedAct =
   | { op: "found"; partner: Id; name?: string; type?: Id }
   | { op: "leave"; mode: "notice" | "now" }
-  | { op: "vote"; vote: FedVoteKind; target?: Id; succession?: Succession; warVote?: WarVote; type?: Id }
+  | { op: "vote"; vote: FedVoteKind; target?: Id; succession?: Succession; warVote?: WarVote; type?: Id; law?: Id; option?: Id }
   | { op: "challenge" }
   | { op: "cast"; yes: boolean };
 
@@ -120,10 +126,21 @@ export class FederationSystem {
     }
   }
 
+  /** The option of a law in force. */
+  law(x: Federation, id: Id) {
+    const def = this.d.alliances.laws.find((l) => l.id === id)!;
+    return def.options.find((o) => o.id === x.laws?.[id]) ?? def.options[0];
+  }
+
+  laws(x: Federation) {
+    return this.d.alliances.laws.map((def) => ({ def, option: this.law(x, def.id) }));
+  }
+
   // ------------------------------------------------------------- meters
 
   cohesionTarget(x: Federation): Line[] {
     const lines: Line[] = [{ label: "Podstawa", value: 40 }, { label: `Centralizacja (${x.centralization})`, value: 8 * x.centralization }];
+    for (const { option } of this.laws(x)) if (option.cohesion) lines.push({ label: `Prawo: ${option.name}`, value: option.cohesion });
     let sum = 0, n = 0;
     for (const a of x.members) for (const b of x.members) if (a !== b) { sum += this.d.opinion(a, b); n++; }
     if (n) lines.push({ label: "Wzajemna opinia członków", value: Math.round(sum / n / 5) });
@@ -233,6 +250,20 @@ export class FederationSystem {
         if (type?.needs.kind === "research" && this.d.traits(voter).some((t) => t === "inventive" || t === "arcane_pride")) push("Uczeni", 30);
         break;
       }
+      case "law": {
+        const def = this.d.alliances.laws.find((l) => l.id === v.law);
+        const next = def?.options.find((o) => o.id === v.option);
+        if (!def || !next) break;
+        const now = this.law(x, def.id);
+        const ethos = this.d.profile(voter).ethos;
+        for (const axis of this.d.def.ethos) push(`Ideologia: ${axis.name}`, ((next.ethos?.[axis.id] ?? 0) - (now.ethos?.[axis.id] ?? 0)) * (ethos[axis.id] ?? 0));
+        for (const t of this.d.traits(voter)) push(`Cecha: ${this.d.def.traits[t]?.name ?? t}`, (next.traits?.[t] ?? 0) - (now.traits?.[t] ?? 0));
+        // Nobody likes to hear less loudly than before.
+        if (def.id === "weights") push("Waga naszego głosu", (this.voteShare(x, voter, next.id) - this.voteShare(x, voter, now.id)) * 200);
+        if (next.dues || now.dues) push("Składka", -((next.dues ?? 0) - (now.dues ?? 0)) * 200);
+        push("Zmiana praw", -5);
+        break;
+      }
       default:
         push("Zmiana praw", -5);
     }
@@ -252,7 +283,7 @@ export class FederationSystem {
     return { ok: true };
   }
 
-  canVote(f: Id, kind: FedVoteKind, target?: Id, type?: Id): CommandResult {
+  canVote(f: Id, kind: FedVoteKind, target?: Id, type?: Id, law?: Id, option?: Id): CommandResult {
     const x = this.of(f);
     if (!x) return { ok: false, reason: "Nie należymy do sojuszu." };
     if (x.vote) return { ok: false, reason: "Trwa już głosowanie." };
@@ -260,6 +291,15 @@ export class FederationSystem {
       if (!target || x.members.includes(target)) return { ok: false, reason: "Wskaż frakcję spoza sojuszu." };
       if (this.of(target)) return { ok: false, reason: "Należą już do innej sojuszu." };
       if (!this.d.contact(f, target)) return { ok: false, reason: "Nie znamy ich." };
+    }
+    if (kind === "invite" && this.law(x, "admission").id === "leader" && x.leader !== f) return { ok: false, reason: "Nowych przyjmuje u nas tylko przywódca." };
+    if (kind === "law") {
+      const def = this.d.alliances.laws.find((l) => l.id === law);
+      if (!def || !def.options.some((o) => o.id === option)) return { ok: false, reason: "Wskaż prawo." };
+      if (this.law(x, def.id).id === option) return { ok: false, reason: "To prawo już obowiązuje." };
+      const wait = x.lawWait?.[def.id];
+      if (wait) return { ok: false, reason: `To prawo niedawno zmienialiśmy: jeszcze ${wait} mies.` };
+      if (!canAfford(this.e.state.factions[f].resources, this.d.alliances.rules.lawCost)) return { ok: false, reason: `Brak wpływów (${this.d.alliances.rules.lawCost.influence}).` };
     }
     if (kind === "expel" && (!target || !x.members.includes(target) || target === f)) return { ok: false, reason: "Wskaż członka sojuszu." };
     if (kind === "centralize") {
@@ -337,7 +377,7 @@ export class FederationSystem {
     switch (a.op) {
       case "found": return this.found(f, a.partner, a.name, a.type);
       case "leave": return this.leave(f, a.mode);
-      case "vote": return this.startVote(f, a.vote, a.target, a.succession, a.warVote, a.type);
+      case "vote": return this.startVote(f, a.vote, a.target, a.succession, a.warVote, a.type, a.law, a.option);
       case "challenge": return this.challenge(f);
       case "cast": {
         const x = this.of(f);
@@ -421,20 +461,23 @@ export class FederationSystem {
     return [...x.members].sort((a, b) => this.d.power(b) - this.d.power(a) || (a < b ? -1 : 1))[0];
   }
 
-  startVote(f: Id, kind: FedVoteKind, target?: Id, succession?: Succession, warVote?: WarVote, type?: Id): CommandResult {
-    const r = this.canVote(f, kind, target, type);
+  startVote(f: Id, kind: FedVoteKind, target?: Id, succession?: Succession, warVote?: WarVote, type?: Id, law?: Id, option?: Id): CommandResult {
+    const r = this.canVote(f, kind, target, type, law, option);
     if (!r.ok) return r;
     const x = this.of(f)!;
     if (kind === "centralize") addBag(this.e.state.factions[f].resources, this.d.def.rules.federationCentralizeCost, -1);
     if (kind === "reform") addBag(this.e.state.factions[f].resources, this.d.alliances.rules.reformCost, -1);
-    const v: FederationVote = { kind, by: f, target, succession, warVote, ...(type ? { type } : {}), votes: {}, monthsLeft: this.d.def.rules.federationVoteMonths };
-    for (const m of x.members) {
+    if (kind === "law") addBag(this.e.state.factions[f].resources, this.d.alliances.rules.lawCost, -1);
+    const v: FederationVote = { ...(law ? { law, option } : {}), kind, by: f, target, succession, warVote, ...(type ? { type } : {}), votes: {}, monthsLeft: this.d.def.rules.federationVoteMonths };
+    // A leader who alone decides who joins does not ask anyone.
+    const alone = kind === "invite" && this.law(x, "admission").id === "leader";
+    for (const m of alone ? [f] : x.members) {
       if (m === target && kind === "expel") continue;
       if (this.d.isPlayer(m) && m !== f) this.d.ask({ kind: "fedVote", from: f, to: m });
       else v.votes[m] = this.evaluateVote(m, x, v).accept;
     }
     x.vote = v;
-    this.tally(x);
+    this.tally(x, alone);
     return { ok: true };
   }
 
@@ -446,9 +489,11 @@ export class FederationSystem {
     if (!force && voters.some((m) => v.votes[m] === undefined)) return;
     let yes = 0, no = 0;
     for (const m of voters) { if (v.votes[m]) yes += this.weight(m); else no += this.weight(m); }
-    const pass = x.warVote === "unanimous" && v.kind === "expel" ? no === 0 : yes > no;
+    const admission = v.kind === "invite" ? this.law(x, "admission").id : undefined;
+    const pass = admission === "leader" ? v.votes[x.leader] === true
+      : admission === "unanimous" || (x.warVote === "unanimous" && v.kind === "expel") ? no === 0 : yes > no;
     x.vote = undefined;
-    const what: Record<FedVoteKind, string> = { invite: "zaproszenie", expel: "wykluczenie", centralize: "centralizacja", succession: "sukcesja", warVote: "zasady wojny", reform: "nowy typ sojuszu" };
+    const what: Record<FedVoteKind, string> = { invite: "zaproszenie", expel: "wykluczenie", centralize: "centralizacja", succession: "sukcesja", warVote: "zasady wojny", reform: "nowy typ sojuszu", law: "zmiana prawa" };
     for (const m of x.members) this.e.log(m, `${x.name}: ${what[v.kind]} ${pass ? "przyjęte" : "odrzucone"} (${yes}:${no}).`);
     for (const m of voters) if (v.votes[m] === false && v.target && v.kind === "invite") this.d.addMod(v.target, m, "votedAgainstUs");
     if (!pass) return;
@@ -465,6 +510,10 @@ export class FederationSystem {
       case "reform": this.reform(x, v.type!); return;
       case "succession": if (v.succession) x.succession = v.succession; return;
       case "warVote": if (v.warVote) x.warVote = v.warVote; return;
+      case "law":
+        (x.laws ??= {})[v.law!] = v.option!;
+        (x.lawWait ??= {})[v.law!] = this.d.alliances.rules.lawWaitMonths;
+        return;
     }
   }
 
@@ -506,10 +555,18 @@ export class FederationSystem {
     return yes > no ? others : [];
   }
 
+  /** A member's part of all members' votes if the law on weights read this way. */
+  private voteShare(x: Federation, f: Id, option: Id) {
+    const as = { ...x, laws: { ...x.laws, weights: option } };
+    const all = x.members.reduce((s, m) => s + this.d.senate.weight(as, m), 0);
+    return all ? this.d.senate.weight(as, f) / all : 0;
+  }
+
   // ------------------------------------------------------------- the month
 
   budgetShare(x: Federation) {
-    return (this.d.def.rules.federationBudgetShare[x.centralization] ?? 0) + this.d.senate.standing(x, "dues").reduce((s, l) => s + l.value, 0);
+    return Math.max(0, (this.d.def.rules.federationBudgetShare[x.centralization] ?? 0) + (this.law(x, "dues").dues ?? 0)
+      + this.d.senate.standing(x, "dues").reduce((s, l) => s + l.value, 0));
   }
 
   incomeLines(f: Id) {
@@ -551,6 +608,7 @@ export class FederationSystem {
       // A level once won is lost only after a real slide.
       else if (level < x.level && x.experience < rules.levels[x.level - 1] - 40) { x.level--; for (const m of x.members) this.e.log(m, `${x.name} słabnie do poziomu ${x.level}.`); }
       if (x.challengeIn && --x.challengeIn <= 0) delete x.challengeIn;
+      for (const [law, left] of Object.entries(x.lawWait ?? {})) { if (left <= 1) delete x.lawWait![law]; else x.lawWait![law] = left - 1; }
       if (x.mandate && --x.mandate <= 0) delete x.mandate;
       // Leaving with notice.
       for (const [m, left] of Object.entries(x.leaving ?? {})) {

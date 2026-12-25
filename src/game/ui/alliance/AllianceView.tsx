@@ -6,9 +6,9 @@ import type { Federation, FedVoteKind } from "../../../core/sim/federations";
 import { Cost } from "../hud";
 import { Icon } from "../Icon";
 import { BonusList } from "../RaceSection";
-import { colorOf, Lines, Need, Sure, Swatch, Why, type ViewProps } from "./parts";
+import { colorOf, Lines, Need, signed, Sure, Swatch, Why, type ViewProps } from "./parts";
 
-const VOTES: Record<FedVoteKind, string> = { invite: "zaproszenie", expel: "wykluczenie", centralize: "większa centralizacja", succession: "zmiana sukcesji", warVote: "zmiana zasad wojny", reform: "nowy typ sojuszu" };
+const VOTES: Record<FedVoteKind, string> = { invite: "zaproszenie", expel: "wykluczenie", centralize: "większa centralizacja", succession: "zmiana sukcesji", warVote: "zmiana zasad wojny", reform: "nowy typ sojuszu", law: "zmiana prawa" };
 
 /** Our alliance: what kind it is, how far it has grown, who leads it and by what laws. */
 export function AllianceView({ data, engine, act }: ViewProps) {
@@ -105,11 +105,11 @@ function Statutes({ data, engine, act, x }: ViewProps & { x: Federation }) {
   const next = others.find((t) => t.id === reform);
   const centralize = d.fed.canVote(me, "centralize");
   const change = next && d.fed.canVote(me, "reform", undefined, next.id);
-  const vote = (kind: FedVoteKind, more: { target?: Id; type?: Id; succession?: Succession; warVote?: WarVote } = {}) => act({ kind: "federation", op: "vote", vote: kind, ...more });
+  const vote = (kind: FedVoteKind, more: { target?: Id; type?: Id; succession?: Succession; warVote?: WarVote; law?: Id; option?: Id } = {}) => act({ kind: "federation", op: "vote", vote: kind, ...more });
   return <section className="leadership-section">
     <h3>Statut</h3>
     <ul className="dip-lines">{d.def.federationLevels.map((l) => <li key={l.level} className={l.level <= x.centralization ? "" : "muted"}><span>Centralizacja {l.level}. {l.name}: {l.desc}</span><b>{l.level <= x.centralization ? "✓" : ""}</b></li>)}</ul>
-    {x.vote ? <div className="dip-row"><span className="dip-their">Trwa głosowanie: {VOTES[x.vote.kind]}{x.vote.target ? ` (${d.name(x.vote.target)})` : ""} · {x.vote.monthsLeft} mies. · {Object.entries(x.vote.votes).map(([m, v]) => `${d.name(m)} ${v ? "za" : "przeciw"}`).join(", ")}</span>
+    {x.vote ? <div className="dip-row"><span className="dip-their">Trwa głosowanie: {VOTES[x.vote.kind]}{x.vote.law ? ` (${d.alliances.laws.find((l) => l.id === x.vote!.law)?.options.find((o) => o.id === x.vote!.option)?.name})` : ""}{x.vote.target ? ` (${d.name(x.vote.target)})` : ""} · {x.vote.monthsLeft} mies. · {Object.entries(x.vote.votes).map(([m, v]) => `${d.name(m)} ${v ? "za" : "przeciw"}`).join(", ")}</span>
       {x.vote.votes[me] === undefined && <><button type="button" className="city-button" onClick={() => act({ kind: "federation", op: "cast", yes: true })}>Za</button><button type="button" className="city-button dip-danger" onClick={() => act({ kind: "federation", op: "cast", yes: false })}>Przeciw</button></>}</div>
       : <div className="ally-statutes">
         <div><button type="button" className="city-button" disabled={!centralize.ok} title={centralize.reason} onClick={() => vote("centralize")}>Większa centralizacja</button> <Cost bag={d.def.rules.federationCentralizeCost} data={data} have={engine.state.factions[me].resources} /><Need {...centralize} /></div>
@@ -122,6 +122,7 @@ function Statutes({ data, engine, act, x }: ViewProps & { x: Federation }) {
           <div className="dip-row"><Cost bag={d.alliances.rules.reformCost} data={data} have={engine.state.factions[me].resources} />
             <Sure label="Złóż wniosek o przemianę" disabled={!change.ok} title={change.reason} onConfirm={() => { vote("reform", { type: next.id }); setReform(""); }} warn={<>Po zgodzie sojusz straci poziom i 15 spójności, a uchwały właściwe staremu typowi przepadną. Senat zmieni się w: {next.chamber.name}.</>} /></div><Need {...change} /></div>}
       </div>}
+    <Laws data={data} engine={engine} act={act} x={x} />
   </section>;
 }
 
@@ -158,5 +159,34 @@ function NoAlliance({ data, engine, act }: ViewProps) {
       </article>;
     })}</div>
     <Others data={data} engine={engine} act={act} />
+  </div>;
+}
+
+/** The laws of the alliance: what stands, what else it could be and how the members lean. */
+function Laws({ data, engine, act, x }: ViewProps & { x: Federation }) {
+  const d = engine.diplomacy, me = engine.state.player;
+  return <div className="ally-laws">
+    <h4 className="senate-sub">Prawa sojuszu</h4>
+    <p className="dip-their">Zmianę prawa przyjmuje większość głosów członków. Kosztuje <Cost bag={d.alliances.rules.lawCost} data={data} have={engine.state.factions[me].resources} />, a zmienione prawo można ruszyć ponownie po {d.alliances.rules.lawWaitMonths} mies.</p>
+    {d.fed.laws(x).map(({ def, option }) => <div key={def.id} className="ally-law">
+      <h5>{def.name}{x.lawWait?.[def.id] ? <small> · można zmienić za {x.lawWait[def.id]} mies.</small> : null}</h5>
+      <div className="ally-options">{def.options.map((o) => {
+        const on = o.id === option.id;
+        const can = d.fed.canVote(me, "law", undefined, undefined, def.id, o.id);
+        return <article key={o.id} className="dip-action parchment" data-on={on}>
+          <b>{o.name}</b>
+          <p>{o.desc}</p>
+          {o.bonuses && <BonusList content={data.content} bonuses={o.bonuses} />}
+          {o.cohesion ? <small className={o.cohesion > 0 ? "pos" : "neg"}>Spójność {signed(o.cohesion)}</small> : null}
+          {on ? <b className="law-pass">Obowiązuje</b> : <>
+            <div className="senate-lean">{x.members.filter((m) => m !== me).map((m) => {
+              const ev = d.fed.evaluateVote(m, x, { kind: "law", by: me, law: def.id, option: o.id });
+              return <Why key={m} evaluation={ev} className={ev.accept ? "pos" : "neg"}>{d.name(m)}</Why>;
+            })}</div>
+            <button type="button" className="city-button" disabled={!can.ok} title={can.reason} onClick={() => act({ kind: "federation", op: "vote", vote: "law", law: def.id, option: o.id })}>Złóż wniosek</button>
+          </>}
+        </article>;
+      })}</div>
+    </div>)}
   </div>;
 }

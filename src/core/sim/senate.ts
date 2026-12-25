@@ -151,6 +151,7 @@ export class SenateSystem {
     if (x.members.includes(f)) {
       const type: AllianceTypeDef = this.d.fed.type(x);
       for (const p of type.perks.slice(0, x.level)) out.push({ name: `${type.name}: ${p.name}`, bonuses: x.leader === f && p.leader ? [...p.bonuses, ...p.leader] : p.bonuses });
+      for (const { option } of this.d.fed.laws(x)) if (option.bonuses) out.push({ name: `Prawo: ${option.name}`, bonuses: option.bonuses });
     }
     for (const { def } of this.binding(f)) out.push({ name: `Uchwała: ${def.name}`, bonuses: [...def.gains, ...def.costs] });
     return out;
@@ -260,11 +261,13 @@ export class SenateSystem {
       towns: towns.length / 100,
     };
     const names = { gold: "Dochód złota", power: "Siła wojsk i miast", people: "Ludność", reputation: "Reputacja", towns: "Liczba miast" };
-    const lines: Line[] = [{ label: "Równy głos każdego", value: c.equal }];
-    for (const [k, w] of Object.entries(c.weights) as [keyof typeof amount, number][]) lines.push({ label: names[k], value: Math.round(amount[k] * w * 10) / 10 });
+    const votes = this.d.fed.law(x, "weights").votes;
+    const lines: Line[] = [{ label: "Równy głos każdego", value: votes === "equal" ? c.equal || 10 : c.equal }];
+    if (votes !== "equal") for (const [k, w] of Object.entries(c.weights) as [keyof typeof amount, number][]) lines.push({ label: names[k], value: Math.round(amount[k] * w * 10) / 10 });
+    if (votes === "power") lines.push({ label: "Prawo: głos według siły", value: Math.round(amount.power * 16 * 10) / 10 });
     const sum = () => lines.reduce((s, l) => s + l.value, 0);
     const times = (label: string, factor: number) => { if (factor !== 1) lines.push({ label: `${label} (×${factor})`, value: Math.round(sum() * (factor - 1) * 10) / 10 }); };
-    if (x.leader === f) times("Przywódca", c.leaderFactor);
+    if (x.leader === f && votes !== "equal") times("Przywódca", c.leaderFactor);
     if (!x.members.includes(f)) times("Delegat", c.delegateFactor);
     if (this.censured(x, f)) times("Nagana senatu", 0);
     else if (x.senate.passed.some((p) => p.defiers.includes(f))) times("Łamie uchwały", 0.5);

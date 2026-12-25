@@ -26,6 +26,8 @@
   "defianceOpinion": -15,
   "conviction": 5,
   "inertia": 8,
+  "lawCost": {"influence": 40},
+  "lawWaitMonths": 24,
   "aidChest": 100,
   "aidEveryMonths": 60,
   "delegateOpinion": 30
@@ -1077,6 +1079,201 @@
    "effects": [{"kind": "aid", "share": 0.5}],
    "ethos": {"openness": 4},
    "traits": {"loyal_kin": 20, "honor_bound": 10}
+  }
+ ],
+ "laws": [
+  {
+   "id": "admission",
+   "name": "Przyjmowanie nowych",
+   "options": [
+    {
+     "id": "majority",
+     "name": "Większość głosów",
+     "desc": "O nowym członku decydują wszyscy, ważąc głosy siłą."
+    },
+    {
+     "id": "leader",
+     "name": "Decyduje przywódca",
+     "desc": "Przywódca zaprasza sam i od razu. Reszta dowiaduje się przy stole.",
+     "cohesion": -3,
+     "ethos": {
+      "authority": 7,
+      "openness": 2
+     }
+    },
+    {
+     "id": "unanimous",
+     "name": "Jednomyślność",
+     "desc": "Wystarczy jeden sprzeciw i drzwi zostają zamknięte.",
+     "cohesion": 4,
+     "ethos": {
+      "openness": -6,
+      "tradition": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "weights",
+   "name": "Siła głosu w senacie",
+   "options": [
+    {
+     "id": "chamber",
+     "name": "Zwyczaj izby",
+     "desc": "Każdy sojusz liczy głosy po swojemu."
+    },
+    {
+     "id": "equal",
+     "name": "Jeden członek, jeden głos",
+     "desc": "Każde państwo waży tyle samo, duże czy małe.",
+     "cohesion": 2,
+     "votes": "equal",
+     "ethos": {
+      "authority": -7,
+      "openness": 3
+     }
+    },
+    {
+     "id": "power",
+     "name": "Według siły",
+     "desc": "Kto wystawia więcej mieczy, ten mówi głośniej.",
+     "cohesion": -4,
+     "votes": "power",
+     "ethos": {
+      "militarism": 6,
+      "authority": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "dues",
+   "name": "Składka do wspólnej kasy",
+   "options": [
+    {
+     "id": "normal",
+     "name": "Zwykła",
+     "desc": "Składka wynika z poziomu centralizacji."
+    },
+    {
+     "id": "low",
+     "name": "Lekka",
+     "desc": "O 2 punkty procentowe złota mniej. Kasa wojenna rośnie wolniej.",
+     "cohesion": 3,
+     "dues": -0.02,
+     "ethos": {
+      "authority": -5,
+      "militarism": -3
+     }
+    },
+    {
+     "id": "high",
+     "name": "Ciężka",
+     "desc": "O 4 punkty procentowe złota więcej. Pełniejsza kasa dla tych, którzy walczą.",
+     "cohesion": -5,
+     "dues": 0.04,
+     "ethos": {
+      "militarism": 6,
+      "authority": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "migration",
+   "name": "Osadnictwo",
+   "options": [
+    {
+     "id": "closed",
+     "name": "Każdy u siebie",
+     "desc": "Ludzie zostają pod swoją chorągwią."
+    },
+    {
+     "id": "open",
+     "name": "Wolne osadnictwo",
+     "desc": "Rodziny przenoszą się tam, gdzie jest dla nich miejsce. Stare zwyczaje się mieszają.",
+     "bonuses": [
+      {
+       "target": "growth",
+       "amount": 0.08
+      },
+      {
+       "target": "yield:unity",
+       "amount": -0.06
+      }
+     ],
+     "ethos": {
+      "openness": 9,
+      "tradition": -5
+     }
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "name": "Cła między członkami",
+   "options": [
+    {
+     "id": "tolls",
+     "name": "Myta i rogatki",
+     "desc": "Każdy strzeże własnych warsztatów."
+    },
+    {
+     "id": "common",
+     "name": "Wspólny rynek",
+     "desc": "Wozy jadą bez opłat. Kupcy zarabiają, warsztaty tracą zamówienia na rzecz sąsiada.",
+     "bonuses": [
+      {
+       "target": "yield:gold",
+       "amount": 0.05
+      },
+      {
+       "target": "yield:goods",
+       "amount": -0.06
+      }
+     ],
+     "ethos": {
+      "openness": 7,
+      "tradition": -3
+     },
+     "traits": {
+      "mercantile": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "levy",
+   "name": "Wojska sojuszu",
+   "options": [
+    {
+     "id": "own",
+     "name": "Własne chorągwie",
+     "desc": "Każdy zbiera wojsko dla siebie."
+    },
+    {
+     "id": "common",
+     "name": "Wspólny pobór",
+     "desc": "Każdy wystawia więcej wojska i musi je wyżywić.",
+     "bonuses": [
+      {
+       "target": "militaryCapacity",
+       "amount": 2
+      },
+      {
+       "target": "upkeep",
+       "amount": -0.06
+      }
+     ],
+     "ethos": {
+      "militarism": 9,
+      "openness": 2
+     },
+     "traits": {
+      "isolationist": -20
+     }
+    }
+   ]
   }
  ]
 }
