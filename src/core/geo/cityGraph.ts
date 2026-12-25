@@ -82,7 +82,11 @@ export class CityGraph {
     for (const n of nodes) this.adj.set(n.id, []);
     for (const road of [...world.roads].sort((a, b) => a.id.localeCompare(b.id))) {
       if (road.points.length < 2) continue;
+      // Most places lie nowhere near this road: skip them before measuring.
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of road.points) (x0 = Math.min(x0, x), y0 = Math.min(y0, y), x1 = Math.max(x1, x), y1 = Math.max(y1, y));
       const on = nodes
+        .filter(({ pos: [x, y] }) => x >= x0 - ON_ROAD && x <= x1 + ON_ROAD && y >= y0 - ON_ROAD && y <= y1 + ON_ROAD)
         .map((n) => ({ n, ...project(n.pos, road.points) }))
         .filter((x) => x.d <= (helpers.has(x.n.id) ? 6 : ON_ROAD))
         .sort((a, b) => a.along - b.along || a.d - b.d);

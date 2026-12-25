@@ -1,0 +1,3838 @@
+{
+  "monsters": [
+    {
+      "id": "m_scar_walker_vess",
+      "name": "Scar-Walker Vess",
+      "kind": "undead",
+      "city": "s_the_dead_scar",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Rycerz bez głowy chodzący tam i z powrotem po martwej bruździe.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_greengill_drummer",
+      "name": "Greengill Drummer",
+      "kind": "aquatic",
+      "city": "s_greengill_village",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Murlok bijący w muszlę tak głośno, że pękają okna sanktuarium.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_arcane_sentry_prime",
+      "name": "Arcane Sentry Prime",
+      "kind": "construct",
+      "city": "s_suns_reach_armory",
+      "hostile": true,
+      "strength": 1800,
+      "description": "Strażnik zbrojowni, który nie poznaje już hasła.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_sunwell_flicker",
+      "name": "Sunwell Flicker",
+      "kind": "elemental",
+      "city": "s_sunwell_outer_gate",
+      "hostile": true,
+      "strength": 1900,
+      "description": "Odłamek światła, parzący każdego, kto spojrzy.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_scarred_ghoul_king",
+      "name": "Scarred Ghoul-King",
+      "kind": "undead",
+      "city": "s_the_dead_scar_north",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Ghul w koronie z cudzych zębów.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_wretched_beggar_prince",
+      "name": "Wretched Beggar-Prince",
+      "kind": "humanoid",
+      "city": "s_ruins_of_silvermoon",
+      "hostile": true,
+      "strength": 1150,
+      "description": "Wygłodzony magią, wciąż każe się tytułować księciem.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_charred_treant",
+      "name": "Charred Treant",
+      "kind": "elemental",
+      "city": "s_the_scorched_grove",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Drzewo, które pamięta ogień i oddaje go innym.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_watha_shadow_stalker",
+      "name": "Watha Shadow-Stalker",
+      "kind": "humanoid",
+      "city": "s_zebwatha",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Leśny troll polujący tylko podczas nowiu.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_totem_carver_torjo",
+      "name": "Totem-Carver Tor'jo",
+      "kind": "humanoid",
+      "city": "s_torwatha",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Rzeźbi totemy z twarzami swoich ofiar.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_living_wood_elder",
+      "name": "Living Wood Elder",
+      "kind": "elemental",
+      "city": "s_the_living_wood",
+      "hostile": false,
+      "strength": 1100,
+      "description": "Stare drzewo, które odpowiada na pytania raz do roku.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_ley_gorged_wyrmling",
+      "name": "Ley-Gorged Wyrmling",
+      "kind": "dragonkin",
+      "city": "s_ley_line_nexus",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Pisklę napęczniałe mocą, świecące jak lampa.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_nerubian_tunnelwife",
+      "name": "Nerubian Tunnelwife",
+      "kind": "spider",
+      "city": "s_nerubian_tunnel",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Kopie korytarze pod wioskami i podnosi je po jednej desce.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_whisper_lich_ansgar",
+      "name": "Whisper-Lich Ansgar",
+      "kind": "undead",
+      "city": "s_ziggurat_of_whispers",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Mówi tak cicho, że trzeba podejść bliżej, i to jest błąd.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_underlight_deepjaw",
+      "name": "Underlight Deepjaw",
+      "kind": "aquatic",
+      "city": "s_underlight_mines",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Ślepa ryba z zalanych sztolni.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_amani_bear_speaker",
+      "name": "Amani Bear-Speaker",
+      "kind": "humanoid",
+      "city": "s_hollow_of_amani",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Szaman trolli rozmawiający z niedźwiedziem na ramieniu.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_pestilent_gorger",
+      "name": "Pestilent Gorger",
+      "kind": "beast",
+      "city": "s_pestilent_scar",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Czerw, który je ziemię i oddaje zarazę.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_mossflayer_bonecaller",
+      "name": "Mossflayer Bonecaller",
+      "kind": "humanoid",
+      "city": "s_mossflayer_village",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Trollica zamawiająca kości na głosy.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_terrorweb_matriarch",
+      "name": "Terrorweb Matriarch",
+      "kind": "spider",
+      "city": "s_terrorweb_tunnel",
+      "hostile": true,
+      "strength": 1750,
+      "description": "Jej sieci wiszą w poprzek całego tunelu.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_ixlar_the_hungry",
+      "name": "Ix'lar the Hungry",
+      "kind": "spider",
+      "city": "s_ixlars_domain",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Pajęczy pan norujący pod wrzosowiskiem.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_breach_rider_holm",
+      "name": "Breach-Rider Holm",
+      "kind": "undead",
+      "city": "s_deaths_breach",
+      "hostile": true,
+      "strength": 1900,
+      "description": "Jeździec, którego koń ma więcej rozumu od niego.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_gate_butcher_of_stratholme",
+      "name": "Gate Butcher of Stratholme",
+      "kind": "undead",
+      "city": "s_stratholme_service_gate",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Rzeźnik odbierający dostawy, których nikt nie zamawiał.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_scarlet_bellringer",
+      "name": "Scarlet Bellringer",
+      "kind": "humanoid",
+      "city": "s_scarlet_enclave_gate",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Fanatyczka dzwoniąca na alarm przy każdym cieniu.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_fungal_shambler",
+      "name": "Fungal Shambler",
+      "kind": "elemental",
+      "city": "s_fungal_hollow",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Chodzący grzyb o kapeluszu wielkim jak stół.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_silo_abomination",
+      "name": "Silo Abomination",
+      "kind": "undead",
+      "city": "s_andorhal_silos",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Utkwił w silosie i nauczył się go nosić.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_lake_darrow_revenant",
+      "name": "Lake Darrow Revenant",
+      "kind": "undead",
+      "city": "s_darrowmere_lake",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Topielec, który pyta o drogę na wyspę.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_headmasters_pet",
+      "name": "Headmaster's Pet",
+      "kind": "undead",
+      "city": "s_scholomance_causeway",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Psi szkielet, posłuszny tylko dzwonkowi na lekcję.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_redpine_mangler",
+      "name": "Redpine Mangler",
+      "kind": "humanoid",
+      "city": "s_redpine_dell",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Gnoll z toporem ukradzionym drwalom.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_orchard_creeper",
+      "name": "Orchard Creeper",
+      "kind": "spider",
+      "city": "s_dalsons_orchard",
+      "hostile": true,
+      "strength": 1100,
+      "description": "Pająk o ciele w kształcie jabłka.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_cemetery_weeper",
+      "name": "Cemetery Weeper",
+      "kind": "undead",
+      "city": "s_sorrows_edge_cemetery",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Płacze na cudzych pogrzebach i zabiera żałobników.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_night_web_broodmother",
+      "name": "Night Web Broodmother",
+      "kind": "spider",
+      "city": "s_night_webs_hollow",
+      "hostile": true,
+      "strength": 900,
+      "description": "Matka jaskini, zazdrosna o każde jajo.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_scythemaw",
+      "name": "Scythemaw",
+      "kind": "beast",
+      "city": "s_scythemaw_cave",
+      "hostile": true,
+      "strength": 1000,
+      "description": "Śluzowaty czerw z paszczą jak kosa.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_lordaeron_honor_guard",
+      "name": "Lordaeron Honor Guard",
+      "kind": "undead",
+      "city": "s_ruins_of_lordaeron",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Strażnik tronu, na którym nikt nie siedzi.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_sewer_colossus",
+      "name": "Sewer Colossus",
+      "kind": "construct",
+      "city": "s_undercity_sewers",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Zszyty olbrzym czyszczący kanały razem z przechodniami.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_rotbrain_preacher",
+      "name": "Rotbrain Preacher",
+      "kind": "undead",
+      "city": "s_rotbrain_encampment",
+      "hostile": true,
+      "strength": 950,
+      "description": "Ghul głoszący kazania o wolności i apetycie.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_pumpkin_fiend",
+      "name": "Pumpkin Fiend",
+      "kind": "undead",
+      "city": "s_tirisfal_pumpkin_farm",
+      "hostile": true,
+      "strength": 850,
+      "description": "Dynia, która wstała z grządki.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_farm_seed"
+      ]
+    },
+    {
+      "id": "m_hiriwatha_web_priestess",
+      "name": "Hiri'watha Web-Priestess",
+      "kind": "spider",
+      "city": "s_hiriwatha_research_station",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Pajęczyca badająca badaczy.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_jintha_gatebreaker",
+      "name": "Jintha Gatebreaker",
+      "kind": "humanoid",
+      "city": "s_jinthaalor_lower_city",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Troll z drzwiami zamiast tarczy.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_overlook_threshmaw",
+      "name": "Overlook Threshmaw",
+      "kind": "aquatic",
+      "city": "s_overlook_beach",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Morski wąż wciągający łodzie z plaży.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_snowbeard_gryphon",
+      "name": "Snowbeard Gryphon",
+      "kind": "beast",
+      "city": "s_wildhammer_keep",
+      "hostile": false,
+      "strength": 1000,
+      "description": "Stara gryfica, która szkoli jeźdźców dziobem.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_thicket_screecher",
+      "name": "Thicket Screecher",
+      "kind": "beast",
+      "city": "s_owlbeast_thicket",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Sowoniedźwiedź, którego słychać w trzech dolinach.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_forsaken_plague_brewer",
+      "name": "Forsaken Plague-Brewer",
+      "kind": "undead",
+      "city": "s_forsaken_rear_guard",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Alchemik sprzedający leki na chorobę, którą sam roznosi.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_fenris_greyback",
+      "name": "Fenris Greyback",
+      "kind": "beast",
+      "city": "s_fenris_keep",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Wilkołak zasiadający na miejscu dawnego pana zamku.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_lordamere_snapper",
+      "name": "Lordamere Snapper",
+      "kind": "aquatic",
+      "city": "s_lordamere_lake",
+      "hostile": true,
+      "strength": 1050,
+      "description": "Żółw o pancerzu z wieżą obserwacyjną z gniazd.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_skittering_queen",
+      "name": "Skittering Queen",
+      "kind": "spider",
+      "city": "s_skittering_cavern",
+      "hostile": true,
+      "strength": 1150,
+      "description": "Królowa, której dzieci chodzą równym krokiem.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_rutherwood_phantom",
+      "name": "Rutherwood Phantom",
+      "kind": "undead",
+      "city": "s_rutherwood_estate",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Dziedzic wciąż zapraszający na kolację.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_farm_seed"
+      ]
+    },
+    {
+      "id": "m_sludge_titan",
+      "name": "Sludge Titan",
+      "kind": "elemental",
+      "city": "s_sludge_fields",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Góra szlamu, która pamięta, że była polem.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_savanna_herds",
+        "ev_farm_seed"
+      ]
+    },
+    {
+      "id": "m_purgation_shade",
+      "name": "Purgation Shade",
+      "kind": "undead",
+      "city": "s_purgation_isle",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Skazaniec szukający swojego sędziego.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_uplands_bear_mother",
+      "name": "Uplands Bear-Mother",
+      "kind": "beast",
+      "city": "s_the_uplands",
+      "hostile": true,
+      "strength": 1150,
+      "description": "Niedźwiedzica, której wszyscy myśliwi schodzą z drogi.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_durnholde_pit_champion",
+      "name": "Durnholde Pit-Champion",
+      "kind": "humanoid",
+      "city": "s_durnholde_pits",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Gladiator, który nie uwierzył w zamknięcie areny.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_boulderfist_mauler",
+      "name": "Boulderfist Mauler",
+      "kind": "humanoid",
+      "city": "s_boulderfist_outpost",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Ogr używający ogra jako maczugi.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_bound_tempest",
+      "name": "Bound Tempest",
+      "kind": "elemental",
+      "city": "s_circle_of_outer_binding",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Żywioł burzy na trzech łańcuchach z czterech.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_drywhisker_tunnelboss",
+      "name": "Drywhisker Tunnelboss",
+      "kind": "humanoid",
+      "city": "s_drywhisker_cave",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Kobold z siedmioma świecami na kapeluszu.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_reef_siren_thessala",
+      "name": "Reef Siren Thessala",
+      "kind": "aquatic",
+      "city": "s_the_drowned_reef",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Syrena z głosem jak róg mgielny.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_stromgarde_watch_ghoul",
+      "name": "Stromgarde Watch-Ghoul",
+      "kind": "undead",
+      "city": "s_stromgarde_lower_city",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Ghul w herbowym płaszczu dawnej straży.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_blackwald_howler",
+      "name": "Blackwald Howler",
+      "kind": "beast",
+      "city": "s_blackwald_crypts",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Wilkołak mieszkający we własnym grobowcu.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_koroths_heir",
+      "name": "Koroth's Heir",
+      "kind": "humanoid",
+      "city": "s_koroths_den",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Ogr, który uparł się odziedziczyć cudzy zamek.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_headland_stalker",
+      "name": "Headland Stalker",
+      "kind": "beast",
+      "city": "s_northern_headlands_mine",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Pantera polująca na światła latarni.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_tempest_bay_wrecker",
+      "name": "Tempest Bay Wrecker",
+      "kind": "humanoid",
+      "city": "s_tempest_bay",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Rozbójniczka zapalająca fałszywe światła na skałach.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_rebel_turncoat",
+      "name": "Rebel Turncoat",
+      "kind": "humanoid",
+      "city": "s_the_rebel_cellars",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Zdradził obie strony i obie mu płacą.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_cathedral_gargoyle",
+      "name": "Cathedral Gargoyle",
+      "kind": "construct",
+      "city": "s_cathedral_quarter",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Rzygacz, który zszedł z dachu po zmroku.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_faceless_whisperer",
+      "name": "Faceless Whisperer",
+      "kind": "demon",
+      "city": "s_the_maw_of_madness",
+      "hostile": true,
+      "strength": 2100,
+      "description": "Bezkształtny, mówiący głosem twoich bliskich.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_isoraths_tendril",
+      "name": "Iso'rath's Tendril",
+      "kind": "demon",
+      "city": "s_isoraths_pit",
+      "hostile": true,
+      "strength": 2050,
+      "description": "Macka większa od wieży, wciąż rosnąca.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_elementium_golem",
+      "name": "Elementium Golem",
+      "kind": "construct",
+      "city": "s_elementium_depths",
+      "hostile": true,
+      "strength": 2000,
+      "description": "Golem z metalu, który nie rdzewieje ani nie zapomina.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_dragonmaw_beastbreaker",
+      "name": "Dragonmaw Beastbreaker",
+      "kind": "humanoid",
+      "city": "s_dragonmaw_corral",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Orczyca łamiąca smoki śpiewem i kijem.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_glopgut_the_lesser",
+      "name": "Glopgut the Lesser",
+      "kind": "humanoid",
+      "city": "s_glopguts_warren",
+      "hostile": true,
+      "strength": 1750,
+      "description": "Ogr, który zjadł mapę i teraz zna drogę.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_drakgor_ember_wyrm",
+      "name": "Drakgor Ember-Wyrm",
+      "kind": "dragonkin",
+      "city": "s_ruins_of_drakgor",
+      "hostile": true,
+      "strength": 2100,
+      "description": "Czarny smok śpiący na popiele wioski.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_lost_fleet_bosun",
+      "name": "Lost Fleet Bosun",
+      "kind": "undead",
+      "city": "s_the_lost_fleet",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Bosman wydający rozkazy zatopionej załodze.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_reefclaw_grandfather",
+      "name": "Reefclaw Grandfather",
+      "kind": "aquatic",
+      "city": "s_bluegill_reef",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Krab porośnięty tak starym koralem, że mapy zaznaczają go jako skałę.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_moor_satyr_velkan",
+      "name": "Moor Satyr Velkan",
+      "kind": "demon",
+      "city": "s_satyrs_moor",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Gra na flecie i czeka, kto przyjdzie zatańczyć.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_bog_heart",
+      "name": "Bog Heart",
+      "kind": "elemental",
+      "city": "s_greenwardens_bog",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Serce torfowiska w ciele z korzeni.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_clutchthief_raptor",
+      "name": "Clutchthief Raptor",
+      "kind": "beast",
+      "city": "s_the_raptor_nests",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Raptor podkradający jaja innym raptorom.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_winterax_bloodpriest",
+      "name": "Winterax Bloodpriest",
+      "kind": "humanoid",
+      "city": "s_winterax_hold",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Trolli kapłan, który pije tylko ciepłe.",
+      "events": [
+        "ev_captives_freed",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_coldtooth_digger",
+      "name": "Coldtooth Digger",
+      "kind": "humanoid",
+      "city": "s_coldtooth_mine",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Kobold z zębami z lodu.",
+      "events": [
+        "ev_captives_freed",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_slaughter_hollow_brute",
+      "name": "Slaughter Hollow Brute",
+      "kind": "humanoid",
+      "city": "s_slaughter_hollow",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Ogr obwieszony cudzymi tarczami.",
+      "events": [
+        "ev_captives_freed",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_frostwolf_matriarch",
+      "name": "Frostwolf Matriarch",
+      "kind": "beast",
+      "city": "s_frostwolf_keep",
+      "hostile": false,
+      "strength": 1400,
+      "description": "Biała wilczyca, która sama wybiera jeźdźca.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_korraks_shadow",
+      "name": "Korrak's Shadow",
+      "kind": "undead",
+      "city": "s_snowfall_graveyard",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Lodowy duch, który broni cmentarza przed obiema armiami.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_drowned_warden",
+      "name": "Drowned Warden",
+      "kind": "undead",
+      "city": "s_d_block",
+      "hostile": true,
+      "strength": 1800,
+      "description": "Topielec z kluczami, których nikt nie chce.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_collar_snapper",
+      "name": "Collar-Snapper",
+      "kind": "beast",
+      "city": "s_barad_marsh",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Krokodyl, który przegryzł własną obrożę.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_slagworks_fury",
+      "name": "Slagworks Fury",
+      "kind": "elemental",
+      "city": "s_slagworks_furnace",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Ogień, któremu znudził się piec.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_rustberg_knifewoman",
+      "name": "Rustberg Knifewoman",
+      "kind": "humanoid",
+      "city": "s_rustberg_bandit_den",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Rzuca nożami po kolei i zawsze wie, ile zostało.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_frostmane_totem_mother",
+      "name": "Frostmane Totem-Mother",
+      "kind": "humanoid",
+      "city": "s_frostmane_hovel",
+      "hostile": true,
+      "strength": 900,
+      "description": "Lodowa trollica otulona futrem z trzech niedźwiedzi.",
+      "events": [
+        "ev_captives_freed",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_trogg_kingling",
+      "name": "Trogg Kingling",
+      "kind": "humanoid",
+      "city": "s_coldridge_mine",
+      "hostile": true,
+      "strength": 850,
+      "description": "Trogg w koronie z łyżek.",
+      "events": [
+        "ev_captives_freed",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_leaking_mekgineer",
+      "name": "Leaking Mekgineer",
+      "kind": "construct",
+      "city": "s_loading_room",
+      "hostile": true,
+      "strength": 1150,
+      "description": "Maszyna, która wciąż ładuje nieistniejące wagoniki.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_old_ice_claw",
+      "name": "Old Ice Claw",
+      "kind": "beast",
+      "city": "s_ice_claw_den",
+      "hostile": true,
+      "strength": 950,
+      "description": "Siwy niedźwiedź z odłamanym harpunem w grzbiecie.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_rimebound_mariner",
+      "name": "Rimebound Mariner",
+      "kind": "undead",
+      "city": "s_frozen_reach",
+      "hostile": true,
+      "strength": 1050,
+      "description": "Żeglarz zamarznięty przy sterze, ale nie na stałe.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_shimmer_ice_wight",
+      "name": "Shimmer Ice-Wight",
+      "kind": "elemental",
+      "city": "s_shimmer_ridge_caves",
+      "hostile": true,
+      "strength": 1000,
+      "description": "Kryształ lodu, który chodzi za ciepłem.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_mogrosh_cauldron_keeper",
+      "name": "Mo'grosh Cauldron-Keeper",
+      "kind": "humanoid",
+      "city": "s_mogrosh_caverns",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Pyta gości o wagę, zanim poda rękę.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_drained_bed_lurker",
+      "name": "Drained-Bed Lurker",
+      "kind": "aquatic",
+      "city": "s_loch_drained_bed",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Stwór, któremu zabrano jezioro.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_savanna_herds",
+        "ev_farm_seed"
+      ]
+    },
+    {
+      "id": "m_stonesplinter_zealot",
+      "name": "Stonesplinter Zealot",
+      "kind": "humanoid",
+      "city": "s_stonesplinter_quarry",
+      "hostile": true,
+      "strength": 1050,
+      "description": "Trogg modlący się do kilofa.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_dam_breaker_olgra",
+      "name": "Dam-Breaker Olgra",
+      "kind": "humanoid",
+      "city": "s_twilight_landing",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Kultystka z laską wykutą z kawałka tamy.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_slag_bridge_troll",
+      "name": "Slag Bridge Troll",
+      "kind": "humanoid",
+      "city": "s_the_slag_bridges",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Pobiera opłatę od wchodzących i od spadających.",
+      "events": [
+        "ev_captives_freed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_ember_weaver",
+      "name": "Ember Weaver",
+      "kind": "spider",
+      "city": "s_ember_spider_caves",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Tka nić, która przepala skórę.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_soot_handed_smelter",
+      "name": "Soot-Handed Smelter",
+      "kind": "humanoid",
+      "city": "s_dark_iron_smelter",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Ciemny krasnolud o rękach z ostygłego żużla.",
+      "events": [
+        "ev_captives_freed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_lava_snapper",
+      "name": "Lava Snapper",
+      "kind": "beast",
+      "city": "s_molten_overlook",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Żółw, który pływa w lawie dla przyjemności.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_scar_born_magmaw",
+      "name": "Scar-Born Magmaw",
+      "kind": "elemental",
+      "city": "s_scar_of_the_worldbreaker",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Paszcza z lawy, która otwiera się pod stopami.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_fossil_raptor",
+      "name": "Fossil Raptor",
+      "kind": "undead",
+      "city": "s_crumbling_fossil_beds",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Szkielet, który zlazł z urwiska.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_tomb_watcher",
+      "name": "Tomb Watcher",
+      "kind": "construct",
+      "city": "s_tomb_of_the_watchers",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Posąg, który mruga raz na sto lat.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_dustbelch_bonepicker",
+      "name": "Dustbelch Bonepicker",
+      "kind": "humanoid",
+      "city": "s_dustbelch_grotto",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Ogr układający muzykę z żeber.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_rheas_whelp",
+      "name": "Rhea's Whelp",
+      "kind": "dragonkin",
+      "city": "s_rheas_hollow",
+      "hostile": false,
+      "strength": 1100,
+      "description": "Samotne smoczątko, które nie boi się ludzi.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_dark_iron_arena_master",
+      "name": "Dark Iron Arena-Master",
+      "kind": "humanoid",
+      "city": "s_blackrock_depths",
+      "hostile": true,
+      "strength": 2000,
+      "description": "Organizuje walki i nie uznaje remisów.",
+      "events": [
+        "ev_captives_freed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_roost_tyrant",
+      "name": "Roost Tyrant",
+      "kind": "dragonkin",
+      "city": "s_black_drake_roost",
+      "hostile": true,
+      "strength": 2100,
+      "description": "Czarny smok liczący swoje łupy głośno.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_skullstacker",
+      "name": "Skullstacker",
+      "kind": "humanoid",
+      "city": "s_skullstone_pit",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Ogr dbający, by piramida miała równe boki.",
+      "events": [
+        "ev_captives_freed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_ancient_flame",
+      "name": "Ancient Flame",
+      "kind": "elemental",
+      "city": "s_altar_of_ancient_flame",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Płomień starszy od góry, w której płonie.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_warcamp_ram_keeper",
+      "name": "Warcamp Ram-Keeper",
+      "kind": "humanoid",
+      "city": "s_blackrock_warcamp",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Ork, który rozmawia z taranem.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_everstill_eel",
+      "name": "Everstill Eel",
+      "kind": "aquatic",
+      "city": "s_lake_everstill",
+      "hostile": true,
+      "strength": 1050,
+      "description": "Węgorz dłuższy od pomostu.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_shalewind_harpooner",
+      "name": "Shalewind Harpooner",
+      "kind": "humanoid",
+      "city": "s_shalewind_post",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Gnoll z harpunem na linie, choć rzeki tu nie ma.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_tear_drinker",
+      "name": "Tear-Drinker",
+      "kind": "beast",
+      "city": "s_pool_of_tears",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Krokodyl, który płacze szczerze.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_wreck_vine",
+      "name": "Wreck-Vine",
+      "kind": "elemental",
+      "city": "s_marshtide_shipwreck",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Drzewo, które nauczyło się sterować wrakiem.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_dreambough_drake",
+      "name": "Dreambough Drake",
+      "kind": "dragonkin",
+      "city": "s_dreamers_bough",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Zielony smok lunatykujący od trzech pokoleń.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_hanged_widow",
+      "name": "Hanged Widow",
+      "kind": "undead",
+      "city": "s_beggars_gallows",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Kołysze się w rytm kroków przechodnia.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_cellar_astronomer",
+      "name": "Cellar Astronomer",
+      "kind": "undead",
+      "city": "s_karazhan_cellars",
+      "hostile": true,
+      "strength": 1900,
+      "description": "Szkielet szukający gwiazd pod ziemią.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_okrillon_bladecaller",
+      "name": "Okril'lon Bladecaller",
+      "kind": "humanoid",
+      "city": "s_okrillon_hold",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Orczyca, której miecze same wracają do ręki.",
+      "events": [
+        "ev_captives_freed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_weeping_stump",
+      "name": "Weeping Stump",
+      "kind": "elemental",
+      "city": "s_tainted_forest",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Pień z zieloną krwią zamiast żywicy.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_shattershore_hulk",
+      "name": "Shattershore Hulk",
+      "kind": "construct",
+      "city": "s_shattershore_beachhead",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Machina oblężnicza, która wygrała z załogą.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_felstorm_imp_lord",
+      "name": "Felstorm Imp-Lord",
+      "kind": "demon",
+      "city": "s_felstorm_point",
+      "hostile": true,
+      "strength": 1900,
+      "description": "Mały demon z dużym piorunochronem.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_mamwe_flesh_taster",
+      "name": "Mamwe Flesh-Taster",
+      "kind": "humanoid",
+      "city": "s_zulmamwe",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Trollica z sakwą przypraw i szerokim uśmiechem.",
+      "events": [
+        "ev_captives_freed",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_nekmani_coilguard",
+      "name": "Nek'mani Coilguard",
+      "kind": "aquatic",
+      "city": "s_nekmani_wellspring",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Naga pilnująca świętej wody, której sama nie pije.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_bloodsail_quartermistress",
+      "name": "Bloodsail Quartermistress",
+      "kind": "humanoid",
+      "city": "s_bloodsail_compound",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Dzieli łupy sprawiedliwie, pięścią.",
+      "events": [
+        "ev_captives_freed",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_spirit_panther",
+      "name": "Spirit-Panther",
+      "kind": "undead",
+      "city": "s_spirit_den",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Duch kota, który nie zostawia śladów, tylko chłód.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_bluff_raptor_alpha",
+      "name": "Bluff Raptor Alpha",
+      "kind": "beast",
+      "city": "s_raptor_bluff",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Raptor, który otwiera zamki pazurem.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_rig_crusher",
+      "name": "Rig-Crusher",
+      "kind": "aquatic",
+      "city": "s_venture_oil_rig",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Ośmiornica, która polubiła smak ropy.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_old_stripes",
+      "name": "Old Stripes",
+      "kind": "beast",
+      "city": "s_tiger_hollow",
+      "hostile": false,
+      "strength": 1250,
+      "description": "Siwy tygrys obchodzący pułapki z grzeczności.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_shadowthread_matron",
+      "name": "Shadowthread Matron",
+      "kind": "spider",
+      "city": "s_shadowthread_cave",
+      "hostile": true,
+      "strength": 750,
+      "description": "Pajęczyca utkana jakby z samego zmierzchu.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_fel_rock_imp",
+      "name": "Fel Rock Imp",
+      "kind": "demon",
+      "city": "s_fel_rock",
+      "hostile": true,
+      "strength": 800,
+      "description": "Podpala liście, żeby zobaczyć, czy ktoś przyjdzie.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_gnarlpine_curse_bearer",
+      "name": "Gnarlpine Curse-Bearer",
+      "kind": "humanoid",
+      "city": "s_gnarlpine_hold",
+      "hostile": true,
+      "strength": 950,
+      "description": "Furbolg, który pamięta słowa, ale tylko te złe.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_barrow_nightmare",
+      "name": "Barrow Nightmare",
+      "kind": "undead",
+      "city": "s_banethil_barrow_den",
+      "hostile": true,
+      "strength": 1100,
+      "description": "Sen, który wyszedł z głowy śpiącego.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_rootsap_ooze",
+      "name": "Rootsap Ooze",
+      "kind": "elemental",
+      "city": "s_teldrassil_root_caves",
+      "hostile": true,
+      "strength": 900,
+      "description": "Żywica żywsza, niż powinna.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_wrathscale_myrmidon",
+      "name": "Wrathscale Myrmidon",
+      "kind": "aquatic",
+      "city": "s_wrathscale_point",
+      "hostile": true,
+      "strength": 900,
+      "description": "Naga zbierająca kryształy na koronę.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_nestlewood_mutant",
+      "name": "Nestlewood Mutant",
+      "kind": "beast",
+      "city": "s_nestlewood_thicket",
+      "hostile": true,
+      "strength": 800,
+      "description": "Sowa o dwóch dziobach i jednym apetycie.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_escaped_ravager",
+      "name": "Escaped Ravager",
+      "kind": "beast",
+      "city": "s_menagerie_wreckage",
+      "hostile": true,
+      "strength": 950,
+      "description": "Obcy drapieżnik, który sam otworzył klatkę.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_traitor_of_the_cove",
+      "name": "Traitor of the Cove",
+      "kind": "humanoid",
+      "city": "s_traitors_cove",
+      "hostile": true,
+      "strength": 1000,
+      "description": "Szpieg w niebieskiej farbie, którą spłukał deszcz.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_axxarien_hexer",
+      "name": "Axxarien Hexer",
+      "kind": "demon",
+      "city": "s_axxarien_caves",
+      "hostile": true,
+      "strength": 1100,
+      "description": "Satyr szepczący do czerwonych kryształów.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_bloodcurse_siren",
+      "name": "Bloodcurse Siren",
+      "kind": "aquatic",
+      "city": "s_bloodcurse_isle",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Służka królowej, śpiewająca statkom na dobranoc.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_crimson_ravager",
+      "name": "Crimson Ravager",
+      "kind": "beast",
+      "city": "s_the_crimson_reach",
+      "hostile": true,
+      "strength": 1050,
+      "description": "Pancerz ma czerwony, i nie od farby.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_foul_pool_elemental",
+      "name": "Foul Pool Elemental",
+      "kind": "elemental",
+      "city": "s_the_foul_pool",
+      "hostile": true,
+      "strength": 1150,
+      "description": "Woda, która zachorowała i się obraziła.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_vortex_shard",
+      "name": "Vortex Shard",
+      "kind": "elemental",
+      "city": "s_eye_of_the_vortex",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Kawałek huraganu, który nie umie przestać.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_shatterspear_warbringer",
+      "name": "Shatterspear Warbringer",
+      "kind": "humanoid",
+      "city": "s_shatterspear_war_camp",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Trollica z włócznią o jedenastu nacięciach.",
+      "events": [
+        "ev_captives_freed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_nazjvel_tidecaller",
+      "name": "Nazj'vel Tidecaller",
+      "kind": "aquatic",
+      "city": "s_nazjvel",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Naga budząca przypływ o niewłaściwej porze.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_leviathans_ghost",
+      "name": "Leviathan's Ghost",
+      "kind": "undead",
+      "city": "s_beached_leviathan",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Zjawa morskiego potwora płynąca w powietrzu.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_withering_thornling",
+      "name": "Withering Thornling",
+      "kind": "elemental",
+      "city": "s_withering_thicket",
+      "hostile": true,
+      "strength": 1100,
+      "description": "Ciernie, które rosną w stronę kroków.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_deeps_jailer",
+      "name": "Deeps Jailer",
+      "kind": "construct",
+      "city": "s_barrow_deeps_descent",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Strażnik więzienia, w którym nie ma już więźnia.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_white_stag_of_elune",
+      "name": "White Stag of Elune",
+      "kind": "beast",
+      "city": "s_stag_meadow",
+      "hostile": false,
+      "strength": 1200,
+      "description": "Jeleń, za którym podążają świetliki.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_jadefire_reveler",
+      "name": "Jadefire Reveler",
+      "kind": "demon",
+      "city": "s_jadefire_glen",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Satyr, którego przyjęcia nigdy się nie kończą.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_shadow_hold_summoner",
+      "name": "Shadow Hold Summoner",
+      "kind": "humanoid",
+      "city": "s_shadow_hold",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Czarnoksiężnik z listą imion demonów i jednym błędem.",
+      "events": [
+        "ev_captives_freed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_irontree_stomper",
+      "name": "Irontree Stomper",
+      "kind": "elemental",
+      "city": "s_irontree_clearing",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Spaczony ent depczący piły.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_felfire_infernal",
+      "name": "Felfire Infernal",
+      "kind": "demon",
+      "city": "s_felfire_crater",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Zielono płonący głaz, który wstał z krateru.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_deadwood_avenger",
+      "name": "Deadwood Avenger",
+      "kind": "humanoid",
+      "city": "s_deadwood_den",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Furbolg, który nikogo już nie uważa za przyjaciela.",
+      "events": [
+        "ev_captives_freed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_winterfall_ursine",
+      "name": "Winterfall Ursine",
+      "kind": "humanoid",
+      "city": "s_winterfall_den",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Furbolg pijący gorzałkę ze źródła, którego lepiej nie znać.",
+      "events": [
+        "ev_captives_freed",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_moon_horror_chimaera",
+      "name": "Moon Horror Chimaera",
+      "kind": "dragonkin",
+      "city": "s_moon_horror_den",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Dwie głowy kłócą się, która zje pierwsza.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_frostmaul_elder",
+      "name": "Frostmaul Elder",
+      "kind": "elemental",
+      "city": "s_frostmaul_heights",
+      "hostile": true,
+      "strength": 2000,
+      "description": "Lodowy olbrzym z lodowcem zamiast brody.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_keltheril_mourner",
+      "name": "Kel'Theril Mourner",
+      "kind": "undead",
+      "city": "s_keltheril_ghost_quarter",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Szlachcianka szukająca balu pod lodem.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_snowstrider",
+      "name": "Snowstrider",
+      "kind": "beast",
+      "city": "s_wintersaber_trail",
+      "hostile": false,
+      "strength": 1450,
+      "description": "Biały kocur, który odprowadza zagubionych do drogi.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_rocket_gremlin",
+      "name": "Rocket Gremlin",
+      "kind": "construct",
+      "city": "s_orgrimmar_rocketway",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Maszynka, która odkręca śruby podczas jazdy.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_arkkoran_makrura",
+      "name": "Arkkoran Makrura",
+      "kind": "aquatic",
+      "city": "s_ruins_of_arkkoran",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Homar w zbroi elfiego kapitana.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_storm_cliff_giant",
+      "name": "Storm Cliff Giant",
+      "kind": "elemental",
+      "city": "s_storm_cliffs",
+      "hostile": true,
+      "strength": 1950,
+      "description": "Morski olbrzym, który łapie pioruny w sieć.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_haldarr_trickster",
+      "name": "Haldarr Trickster",
+      "kind": "demon",
+      "city": "s_haldarr_encampment",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Satyr sprzedający mapy do samego siebie.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_lab_experiment_eleven",
+      "name": "Lab Experiment Eleven",
+      "kind": "beast",
+      "city": "s_secret_lab",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Dziesięć poprzednich zjadł.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_eldara_spellwing",
+      "name": "Eldara Spellwing",
+      "kind": "dragonkin",
+      "city": "s_tower_of_eldara",
+      "hostile": true,
+      "strength": 1750,
+      "description": "Błękitny smok czytający przez okno wieży.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_howling_vale_alpha",
+      "name": "Howling Vale Alpha",
+      "kind": "beast",
+      "city": "s_the_howling_vale",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Wilk, na którego głos milknie cała dolina.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_xavian_betrayer",
+      "name": "Xavian Betrayer",
+      "kind": "demon",
+      "city": "s_xavian",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Satyr pamiętający, jak był elfem, i śmiejący się z tego.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_canyon_felguard",
+      "name": "Canyon Felguard",
+      "kind": "demon",
+      "city": "s_demon_fall_canyon",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Strażnik demona, który nie przyjął do wiadomości klęski.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_peak_magma_lord",
+      "name": "Peak Magma Lord",
+      "kind": "elemental",
+      "city": "s_thunder_peak",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Władca wulkanu, który ma dopiero kilka lat.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_thistlefur_ravager",
+      "name": "Thistlefur Ravager",
+      "kind": "humanoid",
+      "city": "s_thistlefur_hold",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Furbolg z pazurami pomalowanymi na czerwono.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_ordil_shade",
+      "name": "Ordil Shade",
+      "kind": "undead",
+      "city": "s_ruins_of_ordilaran",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Uczony duch, który poprawia wymowę ofiar.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_windshear_foreman",
+      "name": "Windshear Foreman",
+      "kind": "humanoid",
+      "city": "s_windshear_mine",
+      "hostile": true,
+      "strength": 1200,
+      "description": "Kobold, który sam ogłosił się dyrektorem.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_valley_bombspawn",
+      "name": "Valley Bombspawn",
+      "kind": "elemental",
+      "city": "s_battlescar_valley",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Zielona chmura, która została po wybuchu.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_sishir_silkmother",
+      "name": "Sishir Silkmother",
+      "kind": "spider",
+      "city": "s_sishir_canyon",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Rozwiesza kokony według wielkości.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_grimtotem_hexwife",
+      "name": "Grimtotem Hexwife",
+      "kind": "humanoid",
+      "city": "s_grimtotem_post",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Wiesza na totemach imiona zdrajców.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_unearthed_basilisk",
+      "name": "Unearthed Basilisk",
+      "kind": "beast",
+      "city": "s_unearthed_grounds",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Wykluł się z jaja sprzed tysiąca lat, głodny.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_slitherblade_tide_baron",
+      "name": "Slitherblade Tide-Baron",
+      "kind": "aquatic",
+      "city": "s_slitherblade_shore",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Wódz nag, który ściąga podatek od przypływu.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_magram_warleader",
+      "name": "Magram Warleader",
+      "kind": "humanoid",
+      "city": "s_magram_territory",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Centaur, którego kopyta słychać o świcie.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_shokthokar_gatekeeper",
+      "name": "Shok'Thokar Gatekeeper",
+      "kind": "demon",
+      "city": "s_shokthokar",
+      "hostile": true,
+      "strength": 1750,
+      "description": "Demon trzymający portal uchylony stopą.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_terramoks_bones",
+      "name": "Terramok's Bones",
+      "kind": "undead",
+      "city": "s_tomb_of_khan_terramok",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Chan centaurów, który nie uznaje następców.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_hatefury_shadowbinder",
+      "name": "Hatefury Shadowbinder",
+      "kind": "demon",
+      "city": "s_hatefury_grotto",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Satyr w masce, pod którą jest druga maska.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_zalazanes_voodoo_doll",
+      "name": "Zalazane's Voodoo Doll",
+      "kind": "construct",
+      "city": "s_zalazanes_hollow",
+      "hostile": true,
+      "strength": 950,
+      "description": "Kukła wielkości człowieka, która chodzi nocą.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_thunder_ridge_crackler",
+      "name": "Thunder Ridge Crackler",
+      "kind": "beast",
+      "city": "s_thunder_ridge",
+      "hostile": true,
+      "strength": 850,
+      "description": "Jaszczur, od którego stają włosy.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_coven_acolyte_drazz",
+      "name": "Coven Acolyte Drazz",
+      "kind": "humanoid",
+      "city": "s_burning_blade_coven",
+      "hostile": true,
+      "strength": 900,
+      "description": "Kultysta z imponującym cieniem i słabą pamięcią.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_deadeye_crab",
+      "name": "Deadeye Crab",
+      "kind": "aquatic",
+      "city": "s_deadeye_shore",
+      "hostile": true,
+      "strength": 800,
+      "description": "Krab z jednym okiem i długą urazą.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_razorwind_matriarch",
+      "name": "Razorwind Matriarch",
+      "kind": "humanoid",
+      "city": "s_razorwind_canyon",
+      "hostile": true,
+      "strength": 1000,
+      "description": "Harpia wieszająca w klatkach śpiewaków.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_dreadmist_prophet",
+      "name": "Dreadmist Prophet",
+      "kind": "humanoid",
+      "city": "s_dreadmist_den",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Śni na głos cudze śmierci.",
+      "events": [
+        "ev_captives_freed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_agamagor_thornking",
+      "name": "Agama'gor Thornking",
+      "kind": "humanoid",
+      "city": "s_agamagor",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Kwilboar w koronie z żywych cierni.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_lushwater_snapjaw",
+      "name": "Lushwater Snapjaw",
+      "kind": "beast",
+      "city": "s_lushwater_oasis",
+      "hostile": true,
+      "strength": 1100,
+      "description": "Krokodyl, w którego grzbiecie rosną lilie.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_overgrowth_hydra",
+      "name": "Overgrowth Hydra",
+      "kind": "beast",
+      "city": "s_the_overgrowth",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Trzy głowy, każda w innym krzaku.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_motherlode_kobold_king",
+      "name": "Motherlode Kobold-King",
+      "kind": "humanoid",
+      "city": "s_frazzlecraz_motherlode",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Siedzi na dynamicie, bo jest ciepły.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_mound_devourer",
+      "name": "Mound Devourer",
+      "kind": "spider",
+      "city": "s_silithid_mound",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Owad, który wykopał własną górę.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_fray_island_champion",
+      "name": "Fray Island Champion",
+      "kind": "humanoid",
+      "city": "s_fray_island",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Przegrał raz i od tej pory nie schodzi z wyspy.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_thunderhoof",
+      "name": "Thunderhoof",
+      "kind": "beast",
+      "city": "s_kodo_graze",
+      "hostile": false,
+      "strength": 1300,
+      "description": "Najstarszy kodo sawanny, z gniazdem na rogu.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_brambleblade_thornweaver",
+      "name": "Brambleblade Thornweaver",
+      "kind": "humanoid",
+      "city": "s_brambleblade_ravine",
+      "hostile": true,
+      "strength": 800,
+      "description": "Kwilboar zszywający ścieżki kolcami.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_windfury_shrieker",
+      "name": "Windfury Shrieker",
+      "kind": "humanoid",
+      "city": "s_windfury_ridge",
+      "hostile": true,
+      "strength": 900,
+      "description": "Harpia, której krzyk zrywa namioty.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_palemane_meat_thief",
+      "name": "Palemane Meat-Thief",
+      "kind": "humanoid",
+      "city": "s_palemane_cave",
+      "hostile": true,
+      "strength": 850,
+      "description": "Gnoll węszący kolację na odległość dnia drogi.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_swoop_the_ancient",
+      "name": "Swoop the Ancient",
+      "kind": "beast",
+      "city": "s_swoops_perch",
+      "hostile": false,
+      "strength": 1000,
+      "description": "Wielki ptak, któremu taureni zostawiają pióra.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_lumber_shredder_nine",
+      "name": "Lumber-Shredder Nine",
+      "kind": "construct",
+      "city": "s_the_venture_co_lumber_site",
+      "hostile": true,
+      "strength": 1100,
+      "description": "Goblińska piła, której operator dawno wysiadł.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_savanna_herds",
+        "ev_farm_seed"
+      ]
+    },
+    {
+      "id": "m_emberstrifes_brood_guard",
+      "name": "Emberstrife's Brood-Guard",
+      "kind": "dragonkin",
+      "city": "s_emberstrifes_den",
+      "hostile": true,
+      "strength": 1950,
+      "description": "Czarny smoczy strażnik o manierach dworzanina.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_darkmist_widow",
+      "name": "Darkmist Widow",
+      "kind": "spider",
+      "city": "s_darkmist_cavern",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Czarna wdowa utkana z mgły i cierpliwości.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_bloodfen_screamer",
+      "name": "Bloodfen Screamer",
+      "kind": "beast",
+      "city": "s_bloodfen_burrow",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Raptor budzący całe bagno przed świtem.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_quagmire_toad",
+      "name": "Quagmire Toad",
+      "kind": "beast",
+      "city": "s_the_quagmire",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Ropucha, która połknęła dzwon i dzwoni przy skokach.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_witch_hill_haunt",
+      "name": "Witch Hill Haunt",
+      "kind": "undead",
+      "city": "s_witch_hill",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Lalka z płotu, która zeszła po ubranie.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_dread_lagoon_hydra",
+      "name": "Dread Lagoon Hydra",
+      "kind": "beast",
+      "city": "s_dreadmurk_lagoon",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Każda głowa ma ulubiony gatunek ryby.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_gordunni_mage_lord",
+      "name": "Gordunni Mage-Lord",
+      "kind": "humanoid",
+      "city": "s_gordunni_mound",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Dwugłowy ogr: jedna głowa zna zaklęcia, a druga je psuje.",
+      "events": [
+        "ev_captives_freed",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_feral_scar_yeti",
+      "name": "Feral Scar Yeti",
+      "kind": "beast",
+      "city": "s_feral_scar_cave",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Biały yeti ozdabiający jamę czaszkami jeleni.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_oneiros_sleepwalker",
+      "name": "Oneiros Sleepwalker",
+      "kind": "dragonkin",
+      "city": "s_oneiros",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Smok, który walczy z zamkniętymi oczami.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_enchanted_bloom",
+        "ev_enchanted_treaty"
+      ]
+    },
+    {
+      "id": "m_zukkash_harvester",
+      "name": "Zukk'ash Harvester",
+      "kind": "spider",
+      "city": "s_zukkash_hive",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Zbiera żywe zapasy na zimę, której tu nie ma.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_reef_titan",
+      "name": "Reef Titan",
+      "kind": "elemental",
+      "city": "s_sea_giant_reef",
+      "hostile": true,
+      "strength": 1900,
+      "description": "Morski olbrzym, który sieje rafę kamień po kamieniu.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_splithoof_slaver",
+      "name": "Splithoof Slaver",
+      "kind": "humanoid",
+      "city": "s_splithoof_hold",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Centaur z pękiem kluczy bez zamków.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_highperch_patriarch",
+      "name": "Highperch Patriarch",
+      "kind": "beast",
+      "city": "s_highperch_eyrie",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Wywerna, której nikt nie osiodłał dwa razy.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_bulwark_doomcaller",
+      "name": "Bulwark Doomcaller",
+      "kind": "humanoid",
+      "city": "s_twilight_bulwark",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Prorok, który przesuwa datę końca świata co tydzień.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_tirths_restless_dead",
+      "name": "Tirth's Restless Dead",
+      "kind": "undead",
+      "city": "s_tirths_haunt",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Goniec z przesyłką, której adresat nie żyje od lat.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_salt_flat_scorpid",
+      "name": "Salt Flat Scorpid",
+      "kind": "spider",
+      "city": "s_rockwall_oasis",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Skorpion wygrzewający się na każdym suchym siodle.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_noxious_hive_lord",
+      "name": "Noxious Hive-Lord",
+      "kind": "spider",
+      "city": "s_the_noxious_lair",
+      "hostile": true,
+      "strength": 1750,
+      "description": "Owadzi pan, którego klekot rozumieją trolle.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_freighter_golem",
+      "name": "Freighter Golem",
+      "kind": "construct",
+      "city": "s_the_rusted_freighter",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Maszyna okrętowa, która wciąż trzyma kurs.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_uldum_sand_sentinel",
+      "name": "Uldum Sand-Sentinel",
+      "kind": "construct",
+      "city": "s_uldum_obelisk_field",
+      "hostile": true,
+      "strength": 1950,
+      "description": "Kamienny strażnik z głową sokoła.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_zalashji_sandscalper",
+      "name": "Zalashji Sandscalper",
+      "kind": "humanoid",
+      "city": "s_zalashjis_den",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Troll, który pije tylko wodę z kaktusów i cudzych bukłaków.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_dune_sea_roc",
+      "name": "Dune Sea Roc",
+      "kind": "beast",
+      "city": "s_tanaris_dune_sea",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Ptak, którego cień myli się z chmurą.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_cactus_king_thornbelly",
+      "name": "Cactus-King Thornbelly",
+      "kind": "elemental",
+      "city": "s_thistleshrub_oasis",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Kaktus w kapeluszu ostatniego podróżnego.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_caldera_flamebreaker",
+      "name": "Caldera Flamebreaker",
+      "kind": "elemental",
+      "city": "s_fire_plume_caldera",
+      "hostile": true,
+      "strength": 1950,
+      "description": "Żywioł pilnujący środka krateru w kraterze.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_crossing_devilsaur",
+      "name": "Crossing Devilsaur",
+      "kind": "beast",
+      "city": "s_devilsaur_crossing",
+      "hostile": true,
+      "strength": 2100,
+      "description": "Najpierw słychać ptaki milknące, potem kroki.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_gorishi_hive_queen",
+      "name": "Gorishi Hive-Queen",
+      "kind": "spider",
+      "city": "s_gorishi_hive",
+      "hostile": true,
+      "strength": 1950,
+      "description": "Królowa kopca, której boi się nawet dżungla.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_silverback_chieftain",
+      "name": "Silverback Chieftain",
+      "kind": "beast",
+      "city": "s_alcove_of_the_gorillas",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Goryl zasiadający za kamiennym stołem.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_bloodpetal_strangler",
+      "name": "Bloodpetal Strangler",
+      "kind": "elemental",
+      "city": "s_bloodpetal_grove",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Kwiat, który kłania się przed ugryzieniem.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_diemetradon_bull",
+      "name": "Diemetradon Bull",
+      "kind": "beast",
+      "city": "s_diemetradon_wallow",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Jaszczur o grzbietowym żaglu w barwach zachodu.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_swarming_pillar_reaver",
+      "name": "Swarming Pillar Reaver",
+      "kind": "spider",
+      "city": "s_the_swarming_pillar",
+      "hostile": true,
+      "strength": 1900,
+      "description": "Ostrza zamiast nóg, a nóg ma dwanaście.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_grakkaronds_marrow",
+      "name": "Grakkarond's Marrow",
+      "kind": "undead",
+      "city": "s_the_bones_of_grakkarond",
+      "hostile": true,
+      "strength": 2050,
+      "description": "Szpik olbrzyma, który chce odzyskać kości.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_twilight_stone_caller",
+      "name": "Twilight Stone-Caller",
+      "kind": "humanoid",
+      "city": "s_twilight_post",
+      "hostile": true,
+      "strength": 1750,
+      "description": "Budzi kamienie wiatru i nie umie ich uśpić.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_qiraji_gate_guard",
+      "name": "Qiraji Gate-Guard",
+      "kind": "construct",
+      "city": "s_temple_gates_of_ahnqiraj",
+      "hostile": true,
+      "strength": 2200,
+      "description": "Obsydianowy strażnik, który czeka na uderzenie w gong.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_dune_hermits_bane",
+      "name": "Dune Hermit's Bane",
+      "kind": "elemental",
+      "city": "s_crystalline_dunes",
+      "hostile": true,
+      "strength": 1800,
+      "description": "Wir piasku i błękitnego szkła.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_hiveashi_stinger_lord",
+      "name": "Hive'Ashi Stinger-Lord",
+      "kind": "spider",
+      "city": "s_hiveashi_spire",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Dowodzi rojem ze szczytu wieży.",
+      "events": [
+        "ev_spider_silk",
+        "ev_spider_venom",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_amani_foothill_hunter",
+      "name": "Amani Foothill Hunter",
+      "kind": "humanoid",
+      "city": "s_amani_foothills",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Troll, który zostawia ofierze dwadzieścia kroków przewagi.",
+      "events": [
+        "ev_captives_freed",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_bleeding_shore_drowner",
+      "name": "Bleeding Shore Drowner",
+      "kind": "undead",
+      "city": "s_bleeding_shore",
+      "hostile": true,
+      "strength": 1300,
+      "description": "Topielec wychodzący z wody razem z przypływem.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_gallows_crow",
+      "name": "Gallows Crow",
+      "kind": "beast",
+      "city": "s_crossroads_gallows",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Wielka wrona, która zna nazwiska skazanych.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_hollow_orchard_reaper",
+      "name": "Hollow Orchard Reaper",
+      "kind": "undead",
+      "city": "s_the_hollow_orchard",
+      "hostile": true,
+      "strength": 950,
+      "description": "Sadownik z kosą, wciąż czekający na zbiory.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_cliff_harpooner_jinzu",
+      "name": "Cliff Harpooner Jinzu",
+      "kind": "humanoid",
+      "city": "s_witherbark_terrace",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Troll polujący na gryfy z liny.",
+      "events": [
+        "ev_captives_freed",
+        "ev_enchanted_treaty",
+        "ev_forest_charcoal"
+      ]
+    },
+    {
+      "id": "m_obsidian_shore_drake",
+      "name": "Obsidian Shore Drake",
+      "kind": "dragonkin",
+      "city": "s_obsidian_shore",
+      "hostile": true,
+      "strength": 2000,
+      "description": "Czarny smok pilnujący kultystycznych żagli.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_gulf_tidecrier",
+      "name": "Gulf Tidecrier",
+      "kind": "aquatic",
+      "city": "s_arathi_gulf_shore",
+      "hostile": true,
+      "strength": 1350,
+      "description": "Murlok, na którego krzyk wychodzi cała ławica.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_icefist_ancestor",
+      "name": "Icefist Ancestor",
+      "kind": "undead",
+      "city": "s_icefist_heights",
+      "hostile": true,
+      "strength": 1150,
+      "description": "Duch lodowego trolla, który wciąż rzeźbi swój tron.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_whitefang",
+      "name": "Whitefang",
+      "kind": "beast",
+      "city": "s_whitefang_forest",
+      "hostile": true,
+      "strength": 1000,
+      "description": "Biały wilk przewodzący trzem stadom naraz.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_hammerspine_digger",
+      "name": "Hammerspine Digger",
+      "kind": "humanoid",
+      "city": "s_hammerspine_peak",
+      "hostile": true,
+      "strength": 1100,
+      "description": "Trogg, który przekopał się na drugą stronę góry i wrócił.",
+      "events": [
+        "ev_captives_freed",
+        "ev_snow_beacon",
+        "ev_hills_echo"
+      ]
+    },
+    {
+      "id": "m_slag_heap_horror",
+      "name": "Slag Heap Horror",
+      "kind": "elemental",
+      "city": "s_eastern_slag_heaps",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Hałda, która wstaje, gdy ktoś zabiera żużel.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_volcanic_vein",
+        "ev_volcanic_glass"
+      ]
+    },
+    {
+      "id": "m_cascade_coil",
+      "name": "Cascade Coil",
+      "kind": "aquatic",
+      "city": "s_naga_cascade",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Naga nurkująca pod prąd wodospadu.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_backwoods_mauler",
+      "name": "Backwoods Mauler",
+      "kind": "humanoid",
+      "city": "s_moshogg_backwoods",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Ogr, którego dżungla sama omija.",
+      "events": [
+        "ev_captives_freed",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_darkwood_nightsaber",
+      "name": "Darkwood Nightsaber",
+      "kind": "beast",
+      "city": "s_eastern_darkwood",
+      "hostile": true,
+      "strength": 1250,
+      "description": "Czarny kot widoczny tylko, gdy ziewa.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_rotwood_colossus",
+      "name": "Rotwood Colossus",
+      "kind": "elemental",
+      "city": "s_western_rotwood",
+      "hostile": true,
+      "strength": 1550,
+      "description": "Drzewny olbrzym, którego trzyma razem sama pleśń.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_nightbane_bat_lord",
+      "name": "Nightbane Bat-Lord",
+      "kind": "beast",
+      "city": "s_nightbane_grotto",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Nietoperz o rozpiętości małego żagla.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_icecliff_roc",
+      "name": "Icecliff Roc",
+      "kind": "beast",
+      "city": "s_eastern_ice_cliffs",
+      "hostile": true,
+      "strength": 1850,
+      "description": "Śnieżny ptak zrzucający bryły lodu na statki.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_snow_cellar",
+        "ev_snow_beacon"
+      ]
+    },
+    {
+      "id": "m_reach_wreck_golem",
+      "name": "Reach Wreck-Golem",
+      "kind": "construct",
+      "city": "s_the_eastern_reach",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Goblińska maszyna złożona ze szczątków innych goblińskich maszyn.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_thicket_satyr_lothien",
+      "name": "Thicket Satyr Lothien",
+      "kind": "demon",
+      "city": "s_satyrs_thicket",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Śmieje się pierwszy i ostatni.",
+      "events": [
+        "ev_demon_shards",
+        "ev_demon_sealed",
+        "ev_plague_clean_spring",
+        "ev_plague_ledger"
+      ]
+    },
+    {
+      "id": "m_seaward_chimaera",
+      "name": "Seaward Chimaera",
+      "kind": "dragonkin",
+      "city": "s_seaward_cliffs",
+      "hostile": true,
+      "strength": 1500,
+      "description": "Chimera polująca na wieloryby i ich łowców.",
+      "events": [
+        "ev_dragon_scales",
+        "ev_dragon_hoard",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_shadowprey_lobster_king",
+      "name": "Shadowprey Lobster-King",
+      "kind": "aquatic",
+      "city": "s_shadowprey_reef",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Homar noszący koronę z wędkarskich haków.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_desert_well",
+        "ev_savanna_rain"
+      ]
+    },
+    {
+      "id": "m_southfury_longjaw",
+      "name": "Southfury Longjaw",
+      "kind": "beast",
+      "city": "s_southfury_bend",
+      "hostile": true,
+      "strength": 900,
+      "description": "Krokodyl, który pamięta, kiedy rzeka była szersza.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_echo_reef_siren",
+      "name": "Echo Reef Siren",
+      "kind": "aquatic",
+      "city": "s_echo_reef",
+      "hostile": true,
+      "strength": 1150,
+      "description": "Dzwoni zatopionym dzwonem, by wabić łodzie.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_foothill_thunderlizard",
+      "name": "Foothill Thunderlizard",
+      "kind": "beast",
+      "city": "s_stonetalon_foothills",
+      "hostile": true,
+      "strength": 1400,
+      "description": "Jaszczur, na którym odpoczywają błyskawice.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_hills_echo",
+        "ev_hills_terraces"
+      ]
+    },
+    {
+      "id": "m_vultures_rest_bonepile",
+      "name": "Vulture's Rest Bonepile",
+      "kind": "undead",
+      "city": "s_vultures_rest",
+      "hostile": true,
+      "strength": 1450,
+      "description": "Stos kości, który składa się co noc inaczej.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_white_zhevra",
+      "name": "White Zhevra",
+      "kind": "beast",
+      "city": "s_zhevra_plains",
+      "hostile": false,
+      "strength": 1000,
+      "description": "Biała klacz bez pasków, prowadząca całe stado.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_savanna_herds"
+      ]
+    },
+    {
+      "id": "m_mire_leviathan",
+      "name": "Mire Leviathan",
+      "kind": "aquatic",
+      "city": "s_southwest_mire",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Coś, co mieszkańcy bagna nazywają po prostu \"tam nie idź\".",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_alcaz_inquisitor",
+      "name": "Alcaz Inquisitor",
+      "kind": "aquatic",
+      "city": "s_alcaz_isle",
+      "hostile": true,
+      "strength": 1700,
+      "description": "Naga prowadząca przesłuchania od stu lat.",
+      "events": [
+        "ev_murloc_pearls",
+        "ev_murloc_fishery",
+        "ev_jungle_orchids",
+        "ev_marsh_causeway"
+      ]
+    },
+    {
+      "id": "m_mist_isle_elder",
+      "name": "Mist Isle Elder",
+      "kind": "undead",
+      "city": "s_isle_of_mists",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Elf z zatopionego miasta, wciąż wypatrujący żagli.",
+      "events": [
+        "ev_undead_rest",
+        "ev_undead_relic",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_holdfast_captain_merrin",
+      "name": "Holdfast Captain Merrin",
+      "kind": "humanoid",
+      "city": "s_southsea_holdfast",
+      "hostile": true,
+      "strength": 1600,
+      "description": "Piratka, która zbudowała dom z własnego statku.",
+      "events": [
+        "ev_captives_freed",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_crater_rim_pterror",
+      "name": "Crater Rim Pterror",
+      "kind": "beast",
+      "city": "s_crater_rim",
+      "hostile": true,
+      "strength": 1650,
+      "description": "Skrzydlaty gad startujący tylko z krawędzi.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_tar_bound_behemoth",
+      "name": "Tar-Bound Behemoth",
+      "kind": "elemental",
+      "city": "s_southern_tar_fields",
+      "hostile": true,
+      "strength": 1750,
+      "description": "Smoła, która utopiła zwierzę i przejęła jego kształt.",
+      "events": [
+        "ev_elemental_mana",
+        "ev_elemental_crystals",
+        "ev_jungle_orchids",
+        "ev_jungle_steps"
+      ]
+    },
+    {
+      "id": "m_sandworm_matron",
+      "name": "Sandworm Matron",
+      "kind": "beast",
+      "city": "s_sandworm_flats",
+      "hostile": true,
+      "strength": 2050,
+      "description": "Czerw reagujący na równy krok.",
+      "events": [
+        "ev_beast_pelts",
+        "ev_beast_hunters",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    },
+    {
+      "id": "m_obsidian_outrider",
+      "name": "Obsidian Outrider",
+      "kind": "construct",
+      "city": "s_qiraji_outskirts",
+      "hostile": true,
+      "strength": 2100,
+      "description": "Kamienny jeździec na kamiennym skorpionie.",
+      "events": [
+        "ev_golem_parts",
+        "ev_golem_schematics",
+        "ev_desert_well",
+        "ev_desert_caravan"
+      ]
+    }
+  ]
+}

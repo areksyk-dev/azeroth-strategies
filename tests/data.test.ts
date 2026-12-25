@@ -182,7 +182,7 @@ describe("Stranglethorn Vale", () => {
     const regionIds = world.regions.filter((region) => region.area === area.id).map((region) => region.id);
     expect(regionIds).toEqual(expect.arrayContaining(["r_region_28_iii", "r_region_29_ii", "r_region_30_iii"]));
     const places = world.settlements.filter((place) => regionIds.includes(place.region));
-    expect(places).toHaveLength(35);
+    expect(places).toHaveLength(59);
     const graph = new CityGraph(world, content);
     for (const { id, name, kind } of places) {
       expect(graph.path("s_grove_crossroads", id)?.cities.slice(0, 3), name)
@@ -190,7 +190,7 @@ describe("Stranglethorn Vale", () => {
       if (kind === "crossroads") expect(graph.neighbours(id).length, name).toBeGreaterThanOrEqual(3);
     }
     expect(graph.neighbours("s_ash_quarry").find((edge) => edge.to === "s_northern_crossroads")?.kind).toBe("pass");
-    expect(graph.neighbours("s_vile_reef").map((edge) => [edge.to, edge.kind])).toEqual([["s_gromgol", "sea"]]);
+    expect(graph.neighbours("s_vile_reef").map((edge) => [edge.to, edge.kind])).toEqual([["s_gromgol", "sea"], ["s_venture_oil_rig", "sea"]]);
     expect(graph.neighbours("s_southwatch").map((edge) => [edge.to, edge.kind])).toEqual([["s_booty_bay", "sea"], ["s_jaguero_isle", "road"]]);
   });
 
@@ -223,7 +223,7 @@ describe("Deadwind Pass", () => {
     const area = world.areas.find((item) => item.id === "a_region_28_ii");
     expect(area?.name).toBe("Deadwind Pass");
     const regions = world.regions.filter((region) => region.area === area?.id);
-    expect(regions).toHaveLength(11);
+    expect(regions).toHaveLength(14);
     expect(regions.every((region) => region.terrain === "barren")).toBe(true);
     const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
     const graph = new CityGraph(world, content);
@@ -247,7 +247,7 @@ describe("Swamp of Sorrows", () => {
     const swamp = world.areas.find((area) => area.id === "a_region_25");
     expect(swamp?.name).toBe("Swamp of Sorrows");
     const regions = world.regions.filter((region) => region.area === swamp?.id);
-    expect(regions).toHaveLength(18);
+    expect(regions).toHaveLength(23);
     expect(regions.every((region) => region.terrain === "marsh")).toBe(true);
     const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
     const graph = new CityGraph(world, content);
@@ -261,7 +261,7 @@ describe("Swamp of Sorrows", () => {
     const pool = world.features?.find((feature) => feature.id === "sos_pool_of_tears")!;
     expect(pointInRing(temple.pos, pool.points)).toBe(true);
     expect(pool.holes?.some((island) => pointInRing(temple.pos, island))).toBe(true);
-    expect(graph.neighbours(temple.id).map((edge) => [edge.to, edge.kind])).toEqual([["s_marshtide_watch", "bridge"]]);
+    expect(graph.neighbours(temple.id).map((edge) => [edge.to, edge.kind])).toEqual([["s_marshtide_watch", "bridge"], ["s_pool_of_tears", "bridge"]]);
     expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(6);
   });
 });
@@ -273,7 +273,7 @@ describe("Redridge Mountains", () => {
     const area = world.areas.find((item) => item.id === "a_region_26");
     expect(area?.name).toBe("Redridge Mountains");
     const regions = world.regions.filter((region) => region.area === area?.id);
-    expect(regions).toHaveLength(20);
+    expect(regions).toHaveLength(27);
     // Red hills everywhere but the fields south of the lake.
     expect(new Set(regions.map((region) => region.terrain))).toEqual(new Set(["redridge", "farmland"]));
     const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
@@ -318,7 +318,7 @@ describe("Burning Steppes", () => {
     const area = world.areas.find((item) => item.id === "a_region_17");
     expect(area?.name).toBe("Burning Steppes");
     const regions = world.regions.filter((region) => region.area === area?.id);
-    expect(regions).toHaveLength(24);
+    expect(regions).toHaveLength(34);
     expect(regions.every((region) => region.terrain === "volcanic")).toBe(true);
 
     const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
@@ -346,7 +346,7 @@ describe("Blasted Lands", () => {
     const area = world.areas.find((item) => item.id === "a_region_30_ii");
     expect(area?.name).toBe("Blasted Lands");
     const regions = world.regions.filter((region) => region.area === area?.id);
-    expect(regions).toHaveLength(21);
+    expect(regions).toHaveLength(28);
     expect(new Set(regions.map((region) => region.terrain))).toEqual(new Set(["blasted", "tainted"]));
     const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
     const graph = new CityGraph(world, content);

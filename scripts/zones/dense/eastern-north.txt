@@ -1,0 +1,299 @@
+# a_unnumbered_island | Isle of Quel'Danas | redridge | -
+The Dead Scar|r|50,52|plague|Pas czarnej ziemi po przemarszu nieumarłych, na którym nic nie wschodzi.
+Sun's Reach Sanctum|t|36,34|redridge|Odzyskana kaplica z kryształem, który znów świeci.
+Sun's Reach Armory|w|52,30|redridge|Kamienny arsenał z rzędami złotych glewii.
+Shattered Sun Staging Area|c|58,66|redridge|Namioty wojsk szykujących szturm na płaskowyż.
+Greengill Village|c|78,46|redridge|Chaty murloków trzymanych na łańcuchach.
+Silver Covenant Pavilion|c|30,56|redridge|Biało-niebieski pawilon z widokiem na port.
+Quel'Delar's Rest|t|24,40|redridge|Miecz wbity w kamień i świeże kwiaty dookoła.
+Sunwell Outer Gate|w|40,22|redridge|Złota brama z runami zakazu.
+Terrace of Two Suns|t|64,36|redridge|Taras, na którym słońce odbija się w wodzie dwa razy.
+Quel'Danas Shoals|c|82,66|redridge|Płycizny pełne kłódek po dawnych tratwach.
+
+# a_unnumbered_north | Eversong Woods | redridge | -
+The Dead Scar North|r|54,42|plague|Czarna blizna biegnąca od bram stolicy na południe.
+Ruins of Silvermoon|r|44,22|redridge|Zachodnia część miasta, w której wciąż stoją puste wieże.
+Shining Dawn Crossing|x|50,38|redridge|Skrzyżowanie traktów przy złotej kapliczce słońca.
+Sunstrider Falthrien Academy|t|24,12|redridge|Szkoła magów na wyspie, dziś pełna zbłąkanych uczniów.
+Shrine of Dath'Remar|t|30,18|redridge|Pomnik założyciela królestwa z wiecznym ogniem.
+Burning Crystals|m|32,10|redridge|Pole zielonych kryształów, które nigdy nie stygną.
+Farstrider Lookout|w|66,52|redridge|Platforma łuczników w koronie złotego drzewa.
+The Scorched Grove|r|40,82|plague|Zwęglony las z drzewcami, które oszalały od popiołu.
+Runestone Shan'dor|r|58,84|redridge|Kamień runiczny strzegący południowej granicy.
+Goldenbough Pass|x|28,66|redridge|Wąskie przejście pod łukiem ze złotych gałęzi.
+Golden Strand|c|22,58|redridge|Plaża z rozbitymi skrzyniami i nagami wśród fal.
+The Living Wood|l|46,76|redridge|Las, w którym drzewa zmieniają miejsce po zmroku.
+Azurebreeze Coast|c|84,44|redridge|Wschodni brzeg o piasku drobnym jak mąka.
+Zeb'Watha|v|82,72|redridge|Trollowa osada nad wodospadem, z bębnami słyszanymi w nocy.
+Zeb'Tela|v|76,80|redridge|Druga wioska trolli, strzegąca przejścia na północ.
+Tor'Watha|r|88,60|redridge|Ruiny warowni trolli porośnięte złotym bluszczem.
+Sunsail Dock|p|18,46|redridge|Pomosty z kadłubami jachtów czekających na żagle.
+Elrendar Crossing|x|56,90|redridge|Most nad rzeką, przy którym kończy się złoty las.
+Lake Elrendar|c|74,88|redridge|Jezioro z trollami na jednym brzegu i elfami na drugim.
+Silvermoon Orchard|f|62,30|farmland|Sady dostarczające miastu słodkie owoce przez cały rok.
+Embaran's Glade|f|36,52|redridge|Polana hodowców jastrzębiostrusi.
+Stillwhisper Vineyards|f|68,66|farmland|Rzędy winorośli na jedwabny trunek dworu.
+Sunstrider Strand|p|12,92|forest|Południowy brzeg z łodziami o czerwonych żaglach.
+Amani Watchpost|r|91,90|hills|Trollia strażnica z kamieniem ofiarnym.
+
+# a_region_2 | Ghostlands | tainted | -
+The Dead Scar South|r|40,40|plague|Blizna przecinająca krainę na dwoje.
+Isle of Tribulations|t|10,16|forest|Wysepka, na której młodzi strażnicy zdają próbę.
+Sanctum of the Ley|t|34,30|tainted|Mała świątynia na przecięciu linii mocy.
+Ley-Line Nexus|t|52,30|tainted|Węzeł magii, nad którym unoszą się kamienie.
+Underlight Mines|m|32,82|hills|Kopalnia opanowana przez gnolle.
+Shalandis Isle|c|10,54|forest|Wyspa z obozem zwiadowców nocnych elfów.
+An'daroth|r|34,46|tainted|Magiczna latarnia ustawiona przez szpiegów.
+An'owyn|r|58,68|tainted|Porzucona strażnica z runami wygaszonymi od środka.
+Lake Elrendar Shore|c|74,16|forest|Bagnisty brzeg pełen widmowych dębów.
+Zeb'Sora|v|80,22|forest|Wioska trolli na wschodnim brzegu jeziora.
+Zeb'Tula|r|90,40|forest|Trollowe ruiny przytulone do gór.
+Ziggurat of Whispers|r|56,86|plague|Schodkowa piramida, z której płynie zielony dym.
+Zul'Aman Causeway|x|78,58|hills|Kamienna droga pod maskami bogów trolli.
+Windrunner Strand|c|12,34|tainted|Szary brzeg z wrakiem elfiego okrętu.
+Farstrider Mistwatch|w|66,30|tainted|Platforma nad mgłą, z której widać Dead Scar.
+Goldenmist Meadow|f|26,20|farmland|Dawne pastwiska, na których trawa posiwiała.
+Hollow of Amani|c|90,66|hills|Wąwóz z klatkami na wielkie rysie.
+Nerubian Tunnel|m|46,90|plague|Korytarz wykuty pajęczymi nogami, prowadzący pod góry.
+Amani Foothills|r|85,94|hills|Zarośnięte tarasy pod murami trollich miast.
+Bleeding Shore|c|24,63|tainted|Brzeg, na którym piana ma kolor rdzy.
+
+# a_region_3 | Eastern Plaguelands | plague | -
+Plaguewood Tower|w|18,30|plague|Czwarta wieża traktu, osaczona grzybami.
+The Infectis Scar|r|38,66|plague|Rów pełen żółtej piany i pędraków.
+Pestilent Scar|r|64,60|plague|Rozpadlina, z której czołgają się czerwie.
+Zul'Mashar Foothold|c|70,14|forest|Przyczółek trolli pod północną ścianą gór.
+Mossflayer Village|r|62,20|forest|Wieś leśnych trolli zmienionych w nieumarłych.
+Lake Blackwood Isle|c|52,34|plague|Wysepka z samotnym ogniskiem.
+Hearthvale Farm|f|46,58|plague|Spalone gospodarstwo z jednym zielonym drzewem.
+Pyrox Hill|c|12,72|hills|Wzgórze, z którego widać oba kraje zarazy.
+Fungal Hollow|l|30,42|plague|Zagłębienie z grzybami wyższymi niż chaty.
+Scarlet Basecamp|c|78,80|hills|Obóz fanatyków w czerwonych tabardach.
+Tyr's Bay|p|88,82|plague|Zatoka z nabrzeżem czerwonych krzyżowców.
+Scarlet Enclave Gate|w|92,74|hills|Zamknięta brama do ostatniego bastionu krucjaty.
+New Avalon Orchard|f|84,70|plague|Sad, w którym owoce rosną obok świeżych grobów.
+Light's Shield Tower|w|74,66|hills|Biała baszta z dzwonem ostrzegającym kaplicę.
+Quel'Lithien Pass|x|44,12|plague|Przełęcz na północ, strzeżona przez elfy wygnańców.
+Terrorweb Tunnel|m|24,18|plague|Tunel oblepiony pajęczyną grubą jak lina.
+Gahrron's Folly|m|56,46|plague|Szyb zalany śluzem, porzucony w pół zmiany.
+Fallen Hero's Rest|t|8,60|plague|Mogiła rycerza, który broni jej po śmierci.
+Ix'lar's Domain|r|66,72|plague|Gniazdo nerubianina w wapiennej jamie.
+Eastwall Gate|x|60,38|plague|Rozbita brama na trakcie do Stratholme.
+Stratholme Service Gate|w|40,22|plague|Boczne wejście do miasta, przez które wożono zboże.
+Northdale Chapel|t|78,42|plague|Kaplica z zamurowanymi oknami.
+Death's Breach|r|94,58|plague|Rampa, na której szkolono rycerzy śmierci.
+The Weeping Orchard|f|22,56|plague|Jabłonie płaczące żółtym sokiem.
+Zul'Mashar Cliffs|r|97,24|plague|Trollie platformy wiszące nad morzem.
+Mereldar Shallows|f|69,93|plague|Rybackie chaty, w których nikt nie zarzuca sieci.
+Scarlet Tannery|f|81,97|plague|Garbarnia zakonu, wciąż pilnowana.
+Crossroads Gallows|r|45,79|plague|Szubienica przy trakcie z nieczytelną tabliczką.
+
+# a_region_4 | Western Plaguelands | plague | -
+The Weeping Farm|f|64,54|plague|Opuszczona zagroda z ciągle zapaloną lampą.
+Dalson's Orchard|f|44,40|plague|Szpalery grusz za spaloną oborą.
+Mardenholde Keep|w|40,20|hills|Kamienna twierdza nad doliną Hearthglen.
+Hearthglen Mine|m|52,18|hills|Kopalnia srebra na potrzeby krucjaty.
+Redpine Dell|l|48,28|forest|Sosnowy jar zajęty przez gnolle.
+Andorhal Silos|f|36,68|plague|Spichlerze, od których zaczęła się plaga.
+Darrowmere Lake|c|62,74|plague|Jezioro o wodzie gładkiej jak szkło.
+Scholomance Causeway|x|70,78|plague|Grobla prowadząca do szkoły nekromantów.
+The Menders' Stead|t|56,62|plague|Namioty druidów leczących glebę łopata po łopacie.
+Felstone Mill|l|30,56|plague|Wiatrak mielący już tylko kurz.
+Thondroril Falls|c|76,52|plague|Kaskada pieniąca się na granicy krain.
+Scarlet Watchpost|w|58,34|plague|Drewniana wieża z obserwatorem w czerwieni.
+Sorrow's Edge Cemetery|r|52,82|plague|Nagrobki sięgające aż do brzegu jeziora.
+Plague Cauldron Road|x|46,58|plague|Rozdroże, z którego widać dym czterech kotłów.
+Northridge Hollow|l|7,83|plague|Gnijący las na skraju śnieżnych gór.
+
+# a_region_5 | Tirisfal Glades | tainted | -
+Monastery Graveyard|r|84,28|tainted|Cmentarz przed bramami klasztoru, pełen dzwonków na sznurkach.
+Night Web's Hollow|m|18,54|tainted|Kopalnia oddana pająkom wraz z górnikami.
+Scarlet Palisade|w|26,64|tainted|Ostrokół najbardziej upartych krzyżowców.
+Faol's Rest|t|70,36|tainted|Grób arcybiskupa pod samotnym drzewem.
+Whispering Gardens|f|78,36|tainted|Klasztorne ogrody, w których szepczą zakapturzone postacie.
+Vandermar Tavern|v|50,40|tainted|Karczma, w której gospodarz nie zauważył własnej śmierci.
+Gunther's Retreat|r|70,46|tainted|Chata uczonego nekromanty na wysepce.
+Scythemaw Cave|m|10,40|tainted|Jaskinia nietoperzy nad morzem.
+Ruins of Lordaeron|r|60,62|tainted|Zburzone przedmieścia dawnej stolicy królestwa.
+Undercity Sewers|m|52,68|tainted|Wylot kanałów z zielonkawą wodą.
+Sylvan Crossing|x|46,54|tainted|Skrzyżowanie traktów z wiszącą klatką.
+Tirisfal Pumpkin Farm|f|38,50|farmland|Dynie rosnące mimo braku słońca.
+Shadow Grave|r|30,58|tainted|Krypta, z której budzą się nowi poddani królowej.
+Ferren's Mill|l|22,42|farmland|Młyn wodny z kołem stojącym od lat.
+Zeppelin Tower|w|60,54|tainted|Drewniana wieża, do której cumują sterowce.
+Rotbrain Encampment|c|32,72|tainted|Obóz tych, którzy odrzucili drugą szansę.
+Tirisfal Lakeshore|c|66,18|marsh|Mokry brzeg z łodziami dnem do góry.
+Tirisfal Hollow|l|10,86|forest|Polana, na której kiedyś spotykali się strażnicy świata.
+Western Tirisfal Beach|c|3,66|tainted|Szara plaża pełna murloczych namiotów.
+Scarlet Harbor|p|93,5|tainted|Port zakonu ukryty za klasztorem.
+The Hollow Orchard|f|46,88|tainted|Jabłonie bez liści, za to z owocami.
+Bulwark Trench|w|97,48|tainted|Okop naprzeciw skażonych ziem.
+
+# a_region_6 | The Hinterlands | forest | -
+Hiri'watha Research Station|t|32,58|forest|Namioty alchemików badających trollowe kadzie.
+Stormfeather Outpost|w|58,46|hills|Gniazda gryfów na skalnym zębie.
+Wildhammer Keep|w|16,46|hills|Sala tronowa krasnoludów wykuta w głowie orła.
+Quel'Danil Falls|c|34,42|forest|Wodospad za leśną chatą elfów.
+Zun'watha|r|24,68|forest|Kamienne ołtarze trolli z rodu Vilebranch.
+Shaol'watha|r|74,54|forest|Wschodnia wioska trolli wokół wysokiego totemu.
+Bogen's Ledge|m|38,70|hills|Jaskinia ze śluzami w zielonych kałużach.
+Jintha'Alor Lower City|v|60,78|forest|Najniższy taras miasta trolli, głośny od bębnów.
+The Verdant Fields|f|20,56|plains|Łąki krasnoludzkich hodowców owiec.
+Featherbeard's Hovel|f|28,48|forest|Chata starego jeźdźca i jego ślepego gryfa.
+Hunter Rise|c|68,30|forest|Wzgórze z rusztowaniami na skóry.
+Seradane Pools|t|52,20|enchanted|Zielone rozlewiska pod drzewem snów.
+Overlook Beach|c|82,72|forest|Wąska plaża pod klifem.
+Raventusk Watch|w|76,72|forest|Drewniana strażnica trolli nad zejściem na plażę.
+Owlbeast Thicket|l|46,54|forest|Gęstwina ze śladami pazurów na każdym pniu.
+Whiskey Slough|f|44,40|forest|Zagłębienie z ukrytym bimbrownikiem.
+Hinterland Pass|x|10,60|hills|Droga w dół, ku Hillsbrad.
+Seradane Cliffs|w|90,23|forest|Klif z sygnałowym ogniem dla gryfów.
+Witherbark Terrace|r|80,35|forest|Kamienne schody trolli zarośnięte paprocią.
+Alterac Divide|c|13,78|hills|Obóz tropicieli na granicy śniegu.
+
+# a_region_4_ii | Silverpine Forest | tainted | -
+Forsaken High Command|c|62,14|tainted|Czarne namioty dowództwa z mapami na stołach.
+Forsaken Rear Guard|w|44,18|tainted|Zapora z ostrych pali nad morzem.
+Lordamere Lake|c|70,30|tainted|Mglisty brzeg z pomostami na wpół w wodzie.
+Fenris Keep|r|82,28|hills|Dwór na wyspie zajęty przez gnolle i wilkołaki.
+Dawning Isles|c|74,20|forest|Skrawki lądu, na których murloki suszą sieci.
+The Decrepit Ferry|x|58,38|tainted|Prom, którego przewoźnik wciąż czeka na monetę.
+The Shining Strand|c|64,44|tainted|Brzeg o piasku świecącym w księżycu.
+The Forsaken Front|r|50,78|tainted|Pas okopów pod wielkim murem.
+The Battlefront|r|40,70|tainted|Pobojowisko z porzuconymi machinami.
+Rutherwood Estate|f|66,58|farmland|Dworek z zarośniętym labiryntem z żywopłotu.
+Dalaran Watch|w|74,56|hills|Baszta magów pilnująca pustego krateru.
+Bite of Gilneas Shore|c|30,60|tainted|Skalisty brzeg, o który biją zimne fale.
+Lumber Mill of Pyrewood|l|56,70|forest|Tartak, w którym pracują tylko w dzień.
+Silverpine Crossroads|x|50,46|tainted|Rozdroże pod zardzewiałym drogowskazem.
+Wolf's Run|c|42,54|forest|Jar, w którym wycie niesie się przez całą noc.
+Skittering Cavern|m|40,14|tainted|Jama z pajęczyną zamiast stropu.
+Coastal Pinewood|l|14,85|forest|Sosny pochylone od morskiego wiatru.
+
+# a_region_5_ii | Hillsbrad Foothills | plains | -
+Darrowmere Pastures|f|40,46|farmland|Pastwiska z owcami, które przywykły do wojny.
+Southpoint Tower|w|18,46|hills|Wieża przy wejściu w dolinę, przechodząca z rąk do rąk.
+Eastpoint Tower|w|76,50|hills|Baszta obserwacyjna nad traktem do Arathi.
+Hillsbrad Town Hall|v|34,38|plains|Ratusz ze spaloną księgą mieszkańców.
+Nethander Mill|l|66,58|plains|Tartak nad strumieniem.
+Purgation Isle|r|24,88|hills|Wyspa wygnańców pełna niespokojnych duchów.
+Durnholde Pits|r|84,42|hills|Areny, na których więziono orków.
+Corrahn's Dagger|c|52,20|hills|Kamienny kolec na drodze do gór.
+The Uplands|c|62,16|hills|Wrzosowiska z obozem ogrów.
+Sludge Fields|m|30,24|plains|Dawne pola zalane mazią z kadzi alchemików.
+Dun Garok Mine|m|74,70|hills|Szyb pod krasnoludzką twierdzą.
+Misty Shore|c|42,72|plains|Zamglony brzeg z suszącymi się sieciami.
+Southshore Orchards|f|56,76|farmland|Jabłonie za portowymi domami.
+
+# a_region_9 | Arathi Highlands | savanna | -
+Stromgarde Lower City|v|24,72|hills|Zrujnowana dzielnica, o którą walczą trzy bandy.
+Drywhisker Gorge|m|84,38|hills|Wąwóz koboldów z tysiącem świec.
+Drywhisker Cave|m|90,48|hills|Jama z wydrapanymi na ścianach planami.
+Boulderfist Outpost|c|34,48|hills|Kamienne szałasy ogrów na wzgórzu.
+Circle of Outer Binding|t|62,70|savanna|Pierścień głazów trzymający żywioł w ryzach.
+Witherbark Caverns|m|70,84|savanna|Groty z kamiennymi maskami trolli.
+Thandol Valley|x|44,82|hills|Dolina przed wielkim mostem.
+The Tower of Arathor|w|20,30|hills|Samotna wieża pierwszych królów ludzi.
+Northfold Pastures|f|36,32|farmland|Pola z grobami osadników przy płocie.
+Arathi Lumber Yard|l|50,28|savanna|Plac z ociosanymi pniami, każdy z innym cechem.
+Arathi Quarry|q|58,42|hills|Kamieniołom, z którego powstał Stromgarde.
+Arathi Gold Mine|m|28,56|hills|Złota żyła, przez którą nigdy nie będzie tu pokoju.
+Highland Stables|f|46,58|savanna|Stajnie z końmi dla obu stron, za tę samą cenę.
+Newstead|v|54,60|farmland|Niedawno odbudowana wioska z jednym dzwonem.
+Hammerfall Dock|c|88,26|savanna|Pomost dawnych obozów jenieckich.
+The Drowned Reef|r|10,84|savanna|Zatopione wieże widoczne przy odpływie.
+Go'Shek Pastures|f|68,54|savanna|Zagrody wilków obok pól rzepy.
+Eastwind Shore|p|91,84|hills|Łodzie wyciągnięte wysoko na trawę.
+Thoradin's Rampart|w|26,6|hills|Odcinek pradawnego muru z bramą.
+
+# a_region_27_ii | Gilneas | hills | -
+Allen Farmstead|f|28,40|farmland|Gospodarstwo z otwartą piwnicą, w której ktoś się ukrywa.
+Wahl Cottage|f|40,58|farmland|Chatka z trzema kotami i jednym kapeluszem.
+Grandma Wahl's Orchard|f|44,66|farmland|Jabłka zbierane, choć za płotem czai się wilk.
+Tal'doren|t|58,58|forest|Ukryte w pniu sanktuarium druidów sierpa.
+Tempest Bay|p|70,76|hills|Zatoka z nocnymi elfami, które przybyły na ratunek.
+Koroth's Den|m|32,62|hills|Leże ogra, który ukradł sztandar.
+Bradshaw Mill|l|24,58|forest|Młyn nad rzeką z zerwaną groblą.
+Rutsak's Guard|w|64,40|hills|Strażnica przy drodze do dworu.
+Hayward Fishery|p|22,70|hills|Rybacy, którzy przeprawili pół kraju.
+Greymane Court|w|72,34|hills|Dziedziniec z posągami królów w deszczu.
+Livery Outpost|c|52,36|hills|Stajnia pocztowa ze zniszczonym dyliżansem.
+Blackwald Crypts|r|50,72|tainted|Grobowce, w których wiszą maski z wilczej skóry.
+Northern Headlands Mine|m|44,22|hills|Szyb tuż pod wielkim murem.
+Duskhaven Chapel|t|36,50|hills|Kaplica z uchem przyłożonym do morza.
+Aderic's Repose|r|56,24|hills|Królewski cmentarz na wzgórzu.
+Queen's Reach|c|14,50|hills|Przylądek z latarnią morską bez światła.
+Eastern Headland|w|96,37|hills|Latarnia nad zatoką topielców.
+
+# a_region_28 | Gilneas City | hills | -
+Greymane Prison|w|30,30|hills|Loch, z którego wypuszczono więźniów do walki.
+Military District|w|62,30|hills|Koszary z rzędami armat na dziedzińcu.
+Cathedral Quarter|t|46,48|hills|Katedra z witrażem wilka i księżyca.
+Merchant Square|v|58,60|hills|Bruk, na którym spotkano pierwszego wilkołaka.
+The Rebel Cellars|r|28,66|hills|Piwnice pełne prochu i ulotek.
+
+# a_region_13 | Twilight Highlands | hills | -
+Bastion of Twilight|M|34,76|blasted|Czarna cytadela kultystów z kryształem na szczycie.
+Dragonmaw Pass|x|42,48|hills|Przełęcz z totemami ze smoczych szczęk.
+Dragonmaw Hold|w|62,56|hills|Kamienna sala orków w skalnym zboczu.
+The Maw of Madness|r|76,18|volcanic|Dziura w ziemi, która mówi po imieniu.
+Iso'rath's Pit|r|70,12|volcanic|Paszcza potwora z zębami wielkości ludzi.
+Wyrms' Bend|c|28,26|hills|Dolina, w której smoki ścierają się w powietrzu.
+Weeping Wound|r|34,18|volcanic|Szczelina sącząca fioletowe światło.
+The Twilight Citadel Gate|w|42,80|blasted|Obsydianowa brama z czterema strażnikami żywiołów.
+Kirthaven Brewery|f|58,16|farmland|Browar, od którego zaczyna się każde wesele klanów.
+Dunwald Homestead|f|52,64|hills|Rodzinne domostwo dawnego klanu.
+Dunwald Market Row|r|48,70|hills|Zburzone stragany z beczkami.
+Elementium Depths|m|40,62|volcanic|Kopalnia czarnego kruszcu, który jęczy pod kilofem.
+Black Breach Overlook|w|64,32|hills|Półka skalna nad bitwą smoków.
+Slithering Cove|p|72,40|hills|Zatoczka z żaglami w kolorze krwi.
+Highland Forest|l|46,34|forest|Ostatni nietknięty las klanów.
+The Krazzworks|q|78,16|hills|Goblińskie warsztaty zbudowane z rur i odwagi.
+Verrall Delta|f|62,44|farmland|Rozlewiska, na których rybacy łapią łososie.
+Verrall River Bridge|x|56,40|hills|Kamienny most z ósemką wyrytą na filarze.
+Ruins of Drakgor|r|24,60|hills|Stare fundamenty orkowej twierdzy.
+Glopgut's Warren|m|30,56|hills|Jama ogrów z całym zapasem skradzionych krów.
+Dragonmaw Corral|c|56,76|hills|Zagrody dla spętanych smocząt.
+Tor's Bluff|c|76,62|hills|Klif z ogniskiem zwiadu.
+Obsidian Shore|c|96,51|volcanic|Czarny piasek pod kultystycznymi żaglami.
+Highland Spring Vale|f|43,3|hills|Pastwiska dzikich krasnoludów.
+Wildhammer Crag|w|9,37|mountains|Skalne gniazdo zwiadowców na gryfach.
+Thundermar Heath|c|12,12|hills|Wrzosowisko z namiotami łowców smoków.
+
+# a_region_11 | Wetlands | marsh | -
+Bluegill Reef|c|10,34|marsh|Rafa z chatami na palach.
+Baradin Bay|p|10,64|marsh|Zatoka ze skrzydłami rozbitego statku.
+The Lost Fleet|r|16,18|marsh|Rząd wraków, na których palą się latarnie duchów.
+Saltspray Glen|l|28,18|marsh|Dolinka z dinozaurami i sosnami.
+Slabchisel's Survey|q|50,28|marsh|Namioty mierniczych i słupki z chorągiewkami.
+Dragonmaw Gates|w|78,44|hills|Zamknięta brama ku górom Grim Batol.
+The Raptor Nests|c|66,36|marsh|Gniazda wyłożone piórami i dzwonkami.
+Dun Modr Causeway|x|46,14|marsh|Trakt z porzuconymi beczkami ciemnych krasnoludów.
+Swiftgear Station|q|32,46|marsh|Gnomia stacja na podmokłym nasypie.
+Menethil Marsh Farm|f|20,50|marsh|Pole ryżu pod białym murem.
+Satyrs' Moor|r|38,58|marsh|Torfowisko z rogatymi śladami.
+Angerfang Quarry|q|56,54|hills|Kamieniołom orków, który udaje obóz drwali.
+Greenwarden's Bog|t|60,44|marsh|Zielony krąg kamieni, wokół którego błoto nie sięga kostek.
+Ironbeard's Grove|l|44,36|marsh|Sosny zasadzone dla poległego bohatera.
+Thandol Undercroft|m|48,8|hills|Korytarze w filarach wielkiego mostu.
+Dun Algaz Tunnels|m|56,84|hills|Trzy tunele z posągami krasnoludów.
+Grim Batol Pass|x|82,58|mountains|Ścieżka, na której zbroje rdzewieją w jeden dzień.
+Arathi Gulf Shore|c|94,8|marsh|Podmokły brzeg pełen murloczych bębnów.
+Twilight Marches|c|88,94|hills|Pagórki na drodze ku smoczym górom.
+Dun Algaz Bluffs|w|31,83|mountains|Krasnoludzka baszta nad tunelami.
+Northern Reedbeds|f|75,11|marsh|Łąki trzciny koszonej na dachy.
+
+# a_alterac | Alterac Mountains | snow | -
+The Headland|w|38,52|snow|Skalny cypel z obozem syndykatu.
+Slaughter Hollow|r|46,60|snow|Kotlina z grobami bez imion.
+Crushridge Hold|c|52,42|snow|Górna dzielnica zajęta przez ogry.
+Misty Shore Camp|c|28,34|snow|Zimny brzeg jeziora z parą nad wodą.
+Dun Baldar|w|62,14|snow|Krasnoludzka twierdza w zaśnieżonej dolinie.
+Frostwolf Keep|w|70,58|snow|Drewniany zamek klanu mroźnych wilków.
+Coldtooth Mine|m|64,46|snow|Kopalnia, o którą bije się dwóch dowódców.
+Irondeep Mine|m|72,24|snow|Szyb troggów z rudą srebra.
+Stonehearth Outpost|w|66,34|snow|Bunkier z jednym oknem i dwoma strzelcami.
+Snowfall Graveyard|r|58,30|snow|Cmentarz pośrodku pola bitwy.
+Iceblood Garrison|w|76,42|snow|Garnizon z sztandarami sztywnymi od lodu.
+Winterax Hold|r|80,62|snow|Jaskinie lodowych trolli w południowej ścianie.
+Dandred's Orchard|f|20,24|hills|Ostatnie drzewa owocowe pod linią śniegu.

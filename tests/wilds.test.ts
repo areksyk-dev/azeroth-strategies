@@ -15,6 +15,7 @@ const data = (world = "continent-1"): GameData => {
   const content = load<ContentDef>("content/base.json");
   content.research = load<ResearchDef>("content/technologies.json");
   content.wilds = load<WildsDef>("content/wilds.json");
+  content.wilds.monsters.push(...load<WildsDef>("content/wilds-places.json").monsters);
   return { world: ensureCities(migrateWorld(load<unknown>(`worlds/${world}.json`))), content, scenario: load<ScenarioDef>(`scenarios/${world}.json`) };
 };
 const me = "f_crown";

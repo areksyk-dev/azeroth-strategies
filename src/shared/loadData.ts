@@ -24,11 +24,12 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [content, campaign, research, wilds, diplomacy, naval] = await Promise.all([
+  const [content, campaign, research, wilds, places, diplomacy, naval] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
     json<WildsDef>("content/wilds.json"),
+    json<Pick<WildsDef, "monsters">>("content/wilds-places.json"),
     json<DiplomacyDef>("content/diplomacy.json"),
     json<NavalDef>("content/naval.json"),
   ]);
@@ -38,7 +39,7 @@ export async function loadGameData(params = new URLSearchParams(location.search)
   content.naval = naval;
   content.diplomacy = diplomacy;
   content.research = research;
-  content.wilds = wilds;
+  content.wilds = { ...wilds, monsters: [...wilds.monsters, ...places.monsters] };
   let world: WorldDef;
   if (params.get("world") === "editor" && localStorage.getItem(LOCAL_WORLD_KEY)) {
     world = ensureCities(migrateWorld(JSON.parse(localStorage.getItem(LOCAL_WORLD_KEY)!)));

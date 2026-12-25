@@ -1,0 +1,170 @@
+# a_region_29 | Tol Barad | tainted | -
+East Spire|w|70,34|hills|Wieża, o którą zaczyna się każda bitwa.
+West Spire|w|28,34|hills|Popękana baszta z wyrzutnią kamieni.
+South Spire|w|48,78|tainted|Najniższa z trzech wież, otoczona wodą.
+Slagworks Furnace|q|22,62|barren|Piece, które nigdy nie wygasły.
+D-Block|r|60,44|tainted|Skrzydło więzienia, którego strażnicy nie liczą więźniów.
+Baradin Courtyard|x|46,44|tainted|Dziedziniec z rozdeptanymi sztandarami.
+Forgotten Hill|r|66,70|tainted|Cmentarzysko więźniów z numerami zamiast imion.
+Barad Marsh|c|34,78|tainted|Mokradło pełne krokodyli z obrożami.
+Tol Barad Breakwater|p|82,48|tainted|Falochron z zatopionych łodzi więziennych.
+Warden's Orchard|f|56,22|hills|Zdziczały sad naczelnika.
+Prisoner's Leap|w|6,84|tainted|Ruina z żelazną bramą zwróconą ku morzu.
+
+# a_region_30 | Tol Barad Peninsula | hills | -
+Farseer's Bluff|t|54,16|hills|Kamienny krąg z widokiem na burze.
+Forgotten Barracks|r|44,52|tainted|Koszary, w których wciąż słychać apel.
+Wellson Cannery|f|84,66|hills|Przetwórnia ryb z beczkami po sam dach.
+Rustberg Bandit Den|c|24,42|hills|Obóz dezerterów w skalnym załomie.
+
+# a_region_1_base | Dun Morogh | snow | -
+New Tinkertown|v|24,34|snow|Gnomie miasteczko z baraków i dźwigów, obok straconej stolicy.
+Frostmane Front|c|32,62|snow|Okopy w śniegu naprzeciw trolli.
+Coldridge Mine|m|30,86|snow|Pierwsza kopalnia każdego młodego krasnoluda.
+Frostmane Hovel|m|16,84|snow|Jaskinie trolli nad doliną.
+Ironband's Compound|w|76,44|snow|Magazyn prochu za solidną palisadą.
+Chill Breeze Valley|c|34,52|snow|Dolina, w której wiatr śpiewa w lodowych soplach.
+Shimmer Ridge Caves|m|38,34|snow|Groty błękitnego lodu z lodowymi trollami.
+Ice Claw Den|c|50,46|snow|Barłogi białych niedźwiedzi pod granią.
+Thunderbrew Distillery|f|58,64|snow|Karczma i browar o najcieplejszym kominku w górach.
+The Grizzled Hollow|l|48,54|snow|Zagłębienie z wendigo wyjącymi na wiatr.
+Gnomeregan Reclamation Camp|c|16,46|snow|Obóz gnomów w maskach, z zielonym światłem w tle.
+Frostmane Retreat|c|28,70|snow|Ostatnie ogniska klanu białych trolli.
+Loading Room|q|14,38|snow|Rampa kolejki z wagonikami porzuconymi w alarmie.
+Ironforge Stoneworks|q|58,26|mountains|Tarasy kamieniarzy pod samą górą.
+Old Ironforge Gate|r|74,30|mountains|Zamurowane wejście do pierwszej stolicy krasnoludów.
+Helm's Bed Ice Camp|c|94,56|snow|Dziury w lodzie i wędkarze w futrach.
+The Tundrid Cave|m|54,82|snow|Jama troggów pod białymi wzgórzami.
+Dun Morogh Pass|x|44,80|snow|Trakt między ścianami śniegu wyższymi od wozu.
+Ammarund Lodge|l|66,70|snow|Chata myśliwych z trofeami na każdej belce.
+Frozen Reach|c|10,58|snow|Zamarznięte wybrzeże z uwięzionym statkiem.
+Bouldercrag's Watch|w|84,38|mountains|Kamienna strażnica olbrzyma, którego rzadko widać.
+Hammerfoot Farm|f|68,52|snow|Zagroda, w której kozy śpią w kuchni.
+Ironforge Tram Works|q|72,24|mountains|Warsztaty podziemnej kolei do Stormwind.
+Stormpike Trail|x|56,40|snow|Szlak zaopatrzenia na północ, znaczony czerwonymi chorągwiami.
+Icefist Heights|r|13,11|snow|Skalne tarasy z wymarłą osadą trolli.
+Frostwind Strand|c|40,6|snow|Skuty lodem brzeg z foczymi legowiskami.
+Hammerspine Peak|m|94,19|mountains|Stary szyb w najwyższym zboczu.
+Snowblind Shore|c|3,26|snow|Plaża, na której śnieg nigdy nie topnieje.
+Northern Watchfort|w|54,8|snow|Kamienny fort pilnujący drogi od morza.
+Whitefang Forest|l|27,11|snow|Las wilków o futrze jak szron.
+Steamvent Plateau|q|46,21|snow|Gorące szczeliny, przy których grzeją się gnomy.
+Khaz Mountain Gate|x|97,36|mountains|Zasypana brama na wschodnią stronę gór.
+
+# a_region_14 | Loch Modan | hills | -
+Ironwing Cavern|m|68,20|hills|Kryjówka troggów za wodospadem.
+North Gate Pass|x|22,14|mountains|Brama w górach na śnieżną stronę.
+South Gate Pass|x|22,66|mountains|Tunel z rzędem krasnoludzkich lamp.
+Stoutlager Inn|v|40,44|hills|Karczma z najdłuższą ladą w górach.
+The Farstrider Trail|x|76,58|forest|Ścieżka łowców znaczona nacięciami na korze.
+Loch Fishing Village|p|54,36|hills|Domki na palach nad cofniętą wodą.
+Mo'grosh Caverns|m|76,16|hills|Jama ogrów z kotłem na trzy barany.
+Ironband's Camp|c|66,66|hills|Namioty archeologów z tablicami w skrzyniach.
+Stonesplinter Quarry|q|30,80|hills|Kamieniołom, który troggowie wzięli za świątynię.
+Loch Drained Bed|r|48,54|plains|Odsłonięte dno z wrakami i kośćmi wielkich ryb.
+Twilight Landing|c|60,28|forest|Obóz kultystów, którzy pękli wielką tamę.
+Valley Watch Bunker|w|24,72|mountains|Bunkier z ciężką kuszą na dachu.
+Hillgrove Farm|f|36,30|plains|Pola jęczmienia na miejscowe piwo.
+Thelsamar Mill|l|38,60|forest|Tartak pracujący na potrzeby tamy.
+Eastern Loch Heights|w|96,91|mountains|Wieża z widokiem na suche ziemie.
+
+# a_region_15 | Searing Gorge | volcanic | -
+Iron Summit|w|38,70|volcanic|Szczyt z dzwonem bractwa żelaza.
+Grimesilt Outhouse|r|64,60|volcanic|Drewniana budka z najdziwniejszym listem w górach.
+Blackrock Gorge|x|32,84|volcanic|Wąwóz schodzący ku czarnej górze.
+The Slag Bridges|x|48,46|volcanic|Wiszące mosty nad kopalnią w kraterze.
+Searing Obsidian Field|q|26,52|volcanic|Pole szkła ostrego jak brzytwa.
+Dark Iron Smelter|m|54,58|volcanic|Huty ciemnych krasnoludów buchające sadzą.
+Kaolin Ridge|c|74,44|volcanic|Grań z obozem poszukiwaczy.
+Ember Spider Caves|m|66,28|volcanic|Groty pająków, które tkają rozżarzoną nić.
+Suntara's Grave|t|84,22|volcanic|Kopiec z zardzewiałym lampionem i kamiennym psem.
+Twilight Cinder Shrine|t|42,28|volcanic|Kapliczka kultu ognia, wciąż ciepła.
+Fire-Gut Shelf|c|50,80|volcanic|Półka skalna z obozem ogrów.
+Molten Overlook|w|60,76|volcanic|Punkt widokowy nad rzeką lawy.
+Lathoric's Post|w|18,38|volcanic|Czarna baszta pilnująca kopalni.
+Eastern Slag Heaps|q|92,55|volcanic|Hałdy żużlu wyższe od domów.
+
+# a_region_16 | Badlands | barren | -
+Scar of the Worldbreaker|r|44,54|volcanic|Rozoraną ziemię wypełnia dymiąca lawa.
+Dragon's Mouth|v|22,56|barren|Kopalniane miasteczko z karczmą w wagonie.
+Fuselight|q|62,38|barren|Gobliński warsztat pod wielką lampą.
+Fuselight-by-the-Sea|p|90,38|barren|Nabrzeże, na które wozi się śrubki.
+Bloodwatcher Point|w|52,46|barren|Obóz jeźdźców smoków z czerwonym proporcem.
+New Kargath Stables|f|14,42|savanna|Zagrody wilków przed murami twierdzy.
+Lethlor Whelp Nests|c|82,58|barren|Rozpadlina pełna smoczych skorup.
+Tomb of the Watchers|r|40,18|hills|Kamienne posągi dawnych strażników za zapieczętowanym progiem.
+Dustbelch Grotto|m|30,72|barren|Grota ogrów wysypana kośćmi kojotów.
+Crumbling Fossil Beds|q|56,66|barren|Szkielety gadów wystające z urwiska.
+Hidden Coyote Spring|f|68,64|savanna|Jedyne źródło na dzień drogi.
+Badlands Rock Quarry|q|34,40|barren|Szare tarasy z klinami wbitymi w skałę.
+Redstone Mesa|w|74,24|barren|Płaskowyż z wieżą zwiadowczą.
+Rhea's Hollow|t|78,72|barren|Kryjówka smoczycy, która chroniła jedno jajo.
+Eastern Dust Trail|x|60,54|barren|Rozwidlenie szlaków przy czaszce wołu.
+
+# a_region_17 | Burning Steppes | volcanic | -
+Blackrock Depths|M|34,64|volcanic|Podziemne miasto ciemnych krasnoludów pod górą.
+Altar of Ancient Flame|t|57,48|volcanic|Kamienny krąg, w którym popiół układa się w litery.
+Black Drake Roost|r|46,28|volcanic|Czarne skały pokryte łuskami.
+Dreadmaul Warrens|m|78,38|volcanic|Tunele ogrów cuchnące siarką.
+Skullstone Pit|r|14,68|volcanic|Dół z czaszkami ułożonymi w piramidę.
+Charred Trade Post|c|28,64|volcanic|Spalony kram, przy którym wciąż wiszą ceny.
+Firegut Hovels|c|90,44|volcanic|Szałasy ogrów, w których pali się zawsze dwa ogniska.
+Ashwalker Spring|f|72,69|volcanic|Gorące źródło z czystą wodą wśród popiołu.
+Obsidian Shelf|q|58,30|volcanic|Czarne tarasy, z których tnie się ostrza.
+Searing Drop|x|40,48|volcanic|Zejście w dół ku bramom góry.
+
+# a_region_26 | Redridge Mountains | redridge | -
+Lake Everstill|c|32,62|redridge|Pomosty nad jeziorem z czerwonym odbiciem gór.
+Camp Everstill|c|56,56|redridge|Obóz komandosów za linią wroga.
+Shalewind Post|w|80,34|redridge|Punkt obrony na wejściu do kanionu.
+Keeshan's Post|c|60,66|redridge|Ukryte ognisko żołnierza, który nie przegrywa.
+Blackrock Warcamp|c|72,40|redridge|Namioty orków przy taranach.
+Lakeshire Vineyard|f|14,46|farmland|Winorośl na tarasach nad miastem.
+Galardell Quarry|q|94,40|redridge|Kamieniołom nad doliną trolli.
+
+# a_region_25 | Swamp of Sorrows | marsh | -
+Pool of Tears|t|76,42|marsh|Jezioro nad zatopioną świątynią.
+Itharius's Cave|m|10,64|marsh|Pieczara zielonego smoka udającego wędrowca.
+Stonard Beast Pens|f|34,64|marsh|Zagrody z krokodylami dla łowców.
+Marshtide Shipwreck|r|94,30|marsh|Rozłupany kadłub z rosnącym w nim drzewem.
+Dreamer's Bough|l|68,68|marsh|Korzenie śpiącego smoka oplecione mgłą.
+
+# a_region_28_ii | Deadwind Pass | barren | -
+Beggar's Gallows|r|30,40|barren|Rząd szubienic na poboczu traktu.
+Karazhan Cellars|m|42,78|barren|Odwrócona wieża schodząca w głąb ziemi.
+Deadman's Vineyard|f|54,70|barren|Suche pędy, z których ktoś wciąż robi wino.
+
+# a_region_30_ii | Blasted Lands | blasted | -
+Okril'lon Hold|w|40,30|blasted|Twierdza orków z rzędami włóczni na wałach.
+Bloodmaul Quarry|q|56,8|blasted|Kamieniołom ogrów o czerwonych ścianach.
+Tainted Forest|l|34,84|tainted|Las, w którym pnie poruszają się za plecami.
+Nethergarde Mines|m|66,8|blasted|Kopalnie zaopatrujące zamek w kryształ.
+Shattershore Beachhead|c|94,50|blasted|Plaża z lejami po salwach z okrętów.
+Serpent's Spine|r|52,60|blasted|Skalna grań w kształcie kręgosłupa.
+Felstorm Point|w|84,76|blasted|Cypel, nad którym pioruny są zielone.
+
+# a_region_28_iii | Stranglethorn Vale | jungle | -
+Fort Livingston|w|52,66|jungle|Palisada poszukiwaczy na skraju dżungli.
+Nek'mani Wellspring|t|35,66|jungle|Święte źródło trolli, zdobyte przez nagi.
+Bambala|v|66,24|jungle|Wioska trolli, którzy wybrali rozmowę zamiast włóczni.
+Balia'mah Altar|t|78,8|jungle|Krwawe schody w cieniu paproci.
+Zul'Mamwe|r|78,28|jungle|Siedziba klanu kanibali na wschodnim brzegu rzeki.
+Zuuldaia Ruins|r|30,28|jungle|Zatopione schody przy zachodnim brzegu.
+Bloodsail Compound|c|34,72|jungle|Obóz piratów w czerwonych chustach.
+Tkashi Wellspring|c|40,28|jungle|Rozlewisko z krokodylami i liliami.
+Kal'ai Clearing|l|50,40|jungle|Wyrąb zarastający szybciej, niż go wycinają.
+Gromgol Burial Ground|r|28,14|jungle|Totemy nad mogiłami pierwszych żołnierzy.
+Venture Oil Rig|q|18,16|jungle|Platforma wiertnicza na palach w morzu.
+Explorers' League Digsite|q|68,42|jungle|Odkrywka z linami i zapisaną mapą.
+Skull Isle Lookout|w|30,84|jungle|Skała w kształcie czaszki z lunetą na czubku.
+Bay Smugglers' Cave|m|44,84|jungle|Jaskinia, do której wpływa się tylko o przypływie.
+Panther Ridge|c|42,46|jungle|Grzbiet, na którym ślady kotów są większe od dłoni.
+Tiger Hollow|c|56,56|jungle|Dolina z pułapkami, zwykle pustymi.
+Crystal Shore|p|58,80|jungle|Wschodnia plaża z małą przystanią.
+Spirit Den|t|82,20|jungle|Kamienny krąg na ofiary dla duchów.
+Raptor Bluff|c|72,34|jungle|Gniazda drapieżnych jaszczurów nad urwiskiem.
+Verdant Cliffs|c|97,52|jungle|Wschodni brzeg z opuszczonymi pułapkami.
+Westfall Shoals|c|4,5|jungle|Piaszczysty przylądek pełen łupin krabów.
+Naga Cascade|t|93,33|jungle|Wodospad w dżungli z wężowymi posągami.
+Mosh'Ogg Backwoods|l|82,60|jungle|Gęstwina z ogrzymi ścieżkami.
+The Eastern Terraces|r|86,47|jungle|Schody, które nie prowadzą już donikąd.

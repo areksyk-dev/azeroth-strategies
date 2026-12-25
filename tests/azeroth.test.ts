@@ -6,6 +6,7 @@ import { ensureCities } from "../src/core/geo/cities";
 import { pointInRing } from "../src/core/geo/geometry";
 import { Engine } from "../src/core/sim/engine";
 import { fromSave, toSave } from "../src/core/sim/save";
+import type { WildsDef } from "../src/core/data/wilds";
 import type { GameData, WorldDef } from "../src/core/data/types";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
@@ -16,6 +17,7 @@ const campaign = async (id: string, player?: string): Promise<GameData> => {
     wilds: load<GameData["content"]["wilds"]>("content/wilds.json"), diplomacy: load<GameData["content"]["diplomacy"]>("content/diplomacy.json"),
     research: load<GameData["content"]["research"]>("content/technologies.json"),
   };
+  content.wilds!.monsters.push(...load<WildsDef>("content/wilds-places.json").monsters);
   return { world: ensureCities(world), content, scenario: player ? { ...scenario, playerFaction: player } : scenario };
 };
 
@@ -97,4 +99,20 @@ describe("saves of a single continent", () => {
       expect(engine.state.worldId).toBe("azeroth");
     });
   }
+});
+
+describe("dense lands", () => {
+  it("no land of the two continents is left thin", () => {
+    // The fewest subregions a land may have; the small ones are islands, one city, a mountain pass.
+    const small: Record<string, number> = { "Gilneas City": 10, "Tol Barad Peninsula": 8, "Tol Barad": 18, "Isle of Quel'Danas": 18, Moonglade: 13, "Deadwind Pass": 14, "Swamp of Sorrows": 23, "Azuremyst Isle": 23, "Loch Modan": 24, Westfall: 20 };
+    for (const file of ["continent-1", "kalimdor"]) {
+      const w = load<WorldDef>(`worlds/${file}.json`), names = new Set<string>();
+      for (const a of w.areas ?? []) {
+        const n = w.regions.filter((r) => r.area === a.id).length;
+        if (n) expect(n, a.name).toBeGreaterThanOrEqual(small[a.name] ?? 24);
+      }
+      for (const s of w.settlements) (expect(names.has(s.name), s.name).toBe(false), names.add(s.name));
+      for (const r of w.regions) expect(w.settlements.filter((s) => s.region === r.id).length, r.id).toBeGreaterThan(0);
+    }
+  });
 });
