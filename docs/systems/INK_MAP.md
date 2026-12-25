@@ -1,12 +1,18 @@
 # Rysunkowa mapa obu kontynentów
 
-Styl z map Elwynn, Westfall i Duskwood obowiązuje na całej mapie (styl domyślny `pencil`). Trzy starsze atlasy (`PencilAtlases.tsx`, pliki SVG) zostają bez zmian; resztę gra rysuje sama z danych świata.
+Styl z map Elwynn, Westfall i Duskwood obowiązuje na całej mapie (styl domyślny `pencil`). Trzy starsze atlasy (`PencilAtlases.tsx`) zostają bez zmian; resztę gra rysuje sama z danych świata. To jedyny wygląd mapy geograficznej kontynentów: dawne style (widok z lotu ptaka, teren w skali, klasyczny atlas) zostały usunięte.
+
+Gra nie czyta atlasów SVG na mapie świata (trwało to wiele sekund), tylko gotowe kwadraty WebP z `public/art/atlases/tiles/`: najpierw mały podgląd, potem ostre kwadraty. Po każdej zmianie pliku SVG albo `src/game/map/pencilAtlases.json` trzeba je narysować od nowa (test `atlas-tiles` o tym przypomina):
+
+```
+NODE_PATH=$(npm root -g) node tools/atlas/raster.mjs
+```
 
 ## Jak to działa
 - `src/game/map/ink/scene.ts` czyta świat i ustala, co gdzie stoi: drogi, rzeki, mosty, pola, miejsca, nazwy, a w wolnych miejscach drzewa, skały i góry. Rośliny nie wchodzą na drogi, wodę ani w miasta. Wynik zależy tylko od położenia, więc sąsiednie kwadraty mapy zawsze do siebie pasują.
 - `paint.ts` maluje jeden kwadrat, `ink.worker.ts` robi to poza głównym wątkiem gry, `InkAtlas.tsx` wybiera kwadraty według kamery: z daleka kilka na cały świat, z bliska małe i ostre. W pamięci zostaje ich ograniczona liczba (mniej na telefonie).
 - Zmiana drogi, miejsca lub terenu w danych świata zmienia mapę bez generowania czegokolwiek.
-- Przeglądarka bez `OffscreenCanvas` pokazuje poza trzema atlasami poprzednią, malowaną mapę.
+- Przeglądarka bez `OffscreenCanvas` pokazuje poza trzema atlasami prostą mapę z kolorami terenu i drogami.
 
 ## Gdzie zmienić wygląd (`ink/styles.ts`)
 - `CLIMATES`: kolor ziemi, drzewa, gęstość lasu, rośliny i skały dla każdego terenu.

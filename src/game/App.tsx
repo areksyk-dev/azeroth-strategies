@@ -6,7 +6,7 @@ import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
 import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
-import { isContinental, MapView, type MapMenu, type MapMode, type MapStyle } from "./map/MapView";
+import { MapView, type MapMenu, type MapMode } from "./map/MapView";
 import { ELWYNN_AREA, ElwynnPencilMap } from "./map/ElwynnPencilMap";
 import type { CameraFocus } from "./map/CameraRig";
 import { ChroniclePanel, ContextMenu, LeftNav, MapModes, Outliner, RealmPanel, RegionPanel, TopBar, UnitPanel } from "./ui/hud";
@@ -33,14 +33,6 @@ import { BattlePrompt, CampaignBattle } from "./battle/CampaignBattle";
 
 /** One quick save per world, so a game in Kalimdor does not replace the one in the Eastern Kingdoms. */
 export const saveKey = (world: string) => (world === "kalimdor" ? "azs.save.quick.kalimdor" : "azs.save.quick");
-// A new key: the engraved atlas became the main map style, so earlier choices start over from it.
-const MAP_STYLE_KEY = "azs.map.style.v2";
-
-function storedMapStyle(): MapStyle {
-  try { const v = localStorage.getItem(MAP_STYLE_KEY); return v === "atlas" || v === "aerial" || v === "scenic" ? v : "pencil"; }
-  catch { return "pencil"; }
-}
-
 export function App({ data: rawData, save: initialSave }: { data: GameData; save?: SaveFile }) {
   // A world drawn in the editor may not match the shipped scenario: fall back to a sandbox start.
   const { data, notice } = useMemo(() => {
@@ -71,7 +63,6 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
   const [tradePartner, setTradePartner] = useState<Id>();
   const [mode, setMode] = useState<MapMode>("terrain");
-  const [mapStyle, setMapStyle] = useState<MapStyle>(storedMapStyle);
   const [focus, setFocus] = useState<CameraFocus | undefined>(() => {
     // The map opens over the realm its scenario was written for; anyone else is taken home.
     if (client.state.player === (data.scenario.originalPlayer ?? data.scenario.playerFaction)) return undefined;
@@ -223,11 +214,6 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   const engine = client.view;
   /** A window of the raid to read, unlike an army that only stands at a door. */
   const raidTalk = !!raidNow && !!(raidNow.run.story || raidNow.run.report || raidNow.run.answer), raidOpen = raidTalk && raidLater !== raidNow!.key;
-  const changeMapStyle = (style: MapStyle) => {
-    setMapStyle(style);
-    setMode("terrain");
-    try { localStorage.setItem(MAP_STYLE_KEY, style); } catch { /* The current session can still switch styles. */ }
-  };
   const openAlert = (target: CampaignAlertTarget) => {
     setAlertPanel((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
     if (target.type === "deeps") focusCity(target.city);
@@ -272,7 +258,6 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
         state={state}
         engine={engine}
         mode={mode}
-        mapStyle={mapStyle}
         selected={selected}
         focus={focus}
         regional={regional}
@@ -385,10 +370,8 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
       {battle && <TestBattle data={data} engine={engine} city={battle} onClose={() => { setBattle(null); if (location.hash === "#bitwa") history.replaceState(null, "", location.pathname + location.search); }} />}
       {menu && (
         <GameMenu
-          mapStyle={isContinental(data.world) ? mapStyle : undefined}
           data={data}
           realm={state.player}
-          onMapStyle={changeMapStyle}
           onElwynnMap={canOpenElwynn ? () => setElwynnOpen(true) : undefined}
           onClose={() => setMenu(false)}
           onQuickSave={() => save(false)}
