@@ -11,7 +11,7 @@ Wszystkie progi to **moc armii** (`Engine.armyPower`, ta sama liczba ⚔ co w pa
 - Na miejscu: jeśli armie właściciela w mieście mają moc ≥ bandy, napad jest odparty. W przeciwnym razie bandyci zabierają 15% złota i żywności (max 60 każdego), a miasto przez 3 mies. produkuje 50%. Udany napad wzmacnia bandę o 60.
 
 ## Rzadkie potwory
-Tabela niżej obejmuje pierwsze dziewięć regionów. Reszta Eastern Kingdoms i Kalimdor (razem 276 potworów i 42 dungeony) jest w `wilds.json`; liczby według regionu podaje [CONTINENTS.md](CONTINENTS.md). Każdy region ma potwory, ale tylko w części podregionów.
+Tabela niżej obejmuje pierwsze dziewięć regionów. Reszta Eastern Kingdoms i Kalimdor (razem 276 potworów i 84 dungeony) jest w `wilds.json`; liczby według regionu podaje [CONTINENTS.md](CONTINENTS.md). Każdy region ma potwory, ale tylko w części podregionów.
 
 Każdy podregion Elwynn Forest, Westfall, Duskwood, Redridge, Burning Steppes, Blasted Lands, Deadwind Pass, Swamp of Sorrows i Stranglethorn Vale ma 1–3 rzadkie potwory; im dalej od stolicy startowej, tym silniejsze (siły w tabeli są sprzed strojenia w [BOSSES.md](BOSSES.md), aktualne podaje `wilds.json`). Wrogie (czerwona czaszka) blokują założenie posterunku w swoim miejscu; neutralne (żółta łapa) tylko tam żyją. Armia stojąca w miejscu atakuje je w prawdziwej bitwie, a po zwycięstwie zawsze czeka wydarzenie. Zasady bossów, mniejszych przeciwników i przebudzeń: [BOSSES.md](BOSSES.md).
 

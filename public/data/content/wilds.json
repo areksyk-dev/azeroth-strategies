@@ -14281,6 +14281,3586 @@
           ]
         }
       ]
+    },
+    {
+      "id": "d_echo_ridge",
+      "name": "Echo Ridge Mine",
+      "city": "s_echo_ridge_mine",
+      "description": "Górnicy z opactwa oddali kopalnię koboldom bez walki. Mówią, że echo zaczęło tam odpowiadać, zanim ktoś się odezwał.",
+      "level": 1,
+      "stories": 3,
+      "tags": [
+        "mine",
+        "cave"
+      ],
+      "value": 60,
+      "stages": [
+        {
+          "id": "d_echo_ridge_1",
+          "phase": 1,
+          "title": "Pierwsze echo",
+          "text": "Echo odpowiada wam innym głosem i pyta, po co przyszliście.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "d_echo_ridge_2",
+          "phase": 2,
+          "title": "Kantyna",
+          "text": "Koboldy zjadły zapasy górników, a potem spisały, co było smaczne. Lista jest krótka.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_echo_ridge_3",
+          "phase": 2,
+          "title": "Sztolnia świec",
+          "text": "Tysiąc świec pali się w jednym korytarzu. Ktoś musi je wszystkie zapalać.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_echo_ridge_4",
+          "phase": 3,
+          "title": "Zapadnięty tor",
+          "text": "Tor kończy się nad dziurą, a na dole ktoś ustawił wózki w równym rządku.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "ore": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_echo_ridge_5",
+          "phase": 4,
+          "title": "Nadzorca Ogarek",
+          "text": "Największy kobold nosi na głowie świecznik i uważa się za właściciela góry.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 40,
+                "ore": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_jasperlode",
+      "name": "Jasperlode Mine",
+      "city": "s_jasperlode_mine",
+      "description": "Pająki wprowadziły się, gdy skończyło się złoto. Z zewnątrz widać tylko białe nitki, które ciągną się aż do drogi.",
+      "level": 2,
+      "stories": 3,
+      "tags": [
+        "mine",
+        "cave",
+        "wild"
+      ],
+      "value": 85,
+      "stages": [
+        {
+          "id": "d_jasperlode_1",
+          "phase": 1,
+          "title": "Biały próg",
+          "text": "Pajęczyna w wejściu jest gruba jak płótno i ktoś zrobił w niej drzwi.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12
+            }
+          ]
+        },
+        {
+          "id": "d_jasperlode_2",
+          "phase": 2,
+          "title": "Wiszące buty",
+          "text": "Pod stropem wiszą buty, każdy osobno. Kilka jest nowych.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jasperlode_3",
+          "phase": 2,
+          "title": "Żyła jaspisu",
+          "text": "Czerwony kamień prześwituje przez pajęczynę jak węgiel przez popiół.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jasperlode_4",
+          "phase": 3,
+          "title": "Kołysanka",
+          "text": "Coś w ciemności stuka ośmioma nogami w równym rytmie, jakby usypiało młode.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "d_jasperlode_5",
+          "phase": 4,
+          "title": "Prządka",
+          "text": "Matka gniazda zeszła do was sama. Na grzbiecie nosi kilof wbity tam przed laty.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45,
+                "goods": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_frostmane_caves",
+      "name": "Frostmane Caves",
+      "city": "s_frostmane_hold",
+      "description": "Lodowe trolle wycięły w górze sale tak zimne, że ognisko pali się w nich na niebiesko.",
+      "level": 2,
+      "stories": 3,
+      "tags": [
+        "cave",
+        "wild",
+        "cult"
+      ],
+      "value": 85,
+      "stages": [
+        {
+          "id": "d_frostmane_caves_1",
+          "phase": 1,
+          "title": "Niebieski ogień",
+          "text": "Przy ognisku siedzi wartownik i śpi z otwartymi oczami.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12
+            }
+          ]
+        },
+        {
+          "id": "d_frostmane_caves_2",
+          "phase": 2,
+          "title": "Suszarnia skór",
+          "text": "Skóry rozwieszono jak zasłony. Za trzecią ktoś oddycha.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_frostmane_caves_3",
+          "phase": 2,
+          "title": "Lodowe rzeźby",
+          "text": "Trolle rzeźbią w lodzie swoich wrogów. Dwie rzeźby są podobne do was.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_frostmane_caves_4",
+          "phase": 3,
+          "title": "Kocioł na dziesięciu",
+          "text": "Zupa kipi. Pachnie dobrze i nikt nie chce wiedzieć dlaczego.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_frostmane_caves_5",
+          "phase": 4,
+          "title": "Zimny wódz",
+          "text": "Wódz wstaje z lodowego tronu, a tron wstaje razem z nim.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45,
+                "mana": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_banethil",
+      "name": "Ban'ethil Barrow Den",
+      "city": "s_banethil_hollow",
+      "description": "Druidzi zeszli tu spać na sto lat. Obudzili się nie wszyscy, a ci, którzy śpią, śnią coraz głośniej.",
+      "level": 2,
+      "stories": 3,
+      "tags": [
+        "wild",
+        "cave"
+      ],
+      "value": 85,
+      "stages": [
+        {
+          "id": "d_banethil_1",
+          "phase": 1,
+          "title": "Szept śpiących",
+          "text": "Śpiący mówią przez sen wszyscy naraz, każdy co drugie słowo.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 12
+            }
+          ]
+        },
+        {
+          "id": "d_banethil_2",
+          "phase": 2,
+          "title": "Futro na wieszaku",
+          "text": "Na korzeniu wisi niedźwiedzia skóra. Właściciel wyszedł z niej dawno temu.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_banethil_3",
+          "phase": 2,
+          "title": "Lunatyk",
+          "text": "Jeden z druidów chodzi we śnie i podlewa kamienie. Niektóre kiełkują.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_banethil_4",
+          "phase": 3,
+          "title": "Zarośnięta półka",
+          "text": "Korzenie objęły półkę z księgami i trzymają ją jak dziecko zabawkę.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_banethil_5",
+          "phase": 4,
+          "title": "Zły sen",
+          "text": "Czyjś koszmar wyszedł z głowy śpiącego i szuka nowej.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 35,
+                "mana": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_skull_rock",
+      "name": "Skull Rock Caverns",
+      "city": "s_skull_rock",
+      "description": "Z daleka skała patrzy na morze pustymi oczodołami. Nocą w jednym z nich pali się światło.",
+      "level": 3,
+      "stories": 4,
+      "tags": [
+        "cave",
+        "cult",
+        "fire"
+      ],
+      "value": 105,
+      "stages": [
+        {
+          "id": "d_skull_rock_1",
+          "phase": 1,
+          "title": "Lewe oko",
+          "text": "Wejście przez lewy oczodół jest wąskie i ciepłe od czyjegoś oddechu.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 14
+            }
+          ]
+        },
+        {
+          "id": "d_skull_rock_2",
+          "phase": 2,
+          "title": "Kaptury na kołkach",
+          "text": "Na kołkach wisi sześć kapturów. Siódmy kołek jest pusty.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_skull_rock_3",
+          "phase": 2,
+          "title": "Krąg z popiołu",
+          "text": "Popiół ułożył się w znak, którego nie da się zadeptać.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_skull_rock_4",
+          "phase": 3,
+          "title": "Skrzynka na datki",
+          "text": "Kultyści płacą składki. Skrzynka jest ciężka i źle przymocowana.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_skull_rock_5",
+          "phase": 4,
+          "title": "Głos w szczęce",
+          "text": "Kapłan przemawia z wnętrza skalnej szczęki. Szczęka zaczyna się zamykać.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45,
+                "mana": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_agamand_crypts",
+      "name": "Crypts of Agamand Mills",
+      "city": "s_agamand_mills",
+      "description": "Rodzina młynarzy leży pod wiatrakiem w porządku starszeństwa. Skrzydła kręcą się tylko wtedy, gdy ktoś z nich wstaje.",
+      "level": 3,
+      "stories": 4,
+      "tags": [
+        "crypt"
+      ],
+      "value": 105,
+      "stages": [
+        {
+          "id": "d_agamand_crypts_1",
+          "phase": 1,
+          "title": "Skrzypiące skrzydła",
+          "text": "Wiatr ucichł, a wiatrak przyspiesza.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 14
+            }
+          ]
+        },
+        {
+          "id": "d_agamand_crypts_2",
+          "phase": 2,
+          "title": "Rodzinna galeria",
+          "text": "W niszach stoją portrety. Z jednego ktoś wyszedł i zostawił ramy.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_agamand_crypts_3",
+          "phase": 2,
+          "title": "Pusta trumna",
+          "text": "Trumna jest zaścielona jak łóżko, a kołdra jeszcze ciepła.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_agamand_crypts_4",
+          "phase": 3,
+          "title": "Kłótnia za ścianą",
+          "text": "Dwóch braci kłóci się o spadek. Obaj nie żyją od lat.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_agamand_crypts_5",
+          "phase": 4,
+          "title": "Pani młyna",
+          "text": "Matka rodu prosi, żebyście wytarli buty, i sięga po laskę.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 50,
+                "food": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_mortwake",
+      "name": "Mortwake's Tower",
+      "city": "s_mortwakes_tower",
+      "description": "Mag kupił wieżę na uboczu, żeby nikt nie zadawał mu pytań. Od roku nie zadaje ich nawet listonosz.",
+      "level": 4,
+      "stories": 4,
+      "tags": [
+        "arcane",
+        "crypt"
+      ],
+      "value": 130,
+      "stages": [
+        {
+          "id": "d_mortwake_1",
+          "phase": 1,
+          "title": "Sterta listów",
+          "text": "Listy leżą pod drzwiami od roku. Ostatni zaczyna się od słowa „uciekaj”.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mortwake_2",
+          "phase": 2,
+          "title": "Służba z kości",
+          "text": "Szkielet w fartuchu ściera kurz i kłania się każdemu, kto wejdzie.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 16
+            }
+          ]
+        },
+        {
+          "id": "d_mortwake_3",
+          "phase": 2,
+          "title": "Pracownia",
+          "text": "Na stole leży coś, co mag prawie skończył. Porusza palcami.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mortwake_4",
+          "phase": 3,
+          "title": "Piwniczka",
+          "text": "Butelki są podpisane imionami zamiast roczników.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 14
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mortwake_5",
+          "phase": 4,
+          "title": "Niedokończone dzieło",
+          "text": "Mag został częścią własnego dzieła i bardzo chciałby je dokończyć.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 50,
+                "mana": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_stockade",
+      "name": "The Stockade",
+      "city": "s_stormwind",
+      "description": "Więzienie pod kanałami miasta. Strażnicy oddali klucze od środka i twierdzą, że to była zamiana.",
+      "level": 6,
+      "stories": 5,
+      "tags": [
+        "keep"
+      ],
+      "value": 170,
+      "stages": [
+        {
+          "id": "d_stockade_1",
+          "phase": 1,
+          "title": "Zamiana ról",
+          "text": "Więźniowie noszą mundury straży i proszą was o przepustkę.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 16
+            }
+          ]
+        },
+        {
+          "id": "d_stockade_2",
+          "phase": 2,
+          "title": "Wspólna sala",
+          "text": "Na ścianie wydrapano sto planów ucieczki. Dziewięćdziesiąt dziewięć przekreślono.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stockade_3",
+          "phase": 2,
+          "title": "Magazyn dowodów",
+          "text": "Skonfiskowane rzeczy leżą na półkach z numerkami, a numerki się nie zgadzają.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 25,
+                "goods": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stockade_4",
+          "phase": 3,
+          "title": "Cela bez okna",
+          "text": "Ktoś siedzi tu dobrowolnie i nie chce wyjść, dopóki nie skończy książki.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 14
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stockade_5",
+          "phase": 4,
+          "title": "Król ostatniej celi",
+          "text": "Przywódca buntu zrobił sobie tron z prycz i koronę z łańcucha.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 55,
+                "influence": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_windrunner_spire",
+      "name": "Windrunner Spire",
+      "city": "s_windrunner_spire",
+      "description": "Smukła iglica nad morzem należała do rodu łuczników. Dziś wiatr gra w niej na pustych kołczanach.",
+      "level": 6,
+      "stories": 5,
+      "tags": [
+        "keep",
+        "crypt",
+        "arcane"
+      ],
+      "value": 170,
+      "stages": [
+        {
+          "id": "d_windrunner_spire_1",
+          "phase": 1,
+          "title": "Schody na wietrze",
+          "text": "Wiatr zepchnął barierkę do morza i próbuje z wami tego samego.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 16
+            }
+          ]
+        },
+        {
+          "id": "d_windrunner_spire_2",
+          "phase": 2,
+          "title": "Sala strzelców",
+          "text": "Strzały wciąż trafiają w tarcze, choć nikt nie strzela.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "wood": 15,
+                "gold": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_windrunner_spire_3",
+          "phase": 2,
+          "title": "Trzy pokoje",
+          "text": "Trzy pokoje dla trojga rodzeństwa. W jednym ktoś czeka na powrót reszty.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 14
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_windrunner_spire_4",
+          "phase": 3,
+          "title": "Zatopiona przystań",
+          "text": "Pod iglicą cumują łodzie duchów i co wieczór sprawdzają cumy.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_windrunner_spire_5",
+          "phase": 4,
+          "title": "Kapitan straży",
+          "text": "Kapitan wciąż broni iglicy, tylko już nie pamięta, przed kim.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 55,
+                "mana": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_ironband",
+      "name": "Ironband's Excavation",
+      "city": "s_ironbands_excavation",
+      "description": "Kopacze trafili na posadzkę starszą niż góra nad nią. Od tego dnia kopią już tylko od wewnątrz.",
+      "level": 6,
+      "stories": 5,
+      "tags": [
+        "temple",
+        "machine",
+        "mine"
+      ],
+      "value": 170,
+      "stages": [
+        {
+          "id": "d_ironband_1",
+          "phase": 1,
+          "title": "Porzucone łopaty",
+          "text": "Łopaty leżą równo, jakby wszyscy wyszli na obiad trzy lata temu.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "stone": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_ironband_2",
+          "phase": 2,
+          "title": "Mozaika",
+          "text": "Mozaika pokazuje dzisiejszy obóz widziany z góry, z waszymi namiotami.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_engineering": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_ironband_3",
+          "phase": 2,
+          "title": "Kamienny listonosz",
+          "text": "Mały konstrukt nosi pustą tacę od drzwi do drzwi i czeka na podpis.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 18
+            }
+          ]
+        },
+        {
+          "id": "d_ironband_4",
+          "phase": 3,
+          "title": "Rowek na monetę",
+          "text": "Drzwi mają rowek na monetę, ale monety z tamtych czasów ważą po sto funtów.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 28
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_ironband_5",
+          "phase": 4,
+          "title": "Nocny stróż",
+          "text": "Posąg w rogu odkłada latarnię i pyta o godzinę zamknięcia.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45,
+                "research_engineering": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_vector_coil",
+      "name": "The Vector Coil",
+      "city": "s_the_vector_coil",
+      "description": "Kawałek statku, który spadł z nieba, wciąż pracuje. Nikt nie wie nad czym.",
+      "level": 6,
+      "stories": 5,
+      "tags": [
+        "machine",
+        "arcane"
+      ],
+      "value": 170,
+      "stages": [
+        {
+          "id": "d_vector_coil_1",
+          "phase": 1,
+          "title": "Szum",
+          "text": "Szum brzmi jak liczenie w dół. Właśnie zaczyna się od nowa.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 18
+            }
+          ]
+        },
+        {
+          "id": "d_vector_coil_2",
+          "phase": 2,
+          "title": "Skrzywiony korytarz",
+          "text": "Korytarz upadł bokiem, więc idzie się po drzwiach.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "ore": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_vector_coil_3",
+          "phase": 2,
+          "title": "Kryształowa komora",
+          "text": "Kryształy grzeją się na widok ludzi i stygną na widok broni.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_vector_coil_4",
+          "phase": 3,
+          "title": "Załoga",
+          "text": "Załoga zostawiła wiadomość, ale każdy z was słyszy w niej co innego.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 14
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_vector_coil_5",
+          "phase": 4,
+          "title": "Operator",
+          "text": "Ktoś dostroił cewkę do własnej głowy i teraz mówi jej głosem.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 50,
+                "mana": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_raven_hill_catacombs",
+      "name": "Raven Hill Catacombs",
+      "city": "s_raven_cemetery",
+      "description": "Cmentarz nie mieści się już nad ziemią. Pod nim biegną korytarze, w których nagrobki mają drzwi.",
+      "level": 7,
+      "stories": 5,
+      "tags": [
+        "crypt",
+        "cult"
+      ],
+      "value": 195,
+      "stages": [
+        {
+          "id": "d_raven_hill_catacombs_1",
+          "phase": 1,
+          "title": "Drzwi w nagrobku",
+          "text": "Na drzwiach wisi kołatka i ktoś odpowiada, gdy zapukacie.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 18
+            }
+          ]
+        },
+        {
+          "id": "d_raven_hill_catacombs_2",
+          "phase": 2,
+          "title": "Rejestr zmarłych",
+          "text": "W rejestrze są nazwiska z przyszłego tygodnia. Jedno właśnie ktoś wymazuje.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 15
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_raven_hill_catacombs_3",
+          "phase": 2,
+          "title": "Kostnica",
+          "text": "Kości poukładano według wzrostu. Brakuje kompletu w waszym rozmiarze.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_raven_hill_catacombs_4",
+          "phase": 3,
+          "title": "Kaplica bez świec",
+          "text": "Ghule śpiewają psalm od tyłu i nieźle trzymają rytm.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 14
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_raven_hill_catacombs_5",
+          "phase": 4,
+          "title": "Szyty olbrzym",
+          "text": "Ktoś zszył największego mieszkańca katakumb z siedmiu mniejszych.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 60,
+                "influence": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_deatholme",
+      "name": "Deatholme",
+      "city": "s_deatholme",
+      "description": "Martwe miasto wyrosło pośród elfich lasów w jedną zimę. Trawa kończy się równo przy jego murach.",
+      "level": 7,
+      "stories": 5,
+      "tags": [
+        "crypt",
+        "cult",
+        "keep"
+      ],
+      "value": 195,
+      "stages": [
+        {
+          "id": "d_deatholme_1",
+          "phase": 1,
+          "title": "Granica trawy",
+          "text": "Po jednej stronie śpiewają ptaki, po drugiej tylko siedzą.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 18
+            }
+          ]
+        },
+        {
+          "id": "d_deatholme_2",
+          "phase": 2,
+          "title": "Warsztat zszywaczy",
+          "text": "Na stołach leżą części z instrukcją i dopiskiem „druga ręka z lewej”.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_deatholme_3",
+          "phase": 2,
+          "title": "Wieża dzwonów",
+          "text": "Dzwon bije bez dźwięku, a ziemia podskakuje przy każdym uderzeniu.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "ore": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_deatholme_4",
+          "phase": 3,
+          "title": "Klatki",
+          "text": "W klatkach siedzą żywi. Proszą cicho, żeby nie obudzić strażnika.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 6
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_deatholme_5",
+          "phase": 4,
+          "title": "Namiestnik zimy",
+          "text": "Namiestnik przyjmuje raporty od trupów i jest niezadowolony z wyników.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 60,
+                "mana": 14
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_rolands_doom",
+      "name": "Roland's Doom",
+      "city": "s_rolands_doom",
+      "description": "Bogaty kupiec wykupił kopalnię, znalazł w niej coś wspaniałego i nikomu nie zdążył powiedzieć, co to było.",
+      "level": 8,
+      "stories": 6,
+      "tags": [
+        "mine",
+        "wild",
+        "cult"
+      ],
+      "value": 215,
+      "stages": [
+        {
+          "id": "d_rolands_doom_1",
+          "phase": 1,
+          "title": "Ostatni bilans",
+          "text": "Księga rachunkowa kończy się w pół słowa i w pół strony.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_rolands_doom_2",
+          "phase": 2,
+          "title": "Ślady łap i butów",
+          "text": "Ślady butów przechodzą w ślady łap po trzech krokach.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "d_rolands_doom_3",
+          "phase": 2,
+          "title": "Podarte ubrania",
+          "text": "Na stercie ubrań leży tuzin ślubnych obrączek.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 20,
+                "goods": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_rolands_doom_4",
+          "phase": 3,
+          "title": "Księżyc pod ziemią",
+          "text": "W najniższej sali świeci księżyc, choć do nieba jest trzysta stóp.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_rolands_doom_5",
+          "phase": 4,
+          "title": "Kupiec",
+          "text": "Właściciel kopalni wciąż jej pilnuje. Garnitur pękł na nim w szwach.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 65,
+                "ore": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_bael_modan",
+      "name": "Bael Modan Excavation",
+      "city": "s_bael_modan",
+      "description": "Krasnoludy wysadziły pół wzgórza, żeby dojść do jednych drzwi. Drzwi się obraziły.",
+      "level": 8,
+      "stories": 6,
+      "tags": [
+        "mine",
+        "machine"
+      ],
+      "value": 215,
+      "stages": [
+        {
+          "id": "d_bael_modan_1",
+          "phase": 1,
+          "title": "Za dużo prochu",
+          "text": "Ktoś policzył ładunki dwa razy. Beczki wciąż stoją przy lampach.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "d_bael_modan_2",
+          "phase": 2,
+          "title": "Winda",
+          "text": "Winda działa tylko w dół i liczy piętra głośno.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_engineering": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_bael_modan_3",
+          "phase": 2,
+          "title": "Obóz przeciwników",
+          "text": "Miejscowi kopią drugi tunel, żeby zasypać pierwszy.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_bael_modan_4",
+          "phase": 3,
+          "title": "Skład części",
+          "text": "Leżą tu części maszyny, której nikt jeszcze nie wymyślił.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "ore": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_bael_modan_5",
+          "phase": 4,
+          "title": "Odźwierny",
+          "text": "Drzwi otworzyły się same. Wyszedł z nich kamienny odźwierny i pokazuje dziurę we wzgórzu.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 55,
+                "research_engineering": 16
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_durnholde",
+      "name": "Dungeons of Durnholde Keep",
+      "city": "s_durnholde_keep",
+      "description": "Twierdza hodowała kiedyś wojowników na arenę. Klatki są otwarte, ale nie wszyscy z nich wyszli.",
+      "level": 9,
+      "stories": 6,
+      "tags": [
+        "keep"
+      ],
+      "value": 240,
+      "stages": [
+        {
+          "id": "d_durnholde_1",
+          "phase": 1,
+          "title": "Zakurzona arena",
+          "text": "Trybuny są puste, a mimo to ktoś klaszcze.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "d_durnholde_2",
+          "phase": 2,
+          "title": "Kuchnia oficerska",
+          "text": "Oficerowie uciekli od stołu. Gulasz spleśniał z godnością.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_durnholde_3",
+          "phase": 2,
+          "title": "Rząd klatek",
+          "text": "W ostatniej klatce ktoś wydrapał alfabet i pierwsze zdanie: „nazywam się”.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_durnholde_4",
+          "phase": 3,
+          "title": "Zbrojownia treningowa",
+          "text": "Tępe miecze, ostre ćwieki i księga zakładów.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_durnholde_5",
+          "phase": 4,
+          "title": "Trener",
+          "text": "Dawny trener wciąż szuka następcy dla swojego mistrza. Ogląda wasze zęby.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 65,
+                "manpower": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_masters_glaive",
+      "name": "Beneath the Master's Glaive",
+      "city": "s_the_masters_glaive",
+      "description": "Miecz wielki jak wieża przebił tu coś, co wciąż próbuje oddychać. Pod ostrzem ktoś wykopał schody.",
+      "level": 9,
+      "stories": 6,
+      "tags": [
+        "cult",
+        "temple"
+      ],
+      "value": 240,
+      "stages": [
+        {
+          "id": "d_masters_glaive_1",
+          "phase": 1,
+          "title": "Pielgrzymi",
+          "text": "Pielgrzymi idą w dół z uśmiechem i nikt nie wraca, żeby opowiedzieć.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "d_masters_glaive_2",
+          "phase": 2,
+          "title": "Rana w ziemi",
+          "text": "Skała jest tu miękka i ciepła. Lepiej się nie opierać.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_masters_glaive_3",
+          "phase": 2,
+          "title": "Szept do wynajęcia",
+          "text": "Szept oferuje każdemu dokładnie to, o czym myślał rano.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_masters_glaive_4",
+          "phase": 3,
+          "title": "Sala tablic",
+          "text": "Tablice piszą się same. Wasze imiona są już w połowie.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_masters_glaive_5",
+          "phase": 4,
+          "title": "Uwięziony puls",
+          "text": "Coś pod ostrzem otwiera powiekę i patrzy na miecz, a potem na was.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 60,
+                "mana": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_althalaxx",
+      "name": "Tower of Althalaxx",
+      "city": "s_tower_of_althalaxx",
+      "description": "Kultyści odbudowali wieżę od góry. Najniższe piętro wciąż czeka na fundamenty.",
+      "level": 10,
+      "stories": 7,
+      "tags": [
+        "cult",
+        "arcane",
+        "fire"
+      ],
+      "value": 260,
+      "stages": [
+        {
+          "id": "d_althalaxx_1",
+          "phase": 1,
+          "title": "Wieża bez dołu",
+          "text": "Schody zaczynają się na wysokości głowy, a niżej jest tylko rusztowanie z cieni.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "d_althalaxx_2",
+          "phase": 2,
+          "title": "Nowicjusze",
+          "text": "Nowicjusze ćwiczą złowrogi śmiech. Jeden z nich ma talent.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_althalaxx_3",
+          "phase": 2,
+          "title": "Szklarnia",
+          "text": "W donicach rosną płomienie. Trzeba je podlewać oliwą.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_althalaxx_4",
+          "phase": 3,
+          "title": "Zakazany regał",
+          "text": "Księgi są przykute łańcuchami i ciągną w waszą stronę.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_althalaxx_5",
+          "phase": 4,
+          "title": "Arcymistrz",
+          "text": "Mistrz kultu nie wstaje z krzesła, bo krzesło ma własne zdanie i skrzydła.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 65,
+                "mana": 18
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_talon_den",
+      "name": "The Talon Den",
+      "city": "s_the_talon_den",
+      "description": "Druidzi w ptasiej postaci mieszkają na skalnych półkach. Dawno zapomnieli, po co im były ręce.",
+      "level": 10,
+      "stories": 7,
+      "tags": [
+        "cave",
+        "wild"
+      ],
+      "value": 260,
+      "stages": [
+        {
+          "id": "d_talon_den_1",
+          "phase": 1,
+          "title": "Gniazdo wartowników",
+          "text": "Trzy głowy odwracają się naraz, każda o pół obrotu za daleko.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "d_talon_den_2",
+          "phase": 2,
+          "title": "Błyskotki",
+          "text": "Ptaki znoszą tu wszystko, co się świeci. Także jeden świecznik z kaplicy.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 35
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_talon_den_3",
+          "phase": 2,
+          "title": "Kładka z piór",
+          "text": "Kładka wygląda na mocną, bo nikt jeszcze jej nie sprawdził.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "wood": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_talon_den_4",
+          "phase": 3,
+          "title": "Uczeń bez skrzydeł",
+          "text": "Uczeń siedzi na krawędzi i udaje, że właśnie miał skoczyć.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_talon_den_5",
+          "phase": 4,
+          "title": "Pierwszy z lotu",
+          "text": "Przywódca stada spada na was z sufitu, bezgłośnie i z otwartym dziobem.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 60,
+                "influence": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_dalaran_crater",
+      "name": "Dalaran Crater",
+      "city": "s_dalaran_crater",
+      "description": "Miasto magów zniknęło i zostawiło po sobie dziurę. Piwnice zostały na miejscu, bo nikt ich nie uprzedził.",
+      "level": 11,
+      "stories": 7,
+      "tags": [
+        "arcane"
+      ],
+      "value": 280,
+      "stages": [
+        {
+          "id": "d_dalaran_crater_1",
+          "phase": 1,
+          "title": "Schody donikąd",
+          "text": "Schody prowadzą w górę do miejsca, gdzie kiedyś był hol. Teraz jest tam deszcz.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 22
+            }
+          ]
+        },
+        {
+          "id": "d_dalaran_crater_2",
+          "phase": 2,
+          "title": "Fioletowa bariera",
+          "text": "Bariera wciąż pilnuje pustki i prosi o legitymację.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_dalaran_crater_3",
+          "phase": 2,
+          "title": "Magazyn ksiąg",
+          "text": "Księgi przeniosły się, a półki uznały, że mogą teraz odpocząć.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_dalaran_crater_4",
+          "phase": 3,
+          "title": "Zgubiony wykład",
+          "text": "Echo wykładu krąży po piwnicach od lat i zbliża się do wniosków.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_dalaran_crater_5",
+          "phase": 4,
+          "title": "Zapomniany golem",
+          "text": "Golem ma polecenie bronić miasta. O przeprowadzce nikt mu nie powiedział.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 70,
+                "mana": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_fire_scar",
+      "name": "Fire Scar Shrine",
+      "city": "s_fire_scar_shrine",
+      "description": "Świątynia księżyca spłonęła i tak już zostało: płonie od pokoleń, bez drewna i bez dymu.",
+      "level": 11,
+      "stories": 7,
+      "tags": [
+        "fire",
+        "cult",
+        "temple"
+      ],
+      "value": 280,
+      "stages": [
+        {
+          "id": "d_fire_scar_1",
+          "phase": 1,
+          "title": "Ogień bez dymu",
+          "text": "Płomień rozstępuje się przed tym, kto nie patrzy mu w środek.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 22
+            }
+          ]
+        },
+        {
+          "id": "d_fire_scar_2",
+          "phase": 2,
+          "title": "Satyrzy przy grze",
+          "text": "Satyrzy grają w kości o cudze cienie. Bank jest pełny.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 35
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_fire_scar_3",
+          "phase": 2,
+          "title": "Nietknięty ołtarz",
+          "text": "Na jednym ołtarzu wciąż leży szron. Ogień go omija.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_fire_scar_4",
+          "phase": 3,
+          "title": "Zwęglone zwoje",
+          "text": "Litery spłonęły, ale wciąż wiszą w powietrzu we właściwej kolejności.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_fire_scar_5",
+          "phase": 4,
+          "title": "Pan pogorzeliska",
+          "text": "Demon grzeje ręce nad świątynią i pyta, czy przynieśliście drewno.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 70,
+                "mana": 18
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_stromgarde",
+      "name": "Vaults of Stromgarde",
+      "city": "s_stromgarde_keep",
+      "description": "Trzy bandy biją się o ruiny na górze. Żadna nie zeszła do krypt, choć każda ma na to swoje wytłumaczenie.",
+      "level": 12,
+      "stories": 8,
+      "tags": [
+        "keep",
+        "crypt"
+      ],
+      "value": 305,
+      "stages": [
+        {
+          "id": "d_stromgarde_1",
+          "phase": 1,
+          "title": "Trzy barykady",
+          "text": "Na każdej barykadzie wisi inna flaga i ta sama szmata.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 22
+            }
+          ]
+        },
+        {
+          "id": "d_stromgarde_2",
+          "phase": 2,
+          "title": "Aleja królów",
+          "text": "Posągi królów stoją twarzą do ściany. Wstydzą się czegoś.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 7
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stromgarde_3",
+          "phase": 2,
+          "title": "Skarbiec z dziurą",
+          "text": "Skarbiec jest zamknięty na siedem zamków i nie ma tylnej ściany.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stromgarde_4",
+          "phase": 3,
+          "title": "Kronika oblężenia",
+          "text": "Ostatni wpis: „pomoc nadejdzie jutro”. Powtórzony czterdzieści razy.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stromgarde_5",
+          "phase": 4,
+          "title": "Wartownik krypt",
+          "text": "Rycerz bez głowy pyta o hasło. Słychać je było ostatnio sto lat temu.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 75,
+                "manpower": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_kurzen_caves",
+      "name": "Caves of Kurzen's Compound",
+      "city": "s_kurzens_compound",
+      "description": "Oddział wszedł do dżungli po lekarstwo, a znalazł nowego boga. Jaskinie za obozem służą mu za koszary.",
+      "level": 12,
+      "stories": 8,
+      "tags": [
+        "wild",
+        "cave",
+        "cult"
+      ],
+      "value": 305,
+      "stages": [
+        {
+          "id": "d_kurzen_caves_1",
+          "phase": 1,
+          "title": "Apel",
+          "text": "Żołnierze stoją na baczność od wczoraj i cicho nucą.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 22
+            }
+          ]
+        },
+        {
+          "id": "d_kurzen_caves_2",
+          "phase": 2,
+          "title": "Szpital polowy",
+          "text": "W szpitalu wszyscy są zdrowi i nikomu nie wolno wyjść.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_kurzen_caves_3",
+          "phase": 2,
+          "title": "Magazyn broni",
+          "text": "Skrzynie z bronią zarosły lianami. Liany nauczyły się obsługi zamków.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "alloys": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_kurzen_caves_4",
+          "phase": 3,
+          "title": "Ścieżka na palach",
+          "text": "Pod kładką płynie coś zielonego i patrzy w górę.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_kurzen_caves_5",
+          "phase": 4,
+          "title": "Pułkownik od proroctw",
+          "text": "Dowódca wydaje rozkazy w języku, którego nie zna, a dżungla je wykonuje.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 70,
+                "influence": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_stoneward_gaol",
+      "name": "Stoneward Gaol",
+      "city": "s_stoneward_gaol",
+      "description": "Zamknięto tu tych, którzy wyli do księżyca. Potem zawyła cała straż.",
+      "level": 13,
+      "stories": 8,
+      "tags": [
+        "keep",
+        "crypt"
+      ],
+      "value": 325,
+      "stages": [
+        {
+          "id": "d_stoneward_gaol_1",
+          "phase": 1,
+          "title": "Pełnia za kratą",
+          "text": "Z każdego okna widać pełnię, z każdego trochę inną.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 24
+            }
+          ]
+        },
+        {
+          "id": "d_stoneward_gaol_2",
+          "phase": 2,
+          "title": "Pokój przesłuchań",
+          "text": "Pytania zapisano kredą, a odpowiedzi pazurami.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 6
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stoneward_gaol_3",
+          "phase": 2,
+          "title": "Szatnia",
+          "text": "Mundury wiszą całe i czyste. Buty stoją pod nimi rozerwane.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stoneward_gaol_4",
+          "phase": 3,
+          "title": "Najgłębsza cela",
+          "text": "W celi siedzi człowiek i błaga, żeby go nie wypuszczać.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stoneward_gaol_5",
+          "phase": 4,
+          "title": "Naczelnik nocy",
+          "text": "Naczelnik czyta regulamin na głos. Z każdym punktem coraz gorzej wymawia słowa.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 75,
+                "influence": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_isildien",
+      "name": "Ruins of Isildien",
+      "city": "s_ruins_of_isildien",
+      "description": "Ogry zamieszkały w bibliotece elfów i czytają książki po swojemu: od najcięższej.",
+      "level": 14,
+      "stories": 8,
+      "tags": [
+        "arcane",
+        "temple"
+      ],
+      "value": 350,
+      "stages": [
+        {
+          "id": "d_isildien_1",
+          "phase": 1,
+          "title": "Ogr przy katalogu",
+          "text": "Ogr układa książki kolorami i bardzo się przy tym stara.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 24
+            }
+          ]
+        },
+        {
+          "id": "d_isildien_2",
+          "phase": 2,
+          "title": "Marmurowa wanna",
+          "text": "W marmurowej wannie gotuje się zupa. Wanna nigdy nie wyglądała lepiej.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_isildien_3",
+          "phase": 2,
+          "title": "Sala luster",
+          "text": "Lustra pokazują salę sprzed upadku. Ktoś z tamtej strony macha.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_isildien_4",
+          "phase": 3,
+          "title": "Uczta głosów",
+          "text": "Duchy elfów cicho narzekają na sąsiadów.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 6
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_isildien_5",
+          "phase": 4,
+          "title": "Mag dwugłowy",
+          "text": "Jedna głowa zna zaklęcia, druga pamięta, dlaczego nie wolno ich używać.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 75,
+                "mana": 22
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_gaping_chasm",
+      "name": "The Gaping Chasm",
+      "city": "s_the_gaping_chasm",
+      "description": "Pustynia ma tu dziurę, z której wychodzą owady. Po zachodzie słońca wchodzą z powrotem i liczą się nawzajem.",
+      "level": 15,
+      "stories": 9,
+      "tags": [
+        "cave",
+        "wild"
+      ],
+      "value": 370,
+      "stages": [
+        {
+          "id": "d_gaping_chasm_1",
+          "phase": 1,
+          "title": "Ruchome piaski",
+          "text": "Piasek zjeżdża w dół równym krokiem, jak pochód.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 24
+            }
+          ]
+        },
+        {
+          "id": "d_gaping_chasm_2",
+          "phase": 2,
+          "title": "Spichlerz",
+          "text": "Rój gromadzi ziarno i jedną karawanę w całości.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_gaping_chasm_3",
+          "phase": 2,
+          "title": "Miodowe sale",
+          "text": "Ściany są słodkie i lepkie. Dwie osoby już sprawdziły.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_gaping_chasm_4",
+          "phase": 3,
+          "title": "Tunel zapachów",
+          "text": "Owady czytają drogę nosem, a wy właśnie zatarliście im mapę.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 28
+            }
+          ]
+        },
+        {
+          "id": "d_gaping_chasm_5",
+          "phase": 4,
+          "title": "Matka roju",
+          "text": "Królowa jest większa niż sala, w której siedzi, więc sala idzie razem z nią.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 80,
+                "food": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_jinthaalor",
+      "name": "Jintha'Alor",
+      "city": "s_jinthaalor",
+      "description": "Miasto na siedmiu tarasach, każdy bliżej nieba i dalej od litości.",
+      "level": 16,
+      "stories": 9,
+      "tags": [
+        "temple",
+        "cult",
+        "wild"
+      ],
+      "value": 390,
+      "stages": [
+        {
+          "id": "d_jinthaalor_1",
+          "phase": 1,
+          "title": "Pierwszy taras",
+          "text": "Bębny liczą wasze kroki i zawsze są o jeden do przodu.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 26
+            }
+          ]
+        },
+        {
+          "id": "d_jinthaalor_2",
+          "phase": 2,
+          "title": "Targ masek",
+          "text": "Każda maska ma swoje imię i cenę. Najtańsza jest wasza.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 40
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jinthaalor_3",
+          "phase": 2,
+          "title": "Zagroda sów",
+          "text": "Wielkie sowy odwracają głowy za ostatnią osobą w szeregu.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jinthaalor_4",
+          "phase": 3,
+          "title": "Krwawa rynna",
+          "text": "Rynna biegnie z góry na dół przez wszystkie tarasy i nigdy nie wysycha.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jinthaalor_5",
+          "phase": 4,
+          "title": "Najwyższy taras",
+          "text": "Kapłan stoi plecami do przepaści i czeka na znak. Znakiem jesteście wy.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 80,
+                "influence": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_mannoroc",
+      "name": "Mannoroc Coven",
+      "city": "s_mannoroc_coven",
+      "description": "Kamienie stoją w kręgu, którego środek jest głębszy niż ziemia pod nim.",
+      "level": 16,
+      "stories": 9,
+      "tags": [
+        "cult",
+        "fire"
+      ],
+      "value": 390,
+      "stages": [
+        {
+          "id": "d_mannoroc_1",
+          "phase": 1,
+          "title": "Krąg gości",
+          "text": "Demony siedzą w kręgu i słuchają mówcy, który nie ma odwagi skończyć.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 26
+            }
+          ]
+        },
+        {
+          "id": "d_mannoroc_2",
+          "phase": 2,
+          "title": "Kantor",
+          "text": "Można tu wymienić wspomnienia na złoto. Kurs jest zły.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mannoroc_3",
+          "phase": 2,
+          "title": "Szczelina",
+          "text": "Szczelina oddycha ciepłem i po każdym wydechu jest odrobinę szersza.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mannoroc_4",
+          "phase": 3,
+          "title": "Magazyn dusz",
+          "text": "Słoiki szepczą. Na jednym jest etykieta „zwrot”.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 7
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mannoroc_5",
+          "phase": 4,
+          "title": "Pośrednik",
+          "text": "Demon w eleganckich rękawiczkach kładzie na stole pięć umów z waszymi imionami.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 85,
+                "mana": 22
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_slag_pit",
+      "name": "The Slag Pit",
+      "city": "s_the_slag_pit",
+      "description": "Pod wąwozem pracuje kuźnia, która nie zna świąt. Żużel spływa z niej jak rzeka i zastyga w kształt ludzi.",
+      "level": 17,
+      "stories": 10,
+      "tags": [
+        "fire",
+        "mine"
+      ],
+      "value": 415,
+      "stages": [
+        {
+          "id": "d_slag_pit_1",
+          "phase": 1,
+          "title": "Rzeka żużlu",
+          "text": "Po rzece płyną kry z zastygłego żużlu. Rytm da się wyczuć, jeśli się nie patrzy.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 26
+            }
+          ]
+        },
+        {
+          "id": "d_slag_pit_2",
+          "phase": 2,
+          "title": "Zmiana nocna",
+          "text": "Niewolnicy schodzą ze zmiany i udają, że was nie widzą. Jeden zostawia klucz.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 7
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_slag_pit_3",
+          "phase": 2,
+          "title": "Forma na głowy",
+          "text": "Kuźnia odlewa hełmy z twarzami. Kilka twarzy krzyczy.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "alloys": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_slag_pit_4",
+          "phase": 3,
+          "title": "Miechy",
+          "text": "Miechy wielkości stodoły wdychają powietrze razem z czapkami.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "ore": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_slag_pit_5",
+          "phase": 4,
+          "title": "Mistrz odlewni",
+          "text": "Mistrz odlał sobie nowe ramiona i szuka ochotników na resztę ciała.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 80,
+                "ore": 25
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_alcaz",
+      "name": "Alcaz Island Prison",
+      "city": "s_alcaz_island",
+      "description": "Wyspy nie ma na mapach, a więźniów w rejestrach. Fale są za to bardzo punktualne.",
+      "level": 17,
+      "stories": 10,
+      "tags": [
+        "water",
+        "keep"
+      ],
+      "value": 415,
+      "stages": [
+        {
+          "id": "d_alcaz_1",
+          "phase": 1,
+          "title": "Patrol nag",
+          "text": "Nagi pływają wokół wyspy w szyku i nie robią przerw na sen.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 26
+            }
+          ]
+        },
+        {
+          "id": "d_alcaz_2",
+          "phase": 2,
+          "title": "Cela na przypływ",
+          "text": "Cela zalewa się dwa razy dziennie, a jej mieszkaniec świetnie nurkuje.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_alcaz_3",
+          "phase": 2,
+          "title": "Suszarnia sieci",
+          "text": "W sieciach wiszą ryby, amulety i jeden urzędnik.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 28
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_alcaz_4",
+          "phase": 3,
+          "title": "Gabinet lekarza",
+          "text": "Lekarz prowadzi badania i nie lubi, gdy pacjenci mówią.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_alcaz_5",
+          "phase": 4,
+          "title": "Komendantka fal",
+          "text": "Komendantka unosi ręce i morze wchodzi do środka przez wszystkie okna naraz.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 85,
+                "goods": 18
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_andorhal",
+      "name": "Vaults of Andorhal",
+      "city": "s_andorhal",
+      "description": "Miasto było spichlerzem królestwa. W piwnicach wciąż leży zboże, które ożywiało zmarłych.",
+      "level": 18,
+      "stories": 10,
+      "tags": [
+        "crypt",
+        "arcane"
+      ],
+      "value": 435,
+      "stages": [
+        {
+          "id": "d_andorhal_1",
+          "phase": 1,
+          "title": "Zatrute worki",
+          "text": "Worki stoją zapieczętowane. Coś przesypuje się w nich od środka.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_andorhal_2",
+          "phase": 2,
+          "title": "Dom aukcyjny",
+          "text": "Szkielety licytują meble i bez końca przebijają same siebie.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_andorhal_3",
+          "phase": 2,
+          "title": "Zegar miejski",
+          "text": "Zegar pokazuje godzinę upadku miasta i raz dziennie ma rację.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 28
+            }
+          ]
+        },
+        {
+          "id": "d_andorhal_4",
+          "phase": 3,
+          "title": "Pracownia zarazy",
+          "text": "Na tablicy ktoś zapisał przepis na chleb i przekreślił „sól”.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_andorhal_5",
+          "phase": 4,
+          "title": "Pan spichlerza",
+          "text": "Licz zarządza zmarłymi jak magazynem i właśnie brakuje mu pięciu sztuk.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 85,
+                "mana": 24
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_slithering_scar",
+      "name": "The Slithering Scar",
+      "city": "s_the_slithering_scar",
+      "description": "Krater otwiera się tu w dół jak gardło. Ściany są gładkie, bo coś przechodzi nimi codziennie.",
+      "level": 18,
+      "stories": 10,
+      "tags": [
+        "cave",
+        "wild"
+      ],
+      "value": 435,
+      "stages": [
+        {
+          "id": "d_slithering_scar_1",
+          "phase": 1,
+          "title": "Gładkie gardło",
+          "text": "Podłoga jest śliska i cieplejsza, niż powinna.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 28
+            }
+          ]
+        },
+        {
+          "id": "d_slithering_scar_2",
+          "phase": 2,
+          "title": "Wylinki",
+          "text": "Wylinki leżą jedna w drugiej, od małej do takiej, w której zmieści się karczma.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_slithering_scar_3",
+          "phase": 2,
+          "title": "Bursztynowe jaja",
+          "text": "Jaja prześwitują. Jedno z nich odwraca się do światła.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 45
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_slithering_scar_4",
+          "phase": 3,
+          "title": "Jeziorko tarowe",
+          "text": "Z tara wystaje tyczka z chorągiewką i napisem „nie wchodzić, sprawdziłem”.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_slithering_scar_5",
+          "phase": 4,
+          "title": "To, co wygładziło ściany",
+          "text": "Ściana przesuwa się. To nie była ściana.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 85,
+                "food": 25
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_stormrage",
+      "name": "Stormrage Barrow Dens",
+      "city": "s_stormrage_barrow_dens",
+      "description": "Najstarsi druidzi śpią tu tak długo, że korzenie nauczyły się od nich oddychać.",
+      "level": 19,
+      "stories": 10,
+      "tags": [
+        "wild",
+        "cave",
+        "crypt"
+      ],
+      "value": 460,
+      "stages": [
+        {
+          "id": "d_stormrage_1",
+          "phase": 1,
+          "title": "Oddech korzeni",
+          "text": "Korytarz rozszerza się i zwęża. Wchodzić trzeba na wydechu.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 28
+            }
+          ]
+        },
+        {
+          "id": "d_stormrage_2",
+          "phase": 2,
+          "title": "Strażniczka",
+          "text": "Strażniczka nie spała od pięciu stuleci i prosi, żebyście mówili krótko.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stormrage_3",
+          "phase": 2,
+          "title": "Zielony sen",
+          "text": "Kto usiądzie, zobaczy świat bez miast. Trudno potem wstać.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stormrage_4",
+          "phase": 3,
+          "title": "Zdziczały brat",
+          "text": "Jeden z druidów obudził się jako niedźwiedź i już tak zostawił.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 28
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_stormrage_5",
+          "phase": 4,
+          "title": "Koszmar pod dębem",
+          "text": "Koszmar uwił gniazdo między korzeniami i śni teraz za wszystkich.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 85,
+                "mana": 28
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_jaedenar",
+      "name": "The Shadow Hold of Jaedenar",
+      "city": "s_jaedenar",
+      "description": "Kiedyś były tu groty druidów. Teraz ściany płaczą na zielono, a po korytarzach niosą się rachunki za dusze.",
+      "level": 20,
+      "stories": 11,
+      "tags": [
+        "cult",
+        "crypt",
+        "fire"
+      ],
+      "value": 480,
+      "stages": [
+        {
+          "id": "d_jaedenar_1",
+          "phase": 1,
+          "title": "Płaczące ściany",
+          "text": "Zielone krople syczą na kamieniu. Kaptury okazują się przydatne.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 30
+            }
+          ]
+        },
+        {
+          "id": "d_jaedenar_2",
+          "phase": 2,
+          "title": "Gildia cieni",
+          "text": "Czarnoksiężnicy spierają się, czyj demon ma lepsze maniery.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jaedenar_3",
+          "phase": 2,
+          "title": "Zatruta studnia",
+          "text": "Na dnie studni leży źródło, które ktoś przygniótł kamieniem.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 28
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jaedenar_4",
+          "phase": 3,
+          "title": "Sala wypraw",
+          "text": "Na mapie zaznaczono wasz kraj i datę. Data jest niedaleka.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_jaedenar_5",
+          "phase": 4,
+          "title": "Pan cieni",
+          "text": "Władca groty nie ma cienia. Pożyczył go komuś, kto stoi za wami.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 90,
+                "mana": 28
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_eldarath",
+      "name": "Ruins of Eldarath",
+      "city": "s_ruins_of_eldarath",
+      "description": "Miasto spadło do morza w jeden dzień. Jego mieszkańcy przystosowali się i chętnie o tym opowiadają, zanim ugryzą.",
+      "level": 21,
+      "stories": 11,
+      "tags": [
+        "arcane",
+        "water",
+        "temple"
+      ],
+      "value": 500,
+      "stages": [
+        {
+          "id": "d_eldarath_1",
+          "phase": 1,
+          "title": "Zatopiona aleja",
+          "text": "Latarnie palą się pod wodą. Ktoś wieczorami wymienia w nich ryby.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 30
+            }
+          ]
+        },
+        {
+          "id": "d_eldarath_2",
+          "phase": 2,
+          "title": "Teatr",
+          "text": "Nagi wystawiają sztukę o upadku miasta. W ich wersji winni są widzowie.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_eldarath_3",
+          "phase": 2,
+          "title": "Kryształowe terrasy",
+          "text": "Kryształy wciąż trzymają kawałek miasta nad falami, z czystego uporu.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_eldarath_4",
+          "phase": 3,
+          "title": "Archiwum pływów",
+          "text": "Zapisano tu każdy przypływ od dnia katastrofy i jeden zapowiedziany.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 26
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_eldarath_5",
+          "phase": 4,
+          "title": "Księżna głębin",
+          "text": "Księżna przyjmuje na schodach pałacu. Audiencja kończy się, gdy woda sięgnie sufitu.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 95,
+                "mana": 26
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_morgans_plot",
+      "name": "Crypts of Morgan's Plot",
+      "city": "s_morgans_plot",
+      "description": "Pod cmentarzem przy nawiedzonej wieży leżą ci, których wieża sobie zatrzymała. Korytarze prowadzą głównie w dół.",
+      "level": 22,
+      "stories": 12,
+      "tags": [
+        "crypt",
+        "arcane"
+      ],
+      "value": 525,
+      "stages": [
+        {
+          "id": "d_morgans_plot_1",
+          "phase": 1,
+          "title": "Odwrócone groby",
+          "text": "Groby są w suficie. Kwiaty też.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 30
+            }
+          ]
+        },
+        {
+          "id": "d_morgans_plot_2",
+          "phase": 2,
+          "title": "Studnia topielców",
+          "text": "Studnia jest sucha, a mimo to coś w niej pływa.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 28
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_morgans_plot_3",
+          "phase": 2,
+          "title": "Korytarz zapomnianych",
+          "text": "Imiona na ścianach pojawiają się, gdy ktoś je przeczyta. Pojawia się też właściciel.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_society": 26
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_morgans_plot_4",
+          "phase": 3,
+          "title": "Ostatnia stypa",
+          "text": "Stół nakryty na stypę. Zostało pięć wolnych miejsc.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 26
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_morgans_plot_5",
+          "phase": 4,
+          "title": "Pod wszystkimi grobami",
+          "text": "Na samym dole leży ktoś, na kim postawiono cały cmentarz, żeby nie wstał.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 100,
+                "influence": 9
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_mazthoril",
+      "name": "Mazthoril",
+      "city": "s_mazthoril",
+      "description": "Błękitne smoki trzymają tu magię na mrozie, posortowaną według smaku.",
+      "level": 22,
+      "stories": 12,
+      "tags": [
+        "cave",
+        "arcane"
+      ],
+      "value": 525,
+      "stages": [
+        {
+          "id": "d_mazthoril_1",
+          "phase": 1,
+          "title": "Lodowa brama",
+          "text": "Brama otwiera się tylko przed tym, kto nic nie chce. Trudno to zagrać.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 30
+            }
+          ]
+        },
+        {
+          "id": "d_mazthoril_2",
+          "phase": 2,
+          "title": "Półki z zaklęciami",
+          "text": "Zaklęcia leżą zamrożone w kostkach. Kilka zaczyna topnieć.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 32
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mazthoril_3",
+          "phase": 2,
+          "title": "Pisklęta",
+          "text": "Pisklęta bawią się kulą ognia i bardzo chcą rzucić ją do was.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 34
+            }
+          ]
+        },
+        {
+          "id": "d_mazthoril_4",
+          "phase": 3,
+          "title": "Kronika mrozu",
+          "text": "Smoki zapisują każde rzucone zaklęcie. Wasze ostatnie dostało słabą ocenę.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 28
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_mazthoril_5",
+          "phase": 4,
+          "title": "Kurator",
+          "text": "Smok kustosz zdejmuje okulary i składa skrzydła. Zwiedzanie skończone.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 100,
+                "mana": 30
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_tainted_scar",
+      "name": "The Tainted Scar",
+      "city": "s_the_tainted_scar",
+      "description": "Blizna po otwarciu portalu nigdy się nie zagoiła. W jej głębi wojna wciąż trwa, tylko bez drugiej strony.",
+      "level": 23,
+      "stories": 12,
+      "tags": [
+        "fire",
+        "cult",
+        "wild"
+      ],
+      "value": 545,
+      "stages": [
+        {
+          "id": "d_tainted_scar_1",
+          "phase": 1,
+          "title": "Popielna droga",
+          "text": "Drogowskazy wskazują miejsca, których nie ma na tym świecie.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 32
+            }
+          ]
+        },
+        {
+          "id": "d_tainted_scar_2",
+          "phase": 2,
+          "title": "Obóz bez wojny",
+          "text": "Demony wciąż meldują się na apelu i czekają na rozkaz sprzed lat.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "alloys": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_tainted_scar_3",
+          "phase": 2,
+          "title": "Kamieniejące drzewo",
+          "text": "Ostatnie drzewo w bliźnie trzyma się korzeniami za własny cień.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "mana": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_tainted_scar_4",
+          "phase": 3,
+          "title": "Zardzewiałe machiny",
+          "text": "Machiny oblężnicze śpią. Jedna mówi przez sen o murach.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "ore": 35
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_tainted_scar_5",
+          "phase": 4,
+          "title": "Zapomniany generał",
+          "text": "Generał legionu pyta, czy przynosicie nowe rozkazy, i nie lubi odpowiedzi.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 105,
+                "manpower": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_hive_regal",
+      "name": "Hive'Regal",
+      "city": "s_hiveregal",
+      "description": "Ul pod pustynią ma więcej sal niż stolica i jeden umysł, który wszystkie zna na pamięć.",
+      "level": 24,
+      "stories": 13,
+      "tags": [
+        "cave",
+        "wild",
+        "cult"
+      ],
+      "value": 570,
+      "stages": [
+        {
+          "id": "d_hive_regal_1",
+          "phase": 1,
+          "title": "Brzęczące schody",
+          "text": "Brzęczenie układa się w pytanie. To samo pytanie, coraz bliżej.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 32
+            }
+          ]
+        },
+        {
+          "id": "d_hive_regal_2",
+          "phase": 2,
+          "title": "Komory lęgowe",
+          "text": "Ściany poruszają się w rytm tysięcy małych serc.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 34
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_hive_regal_3",
+          "phase": 2,
+          "title": "Kaplica w wosku",
+          "text": "Kultyści czekają w plastrach na przemianę. Jednemu się nudzi.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 9
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_hive_regal_4",
+          "phase": 3,
+          "title": "Labirynt patroli",
+          "text": "Patrole mijają się co do kroku. Jest w tym jedna szczelina na pięć osób.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 36
+            }
+          ]
+        },
+        {
+          "id": "d_hive_regal_5",
+          "phase": 4,
+          "title": "Głos ula",
+          "text": "Przemawia do was tysiąc owadów jednym zdaniem, a to zdanie jest rozkazem.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 110,
+                "mana": 28
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_black_breach",
+      "name": "Caverns of the Black Breach",
+      "city": "s_the_black_breach",
+      "description": "Góra pękła i od tamtej pory szczelina patrzy na tych, którzy patrzą w nią.",
+      "level": 25,
+      "stories": 13,
+      "tags": [
+        "cave",
+        "arcane",
+        "cult"
+      ],
+      "value": 590,
+      "stages": [
+        {
+          "id": "d_black_breach_1",
+          "phase": 1,
+          "title": "Mosty z cienia",
+          "text": "Most trzyma tylko tego, kto w niego wątpi mniej niż w sąsiada.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 34
+            }
+          ]
+        },
+        {
+          "id": "d_black_breach_2",
+          "phase": 2,
+          "title": "Kazanie o końcu",
+          "text": "Kaznodzieja opisuje koniec świata z podziałem na godziny. Ma już poślizg.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_black_breach_3",
+          "phase": 2,
+          "title": "Smocze klatki",
+          "text": "Klatki są puste i wygięte od środka. Ślady prowadzą do was.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "goods": 28
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_black_breach_4",
+          "phase": 3,
+          "title": "Kuźnia zmierzchu",
+          "text": "Kują tu broń z ciemności. Odpadki to zwykła stal.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "alloys": 14
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_black_breach_5",
+          "phase": 4,
+          "title": "Pierwszy ze zmierzchu",
+          "text": "Smok bez koloru rozkłada skrzydła i pochodnie po kolei przestają wierzyć w ogień.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 115,
+                "mana": 32
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_uldum_gate",
+      "name": "Halls beyond the Uldum Gate",
+      "city": "s_uldum_gate",
+      "description": "Za bramą na pustyni budowniczowie świata zostawili maszynę, która wciąż czeka na polecenie „od nowa”.",
+      "level": 27,
+      "stories": 14,
+      "tags": [
+        "temple",
+        "machine",
+        "arcane"
+      ],
+      "value": 635,
+      "stages": [
+        {
+          "id": "d_uldum_gate_1",
+          "phase": 1,
+          "title": "Zagadka bramy",
+          "text": "Brama zadaje pytanie i cierpliwie czeka. Ostatnia odpowiedź padła przed wiekami.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 36
+            }
+          ]
+        },
+        {
+          "id": "d_uldum_gate_2",
+          "phase": 2,
+          "title": "Słoneczne korytarze",
+          "text": "Lustra prowadzą promień przez całą salę. Lepiej nie stawać mu na drodze.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_engineering": 32
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_uldum_gate_3",
+          "phase": 2,
+          "title": "Ogrody pod kamieniem",
+          "text": "Ogród rośnie bez deszczu, a ogrodnik z brązu przycina także gości.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "food": 36
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_uldum_gate_4",
+          "phase": 3,
+          "title": "Sala życia",
+          "text": "W szklanych słupach wiszą plany stworzeń, których nigdy nie zbudowano.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "research_magic": 32
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_uldum_gate_5",
+          "phase": 4,
+          "title": "Kustosz początku",
+          "text": "Strażnik maszyny kładzie dłoń na dźwigni i prosi o jeden powód, żeby jej nie pociągnąć.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 120,
+                "mana": 35
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d_darkwhisper",
+      "name": "Depths of Darkwhisper Gorge",
+      "city": "s_darkwhisper_gorge",
+      "description": "Śnieg kończy się w połowie zbocza. Niżej jest wąwóz, w którym zima i piekło nie ustaliły jeszcze granicy.",
+      "level": 28,
+      "stories": 14,
+      "tags": [
+        "cult",
+        "fire",
+        "cave"
+      ],
+      "value": 655,
+      "stages": [
+        {
+          "id": "d_darkwhisper_1",
+          "phase": 1,
+          "title": "Granica śniegu",
+          "text": "Płatki śniegu zapalają się w locie i gasną, zanim dotkną ziemi.",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 36
+            }
+          ]
+        },
+        {
+          "id": "d_darkwhisper_2",
+          "phase": 2,
+          "title": "Szeptane imiona",
+          "text": "Wąwóz powtarza imiona tych, którzy mają zostać. Na razie żadne nie jest wasze.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "influence": 11
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_darkwhisper_3",
+          "phase": 2,
+          "title": "Uczta ognistych",
+          "text": "Demony piją z lodowych kielichów. Kielichy krzywią się z bólu.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 70
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_darkwhisper_4",
+          "phase": 3,
+          "title": "Kopalnia mrocznej rudy",
+          "text": "Kilofy pracują same, a ruda kopie w odpowiedzi.",
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "ore": 40
+              }
+            }
+          ]
+        },
+        {
+          "id": "d_darkwhisper_5",
+          "phase": 4,
+          "title": "Pan szeptów",
+          "text": "Demon mówi szeptem, bo gdy ostatnio podniósł głos, powstał ten wąwóz.",
+          "raid": 300,
+          "effects": [
+            {
+              "kind": "resources",
+              "bag": {
+                "gold": 125,
+                "mana": 36
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

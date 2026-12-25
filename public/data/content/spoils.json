@@ -2511,11 +2511,6 @@
       "strength": 220
     },
     {
-      "pack": "pack_cave_diggers",
-      "city": "s_dawnstar_outlook",
-      "strength": 760
-    },
-    {
       "pack": "pack_shamblers",
       "city": "s_dead_scar_landing",
       "strength": 440
@@ -2536,11 +2531,6 @@
       "strength": 1010
     },
     {
-      "pack": "pack_mud_things",
-      "city": "s_dreadmurk_shore",
-      "strength": 500
-    },
-    {
       "pack": "pack_rockslides",
       "city": "s_dun_algaz",
       "strength": 720
@@ -2549,11 +2539,6 @@
       "pack": "pack_dust_spirits",
       "city": "s_dunemaul_compound",
       "strength": 1490
-    },
-    {
-      "pack": "pack_cave_diggers",
-      "city": "s_durnholde_keep",
-      "strength": 790
     },
     {
       "pack": "pack_vultures",
@@ -2671,11 +2656,6 @@
       "strength": 2140
     },
     {
-      "pack": "pack_mountain_cats",
-      "city": "s_ironbands_excavation",
-      "strength": 660
-    },
-    {
       "pack": "pack_mud_things",
       "city": "s_ironbeards_tomb",
       "strength": 980
@@ -2714,11 +2694,6 @@
       "pack": "pack_frozen_dead",
       "city": "s_kharanos",
       "strength": 290
-    },
-    {
-      "pack": "pack_vine_snakes",
-      "city": "s_kurzens_compound",
-      "strength": 580
     },
     {
       "pack": "pack_bone_piles",
@@ -2951,11 +2926,6 @@
       "strength": 980
     },
     {
-      "pack": "pack_dune_raiders",
-      "city": "s_southmoon_ruins",
-      "strength": 1820
-    },
-    {
       "pack": "pack_web_spiders",
       "city": "s_splintertree_post",
       "strength": 640
@@ -2989,11 +2959,6 @@
       "pack": "pack_cave_diggers",
       "city": "s_stonewrought_pass",
       "strength": 570
-    },
-    {
-      "pack": "pack_poachers",
-      "city": "s_stormrage_barrow_dens",
-      "strength": 1590
     },
     {
       "pack": "pack_rock_lizards",
@@ -3076,11 +3041,6 @@
       "strength": 1570
     },
     {
-      "pack": "pack_shamblers",
-      "city": "s_the_vector_coil",
-      "strength": 410
-    },
-    {
       "pack": "pack_grave_robbers",
       "city": "s_the_warp_piston",
       "strength": 400
@@ -3139,11 +3099,6 @@
       "pack": "pack_rockslides",
       "city": "s_tranquil_shore",
       "strength": 270
-    },
-    {
-      "pack": "pack_mountain_cats",
-      "city": "s_twilight_shore",
-      "strength": 1820
     },
     {
       "pack": "pack_plague_dogs",
@@ -3273,7 +3228,7 @@
       "id": "elder_vessanthe_mourner",
       "name": "Vessanthe, Mourner-in-Chief",
       "kind": "undead",
-      "city": "s_windrunner_spire",
+      "city": "s_dawnstar_outlook",
       "hostile": true,
       "description": "Płaczka, której zapłacono za żałobę po całym narodzie. Zapłacono za dużo, więc płacze dalej.",
       "events": [],
@@ -3381,7 +3336,7 @@
       "id": "elder_lamplit_congregation",
       "name": "The Lamplit Congregation",
       "kind": "undead",
-      "city": "s_stoneward_gaol",
+      "city": "s_old_millrace",
       "hostile": true,
       "description": "Tysiąc mieszkańców miasta, zrośniętych w jedną procesję. Śpiewa wciąż ten sam wers.",
       "events": [],
@@ -3393,7 +3348,7 @@
       "id": "elder_umbrathaxis_folded",
       "name": "Umbrathaxis, the Folded Dusk",
       "kind": "dragonkin",
-      "city": "s_the_black_breach",
+      "city": "s_twilight_shore",
       "hostile": true,
       "description": "Smok złożony z cieni innych smoków. Nikt nie widział go w całości, bo całość jest nie do zniesienia.",
       "events": [],
@@ -3777,7 +3732,7 @@
       "id": "elder_ogdru_sunken",
       "name": "Ogdru, the Sunken Hoard",
       "kind": "dragonkin",
-      "city": "s_alcaz_island",
+      "city": "s_dreadmurk_shore",
       "hostile": true,
       "description": "Smok utopiony razem ze skarbem. Skarb przykrył go błotem, a on przykrył skarb sobą.",
       "events": [],
@@ -3813,7 +3768,7 @@
       "id": "elder_kharuun_prince",
       "name": "Kharuun, Prince of Hourglasses",
       "kind": "undead",
-      "city": "s_uldum_gate",
+      "city": "s_southmoon_ruins",
       "hostile": true,
       "description": "Książę, który kupił nieśmiertelność na raty. Rata to jedna wioska rocznie.",
       "events": [],

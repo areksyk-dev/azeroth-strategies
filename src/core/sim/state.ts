@@ -116,8 +116,10 @@ export interface Hero {
   id: number;
   name: string;
   role: HeroRole;
-  /** Calling (content.delves.specs). */
+  /** Class and the way it is played (content.delves.specs). */
   spec: Id;
+  /** People (content.delves.races). */
+  race?: Id;
   level: number;
   /** Experience gathered on the current level. */
   xp: number;
@@ -151,6 +153,8 @@ export interface DelveRun {
   story?: Id;
   told: Id[];
   flags: Id[];
+  /** Once-per-run class perks already spent. */
+  used?: string[];
   log: { title: string; success: boolean }[];
   /** What came of the last choice, until the player has read it. */
   last?: { title: string; choice: string; checked: boolean; success: boolean; text: string; lines: string[] };
