@@ -15,7 +15,7 @@ Enklawa mieszka w jednym mieście, ale go nie posiada. Kto zdobędzie, zajmie al
 
 Działają, dopóki gospodarz ma miasto, opinia enklawy o nim nie spadnie poniżej `minOpinion` i nie ma embarga.
 
-- Statki transportowe we wszystkich jego portach: 40% taniej i o 25% krótsza budowa. Okręty wojenne kosztują tyle co zwykle.
+- Statki transportowe wszystkich typów (rola `transport`), we wszystkich jego portach: 40% taniej i o 25% krótsza budowa. Okręty wojenne kosztują tyle co zwykle.
 - Prowizja na rynku mniejsza o 5 punktów procentowych (nadal obowiązuje dolna granica `feeMin`).
 - Kompanie najemne.
 

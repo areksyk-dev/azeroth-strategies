@@ -1,5 +1,6 @@
 import type { GameData, Id } from "../../core/data/types";
-import type { ShipKind } from "../../core/data/naval";
+import type { ShipRole } from "../../core/battle/shipClasses";
+import { SHIP_ROLES } from "../../core/sim/enclaves";
 import type { Command, Engine } from "../../core/sim/engine";
 import type { Unit } from "../../core/sim/state";
 import { companyName } from "../../core/sim/companies";
@@ -18,7 +19,7 @@ export function EnclaveSection({ data, engine, enclave, onCommand, compact }: {
   const host = e.host(enclave), mine = host === me, serves = e.serves(enclave, me);
   const town = engine.cityById.get(e.seat(enclave)!)?.name;
   const opinion = Math.round(engine.diplomacy.opinion(enclave, me));
-  const ships = Object.entries(def.ships ?? {}).map(([kind, t]) => `${engine.naval.ship(kind as ShipKind)?.name ?? kind}: −${percent(1 - t!.cost)}% ceny, −${percent(1 - t!.days)}% czasu budowy`);
+  const ships = Object.entries(def.ships ?? {}).map(([kind, t]) => `${SHIP_ROLES[kind as ShipRole]}: −${percent(1 - t!.cost)}% ceny, −${percent(1 - t!.days)}% czasu budowy`);
   return <section className={compact ? "enclave enclave-compact" : "leadership-section enclave"} aria-label={`Enklawa: ${engine.diplomacy.name(enclave)}`}>
     <h3><Icon name="coins" size={16} /> {compact ? `Enklawa: ${engine.diplomacy.name(enclave)}` : `Enklawa w ${town}`}</h3>
     <p>Neutralna i nie do podbicia. Zostaje w mieście bez względu na to, kto nim włada, i handluje z każdym.</p>

@@ -2,10 +2,13 @@ import type { BandDef, EnclaveDef, EnclavesDef } from "../data/enclaves";
 import type { ShipKind } from "../data/naval";
 import type { Id, ResourceBag } from "../data/types";
 import ENCLAVES from "../../../public/data/content/enclaves.json";
+import { shipClass, type ShipRole } from "../battle/shipClasses";
 import type { CommandResult, Engine } from "./engine";
 import { addBag, canAfford, type Unit } from "./state";
 
 export const DEFAULT_ENCLAVES = ENCLAVES as unknown as EnclavesDef;
+
+export const SHIP_ROLES: Record<ShipRole, string> = { transport: "Wszystkie statki transportowe", warship: "Wszystkie okręty wojenne" };
 
 export type EnclaveAct =
   | { kind: "hire"; enclave: Id; band: Id }
@@ -89,7 +92,7 @@ export class EnclaveSystem {
   shipTerms(f: Id, kind: ShipKind) {
     const out = { cost: 1, days: 1 };
     for (const x of this.hosted(f)) {
-      const t = this.def(x)?.ships?.[kind];
+      const t = this.def(x)?.ships?.[shipClass(kind).role];
       if (t) { out.cost *= t.cost; out.days *= t.days; }
     }
     return out;
@@ -215,7 +218,7 @@ export class EnclaveSystem {
       this.state(f).host = host;
       if (!host) continue;
       const def = this.def(f), town = this.engine.cityById.get(this.seat(f)!)?.name, d = this.engine.diplomacy;
-      const ships = Object.entries(def?.ships ?? {}).map(([kind, t]) => `${this.engine.naval.ship(kind as ShipKind)?.name ?? kind} tańszy o ${Math.round((1 - t!.cost) * 100)}%`);
+      const ships = Object.entries(def?.ships ?? {}).map(([kind, t]) => `${SHIP_ROLES[kind as ShipRole]} tańsze o ${Math.round((1 - t!.cost) * 100)}%`);
       if (def) d.notify(host, `${d.name(f)} zostaje w ${town}`, def.welcome, [...ships, ...(def.bands.length ? ["Kompanie najemne do wynajęcia w panelu Dyplomacja"] : [])]);
     }
   }

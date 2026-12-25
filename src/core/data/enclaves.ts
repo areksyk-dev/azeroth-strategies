@@ -1,4 +1,4 @@
-import type { ShipKind } from "./naval";
+import type { ShipRole } from "../battle/shipClasses";
 import type { OneSidedAction, TreatyKind } from "./diplomacy";
 import type { CompanyDef, Id, ResourceBag } from "./types";
 
@@ -23,8 +23,8 @@ export interface EnclaveDef {
   welcome: string;
   /** With a worse opinion of the host it keeps its services to itself. */
   minOpinion: number;
-  /** Ships built in the host's yards: multipliers of price and time. */
-  ships?: Partial<Record<ShipKind, { cost: number; days: number }>>;
+  /** Ships built in the host's yards, by role (every type of it): multipliers of price and time. */
+  ships?: Partial<Record<ShipRole, { cost: number; days: number }>>;
   /** Cut off the host's market fee. */
   marketFee?: number;
   /** What a neutral signs and what can be done to it. Everything else is off the table. */

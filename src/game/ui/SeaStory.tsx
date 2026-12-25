@@ -1,3 +1,4 @@
+import { fleetText } from "./shipNames";
 import type { GameData } from "../../core/data/types";
 import { formatDate, type Command, type Engine } from "../../core/sim/engine";
 import { HULL, MAX_STORIES } from "../../core/sim/naval";
@@ -19,7 +20,7 @@ export function SeaStory({ data, engine, onCommand }: { data: GameData; engine: 
       }))}
       away={{ label: story.retreat ?? "Zawrócić do portu", hint: "wyprawa kończy się tym, co już ma w ładowniach", onChoose: () => choose(null) }}>
       <p className="sea-story-ships">
-        Statki transportowe: {v.ships.transport} · okręty wojenne: {v.ships.warship} · uszkodzenia {Math.round(v.damage / HULL * 100)}% · ładownia {naval.cargo(v)} z {naval.capacity(v.ships)}
+        {fleetText(engine.content.naval, v.ships)} · uszkodzenia {Math.round(v.damage / HULL * 100)}% · ładownia {naval.cargo(v)} z {naval.capacity(v.ships)}
         {naval.cargo(v) > 0 && <> (<Cost bag={v.hold} data={data} />)</>}
       </p>
     </StoryWindow>

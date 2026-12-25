@@ -1,4 +1,5 @@
 import type { StoryDef } from "./stories";
+import type { ShipRole, ShipStyle } from "../battle/shipClasses";
 import type { Id, ResourceBag, Vec2 } from "./types";
 
 /** The sea: ports, ships and expeditions (public/data/content/naval.json, stories in sea-stories.json). */
@@ -9,11 +10,17 @@ export interface HarborDef {
   dock: Vec2;
 }
 
-export type ShipKind = "transport" | "warship";
+/** Id of a ship type (naval.json `ships`, fighting qualities in battle/shipClasses.ts). */
+export type ShipKind = Id;
+/** Ships by type; a type that is not there counts as none. */
 export type Ships = Record<ShipKind, number>;
 
 export interface ShipDef {
   id: ShipKind;
+  /** Whose shipwrights build it: each style is a fleet of its own. */
+  style: ShipStyle;
+  /** Shipyard level it needs. */
+  yard: number;
   name: string;
   /** Genitive plural, for sentences ("brak statków transportowych"). */
   many: string;
@@ -24,6 +31,17 @@ export interface ShipDef {
   upkeep: number;
   /** How much an expedition can carry home in one such ship. */
   hold: number;
+  /** Sailing speed on the map, 1 = ordinary. A fleet is as fast as its slowest ship. */
+  speed: number;
+  /** Companies it carries over the sea. */
+  troops?: number;
+}
+
+/** A fleet of another style than the human one. */
+export interface ShipStyleDef {
+  factions: Id[];
+  /** Names of its shipyard levels. */
+  yards: string[];
 }
 
 export interface YardLevelDef {
@@ -52,7 +70,7 @@ export interface ExpeditionDef {
   /** Price of fitting it out, and what each ship adds. */
   cost: ResourceBag;
   costPerShip: ResourceBag;
-  min: Ships;
+  min: Record<ShipRole, number>;
   /** Days on the spot before anything can happen. */
   stay: [number, number];
   /** Chance that anything happens at all. */
@@ -94,6 +112,8 @@ export interface SeaFoeDef {
   skill: number;
   /** Monsters and ghosts look different from ships. */
   look?: "ship" | "ghost" | "beast";
+  /** Colour of its sails. */
+  sails?: string;
 }
 
 export interface NavalDef {
@@ -102,6 +122,8 @@ export interface NavalDef {
   /** Monthly income of a port's owner by port size, with no building or workers needed. */
   portIncome: Record<"1" | "2", ResourceBag>;
   ships?: ShipDef[];
+  /** Realms that sail another fleet than the human one (a faction's `race` counts too). */
+  styles?: Partial<Record<ShipStyle, ShipStyleDef>>;
   yards?: YardLevelDef[];
   expeditions?: ExpeditionDef[];
   foes?: SeaFoeDef[];

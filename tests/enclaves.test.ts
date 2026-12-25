@@ -94,11 +94,12 @@ describe("the host of the town", () => {
     const fee = e.trade.fee(me), days = e.naval.shipDays(bay, "transport");
     take(e, me);
     expect(e.naval.shipCost(me, "transport").gold).toBe(Math.ceil(ship.cost.gold! * 0.6));
+    for (const kind of ["galleon", "ark"]) expect(e.naval.shipCost(me, kind).gold).toBe(Math.ceil(e.naval.ship(kind)!.cost.gold! * 0.6));
     expect(e.naval.shipCost(me, "warship")).toEqual(e.naval.ship("warship")!.cost);
     expect(e.naval.shipDays(bay, "transport")).toBeLessThan(days);
     expect(e.trade.fee(me)).toBeLessThan(fee);
     expect(e.naval.shipCost(hills, "transport")).toEqual(ship.cost);
-    e.naval.state.ports[bay] = { yard: 1, ships: { transport: 0, warship: 0 }, orders: [], offers: [], nextOffer: 99 };
+    e.naval.state.ports[bay] = { yard: 1, ships: {}, orders: [], offers: [], nextOffer: 99 };
     const gold = e.state.factions[me].resources.gold;
     expect(e.apply({ type: "buildShip", faction: me, city: bay, ship: "transport" }).ok).toBe(true);
     expect(e.state.factions[me].resources.gold).toBe(gold - 24);

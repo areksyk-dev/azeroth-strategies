@@ -35,3 +35,7 @@
 .up-sea { padding: 6px 9px; }
 .up-sea label { display: grid; gap: 4px; font-size: 13px; }
 .up-sea select { width: 100%; padding: 6px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
+.ship-card img { display: block; width: 100%; max-width: 260px; aspect-ratio: 88 / 39; margin: 0 auto 6px; object-fit: contain; background: radial-gradient(ellipse at 50% 45%, #2f7180, #174a5b); border: 1px solid #a98d5a; }
+.ship-locked img { filter: grayscale(.8) brightness(.8); }
+.ship-facts { list-style: none; margin: 0 0 5px; padding: 0; display: flex; flex-wrap: wrap; gap: 1px 12px; font-size: 13.5px; }
+.ship-trait { font-style: italic; }
