@@ -608,7 +608,7 @@
       "cost": {
         "gold": 10
       },
-      "days": 20
+      "days": 120
     },
     "outpost": {
       "cost": {
@@ -747,6 +747,17 @@
       "days": 20
     },
     "unitDaysFactor": 5,
+    "pace": {
+      "building": 8,
+      "outpost": 2,
+      "station": 3,
+      "upgrade": 2,
+      "company": 3,
+      "party": 4,
+      "ship": 3,
+      "research": 6,
+      "storedBoost": 2
+    },
     "anomalyChance": 0.4,
     "centerShare": 0.4,
     "leader": {

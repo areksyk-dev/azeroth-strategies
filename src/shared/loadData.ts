@@ -6,6 +6,7 @@ import type { DelvesDef } from "../core/data/delves";
 import type { RaidsDef } from "../core/data/raids";
 import type { DiplomacyDef } from "../core/data/diplomacy";
 import { joinRaces, mergeRaces, playAs, RACE_FILES, type RacesFile } from "../core/data/races";
+import { applyPace } from "../core/data/pace";
 import { migrateWorld } from "../core/data/migrate";
 import { readCampaign } from "../core/data/compose";
 import type { ItemDef } from "../core/data/items";
@@ -46,12 +47,12 @@ export async function loadGameData(params = new URLSearchParams(location.search)
     json<RaidsDef>("content/raids.json"),
     ...RACE_FILES.map((race) => json<RacesFile>(`content/races/${race}.json`)),
   ]);
-  const content = mergeRaces({
+  const content = applyPace(mergeRaces({
     ...base, diplomacy, research, delves, spoils, raids,
     items: [...items, ...relics],
     wilds: { ...wilds, monsters: [...wilds.monsters, ...places.monsters] },
     naval: { ...naval, stories: seaStories },
-  }, joinRaces(races, ...raceFiles));
+  }, joinRaces(races, ...raceFiles)));
   // ?realm=<faction id>: the realm the player leads (one of the scenario's playable ones).
   const scenario = playAs(campaign.scenario, params.get("realm") ?? campaign.scenario.playerFaction);
   let world: WorldDef;

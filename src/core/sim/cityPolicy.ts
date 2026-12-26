@@ -21,5 +21,5 @@ const obstacles: Record<Id, string> = {
 export function landObstacle(terrain: Id | undefined) {
   const name = terrain && obstacles[terrain];
   if (!name) return undefined;
-  return { name, cost: { gold: 35, wood: 12 }, days: 24 };
+  return { name, cost: { gold: 35, wood: 12 }, days: 190 };
 }

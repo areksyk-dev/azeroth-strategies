@@ -13,6 +13,8 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(`../public/
 function dataFor(worldId = "kraina-18"): GameData {
   const content = read<ContentDef>("content/base.json");
   content.research = read<ResearchDef>("content/technologies.json");
+  // These tests fill the stores to jump ahead; the campaign's cap on stored points is covered in pace.test.ts.
+  content.rules.pace = undefined;
   const scenario = read<ScenarioDef>(`scenarios/${worldId}.json`);
   for (const faction of scenario.factions) faction.ai = "none";
   return { content, scenario, world: ensureCities(migrateWorld(read<unknown>(`worlds/${worldId}.json`))) };

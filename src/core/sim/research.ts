@@ -51,11 +51,13 @@ export class ResearchSystem {
   readonly byId: ReadonlyMap<Id, TechnologyDef>;
   private readonly shared: ResearchView;
   private readonly views = new Map<Id, ResearchView>();
+  private readonly storedBoost?: number;
   private readonly bonusCache = new WeakMap<FactionState, { completed: number; modifiers: Map<BonusTarget, number> }>();
 
   /** `content` and `raceOf` give each race its own view of the tree; without them everyone shares one. */
   constructor(readonly data: ResearchDef | undefined, private readonly seed: number,
     content?: ContentDef, private readonly raceOf: (faction: Id) => RaceDef | undefined = () => undefined) {
+    this.storedBoost = content?.rules.pace?.storedBoost;
     this.shared = new ResearchView(data?.technologies ?? []);
     const own = (content?.races ?? []).filter((race) => race.research);
     for (const race of own) this.views.set(race.id, new ResearchView(raceTechnologies(content!, race)));
@@ -187,7 +189,9 @@ export class ResearchSystem {
       const resource = RESEARCH_FIELDS[field].resource;
       const progress = slot.progress[tech.id] ?? 0;
       const remaining = Math.max(0, this.cost(faction, tech) - progress);
-      const used = Math.min(Math.max(0, faction.resources[resource] ?? 0), remaining);
+      // As in Stellaris, a stockpile only speeds studies up: a month takes at most twice what a month brings in.
+      const limit = this.storedBoost === undefined ? Infinity : this.storedBoost * Math.max(0, faction.income[resource] ?? 0);
+      const used = Math.min(Math.max(0, faction.resources[resource] ?? 0), remaining, limit);
       if (used > 0) faction.resources[resource] -= used;
       if (used < remaining) {
         if (used > 0) slot.progress[tech.id] = progress + used;
