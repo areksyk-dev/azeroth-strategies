@@ -361,8 +361,15 @@ function woodlandGeometry(world: WorldDef, height: number, landBorders: TerrainB
   return geometry;
 }
 
+// Scattering the trees takes seconds on the big map, and the woods are taken down and put back with the map mode.
+const scattered = new WeakMap<WorldDef, THREE.BufferGeometry>();
+
 export function Woodlands({ world, height, subdued, landBorders }: { world: WorldDef; height: number; subdued: boolean; landBorders: TerrainBorders }) {
-  const geometry = useMemo(() => woodlandGeometry(world, height, landBorders), [world, height, landBorders]);
+  const geometry = useMemo(() => {
+    const known = scattered.get(world) ?? woodlandGeometry(world, height, landBorders);
+    scattered.set(world, known);
+    return known;
+  }, [world, height, landBorders]);
   const map = useMemo(treeAtlas, []);
   return (
     <mesh geometry={geometry} renderOrder={1}>

@@ -46,7 +46,8 @@ export type Command =
   | { type: "cityPolicy"; faction: Id; city: Id; specialization: CitySpecialization; automated: boolean }
   | { type: "workPriority"; faction: Id; region: Id; occupation: Id | null }
   | { type: "research"; faction: Id; field: ResearchField; technology: Id | null }
-  | { type: "move"; faction: Id; unit: number; city: Id }
+  /** `queue`: go there after the orders the unit already has (Shift, as in Stellaris). */
+  | { type: "move"; faction: Id; unit: number; city: Id; queue?: boolean }
   | { type: "moveGroup"; faction: Id; units: number[]; city: Id }
   | { type: "transferCompanies"; faction: Id; source: number; target: number | null; slots: number[] }
   | { type: "scout"; faction: Id; leader?: number }
@@ -967,6 +968,7 @@ export class Engine {
     if (this.isSurveyed(faction, city)) return { ok: false, reason: "Miejsce jest już w pełni rozpoznane." };
     if (!this.seen(faction).has(city)) return { ok: false, reason: "Miejsce jest poza zasięgiem (brak drogi z poznanych ziem)." };
     if (this.scoutsEnRoute(faction).some((u) => u.route[u.route.length - 1] === city || u.leg?.to === city)) return { ok: false, reason: "Zwiadowcy już tam idą." };
+    if (this.scoutsEnRoute(faction).some((u) => u.survey && u.at === city)) return { ok: false, reason: "Zwiadowcy już je rozpoznają." };
     if (!this.pickScout(faction, city, unit)) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą na miejsce." };
     if (!canAfford(f.resources, this.content.rules.survey.cost)) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
@@ -1077,7 +1079,7 @@ export class Engine {
   }
 
   private scoutsEnRoute(faction: Id): Unit[] {
-    return this.unitsOf(faction).filter((u) => u.kind === "scout" && (u.leg || u.route.length));
+    return this.unitsOf(faction).filter((u) => u.kind === "scout" && (u.leg || u.route.length || u.survey));
   }
 
   unitLeader(unit: Unit) {
@@ -1088,7 +1090,8 @@ export class Engine {
   pickScout(faction: Id, city: Id, only?: number): Unit | undefined {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
-      if (u.kind !== "scout" || u.leg || u.route.length || this.delves.busy(u) || (only !== undefined && u.id !== only)) continue;
+      // A party busy surveying is only called away by name.
+      if (u.kind !== "scout" || u.leg || u.route.length || this.delves.busy(u) || (only === undefined ? !!u.survey : u.id !== only)) continue;
       const p = this.borders.path(u, u.at, city);
       if (!p) continue;
       const days = p.days / (1 + leaderBonus(this.unitLeader(u), "travel"));
@@ -1115,7 +1118,12 @@ export class Engine {
     return this.pickBuilder(faction, city, unit) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
   }
 
-  canMove(faction: Id, unitId: number, city: Id): CommandResult {
+  /** Where the unit's orders end: where a queued order starts from. */
+  lastStop(u: Unit): Id {
+    return u.route[u.route.length - 1] ?? u.leg?.to ?? u.at;
+  }
+
+  canMove(faction: Id, unitId: number, city: Id, queue = false): CommandResult {
     const u = this.state.units.find((x) => x.id === unitId);
     if (!u || u.faction !== faction) return { ok: false, reason: "To nie jest Twój oddział." };
     if (this.state.war?.pending) return { ok: false, reason: "Najpierw rozstrzygnij bitwę." };
@@ -1125,9 +1133,10 @@ export class Engine {
       return { ok: false, reason: "Armia szkoli oddział w koszarach." };
     if (!this.cityById.has(city)) return { ok: false, reason: "Nieznane miejsce." };
     if (this.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
-    const from = u.leg ? u.leg.to : u.at;
-    if (!u.leg && u.at === city) return { ok: false, reason: "Oddział już tam jest." };
-    if (u.leg && (city === u.leg.to || city === u.leg.from)) return { ok: true };
+    const from = queue ? this.lastStop(u) : u.leg ? u.leg.to : u.at;
+    if (queue && from === city) return { ok: false, reason: "To już jest ostatni cel oddziału." };
+    if (!queue && !u.leg && u.at === city) return { ok: false, reason: "Oddział już tam jest." };
+    if (!queue && u.leg && (city === u.leg.to || city === u.leg.from)) return { ok: true };
     const path = from === city ? undefined : this.borders.path(u, from, city);
     if (from !== city && !path) return { ok: false, reason: this.graph.path(from, city) ? "Granice są zamknięte: przejdzie tam tylko wojsko." : this.content.naval ? "Żadna droga tam nie prowadzi. Trzeba przepłynąć morze z portu do portu." : "Żadna droga tam nie prowadzi." };
     // Armies may cross any border; without leave each subregion entered costs goodwill.
@@ -1148,7 +1157,18 @@ export class Engine {
     return moving ? { ok: true, ...(warning ? { warning } : {}) } : { ok: false, reason: "Brak oddziałów do wysłania." };
   }
 
-  orderMove(u: Unit, city: Id) {
+  orderMove(u: Unit, city: Id, queue = false) {
+    if (queue && (u.leg || u.route.length || u.survey)) {
+      const from = this.lastStop(u);
+      const path = this.borders.path(u, from, city);
+      if (!path) return;
+      // A queued target is a place to work at, not just to pass through.
+      if (u.kind === "scout" && (u.route.length || u.leg)) u.stops = [...(u.stops ?? []), from];
+      u.route.push(...path.cities.slice(1));
+      return;
+    }
+    u.survey = undefined;
+    u.stops = undefined;
     if (u.leg && city === u.leg.from && city !== u.leg.to) {
       // Turn back on the road.
       u.leg = { ...u.leg, from: u.leg.to, to: u.leg.from, daysLeft: Math.max(1, u.leg.daysTotal - u.leg.daysLeft), ...(u.leg.sea ? { sea: { ...u.leg.sea, path: [...u.leg.sea.path].reverse() } } : {}) };
@@ -1240,8 +1260,36 @@ export class Engine {
       if (sea) this.naval.landed(u, from, sea);
       this.borders.arrive(u);
       if (this.war.encounter(u, from) || this.spoils.ambush(u, from)) continue;
-      if (u.kind === "scout") this.survey(u);
+      if (u.kind === "scout" && (!u.route.length || u.stops?.includes(u.at)) && this.beginSurvey(u)) continue;
       if (u.kind === "raiders" && this.wilds.onArrive(u)) continue;
+      this.startLeg(u);
+    }
+  }
+
+  /** Set a scout party to work where it stands; false when there is nothing left to learn there. */
+  private beginSurvey(u: Unit) {
+    u.stops = u.stops?.filter((id) => id !== u.at);
+    if (this.state.factions[u.faction].surveyed.includes(u.at)) return false;
+    const days = Math.max(0, Math.round(this.content.rules.survey.days));
+    if (!days) {
+      this.survey(u);
+      return false;
+    }
+    u.survey = { daysLeft: days, daysTotal: days };
+    return true;
+  }
+
+  private surveyDaily() {
+    for (const u of this.state.units) {
+      if (!u.survey) continue;
+      // Called away (a sea crossing, a dungeon) or someone else brought the news first.
+      if (u.leg || this.delves.busy(u) || this.state.factions[u.faction].surveyed.includes(u.at)) {
+        u.survey = undefined;
+        continue;
+      }
+      if (--u.survey.daysLeft > 0) continue;
+      u.survey = undefined;
+      this.survey(u);
       this.startLeg(u);
     }
   }
@@ -1496,7 +1544,11 @@ export class Engine {
         const r = this.canSurvey(cmd.faction, cmd.city, cmd.unit);
         if (!r.ok) return r;
         addBag(f.resources, rules.survey.cost, -1);
-        this.orderMove(this.pickScout(cmd.faction, cmd.city, cmd.unit)!, cmd.city);
+        const scout = this.pickScout(cmd.faction, cmd.city, cmd.unit)!;
+        if (!scout.leg && scout.at === cmd.city) {
+          scout.stops = undefined;
+          this.beginSurvey(scout);
+        } else this.orderMove(scout, cmd.city);
         return r;
       }
       case "transferCompanies":
@@ -1512,9 +1564,9 @@ export class Engine {
         return check;
       }
       case "move": {
-        const r = this.canMove(cmd.faction, cmd.unit, cmd.city);
+        const r = this.canMove(cmd.faction, cmd.unit, cmd.city, cmd.queue);
         if (!r.ok) return r;
-        this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.city);
+        this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.city, cmd.queue);
         return r;
       }
       case "fightBattle": {
@@ -1540,6 +1592,10 @@ export class Engine {
         const u = this.state.units.find((x) => x.id === cmd.unit);
         if (!u || u.faction !== cmd.faction) return { ok: false, reason: "To nie jest Twój oddział." };
         u.route = []; // finishes the stretch of road it is on, then stands
+        u.stops = undefined;
+        u.survey = undefined;
+        // Not a step taken yet (the order was given just now): it simply stays.
+        if (u.leg && !u.leg.sea && u.leg.daysLeft === u.leg.daysTotal) u.leg = undefined;
         return { ok: true };
       }
       case "claim": {
@@ -1853,6 +1909,7 @@ export class Engine {
     // A battle waiting for the player holds the clock.
     if (s.war?.pending) return;
     s.tick++;
+    this.surveyDaily(); // before the march, so the day of arrival is not already a day of work
     this.moveUnits();
     this.war.daily();
     this.naval.daily();

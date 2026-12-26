@@ -7,7 +7,7 @@ import { formatDate, type Engine, type RecipeStatus } from "../../core/sim/engin
 import { companyName } from "../../core/sim/companies";
 import type { Workplace } from "../../core/sim/pop";
 import { regionCenter } from "../../core/geo/geometry";
-import type { GameState, Project } from "../../core/sim/state";
+import type { GameState, Project, Unit } from "../../core/sim/state";
 import type { MapMenu, MapMode } from "../map/MapView";
 import { resourceSites, resourceStatus } from "../location/resourceSites";
 import { partyStatus } from "./DelvePanel";
@@ -467,11 +467,12 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
           return (
             <button key={u.id} className={"ol-row" + (selectedUnits.includes(u.id) ? " sel" : "")} onClick={() => onSelectUnit(selectedUnits.length === 1 && selectedUnits[0] === u.id ? null : u.id)}>
               <span>{u.name}</span>
-              <span className="muted tiny">{scouts ?? engine.raids.busy(u) ?? (destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`)}</span>
+              <span className="muted tiny">{u.survey ? `rozpoznaje: ${where}, jeszcze ${u.survey.daysLeft} dn.` : scouts ?? engine.raids.busy(u) ?? (destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`)}</span>
+              <SurveyBar unit={u} />
             </button>
           );
         })}
-        <p className="muted tiny">Shift + przeciągnij na mapie, aby zaznaczyć oddziały. Prawy przycisk na celu otwiera rozkazy.</p>
+        <p className="muted tiny">Shift + przeciągnij na mapie, aby zaznaczyć oddziały. Prawy przycisk na celu wydaje rozkaz (Alt: lista rozkazów).</p>
         {(() => {
           const rules = data.content.rules;
           const cost = (bag: ResourceBag) => Object.entries(bag).map(([k, v]) => `${v} ${data.content.resources.find((r) => r.id === k)?.name ?? k}`).join(", ");
@@ -605,6 +606,22 @@ export function ChroniclePanel({ data, state, onClose, onFocus }: { data: GameDa
   );
 }
 
+/** What calling the orders off does right now. */
+function stopNote(engine: Engine, u: Unit) {
+  if (u.survey) return "postęp rozpoznania przepada";
+  if (u.leg && !u.leg.sea && u.leg.daysLeft === u.leg.daysTotal) return "oddział jeszcze nie ruszył i zostaje";
+  return u.leg ? `dojdzie do: ${engine.cityById.get(u.leg.to)?.name ?? "końca drogi"} i stanie` : "oddział zostanie na miejscu";
+}
+
+/** How far a survey has come. */
+export function SurveyBar({ unit }: { unit: Unit }) {
+  if (!unit.survey) return null;
+  const { daysLeft, daysTotal } = unit.survey;
+  return <span className="survey-bar" role="progressbar" aria-label="Postęp rozpoznania" aria-valuemin={0} aria-valuemax={daysTotal} aria-valuenow={daysTotal - daysLeft}>
+    <span style={{ width: `${(100 * (daysTotal - daysLeft)) / daysTotal}%` }} />
+  </span>;
+}
+
 /** Right-click menu (as in Stellaris): the orders available for a region or a unit, with the reason when one is blocked. */
 export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedUnits, onCommand, onOpenCity, onSelectUnit, onClose }: {
   data: GameData;
@@ -628,7 +645,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
     title = u.name;
     items.push({ label: selectedUnit === u.id ? "Odznacz" : "Zaznacz", result: { ok: true }, run: () => onSelectUnit(selectedUnit === u.id ? null : u.id) });
     if (u.faction === me) {
-      items.push({ label: "Zatrzymaj", sub: "po dojściu do końca odcinka drogi", result: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+      items.push({ label: u.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: stopNote(engine, u), result: { ok: !!(u.route.length || u.leg || u.survey), reason: "Oddział nie ma rozkazów." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
       const home = engine.homeCity(me);
       if (home) items.push({ label: "Wróć do stolicy", result: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
     }
@@ -723,6 +740,8 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
         if (!crossroads) items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, city: id }) });
       }
     }
+    if (sel && !menu.site && (sel.route.length || sel.leg || sel.survey))
+      items.push({ label: sel.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: `${sel.name}: ${stopNote(engine, sel)}`, result: { ok: true }, run: () => onCommand({ type: "stop", faction: me, unit: sel.id }) });
     items.push({ label: "Otwórz panel", result: { ok: true }, run: () => onOpenCity(id) });
   }
   const left = Math.max(4, Math.min(menu.x, window.innerWidth - 270)), top = Math.max(4, Math.min(menu.y, window.innerHeight - 52 - items.length * 55));
@@ -764,7 +783,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
   const dest = data.world.settlements.find((c) => c.id === (u.route.at(-1) ?? u.leg?.to));
   const leader = state.factions[u.faction].leaders.find((l) => l.id === u.leader);
   const occ = engine.war.occupation(u.id);
-  const status = u.kind === "scout" && mine && engine.delves.of(me) ? partyStatus(engine, u) : engine.raids.busy(u) ?? (dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`);
+  const status = u.survey ? `rozpoznaje: ${here?.name}, ${u.survey.daysTotal - u.survey.daysLeft}/${u.survey.daysTotal} dni` : u.kind === "scout" && mine && engine.delves.of(me) ? partyStatus(engine, u) : engine.raids.busy(u) ?? (dest ? `w drodze do: ${dest.name} (${engine.travelDaysRemaining(u)} dn.)` : occ ? `zajmuje ${here?.name}: ${occ.daysTotal - occ.daysLeft}/${occ.daysTotal} dni` : `postój: ${here?.name}`);
   const cs = state.cities[u.at];
   const standing = !u.leg && !u.route.length;
   type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };
@@ -786,7 +805,15 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
     if (u.kind === "army" && standing && cs?.owner && cs.owner !== me && !engine.war.occupation(u.id)) {
       acts.push({ label: `Zajmij miasto: ${here?.name ?? ""}`, sub: `${engine.war.occupyDays(u.at, u)} dni postoju, bez wrogich oddziałów w mieście`, res: engine.war.canOccupy(me, u.id), run: () => onCommand({ type: "occupy", faction: me, unit: u.id }) });
     }
-    if (!u.leg?.sea) acts.push({ label: "Zatrzymaj", res: { ok: !!(u.route.length || u.leg), reason: "Oddział stoi." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+    if (u.kind === "scout" && standing && !u.survey && here && !engine.isSurveyed(me, u.at))
+      acts.push({ label: `Rozpoznaj: ${here.name}`, res: engine.canSurvey(me, u.at, u.id), run: () => onCommand({ type: "survey", faction: me, city: u.at, unit: u.id }) });
+    if (!u.leg?.sea && (u.route.length || u.leg || u.survey)) acts.push({ label: u.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: stopNote(engine, u), res: { ok: true }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+    if (u.leg && !u.leg.sea && u.leg.daysLeft < u.leg.daysTotal) {
+      const back = u.leg.from;
+      acts.push({ label: `Zawróć: ${engine.cityById.get(back)?.name ?? ""}`, res: engine.canMove(me, u.id, back), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: back }) });
+    }
+    const work = u.kind === "builder" ? state.factions[me].projects.find((p) => p.builder === u.id) : undefined;
+    if (work) acts.push({ label: "Odwołaj budowę", sub: "bez zwrotu surowców", res: { ok: true }, run: () => onCommand({ type: "cancel", faction: me, project: work.id }) });
     const home = engine.homeCity(me);
     if (home) acts.push({ label: "Wróć do stolicy", res: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
   }
@@ -801,9 +828,10 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
           <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
           <div className="muted tiny">{u.kind === "raiders" ? `banda bandytów · moc ${formatPower(u.raid?.strength ?? 0)}${u.raid?.back ? " · wraca z łupem" : ""}` : u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy · moc ${formatPower(engine.armyPower(u))}` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
           <div className="tiny">{status}</div>
+          <SurveyBar unit={u} />
         </div>
       </div>
-      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik na miasto: rozpoznanie." : u.kind === "army" ? "Prawy klik na miasto: marsz." : "Prawy klik na miasto: marsz. Rozkazy budowy dla miasta, w którym stoją:"}</p>
+      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik: rozpoznanie. Shift dodaje do kolejki, Alt pokazuje listę." : u.kind === "army" ? "Prawy klik: marsz. Shift dodaje do kolejki, Alt pokazuje listę." : "Prawy klik: marsz lub rozkazy miasta. Budowy tu, gdzie stoją:"}</p>
       <div className="up-acts">
         {acts.map((a) => (
           <button key={a.label} className="ctx-item" disabled={!a.res.ok} title={a.res.reason} onClick={a.run}>

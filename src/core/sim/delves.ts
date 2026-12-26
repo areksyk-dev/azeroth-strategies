@@ -913,7 +913,7 @@ export class DelveSystem {
     const f = e.state.factions[fid];
     if (!f?.delves) return false;
     for (const u of e.unitsOf(fid)) {
-      if (u.kind !== "scout" || u.rest || this.run(fid, u.id) || u.leg || u.route.length) continue;
+      if (u.kind !== "scout" || u.rest || this.run(fid, u.id) || u.leg || u.route.length || u.survey) continue;
       const lacks = this.missing(fid, u.id);
       if (lacks.length) {
         const offer = f.delves.offers.find((o) => lacks.includes(o.hero.role));

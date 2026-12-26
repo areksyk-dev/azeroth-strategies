@@ -33,6 +33,7 @@ import { dryTerrainBorders, isWaterTerrain, PAPER_SCALE, terrainPaletteTexture, 
 import { ELWYNN_AREA } from "./ElwynnPencilMap";
 import { canDrawInk, InkAtlas } from "./ink/InkAtlas";
 import { PENCIL_AREAS, PencilAtlases } from "./PencilAtlases";
+import { CentrePoints, TerrainHoldings } from "./Subregions";
 
 const NO_AREAS: ReadonlySet<Id> = new Set();
 
@@ -59,11 +60,21 @@ interface Props {
   /** Double click on a town: open its 3D view. */
   onEnterCity?: (id: Id) => void;
   /** Right click on a city's territory. */
-  onOrder?: (city: Id, at: { x: number; y: number }) => void;
+  onOrder?: (city: Id, at: OrderPoint) => void;
   /** A click on an own ship at sea. */
   onFleets?: () => void;
   /** Right click on a unit. */
   onContext?: (m: MapMenu) => void;
+}
+
+/** Where an order was given, and with which keys held. */
+export interface OrderPoint {
+  x: number;
+  y: number;
+  /** Shift: add to the orders already given. */
+  queue?: boolean;
+  /** Alt: always show the list of orders. */
+  menu?: boolean;
 }
 
 /** Where a context menu opens and what it is about. */
@@ -164,7 +175,7 @@ export function MapView(props: Props) {
         frameloop={props.atlasOpen ? "never" : "always"}
         camera={{ fov: 38, near: 20, far: 8000, position: [origin[0] + w / 2, 900, origin[1] + h / 2 + 300] }}
         gl={{ antialias: true, logarithmicDepthBuffer: true }}
-        onPointerMissed={() => props.onSelect(null)}
+        onPointerMissed={(e) => { if (e.type === "click") props.onSelect(null); }}
         style={{ position: "absolute", inset: 0 }}
       >
         <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
@@ -185,6 +196,8 @@ export function MapView(props: Props) {
           <Roads data={props.data} mode={props.mode} engraved={engraved} pencil={pencil} />
           <MarchRoutes routes={routes} height={worldRouteHeight} />
           {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
+          {props.mode === "terrain" && <TerrainHoldings data={props.data} state={props.state} cells={cells} height={H.road + .4} />}
+          <CentrePoints data={props.data} state={props.state} height={H.label - .3} />
           {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
           <Settlements data={props.data} state={props.state} pencil={pencil} />
           <Outposts data={props.data} state={props.state} />
@@ -276,15 +289,23 @@ function cityOwner(state: GameState, city: Id): Id | null {
   return state.cities[city]?.owner ?? null;
 }
 
-function isUnowned(data: GameData, state: GameState, city: Id, mode: MapMode): boolean {
-  const region = data.world.regions.find((r) => r.id === data.world.settlements.find((s) => s.id === city)?.region);
-  const terrain = data.content.terrains.find((t) => t.id === region?.terrain);
+type Ground = { region: RegionDef; terrain: GameData["content"]["terrains"][number] | undefined };
+
+/** The subregion and terrain under each city, looked up once: searching the lists for every cell froze the map. */
+function cityGrounds(data: GameData): Map<Id, Ground> {
+  const terrains = new Map(data.content.terrains.map((t) => [t.id, t]));
+  const regions = new Map(data.world.regions.map((r) => [r.id, r]));
+  return new Map(data.world.settlements.map((s) => {
+    const region = regions.get(s.region)!;
+    return [s.id, { region, terrain: terrains.get(region.terrain) }];
+  }));
+}
+
+function isUnowned(state: GameState, city: Id, { terrain }: Ground, mode: MapMode): boolean {
   return mode === "political" && !cityOwner(state, city) && !terrain?.impassable;
 }
 
-function cellColor(data: GameData, state: GameState, city: Id, regionKnown: boolean, mode: MapMode, hovered: boolean): THREE.Color {
-  const region = data.world.regions.find((r) => r.id === data.world.settlements.find((s) => s.id === city)?.region)!;
-  const terrain = data.content.terrains.find((t) => t.id === region.terrain);
+function cellColor(data: GameData, state: GameState, city: Id, { region, terrain }: Ground, regionKnown: boolean, mode: MapMode, hovered: boolean): THREE.Color {
   const c = new THREE.Color(terrain?.color ?? "#888");
   const owner = cityOwner(state, city);
   if (mode === "political") {
@@ -333,6 +354,7 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
     return k;
   }, [seen, cityRegion]);
   const [hover, setHover] = useState<Id | null>(null);
+  const grounds = useMemo(() => cityGrounds(data), [data]);
   const boxes = useMemo(() => new Map([...cells].filter(([, rings]) => rings.length).map(([id, rings]) => [id, bbox(rings.flat())])), [cells]);
   const land = useMemo(() => bbox([...cells.values()].flat(2)), [cells]);
   /** The city whose territory holds the point: by the cells, else the nearest city of the subregion under it. */
@@ -363,8 +385,8 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
             ? <meshBasicMaterial key="blank" map={paper} color={hover === id ? TERRAIN_HOVER : "#d9c594"} side={THREE.DoubleSide} />
             : mode === "terrain"
             ? <meshBasicMaterial key="terrain" map={paper} onBeforeCompile={applyPalette} color={hover === id ? TERRAIN_HOVER : "#fff"} side={THREE.DoubleSide} />
-            : <meshBasicMaterial key="overlay" color={cellColor(data, state, id, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide}
-                transparent opacity={isUnowned(data, state, id, mode) ? UNOWNED_OPACITY : 0.95} />}
+            : <meshBasicMaterial key="overlay" color={cellColor(data, state, id, grounds.get(id)!, knownRegions.has(region), mode, hover === id)} side={THREE.DoubleSide}
+                transparent opacity={isUnowned(state, id, grounds.get(id)!, mode) ? UNOWNED_OPACITY : 0.95} />}
         </mesh>
       ))}
       {/* One invisible plane takes the clicks, so a gap in the drawn cells never swallows an order. */}
@@ -387,10 +409,12 @@ function Regions({ data, state, mode, onSelect, onSelectCity, onEnterCity, onOrd
         }}
         onContextMenu={(e) => {
           e.nativeEvent.preventDefault();
+          if (e.delta > 6) return; // the map was dragged with the right button
           const c = at(e);
           if (!c) return;
           e.stopPropagation();
-          onOrder?.(c.id, { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY });
+          const { clientX: x, clientY: y, shiftKey: queue, altKey: menu } = e.nativeEvent;
+          onOrder?.(c.id, { x, y, queue, menu });
         }}
         onPointerMove={(e) => setHover(at(e)?.id ?? null)}
         onPointerOut={() => setHover(null)}
@@ -1075,6 +1099,14 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
       g.position.z += (target[1] - g.position.z) * k;
     }
   });
+  const bar = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const work = unit.survey, fill = bar.current;
+    if (!work || !fill) return;
+    const done = Math.min(1, (work.daysTotal - work.daysLeft + dayFraction()) / work.daysTotal);
+    fill.scale.x = Math.max(0.02, done);
+    fill.position.x = -(1 - fill.scale.x) * 16;
+  });
   const size = selected ? 29 : 24;
   return (
     <>
@@ -1106,6 +1138,16 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
         <planeGeometry args={[size, size / badge.aspect]} />
         <meshBasicMaterial map={badge.tex} transparent depthTest={false} depthWrite={false} />
       </mesh>
+      {unit.survey && <group name="survey-progress" position={[0, 1, -size * 0.78]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={21}>
+          <planeGeometry args={[35, 7]} />
+          <meshBasicMaterial color="#14100a" transparent depthTest={false} depthWrite={false} />
+        </mesh>
+        <mesh ref={bar} position-y={0.1} rotation={[-Math.PI / 2, 0, 0]} renderOrder={22}>
+          <planeGeometry args={[32, 4.4]} />
+          <meshBasicMaterial color="#6fd3e8" transparent depthTest={false} depthWrite={false} />
+        </mesh>
+      </group>}
     </group>
     </>
   );
@@ -1220,6 +1262,14 @@ function Outposts({ data, state }: { data: GameData; state: GameState }) {
   );
 }
 
+const labelPoints = new WeakMap<RegionDef, Vec2>();
+/** The place for a name is searched for, which adds up over hundreds of subregions: once per game is enough. */
+function labelPoint(world: WorldDef, region: RegionDef): Vec2 {
+  const known = labelPoints.get(region) ?? regionLabelPoint(world, region);
+  labelPoints.set(region, known);
+  return known;
+}
+
 /** Region names lying on the map; size follows region size, fading with zoom (CK3-like). */
 function Labels({ data, state, pencil }: { data: GameData; state: GameState; pencil: ReadonlySet<Id> }) {
   const items = useMemo(
@@ -1230,7 +1280,7 @@ function Labels({ data, state, pencil }: { data: GameData; state: GameState; pen
         const rings = regionRings(data.world, r);
         const biggest = rings.reduce((a, b) => (area(a) >= area(b) ? a : b), rings[0] ?? []);
         const [x0, , x1] = bbox(biggest as Vec2[]);
-        const p = regionLabelPoint(data.world, r);
+        const p = labelPoint(data.world, r);
         const imp = data.content.terrains.find((t) => t.id === r.terrain)?.impassable;
         const { tex, aspect } = textTexture(r.name, { italic: imp, color: imp ? "#e8dcc0" : "#24180c", stroke: imp ? "rgba(30,24,16,0.7)" : undefined });
         const width = Math.min((x1 - x0) * 0.7, r.name.length * 9);
@@ -1274,7 +1324,7 @@ function AreaLabels({ data, terrain, engraved }: { data: GameData; terrain: bool
       for (const r of subs) {
         const rings = regionRings(data.world, r);
         const w = rings.reduce((s, ring) => s + Math.abs(area(ring)), 0);
-        const p = regionLabelPoint(data.world, r);
+        const p = labelPoint(data.world, r);
         sx += p[0] * w;
         sy += p[1] * w;
         sw += w;

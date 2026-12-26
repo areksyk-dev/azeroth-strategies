@@ -367,9 +367,51 @@ describe("scout and builder parties (M2)", () => {
     expect(unitPos(e.graph, e.world, scout)).not.toEqual(start);
     e.run(1);
     expect(scout.at).toBe("s_gate");
+    expect(e.state.factions[me].surveyed).not.toContain("s_gate");
+    e.run(e.content.rules.survey.days);
     expect(e.state.factions[me].surveyed).toContain("s_gate");
     expect(e.canMove("f_bandits", scout.id, "s_gate").ok).toBe(false);
     expect(e.canMove(me, scout.id, "nope").ok).toBe(false);
+  });
+
+  it("surveying takes days, and calling it off loses the progress", () => {
+    const e = solo();
+    const scout = e.unitsOf(me).find((u) => u.kind === "scout")!;
+    const total = e.content.rules.survey.days;
+    e.apply({ type: "survey", faction: me, city: "s_gate", unit: scout.id });
+    // Not a step taken yet: calling the order off leaves the party where it is.
+    expect(e.apply({ type: "stop", faction: me, unit: scout.id }).ok).toBe(true);
+    expect(scout).toMatchObject({ at: "s_stormwind", route: [] });
+    expect(scout.leg).toBeUndefined();
+
+    e.apply({ type: "survey", faction: me, city: "s_gate", unit: scout.id });
+    e.run(scout.leg!.daysTotal);
+    expect(scout.survey).toEqual({ daysLeft: total, daysTotal: total });
+    expect(e.canSurvey(me, "s_gate").ok).toBe(false);
+    e.run(3);
+    expect(scout.survey?.daysLeft).toBe(total - 3);
+    e.apply({ type: "stop", faction: me, unit: scout.id });
+    expect(scout.survey).toBeUndefined();
+    e.run(total);
+    expect(e.state.factions[me].surveyed).not.toContain("s_gate");
+    // The same party, standing there, starts over.
+    expect(e.apply({ type: "survey", faction: me, city: "s_gate", unit: scout.id }).ok).toBe(true);
+    e.run(total);
+    expect(scout.survey).toBeUndefined();
+    expect(e.state.factions[me].surveyed).toContain("s_gate");
+  });
+
+  it("a queued order starts after the survey in front of it", () => {
+    const e = solo();
+    const scout = e.unitsOf(me).find((u) => u.kind === "scout")!;
+    e.apply({ type: "move", faction: me, unit: scout.id, city: "s_gate" });
+    expect(e.apply({ type: "move", faction: me, unit: scout.id, city: "s_stormwind", queue: true }).ok).toBe(true);
+    e.run(scout.leg!.daysTotal);
+    expect(scout.survey).toBeDefined();
+    expect(scout.leg).toBeUndefined();
+    e.run(e.content.rules.survey.days);
+    expect(e.state.factions[me].surveyed).toContain("s_gate");
+    expect(scout.leg?.to).toBe("s_stormwind");
   });
 
   it("retimes an in-progress trip from a save made at the old travel scale only once", () => {
