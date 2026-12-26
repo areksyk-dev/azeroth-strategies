@@ -1,4 +1,3 @@
-import { Canvas, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CompanyDef, Id } from "../../core/data/types";
 import type { Field } from "../../core/battle/field";
@@ -7,12 +6,11 @@ import {
   STATE_CODE, TICKS_PER_DAY, autoDeploy, deploymentInfo, effectiveRange, runBattle,
   type BattleResult, type DeployInfo, type Edge, type Placement,
 } from "../../core/battle/sim";
-import {
-  BattleCamera, Decor, Missiles, RangeRing, Regiments, SceneSetting, Terrain, Trees, Zones, TICKS_PER_SECOND,
-  type Playback, type ViewRegiment,
-} from "./BattleScene";
+import { TopDownBattle, type Playback, type PointerAt, type ViewRegiment } from "./topdown/TopDownBattle";
 import "./battle.css";
-import { HDToggle } from "./hd";
+
+/** Playback speed of the simulation at ×1. */
+const TICKS_PER_SECOND = 8;
 
 export interface BattleArmy {
   faction: Id;
@@ -27,7 +25,7 @@ export interface BattleArmy {
 const ROLE_NAME: Record<CompanyDef["role"], string> = { infantry: "piechota", ranged: "strzelcy", cavalry: "jazda", support: "wsparcie", siege: "machiny" };
 
 /**
- * A battle in a town, in 3D: deployment by drag and drop, then the replay of the simulated battle.
+ * A battle in a town, seen from above: deployment by drag and drop, then the replay of the simulated battle.
  * The player's army (side 0) comes in from `edges[0]`, the enemy from `edges[1]`.
  */
 /** Factions whose troops are drawn as hooded outlaws. */
@@ -103,9 +101,9 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
     return () => window.removeEventListener("pointerup", up);
   }, [drag, preview]);
 
-  const onPoint = (p: Placement | null, e: ThreeEvent<PointerEvent>) => {
-    setCursor({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY });
-    if (drag == null || !p) return;
+  const onPoint = (p: Placement, e: PointerAt) => {
+    setCursor({ x: e.clientX, y: e.clientY });
+    if (drag == null) return;
     setPreview({ p, info: info(drag, p) });
   };
 
@@ -174,21 +172,10 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
 
   return (
     <div className="battle-view">
-      <Canvas shadows camera={{ fov: 34, near: 0.5, far: 2000, position: [0, 150, 120] }} gl={{ antialias: true }}
-        onPointerMissed={() => setHover(null)} style={{ position: "absolute", inset: 0 }}>
-        <SceneSetting site={field.site} />
-        <BattleCamera size={field.site.size} busy={busy} />
-        <Terrain field={field} onPoint={onPoint} />
-        <Trees field={field} />
-        <Decor field={field} />
-        {!result && <Zones field={field} edges={edges} side={own} />}
-        <Regiments field={field} regs={regs} placements={dragged ? all.map((p, i) => (i === drag ? dragged : p)) : all} result={result} play={play} own={own}
-          onGrab={(i) => { busy.current = true; setDrag(i); setPreview({ p: places[i], info: info(i, places[i]) }); }}
-          onHover={setHover} />
-        <Missiles site={field.site} result={result} play={play} />
-        {rings.map((r, i) => r && <RangeRing key={i} site={field.site} at={r.at} range={r.range} color={r.color} opacity={r.opacity} />)}
-      </Canvas>
-      <div className="bv-vignette" />
+      <TopDownBattle field={field} regs={regs} result={result} play={play} own={own} edges={edges} rings={rings}
+        placements={dragged ? all.map((p, i) => (i === drag ? dragged : p)) : all}
+        onPoint={onPoint} onHover={setHover}
+        onGrab={(i) => { busy.current = true; setDrag(i); setPreview({ p: places[i], info: info(i, places[i]) }); }} />
 
       <header className="bv-bar wframe">
         <div className="bv-title">{title.toUpperCase()}</div>
@@ -211,8 +198,9 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
         <div className="bv-front"><i style={{ width: `${frontShare * 100}%`, background: player.color }} /><b style={{ left: `${frontShare * 100}%` }} /></div>
       </header>
 
+      <div className="bv-column">
       {!result ? (
-        <aside className="bv-panel wframe right">
+        <aside className="bv-panel wframe">
           <h4>ROZSTAWIENIE</h4>
           <p className="muted tiny">Przeciągnij oddziały w niebieskiej strefie: to połowa pola, z której przyszła Twoja armia. Wróg stoi w czerwonej. Pierścienie pokazują zasięg strzelców.</p>
           <ul className="bv-list">
@@ -233,7 +221,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
           {!onFight && <button type="button" className="btn bv-close" onClick={onClose}>Wycofaj się</button>}
         </aside>
       ) : (
-        <aside className="bv-panel wframe right">
+        <aside className="bv-panel wframe">
           <h4>{done ? "RAPORT" : "PRZEBIEG"}</h4>
           <div className="bv-buttons">
             <button type="button" className="btn" onClick={toggle}>{hud.playing ? "Pauza" : done ? "Odtwórz ponownie" : "Wznów"}</button>
@@ -249,7 +237,6 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
           )}
           <div className="bv-buttons">
             {!fought && <button type="button" className="btn" onClick={restart}>Rozstaw od nowa</button>}
-            <HDToggle />
             <button type="button" className="rbtn" onClick={onClose}>Zamknij</button>
           </div>
         </aside>
@@ -263,6 +250,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
           ))}
         </aside>
       )}
+      </div>
 
       {tip && (
         <div className="bv-tip" style={{ left: cursor.x + 18, top: cursor.y + 12 }}>
