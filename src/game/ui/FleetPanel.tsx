@@ -9,6 +9,7 @@ import { shipPortrait } from "../battle/seaArt";
 import { fleetText, orderedKinds, shipName, shipTrait } from "./shipNames";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
+import { RailWindow } from "./window/Window";
 import "./fleet.css";
 
 const ROLES: [ShipRole, string][] = [["transport", "Statki transportowe"], ["warship", "Okręty wojenne"]];
@@ -44,24 +45,18 @@ export function FleetPanel(props: Props) {
   const me = engine.state.player, naval = engine.naval;
   const voyages = naval.voyagesOf(me), battles = engine.state.naval?.battles ?? [];
   const [view, setView] = useState<View>(voyages.length ? "voyages" : "ports");
-  const tab = (id: View, name: string, n?: number) => <button type="button" aria-pressed={view === id} onClick={() => setView(id)}>{name}{n ? ` (${n})` : ""}</button>;
   return (
-    <aside className="leadership-panel fleet-panel wframe" aria-label="Floty">
-      <header className="titlebar leadership-head">
-        <Icon name="ship" size={18} />
-        <h2>Floty</h2>
-        <button type="button" className="x" aria-label="Zamknij floty" onClick={onClose}><Icon name="close" size={14} /></button>
-      </header>
-      <nav className="city-tabs" aria-label="Widok flot">
-        {tab("ports", "Porty", naval.portsOf(me).length)}
-        {tab("voyages", "Na morzu", voyages.length)}
-        {tab("relics", "Relikty", engine.state.factions[me].items?.length)}
-        {tab("battles", "Bitwy morskie", battles.length)}
-      </nav>
-      <div className="leadership-body">
+    <RailWindow className="leadership-panel fleet-panel" label="Floty" icon="ship" heading="Floty" closeLabel="Zamknij floty" onClose={onClose} color="#2f6a8a"
+      chosen={view} onChoose={(id) => setView(id as View)} rail={([["ports", "anchor", "Porty", naval.portsOf(me).length], ["voyages", "ship", "Na morzu", voyages.length], ["relics", "crown", "Relikty", engine.state.factions[me].items?.length ?? 0], ["battles", "sword", "Bitwy morskie", battles.length]] as const)
+        .map(([id, icon, title, n]) => ({ id, icon, title, note: n ? String(n) : "brak" }))}
+      title={{ ports: "Porty", voyages: "Na morzu", relics: "Relikty", battles: "Bitwy morskie" }[view]}
+      stats={[
+        { label: "Porty", value: naval.portsOf(me).length },
+        { label: "Wyprawy", value: voyages.length },
+        { label: "Utrzymanie", value: <Cost bag={{ gold: naval.upkeep(me) }} data={props.data} precision={1} />, note: "miesięcznie" },
+      ]}>
         {view === "ports" ? <Ports {...props} /> : view === "voyages" ? <Voyages {...props} /> : view === "relics" ? <Relics {...props} /> : <Battles {...props} />}
-      </div>
-    </aside>
+      </RailWindow>
   );
 }
 

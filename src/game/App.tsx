@@ -4,7 +4,7 @@ import type { GameData, Id } from "../core/data/types";
 import { validateAll, validateScenario } from "../core/data/validate";
 import type { Command } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
-import { pointInRegion, regionLabelPoint } from "../core/geo/geometry";
+import { pointInRegion, regionCenter, regionLabelPoint } from "../core/geo/geometry";
 import { GameClient } from "../worker/client";
 import { MapView, type MapMenu, type MapMode, type OrderPoint } from "./map/MapView";
 import { ELWYNN_AREA, ElwynnPencilMap } from "./map/ElwynnPencilMap";
@@ -52,7 +52,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
 
   /** Subregion opened as its 2D location map (#podregion=<id> opens one straight away). */
   const [regional, setRegional] = useState<Id | null>(() => (location.hash.startsWith("#podregion=") ? location.hash.slice(11) : null));
-  const [selected, setSelected] = useState<Id | null>(null);
+  const [selected, setSelected] = useState<Id | null>(regional);
   const [selectedCity, setSelectedCity] = useState<Id | null>(null);
   const [unitSelection, setUnitSelection] = useState<number[]>([]);
   const selectedUnits = unitSelection.filter((id) => state.units.some((unit) => unit.id === id));
@@ -277,7 +277,8 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   const deepAlert = alertPanel?.target.type === "deeps" && alertPanel.target.city === managedCity ? alertPanel.sequence : 0;
   const panel =
     tab === "region" && selected && !managedCity ? (
-      <RegionPanel data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} onOpenRaid={openRaid} />
+      <RegionPanel key={`${selected}.${selectedCity}`} data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity}
+        onEnter={!regional && regionCenter(data.world, selected) ? () => changeRegionView(selected) : undefined} onClose={() => setTab(null)} onCommand={onCommand} selectedUnit={selectedUnit} onOpenRaid={openRaid} />
     ) : tab === "realm" ? (
       <RealmPanel data={data} state={state} engine={engine} onClose={() => setTab(null)} />
     ) : tab === "chronicle" ? (

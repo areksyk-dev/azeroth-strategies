@@ -5,6 +5,7 @@ import { ATTITUDE_NAMES } from "../../core/sim/diplomacy";
 import type { StandingOrder, TradeAct, TradeItem, TradeOffer } from "../../core/sim/trade";
 import { itemDef } from "../../core/sim/items";
 import { Icon } from "./Icon";
+import { RailWindow } from "./window/Window";
 import "./diplomacy.css";
 import "./trade.css";
 
@@ -40,21 +41,18 @@ export function TradePanel({ engine, onCommand, onClose, initialPartner }: {
   const act = (a: TradeAct) => onCommand({ type: "trade", faction: me, act: a });
   const contracts = engine.trade.contracts(me);
   const tabs: [Tab, string, string][] = [["market", "coins", "Rynek"], ["deals", "scroll", "Wymiana z frakcjami"], ["contracts", "crate", `Kontrakty (${contracts.length})`]];
-  return <aside className="leadership-panel diplomacy-panel wframe" aria-label="Handel">
-    <header className="titlebar leadership-head">
-      <Icon name="crate" size={18} />
-      <h2>Handel</h2>
-      <button type="button" className="x" aria-label="Zamknij panel handlu" onClick={onClose}><Icon name="close" size={14} /></button>
-    </header>
-    <nav className="city-tabs" aria-label="Handel">
-      {tabs.map(([id, icon, name]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon name={icon} size={16} /> {name}</button>)}
-    </nav>
-    <div className="leadership-body dip-body">
+  return <RailWindow className="leadership-panel diplomacy-panel" bodyClass="dip-body" label="Handel" icon="crate" heading="Handel" closeLabel="Zamknij panel handlu" onClose={onClose} color="#8a6a2a"
+    chosen={tab} onChoose={(id) => setTab(id as Tab)} rail={tabs.map(([id, icon, title]) => ({ id, icon, title }))}
+    title={{ market: "Rynek", deals: "Wymiana z frakcjami", contracts: "Kontrakty" }[tab]}
+    stats={[
+      { label: "Złoto", value: Math.floor(engine.state.factions[me].resources.gold ?? 0) },
+      { label: "Prowizja", value: `${Math.round(engine.trade.fee(me) * 100)}%` },
+      { label: "Kontrakty", value: contracts.length },
+    ]}>
       {tab === "market" && <MarketView engine={engine} act={act} />}
       {tab === "deals" && <DealsView engine={engine} act={act} initial={initialPartner} />}
       {tab === "contracts" && <ContractsView engine={engine} act={act} />}
-    </div>
-  </aside>;
+    </RailWindow>;
 }
 
 function MarketView({ engine, act }: { engine: Engine; act: (a: TradeAct) => void }) {

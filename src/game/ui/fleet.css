@@ -27,9 +27,9 @@
 .fleet-diary p { margin: 2px 0; }
 .fleet-voyage > .city-button { margin-top: 9px; }
 .fleet-battle { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-.fleet-relic.rarity-rare h4 { color: #1d4f86; }
-.fleet-relic.rarity-epic h4 { color: #6a2a80; }
-.fleet-relic.rarity-legendary h4 { color: #a3520c; }
+.fleet-relic.rarity-rare h4 { color: #b9c2ff; }
+.fleet-relic.rarity-epic h4 { color: #b9c2ff; }
+.fleet-relic.rarity-legendary h4 { color: #ffb566; }
 .fleet-none { max-width: 60ch; }
 .sea-story-ships { margin: 8px 0 0; font-size: 13px; color: #6b4c2a; }
 .up-sea { padding: 6px 9px; }

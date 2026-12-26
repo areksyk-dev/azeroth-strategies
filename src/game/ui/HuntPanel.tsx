@@ -3,7 +3,8 @@ import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
 import type { BossTale } from "../../core/sim/state";
 import { itemDef } from "../../core/sim/items";
-import { Panel } from "./hud";
+import { useState } from "react";
+import { GameWindow, Module } from "./window/Window";
 import { StoryWindow } from "./StoryWindow";
 import { Badge } from "./WildsPanel";
 import "./hunt.css";
@@ -24,10 +25,28 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
   const lords = spoils.elders.filter((x) => !x.wakesAfter), ancients = spoils.elders.filter((x) => x.wakesAfter).sort((a, b) => a.wakesAfter! - b.wakesAfter!);
   const lordsDead = lords.filter((x) => slain.has(x.id)).length;
   const relics = engine.state.factions[me].items ?? [];
+  const [chosen, setChosen] = useState("ancients");
+  const picked = regions.find((r) => r.area.id === chosen);
+  const slainCount = single.filter((m) => slain.has(m.id)).length;
   return (
-    <Panel title="Łowy" onClose={onClose} sub={`Bossowie: ${single.filter((m) => slain.has(m.id)).length} z ${single.length} · Władcy krain: ${lordsDead} z ${lords.length}`}>
-      <p className="muted small">Śmierć bossów budzi władcę ich krainy, a śmierć władców budzi pradawnych. Każdy z nich ginie raz na zawsze, bez względu na to, które państwo go pokona.</p>
-      <h3>Pradawni</h3>
+    <GameWindow kind="Łowy" icon="skull" onClose={onClose} color="#8a3a2a" chosen={picked ? chosen : chosen === "relics" ? "relics" : "ancients"} onChoose={setChosen}
+      title={picked ? picked.area.name : chosen === "relics" ? "Skarbiec reliktów" : "Pradawni"}
+      sub="Śmierć bossów budzi władcę ich krainy, a śmierć władców budzi pradawnych."
+      stats={[
+        { label: "Bossowie", value: `${slainCount} z ${single.length}` },
+        { label: "Władcy krain", value: `${lordsDead} z ${lords.length}` },
+        { label: "Relikty", value: relics.length },
+      ]}
+      rail={[
+        { id: "ancients", title: "Pradawni", note: `${ancients.filter((x) => slain.has(x.id)).length} z ${ancients.length} pokonanych` },
+        { id: "relics", title: "Skarbiec reliktów", note: relics.length ? `relikty: ${relics.length}` : "jeszcze pusty" },
+        ...regions.map(({ area, hunt }) => ({
+          id: area.id, title: area.name,
+          note: `${hunt.dead} z ${hunt.bosses.length}${hunt.elderDead ? " · władca pokonany" : hunt.elder && alive.get(hunt.elder.id) ? " · władca nie śpi!" : ""}`,
+          progress: hunt.dead / hunt.needed,
+        })),
+      ]}>
+      {!picked && chosen !== "relics" && <Module title="Pradawni" wide>
       <ul className="hunt-list">
         {ancients.map((x) => {
           const m = alive.get(x.id), dead = slain.has(x.id);
@@ -42,16 +61,11 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
           );
         })}
       </ul>
-      <h3>Krainy</h3>
-      {!regions.length && <p className="muted small">Nie znasz jeszcze legowiska żadnego bossa. Wyślij zwiadowców dalej.</p>}
-      {regions.map(({ area, hunt }) => {
-        const elder = hunt.elder, awake = elder && alive.get(elder.id);
-        return (
-          <details key={area.id} className="hunt-region" open={!!awake}>
-            <summary>
-              <b>{area.name}</b><small>{hunt.dead} z {hunt.bosses.length}{hunt.elderDead ? " · władca pokonany" : awake ? " · władca nie śpi!" : ""}</small>
-              <span className="hunt-bar" role="img" aria-label={`Do przebudzenia władcy: ${Math.min(hunt.dead, hunt.needed)} z ${hunt.needed}`}><span style={{ width: `${Math.min(100, (hunt.dead / hunt.needed) * 100)}%` }} /></span>
-            </summary>
+        {!regions.length && <p className="muted small">Nie znasz jeszcze legowiska żadnego bossa. Wyślij zwiadowców dalej.</p>}
+      </Module>}
+      {picked && (() => {
+        const { area, hunt } = picked, elder = hunt.elder, awake = elder && alive.get(elder.id);
+        return <Module key={area.id} title="Bossowie i władca" wide>
             {elder && <p className="small">{hunt.elderDead ? `${elder.name}: pokonany.` : awake
               ? <><b>{elder.name}</b> ⚔ {awake.strength}, <button type="button" className="hunt-link" onClick={() => onFocusCity(elder.city)}>{cityName(elder.city)}</button>. Co {spoils.def?.rules.menaceMonths} miesięcy napada na osady w pobliżu.</>
               : `Władca krainy obudzi się najpóźniej po śmierci ${hunt.needed} bossów. Hałas po walce może go zbudzić wcześniej.`}</p>}
@@ -66,10 +80,9 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
               })}
               {(() => { const hidden = hunt.bosses.filter((m) => !slain.has(m.id) && !seen.has(m.city)).length; return hidden > 0 && <li className="hunt-dead"><div><small>Nieodkryci: {hidden}</small></div></li>; })()}
             </ul>
-          </details>
-        );
-      })}
-      <h3>Skarbiec reliktów</h3>
+        </Module>;
+      })()}
+      {chosen === "relics" && <Module title="Relikty" wide>
       {!relics.length && <p className="muted small">Pusty. Władcy krain zawsze strzegą legendarnego reliktu, zwykli bossowie czasem zostawiają słabszy.</p>}
       <ul className="hunt-list">
         {relics.map((r, i) => {
@@ -81,7 +94,8 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
           );
         })}
       </ul>
-    </Panel>
+      </Module>}
+    </GameWindow>
   );
 }
 

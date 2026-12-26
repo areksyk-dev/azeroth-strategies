@@ -10,14 +10,14 @@
 .wild-hostile { border-left-color: #e0412f; }
 .wild-neutral { border-left-color: #e6b43c; }
 .wild-foe-state { color: #f0a65c !important; }
-.parchment .wild-foe-state { color: #8a3a10 !important; }
+.parchment .wild-foe-state { color: #ff9f87 !important; }
 .wild-camp { border-left-color: #c8262b; }
 .wild-dig { border-left-color: #e7bb72; }
 .wild-plundered { display: flex; gap: 8px; align-items: center; color: #f0a65c; font-size: 12.5px; margin: 0; }
 .wild-plundered .wild-badge { width: 26px; }
 .dig-stages { margin: 6px 0; padding-left: 0; list-style: none; display: grid; gap: 4px; font-size: 12.5px; }
 .dig-done { color: #8fd18a; }
-.dig-next { color: #7d7468; }
+.dig-next { color: #cdbb98; }
 .dig-now { border: 1px solid rgba(231, 187, 114, .35); padding: 5px 7px; border-radius: 3px; }
 .dig-now p { margin: 3px 0 5px; }
 .dig-now small { color: var(--ink-dim); }
@@ -36,10 +36,10 @@
 .wild-event-buttons .wild-ghost { filter: saturate(.25) brightness(.85); }
 /* On parchment panels: ink on paper instead of light on iron. */
 .parchment .wild-card { background: rgba(90, 55, 15, .07); border-color: rgba(90, 55, 15, .3); }
-.parchment .wild-card header b { color: #3f2412; }
-.parchment .wild-card header small, .parchment .dig-now small { color: #6b4c2a; }
-.parchment .wild-card p { color: #4a3018; }
-.parchment .dig-done { color: #345720; }
-.parchment .dig-next { color: #8a7458; }
-.parchment .dig-raid { color: #852818; }
-.parchment .wild-plundered { color: #8a3a10; }
+.parchment .wild-card header b { color: #ffe0a0; }
+.parchment .wild-card header small, .parchment .dig-now small { color: #cdbb98; }
+.parchment .wild-card p { color: #ffe0a0; }
+.parchment .dig-done { color: #a9d68c; }
+.parchment .dig-next { color: #cdbb98; }
+.parchment .dig-raid { color: #ff9f87; }
+.parchment .wild-plundered { color: #ff9f87; }

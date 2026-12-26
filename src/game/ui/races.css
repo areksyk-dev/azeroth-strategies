@@ -8,13 +8,13 @@
 .race-portrait .company-portrait-rank { line-height: normal; }
 
 .bonus-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
-.bonus-list li { padding: 2px 7px; border-radius: 3px; background: rgba(74, 112, 40, .18); color: #2f4f16; }
-.bonus-list li[data-good="false"] { background: rgba(140, 40, 24, .15); color: #7c2413; }
+.bonus-list li { padding: 2px 7px; border-radius: 3px; background: rgba(74, 112, 40, .18); color: #a9d68c; }
+.bonus-list li[data-good="false"] { background: rgba(140, 40, 24, .15); color: #ff9f87; }
 
 .clan-card { border-top-width: 4px; }
 .clan-card[data-leads="true"] { box-shadow: inset 0 0 0 2px #b08434; }
 .clan-card .city-button, .clan-leads { margin-top: auto; }
-.clan-leads { color: #6b4710; }
+.clan-leads { color: #cdbb98; }
 .clan-shield { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #c9a15a; flex: none; }
 
 .deeps h4 { margin: 0 0 6px; }
@@ -95,13 +95,13 @@ img.start-crest { object-fit: cover; }
 .estate-favour { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 13px; }
 .estate-favour progress { width: 100%; accent-color: var(--estate); }
 .law-stances { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
-.law-stances li { color: #3d5a1c; }
-.law-stances li[data-good="false"] { color: #8a2c1a; }
+.law-stances li { color: #a9d68c; }
+.law-stances li[data-good="false"] { color: #ff9f87; }
 .law-votes { display: flex; gap: 2px; height: 14px; }
 .law-votes i { flex-basis: 0; border-radius: 2px; }
 .law-votes i[data-yes="false"] { opacity: .28; }
-.law-pass { color: #3d5a1c; }
-.law-fail { color: #8a2c1a; }
+.law-pass { color: #a9d68c; }
+.law-fail { color: #ff9f87; }
 .parliament-call { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .charter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
 .charter { display: grid; align-content: start; gap: 4px; padding: 9px 11px; text-align: left; font: inherit; color: var(--city-text); background: #20242a; border: 1px solid var(--city-line); border-radius: 5px; cursor: pointer; }
@@ -134,7 +134,7 @@ span.start-crest { overflow: hidden; }
 .deed-list summary { cursor: pointer; }
 .deed-list ul { columns: 2; margin: 6px 0 0; padding-left: 18px; }
 .custom-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
-.cry-card small { color: #6b4710; }
+.cry-card small { color: #cdbb98; }
 .trophy-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
 .trophy-tile { display: flex; gap: 11px; padding: 9px; border: 1px solid #5c4430; border-radius: 5px; background: #241a15; color: #efe0c4; }
 .trophy-tile > div { display: grid; align-content: start; gap: 4px; flex: 1; }

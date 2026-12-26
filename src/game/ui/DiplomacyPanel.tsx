@@ -6,6 +6,7 @@ import { formatDate } from "../../core/sim/engine";
 import { ATTITUDE_NAMES, type DiplomacyAct, type EnvoyTask, type Evaluation, type Line, type Pact, type PeaceTerm, type Proposal, type WarState } from "../../core/sim/diplomacy";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
+import { RailWindow } from "./window/Window";
 import { EnclaveSection } from "./EnclaveSection";
 import { AllianceView } from "./alliance/AllianceView";
 import { SenateView } from "./alliance/SenateView";
@@ -104,21 +105,17 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose, onTrade, init
   const act = (a: DiplomacyAct) => onCommand({ type: "diplomacy", faction: me, act: a });
   const color = (f: Id) => data.scenario.factions.find((x) => x.id === f)?.color ?? "#888";
 
-  return <aside className="leadership-panel diplomacy-panel wframe" aria-label="Dyplomacja">
-    <header className="titlebar leadership-head">
-      <Icon name="dove" size={18} />
-      <h2>Dyplomacja</h2>
-      <button type="button" className="x" aria-label="Zamknij panel dyplomacji" onClick={onClose}><Icon name="close" size={14} /></button>
-    </header>
-    <nav className="city-tabs" aria-label="Dyplomacja">
-      <button type="button" aria-pressed={tab === "factions"} onClick={() => setTab("factions")}><Icon name="people" size={16} /> Frakcje ({contacts.length})</button>
-      <button type="button" aria-pressed={tab === "wars"} onClick={() => setTab("wars")}><Icon name="sword" size={16} /> Wojny ({wars.length})</button>
-      <button type="button" aria-pressed={tab === "inbox"} onClick={() => setTab("inbox")} className={inbox.length ? "dip-attention" : ""}><Icon name="scroll" size={16} /> Propozycje ({inbox.length})</button>
-      <button type="button" aria-pressed={tab === "alliance"} onClick={() => setTab("alliance")}><Icon name="banner" size={16} /> Sojusz</button>
-      <button type="button" aria-pressed={tab === "senate"} onClick={() => setTab("senate")} className={awaited ? "dip-attention" : ""}><Icon name="castle" size={16} /> {senate ? d.senate.chamber(senate).name : "Senat"}</button>
-      <button type="button" aria-pressed={tab === "realm"} onClick={() => setTab("realm")}><Icon name="crown" size={16} /> Nasza pozycja</button>
-    </nav>
-    <div className="leadership-body dip-body">
+  return <RailWindow className="leadership-panel diplomacy-panel" bodyClass="dip-body" label="Dyplomacja" icon="dove" heading="Dyplomacja" closeLabel="Zamknij panel dyplomacji" onClose={onClose} color="#3f6a3a"
+    chosen={tab} onChoose={(id) => setTab(id as Tab)} rail={[
+      { id: "factions", icon: "people", title: "Frakcje", note: String(contacts.length) },
+      { id: "wars", icon: "sword", title: "Wojny", note: String(wars.length) },
+      { id: "inbox", icon: "scroll", title: "Propozycje", note: String(inbox.length), attention: inbox.length > 0 },
+      { id: "alliance", icon: "banner", title: "Sojusz" },
+      { id: "senate", icon: "castle", title: senate ? d.senate.chamber(senate).name : "Senat", attention: awaited },
+      { id: "realm", icon: "crown", title: "Nasza pozycja" },
+    ]}
+    title={{ factions: "Frakcje", wars: "Wojny", inbox: "Propozycje", alliance: "Sojusz", senate: senate ? d.senate.chamber(senate).name : "Senat", realm: "Nasza pozycja" }[tab]}
+    stats={[{ label: "Znane frakcje", value: contacts.length }, { label: "Wojny", value: wars.length }, { label: "Czekające propozycje", value: inbox.length }]}>
       {tab === "factions" && (contacts.length ? <div className="dip-split">
         <ul className="dip-list">
           {contacts.map((f) => {
@@ -142,8 +139,7 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose, onTrade, init
       {tab === "alliance" && <AllianceView data={data} engine={engine} act={act} />}
       {tab === "senate" && <SenateView data={data} engine={engine} act={act} />}
       {tab === "realm" && <RealmView data={data} engine={engine} act={act} />}
-    </div>
-  </aside>;
+    </RailWindow>;
 }
 
 function FactionView({ data, engine, target, act, goWars, onTrade, onCommand }: { onCommand: (command: Command) => void; data: GameData; engine: Engine; target: Id; act: (a: DiplomacyAct) => void; goWars: () => void; onTrade: (partner: Id) => void }) {

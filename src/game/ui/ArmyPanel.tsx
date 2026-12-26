@@ -10,6 +10,7 @@ import { Cost, ProjectRow } from "./hud";
 import { ArmoryPanel, CompanyRefit } from "./ArmoryPanel";
 import { ContractRow } from "./EnclaveSection";
 import { Icon } from "./Icon";
+import { RailWindow } from "./window/Window";
 import { ArmyPortrait, CompanyPortrait, HeroPortrait } from "./Portraits";
 
 const roles: Record<CompanyDef["role"], { name: string; icon: string }> = {
@@ -52,18 +53,18 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
     : faction.projects.filter((project) => project.kind === "company");
   const military = engine.militaryCapacity(faction.id);
   return (
-    <aside className="leadership-panel army-panel wframe" aria-label="Armie">
-      <header className="titlebar leadership-head">
-        <Icon name="sword" size={18} />
-        <h2>Armie</h2>
-        <button type="button" className="x" aria-label="Zamknij armie" onClick={onClose}><Icon name="close" size={14} /></button>
-      </header>
-      <nav className="city-tabs" aria-label="Widok armii">
-        <button type="button" aria-pressed={view === "recruit"} onClick={() => setView("recruit")}>Werbunek</button>
-        <button type="button" aria-pressed={view === "field"} onClick={() => setView("field")}>Armie w polu</button>
-        <button type="button" aria-pressed={view === "armory"} onClick={() => setView("armory")}>Zbrojownia</button>
-      </nav>
-      <div className="leadership-body">
+    <RailWindow className="leadership-panel army-panel" label="Armie" icon="sword" heading="Armie" closeLabel="Zamknij armie" onClose={onClose} color="#8a3a2a"
+      chosen={view} onChoose={(id) => setView(id as typeof view)} rail={[
+        { id: "recruit", icon: "people", title: "Werbunek", note: "nowe oddziały" },
+        { id: "field", icon: "flag", title: "Armie w polu", note: `armie: ${armies.length}` },
+        { id: "armory", icon: "mail", title: "Zbrojownia", note: "wyposażenie" },
+      ]}
+      title={view === "recruit" ? "Werbunek" : view === "field" ? "Armie w polu" : "Zbrojownia"}
+      stats={[
+        { label: "Limit wojskowy", value: `${military.used} / ${military.limit} pkt`, note: military.surcharge > 0 ? `+${Math.round(military.surcharge * 100)}% utrzymania` : undefined },
+        { label: "Armie", value: armies.length },
+        { label: "W szkoleniu", value: faction.projects.filter((project) => project.kind === "company").length },
+      ]}>
         {view === "armory" ? <ArmoryPanel data={data} engine={engine} onCommand={onCommand} /> : <>
         <p className="military-capacity">
           Limit wojskowy frakcji <strong>{military.used}/{military.limit} pkt</strong>
@@ -196,8 +197,7 @@ export function ArmyPanel({ data, engine, preferredCity, initialView = "recruit"
             onCancel={() => onCommand({ type: "cancel", faction: faction.id, project: project.id })} />)}
         </section>}
         </>}
-      </div>
-    </aside>
+      </RailWindow>
   );
 }
 
