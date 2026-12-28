@@ -22,6 +22,8 @@ Obrazy ras mają nazwy `.webp` (może być też `.png` lub `.jpg` o tej samej na
 | [ ] | [Taureni](grafiki/rasa-taureni.md) | 111 | `src/game/art/tauren/` |
 | [ ] | [Ludzie (nowe rzeczy)](grafiki/rasa-ludzie.md) | 15 | `src/game/art/human/` |
 
+Krasnoludy (3/113) — gotowe wszystkie sceny (`start.webp`, `capital.webp`, `town.webp`). Następne są kompanie.
+
 W każdej liście zacznij od scen, potem kompanie, bohaterowie, dzielnice i reszta.
 
 ## B. Arkusze z gotową listą; w grze trzeba jeszcze dodać ich wczytywanie
