@@ -2,7 +2,7 @@
 
 Gra ma składać mapy okolic z gotowych, malowanych elementów: domów, drzew, skał, płotów, drobiazgów i tekstur ziemi. Drogi i układ bierze z danych gry. Mapa ma być bardzo szczegółowa, a domy, drzewa i podwórka nie mogą się powtarzać.
 
-Razem 62 obrazy: 46 arkuszy (481 elementów) i 16 tekstur ziemi. Jeden blok to jeden obraz.
+Razem 69 obrazów: 53 arkusze (548 elementów) i 16 tekstur ziemi. Jeden blok to jeden obraz.
 
 ## Instrukcja dla ChatGPT
 
@@ -61,10 +61,17 @@ Razem 62 obrazy: 46 arkuszy (481 elementów) i 16 tekstur ziemi. Jeden blok to j
 | [ ] | `element-drobne-miejskie.png` | Targ, towary, podwórka | 16 |
 | [ ] | `element-oboz.png` | Targ, towary, podwórka | 16 |
 | [ ] | `element-zwierzeta.png` | Targ, towary, podwórka | 16 |
+| [ ] | `element-cale-gospodarstwa.png` | Farmy | 4 |
+| [ ] | `element-domy-i-stodoly-farm.png` | Farmy | 9 |
+| [ ] | `element-zagrody.png` | Farmy | 9 |
+| [ ] | `element-sprzet-rolny.png` | Farmy | 16 |
 | [ ] | `element-ogrodki.png` | Pola i ogrody | 9 |
 | [ ] | `element-pola.png` | Pola i ogrody | 9 |
 | [ ] | `element-sady-i-siano.png` | Pola i ogrody | 4 |
 | [ ] | `element-siano-i-strachy.png` | Pola i ogrody | 16 |
+| [ ] | `element-pola-duze.png` | Pola i ogrody | 4 |
+| [ ] | `element-uprawy.png` | Pola i ogrody | 9 |
+| [ ] | `element-miedze-i-drogi-polne.png` | Pola i ogrody | 16 |
 | [ ] | `tekstura-trawa-soczysta.png` | Tekstury ziemi | 1 |
 | [ ] | `tekstura-trawa-sucha.png` | Tekstury ziemi | 1 |
 | [ ] | `tekstura-trawa-kwietna.png` | Tekstury ziemi | 1 |
@@ -927,6 +934,83 @@ Draw 16 map objects, reading left to right, top to bottom:
 ```
 
 
+## Farmy
+
+### element-cale-gospodarstwa.png
+
+Siatka 2 x 2.
+
+```
+One square image at the largest size you can make, a grid of 2 x 2 equal tiles filling the whole canvas, no gaps, no frames, no borders, no grid lines. Each object alone and centred in its tile, filling about 85% of it, on the same perfectly flat pure magenta background (#FF00FF). No magenta or pink on the objects themselves. Nothing may touch or cross into a neighbouring tile. Highly detailed hand-painted fantasy strategy game map art, matching the palette, brushwork and richness of detail of the attached reference image. Camera looks STRAIGHT DOWN (true top-down, 90 degrees): only roofs, crowns and tops are visible, no front walls, no perspective, no horizon (this overrides the slight angle of the reference). Soft warm sunlight from the top left. No cast shadows on the background (the game adds them). No people, no text, no numbers, no logos. Every design is your own original creation; do not imitate any existing game, film or franchise. Medieval farm buildings and yards, rich in small details: straw, mud tracks, tools, troughs, sacks, woodwork. Each tile is one complete farmstead with many small details.
+Draw 4 map objects, reading left to right, top to bottom:
+1. (row 1, column 1) wheat farm: thatched farmhouse, large barn, threshing floor and hay stacks inside a fence
+2. (row 1, column 2) dairy farm: farmhouse, cowshed and a paddock with cows and troughs
+3. (row 2, column 1) pig and poultry farm: small house, muddy pens, coop and feed sacks
+4. (row 2, column 2) fruit farm: cottage, cider press, crates of apples and a few fruit trees
+```
+
+### element-domy-i-stodoly-farm.png
+
+Siatka 3 x 3.
+
+```
+One square image at the largest size you can make, a grid of 3 x 3 equal tiles filling the whole canvas, no gaps, no frames, no borders, no grid lines. Each object alone and centred in its tile, filling about 85% of it, on the same perfectly flat pure magenta background (#FF00FF). No magenta or pink on the objects themselves. Nothing may touch or cross into a neighbouring tile. Highly detailed hand-painted fantasy strategy game map art, matching the palette, brushwork and richness of detail of the attached reference image. Camera looks STRAIGHT DOWN (true top-down, 90 degrees): only roofs, crowns and tops are visible, no front walls, no perspective, no horizon (this overrides the slight angle of the reference). Soft warm sunlight from the top left. No cast shadows on the background (the game adds them). No people, no text, no numbers, no logos. Every design is your own original creation; do not imitate any existing game, film or franchise. Medieval farm buildings and yards, rich in small details: straw, mud tracks, tools, troughs, sacks, woodwork.
+Draw 9 map objects, reading left to right, top to bottom:
+1. (row 1, column 1) thatched farmhouse with a porch
+2. (row 1, column 2) long farmhouse with an attached cowshed
+3. (row 1, column 3) L-shaped farmhouse with a yard
+4. (row 2, column 1) large barn with open doors and straw
+5. (row 2, column 2) small barn with a patched roof
+6. (row 2, column 3) round-ended thatched barn
+7. (row 3, column 1) hayloft building with an outside ladder
+8. (row 3, column 2) open-sided hay shelter
+9. (row 3, column 3) granary with a shingle roof
+```
+
+### element-zagrody.png
+
+Siatka 3 x 3.
+
+```
+One square image at the largest size you can make, a grid of 3 x 3 equal tiles filling the whole canvas, no gaps, no frames, no borders, no grid lines. Each object alone and centred in its tile, filling about 85% of it, on the same perfectly flat pure magenta background (#FF00FF). No magenta or pink on the objects themselves. Nothing may touch or cross into a neighbouring tile. Highly detailed hand-painted fantasy strategy game map art, matching the palette, brushwork and richness of detail of the attached reference image. Camera looks STRAIGHT DOWN (true top-down, 90 degrees): only roofs, crowns and tops are visible, no front walls, no perspective, no horizon (this overrides the slight angle of the reference). Soft warm sunlight from the top left. No cast shadows on the background (the game adds them). No people, no text, no numbers, no logos. Every design is your own original creation; do not imitate any existing game, film or franchise. Medieval farm buildings and yards, rich in small details: straw, mud tracks, tools, troughs, sacks, woodwork.
+Draw 9 map objects, reading left to right, top to bottom:
+1. (row 1, column 1) cow paddock with a trough
+2. (row 1, column 2) sheep fold with a low stone wall
+3. (row 1, column 3) pigsty with mud and a shelter
+4. (row 2, column 1) chicken run with a coop
+5. (row 2, column 2) goose pen with a small pond
+6. (row 2, column 3) horse paddock with jumps of hay
+7. (row 3, column 1) empty cattle pen with trampled earth
+8. (row 3, column 2) rabbit hutches in a row
+9. (row 3, column 3) bee yard with many hives inside a hedge
+```
+
+### element-sprzet-rolny.png
+
+Siatka 4 x 4.
+
+```
+One square image at the largest size you can make, a grid of 4 x 4 equal tiles filling the whole canvas, no gaps, no frames, no borders, no grid lines. Each object alone and centred in its tile, filling about 85% of it, on the same perfectly flat pure magenta background (#FF00FF). No magenta or pink on the objects themselves. Nothing may touch or cross into a neighbouring tile. Highly detailed hand-painted fantasy strategy game map art, matching the palette, brushwork and richness of detail of the attached reference image. Camera looks STRAIGHT DOWN (true top-down, 90 degrees): only roofs, crowns and tops are visible, no front walls, no perspective, no horizon (this overrides the slight angle of the reference). Soft warm sunlight from the top left. No cast shadows on the background (the game adds them). No people, no text, no numbers, no logos. Every design is your own original creation; do not imitate any existing game, film or franchise. Medieval farm buildings and yards, rich in small details: straw, mud tracks, tools, troughs, sacks, woodwork.
+Draw 16 map objects, reading left to right, top to bottom:
+1. (row 1, column 1) wooden plough
+2. (row 1, column 2) harrow
+3. (row 1, column 3) seed drill
+4. (row 1, column 4) farm cart full of turnips
+5. (row 2, column 1) cart with milk churns
+6. (row 2, column 2) manure cart
+7. (row 2, column 3) sheaf wagon
+8. (row 2, column 4) feeding trough with hay
+9. (row 3, column 1) water pump and stone trough
+10. (row 3, column 2) cider press
+11. (row 3, column 3) hand mill stones
+12. (row 3, column 4) winnowing baskets
+13. (row 4, column 1) sacks of flour
+14. (row 4, column 2) egg baskets
+15. (row 4, column 3) scythes and sickles on a bench
+16. (row 4, column 4) stacked empty crates
+```
+
+
 ## Pola i ogrody
 
 ### element-ogrodki.png
@@ -1001,6 +1085,62 @@ Draw 16 map objects, reading left to right, top to bottom:
 14. (row 4, column 2) water barrel cart
 15. (row 4, column 3) threshing floor
 16. (row 4, column 4) drying rack with hay
+```
+
+### element-pola-duze.png
+
+Siatka 2 x 2.
+
+```
+One square image at the largest size you can make, a grid of 2 x 2 equal tiles filling the whole canvas, no gaps, no frames, no borders, no grid lines. Each object alone and centred in its tile, filling about 85% of it, on the same perfectly flat pure magenta background (#FF00FF). No magenta or pink on the objects themselves. Nothing may touch or cross into a neighbouring tile. Highly detailed hand-painted fantasy strategy game map art, matching the palette, brushwork and richness of detail of the attached reference image. Camera looks STRAIGHT DOWN (true top-down, 90 degrees): only roofs, crowns and tops are visible, no front walls, no perspective, no horizon (this overrides the slight angle of the reference). Soft warm sunlight from the top left. No cast shadows on the background (the game adds them). No people, no text, no numbers, no logos. Every design is your own original creation; do not imitate any existing game, film or franchise. Each tile is one big irregular field with a soft ragged edge and small details along its borders.
+Draw 4 map objects, reading left to right, top to bottom:
+1. (row 1, column 1) large ripe wheat field with a narrow track through it
+2. (row 1, column 2) large ploughed field with a plough left at the end
+3. (row 2, column 1) large patchwork of small vegetable strips
+4. (row 2, column 2) large harvested field with many sheaves and a cart
+```
+
+### element-uprawy.png
+
+Siatka 3 x 3.
+
+```
+One square image at the largest size you can make, a grid of 3 x 3 equal tiles filling the whole canvas, no gaps, no frames, no borders, no grid lines. Each object alone and centred in its tile, filling about 85% of it, on the same perfectly flat pure magenta background (#FF00FF). No magenta or pink on the objects themselves. Nothing may touch or cross into a neighbouring tile. Highly detailed hand-painted fantasy strategy game map art, matching the palette, brushwork and richness of detail of the attached reference image. Camera looks STRAIGHT DOWN (true top-down, 90 degrees): only roofs, crowns and tops are visible, no front walls, no perspective, no horizon (this overrides the slight angle of the reference). Soft warm sunlight from the top left. No cast shadows on the background (the game adds them). No people, no text, no numbers, no logos. Every design is your own original creation; do not imitate any existing game, film or franchise. Each field is an irregular four-sided plot with a soft ragged edge.
+Draw 9 map objects, reading left to right, top to bottom:
+1. (row 1, column 1) barley field
+2. (row 1, column 2) oat field
+3. (row 1, column 3) rye field
+4. (row 2, column 1) turnip rows
+5. (row 2, column 2) onion rows
+6. (row 2, column 3) sunflower patch
+7. (row 3, column 1) hemp field
+8. (row 3, column 2) strawberry rows
+9. (row 3, column 3) beet rows
+```
+
+### element-miedze-i-drogi-polne.png
+
+Siatka 4 x 4.
+
+```
+One square image at the largest size you can make, a grid of 4 x 4 equal tiles filling the whole canvas, no gaps, no frames, no borders, no grid lines. Each object alone and centred in its tile, filling about 85% of it, on the same perfectly flat pure magenta background (#FF00FF). No magenta or pink on the objects themselves. Nothing may touch or cross into a neighbouring tile. Highly detailed hand-painted fantasy strategy game map art, matching the palette, brushwork and richness of detail of the attached reference image. Camera looks STRAIGHT DOWN (true top-down, 90 degrees): only roofs, crowns and tops are visible, no front walls, no perspective, no horizon (this overrides the slight angle of the reference). Soft warm sunlight from the top left. No cast shadows on the background (the game adds them). No people, no text, no numbers, no logos. Every design is your own original creation; do not imitate any existing game, film or franchise. Strips run exactly horizontally across the tile so they can be joined.
+Draw 16 map objects, reading left to right, top to bottom:
+1. (row 1, column 1) grassy field boundary strip, horizontal
+2. (row 1, column 2) boundary strip with wild flowers, horizontal
+3. (row 1, column 3) boundary with a row of stones, horizontal
+4. (row 1, column 4) ditch with water, horizontal
+5. (row 2, column 1) dirt cart track with two ruts, horizontal
+6. (row 2, column 2) narrow footpath, horizontal
+7. (row 2, column 3) small plank over a ditch
+8. (row 2, column 4) boundary post
+9. (row 3, column 1) low hurdle fence, horizontal
+10. (row 3, column 2) hedge gap with a path
+11. (row 3, column 3) pile of field stones
+12. (row 3, column 4) lone resting bench under a small bush
+13. (row 4, column 1) water barrel by a field
+14. (row 4, column 2) tool stash on the grass
+15. (row 4, column 3) basket and jug on a cloth
+16. (row 4, column 4) small field shrine
 ```
 
 ## Tekstury ziemi

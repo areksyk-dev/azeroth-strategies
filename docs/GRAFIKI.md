@@ -1,6 +1,6 @@
 # Lista grafik do wygenerowania
 
-Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 567 obrazów do wygenerowania (351 w części A, 100 w B, 116 w C).
+Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 574 obrazy do wygenerowania (351 w części A, 100 w B, 123 w C).
 
 ## Instrukcja dla ChatGPT
 
@@ -56,7 +56,7 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 | [ ] | [Okręty](grafiki/15-okrety.md) | 4 arkusze | 28 jednostek; dziś rysowane kodem |
 | [ ] | [Surowce](grafiki/16-surowce.md) | 1 arkusz | 22 ikony; dziś proste ikony |
 | [ ] | [Karty badań](grafiki/17-pojedyncze-badania.md) | 1 arkusz | 5 kart |
-| [ ] | [Elementy map 2D](grafiki/20-elementy-map.md) | 62 obrazy | 481 elementów map (domy, drzewa, płoty, stragany, detale) i 16 tekstur ziemi |
+| [ ] | [Elementy map 2D](grafiki/20-elementy-map.md) | 69 obrazów | 548 elementów map (domy, drzewa, płoty, stragany, farmy, pola, detale) i 16 tekstur ziemi |
 
 ## D. Czego nie generować w ChatGPT z tej listy
 
