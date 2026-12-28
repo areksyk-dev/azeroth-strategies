@@ -1,0 +1,63 @@
+# Lista grafik do wygenerowania
+
+Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 505 obrazów do wygenerowania (351 w części A, 100 w B, 54 w C).
+
+## Instrukcja dla ChatGPT
+
+1. Idź po liście z góry na dół. Otwórz wskazany plik i weź z niego **jeden** prompt (blok kodu albo wiersz tabeli ze stylem) na **jeden** obraz.
+2. Nie zmieniaj nazw plików ani kolejności kafelków. Po nich gra i programista rozpoznają obrazek.
+3. Zapisz obraz pod podaną nazwą w podanym folderze repozytorium. Jeśli nie możesz zapisać pliku w repozytorium, oddaj go do pobrania pod tą nazwą.
+4. Po pierwszym udanym obrazie z danej grupy używaj go jako wzoru stylu dla kolejnych.
+5. Bez tekstu, logo i ramek na obrazach. Wszystkie postacie i projekty mają być oryginalne, nie kopie z istniejących gier.
+6. Po wygenerowaniu odhacz wiersz w tabeli poniżej albo dopisz, na którym obrazie skończyłeś.
+
+Obrazy ras mają nazwy `.webp` (może być też `.png` lub `.jpg` o tej samej nazwie). Arkusze (siatka wielu kafelków) zapisuj jako `.png`, kwadrat, najlepiej 2048 x 2048, w `art-inbox/arkusze/`. Pozostałe pojedyncze obrazy w `art-inbox/<nazwa listy>/`.
+
+## A. Gra pokaże je sama po wrzuceniu pliku
+
+| Zrobione | Lista | Obrazów | Folder |
+|---|---|---|---|
+| [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 113 | `src/game/art/dwarf/` |
+| [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 112 | `src/game/art/orc/` |
+| [ ] | [Taureni](grafiki/rasa-taureni.md) | 111 | `src/game/art/tauren/` |
+| [ ] | [Ludzie (nowe rzeczy)](grafiki/rasa-ludzie.md) | 15 | `src/game/art/human/` |
+
+W każdej liście zacznij od scen, potem kompanie, bohaterowie, dzielnice i reszta.
+
+## B. Arkusze z gotową listą; w grze trzeba jeszcze dodać ich wczytywanie
+
+Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-nowe.json` mówią, który kafelek to który element gry (dla programisty).
+
+| Zrobione | Lista | Obrazów do wygenerowania | Co zawiera |
+|---|---|---|---|
+| [ ] | [Ikony na mapie](grafiki/10-ikony-na-mapie.md) | 4 arkusze | znaczki, surowce, osady, stolice |
+| [ ] | [Przedmioty podstawowe](grafiki/1-przedmioty-podstawowe.md) | 5 arkuszy | 72 ikony |
+| [ ] | [Mniejsi przeciwnicy](grafiki/8-mniejsi-przeciwnicy.md) | 3 arkusze | 43 grupy |
+| [ ] | [Przeciwnicy dodatkowi](grafiki/11-brakujacy-przeciwnicy.md) | 1 arkusz | 12 grup |
+| [ ] | [Bossowie rajdowi](grafiki/6-bossowie-rajdowi.md) | 8 arkuszy | |
+| [ ] | [Pradawni i władcy](grafiki/7-pradawni-i-wladcy.md) | 6 arkuszy | |
+| [ ] | [Relikty](grafiki/3-relikty.md) | 9 arkuszy | |
+| [ ] | [Artefakty rajdowe](grafiki/4-artefakty-rajdowe.md) | 6 arkuszy | |
+| [ ] | [Przedmioty unikalne](grafiki/2-przedmioty-unikalne.md) | 21 arkuszy | |
+| [ ] | [Trofea rajdowe](grafiki/5-trofea-rajdowe.md) | 4 arkusze | |
+| [ ] | [Bossowie na mapie](grafiki/9-bossowie-na-mapie.md) | 33 arkusze | 524 stworzenia, można na raty |
+
+## C. Nowe: w grze nie ma na nie jeszcze miejsca
+
+| Zrobione | Lista | Obrazów do wygenerowania | Co zawiera |
+|---|---|---|---|
+| [ ] | [Sceny rajdów](grafiki/12-sceny-rajdow.md) | 10 obrazów | |
+| [ ] | [Lochy](grafiki/13-lochy.md) | 10 arkuszy | 84 lochy |
+| [ ] | [Herby i władcy](grafiki/18-frakcje.md) | 2 arkusze | 13 państw |
+| [ ] | [Klasy drużyn](grafiki/14-klasy-druzyn.md) | 2 arkusze | 9 klas, 16 specjalizacji |
+| [ ] | [Zdarzenia](grafiki/19-zdarzenia.md) | 24 obrazy | sceny tematyczne |
+| [ ] | [Okręty](grafiki/15-okrety.md) | 4 arkusze | 28 jednostek; dziś rysowane kodem |
+| [ ] | [Surowce](grafiki/16-surowce.md) | 1 arkusz | 22 ikony; dziś proste ikony |
+| [ ] | [Karty badań](grafiki/17-pojedyncze-badania.md) | 1 arkusz | 5 kart |
+
+## D. Czego nie generować w ChatGPT z tej listy
+
+- **Malowane mapy 2D osad.** Gotowe jest tylko Goldshire z 1648 osad. Każda mapa wymaga najpierw planu z drogami zgodnymi z grą, inaczej wojska będą chodzić po dachach (`docs/systems/LOCATION_MAPS.md`).
+- **Animowane sylwetki wojsk na mapach 2D.** Powstają z modeli w grze (`docs/systems/COMPANY_SPRITES.md`); dziś są tylko dla ludzi.
+- **Mapa świata.** Rysuje ją gra (`docs/systems/INK_MAP.md`).
+- Budynki, kompanie, portrety i wyposażenie ludzi z podstawowego zestawu mają już obrazy.

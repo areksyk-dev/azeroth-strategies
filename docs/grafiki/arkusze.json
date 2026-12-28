@@ -1,0 +1,2866 @@
+{
+ "przedmioty-baza-01": {
+  "grid": 4,
+  "ids": [
+   {
+    "line": "tank",
+    "slot": "amulet",
+    "base": "Gorget",
+    "items": [
+     "g_tank_1_amulet_b",
+     "g_tank_7_amulet_b",
+     "g_tank_13_amulet_b",
+     "g_tank_19_amulet_b",
+     "g_tank_25_amulet_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "amulet",
+    "base": "Ryngraf",
+    "items": [
+     "g_tank_1_amulet",
+     "g_tank_4_amulet",
+     "g_tank_7_amulet",
+     "g_tank_10_amulet",
+     "g_tank_13_amulet",
+     "g_tank_16_amulet",
+     "g_tank_19_amulet",
+     "g_tank_22_amulet",
+     "g_tank_25_amulet",
+     "g_tank_28_amulet"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "charm",
+    "base": "Róg",
+    "items": [
+     "g_tank_1_charm",
+     "g_tank_4_charm",
+     "g_tank_7_charm",
+     "g_tank_10_charm",
+     "g_tank_13_charm",
+     "g_tank_16_charm",
+     "g_tank_19_charm",
+     "g_tank_22_charm",
+     "g_tank_25_charm",
+     "g_tank_28_charm"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "charm",
+    "base": "Sztandar",
+    "items": [
+     "g_tank_1_charm_b",
+     "g_tank_7_charm_b",
+     "g_tank_13_charm_b",
+     "g_tank_19_charm_b",
+     "g_tank_25_charm_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "chest",
+    "base": "Kolczuga",
+    "items": [
+     "g_tank_4_chest_b",
+     "g_tank_10_chest_b",
+     "g_tank_16_chest_b",
+     "g_tank_22_chest_b",
+     "g_tank_28_chest_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "chest",
+    "base": "Napierśnik",
+    "items": [
+     "g_tank_1_chest",
+     "g_tank_4_chest",
+     "g_tank_7_chest",
+     "g_tank_10_chest",
+     "g_tank_13_chest",
+     "g_tank_16_chest",
+     "g_tank_19_chest",
+     "g_tank_22_chest",
+     "g_tank_25_chest",
+     "g_tank_28_chest"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "hands",
+    "base": "Pancerne pięści",
+    "items": [
+     "g_tank_1_hands_b",
+     "g_tank_7_hands_b",
+     "g_tank_13_hands_b",
+     "g_tank_19_hands_b",
+     "g_tank_25_hands_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "hands",
+    "base": "Rękawice",
+    "items": [
+     "g_tank_1_hands",
+     "g_tank_4_hands",
+     "g_tank_7_hands",
+     "g_tank_10_hands",
+     "g_tank_13_hands",
+     "g_tank_16_hands",
+     "g_tank_19_hands",
+     "g_tank_22_hands",
+     "g_tank_25_hands",
+     "g_tank_28_hands"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "head",
+    "base": "Hełm",
+    "items": [
+     "g_tank_1_head",
+     "g_tank_4_head",
+     "g_tank_7_head",
+     "g_tank_10_head",
+     "g_tank_13_head",
+     "g_tank_16_head",
+     "g_tank_19_head",
+     "g_tank_22_head",
+     "g_tank_25_head",
+     "g_tank_28_head"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "head",
+    "base": "Przyłbica",
+    "items": [
+     "g_tank_1_head_b",
+     "g_tank_7_head_b",
+     "g_tank_13_head_b",
+     "g_tank_19_head_b",
+     "g_tank_25_head_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "legs",
+    "base": "Buty",
+    "items": [
+     "g_tank_4_legs_b",
+     "g_tank_10_legs_b",
+     "g_tank_16_legs_b",
+     "g_tank_22_legs_b",
+     "g_tank_28_legs_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "legs",
+    "base": "Nagolenniki",
+    "items": [
+     "g_tank_1_legs",
+     "g_tank_4_legs",
+     "g_tank_7_legs",
+     "g_tank_10_legs",
+     "g_tank_13_legs",
+     "g_tank_16_legs",
+     "g_tank_19_legs",
+     "g_tank_22_legs",
+     "g_tank_25_legs",
+     "g_tank_28_legs"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "offhand",
+    "base": "Pawęż",
+    "items": [
+     "g_tank_4_offhand_b",
+     "g_tank_10_offhand_b",
+     "g_tank_16_offhand_b",
+     "g_tank_22_offhand_b",
+     "g_tank_28_offhand_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "offhand",
+    "base": "Tarcza",
+    "items": [
+     "g_tank_1_offhand",
+     "g_tank_4_offhand",
+     "g_tank_7_offhand",
+     "g_tank_10_offhand",
+     "g_tank_13_offhand",
+     "g_tank_16_offhand",
+     "g_tank_19_offhand",
+     "g_tank_22_offhand",
+     "g_tank_25_offhand",
+     "g_tank_28_offhand"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "ring",
+    "base": "Obręcz",
+    "items": [
+     "g_tank_4_ring_b",
+     "g_tank_10_ring_b",
+     "g_tank_16_ring_b",
+     "g_tank_22_ring_b",
+     "g_tank_28_ring_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "ring",
+    "base": "Sygnet",
+    "items": [
+     "g_tank_1_ring",
+     "g_tank_4_ring",
+     "g_tank_7_ring",
+     "g_tank_10_ring",
+     "g_tank_13_ring",
+     "g_tank_16_ring",
+     "g_tank_19_ring",
+     "g_tank_22_ring",
+     "g_tank_25_ring",
+     "g_tank_28_ring"
+    ]
+   }
+  ]
+ },
+ "przedmioty-baza-02": {
+  "grid": 4,
+  "ids": [
+   {
+    "line": "tank",
+    "slot": "weapon",
+    "base": "Młot",
+    "items": [
+     "g_tank_1_weapon_b",
+     "g_tank_7_weapon_b",
+     "g_tank_13_weapon_b",
+     "g_tank_19_weapon_b",
+     "g_tank_25_weapon_b"
+    ]
+   },
+   {
+    "line": "tank",
+    "slot": "weapon",
+    "base": "Topór",
+    "items": [
+     "g_tank_1_weapon",
+     "g_tank_4_weapon",
+     "g_tank_7_weapon",
+     "g_tank_10_weapon",
+     "g_tank_13_weapon",
+     "g_tank_16_weapon",
+     "g_tank_19_weapon",
+     "g_tank_22_weapon",
+     "g_tank_25_weapon",
+     "g_tank_28_weapon"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "amulet",
+    "base": "Medalion",
+    "items": [
+     "g_healer_1_amulet",
+     "g_healer_4_amulet",
+     "g_healer_7_amulet",
+     "g_healer_10_amulet",
+     "g_healer_13_amulet",
+     "g_healer_16_amulet",
+     "g_healer_19_amulet",
+     "g_healer_22_amulet",
+     "g_healer_25_amulet",
+     "g_healer_28_amulet"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "amulet",
+    "base": "Różaniec",
+    "items": [
+     "g_healer_1_amulet_b",
+     "g_healer_7_amulet_b",
+     "g_healer_13_amulet_b",
+     "g_healer_19_amulet_b",
+     "g_healer_25_amulet_b"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "charm",
+    "base": "Dzwoneczek",
+    "items": [
+     "g_healer_1_charm",
+     "g_healer_4_charm",
+     "g_healer_7_charm",
+     "g_healer_10_charm",
+     "g_healer_13_charm",
+     "g_healer_16_charm",
+     "g_healer_19_charm",
+     "g_healer_22_charm",
+     "g_healer_25_charm",
+     "g_healer_28_charm"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "charm",
+    "base": "Fiolka",
+    "items": [
+     "g_healer_1_charm_b",
+     "g_healer_7_charm_b",
+     "g_healer_13_charm_b",
+     "g_healer_19_charm_b",
+     "g_healer_25_charm_b"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "chest",
+    "base": "Habit",
+    "items": [
+     "g_healer_4_chest_b",
+     "g_healer_10_chest_b",
+     "g_healer_16_chest_b",
+     "g_healer_22_chest_b",
+     "g_healer_28_chest_b"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "chest",
+    "base": "Szata",
+    "items": [
+     "g_healer_1_chest",
+     "g_healer_4_chest",
+     "g_healer_7_chest",
+     "g_healer_10_chest",
+     "g_healer_13_chest",
+     "g_healer_16_chest",
+     "g_healer_19_chest",
+     "g_healer_22_chest",
+     "g_healer_25_chest",
+     "g_healer_28_chest"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "hands",
+    "base": "Bandaże",
+    "items": [
+     "g_healer_1_hands",
+     "g_healer_4_hands",
+     "g_healer_7_hands",
+     "g_healer_10_hands",
+     "g_healer_13_hands",
+     "g_healer_16_hands",
+     "g_healer_19_hands",
+     "g_healer_22_hands",
+     "g_healer_25_hands",
+     "g_healer_28_hands"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "hands",
+    "base": "Rękawiczki",
+    "items": [
+     "g_healer_1_hands_b",
+     "g_healer_7_hands_b",
+     "g_healer_13_hands_b",
+     "g_healer_19_hands_b",
+     "g_healer_25_hands_b"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "head",
+    "base": "Czepiec",
+    "items": [
+     "g_healer_1_head_b",
+     "g_healer_7_head_b",
+     "g_healer_13_head_b",
+     "g_healer_19_head_b",
+     "g_healer_25_head_b"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "head",
+    "base": "Kaptur",
+    "items": [
+     "g_healer_1_head",
+     "g_healer_4_head",
+     "g_healer_7_head",
+     "g_healer_10_head",
+     "g_healer_13_head",
+     "g_healer_16_head",
+     "g_healer_19_head",
+     "g_healer_22_head",
+     "g_healer_25_head",
+     "g_healer_28_head"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "legs",
+    "base": "Sandały",
+    "items": [
+     "g_healer_4_legs_b",
+     "g_healer_10_legs_b",
+     "g_healer_16_legs_b",
+     "g_healer_22_legs_b",
+     "g_healer_28_legs_b"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "legs",
+    "base": "Trzewiki",
+    "items": [
+     "g_healer_1_legs",
+     "g_healer_4_legs",
+     "g_healer_7_legs",
+     "g_healer_10_legs",
+     "g_healer_13_legs",
+     "g_healer_16_legs",
+     "g_healer_19_legs",
+     "g_healer_22_legs",
+     "g_healer_25_legs",
+     "g_healer_28_legs"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "offhand",
+    "base": "Kielich",
+    "items": [
+     "g_healer_1_offhand",
+     "g_healer_4_offhand",
+     "g_healer_7_offhand",
+     "g_healer_10_offhand",
+     "g_healer_13_offhand",
+     "g_healer_16_offhand",
+     "g_healer_19_offhand",
+     "g_healer_22_offhand",
+     "g_healer_25_offhand",
+     "g_healer_28_offhand"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "offhand",
+    "base": "Zielnik",
+    "items": [
+     "g_healer_4_offhand_b",
+     "g_healer_10_offhand_b",
+     "g_healer_16_offhand_b",
+     "g_healer_22_offhand_b",
+     "g_healer_28_offhand_b"
+    ]
+   }
+  ]
+ },
+ "przedmioty-baza-03": {
+  "grid": 4,
+  "ids": [
+   {
+    "line": "healer",
+    "slot": "ring",
+    "base": "Krążek",
+    "items": [
+     "g_healer_4_ring_b",
+     "g_healer_10_ring_b",
+     "g_healer_16_ring_b",
+     "g_healer_22_ring_b",
+     "g_healer_28_ring_b"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "ring",
+    "base": "Pierścień",
+    "items": [
+     "g_healer_1_ring",
+     "g_healer_4_ring",
+     "g_healer_7_ring",
+     "g_healer_10_ring",
+     "g_healer_13_ring",
+     "g_healer_16_ring",
+     "g_healer_19_ring",
+     "g_healer_22_ring",
+     "g_healer_25_ring",
+     "g_healer_28_ring"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "weapon",
+    "base": "Kostur",
+    "items": [
+     "g_healer_1_weapon",
+     "g_healer_4_weapon",
+     "g_healer_7_weapon",
+     "g_healer_10_weapon",
+     "g_healer_13_weapon",
+     "g_healer_16_weapon",
+     "g_healer_19_weapon",
+     "g_healer_22_weapon",
+     "g_healer_25_weapon",
+     "g_healer_28_weapon"
+    ]
+   },
+   {
+    "line": "healer",
+    "slot": "weapon",
+    "base": "Laska",
+    "items": [
+     "g_healer_1_weapon_b",
+     "g_healer_7_weapon_b",
+     "g_healer_13_weapon_b",
+     "g_healer_19_weapon_b",
+     "g_healer_25_weapon_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "amulet",
+    "base": "Kieł",
+    "items": [
+     "g_blade_1_amulet_b",
+     "g_blade_7_amulet_b",
+     "g_blade_13_amulet_b",
+     "g_blade_19_amulet_b",
+     "g_blade_25_amulet_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "amulet",
+    "base": "Naszyjnik",
+    "items": [
+     "g_blade_1_amulet",
+     "g_blade_4_amulet",
+     "g_blade_7_amulet",
+     "g_blade_10_amulet",
+     "g_blade_13_amulet",
+     "g_blade_16_amulet",
+     "g_blade_19_amulet",
+     "g_blade_22_amulet",
+     "g_blade_25_amulet",
+     "g_blade_28_amulet"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "charm",
+    "base": "Moneta",
+    "items": [
+     "g_blade_1_charm_b",
+     "g_blade_7_charm_b",
+     "g_blade_13_charm_b",
+     "g_blade_19_charm_b",
+     "g_blade_25_charm_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "charm",
+    "base": "Osełka",
+    "items": [
+     "g_blade_1_charm",
+     "g_blade_4_charm",
+     "g_blade_7_charm",
+     "g_blade_10_charm",
+     "g_blade_13_charm",
+     "g_blade_16_charm",
+     "g_blade_19_charm",
+     "g_blade_22_charm",
+     "g_blade_25_charm",
+     "g_blade_28_charm"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "chest",
+    "base": "Kaftan",
+    "items": [
+     "g_blade_1_chest",
+     "g_blade_4_chest",
+     "g_blade_7_chest",
+     "g_blade_10_chest",
+     "g_blade_13_chest",
+     "g_blade_16_chest",
+     "g_blade_19_chest",
+     "g_blade_22_chest",
+     "g_blade_25_chest",
+     "g_blade_28_chest"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "chest",
+    "base": "Skórznia",
+    "items": [
+     "g_blade_4_chest_b",
+     "g_blade_10_chest_b",
+     "g_blade_16_chest_b",
+     "g_blade_22_chest_b",
+     "g_blade_28_chest_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "hands",
+    "base": "Karwasze",
+    "items": [
+     "g_blade_1_hands",
+     "g_blade_4_hands",
+     "g_blade_7_hands",
+     "g_blade_10_hands",
+     "g_blade_13_hands",
+     "g_blade_16_hands",
+     "g_blade_19_hands",
+     "g_blade_22_hands",
+     "g_blade_25_hands",
+     "g_blade_28_hands"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "hands",
+    "base": "Rękawy",
+    "items": [
+     "g_blade_1_hands_b",
+     "g_blade_7_hands_b",
+     "g_blade_13_hands_b",
+     "g_blade_19_hands_b",
+     "g_blade_25_hands_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "head",
+    "base": "Kapelusz",
+    "items": [
+     "g_blade_1_head_b",
+     "g_blade_7_head_b",
+     "g_blade_13_head_b",
+     "g_blade_19_head_b",
+     "g_blade_25_head_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "head",
+    "base": "Maska",
+    "items": [
+     "g_blade_1_head",
+     "g_blade_4_head",
+     "g_blade_7_head",
+     "g_blade_10_head",
+     "g_blade_13_head",
+     "g_blade_16_head",
+     "g_blade_19_head",
+     "g_blade_22_head",
+     "g_blade_25_head",
+     "g_blade_28_head"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "legs",
+    "base": "Spodnie",
+    "items": [
+     "g_blade_1_legs",
+     "g_blade_4_legs",
+     "g_blade_7_legs",
+     "g_blade_10_legs",
+     "g_blade_13_legs",
+     "g_blade_16_legs",
+     "g_blade_19_legs",
+     "g_blade_22_legs",
+     "g_blade_25_legs",
+     "g_blade_28_legs"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "legs",
+    "base": "Wysokie buty",
+    "items": [
+     "g_blade_4_legs_b",
+     "g_blade_10_legs_b",
+     "g_blade_16_legs_b",
+     "g_blade_22_legs_b",
+     "g_blade_28_legs_b"
+    ]
+   }
+  ]
+ },
+ "przedmioty-baza-04": {
+  "grid": 4,
+  "ids": [
+   {
+    "line": "blade",
+    "slot": "offhand",
+    "base": "Kołczan",
+    "items": [
+     "g_blade_4_offhand_b",
+     "g_blade_10_offhand_b",
+     "g_blade_16_offhand_b",
+     "g_blade_22_offhand_b",
+     "g_blade_28_offhand_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "offhand",
+    "base": "Sztylet",
+    "items": [
+     "g_blade_1_offhand",
+     "g_blade_4_offhand",
+     "g_blade_7_offhand",
+     "g_blade_10_offhand",
+     "g_blade_13_offhand",
+     "g_blade_16_offhand",
+     "g_blade_19_offhand",
+     "g_blade_22_offhand",
+     "g_blade_25_offhand",
+     "g_blade_28_offhand"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "ring",
+    "base": "Kolczyk",
+    "items": [
+     "g_blade_4_ring_b",
+     "g_blade_10_ring_b",
+     "g_blade_16_ring_b",
+     "g_blade_22_ring_b",
+     "g_blade_28_ring_b"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "ring",
+    "base": "Obrączka",
+    "items": [
+     "g_blade_1_ring",
+     "g_blade_4_ring",
+     "g_blade_7_ring",
+     "g_blade_10_ring",
+     "g_blade_13_ring",
+     "g_blade_16_ring",
+     "g_blade_19_ring",
+     "g_blade_22_ring",
+     "g_blade_25_ring",
+     "g_blade_28_ring"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "weapon",
+    "base": "Miecz",
+    "items": [
+     "g_blade_1_weapon",
+     "g_blade_4_weapon",
+     "g_blade_7_weapon",
+     "g_blade_10_weapon",
+     "g_blade_13_weapon",
+     "g_blade_16_weapon",
+     "g_blade_19_weapon",
+     "g_blade_22_weapon",
+     "g_blade_25_weapon",
+     "g_blade_28_weapon"
+    ]
+   },
+   {
+    "line": "blade",
+    "slot": "weapon",
+    "base": "Łuk",
+    "items": [
+     "g_blade_1_weapon_b",
+     "g_blade_7_weapon_b",
+     "g_blade_13_weapon_b",
+     "g_blade_19_weapon_b",
+     "g_blade_25_weapon_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "amulet",
+    "base": "Kamea",
+    "items": [
+     "g_mystic_1_amulet",
+     "g_mystic_4_amulet",
+     "g_mystic_7_amulet",
+     "g_mystic_10_amulet",
+     "g_mystic_13_amulet",
+     "g_mystic_16_amulet",
+     "g_mystic_19_amulet",
+     "g_mystic_22_amulet",
+     "g_mystic_25_amulet",
+     "g_mystic_28_amulet"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "amulet",
+    "base": "Talizman",
+    "items": [
+     "g_mystic_1_amulet_b",
+     "g_mystic_7_amulet_b",
+     "g_mystic_13_amulet_b",
+     "g_mystic_19_amulet_b",
+     "g_mystic_25_amulet_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "charm",
+    "base": "Klepsydra",
+    "items": [
+     "g_mystic_1_charm_b",
+     "g_mystic_7_charm_b",
+     "g_mystic_13_charm_b",
+     "g_mystic_19_charm_b",
+     "g_mystic_25_charm_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "charm",
+    "base": "Kryształ",
+    "items": [
+     "g_mystic_1_charm",
+     "g_mystic_4_charm",
+     "g_mystic_7_charm",
+     "g_mystic_10_charm",
+     "g_mystic_13_charm",
+     "g_mystic_16_charm",
+     "g_mystic_19_charm",
+     "g_mystic_22_charm",
+     "g_mystic_25_charm",
+     "g_mystic_28_charm"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "chest",
+    "base": "Płaszcz",
+    "items": [
+     "g_mystic_1_chest",
+     "g_mystic_4_chest",
+     "g_mystic_7_chest",
+     "g_mystic_10_chest",
+     "g_mystic_13_chest",
+     "g_mystic_16_chest",
+     "g_mystic_19_chest",
+     "g_mystic_22_chest",
+     "g_mystic_25_chest",
+     "g_mystic_28_chest"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "chest",
+    "base": "Toga",
+    "items": [
+     "g_mystic_4_chest_b",
+     "g_mystic_10_chest_b",
+     "g_mystic_16_chest_b",
+     "g_mystic_22_chest_b",
+     "g_mystic_28_chest_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "hands",
+    "base": "Mitenki",
+    "items": [
+     "g_mystic_1_hands",
+     "g_mystic_4_hands",
+     "g_mystic_7_hands",
+     "g_mystic_10_hands",
+     "g_mystic_13_hands",
+     "g_mystic_16_hands",
+     "g_mystic_19_hands",
+     "g_mystic_22_hands",
+     "g_mystic_25_hands",
+     "g_mystic_28_hands"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "hands",
+    "base": "Runiczne dłonie",
+    "items": [
+     "g_mystic_1_hands_b",
+     "g_mystic_7_hands_b",
+     "g_mystic_13_hands_b",
+     "g_mystic_19_hands_b",
+     "g_mystic_25_hands_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "head",
+    "base": "Diadem",
+    "items": [
+     "g_mystic_1_head",
+     "g_mystic_4_head",
+     "g_mystic_7_head",
+     "g_mystic_10_head",
+     "g_mystic_13_head",
+     "g_mystic_16_head",
+     "g_mystic_19_head",
+     "g_mystic_22_head",
+     "g_mystic_25_head",
+     "g_mystic_28_head"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "head",
+    "base": "Korona",
+    "items": [
+     "g_mystic_1_head_b",
+     "g_mystic_7_head_b",
+     "g_mystic_13_head_b",
+     "g_mystic_19_head_b",
+     "g_mystic_25_head_b"
+    ]
+   }
+  ]
+ },
+ "przedmioty-baza-05": {
+  "grid": 4,
+  "ids": [
+   {
+    "line": "mystic",
+    "slot": "legs",
+    "base": "Ciżmy",
+    "items": [
+     "g_mystic_4_legs_b",
+     "g_mystic_10_legs_b",
+     "g_mystic_16_legs_b",
+     "g_mystic_22_legs_b",
+     "g_mystic_28_legs_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "legs",
+    "base": "Pończochy",
+    "items": [
+     "g_mystic_1_legs",
+     "g_mystic_4_legs",
+     "g_mystic_7_legs",
+     "g_mystic_10_legs",
+     "g_mystic_13_legs",
+     "g_mystic_16_legs",
+     "g_mystic_19_legs",
+     "g_mystic_22_legs",
+     "g_mystic_25_legs",
+     "g_mystic_28_legs"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "offhand",
+    "base": "Księga",
+    "items": [
+     "g_mystic_1_offhand",
+     "g_mystic_4_offhand",
+     "g_mystic_7_offhand",
+     "g_mystic_10_offhand",
+     "g_mystic_13_offhand",
+     "g_mystic_16_offhand",
+     "g_mystic_19_offhand",
+     "g_mystic_22_offhand",
+     "g_mystic_25_offhand",
+     "g_mystic_28_offhand"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "offhand",
+    "base": "Latarnia",
+    "items": [
+     "g_mystic_4_offhand_b",
+     "g_mystic_10_offhand_b",
+     "g_mystic_16_offhand_b",
+     "g_mystic_22_offhand_b",
+     "g_mystic_28_offhand_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "ring",
+    "base": "Oko",
+    "items": [
+     "g_mystic_4_ring_b",
+     "g_mystic_10_ring_b",
+     "g_mystic_16_ring_b",
+     "g_mystic_22_ring_b",
+     "g_mystic_28_ring_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "ring",
+    "base": "Pieczęć",
+    "items": [
+     "g_mystic_1_ring",
+     "g_mystic_4_ring",
+     "g_mystic_7_ring",
+     "g_mystic_10_ring",
+     "g_mystic_13_ring",
+     "g_mystic_16_ring",
+     "g_mystic_19_ring",
+     "g_mystic_22_ring",
+     "g_mystic_25_ring",
+     "g_mystic_28_ring"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "weapon",
+    "base": "Berło",
+    "items": [
+     "g_mystic_1_weapon_b",
+     "g_mystic_7_weapon_b",
+     "g_mystic_13_weapon_b",
+     "g_mystic_19_weapon_b",
+     "g_mystic_25_weapon_b"
+    ]
+   },
+   {
+    "line": "mystic",
+    "slot": "weapon",
+    "base": "Różdżka",
+    "items": [
+     "g_mystic_1_weapon",
+     "g_mystic_4_weapon",
+     "g_mystic_7_weapon",
+     "g_mystic_10_weapon",
+     "g_mystic_13_weapon",
+     "g_mystic_16_weapon",
+     "g_mystic_19_weapon",
+     "g_mystic_22_weapon",
+     "g_mystic_25_weapon",
+     "g_mystic_28_weapon"
+    ]
+   }
+  ]
+ },
+ "przedmioty-unikalne-01": {
+  "grid": 4,
+  "ids": [
+   "u_fargodeep_tank",
+   "u_fargodeep_healer",
+   "u_fargodeep_blade",
+   "u_fargodeep_mystic",
+   "u_ice_hollow_tank",
+   "u_ice_hollow_healer",
+   "u_ice_hollow_blade",
+   "u_ice_hollow_mystic",
+   "u_cold_cellars_tank",
+   "u_cold_cellars_healer",
+   "u_cold_cellars_blade",
+   "u_cold_cellars_mystic",
+   "u_cracked_sanctum_tank",
+   "u_cracked_sanctum_healer",
+   "u_cracked_sanctum_blade",
+   "u_cracked_sanctum_mystic"
+  ]
+ },
+ "przedmioty-unikalne-02": {
+  "grid": 4,
+  "ids": [
+   "u_village_roots_tank",
+   "u_village_roots_healer",
+   "u_village_roots_blade",
+   "u_village_roots_mystic",
+   "u_echoing_burrow_tank",
+   "u_echoing_burrow_healer",
+   "u_echoing_burrow_blade",
+   "u_echoing_burrow_mystic",
+   "u_wind_caves_tank",
+   "u_wind_caves_healer",
+   "u_wind_caves_blade",
+   "u_wind_caves_mystic",
+   "u_echo_ridge_tank",
+   "u_echo_ridge_healer",
+   "u_echo_ridge_blade",
+   "u_echo_ridge_mystic"
+  ]
+ },
+ "przedmioty-unikalne-03": {
+  "grid": 4,
+  "ids": [
+   "u_lighthouse_grottoes_tank",
+   "u_lighthouse_grottoes_healer",
+   "u_lighthouse_grottoes_blade",
+   "u_lighthouse_grottoes_mystic",
+   "u_chasm_of_ragefire_tank",
+   "u_chasm_of_ragefire_healer",
+   "u_chasm_of_ragefire_blade",
+   "u_chasm_of_ragefire_mystic",
+   "u_sunken_cellar_tank",
+   "u_sunken_cellar_healer",
+   "u_sunken_cellar_blade",
+   "u_sunken_cellar_mystic",
+   "u_jasperlode_tank",
+   "u_jasperlode_healer",
+   "u_jasperlode_blade",
+   "u_jasperlode_mystic"
+  ]
+ },
+ "przedmioty-unikalne-04": {
+  "grid": 4,
+  "ids": [
+   "u_frostmane_caves_tank",
+   "u_frostmane_caves_healer",
+   "u_frostmane_caves_blade",
+   "u_frostmane_caves_mystic",
+   "u_banethil_tank",
+   "u_banethil_healer",
+   "u_banethil_blade",
+   "u_banethil_mystic",
+   "u_stone_cairn_barrow_tank",
+   "u_stone_cairn_barrow_healer",
+   "u_stone_cairn_barrow_blade",
+   "u_stone_cairn_barrow_mystic",
+   "u_skull_rock_tank",
+   "u_skull_rock_healer",
+   "u_skull_rock_blade",
+   "u_skull_rock_mystic"
+  ]
+ },
+ "przedmioty-unikalne-05": {
+  "grid": 4,
+  "ids": [
+   "u_agamand_crypts_tank",
+   "u_agamand_crypts_healer",
+   "u_agamand_crypts_blade",
+   "u_agamand_crypts_mystic",
+   "u_deadmines_tank",
+   "u_deadmines_healer",
+   "u_deadmines_blade",
+   "u_deadmines_mystic",
+   "u_mortwake_tank",
+   "u_mortwake_healer",
+   "u_mortwake_blade",
+   "u_mortwake_mystic",
+   "u_azora_vaults_tank",
+   "u_azora_vaults_healer",
+   "u_azora_vaults_blade",
+   "u_azora_vaults_mystic"
+  ]
+ },
+ "przedmioty-unikalne-06": {
+  "grid": 4,
+  "ids": [
+   "u_caverns_of_wailing_tank",
+   "u_caverns_of_wailing_healer",
+   "u_caverns_of_wailing_blade",
+   "u_caverns_of_wailing_mystic",
+   "u_stockade_tank",
+   "u_stockade_healer",
+   "u_stockade_blade",
+   "u_stockade_mystic",
+   "u_windrunner_spire_tank",
+   "u_windrunner_spire_healer",
+   "u_windrunner_spire_blade",
+   "u_windrunner_spire_mystic",
+   "u_ironband_tank",
+   "u_ironband_healer",
+   "u_ironband_blade",
+   "u_ironband_mystic"
+  ]
+ },
+ "przedmioty-unikalne-07": {
+  "grid": 4,
+  "ids": [
+   "u_vector_coil_tank",
+   "u_vector_coil_healer",
+   "u_vector_coil_blade",
+   "u_vector_coil_mystic",
+   "u_towers_of_shadowfang_keep_tank",
+   "u_towers_of_shadowfang_keep_healer",
+   "u_towers_of_shadowfang_keep_blade",
+   "u_towers_of_shadowfang_keep_mystic",
+   "u_raven_hill_catacombs_tank",
+   "u_raven_hill_catacombs_healer",
+   "u_raven_hill_catacombs_blade",
+   "u_raven_hill_catacombs_mystic",
+   "u_deatholme_tank",
+   "u_deatholme_healer",
+   "u_deatholme_blade",
+   "u_deatholme_mystic"
+  ]
+ },
+ "przedmioty-unikalne-08": {
+  "grid": 4,
+  "ids": [
+   "u_temple_of_blackfathom_tank",
+   "u_temple_of_blackfathom_healer",
+   "u_temple_of_blackfathom_blade",
+   "u_temple_of_blackfathom_mystic",
+   "u_rolands_doom_tank",
+   "u_rolands_doom_healer",
+   "u_rolands_doom_blade",
+   "u_rolands_doom_mystic",
+   "u_bael_modan_tank",
+   "u_bael_modan_healer",
+   "u_bael_modan_blade",
+   "u_bael_modan_mystic",
+   "u_cells_of_baradin_hold_tank",
+   "u_cells_of_baradin_hold_healer",
+   "u_cells_of_baradin_hold_blade",
+   "u_cells_of_baradin_hold_mystic"
+  ]
+ },
+ "przedmioty-unikalne-09": {
+  "grid": 4,
+  "ids": [
+   "u_durnholde_tank",
+   "u_durnholde_healer",
+   "u_durnholde_blade",
+   "u_durnholde_mystic",
+   "u_masters_glaive_tank",
+   "u_masters_glaive_healer",
+   "u_masters_glaive_blade",
+   "u_masters_glaive_mystic",
+   "u_depths_of_gnomeregan_tank",
+   "u_depths_of_gnomeregan_healer",
+   "u_depths_of_gnomeregan_blade",
+   "u_depths_of_gnomeregan_mystic",
+   "u_thorns_of_razorfen_tank",
+   "u_thorns_of_razorfen_healer",
+   "u_thorns_of_razorfen_blade",
+   "u_thorns_of_razorfen_mystic"
+  ]
+ },
+ "przedmioty-unikalne-10": {
+  "grid": 4,
+  "ids": [
+   "u_althalaxx_tank",
+   "u_althalaxx_healer",
+   "u_althalaxx_blade",
+   "u_althalaxx_mystic",
+   "u_talon_den_tank",
+   "u_talon_den_healer",
+   "u_talon_den_blade",
+   "u_talon_den_mystic",
+   "u_dalaran_crater_tank",
+   "u_dalaran_crater_healer",
+   "u_dalaran_crater_blade",
+   "u_dalaran_crater_mystic",
+   "u_fire_scar_tank",
+   "u_fire_scar_healer",
+   "u_fire_scar_blade",
+   "u_fire_scar_mystic"
+  ]
+ },
+ "przedmioty-unikalne-11": {
+  "grid": 4,
+  "ids": [
+   "u_barrows_of_razorfen_tank",
+   "u_barrows_of_razorfen_healer",
+   "u_barrows_of_razorfen_blade",
+   "u_barrows_of_razorfen_mystic",
+   "u_stromgarde_tank",
+   "u_stromgarde_healer",
+   "u_stromgarde_blade",
+   "u_stromgarde_mystic",
+   "u_kurzen_caves_tank",
+   "u_kurzen_caves_healer",
+   "u_kurzen_caves_blade",
+   "u_kurzen_caves_mystic",
+   "u_halls_of_the_scarlet_monastery_tank",
+   "u_halls_of_the_scarlet_monastery_healer",
+   "u_halls_of_the_scarlet_monastery_blade",
+   "u_halls_of_the_scarlet_monastery_mystic"
+  ]
+ },
+ "przedmioty-unikalne-12": {
+  "grid": 4,
+  "ids": [
+   "u_stoneward_gaol_tank",
+   "u_stoneward_gaol_healer",
+   "u_stoneward_gaol_blade",
+   "u_stoneward_gaol_mystic",
+   "u_vaults_of_uldaman_tank",
+   "u_vaults_of_uldaman_healer",
+   "u_vaults_of_uldaman_blade",
+   "u_vaults_of_uldaman_mystic",
+   "u_isildien_tank",
+   "u_isildien_healer",
+   "u_isildien_blade",
+   "u_isildien_mystic",
+   "u_city_of_zulfarrak_tank",
+   "u_city_of_zulfarrak_healer",
+   "u_city_of_zulfarrak_blade",
+   "u_city_of_zulfarrak_mystic"
+  ]
+ },
+ "przedmioty-unikalne-13": {
+  "grid": 4,
+  "ids": [
+   "u_gaping_chasm_tank",
+   "u_gaping_chasm_healer",
+   "u_gaping_chasm_blade",
+   "u_gaping_chasm_mystic",
+   "u_caverns_of_maraudon_tank",
+   "u_caverns_of_maraudon_healer",
+   "u_caverns_of_maraudon_blade",
+   "u_caverns_of_maraudon_mystic",
+   "u_jinthaalor_tank",
+   "u_jinthaalor_healer",
+   "u_jinthaalor_blade",
+   "u_jinthaalor_mystic",
+   "u_mannoroc_tank",
+   "u_mannoroc_healer",
+   "u_mannoroc_blade",
+   "u_mannoroc_mystic"
+  ]
+ },
+ "przedmioty-unikalne-14": {
+  "grid": 4,
+  "ids": [
+   "u_sunken_temple_of_atalhakkar_tank",
+   "u_sunken_temple_of_atalhakkar_healer",
+   "u_sunken_temple_of_atalhakkar_blade",
+   "u_sunken_temple_of_atalhakkar_mystic",
+   "u_slag_pit_tank",
+   "u_slag_pit_healer",
+   "u_slag_pit_blade",
+   "u_slag_pit_mystic",
+   "u_alcaz_tank",
+   "u_alcaz_healer",
+   "u_alcaz_blade",
+   "u_alcaz_mystic",
+   "u_depths_of_blackrock_tank",
+   "u_depths_of_blackrock_healer",
+   "u_depths_of_blackrock_blade",
+   "u_depths_of_blackrock_mystic"
+  ]
+ },
+ "przedmioty-unikalne-15": {
+  "grid": 4,
+  "ids": [
+   "u_andorhal_tank",
+   "u_andorhal_healer",
+   "u_andorhal_blade",
+   "u_andorhal_mystic",
+   "u_slithering_scar_tank",
+   "u_slithering_scar_healer",
+   "u_slithering_scar_blade",
+   "u_slithering_scar_mystic",
+   "u_spire_of_blackrock_tank",
+   "u_spire_of_blackrock_healer",
+   "u_spire_of_blackrock_blade",
+   "u_spire_of_blackrock_mystic",
+   "u_halls_of_dire_maul_tank",
+   "u_halls_of_dire_maul_healer",
+   "u_halls_of_dire_maul_blade",
+   "u_halls_of_dire_maul_mystic"
+  ]
+ },
+ "przedmioty-unikalne-16": {
+  "grid": 4,
+  "ids": [
+   "u_stormrage_tank",
+   "u_stormrage_healer",
+   "u_stormrage_blade",
+   "u_stormrage_mystic",
+   "u_burning_streets_of_stratholme_tank",
+   "u_burning_streets_of_stratholme_healer",
+   "u_burning_streets_of_stratholme_blade",
+   "u_burning_streets_of_stratholme_mystic",
+   "u_school_of_caer_darrow_tank",
+   "u_school_of_caer_darrow_healer",
+   "u_school_of_caer_darrow_blade",
+   "u_school_of_caer_darrow_mystic",
+   "u_jaedenar_tank",
+   "u_jaedenar_healer",
+   "u_jaedenar_blade",
+   "u_jaedenar_mystic"
+  ]
+ },
+ "przedmioty-unikalne-17": {
+  "grid": 4,
+  "ids": [
+   "u_eldarath_tank",
+   "u_eldarath_healer",
+   "u_eldarath_blade",
+   "u_eldarath_mystic",
+   "u_temple_city_of_zulgurub_tank",
+   "u_temple_city_of_zulgurub_healer",
+   "u_temple_city_of_zulgurub_blade",
+   "u_temple_city_of_zulgurub_mystic",
+   "u_morgans_plot_tank",
+   "u_morgans_plot_healer",
+   "u_morgans_plot_blade",
+   "u_morgans_plot_mystic",
+   "u_mazthoril_tank",
+   "u_mazthoril_healer",
+   "u_mazthoril_blade",
+   "u_mazthoril_mystic"
+  ]
+ },
+ "przedmioty-unikalne-18": {
+  "grid": 4,
+  "ids": [
+   "u_lair_of_the_broodmother_tank",
+   "u_lair_of_the_broodmother_healer",
+   "u_lair_of_the_broodmother_blade",
+   "u_lair_of_the_broodmother_mystic",
+   "u_tainted_scar_tank",
+   "u_tainted_scar_healer",
+   "u_tainted_scar_blade",
+   "u_tainted_scar_mystic",
+   "u_halls_of_zulaman_tank",
+   "u_halls_of_zulaman_healer",
+   "u_halls_of_zulaman_blade",
+   "u_halls_of_zulaman_mystic",
+   "u_depths_of_the_molten_core_tank",
+   "u_depths_of_the_molten_core_healer",
+   "u_depths_of_the_molten_core_blade",
+   "u_depths_of_the_molten_core_mystic"
+  ]
+ },
+ "przedmioty-unikalne-19": {
+  "grid": 4,
+  "ids": [
+   "u_hive_regal_tank",
+   "u_hive_regal_healer",
+   "u_hive_regal_blade",
+   "u_hive_regal_mystic",
+   "u_lair_of_blackwing_tank",
+   "u_lair_of_blackwing_healer",
+   "u_lair_of_blackwing_blade",
+   "u_lair_of_blackwing_mystic",
+   "u_black_breach_tank",
+   "u_black_breach_healer",
+   "u_black_breach_blade",
+   "u_black_breach_mystic",
+   "u_halls_of_karazhan_tank",
+   "u_halls_of_karazhan_healer",
+   "u_halls_of_karazhan_blade",
+   "u_halls_of_karazhan_mystic"
+  ]
+ },
+ "przedmioty-unikalne-20": {
+  "grid": 4,
+  "ids": [
+   "u_temple_of_ahnqiraj_tank",
+   "u_temple_of_ahnqiraj_healer",
+   "u_temple_of_ahnqiraj_blade",
+   "u_temple_of_ahnqiraj_mystic",
+   "u_halls_of_grim_batol_tank",
+   "u_halls_of_grim_batol_healer",
+   "u_halls_of_grim_batol_blade",
+   "u_halls_of_grim_batol_mystic",
+   "u_uldum_gate_tank",
+   "u_uldum_gate_healer",
+   "u_uldum_gate_blade",
+   "u_uldum_gate_mystic",
+   "u_necropolis_over_stratholme_tank",
+   "u_necropolis_over_stratholme_healer",
+   "u_necropolis_over_stratholme_blade",
+   "u_necropolis_over_stratholme_mystic"
+  ]
+ },
+ "przedmioty-unikalne-21": {
+  "grid": 4,
+  "ids": [
+   "u_paths_of_time_tank",
+   "u_paths_of_time_healer",
+   "u_paths_of_time_blade",
+   "u_paths_of_time_mystic",
+   "u_darkwhisper_tank",
+   "u_darkwhisper_healer",
+   "u_darkwhisper_blade",
+   "u_darkwhisper_mystic",
+   "u_sunwell_halls_tank",
+   "u_sunwell_halls_healer",
+   "u_sunwell_halls_blade",
+   "u_sunwell_halls_mystic",
+   "u_terrace_of_the_magisters_tank",
+   "u_terrace_of_the_magisters_healer",
+   "u_terrace_of_the_magisters_blade",
+   "u_terrace_of_the_magisters_mystic"
+  ]
+ },
+ "relikty-01": {
+  "grid": 4,
+  "ids": [
+   "sea_brass_compass",
+   "sea_pearl_string",
+   "sea_whale_carving",
+   "sea_storm_bottle",
+   "sea_tide_clock",
+   "sea_coral_crown",
+   "sea_salt_ledger",
+   "sea_drowned_bell",
+   "sea_kraken_beak",
+   "sea_star_chart",
+   "sea_jade_turtle",
+   "sea_pirate_flag",
+   "sea_captains_astrolabe",
+   "sea_moon_lens",
+   "sea_amber_sail",
+   "sea_singing_shell"
+  ]
+ },
+ "relikty-02": {
+  "grid": 4,
+  "ids": [
+   "sea_iron_lobster",
+   "sea_sunken_seal",
+   "sea_tidemother_tear",
+   "sea_last_lighthouse",
+   "sea_admirals_sabre",
+   "sea_map_of_silence",
+   "sea_leviathan_scale",
+   "sea_merchant_king_ring",
+   "sea_glass_anchor",
+   "sea_siren_harp",
+   "relic_morvathos_reaper",
+   "relic_ylthara_root",
+   "relic_aketh_ra",
+   "relic_nharoxxis_unlit",
+   "relic_ysmerelle_last",
+   "relic_aurelm_of"
+  ]
+ },
+ "relikty-03": {
+  "grid": 4,
+  "ids": [
+   "relic_vessanthe_mourner",
+   "relic_ormund_carrionwright",
+   "relic_harvest_that",
+   "relic_sexton_hollowbell",
+   "relic_kheshra_thousandfeather",
+   "relic_old_fathom",
+   "relic_tollgate_colossus",
+   "relic_gormund_unquarried",
+   "relic_lord_candlewick",
+   "relic_lamplit_congregation",
+   "relic_umbrathaxis_folded",
+   "relic_grandfather_undertow",
+   "relic_warden_nought",
+   "relic_hralnir_coldhearth",
+   "relic_mother_barnacle",
+   "relic_dredge_keeper"
+  ]
+ },
+ "relikty-04": {
+  "grid": 4,
+  "ids": [
+   "relic_unburied_titan",
+   "relic_slagmother_orsk",
+   "relic_vharkoth_cinder",
+   "relic_aldertusk_buried",
+   "relic_captain_marrow",
+   "relic_threshing_queen",
+   "relic_mumra_weeping",
+   "relic_nightfall_evermore",
+   "relic_echo_of",
+   "relic_zhul_ravath",
+   "relic_xolatl_green",
+   "relic_yrsa_whitebreath",
+   "relic_rootless",
+   "relic_red_remainder",
+   "relic_skyfallen_ulo",
+   "relic_thal_emin"
+  ]
+ },
+ "relikty-05": {
+  "grid": 4,
+  "ids": [
+   "relic_he_who",
+   "relic_archivist_of",
+   "relic_nuvalka_long",
+   "relic_admiral_of",
+   "relic_sorrowbark_first",
+   "relic_gravewind_ossa",
+   "relic_gashrak_sun",
+   "relic_hundred_year",
+   "relic_ancestor_longhorn",
+   "relic_pale_drover",
+   "relic_ogdru_sunken",
+   "relic_ithmarel_whose",
+   "relic_needle_that",
+   "relic_kharuun_prince",
+   "relic_tok_tok",
+   "relic_zekh_tar"
+  ]
+ },
+ "relikty-06": {
+  "grid": 4,
+  "ids": [
+   "relic_oath_ring",
+   "relic_first_nail",
+   "relic_blind_mirror",
+   "relic_wolf_flute",
+   "relic_frozen_flame",
+   "relic_cracked_crown",
+   "relic_giants_thimble",
+   "relic_silent_bell",
+   "relic_grave_lantern",
+   "relic_iron_seed",
+   "relic_dragon_ledger",
+   "relic_healer_ladle",
+   "relic_star_nail",
+   "relic_bone_dice",
+   "relic_marching_drum",
+   "relic_amber_hour"
+  ]
+ },
+ "relikty-07": {
+  "grid": 4,
+  "ids": [
+   "relic_masons_tear",
+   "relic_moth_cloak",
+   "relic_king_salt",
+   "relic_sleeping_stone",
+   "relic_rune_hammer",
+   "relic_river_thread",
+   "relic_raven_quill",
+   "relic_cloud_jar",
+   "relic_troll_comb",
+   "relic_broken_oar",
+   "relic_fox_mask",
+   "relic_ember_apple",
+   "relic_glass_heart",
+   "relic_tin_general",
+   "relic_well_coin",
+   "relic_thorn_needle"
+  ]
+ },
+ "relikty-08": {
+  "grid": 4,
+  "ids": [
+   "relic_storm_tuning_fork",
+   "relic_ancient_acorn",
+   "relic_shepherd_bell",
+   "relic_obsidian_tongue",
+   "relic_mining_canary",
+   "relic_moon_spoon",
+   "relic_beggars_seal",
+   "relic_sand_book",
+   "relic_gallows_rope",
+   "relic_honey_stone",
+   "relic_copper_heron",
+   "relic_wax_treaty",
+   "relic_night_ink",
+   "relic_tower_key",
+   "relic_hunters_eye",
+   "relic_drowned_lute"
+  ]
+ },
+ "relikty-09": {
+  "grid": 4,
+  "ids": [
+   "relic_ledger_stone",
+   "relic_sunrise_tile"
+  ]
+ },
+ "artefakty-01": {
+  "grid": 3,
+  "ids": [
+   "a_cup_of_the_last_offering",
+   "a_zan_thuul_the_long_argument",
+   "a_idol_of_the_greedy_moon",
+   "a_necklace_of_nine_songs",
+   "a_clay_of_the_first_stair",
+   "a_chisel_of_the_thousand_years",
+   "a_ring_without_a_shadow",
+   "a_heart_of_the_thirsting_stone",
+   "a_horn_of_the_underdune"
+  ]
+ },
+ "artefakty-02": {
+  "grid": 3,
+  "ids": [
+   "a_the_unread_law",
+   "a_mournhum_the_singing_axe",
+   "a_the_crooked_stave",
+   "a_the_book_that_reads_back",
+   "a_signet_of_the_absent_host",
+   "a_the_upward_hourglass",
+   "a_crown_left_on_the_drum",
+   "a_yar_mok_s_promissory_note",
+   "a_the_walking_drum"
+  ]
+ },
+ "artefakty-03": {
+  "grid": 3,
+  "ids": [
+   "a_bark_bound_almanac",
+   "a_seed_of_the_unbowed_forest",
+   "a_eye_of_the_first_ember",
+   "a_bellows_of_the_deep_wind",
+   "a_the_unspilled_drop",
+   "a_anvil_that_never_slept",
+   "a_grandmother_s_hearthstone",
+   "a_skull_of_the_dragonsmith",
+   "a_scepter_of_quarreling_colors"
+  ]
+ },
+ "artefakty-04": {
+  "grid": 3,
+  "ids": [
+   "a_the_mountain_s_tear",
+   "a_blade_of_the_returned_company",
+   "a_the_hourly_heart",
+   "a_crown_of_the_heiress",
+   "a_the_unsigned_will",
+   "a_the_patient_egg",
+   "a_mortar_of_black_scales",
+   "a_marshlight_the_drowned_blade",
+   "a_the_borrowed_eyelid"
+  ]
+ },
+ "artefakty-05": {
+  "grid": 3,
+  "ids": [
+   "a_rib_of_the_dreaming_wall",
+   "a_shell_of_the_forgotten_guard",
+   "a_the_second_gong",
+   "a_the_humming_compass",
+   "a_bulwark_of_the_third_camp",
+   "a_sword_of_borrowed_thunder",
+   "a_the_attentive_shield",
+   "a_acorn_of_the_world_tree",
+   "a_yesterday_s_edge"
+  ]
+ },
+ "artefakty-06": {
+  "grid": 3,
+  "ids": [
+   "a_dawnstring",
+   "a_crumb_of_the_sun",
+   "a_the_doorstop",
+   "a_splinter_of_a_quiet_song",
+   "a_bow_of_the_honest_king"
+  ]
+ },
+ "trofea-01": {
+  "grid": 4,
+  "ids": [
+   "t_kazramel",
+   "t_issiltha",
+   "t_nizabba",
+   "t_razgorim",
+   "t_fourth_urn",
+   "t_zulrahi",
+   "t_gobluun",
+   "t_shokiri",
+   "t_mezzdolan",
+   "t_tshakkar",
+   "t_zikkhesh",
+   "t_umm",
+   "t_ghorrash",
+   "t_vizzara",
+   "t_harrow",
+   "t_perpetua"
+  ]
+ },
+ "trofea-02": {
+  "grid": 4,
+  "ids": [
+   "t_caryatid",
+   "t_valdric",
+   "t_cataloguer",
+   "t_kreznak",
+   "t_rooke",
+   "t_ulthessa",
+   "t_bray",
+   "t_crake",
+   "t_talzira",
+   "t_grummjal",
+   "t_sazzika",
+   "t_vekhlin",
+   "t_yarmok",
+   "t_veltha",
+   "t_cinderjaw",
+   "t_pyrrhax"
+  ]
+ },
+ "trofea-03": {
+  "grid": 4,
+  "ids": [
+   "t_brannoth",
+   "t_emberic",
+   "t_zhyx",
+   "t_ignavar",
+   "t_hrodgrim",
+   "t_vossik",
+   "t_skarrix",
+   "t_rhaelis",
+   "t_threxis",
+   "t_gustrake",
+   "t_umbrith",
+   "t_kharvane",
+   "t_motley",
+   "t_uzkherim",
+   "t_tollkeepers",
+   "t_sethaara"
+  ]
+ },
+ "trofea-04": {
+  "grid": 4,
+  "ids": [
+   "t_gnashul",
+   "t_patience",
+   "t_bzzirra",
+   "t_two_thrones",
+   "t_hill",
+   "t_malgrave",
+   "t_velkurath",
+   "t_drazhul",
+   "t_ghurmokh",
+   "t_azurielle",
+   "t_gorvath",
+   "t_miasmara",
+   "t_quarrel",
+   "t_othaal"
+  ]
+ },
+ "boss-rajd-01": {
+  "grid": 3,
+  "ids": [
+   "kazramel",
+   "issiltha",
+   "nizabba",
+   "razgorim",
+   "fourth_urn",
+   "zulrahi",
+   "gobluun",
+   "shokiri",
+   "mezzdolan"
+  ]
+ },
+ "boss-rajd-02": {
+  "grid": 3,
+  "ids": [
+   "xulmora",
+   "tshakkar",
+   "zikkhesh",
+   "umm",
+   "ghorrash",
+   "vizzara",
+   "khepat",
+   "harrow",
+   "perpetua"
+  ]
+ },
+ "boss-rajd-03": {
+  "grid": 3,
+  "ids": [
+   "caryatid",
+   "valdric",
+   "cataloguer",
+   "kreznak",
+   "rooke",
+   "ulthessa",
+   "bray",
+   "crake",
+   "azhmareth"
+  ]
+ },
+ "boss-rajd-04": {
+  "grid": 3,
+  "ids": [
+   "talzira",
+   "grummjal",
+   "sazzika",
+   "vekhlin",
+   "yarmok",
+   "amarzul",
+   "veltha",
+   "cinderjaw",
+   "pyrrhax"
+  ]
+ },
+ "boss-rajd-05": {
+  "grid": 3,
+  "ids": [
+   "brannoth",
+   "emberic",
+   "zhyx",
+   "ignavar",
+   "hrodgrim",
+   "vossik",
+   "surthalion",
+   "skarrix",
+   "rhaelis"
+  ]
+ },
+ "boss-rajd-06": {
+  "grid": 3,
+  "ids": [
+   "threxis",
+   "gustrake",
+   "umbrith",
+   "kharvane",
+   "motley",
+   "vharoxis",
+   "sarthessa",
+   "uzkherim",
+   "tollkeepers"
+  ]
+ },
+ "boss-rajd-07": {
+  "grid": 3,
+  "ids": [
+   "sethaara",
+   "gnashul",
+   "patience",
+   "bzzirra",
+   "two_thrones",
+   "hill",
+   "nyzhuul",
+   "malgrave",
+   "velkurath"
+  ]
+ },
+ "boss-rajd-08": {
+  "grid": 3,
+  "ids": [
+   "drazhul",
+   "ghurmokh",
+   "krozeth",
+   "azurielle",
+   "gorvath",
+   "miasmara",
+   "quarrel",
+   "othaal",
+   "xarathul"
+  ]
+ },
+ "boss-wladca-01": {
+  "grid": 3,
+  "ids": [
+   "elder_morvathos_reaper",
+   "elder_ylthara_root",
+   "elder_aketh_ra",
+   "elder_nharoxxis_unlit",
+   "elder_ysmerelle_last",
+   "elder_aurelm_of",
+   "elder_vessanthe_mourner",
+   "elder_ormund_carrionwright",
+   "elder_harvest_that"
+  ]
+ },
+ "boss-wladca-02": {
+  "grid": 3,
+  "ids": [
+   "elder_sexton_hollowbell",
+   "elder_kheshra_thousandfeather",
+   "elder_old_fathom",
+   "elder_tollgate_colossus",
+   "elder_gormund_unquarried",
+   "elder_lord_candlewick",
+   "elder_lamplit_congregation",
+   "elder_umbrathaxis_folded",
+   "elder_grandfather_undertow"
+  ]
+ },
+ "boss-wladca-03": {
+  "grid": 3,
+  "ids": [
+   "elder_warden_nought",
+   "elder_hralnir_coldhearth",
+   "elder_mother_barnacle",
+   "elder_dredge_keeper",
+   "elder_unburied_titan",
+   "elder_slagmother_orsk",
+   "elder_vharkoth_cinder",
+   "elder_aldertusk_buried",
+   "elder_captain_marrow"
+  ]
+ },
+ "boss-wladca-04": {
+  "grid": 3,
+  "ids": [
+   "elder_threshing_queen",
+   "elder_mumra_weeping",
+   "elder_nightfall_evermore",
+   "elder_echo_of",
+   "elder_zhul_ravath",
+   "elder_xolatl_green",
+   "elder_yrsa_whitebreath",
+   "elder_rootless",
+   "elder_red_remainder"
+  ]
+ },
+ "boss-wladca-05": {
+  "grid": 3,
+  "ids": [
+   "elder_skyfallen_ulo",
+   "elder_thal_emin",
+   "elder_he_who",
+   "elder_archivist_of",
+   "elder_nuvalka_long",
+   "elder_admiral_of",
+   "elder_sorrowbark_first",
+   "elder_gravewind_ossa",
+   "elder_gashrak_sun"
+  ]
+ },
+ "boss-wladca-06": {
+  "grid": 3,
+  "ids": [
+   "elder_hundred_year",
+   "elder_ancestor_longhorn",
+   "elder_pale_drover",
+   "elder_ogdru_sunken",
+   "elder_ithmarel_whose",
+   "elder_needle_that",
+   "elder_kharuun_prince",
+   "elder_tok_tok",
+   "elder_zekh_tar"
+  ]
+ },
+ "przeciwnik-01": {
+  "grid": 4,
+  "ids": [
+   "pack_wild_boars",
+   "pack_field_bandits",
+   "pack_stray_golems",
+   "pack_crows",
+   "pack_hounds",
+   "pack_wolves",
+   "pack_poachers",
+   "pack_web_spiders",
+   "pack_angry_trees",
+   "pack_bears",
+   "pack_outlaws",
+   "pack_rock_lizards",
+   "pack_hill_raiders",
+   "pack_rockslides",
+   "pack_mountain_cats",
+   "pack_cave_diggers"
+  ]
+ },
+ "przeciwnik-02": {
+  "grid": 4,
+  "ids": [
+   "pack_ice_wolves",
+   "pack_snow_brutes",
+   "pack_frozen_dead",
+   "pack_ice_shards",
+   "pack_scorpions",
+   "pack_dune_raiders",
+   "pack_vultures",
+   "pack_dust_spirits",
+   "pack_dry_dead",
+   "pack_crocs",
+   "pack_mud_things",
+   "pack_bog_witches",
+   "pack_leeches",
+   "pack_raptors",
+   "pack_apes",
+   "pack_vine_snakes"
+  ]
+ },
+ "przeciwnik-03": {
+  "grid": 4,
+  "ids": [
+   "pack_head_takers",
+   "pack_shamblers",
+   "pack_plague_dogs",
+   "pack_bone_piles",
+   "pack_tainted_beasts",
+   "pack_grave_robbers",
+   "pack_embers",
+   "pack_ash_hounds",
+   "pack_lava_crawlers",
+   "pack_slag_raiders",
+   "pack_imps"
+  ]
+ },
+ "boss-01": {
+  "grid": 4,
+  "ids": [
+   "m_brinejaw",
+   "m_canal_lurker",
+   "m_gnarlpine_dreamer",
+   "m_harpy_netweaver",
+   "m_hollow_harvester",
+   "m_murkfin",
+   "m_prairie_alpha",
+   "m_princess",
+   "m_scorpid_broodking",
+   "m_thornback",
+   "m_burning_blade_acolyte",
+   "m_packmother",
+   "m_matted_foreman",
+   "m_moonbrook_revenant",
+   "m_klaven_mortwake",
+   "m_mrrgul"
+  ]
+ },
+ "boss-02": {
+  "grid": 4,
+  "ids": [
+   "m_cloudmane",
+   "m_dustwing",
+   "m_moonkin_outcast",
+   "m_mother_fang",
+   "m_gruff_swiftbite",
+   "m_hollow_woodcutter",
+   "m_palemane_bonepiler",
+   "m_silkmother_of_shadowglen",
+   "m_thunder_ridge_crackler",
+   "m_wretched_beggar_prince",
+   "m_fizzik",
+   "m_scarred_ghoul_king",
+   "m_foe_reaper",
+   "m_brushfang",
+   "m_grubwick",
+   "m_morgaine"
+  ]
+ },
+ "boss-03": {
+  "grid": 4,
+  "ids": [
+   "m_rootgnaw",
+   "m_fenros",
+   "m_gutterfang",
+   "m_shardback_ravager",
+   "m_old_murk_eye",
+   "m_shadeclaw",
+   "m_grey_matron",
+   "m_alcaz_inquisitor",
+   "m_brashclaw",
+   "m_everstill_snapjaw",
+   "m_ashpelt",
+   "m_lordaeron_honor_guard",
+   "m_plains_strider_matron",
+   "m_dust_devil",
+   "m_ember_eyed_lynx",
+   "m_goldtooth"
+  ]
+ },
+ "boss-04": {
+  "grid": 4,
+  "ids": [
+   "m_silkweaver",
+   "m_thornsnout",
+   "m_naga_tide_priestess",
+   "m_stalvan",
+   "m_witch_hill_haunt",
+   "m_escaped_ravager",
+   "m_hollow_orchard_reaper",
+   "m_razorwind_matriarch",
+   "m_traitor_of_the_cove",
+   "m_bell_eater",
+   "m_deadeye_crab",
+   "m_mourncrow",
+   "m_nestlewood_mutant",
+   "m_oasis_snapjaw",
+   "m_crimson_antler",
+   "m_harrow_reaper"
+  ]
+ },
+ "boss-05": {
+  "grid": 4,
+  "ids": [
+   "m_living_wood_elder",
+   "m_gnashfang",
+   "m_corrupted_bear_mother",
+   "m_fel_rock_imp",
+   "m_lumber_shredder_nine",
+   "m_old_bronzemane",
+   "m_barnacle_colossus",
+   "m_leprithus",
+   "m_sewer_colossus",
+   "m_southsea_mutineer",
+   "m_wrathscale_myrmidon",
+   "m_charred_treant",
+   "m_kolkar_water_thief",
+   "m_mistress_of_moths",
+   "m_windfury_shrieker",
+   "m_briarhide"
+  ]
+ },
+ "boss-06": {
+  "grid": 4,
+  "ids": [
+   "m_gravelmaw",
+   "m_rootsap_ooze",
+   "m_rotbrain_preacher",
+   "m_totem_carver_torjo",
+   "m_withered_magister",
+   "m_restless_sentinel",
+   "m_deserter_captain",
+   "m_hollow_lamplighter",
+   "m_rusted_golem",
+   "m_stitched",
+   "m_watha_shadow_stalker",
+   "m_panther_matron",
+   "m_gnarlpine_curse_bearer",
+   "m_lady_lichenhair",
+   "m_trogg_hill_breaker",
+   "m_zhevra_tooth"
+  ]
+ },
+ "boss-07": {
+  "grid": 4,
+  "ids": [
+   "m_zzarc_vul",
+   "m_redrock_ravager",
+   "m_swoop_the_ancient",
+   "m_the_scarlet_falconer",
+   "m_wendigo_of_the_den",
+   "m_pumpkin_fiend",
+   "m_satyr_gleaner",
+   "m_withering_thornling",
+   "m_fen_matriarch",
+   "m_mirefang",
+   "m_cultist_of_the_hilt",
+   "m_dreamwatcher",
+   "m_greymaw",
+   "m_carrion_lord",
+   "m_palemane_meat_thief",
+   "m_trogg_kingling"
+  ]
+ },
+ "boss-08": {
+  "grid": 4,
+  "ids": [
+   "m_vultures_rest_bonepile",
+   "m_barrow_nightmare",
+   "m_coven_acolyte_drazz",
+   "m_dustclaw_reaver",
+   "m_reef_crawler_elder",
+   "m_foul_pool_elemental",
+   "m_manor_banshee",
+   "m_venomlash",
+   "m_vice_brute",
+   "m_fen_lurker",
+   "m_old_ice_claw",
+   "m_shadowthread_matron",
+   "m_dread_lagoon_hydra",
+   "m_hanged_widow",
+   "m_miller_greyhand",
+   "m_ogre_dust_prophet"
+  ]
+ },
+ "boss-09": {
+  "grid": 4,
+  "ids": [
+   "m_scar_walker_vess",
+   "m_arcane_anomaly",
+   "m_brambleblade_thornweaver",
+   "m_gorlash",
+   "m_mudfin_tollkeeper",
+   "m_bloodfen_screamer",
+   "m_greengill_drummer",
+   "m_lushwater_snapjaw",
+   "m_spectral_stablemaster",
+   "m_southfury_longjaw",
+   "m_tidewarden_oshuun",
+   "m_icebeard_the_uncounted",
+   "m_leviathans_ghost",
+   "m_axxarien_hexer",
+   "m_barley_jack",
+   "m_bloodscalp"
+  ]
+ },
+ "boss-10": {
+  "grid": 4,
+  "ids": [
+   "m_frostmane_snowcaller",
+   "m_gravewatch",
+   "m_rabid_shepherd",
+   "m_stonesplinter_zealot",
+   "m_cliffscale",
+   "m_lakeshore_hexfin",
+   "m_ley_gorged_wyrmling",
+   "m_lordamere_snapper",
+   "m_bogstrider_croc",
+   "m_fray_island_champion",
+   "m_silo_abomination",
+   "m_silverback",
+   "m_everstill_eel",
+   "m_gnoll_trapmaster_skarn",
+   "m_kurzen_captain",
+   "m_quagmire_toad"
+  ]
+ },
+ "boss-11": {
+  "grid": 4,
+  "ids": [
+   "m_shimmer_ice_wight",
+   "m_the_stitched_butcher",
+   "m_redstone_basilisk",
+   "m_bloodcurse_siren",
+   "m_night_web_broodmother",
+   "m_skittering_queen",
+   "m_arcane_sentry_prime",
+   "m_crimson_ravager",
+   "m_darkmist_widow",
+   "m_forsaken_plague_brewer",
+   "m_frostmane_totem_mother",
+   "m_hogger",
+   "m_vortex_shard",
+   "m_drowned_exile",
+   "m_orchard_creeper",
+   "m_blackrock_outrider"
+  ]
+ },
+ "boss-12": {
+  "grid": 4,
+  "ids": [
+   "m_tainted_tidecrawler",
+   "m_agamagor_thornking",
+   "m_ashen_felhound",
+   "m_echo_reef_siren",
+   "m_scythemaw",
+   "m_cellar_astronomer",
+   "m_darkwood_nightsaber",
+   "m_grimtotem_hexwife",
+   "m_mound_devourer",
+   "m_bleeding_shore_drowner",
+   "m_ilgalar_shade",
+   "m_kurtok",
+   "m_overgrowth_hydra",
+   "m_wyvern_matriarch",
+   "m_bonegnaw_chief",
+   "m_dreadmist_prophet"
+  ]
+ },
+ "boss-13": {
+  "grid": 4,
+  "ids": [
+   "m_shatterspear_warbringer",
+   "m_thunderhoof",
+   "m_the_drowned_ferryman",
+   "m_the_crow_regent",
+   "m_thunderstep",
+   "m_underlight_deepjaw",
+   "m_render_warlord",
+   "m_cemetery_weeper",
+   "m_ironjaw",
+   "m_bramblequeen_orrsha",
+   "m_forest_howler",
+   "m_okrillon_bladecaller",
+   "m_arena_champion",
+   "m_ashfeather",
+   "m_fenris_greyback",
+   "m_grandmother_threnody"
+  ]
+ },
+ "boss-14": {
+  "grid": 4,
+  "ids": [
+   "m_glasswing_matron",
+   "m_zalazanes_voodoo_doll",
+   "m_velvet_hunger",
+   "m_barrowtusk",
+   "m_bloodrock_boar",
+   "m_kettle_watcher_morn",
+   "m_venture_shredder_nine",
+   "m_redclaw_dowager",
+   "m_whitefang",
+   "m_nazjvel_tidecaller",
+   "m_whisper_in_the_hilt",
+   "m_quilboar_thorncaller",
+   "m_lake_darrow_revenant",
+   "m_scorchscale",
+   "m_mire_leviathan",
+   "m_razorclaw"
+  ]
+ },
+ "boss-15": {
+  "grid": 4,
+  "ids": [
+   "m_leaking_lurcher",
+   "m_rutherwood_phantom",
+   "m_ashroot",
+   "m_snake_priest_zunjo",
+   "m_reedshell",
+   "m_the_tallow_abbot",
+   "m_ashwing",
+   "m_leaking_mekgineer",
+   "m_sunwell_flicker",
+   "m_redpine_mangler",
+   "m_echo_of_many",
+   "m_motherlode_kobold_king",
+   "m_nerubian_tunnelwife",
+   "m_bluff_raptor_alpha",
+   "m_naga_reef_lord",
+   "m_drained_bed_lurker"
+  ]
+ },
+ "boss-16": {
+  "grid": 4,
+  "ids": [
+   "m_old_stripes",
+   "m_ordil_shade",
+   "m_rimebound_mariner",
+   "m_unearthed_basilisk",
+   "m_captain_redkerchief",
+   "m_forest_wind_serpent",
+   "m_troll_hexer_umbaji",
+   "m_sootmarsh_broodling",
+   "m_shore_crawler",
+   "m_hammerspine_digger",
+   "m_reef_siren",
+   "m_the_pale_quartermaster",
+   "m_whisper_lich_ansgar",
+   "m_white_zhevra",
+   "m_amani_bear_speaker",
+   "m_galak_outrunner"
+  ]
+ },
+ "boss-17": {
+  "grid": 4,
+  "ids": [
+   "m_bluff_leaper",
+   "m_overseer_nine_saws",
+   "m_ember_weaver",
+   "m_headmasters_pet",
+   "m_icefist_ancestor",
+   "m_fogtooth",
+   "m_dreadmaul_ogremage",
+   "m_goldfeather",
+   "m_thistlefur_ravager",
+   "m_bloodseer",
+   "m_kolkar_war_drummer",
+   "m_sishir_silkmother",
+   "m_sorrowmurk_tidelord",
+   "m_moshogg",
+   "m_canyon_felguard",
+   "m_hellhound_of_the_coil"
+  ]
+ },
+ "boss-18": {
+  "grid": 4,
+  "ids": [
+   "m_canyon_wyvern_highscreech",
+   "m_lanternjaw",
+   "m_windshear_foreman",
+   "m_felhunter_pack_leader",
+   "m_uplands_bear_mother",
+   "m_mamwe_flesh_taster",
+   "m_rig_crusher",
+   "m_saltglass_skimmer",
+   "m_warcamp_ram_keeper",
+   "m_molten_hound",
+   "m_dreamscale",
+   "m_amani_foothill_hunter",
+   "m_emberstrifes_brood_guard",
+   "m_valley_bombspawn",
+   "m_mudmaw",
+   "m_coldtooth_digger"
+  ]
+ },
+ "boss-19": {
+  "grid": 4,
+  "ids": [
+   "m_dark_iron_sapper",
+   "m_fungal_shambler",
+   "m_bloodsail_corsair",
+   "m_mogrosh_cauldron_keeper",
+   "m_lochshadow",
+   "m_old_threeclaw",
+   "m_hatefury_shadowbinder",
+   "m_keelbreaker",
+   "m_spirit_panther",
+   "m_thaurissan_revenant",
+   "m_sludge_titan",
+   "m_snowbeard_gryphon",
+   "m_gallows_crow",
+   "m_mogrosh_bone_chewer",
+   "m_portal_doomguard",
+   "m_shalewind_harpooner"
+  ]
+ },
+ "boss-20": {
+  "grid": 4,
+  "ids": [
+   "m_shade_priest",
+   "m_buzzard_king",
+   "m_mossflayer_bonecaller",
+   "m_rustberg_knifewoman",
+   "m_weeping_stump",
+   "m_dam_breaker_olgra",
+   "m_salt_flat_scorpid",
+   "m_felstorm_imp_lord",
+   "m_howling_vale_alpha",
+   "m_khan_dustmane",
+   "m_mistress_thornveil",
+   "m_moon_dappled_stag",
+   "m_cinderlash",
+   "m_lava_snapper",
+   "m_rheas_whelp",
+   "m_frostwolf_matriarch"
+  ]
+ },
+ "boss-21": {
+  "grid": 4,
+  "ids": [
+   "m_slag_bridge_troll",
+   "m_bloodsail_quartermistress",
+   "m_highland_thresher",
+   "m_mist_stalker",
+   "m_wreck_vine",
+   "m_sea_giant_netwearer",
+   "m_seaward_chimaera",
+   "m_backwoods_mauler",
+   "m_cascade_coil",
+   "m_two_stomach_hurg",
+   "m_wastewander_sheikh",
+   "m_dreambough_drake",
+   "m_foothill_thunderlizard",
+   "m_headland_stalker",
+   "m_nekmani_coilguard",
+   "m_jadefire_reveler"
+  ]
+ },
+ "boss-22": {
+  "grid": 4,
+  "ids": [
+   "m_magram_warleader",
+   "m_fen_creeper_bogroot",
+   "m_reefclaw_grandfather",
+   "m_grubmound",
+   "m_splithoof_slaver",
+   "m_tear_drinker",
+   "m_deadwood_avenger",
+   "m_haldarr_trickster",
+   "m_clutchthief_raptor",
+   "m_slitherblade_tide_baron",
+   "m_xavian_betrayer",
+   "m_carrion_sovereign",
+   "m_moor_satyr_velkan",
+   "m_gate_butcher_of_stratholme",
+   "m_purgation_shade",
+   "m_slag_heap_horror"
+  ]
+ },
+ "boss-23": {
+  "grid": 4,
+  "ids": [
+   "m_shattershore_hulk",
+   "m_soot_handed_smelter",
+   "m_clutch_guardian_rakka",
+   "m_tirths_restless_dead",
+   "m_korraks_shadow",
+   "m_nightbane_bat_lord",
+   "m_old_tidecount",
+   "m_grave_kodo",
+   "m_thicket_satyr_lothien",
+   "m_pestilent_gorger",
+   "m_tomb_watcher",
+   "m_durnholde_pit_champion",
+   "m_lost_fleet_bosun",
+   "m_winterax_bloodpriest",
+   "m_magma_brood_tender",
+   "m_slaughter_hollow_brute"
+  ]
+ },
+ "boss-24": {
+  "grid": 4,
+  "ids": [
+   "m_snowmaw_the_patient",
+   "m_bone_tallyman",
+   "m_hive_scout_zirik",
+   "m_peak_magma_lord",
+   "m_sporefather",
+   "m_highperch_patriarch",
+   "m_zalashji_sandscalper",
+   "m_altar_firecaller",
+   "m_blood_elf_reliquarist",
+   "m_ixlar_the_hungry",
+   "m_bog_heart",
+   "m_dustbelch_bonepicker",
+   "m_blackwald_howler",
+   "m_jungle_stalker_silverback",
+   "m_tempest_bay_wrecker",
+   "m_terrorweb_matriarch"
+  ]
+ },
+ "boss-25": {
+  "grid": 4,
+  "ids": [
+   "m_foreman_ashbraid",
+   "m_granite_notary",
+   "m_fossil_raptor",
+   "m_zukkash_harvester",
+   "m_gordunni_spellthief",
+   "m_bulwark_doomcaller",
+   "m_dunewhisper",
+   "m_black_tooth",
+   "m_tainted_treant",
+   "m_gravel_wing",
+   "m_shadowprey_lobster_king",
+   "m_gordunni_mage_lord",
+   "m_scar_born_magmaw",
+   "m_rage_scar_alpha",
+   "m_ribcage_runner",
+   "m_doomguard_sentinel"
+  ]
+ },
+ "boss-26": {
+  "grid": 4,
+  "ids": [
+   "m_dragon_turtle_oldshell",
+   "m_rocket_gremlin",
+   "m_shadow_hold_summoner",
+   "m_rift_collector",
+   "m_sootwing",
+   "m_stromgarde_watch_ghoul",
+   "m_scarlet_bellringer",
+   "m_felfire_infernal",
+   "m_lab_experiment_eleven",
+   "m_glopgut_the_lesser",
+   "m_koroths_heir",
+   "m_terramoks_bones",
+   "m_the_moor_hound",
+   "m_gulf_tidecrier",
+   "m_reef_siren_thessala",
+   "m_cinder_marshal"
+  ]
+ },
+ "boss-27": {
+  "grid": 4,
+  "ids": [
+   "m_old_crucible",
+   "m_two_crowns",
+   "m_drowned_warden",
+   "m_rotwood_colossus",
+   "m_spectral_turnkey",
+   "m_boulderfist_mauler",
+   "m_canyon_drake_whelpkeeper",
+   "m_cindrex",
+   "m_felguard_remnant",
+   "m_direfang_matron",
+   "m_shokthokar_gatekeeper",
+   "m_lady_gallowglass",
+   "m_thicket_screecher",
+   "m_stonebelly_gorn",
+   "m_drywhisker_tunnelboss",
+   "m_collar_snapper"
+  ]
+ },
+ "boss-28": {
+  "grid": 4,
+  "ids": [
+   "m_ancient_flame",
+   "m_oozemother",
+   "m_rebel_turncoat",
+   "m_breach_rider_holm",
+   "m_slagworks_fury",
+   "m_dragonmaw_beastbreaker",
+   "m_sandfury_bone_reader",
+   "m_slimeheart_ancient",
+   "m_irontree_stomper",
+   "m_hiriwatha_web_priestess",
+   "m_feral_scar_yeti",
+   "m_dune_sea_roc",
+   "m_arkkoran_makrura",
+   "m_the_clockmakers_double",
+   "m_the_witherbark_ancestor",
+   "m_pit_boss_gorrak"
+  ]
+ },
+ "boss-29": {
+  "grid": 4,
+  "ids": [
+   "m_skyshard",
+   "m_drakgor_ember_wyrm",
+   "m_freighter_golem",
+   "m_cathedral_gargoyle",
+   "m_elementium_golem",
+   "m_stormhusk",
+   "m_emberwright",
+   "m_matron_of_the_drowned_court",
+   "m_noxious_hive_lord",
+   "m_ember_worg",
+   "m_skullstacker",
+   "m_oneiros_sleepwalker",
+   "m_cactus_king_thornbelly",
+   "m_white_stag_of_elune",
+   "m_hollowhorn",
+   "m_dark_iron_arena_master"
+  ]
+ },
+ "boss-30": {
+  "grid": 4,
+  "ids": [
+   "m_obsidian_shore_drake",
+   "m_the_nameless_inmate",
+   "m_bound_tempest",
+   "m_reach_wreck_golem",
+   "m_storm_cliff_giant",
+   "m_mist_isle_elder",
+   "m_whip_mistress_azhira",
+   "m_roost_tyrant",
+   "m_eldara_spellwing",
+   "m_holdfast_captain_merrin",
+   "m_queen_of_the_gaping_dark",
+   "m_slate_drake",
+   "m_verdant_sleeper",
+   "m_reef_titan",
+   "m_jintha_gatebreaker",
+   "m_highborne_skater"
+  ]
+ },
+ "boss-31": {
+  "grid": 4,
+  "ids": [
+   "m_mossback_elder",
+   "m_overlook_threshmaw",
+   "m_snowstrider",
+   "m_diemetradon_bull",
+   "m_crater_rim_pterror",
+   "m_cliff_harpooner_jinzu",
+   "m_isoraths_tendril",
+   "m_frostsaber_queen",
+   "m_zanjari_two_masks",
+   "m_faceless_whisperer",
+   "m_tar_lurker",
+   "m_uldum_sand_sentinel",
+   "m_tar_bound_behemoth",
+   "m_tarbound_hulk",
+   "m_deeps_jailer",
+   "m_keltheril_mourner"
+  ]
+ },
+ "boss-32": {
+  "grid": 4,
+  "ids": [
+   "m_silverback_of_the_rock",
+   "m_frosthide_patriarch",
+   "m_silverback_chieftain",
+   "m_winterfall_ursine",
+   "m_crater_pterror",
+   "m_bloodpetal_strangler",
+   "m_chimaera_of_the_pass",
+   "m_moon_horror_chimaera",
+   "m_gorishi_hive_queen",
+   "m_azure_ledgerkeeper",
+   "m_icecliff_roc",
+   "m_kingjaw_the_elder",
+   "m_crossing_devilsaur",
+   "m_caldera_flamebreaker",
+   "m_frostmaul_elder",
+   "m_twilight_stone_caller"
+  ]
+ },
+ "boss-33": {
+  "grid": 4,
+  "ids": [
+   "m_swarming_pillar_reaver",
+   "m_twilight_geolord",
+   "m_hiveashi_stinger_lord",
+   "m_dune_hermits_bane",
+   "m_sand_colossus",
+   "m_grakkaronds_marrow",
+   "m_drone_mother_xixara",
+   "m_sandworm_matron",
+   "m_regal_hive_tyrant",
+   "m_obelisk_warden",
+   "m_obsidian_outrider",
+   "m_qiraji_gate_guard"
+  ]
+ },
+ "mapa-znaczki-01": {
+  "grid": 4,
+  "ids": [
+   "hostile",
+   "neutral",
+   "elder",
+   "pack",
+   "camp",
+   "dig",
+   "digDone",
+   "raid",
+   "anomaly",
+   "plundered",
+   "army",
+   "scout",
+   "builder",
+   "raiders",
+   "port",
+   "ship"
+  ]
+ },
+ "mapa-surowce-01": {
+  "grid": 4,
+  "ids": [
+   "gold",
+   "food",
+   "wood",
+   "stone",
+   "ore",
+   "alloys",
+   "goods",
+   "mana",
+   "research_magic",
+   "research_engineering",
+   "research_society",
+   "unity",
+   "influence",
+   "manpower",
+   "runestone",
+   "firesalt"
+  ]
+ },
+ "mapa-osady-01": {
+  "grid": 4,
+  "ids": [
+   "village",
+   "farm",
+   "lumber",
+   "quarry",
+   "mine",
+   "temple",
+   "watchtower",
+   "crossroads",
+   "ruins",
+   "camp",
+   "port",
+   "major_site",
+   "portal"
+  ]
+ },
+ "mapa-stolice-01": {
+  "grid": 3,
+  "ids": [
+   "capital_human",
+   "capital_dwarf",
+   "capital_orc",
+   "capital_tauren",
+   "capital_undead",
+   "capital_bloodelf",
+   "capital_nightelf",
+   "capital_draenei",
+   "capital_free"
+  ]
+ }
+}

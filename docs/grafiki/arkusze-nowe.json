@@ -1,0 +1,372 @@
+{
+ "przeciwnik-dodatek-01": {
+  "grid": [
+   4,
+   3
+  ],
+  "ids": [
+   "m_nightbane",
+   "m_riverpaw_mongrels",
+   "m_riverpaw_rim",
+   "m_riverpaw_outrunners",
+   "m_fargodeep_kobolds",
+   "m_echo_ridge_kobolds",
+   "m_defias_cutpurses",
+   "m_defias_thugs",
+   "m_defias_smugglers",
+   "m_crystal_lake_murlocs",
+   "m_defias_pillagers",
+   "m_riverpaw_brutes"
+  ]
+ },
+ "loch-01": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_deadmines",
+   "d_fargodeep",
+   "d_azora_vaults",
+   "d_stone_cairn_barrow",
+   "d_lighthouse_grottoes",
+   "d_sunwell_halls",
+   "d_terrace_of_the_magisters",
+   "d_halls_of_zulaman",
+   "d_burning_streets_of_stratholme"
+  ]
+ },
+ "loch-02": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_necropolis_over_stratholme",
+   "d_school_of_caer_darrow",
+   "d_halls_of_the_scarlet_monastery",
+   "d_towers_of_shadowfang_keep",
+   "d_halls_of_grim_batol",
+   "d_depths_of_gnomeregan",
+   "d_vaults_of_uldaman",
+   "d_cells_of_baradin_hold",
+   "d_depths_of_blackrock"
+  ]
+ },
+ "loch-03": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_spire_of_blackrock",
+   "d_depths_of_the_molten_core",
+   "d_lair_of_blackwing",
+   "d_sunken_temple_of_atalhakkar",
+   "d_halls_of_karazhan",
+   "d_temple_city_of_zulgurub",
+   "d_temple_of_blackfathom",
+   "d_caverns_of_maraudon",
+   "d_chasm_of_ragefire"
+  ]
+ },
+ "loch-04": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_caverns_of_wailing",
+   "d_thorns_of_razorfen",
+   "d_barrows_of_razorfen",
+   "d_lair_of_the_broodmother",
+   "d_halls_of_dire_maul",
+   "d_city_of_zulfarrak",
+   "d_paths_of_time",
+   "d_temple_of_ahnqiraj",
+   "d_ice_hollow"
+  ]
+ },
+ "loch-05": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_cold_cellars",
+   "d_cracked_sanctum",
+   "d_village_roots",
+   "d_echoing_burrow",
+   "d_wind_caves",
+   "d_sunken_cellar",
+   "d_echo_ridge",
+   "d_jasperlode",
+   "d_frostmane_caves"
+  ]
+ },
+ "loch-06": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_banethil",
+   "d_skull_rock",
+   "d_agamand_crypts",
+   "d_mortwake",
+   "d_stockade",
+   "d_windrunner_spire",
+   "d_ironband",
+   "d_vector_coil",
+   "d_raven_hill_catacombs"
+  ]
+ },
+ "loch-07": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_deatholme",
+   "d_rolands_doom",
+   "d_bael_modan",
+   "d_durnholde",
+   "d_masters_glaive",
+   "d_althalaxx",
+   "d_talon_den",
+   "d_dalaran_crater",
+   "d_fire_scar"
+  ]
+ },
+ "loch-08": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_stromgarde",
+   "d_kurzen_caves",
+   "d_stoneward_gaol",
+   "d_isildien",
+   "d_gaping_chasm",
+   "d_jinthaalor",
+   "d_mannoroc",
+   "d_slag_pit",
+   "d_alcaz"
+  ]
+ },
+ "loch-09": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_andorhal",
+   "d_slithering_scar",
+   "d_stormrage",
+   "d_jaedenar",
+   "d_eldarath",
+   "d_morgans_plot",
+   "d_mazthoril",
+   "d_tainted_scar",
+   "d_hive_regal"
+  ]
+ },
+ "loch-10": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "d_black_breach",
+   "d_uldum_gate",
+   "d_darkwhisper"
+  ]
+ },
+ "klasy-01": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "warrior",
+   "paladin",
+   "hunter",
+   "rogue",
+   "priest",
+   "shaman",
+   "mage",
+   "warlock",
+   "druid"
+  ]
+ },
+ "specjalizacje-01": {
+  "grid": [
+   4,
+   4
+  ],
+  "ids": [
+   "warrior_guard",
+   "paladin_guard",
+   "druid_bear",
+   "priest_light",
+   "paladin_light",
+   "druid_grove",
+   "shaman_water",
+   "warrior_fury",
+   "paladin_wrath",
+   "druid_cat",
+   "hunter_bow",
+   "rogue_blades",
+   "priest_shadow",
+   "shaman_storm",
+   "mage_flame",
+   "warlock_doom"
+  ]
+ },
+ "okrety-ludzie-01": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "transport",
+   "caravel",
+   "galleon",
+   "cutter",
+   "warship",
+   "fireship",
+   "liner"
+  ]
+ },
+ "okrety-krasnoludy-01": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "barge",
+   "steamer",
+   "ark",
+   "ram",
+   "ironclad",
+   "mortar",
+   "runeship"
+  ]
+ },
+ "okrety-orkowie-01": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "or_hauler",
+   "or_wolfboat",
+   "or_camp",
+   "or_reaver",
+   "or_spikeship",
+   "or_catapult",
+   "or_dread"
+  ]
+ },
+ "okrety-taureni-01": {
+  "grid": [
+   3,
+   3
+  ],
+  "ids": [
+   "ta_raft",
+   "ta_canoe",
+   "ta_village",
+   "ta_outrigger",
+   "ta_hornship",
+   "ta_totemship",
+   "ta_mesa"
+  ]
+ },
+ "surowce-01": {
+  "grid": [
+   5,
+   5
+  ],
+  "ids": [
+   "gold",
+   "food",
+   "wood",
+   "stone",
+   "ore",
+   "alloys",
+   "goods",
+   "mana",
+   "research",
+   "research_magic",
+   "research_engineering",
+   "research_society",
+   "unity",
+   "influence",
+   "manpower",
+   "runestone",
+   "firesalt",
+   "brightsilver",
+   "bloodiron",
+   "ochre",
+   "windstone",
+   "ancestor_sage"
+  ]
+ },
+ "badania-dodatek-01": {
+  "grid": [
+   3,
+   2
+  ],
+  "ids": [
+   "portal_attunement",
+   "supply_offices",
+   "salvage",
+   "veterinary",
+   "scrying"
+  ]
+ },
+ "herby-01": {
+  "grid": [
+   4,
+   4
+  ],
+  "ids": [
+   "f_crown",
+   "f_bandits",
+   "f_hills",
+   "f_coast",
+   "f_ironforge",
+   "f_undercity",
+   "f_silvermoon",
+   "f_steamwheedle",
+   "f_orgrimmar",
+   "f_thunder_bluff",
+   "f_darnassus",
+   "f_exodar",
+   "f_theramore"
+  ]
+ },
+ "wladcy-01": {
+  "grid": [
+   4,
+   4
+  ],
+  "ids": [
+   "f_crown",
+   "f_bandits",
+   "f_hills",
+   "f_coast",
+   "f_ironforge",
+   "f_undercity",
+   "f_silvermoon",
+   "f_steamwheedle",
+   "f_orgrimmar",
+   "f_thunder_bluff",
+   "f_darnassus",
+   "f_exodar",
+   "f_theramore"
+  ]
+ }
+}
