@@ -1,6 +1,6 @@
 # Lista grafik do wygenerowania
 
-Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 505 obrazów do wygenerowania (351 w części A, 100 w B, 54 w C).
+Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 522 obrazy do wygenerowania (351 w części A, 100 w B, 71 w C).
 
 ## Instrukcja dla ChatGPT
 
@@ -54,10 +54,11 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 | [ ] | [Okręty](grafiki/15-okrety.md) | 4 arkusze | 28 jednostek; dziś rysowane kodem |
 | [ ] | [Surowce](grafiki/16-surowce.md) | 1 arkusz | 22 ikony; dziś proste ikony |
 | [ ] | [Karty badań](grafiki/17-pojedyncze-badania.md) | 1 arkusz | 5 kart |
+| [ ] | [Elementy map 2D](grafiki/20-elementy-map.md) | 17 obrazów | domy, drzewa, skały, brzegi, podwórka, pola i tekstury ziemi; do map składanych przez grę |
 
 ## D. Czego nie generować w ChatGPT z tej listy
 
-- **Malowane mapy 2D osad.** Gotowe jest tylko Goldshire z 1648 osad. Każda mapa wymaga najpierw planu z drogami zgodnymi z grą, inaczej wojska będą chodzić po dachach (`docs/systems/LOCATION_MAPS.md`).
+- **Malowane mapy 2D osad.** (Próbujemy składać je z elementów z [listy 20](grafiki/20-elementy-map.md).) Gotowe jest tylko Goldshire z 1648 osad. Każda mapa wymaga najpierw planu z drogami zgodnymi z grą, inaczej wojska będą chodzić po dachach (`docs/systems/LOCATION_MAPS.md`).
 - **Animowane sylwetki wojsk na mapach 2D.** Powstają z modeli w grze (`docs/systems/COMPANY_SPRITES.md`); dziś są tylko dla ludzi.
 - **Mapa świata.** Rysuje ją gra (`docs/systems/INK_MAP.md`).
 - Budynki, kompanie, portrety i wyposażenie ludzi z podstawowego zestawu mają już obrazy.
