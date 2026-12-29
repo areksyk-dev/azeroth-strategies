@@ -22,7 +22,7 @@ Dziś wojsko w bitwie rysuje sam program z prostych kształtów z czarną obwód
 | [x] | `royal_guard.png` | Royal Guard |
 | [x] | `sunward_oathkeepers.png` | Northshire Shieldbearers |
 | [x] | `velvet_duelists.png` | Redridge Berserkers |
-| [ ] | `field_mages.png` | Battle Mages |
+| [x] | `field_mages.png` | Battle Mages |
 | [ ] | `cinder_hexers.png` | Warlocks |
 | [ ] | `field_priests.png` | Field Priests |
 | [ ] | `grove_wardens.png` | Grove Druids |
