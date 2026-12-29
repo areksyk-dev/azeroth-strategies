@@ -50,7 +50,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 | [x] | Westfall | Sentinel Hill | `s_sentinel_hill.png` |
 | [x] | Westfall | Westfall Lighthouse | `s_westfall_lighthouse.png` |
 | [x] | Westfall | Moonbrook | `s_moonbrook.png` |
-| [ ] | Westfall | The Raging Chasm | `s_raging_chasm.png` |
+| [x] | Westfall | The Raging Chasm | `s_raging_chasm.png` |
 | [ ] | Westfall | The Dagger Hills | `s_dagger_hills.png` |
 | [ ] | Westfall | Mortwake's Tower | `s_mortwakes_tower.png` |
 | [ ] | Westfall | Demont's Place | `s_demonts_place.png` |
