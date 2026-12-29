@@ -48,7 +48,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 | [x] | Elwynn | Ridgepoint Tower | `s_ridgepoint_tower.png` |
 | [x] | Elwynn | Westbrook Garrison | `s_westbrook_garrison.png` |
 | [x] | Westfall | Sentinel Hill | `s_sentinel_hill.png` |
-| [ ] | Westfall | Westfall Lighthouse | `s_westfall_lighthouse.png` |
+| [x] | Westfall | Westfall Lighthouse | `s_westfall_lighthouse.png` |
 | [ ] | Westfall | Moonbrook | `s_moonbrook.png` |
 | [ ] | Westfall | The Raging Chasm | `s_raging_chasm.png` |
 | [ ] | Westfall | The Dagger Hills | `s_dagger_hills.png` |
