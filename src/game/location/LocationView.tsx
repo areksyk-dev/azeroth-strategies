@@ -8,7 +8,8 @@
  * or snow. Wind, water, smoke and fire are in effects.ts. Signposts at the road ends lead to
  * the neighbouring places. PixiJS 8 draws it; the simulation is untouched.
  */
-import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
+import { Application, Container, Graphics, ImageSource, Sprite, Texture, TilingSprite } from "pixi.js";
+import { birds } from "./birds";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
 import { drifts, dust, dustTile, GRADE, mistTile, moodOf, shadowTile } from "../atmosphere";
@@ -112,7 +113,13 @@ function LocationScene(props: Live) {
       const mood = moodOf(props.data, loc.place);
       if (mood) app.canvas.style.filter = GRADE[mood];
       const [pw, ph] = loc.px;
-      const [mapTex, canopyTex, waterTex, walk, fx] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null, loc.fx ? placeFx(loc.fx) : ({} as PlaceFx)]);
+      const mapImage = await image(loc.map);
+      // A layer is either its own picture or a mask that cuts its colours out of the map.
+      const layer = async (url: string) => {
+        const img = await image(url);
+        return texture(loc.maskLayers ? cutOut(mapImage, img) : img);
+      };
+      const [mapTex, canopyTex, waterTex, walk, fx] = await Promise.all([texture(mapImage), loc.canopy ? layer(loc.canopy) : null, loc.water ? layer(loc.water) : null, loc.walk ? pixels(loc.walk) : null, loc.fx ? placeFx(loc.fx) : ({} as PlaceFx)]);
       const groundAt = (x: number, y: number) => {
         if (!walk) return 170;
         const wx = Math.floor((x / pw) * walk.width), wy = Math.floor((y / ph) * walk.height);
@@ -157,7 +164,7 @@ function LocationScene(props: Live) {
         const canopy = new Sprite(canopyTex);
         canopy.width = pw; canopy.height = ph;
         // Single trees found in the crowns (same size as the picture), so each sways on its own.
-        const f = windFilter(treeMap(await pixels(loc.canopy!)), [pw, ph]);
+        const f = windFilter(treeMap(await pixels(loc.canopy!, loc.px)), [pw, ph]);
         if (destroyed) return;
         shaders.push(f);
         canopy.filters = [f];
@@ -188,6 +195,8 @@ function LocationScene(props: Live) {
       });
       const dustLayer = new Container();
       world.addChild(dustLayer);
+      const flock = new Graphics();
+      world.addChild(flock);
       const dustTex = mood === "westfall" ? Texture.from(dustTile()) : null;
       const motes: Sprite[] = [];
 
@@ -312,6 +321,20 @@ function LocationScene(props: Live) {
           });
         }
         points.update(time, tk.deltaMS / 1000);
+
+        // Birds, their shadows on the ground below them.
+        flock.clear();
+        for (const b of birds(time, pw, ph)) {
+          const [x, y] = b.p, cos = Math.cos(b.dir), sin = Math.sin(b.dir);
+          const span = 2.6 + 1.4 * Math.abs(b.wing), back = 1.2 + (1 - b.wing) * 1.1;
+          const wings = (ox: number, oy: number) => flock
+            .moveTo(x + ox - cos * back - sin * span, y + oy - sin * back + cos * span)
+            .lineTo(x + ox + cos * 0.8, y + oy + sin * 0.8)
+            .lineTo(x + ox - cos * back + sin * span, y + oy - sin * back - cos * span);
+          wings(14, 22).stroke({ width: 1, color: 0x0b0f08, alpha: 0.22 });
+          wings(0, 0).stroke({ width: 1.25, color: mood === "duskwood" ? 0x14161a : 0xf1ede2, alpha: 0.95 });
+          flock.ellipse(x, y, 1, 0.8).fill({ color: mood === "duskwood" ? 0x14161a : 0xf1ede2 });
+        }
 
         // Soldiers.
         units.clear();
@@ -559,23 +582,37 @@ function banner(g: Graphics, x: number, y: number, color: string) {
 }
 
 /** An image's pixels (for the walk map). */
-async function pixels(url: string): Promise<ImageData> {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
+async function pixels(url: string, size?: Vec2): Promise<ImageData> {
+  const img = await image(url);
   const c = document.createElement("canvas");
-  c.width = img.width; c.height = img.height;
+  [c.width, c.height] = size ?? [img.width, img.height];
   const g = c.getContext("2d", { willReadFrequently: true })!;
-  g.drawImage(img, 0, 0);
+  g.drawImage(img, 0, 0, c.width, c.height);
   return g.getImageData(0, 0, c.width, c.height);
 }
 
-async function texture(url: string): Promise<Texture> {
+async function image(url: string): Promise<HTMLImageElement> {
   const img = new Image();
   img.decoding = "async";
   img.src = url;
   await img.decode();
-  return Texture.from(img);
+  return img;
+}
+
+/** The map's colours where the mask is, clear elsewhere. */
+function cutOut(map: HTMLImageElement, mask: HTMLImageElement): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = map.width; c.height = map.height;
+  const g = c.getContext("2d")!;
+  g.drawImage(mask, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = "source-in";
+  g.drawImage(map, 0, 0);
+  return c;
+}
+
+/** Mipmapped, so a large map seen whole does not turn grainy. */
+function texture(resource: HTMLImageElement | HTMLCanvasElement): Texture {
+  return new Texture({ source: new ImageSource({ resource, autoGenerateMipmaps: true, scaleMode: "linear", mipmapFilter: "linear" }) });
 }
 
 /** The place's chimneys, fires and fountains; none if it has no fx.json yet. */

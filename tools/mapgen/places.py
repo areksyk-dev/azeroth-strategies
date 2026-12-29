@@ -24,7 +24,7 @@ PLACES = {
     "s_kurtoks_breach": P("ruins", rocky=.45, folk="orc"),
     "s_stone_cairn_lake": P("site", icon=("s_stone_cairn_lake", 230), huts=4),
     "s_riverpaw_camp": P("camp", folk="gnoll"),
-    "s_thunder_falls": P("site", icon=("s_thunder_falls", 210), huts=4, rocky=.2),
+    "s_thunder_falls": P("site", icon=("s_thunder_falls", 210), huts=4, rocky=.2, falls=(0, -.42, 0, -.06, .2)),
     "s_eastvale_logging_camp": P("lumber", icon=("s_eastvale_logging_camp", 190)),
     "s_eastvale_garrison": P("garrison"),
     "s_brackwell_pumpkin_patch": P("pumpkins", folk="bandit"),

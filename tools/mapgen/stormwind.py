@@ -51,7 +51,6 @@ def poly_mask(pts):
 
 
 class City(G.Scene):
-    map_size = (3072, 2048)
 
     def lay_out(s):
         s.city = poly_mask(WALL)
@@ -395,7 +394,7 @@ class City(G.Scene):
 
     def harbour(s):
         rng, kit, M = s.rng, s.kit, s.M
-        quay = poly_mask([(236, 232), (372, 232), (372, 700), (236, 700)]) & (s.sea == 0).astype(np.uint8)
+        quay = poly_mask([(236, 232), (352, 226), (372, 270), (366, 360), (376, 470), (362, 560), (374, 650), (344, 708), (290, 696), (236, 704)]) & (s.sea == 0).astype(np.uint8)
         P.paint(M.img, s.cobble, P.up(quay.astype(np.float32)))
         cv2.line(M.img, (236 * K, 232 * K), (236 * K, 700 * K), (150, 162, 172), 7 * K, cv2.LINE_AA)
         P.paint(M.img, s.slabs, P.up((line_mask([w for w in s.ways if w[:, 0].min() < 100], 15) / 255.0).astype(np.float32)))

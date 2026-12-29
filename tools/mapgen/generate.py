@@ -29,6 +29,22 @@ def tex(name, px, off=(0, 0), turn=0):
     return P.tiled(name, max(8, int(px * K / 3)), off, turn)
 
 
+def ragged(spr, seed):
+    """A square patch cut to an uneven blob."""
+    h, w = spr.shape[:2]
+    r = np.random.default_rng(seed)
+    pts = []
+    for a in np.linspace(0, 6.2832, 24, endpoint=False):
+        k = r.uniform(.72, .98)
+        pts.append((w / 2 + np.cos(a) * w / 2 * k, h / 2 + np.sin(a) * h / 2 * k))
+    m = np.zeros((h, w), np.uint8)
+    cv2.fillPoly(m, [np.array(pts, np.int32)], 255, cv2.LINE_AA)
+    m = cv2.GaussianBlur(m, (0, 0), max(w, h) / 60)
+    out = spr.copy()
+    out[..., 3] = (out[..., 3].astype(np.uint16) * m // 255).astype(np.uint8)
+    return out
+
+
 def load_kit(path, zone):
     kit, textures, icons = pickle.load(open(path, "rb"))
     P.STYLE = zone.lower()
@@ -42,6 +58,8 @@ def load_kit(path, zone):
         kit[name] = [P.sink(s, i + len(name) * 31) for i, s in enumerate(kit[name])]
     for name in ("ogrodki", "wzgorza", "skarpy", "sady-i-siano", "pola-duze", "pola", "uprawy"):
         kit[name] = [P.sink(s, i + len(name) * 17, .09, .04) for i, s in enumerate(kit[name])]
+    kit["ogrodki"] = [ragged(x, i) if i == 6 else x for i, x in enumerate(kit["ogrodki"])]
+    kit["westfall-pola"] = [ragged(x, i) if i == 6 else x for i, x in enumerate(kit["westfall-pola"])]
     kit["cienie"] = kit["specjalne"][:4]
     if P.STYLE == "duskwood":
         kit["mury-obronne"] = [np.dstack([(x[..., :3] * .66).astype(np.uint8), x[..., 3]]) for x in kit["mury-obronne"]]
@@ -743,56 +761,71 @@ class Scene:
 
     # ---------- farming ----------
     def patchwork(s, cx, cy, w, h, angle, crops, edge=None):
-        """A block of long field strips, only on free ground."""
+        """Fields of an uneven shape, only on free ground: rounded, lopsided outlines, some of one
+        crop, some split into strips that lean and bend (Arek 2026-12-30: not everything square)."""
         rng, M = s.rng, s.M
         co, si = np.cos(angle), np.sin(angle)
         T = lambda u, v: (cx + u * co - v * si, cy + u * si + v * co)
-        cells, u = [], -w / 2
-        while u < w / 2 - 14:
-            u1 = min(u + rng.uniform(17, 27), w / 2)
-            cells.append((u, -h / 2 + rng.uniform(-6, 6), u1, h / 2 + rng.uniform(-6, 6)))
-            u = u1
+        # The outline: somewhere between an oval and a soft-cornered box, with bulges and bites.
+        power = rng.uniform(1.8, 4.0)
+        phase, amp = rng.uniform(0, 6.28, 3), rng.uniform(.04, .13, 3)
+        outline = []
+        for a in np.linspace(0, 6.2832, 40, endpoint=False):
+            c, d = np.cos(a), np.sin(a)
+            r = (abs(c) ** power + abs(d) ** power) ** (-1 / power)
+            r *= 1 + sum(amp[k] * np.sin((k + 2) * a + phase[k]) for k in range(3))
+            outline.append(T(c * r * w / 2 * 1.08, d * r * h / 2 * 1.08))
+        shape = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(shape, [np.array(outline, np.int32)], 1)
+        one = rng.random() < .35
+        cuts = [-w]
+        u = -w / 2 + rng.uniform(17, 34)
+        while u < w / 2 - 14 and not one:
+            cuts.append(u)
+            u += rng.uniform(17, 34)
+        cuts.append(w)
+        lean, bend = rng.uniform(-.28, .28), rng.uniform(1.5, 5)
+        vs = np.linspace(-h, h, 24)
+        side = lambda u: [(u + lean * v + bend * np.sin(v / 23 + u * .11), v) for v in vs] if abs(u) < w else [(u, v) for v in vs]
         good = []
-        for u0, v0, u1, v1 in cells:
-            poly = np.array([T(u0 + 1, v0 + 1), T(u1 - 1, v0 + 1), T(u1 - 1, v1 - 1), T(u0 + 1, v1 - 1)])
-            if poly[:, 0].min() < 8 or poly[:, 1].min() < 8 or poly[:, 0].max() > W - 8 or poly[:, 1].max() > H - 8:
-                continue
+        for u0, u1 in zip(cuts[:-1], cuts[1:]):
             m = np.zeros((H, W), np.uint8)
-            cv2.fillPoly(m, [poly.astype(np.int32)], 1)
+            cv2.fillPoly(m, [np.array([T(*p) for p in side(u0) + side(u1)[::-1]], np.int32)], 1)
+            m &= shape
+            m = cv2.erode(m, ell(3))
             ys, xs = np.nonzero(m)
-            if not len(ys) or (M.occ[ys, xs] > 0).mean() > .04 or (s.rdist[ys, xs] < 12).any() or s.water[ys, xs].any():
+            if len(ys) < 180 or xs.min() < 8 or ys.min() < 8 or xs.max() > W - 8 or ys.max() > H - 8:
                 continue
-            good.append(((u0, v0, u1, v1), poly, ys, xs))
-        if len(good) < 3:
+            if (M.occ[ys, xs] > 0).mean() > .04 or (s.rdist[ys, xs] < 12).any() or s.water[ys, xs].any():
+                continue
+            good.append((m, ys, xs))
+        if len(good) < (1 if one else 2):
             return False
         order = rng.permutation(len(crops))
-        for k, ((u0, v0, u1, v1), poly, ys, xs) in enumerate(good):
+        for k, (m, ys, xs) in enumerate(good):
             M.occ[ys, xs] = 1
             s.clearing[ys, xs] = 1
             tex_, rep = crops[order[k % len(order)]]
-            x0, y0 = max(int(poly[:, 0].min() - 6) * K, 0), max(int(poly[:, 1].min() - 6) * K, 0)
-            x1, y1 = min(int(poly[:, 0].max() + 6) * K, OW), min(int(poly[:, 1].max() + 6) * K, OH)
+            bx0, by0, bx1, by1 = max(xs.min() - 6, 0), max(ys.min() - 6, 0), min(xs.max() + 7, W), min(ys.max() + 7, H)
+            x0, y0, x1, y1 = bx0 * K, by0 * K, bx1 * K, by1 * K
             tpx = max(8, int(rep * K))
             t = cv2.resize(tex_, (tpx, tpx), interpolation=cv2.INTER_AREA)
             D = int(np.hypot(x1 - x0, y1 - y0)) + tpx
             big = np.tile(t, (D // tpx + 2, D // tpx + 2, 1))[:D, :D]
-            R = cv2.getRotationMatrix2D((D / 2, D / 2), -np.degrees(angle), 1)
+            R = cv2.getRotationMatrix2D((D / 2, D / 2), -np.degrees(angle + lean * .3 + (1.571 if one and rng.random() < .4 else 0)), 1)
             R[0, 2] += (x1 - x0) / 2 - D / 2
             R[1, 2] += (y1 - y0) / 2 - D / 2
             fill = cv2.warpAffine(big, R, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-            al = np.zeros((y1 - y0, x1 - x0), np.uint8)
-            cv2.fillPoly(al, [np.round(poly * K - [x0, y0]).astype(np.int32)], 255, cv2.LINE_AA)
+            al = cv2.resize(m[by0:by1, bx0:bx1].astype(np.float32), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
+            al = cv2.GaussianBlur(al, (0, 0), 2.4 * K)
             nz = cv2.resize(rng.random(((y1 - y0) // 16 + 2, (x1 - x0) // 16 + 2)).astype(np.float32), (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
-            al = cv2.GaussianBlur(al.astype(np.float32) / 255, (0, 0), 2.4 * K)
-            al = np.clip((al - .5 + (nz - .5) * .3) * 3 + .5, 0, 1)[..., None]
+            al = np.clip((al - .5 + (nz - .5) * .45) * 3 + .5, 0, 1)[..., None]
             reg = M.img[y0:y1, x0:x1]
             M.img[y0:y1, x0:x1] = (reg * (1 - al) + fill * al * rng.uniform(.9, 1.0)).astype(np.uint8)
-            for e in range(4):
-                a, b = poly[e], poly[(e + 1) % 4]
-                for t_ in np.arange(0, 1, 13.0 / max(np.linalg.norm(b - a), 1)):
-                    p = a + (b - a) * t_ + rng.uniform(-2.2, 2.2, 2)
-                    if rng.random() < .4:
-                        s.put(s.one("trawy-i-kwiaty", 0, 1, 14 if s.zone == "elwynn" else 1), p[0], p[1], rng.uniform(5, 8), angle=rng.uniform(0, 360), shadow=.15, lift=.8, force=True, take=False, z=-1)
+            cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            for x, y in cs[0][::9, 0]:
+                if rng.random() < .45:
+                    s.put(s.one("trawy-i-kwiaty", 0, 1, 14 if s.zone == "elwynn" else 1), x + rng.uniform(-2.5, 2.5), y + rng.uniform(-2.5, 2.5), rng.uniform(5, 9), angle=rng.uniform(0, 360), shadow=.15, lift=.8, force=True, take=False, z=-1)
         s.fields.append((cx, cy))
         return True
 
@@ -890,9 +923,12 @@ class Scene:
             if not s.inside(cx, cy, 70) or s.M.occ[int(cy) - 40:int(cy) + 40, int(cx) - 55:int(cx) + 55].mean() > .02:
                 continue
             s.clear(cx, cy, 70, 55)
+            lean, bend = rng.uniform(-.25, .25), rng.uniform(-9, 9)
             for row in range(4):
                 for col in range(5):
-                    s.put(fruit(), cx + (col - 2) * 24 + rng.uniform(-2, 2), cy + (row - 1.5) * 23 + rng.uniform(-2, 2), rng.uniform(19, 23), angle=rng.uniform(0, 360), shadow=.45, lift=4, canopy=True, grow=0, tol=.1)
+                    if abs(col - 2) + abs(row - 1.5) > 3 or rng.random() < .1:
+                        continue
+                    s.put(fruit(), cx + (col - 2) * 24 + (row - 1.5) * 24 * lean + rng.uniform(-3, 3), cy + (row - 1.5) * 23 + np.sin(col * .8) * bend + rng.uniform(-3, 3), rng.uniform(19, 23), angle=rng.uniform(0, 360), shadow=.45, lift=4, canopy=True, grow=0, tol=.1)
             cv2.rectangle(s.M.occ, (int(cx) - 55, int(cy) - 46), (int(cx) + 55, int(cy) + 46), 1, -1)
             s.fields.append((cx, cy))
             made += 1
@@ -1634,17 +1670,21 @@ class Scene:
         folder = os.path.join(out, s.place)
         os.makedirs(folder, exist_ok=True)
         px = (1536, 1024)                  # the picture's own coordinates in the game
-        small = cv2.resize(M.img, getattr(s, "map_size", (1920, 1280)), interpolation=cv2.INTER_AREA)
-        cv2.imwrite(f"{folder}/map.webp", small, [cv2.IMWRITE_WEBP_QUALITY, 78])
-        base = cv2.resize(M.img, px, interpolation=cv2.INTER_AREA)
+        # The crowns and the water lie over the map, so they are saved as sharp as the map itself
+        # (Arek 2026-12-30: smaller layers made trees and houses look worse).
+        size = (OW, OH)                     # the whole painting, nothing thrown away (Arek 2026-12-30)
+        base = cv2.resize(M.img, size, interpolation=cv2.INTER_AREA)
+        cv2.imwrite(f"{folder}/map.webp", base, [cv2.IMWRITE_WEBP_QUALITY, 86])
         canopy = cv2.resize(M.canopy, px, interpolation=cv2.INTER_AREA)
         canopy[canopy < 40] = 0
-        layer = np.dstack([np.where(canopy[..., None] > 0, base, 0), canopy])
-        cv2.imwrite(f"{folder}/canopy.webp", layer, [cv2.IMWRITE_WEBP_QUALITY, 72])
+        # Crowns and water are masks only: the game cuts their colours out of the map itself
+        # ("layers": "mask" in place.json), so they are exactly as sharp as the ground.
+        blank = np.zeros((px[1], px[0], 3), np.uint8)
+        cv2.imwrite(f"{folder}/canopy.webp", np.dstack([blank, canopy]), [cv2.IMWRITE_WEBP_QUALITY, 80])
         wet = cv2.resize((s.water & (1 - s.decks)).astype(np.float32), px, interpolation=cv2.INTER_LINEAR)
         wet = cv2.GaussianBlur(wet, (9, 9), 0)
         # Written even when the place is dry: the game loads it for every painted place.
-        cv2.imwrite(f"{folder}/water.webp", np.dstack([np.where(wet[..., None] > 0, base, 0), (wet * 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 70])
+        cv2.imwrite(f"{folder}/water.webp", np.dstack([np.zeros((px[1], px[0], 3), np.uint8), (wet * 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 80])
 
         cano = cv2.resize(M.canopy, (W, H), interpolation=cv2.INTER_AREA)
         walk = np.full((H, W), 170, np.uint8)
@@ -1655,15 +1695,24 @@ class Scene:
 
         to_px = lambda p: [int(round(p[0] * px[0] / W)), int(round(p[1] * px[1] / H))]
         centre, routes = s.routes(walk)
-        place = {"place": s.place, "region": s.info["region"], "view": s.info["view"], "px": list(px),
+        place = {"place": s.place, "region": s.info["region"], "view": s.info["view"], "px": list(px), "layers": "mask",
                  "centre": to_px(centre), "resourceAnchors": s.resource_anchors(centre, to_px),
                  "routes": [{"to": r["to"], "toId": r["toId"], "kind": r["kind"], "exit": to_px(r["path"][1]),
                              "path": [to_px(p) for p in r["path"]]} for r in routes]}
         with open(f"{folder}/place.json", "w") as f:
             json.dump(place, f, separators=(",", ":"))
-        fx = {"chimneys": [to_px(p) for p in s.chimneys if s.inside(*p)][:24],
+        # Every lived-in house may smoke, not only those picked while building.
+        smoke = list(s.chimneys)
+        if not s.spec.get("ruined"):
+            smoke += [(h[0], h[1]) for h in s.homes if all(np.hypot(h[0] - c[0], h[1] - c[1]) > 20 for c in smoke)]
+        fx = {"chimneys": [to_px(p) for p in smoke if s.inside(*p)][:24],
               "fires": [to_px(p[:2]) + [p[2]] for p in s.fires],
               "fountains": [to_px(p[:2]) + [p[2]] for p in s.fountains]}
+        if s.spec.get("falls"):
+            # Given as fractions of the landmark's picture, from its middle.
+            x, y, width = s.icon_at[:3]
+            dx0, dy0, dx1, dy1, w = s.spec["falls"]
+            fx["falls"] = [to_px((x + dx0 * width, y + dy0 * width)) + to_px((x + dx1 * width, y + dy1 * width)) + [round(w * width * .8)]]
         villagers = s.villagers(to_px)
         if villagers:
             fx["people"] = villagers
