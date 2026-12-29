@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "rea
 import type { Field } from "../../../core/battle/field";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Placement } from "../../../core/battle/sim";
 import type { CompanyDef } from "../../../core/data/types";
+import { canvasAtmosphere, GRADE, type Mood } from "../../atmosphere";
 import { Crowd, SIZE, type Effect, type Kind } from "./crowd";
 import { fieldArt, type FieldArt } from "./paintField";
 import { TEAMS, soft, sprites, type Team } from "./sprites";
@@ -14,6 +15,8 @@ export interface PointerAt { clientX: number; clientY: number }
 
 interface Props {
   field: Field;
+  /** The zone's colours, shadows, mist and dust (atmosphere.ts). */
+  mood?: Mood | null;
   regs: ViewRegiment[];
   placements: Placement[];
   result: BattleResult | null;
@@ -60,6 +63,9 @@ export function TopDownBattle(props: Props) {
   useEffect(() => {
     const cv = canvas.current!;
     const g = cv.getContext("2d")!;
+    const mood = live.current.mood;
+    cv.style.filter = mood ? GRADE[mood] : "";
+    const air = mood ? canvasAtmosphere(mood) : null;
     const [W, H] = field.site.size;
     // Blood, corpses and spent arrows stay on the ground.
     const DS = 4, decal = Object.assign(document.createElement("canvas"), { width: W * DS, height: H * DS }), dg = decal.getContext("2d")!;
@@ -349,6 +355,8 @@ export function TopDownBattle(props: Props) {
       }
       g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
 
+      if (air) { world(); air(g, now / 1000, W, H); }
+
       // Banners, in screen pixels.
       g.setTransform(D, 0, 0, D, 0, 0); g.textAlign = "center"; g.textBaseline = "middle";
       const order = crowd.companies.map((_, i) => i).sort((a, b) => crowd.companies[a].cy - crowd.companies[b].cy);
@@ -381,7 +389,7 @@ export function TopDownBattle(props: Props) {
       window.removeEventListener("pointercancel", up);
       cv.removeEventListener("wheel", wheel);
     };
-  }, [art, crowd, field]);
+  }, [art, crowd, field, props.mood]);
 
   return (
     <div className="bv-stage">

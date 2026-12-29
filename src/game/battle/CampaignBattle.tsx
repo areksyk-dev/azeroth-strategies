@@ -4,6 +4,7 @@ import type { Placement } from "../../core/battle/sim";
 import { formatPower, armyPower } from "../../core/battle/profiles";
 import type { Engine } from "../../core/sim/engine";
 import type { BattleRecord, BattleSideRecord } from "../../core/sim/war";
+import { moodOf } from "../atmosphere";
 import { BattleView, type BattleArmy } from "./BattleView";
 
 function army(data: GameData, engine: Engine, side: BattleSideRecord): BattleArmy {
@@ -33,7 +34,7 @@ export function CampaignBattle({ data, engine, record, onFight, onClose }: {
   const field = useMemo(() => engine.war.field(record.city, record.raid), [record.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const title = battleName(data, engine, record);
   return (
-    <BattleView field={field} title={title} player={player} enemy={enemy}
+    <BattleView field={field} mood={record.raid ? null : moodOf(data, record.city)} title={title} player={player} enemy={enemy}
       edges={[record.sides[0].edge, record.sides[1].edge]} playerAttacks={record.sides[0].attacker} seed={record.seed}
       onFight={onFight} replay={onFight ? undefined : record.deploy ?? []} onClose={onClose} />
   );
