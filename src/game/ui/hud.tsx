@@ -513,7 +513,7 @@ function engineCapital(data: GameData, region: Id): Id {
   return regionCenter(data.world, region)?.id ?? region;
 }
 
-export function MapModes({ mode, onMode }: { mode: MapMode; onMode: (m: MapMode) => void }) {
+export function MapModes({ mode, onMode, fog, onFog }: { mode: MapMode; onMode: (m: MapMode) => void; fog: boolean; onFog: (on: boolean) => void }) {
   const modes: { id: MapMode; name: string; icon: string }[] = [
     { id: "political", name: "Polityczny", icon: "flag" },
     { id: "terrain", name: "Geograficzny", icon: "compass" },
@@ -530,6 +530,9 @@ export function MapModes({ mode, onMode }: { mode: MapMode; onMode: (m: MapMode)
           </button>
         ))}
       </div>
+      <label className="mapmode-fog" title="Filtr testowy: odsłania całą mapę, z oddziałami i potworami">
+        <input type="checkbox" checked={fog} onChange={(event) => onFog(event.currentTarget.checked)} /> Mgła wojny (test)
+      </label>
     </nav>
   );
 }

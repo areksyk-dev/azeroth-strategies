@@ -5,6 +5,7 @@ import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type BonusTarget, type Re
 import { CityGraph } from "../geo/cityGraph";
 import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
 import { regionCenter } from "../geo/geometry";
+import { HABITABILITY, habitabilityOf, settleable } from "../data/settle";
 import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
@@ -1026,6 +1027,7 @@ export class Engine {
     if (cs.buildings.includes(b.id)) return { ok: false, reason: "Budynek już stoi." };
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
     if (b.district) {
+      if (this.races.role(b.id) === "district_housing" && !settleable(this.cityById.get(city)!)) return { ok: false, reason: "Tego miejsca nie można zasiedlić (tylko miasta i wsie): pracuje tu jedynie załoga." };
       const { built, queued, limit } = this.districtSlots(city);
       if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
     } else if (!this.availableZone(city, buildingId, district)) {
@@ -2118,7 +2120,8 @@ export class Engine {
     const rules = this.content.rules.pop;
     const state = this.state.cities[city];
     const room = this.housing(city);
-    const growth = rules.growth * (1 + this.bonus(state.owner ?? "", "growth") + (this.races.estates.charter(city)?.growth ?? 0) + leaderBonus(this.governor(city), "growth")
+    const land = HABITABILITY[habitabilityOf(this.races.terrainFactor(state.owner ?? "", city))].growth;
+    const growth = rules.growth * land * (1 + this.bonus(state.owner ?? "", "growth") + (this.races.estates.charter(city)?.growth ?? 0) + leaderBonus(this.governor(city), "growth")
       + leaderBonus(this.councillor(state.owner ?? "", "steward"), "growth"));
     if (starving) return Math.max(0, state.pop - Math.max(1, Math.floor(state.pop * rules.starvation)));
     if (state.pop < room) return Math.min(room, state.pop + Math.max(1, Math.round(state.pop * growth)));

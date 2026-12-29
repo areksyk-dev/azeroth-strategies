@@ -1,3 +1,4 @@
+import { HABITABILITY, habitabilityOf, settleable } from "../../core/data/settle";
 import { useRef, useState } from "react";
 import { WildsSection } from "./WildsPanel";
 import type { BuildingDef, GameData, Id } from "../../core/data/types";
@@ -263,7 +264,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
           <button type="button" className="city-back" onClick={onRegion}>← {region?.name ?? "Podregion"}</button>
           {onView3D && <button type="button" className="city-back city-view3d" onClick={onView3D}>Widok 3D osady ›</button>}
           <h2>{place.name}</h2>
-          <p>{engine.harbor(city) ? `Port morski (+${engine.portIncome(city)?.gold ?? 0} złota / mies.) · ` : ""}{kind?.name} · {races.outpostName(player, state.level)} {state.level}{!engine.isCrossroads(city) && ` · ${specialization.name}`}</p>
+          <p>{engine.harbor(city) ? `Port morski (+${engine.portIncome(city)?.gold ?? 0} złota / mies.) · ` : ""}{kind?.name} · {settleable(place) ? `do zasiedlenia, warunki ${HABITABILITY[habitabilityOf(races.terrainFactor(player, city))].percent}%` : "tylko załoga"} · {races.outpostName(player, state.level)} {state.level}{!engine.isCrossroads(city) && ` · ${specialization.name}`}</p>
         </div>
         {!engine.isCrossroads(city) && <button className="city-governor-banner" type="button" onClick={() => openTab("government")}
           aria-label="Wybierz gubernatora">
@@ -275,7 +276,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
         </button>}
       </header>
       <div className="city-summary">
-        <CityMeter icon="people" label="Ludność i mieszkania" value={state.pop} max={housing} />
+        <CityMeter icon="people" label={settleable(place) ? "Ludność i mieszkania" : "Załoga"} value={state.pop} max={housing} />
         <CityMeter icon="castle" label="Sektory dzielnic" value={slots.built} max={slots.limit} queued={slots.queued} />
         <CityMeter icon="gear" label="Obsada stanowisk" value={employed} max={jobs} />
       </div>

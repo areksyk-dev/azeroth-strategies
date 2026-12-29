@@ -23,7 +23,9 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 const manifest = {};
 for (const { name, view: [vx, vy, vw, vh], ppu } of ATLASES) {
-  const svg = readFileSync(`${ROOT}public/art/atlases/${name}-pencil.svg`, "utf8");
+  const source = readFileSync(`${ROOT}public/art/atlases/${name}-pencil.svg`, "utf8");
+  // Place names are not baked in: the game draws them over the map, white or grey.
+  const svg = source.replace(/<text\b[^>]*?class="(?:primary|secondary)"[^>]*>[\s\S]*?<\/text>/g, "");
   const cols = Math.ceil(vw * ppu / MAX_TILE_PX), rows = Math.ceil(vh * ppu / MAX_TILE_PX);
   const draw = async (file, box, width, height, quality) => {
     const url = await page.evaluate(async ({ svg, box, width, height, quality }) => {
@@ -46,7 +48,7 @@ for (const { name, view: [vx, vy, vw, vh], ppu } of ATLASES) {
     await draw(`${name}-${col}-${row}.webp`, [vx + col * w, vy + row * h, w, h], Math.round(vw * ppu / cols), Math.round(vh * ppu / rows), 0.86);
   }
   await draw(`${name}-preview.webp`, [vx, vy, vw, vh], PREVIEW_PX, Math.round(PREVIEW_PX * vh / vw), 0.8);
-  manifest[name] = { cols, rows, svg: createHash("sha256").update(svg.replace(/\r\n/g, "\n")).digest("hex") };
+  manifest[name] = { cols, rows, svg: createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex") };
   console.log(name, `${cols}x${rows}`);
 }
 await browser.close();
