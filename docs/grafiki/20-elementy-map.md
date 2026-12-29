@@ -4,6 +4,8 @@ Gra ma składać mapy okolic z gotowych, malowanych elementów: domów, drzew, s
 
 Razem 69 obrazów: 53 arkusze (548 elementów) i 16 tekstur ziemi. Jeden blok to jeden obraz.
 
+**Część arkuszy trzeba poprawić: [21-poprawki-map.md](21-poprawki-map.md).**
+
 ## Instrukcja dla ChatGPT
 
 1. Do każdego promptu dołącz wzór stylu i szczegółowości: `docs/grafiki/wzory/goldshire-szczegoly.jpg`. Kolory dopasuj też do `public/maps2d/s_goldshire/map.webp`.
