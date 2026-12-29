@@ -20,7 +20,7 @@ Dziś wojsko w bitwie rysuje sam program z prostych kształtów z czarną obwód
 | [x] | `longbow_company.png` | Elwynn Longbowmen |
 | [x] | `oak_crossbowmen.png` | Darkshire Crossbowmen |
 | [x] | `royal_guard.png` | Royal Guard |
-| [ ] | `sunward_oathkeepers.png` | Northshire Shieldbearers |
+| [x] | `sunward_oathkeepers.png` | Northshire Shieldbearers |
 | [ ] | `velvet_duelists.png` | Redridge Berserkers |
 | [ ] | `field_mages.png` | Battle Mages |
 | [ ] | `cinder_hexers.png` | Warlocks |
