@@ -26,7 +26,7 @@ Dziś wojsko w bitwie rysuje sam program z prostych kształtów z czarną obwód
 | [x] | `cinder_hexers.png` | Warlocks |
 | [x] | `field_priests.png` | Field Priests |
 | [x] | `grove_wardens.png` | Grove Druids |
-| [ ] | `mounted_patrol.png` | Light Cavalry |
+| [x] | `mounted_patrol.png` | Light Cavalry |
 | [ ] | `iron_lancers.png` | Heavy Cavalry |
 | [ ] | `heath_bowriders.png` | Heath Bowriders |
 
