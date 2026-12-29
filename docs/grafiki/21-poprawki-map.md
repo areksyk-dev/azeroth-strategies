@@ -19,7 +19,7 @@ Część arkuszy z [listy 20](20-elementy-map.md) wyszła źle: budynki widać z
 | [x] | `element-swiatynie-i-urzedy.png` | wszystkie | fasady kościołów i ratusza od przodu |
 | [x] | `element-gospodarcze.png` | wszystkie | wrota stodoły, koło młyńskie i ściany od przodu |
 | [x] | `element-wojskowe.png` | wszystkie | ściany wież, brama i koszary od przodu |
-| [ ] | `element-domy-i-stodoly-farm.png` | wszystkie | wszystkie pokazują przednie ściany, drzwi lub drabiny |
+| [x] | `element-domy-i-stodoly-farm.png` | wszystkie | wszystkie pokazują przednie ściany, drzwi lub drabiny |
 | [ ] | `element-cale-gospodarstwa.png` | wszystkie | domy i szopy z drzwiami widocznymi od przodu |
 | [ ] | `element-domy-z-podworkiem.png` | 1, 3, 4 | ściany i drzwi pod dachami |
 | [ ] | `element-szopy-i-przybudowki.png` | 2, 3, 4, 6, 10, 11, 15, 16 | widać słupy, wejścia i rzeczy pod dachem od przodu |
