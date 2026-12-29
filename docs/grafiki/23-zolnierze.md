@@ -161,7 +161,7 @@ Painted fantasy strategy game sprite sheet, camera STRICTLY straight overhead (t
 | [x] | `wolf.png` | Wilki |
 | [x] | `skeleton.png` | Nieumarli |
 | [x] | `kobold.png` | Koboldy |
-| [ ] | `gnoll.png` | Gnolle |
+| [x] | `gnoll.png` | Gnolle |
 | [ ] | `murloc.png` | Murloki |
 | [ ] | `spider.png` | Pająki |
 
