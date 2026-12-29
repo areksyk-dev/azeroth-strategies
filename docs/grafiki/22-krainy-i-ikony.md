@@ -41,7 +41,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 | [x] | Elwynn | Goldshire: gospoda | `s_goldshire.png` |
 | [x] | Elwynn | Tower of Azora | `s_tower_of_azora.png` |
 | [x] | Elwynn | Darkmoon Faire | `s_darkmoon_faire.png` |
-| [ ] | Elwynn | Eastvale Logging Camp | `s_eastvale_logging_camp.png` |
+| [x] | Elwynn | Eastvale Logging Camp | `s_eastvale_logging_camp.png` |
 | [ ] | Elwynn | Thunder Falls | `s_thunder_falls.png` |
 | [ ] | Elwynn | Stone Cairn Lake | `s_stone_cairn_lake.png` |
 | [ ] | Elwynn | Heroes' Vigil | `s_heroes_vigil.png` |
