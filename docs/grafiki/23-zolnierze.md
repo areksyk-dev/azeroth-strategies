@@ -15,7 +15,7 @@ Dziś wojsko w bitwie rysuje sam program z prostych kształtów z czarną obwód
 | Zrobione | Plik | Co to |
 |---|---|---|
 | [x] | `footmen.png` | Footmen |
-| [ ] | `militia.png` | Militia |
+| [x] | `militia.png` | Militia |
 | [ ] | `ash_pikemen.png` | Westfall Pikemen |
 | [ ] | `longbow_company.png` | Elwynn Longbowmen |
 | [ ] | `oak_crossbowmen.png` | Darkshire Crossbowmen |
