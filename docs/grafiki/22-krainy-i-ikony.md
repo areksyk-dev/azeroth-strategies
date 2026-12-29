@@ -54,7 +54,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 | [x] | Westfall | The Dagger Hills | `s_dagger_hills.png` |
 | [x] | Westfall | Mortwake's Tower | `s_mortwakes_tower.png` |
 | [x] | Westfall | Demont's Place | `s_demonts_place.png` |
-| [ ] | Duskwood | Darkshire: ratusz | `s_darkshire.png` |
+| [x] | Duskwood | Darkshire: ratusz | `s_darkshire.png` |
 | [ ] | Duskwood | Raven Hill | `s_raven_hill.png` |
 | [ ] | Duskwood | Raven Hill Cemetery | `s_raven_cemetery.png` |
 | [ ] | Duskwood | Tranquil Gardens | `s_tranquil_gardens.png` |
