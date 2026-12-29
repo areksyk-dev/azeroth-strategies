@@ -18,7 +18,7 @@ Dziś wojsko w bitwie rysuje sam program z prostych kształtów z czarną obwód
 | [x] | `militia.png` | Militia |
 | [x] | `ash_pikemen.png` | Westfall Pikemen |
 | [x] | `longbow_company.png` | Elwynn Longbowmen |
-| [ ] | `oak_crossbowmen.png` | Darkshire Crossbowmen |
+| [x] | `oak_crossbowmen.png` | Darkshire Crossbowmen |
 | [ ] | `royal_guard.png` | Royal Guard |
 | [ ] | `sunward_oathkeepers.png` | Northshire Shieldbearers |
 | [ ] | `velvet_duelists.png` | Redridge Berserkers |
