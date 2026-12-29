@@ -56,7 +56,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 | [x] | Westfall | Demont's Place | `s_demonts_place.png` |
 | [x] | Duskwood | Darkshire: ratusz | `s_darkshire.png` |
 | [x] | Duskwood | Raven Hill | `s_raven_hill.png` |
-| [ ] | Duskwood | Raven Hill Cemetery | `s_raven_cemetery.png` |
+| [x] | Duskwood | Raven Hill Cemetery | `s_raven_cemetery.png` |
 | [ ] | Duskwood | Tranquil Gardens | `s_tranquil_gardens.png` |
 | [ ] | Duskwood | Manor Mistmantle | `s_manor_mistmantle.png` |
 | [ ] | Duskwood | Twilight Grove | `s_twilight_grove.png` |
