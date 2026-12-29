@@ -84,7 +84,8 @@ describe("ports", () => {
 });
 
 describe("saves of a single continent", () => {
-  for (const [id, player, other] of [["continent-1", "f_crown", "f_orgrimmar"], ["kalimdor", "f_orgrimmar", "f_crown"]] as const) {
+  // Stormwind is one town with its harbour; Orgrimmar still has two.
+  for (const [id, player, other, towns] of [["continent-1", "f_crown", "f_orgrimmar", 2], ["kalimdor", "f_orgrimmar", "f_crown", 1]] as const) {
     it(`${id} goes on on the joined map`, async () => {
       const old = Engine.newGame(await campaign(id));
       old.run(200);
@@ -96,7 +97,7 @@ describe("saves of a single continent", () => {
       expect(new Set(state!.units.map((u) => u.id)).size).toBe(state!.units.length);
       expect(state!.wilds!.camps.f_bandits).toBeDefined();
       const engine = new Engine(joined, state!);
-      expect(engine.owned(other)).toHaveLength(2);
+      expect(engine.owned(other)).toHaveLength(towns);
       engine.run(120);
       expect(engine.state.worldId).toBe("azeroth");
     });
@@ -130,5 +131,26 @@ describe("relics", () => {
     expect(engine.monthlyBalance("f_crown").total.gold - before).toBe(6);
     expect(grantItem(data.content, state, "f_orgrimmar", "sea_merchant_king_ring", "test")).toBeUndefined();
     expect(grantItem(data.content, state, "f_orgrimmar", "sea_pearl_string", "test")).toBeDefined();
+  });
+});
+
+describe("places absorbed by a town", () => {
+  it("moves a save's harbour buildings, parties and ships into Stormwind", async () => {
+    const data = await campaign("continent-1");
+    const engine = Engine.newGame(data);
+    const save = JSON.parse(JSON.stringify(toSave(engine.state)));
+    // A save from before the harbour became part of the city.
+    save.worldDataVersion -= 1;
+    save.state.cities.s_stormwind_harbor = { owner: "f_crown", level: 1, pop: 0, buildings: ["harbour_thing"] };
+    save.state.naval.ports.s_stormwind_harbor = save.state.naval.ports.s_stormwind;
+    delete save.state.naval.ports.s_stormwind;
+    const unit = save.state.units.find((u: { faction: string }) => u.faction === "f_crown");
+    unit.at = "s_stormwind_harbor";
+    const { state, error } = fromSave(save, data);
+    expect(error).toBeUndefined();
+    expect(state!.cities.s_stormwind_harbor).toBeUndefined();
+    expect(state!.cities.s_stormwind.buildings).toContain("harbour_thing");
+    expect(state!.naval!.ports.s_stormwind.ships).toEqual(engine.state.naval!.ports.s_stormwind.ships);
+    expect(state!.units.find((u) => u.id === unit.id)!.at).toBe("s_stormwind");
   });
 });

@@ -8,10 +8,10 @@ describe("painted places", () => {
   const ids: string[] = json("index.json");
   const world = JSON.parse(readFileSync(new URL("../public/data/worlds/continent-1.json", import.meta.url), "utf8"));
 
-  it("covers the settlements of Elwynn, Westfall and Duskwood except Stormwind", () => {
+  it("covers the settlements of Elwynn, Westfall and Duskwood with Stormwind", () => {
     const zones = new Set(world.areas.filter((a: { name: string }) => /Elwynn|Westfall|Duskwood/.test(a.name)).map((a: { id: string }) => a.id));
     const regions = new Set(world.regions.filter((r: { area: string }) => zones.has(r.area)).map((r: { id: string }) => r.id));
-    const places = world.settlements.filter((s: { id: string; region: string }) => regions.has(s.region) && s.id !== "s_stormwind");
+    const places = world.settlements.filter((s: { id: string; region: string }) => regions.has(s.region));
     expect(places.map((s: { id: string }) => s.id).filter((id: string) => !ids.includes(id))).toEqual([]);
   });
 

@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2] / "public/data"
 PORTS = {
     "continent-1": {
-        "s_stormwind_harbor": 2, "s_westfall_lighthouse": 1, "s_suns_reach_harbor": 1, "s_sunsail_anchorage": 2,
+        "s_stormwind": 2, "s_westfall_lighthouse": 1, "s_suns_reach_harbor": 1, "s_sunsail_anchorage": 2,
         "s_north_coast": 1, "s_southshore": 1, "s_revantusk_village": 1, "s_faldirs_cove": 1, "s_keel_harbor": 1,
         "s_merchant_quays": 1, "s_highbank": 1, "s_dragonmaw_port": 1, "s_menethil_harbor": 2, "s_rustberg_village": 1,
         "s_wellson_shipyard": 1, "s_bogpaddle": 1, "s_shattershore": 1, "s_surwich": 1, "s_gromgol": 1,
@@ -30,6 +30,8 @@ STRAIT = {"id": "bay_ratchet", "kind": "sea", "name": "Ratchet Bay", "points": [
     [3110, 3850], [3060, 3770], [2990, 3716], [2948, 3690], [2946, 3664], [2985, 3640], [3040, 3622], [3105, 3600],
     [3160, 3622], [3196, 3690], [3216, 3770], [3262, 3848], [3330, 3908], [3420, 3962], [3500, 4030], [3580, 4120],
     [3660, 4176], [3760, 4212], [3870, 4215]]}
+# Docks set by hand, from the town: Stormwind moors at its harbour district, well west of the keep.
+DOCKS = {"s_stormwind": [-218.1, -28.5]}
 FAR = 100  # a town farther than this from the open sea gets a bay
 
 def seg_dist(p, a, b):
@@ -95,6 +97,9 @@ for wid, ports in PORTS.items():
         if sid == "s_ratchet":
             inlets[wid].append(STRAIT)
             harbors[sid] = {"size": size, "dock": [62, 6]}
+            continue
+        if sid in DOCKS:
+            harbors[sid] = {"size": size, "dock": DOCKS[sid]}
             continue
         near = sorted((*seg_dist(town, a, b),) for a, b in coast)
         d, q = near[0]

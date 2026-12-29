@@ -22,8 +22,7 @@
       "ai": "none",
       "capital": "r_stormwind",
       "regions": [
-        "r_stormwind"
-      , "r_stormwind_harbor"], "harbor": {"city": "s_stormwind_harbor", "yard": 1, "ships": {"transport": 1, "warship": 1}},
+        "r_stormwind"], "harbor": {"city": "s_stormwind", "yard": 1, "ships": {"transport": 1, "warship": 1}},
       "resources": {
         "gold": 150,
         "food": 100,
