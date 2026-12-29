@@ -22,6 +22,7 @@ import { CameraRig, type CameraFocus } from "./CameraRig";
 import { UnitBoxSelection, unitMarkerName } from "./UnitBoxSelection";
 import { MapMarkers } from "./MapMarkers";
 import { FogOfWar } from "./FogOfWar";
+import { FactionBorders } from "./FactionBorders";
 import { MarchRoutes } from "./MarchRoutes";
 import { MarchingSquad } from "./MarchingSquad";
 import { LocationView } from "../location/LocationView";
@@ -213,10 +214,10 @@ export function MapView(props: Props) {
           {props.mode !== "terrain" && <HierarchyBorders data={props.data} />}
           <Roads data={props.data} mode={props.mode} engraved={engraved} pencil={pencil} />
           <MarchRoutes routes={routes} height={worldRouteHeight} />
-          {props.mode !== "terrain" && <FactionBorders data={props.data} state={props.state} />}
           {props.mode === "terrain" && <TerrainHoldings data={props.data} state={props.state} cells={cells} height={H.road + .4} />}
           {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
           <Settlements data={props.data} state={props.state} pencil={pencil} />
+          <FactionBorders data={props.data} state={props.state} cells={cells} visible={visible} height={H.road + 1.2} />
           {props.fog && <FogOfWar cells={cells} visible={visible} height={H.road + .9} />}
           <MapMarkers data={props.data} state={props.state} engine={props.engine} visible={visible} />
           <WildMarkers data={props.data} state={props.state} seen={visible} />
@@ -866,32 +867,6 @@ function HierarchyBorders({ data }: { data: GameData }) {
 }
 
 /** Thick faction-coloured border on each side of an edge where ownership changes. */
-function FactionBorders({ data, state }: { data: GameData; state: GameState }) {
-  const { cells } = useMap();
-  const ownerKey = Object.keys(state.cities).map((c) => state.cities[c].owner ?? "-").join(",");
-  const meshes = useMemo(() => {
-    const byFaction = new Map<Id, number[]>();
-    for (const [city, rings] of cells) {
-      const own = state.cities[city]?.owner;
-      if (!own) continue;
-      const list = byFaction.get(own) ?? [];
-      for (const ring of rings) ribbon([...ring, ring[0], ring[1]], 3.2, H.border, list);
-      byFaction.set(own, list);
-    }
-    return [...byFaction].map(([f, pos]) => ({ f, geo: geometryFrom(pos), color: data.scenario.factions.find((x) => x.id === f)?.color ?? "#fff" }));
-  }, [ownerKey, cells]);
-  return (
-    <group>
-      {meshes.map((m) => (
-        <mesh key={m.f} geometry={m.geo}>
-          <meshBasicMaterial color={new THREE.Color(m.color).multiplyScalar(0.8)} side={THREE.DoubleSide} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-
 function Selection({ data, id }: { data: GameData; id: Id }) {
   const { cells } = useMap();
   const ref = useRef<THREE.MeshBasicMaterial>(null);

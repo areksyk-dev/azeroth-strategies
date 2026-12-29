@@ -77,6 +77,26 @@ export function MapMarkers({ data, state, engine, visible }: Props) {
 
   const colors = useMemo(() => new Map(data.scenario.factions.map((f) => [f.id, f.color])), [data.scenario]);
 
+  /** Where each realm's name stands: over the biggest cluster of its places in sight. */
+  const realms = () => {
+    const held = new Map<Id, Vec2[]>();
+    for (const { s } of places) {
+      const owner = state.cities[s.id]?.owner;
+      // A capital goes first, so that it wins between clusters of equal size.
+      if (owner && (visible.has(s.id) || owner === state.player)) held.set(owner, s.kind === "capital" ? [s.pos, ...(held.get(owner) ?? [])] : [...(held.get(owner) ?? []), s.pos]);
+    }
+    return [...held].map(([faction, spots]) => {
+      const around = (p: Vec2) => spots.filter((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 500);
+      const core = spots.map(around).reduce((a, b) => (b.length > a.length ? b : a));
+      return {
+        name: (data.scenario.factions.find((f) => f.id === faction)?.name ?? faction).toUpperCase(),
+        color: data.scenario.factions.find((f) => f.id === faction)?.color ?? "#fff",
+        pos: [core.reduce((sum, p) => sum + p[0], 0) / core.length, Math.min(...core.map((p) => p[1])) - 55] as Vec2,
+        size: core.length,
+      };
+    }).sort((a, b) => b.size - a.size);
+  };
+
   const yields = (s: SettlementDef): HTMLCanvasElement | null => {
     const built = new Set(state.cities[s.id]?.buildings ?? []);
     // A race's own building counts for the shared one it stands in for.
@@ -146,7 +166,20 @@ export function MapMarkers({ data, state, engine, visible }: Props) {
     ctx.textAlign = "center";
     ctx.lineJoin = "round";
 
-    // Lands first: from high up they are what the map is read by.
+    // Realms first, in their own colour lightened so it reads on any ground.
+    ctx.letterSpacing = "3px";
+    for (const realm of realms()) {
+      const at = project(realm.pos);
+      if (!at) continue;
+      ctx.font = `bold ${Math.round(THREE.MathUtils.clamp(12 + zoom * 8 + realm.size, 14, 24))}px ${FONT}`;
+      const w = ctx.measureText(realm.name).width, box: [number, number, number, number] = [at[0] - w / 2 - 6, at[1] - 12, w + 12, 24];
+      if (!free(...box)) continue;
+      boxes.push(box);
+      text(realm.name, at[0], at[1], `#${new THREE.Color(realm.color).lerp(new THREE.Color("#fff"), 0.45).getHexString()}`);
+    }
+    ctx.letterSpacing = "0px";
+
+    // Lands next: from high up they are what the map is read by.
     if (zoom < 0.75) {
       ctx.font = `${Math.round(THREE.MathUtils.clamp(11 + zoom * 16, 13, 22))}px ${FONT}`;
       ctx.letterSpacing = "2px";
