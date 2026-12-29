@@ -300,7 +300,7 @@ Do nowych arkuszy dołącz `public/maps2d/s_goldshire/map.webp` (styl) i `art-in
 |---|---|---|---|
 | [x] | `element-segmenty-lupek.png` | 9 | łączona zabudowa z łupkiem |
 | [x] | `element-segmenty-strzecha.png` | 9 | łączona zabudowa pod strzechą |
-| [ ] | `element-skromne-chaty.png` | 16 | skromne domy na obrzeża |
+| [x] | `element-skromne-chaty.png` | 16 | skromne domy na obrzeża |
 
 ### element-segmenty-lupek.png
 
