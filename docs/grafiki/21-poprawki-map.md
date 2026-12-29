@@ -25,7 +25,7 @@ Część arkuszy z [listy 20](20-elementy-map.md) wyszła źle: budynki widać z
 | [x] | `element-szopy-i-przybudowki.png` | 2, 3, 4, 6, 10, 11, 15, 16 | widać słupy, wejścia i rzeczy pod dachem od przodu |
 | [x] | `element-stragany.png` | 1, 2, 3, 4, 5, 6, 7, 8 | całe stragany narysowane od przodu |
 | [x] | `element-studnie-i-ozdoby.png` | 2, 4, 5, 6, 7, 8, 9 | pompa, pomnik, obelisk, drogowskaz i kapliczka stoją bokiem |
-| [ ] | `element-zagrody.png` | 3, 4, 8, 9 | wiata, kurnik, klatki i ule widać od przodu |
+| [x] | `element-zagrody.png` | 3, 4, 8, 9 | wiata, kurnik, klatki i ule widać od przodu |
 | [ ] | `element-domy-srednie.png` | 8 | suszące się zioła wiszą na stojaku widzianym od przodu |
 | [ ] | `element-domy-nietypowe.png` | 8 | szczyt domu ze ścianą, czaszką i skórami od przodu |
 | [ ] | `element-mury-obronne.png` | 4, 5 | palisada wygląda jak rząd pniaków |
