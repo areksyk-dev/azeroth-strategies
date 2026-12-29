@@ -2,6 +2,7 @@
   "races": [
     {
       "id": "human",
+      "terrain": {"favoured": ["plains", "farmland", "forest", "jungle", "enchanted"], "bonus": 0.1, "poor": ["mountains", "desert", "barren", "volcanic", "blasted", "snow"], "penalty": 0.12},
       "name": "Ludzie",
       "adjective": "ludzki",
       "color": "#2f5fa8",

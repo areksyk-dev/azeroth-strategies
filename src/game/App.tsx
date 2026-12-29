@@ -63,6 +63,9 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
   const [tradePartner, setTradePartner] = useState<Id>();
   const [mode, setMode] = useState<MapMode>("terrain");
+  /** Fog of war, with a switch among the map filters while the game is being tested. */
+  const [fog, setFog] = useState(() => { try { return localStorage.getItem("azeroth.fog") !== "off"; } catch { return true; } });
+  const changeFog = (on: boolean) => { setFog(on); try { localStorage.setItem("azeroth.fog", on ? "on" : "off"); } catch { /* private window */ } };
   const [focus, setFocus] = useState<CameraFocus | undefined>(() => {
     // The map opens over the realm its scenario was written for; anyone else is taken home.
     if (client.state.player === (data.scenario.originalPlayer ?? data.scenario.playerFaction)) return undefined;
@@ -294,6 +297,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
         state={state}
         engine={engine}
         mode={mode}
+        fog={fog}
         selected={selected}
         focus={focus}
         regional={regional}
@@ -358,7 +362,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
         <button type="button" className="btn" onClick={() => setUnitSelection([])}>Odznacz</button>
       </div>}
       <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnits={selectedUnits} onSelectUnit={focusUnit} />
-      {!regional && <MapModes mode={mode} onMode={setMode} />}
+      {!regional && <MapModes mode={mode} onMode={setMode} fog={fog} onFog={changeFog} />}
       {ctx && (
         <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} selectedUnits={selectedUnits} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
       )}

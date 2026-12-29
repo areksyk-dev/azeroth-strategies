@@ -61,7 +61,10 @@ function next() {
 scope.onmessage = ({ data }) => {
   if (data.type === "start") {
     loadSheets(data.base, data.lite).then(async ({ sheets, finish }) => {
-      painter = new InkPainter(buildScene(data.world, spriteSizes(sheets.index), new Set(data.lettered)), sheets);
+      const scene = buildScene(data.world, spriteSizes(sheets.index), new Set(data.lettered));
+      // Names of places and lands are drawn over the map by the markers, in white.
+      scene.letters = scene.letters.filter((l) => l.style === "water");
+      painter = new InkPainter(scene, sheets);
       scope.postMessage({ type: "ready" });
       if (!busy) next();
       await finish();

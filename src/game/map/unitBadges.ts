@@ -12,6 +12,9 @@ export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders" | "port" | 
 const DISC = "#0d1219";
 const GLYPH = "#f4ead2";
 const RAIDERS = "#c8262b";
+/** The player's own parties: their glyph glows green, as their ring does. */
+const OWN = "#46d878";
+const OWN_GLYPH = "#c4ffd6";
 
 const cache = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
 
@@ -63,7 +66,7 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
 
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.fillStyle = kind === "raiders" ? ring : GLYPH;
+  ctx.fillStyle = kind === "raiders" ? ring : color === OWN ? OWN_GLYPH : GLYPH;
   ctx.strokeStyle = ctx.fillStyle;
   if (kind === "army") shield(ctx, ring);
   else if (kind === "scout") spyglass(ctx);
