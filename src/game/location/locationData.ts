@@ -29,6 +29,8 @@ export interface LocationData {
   /** Hand-placed chimneys, fires and fountains (fx.json, optional). */
   fx?: string;
   painted: boolean;
+  /** canopy.webp and water.webp hold only where they are; their colours come from the map. */
+  maskLayers?: boolean;
   /** Release object URLs made for a drawn plan. */
   dispose?: () => void;
 }
@@ -39,9 +41,9 @@ export async function loadLocation(data: GameData, place: Id): Promise<LocationD
   try {
     const res = await fetch(`${base()}${place}/place.json`);
     if (res.ok && res.headers.get("content-type")?.includes("json")) {
-      const p = await res.json() as { view: LocationData["view"]; px: LocationData["px"]; centre: Vec2; resourceAnchors?: LocationData["resourceAnchors"]; routes: LocationRoute[] };
+      const p = await res.json() as { view: LocationData["view"]; px: LocationData["px"]; centre: Vec2; resourceAnchors?: LocationData["resourceAnchors"]; routes: LocationRoute[]; layers?: "mask" };
       const dir = `${base()}${place}/`;
-      return { place, view: p.view, px: p.px, centre: p.centre, resourceAnchors: p.resourceAnchors, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`, fx: `${dir}fx.json`, painted: true };
+      return { place, view: p.view, px: p.px, centre: p.centre, resourceAnchors: p.resourceAnchors, routes: p.routes, map: `${dir}map.webp`, canopy: `${dir}canopy.webp`, water: `${dir}water.webp`, walk: `${dir}walk.png`, fx: `${dir}fx.json`, painted: true, maskLayers: p.layers === "mask" };
     }
   } catch { /* no painting: draw the plan */ }
   return drawnLocation(data, place);

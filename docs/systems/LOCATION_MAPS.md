@@ -17,7 +17,8 @@ The simulation does not change: the view only shows where units are on their leg
    (0 blocked, 85 road, 170 open, 255 woods) and `place.json` (ways in traced along the painted roads).
    Needs numpy, opencv-python-headless, scikit-image. Keep `plan-meta.json` (the meta the painting used).
 4. Optional, by hand: `fx.json` in the same folder, picture pixels:
-   `{ "chimneys": [[x, y], ...], "fires": [[x, y, size], ...], "fountains": [[x, y, basin radius], ...] }`.
+   `{ "chimneys": [[x, y], ...], "fires": [[x, y, size], ...], "fountains": [[x, y, basin radius], ...],
+   "falls": [[lip x, lip y, foot x, foot y, width], ...] }`.
    A fire of size ≥ 0.8 is a camp fire (glow, embers, smoke); smaller is a glow only (a forge).
    About a third of the chimneys stay cold, chosen at random each time.
    `"people": { "walkers": 12, "work": [{ "kind": "farmer", "at": [x, y], "r": 14 }, ...] }` adds
@@ -37,6 +38,9 @@ python3 tools/mapgen/generate.py kit.pkl world.json public/maps2d [settlement id
 ```
 
 - The scale is Goldshire's: a picture covers 400 x 266 world units.
+- Maps are saved at the full painted size (3840 x 2560; Arek 2026-12-30). `canopy.webp` and
+  `water.webp` there are masks only (`"layers": "mask"` in place.json): the game cuts their colours out
+  of `map.webp`, so trees and water are as sharp as the ground. Textures are mipmapped.
 - Geography comes from the world data, so a change of roads or rivers there needs the maps regenerated.
 - What stands at a place (farm, mine, camp, village, ruin, landmark) is set per place in `places.py`.
 - The same place always comes out the same (the random seed is its id).
@@ -107,7 +111,8 @@ gusts, its crown is split into 5 to 7 boughs round the trunk swinging at their o
 trunk not at all), gusts roll across the map in one wind direction, and the leaves flutter a little. Water: wavelets moving
 with the wind, two crossing swells, lighter crests and small twinkling glints. Both are GLSL filters
 working in picture pixels (they get the camera), so zooming does not change the motion. Smoke drifts
-with the same wind.
+with the same wind. Waterfalls (`falls`) get falling streaks, foam and rings; small flocks of birds
+with their shadows cross the map now and then (`birds.ts`).
 On entry the full painting fits between the interface panels. The wheel zooms in for detail; zooming out past the full picture returns to the world map. `#podregion=<region id>`
 opens a subregion straight away.
 

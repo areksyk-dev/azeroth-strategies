@@ -28,6 +28,8 @@ export interface PlaceFx {
   fires?: [number, number, number][];
   /** Fountains: [x, y, basin radius]. */
   fountains?: [number, number, number][];
+  /** Waterfalls: [x of the lip, y of the lip, x of the foot, y of the foot, width]. */
+  falls?: [number, number, number, number, number][];
   /** Villagers (people.ts). */
   people?: PeopleFx;
 }
@@ -131,11 +133,11 @@ void main(void) {
   vec2 w = vWorld;
   float t = uTime;
   // Wavelets moving with the wind, and two slow swells crossing each other. Kept gentle (Arek 2026-12-08: "a bit more delicate").
-  vec2 drift = uWind * t * 4.0;
+  vec2 drift = uWind * t * 6.0;
   float n1 = vnoise((w - drift) / 11.0);
   float n2 = vnoise((w - drift * 0.7) / 7.0 + 31.0);
   float swell = 0.5 * sin(dot(w, vec2(0.09, 0.035)) - t * 1.4) + 0.5 * sin(dot(w, vec2(-0.03, 0.08)) - t * 1.0);
-  vec2 off = vec2(n1 - 0.5, n2 - 0.5) * 1.6 + vec2(swell * 0.4, swell * 0.25);
+  vec2 off = vec2(n1 - 0.5, n2 - 0.5) * 1.6 + vec2(swell * 0.6, swell * 0.38);
   vec4 c = texture(uTexture, vTextureCoord - off * uCam.z * uInputSize.zw);
   // Lighter crests, darker troughs.
   c.rgb *= 0.96 + 0.06 * (swell * 0.5 + 0.5) + (n1 - 0.5) * 0.04;
@@ -143,7 +145,9 @@ void main(void) {
   // Small and soft, only where a bright patch of the surface and a crest meet, twinkling.
   float g = vnoise((w - drift * 1.3) / 1.6) * vnoise((w + drift) / 2.3 + 17.0) * vnoise(w / 30.0 + t * 0.1);
   float glint = smoothstep(0.22, 0.4, g) * (0.5 + 0.5 * sin(t * 4.0 + n1 * 20.0));
-  c.rgb += vec3(0.9, 0.97, 1.0) * glint * 0.16 * c.a;
+  c.rgb += vec3(0.9, 0.97, 1.0) * glint * 0.2 * c.a;
+  float fleck = vnoise((w - drift * 2.2) * vec2(0.22, 0.55)) * vnoise((w - drift * 1.6) / 17.0 + 5.0);
+  c.rgb += vec3(0.75, 0.86, 0.9) * smoothstep(0.42, 0.66, fleck) * 0.14 * c.a;
   finalColor = c;
 }`;
 
@@ -191,6 +195,7 @@ export class PointEffects {
   private readonly emitters: { p: Vec2; every: number; next: number; heavy: boolean }[] = [];
   private readonly fires: [number, number, number][];
   private readonly fountains: [number, number, number][];
+  private readonly falls: NonNullable<PlaceFx["falls"]>;
   private readonly sparks: { x: number; y: number; vx: number; vy: number; age: number; life: number }[] = [];
   private readonly puffTex: Texture;
 
@@ -200,6 +205,7 @@ export class PointEffects {
     this.under.addChild(this.water, this.glow);
     this.fires = fx.fires ?? [];
     this.fountains = fx.fountains ?? [];
+    this.falls = fx.falls ?? [];
     // Not every house has its fire lit; the ones that do smoke at their own pace.
     for (const p of fx.chimneys ?? []) {
       if (Math.random() < 0.3) continue;
@@ -265,8 +271,33 @@ export class PointEffects {
       this.glow.circle(sp.x, sp.y, 0.7).fill({ color: 0xffc060, alpha: 0.9 * (1 - sp.age / sp.life) });
     }
 
-    // Fountains: rings spreading over the basin, the jet sparkling, drops falling back.
     this.water.clear();
+    // Waterfalls: white streaks racing down, foam boiling at the foot, rings running out into the pool.
+    for (const [x0, y0, x1, y1, width] of this.falls) {
+      const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      for (let k = 0; k < 46; k++) {
+        const lane = (((k * 0.618) % 1) - 0.5) * width;
+        const ph = (time * (0.9 + (k % 5) * 0.13) + k * 0.377) % 1;
+        const fall = ph * ph * 0.5 + ph * 0.5; // gathering speed
+        const x = x0 + dx * fall + nx * lane * (0.5 + fall * 0.6), y = y0 + dy * fall + ny * lane * (0.5 + fall * 0.6);
+        this.water.moveTo(x, y).lineTo(x + (dx / len) * (2 + fall * 4), y + (dy / len) * (2 + fall * 4))
+          .stroke({ width: 0.9, color: 0xf2fbff, alpha: 0.75 * Math.sin(ph * Math.PI) });
+      }
+      for (let k = 0; k < 22; k++) {
+        const ph = (time * 1.1 + k * 0.29) % 1;
+        const a = k * 2.4;
+        const r = width * (0.15 + ph * 0.45);
+        this.water.circle(x1 + Math.cos(a) * r, y1 + Math.sin(a) * r * 0.45 - Math.sin(ph * Math.PI) * 2, 0.8 + ph * 1.4)
+          .fill({ color: 0xffffff, alpha: 0.6 * (1 - ph) });
+      }
+      for (let k = 0; k < 3; k++) {
+        const ph = (time * 0.35 + k / 3) % 1;
+        this.water.ellipse(x1, y1 + 4, width * (0.4 + ph * 0.8), width * (0.2 + ph * 0.45)).stroke({ width: 0.7, color: 0xe8f6ff, alpha: 0.4 * (1 - ph) });
+      }
+    }
+
+    // Fountains: rings spreading over the basin, the jet sparkling, drops falling back.
     for (const [x, y, r] of this.fountains) {
       for (let k = 0; k < 3; k++) {
         const ph = ((time * 0.45 + k / 3) % 1);
