@@ -11,6 +11,7 @@
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
+import { drifts, dust, dustTile, GRADE, mistTile, moodOf, shadowTile } from "../atmosphere";
 import { loadPeople, Villagers } from "./people";
 import { loadPartySprites } from "./partySprites";
 import { partyRoles, type PartyMotion } from "./partySpriteFormat";
@@ -58,7 +59,7 @@ export function LocationView(props: Props) {
   const { data, place } = props;
   const zone = data.world.areas?.find((a) => a.id === props.region.area)?.name.toLowerCase() ?? "";
   const [loc, setLoc] = useState<LocationData | null>(null);
-  const [weather, setWeather] = useState<Weather>(zone === "duskwood" ? "fog" : "clear");
+  const [weather, setWeather] = useState<Weather>("clear");
   useEffect(() => {
     let live = true, made: LocationData | null = null;
     loadLocation(data, place).then((l) => { made = l; if (live) setLoc(l); else l.dispose?.(); });
@@ -107,6 +108,9 @@ function LocationScene(props: Live) {
       if (destroyed) { app.destroy(true); return; }
       started = true;
       el.appendChild(app.canvas);
+      // The zone's colours over everything on the canvas, soldiers too (atmosphere.ts).
+      const mood = moodOf(props.data, loc.place);
+      if (mood) app.canvas.style.filter = GRADE[mood];
       const [pw, ph] = loc.px;
       const [mapTex, canopyTex, waterTex, walk, fx] = await Promise.all([texture(loc.map), loc.canopy ? texture(loc.canopy) : null, loc.water ? texture(loc.water) : null, loc.walk ? pixels(loc.walk) : null, loc.fx ? placeFx(loc.fx) : ({} as PlaceFx)]);
       const groundAt = (x: number, y: number) => {
@@ -171,6 +175,21 @@ function LocationScene(props: Live) {
       const fog2 = new TilingSprite({ texture: fogTexture(), width: pw, height: ph });
       fog2.tileScale.set(1.7);
       world.addChild(fog, fog2);
+      // Cloud shadows or mist over the zone, and Westfall's dust.
+      const tiles = new Map<string, Texture>();
+      const sheets2 = (mood ? drifts(mood, 0, pw) : []).map((d) => {
+        let tile = tiles.get(d.kind);
+        if (!tile) tiles.set(d.kind, (tile = Texture.from(d.kind === "mist" ? mistTile() : shadowTile())));
+        const sheet = new TilingSprite({ texture: tile, width: pw, height: ph });
+        sheet.tileScale.set(d.scale);
+        sheet.alpha = d.alpha;
+        world.addChild(sheet);
+        return sheet;
+      });
+      const dustLayer = new Container();
+      world.addChild(dustLayer);
+      const dustTex = mood === "westfall" ? Texture.from(dustTile()) : null;
+      const motes: Sprite[] = [];
 
       // --- Screen (weather) ---
       const tint = new Graphics();
@@ -279,6 +298,19 @@ function LocationScene(props: Live) {
         world.scale.set(cam.s);
         world.position.set(cam.x, cam.y);
         for (const f of shaders) f.update(time, cam);
+        if (mood) drifts(mood, time, pw).forEach((d, i) => sheets2[i].tilePosition.set(d.x, d.y));
+        if (dustTex) {
+          const puffs = dust(time, pw, ph);
+          while (motes.length < puffs.length) { const s = new Sprite(dustTex); s.anchor.set(0.5); motes.push(dustLayer.addChild(s)); }
+          motes.forEach((s, i) => {
+            const q = puffs[i];
+            s.visible = !!q;
+            if (!q) return;
+            s.position.set(q.x, q.y);
+            s.width = s.height = q.r * 2;
+            s.alpha = q.alpha;
+          });
+        }
         points.update(time, tk.deltaMS / 1000);
 
         // Soldiers.

@@ -4,6 +4,7 @@ import { buildField, type Field } from "../../core/battle/field";
 import { siteFor } from "../../core/battle/places";
 import type { Engine } from "../../core/sim/engine";
 import { leaderRank } from "../../core/sim/leaders";
+import { moodOf } from "../atmosphere";
 import { BattleView, type BattleArmy } from "./BattleView";
 
 const SAMPLE_PLAYER = ["footmen", "footmen", "longbow_company", "mounted_patrol", "field_mages", "field_priests"];
@@ -39,5 +40,5 @@ export function TestBattle({ data, engine, city = "s_goldshire", onClose }: { da
   };
   const enemy: BattleArmy = { faction: foe.id, name: foe.name, color: foe.color, companies: pick("wrog") ?? SAMPLE_ENEMY.map(byId) };
   if (!field) return null;
-  return <BattleView field={field} title={`Bitwa pod ${field.site.name}`} player={player} enemy={enemy} edges={["W", "E"]} playerAttacks seed={engine.state.tick + 1} onClose={onClose} />;
+  return <BattleView field={field} mood={moodOf(data, city)} title={`Bitwa pod ${field.site.name}`} player={player} enemy={enemy} edges={["W", "E"]} playerAttacks seed={engine.state.tick + 1} onClose={onClose} />;
 }

@@ -91,3 +91,10 @@ working in picture pixels (they get the camera), so zooming does not change the 
 with the same wind.
 On entry the full painting fits between the interface panels. The wheel zooms in for detail; zooming out past the full picture returns to the world map. `#podregion=<region id>`
 opens a subregion straight away.
+
+## Zone atmosphere (Arek 2026-12-29)
+
+`src/game/atmosphere.ts` gives a zone its own air on the location map and on battlefields: Westfall
+is yellow with cloud shadows and blowing dust, Duskwood grey with drifting mist. The colour grade is
+a CSS filter on the drawing canvas, so it covers soldiers as well as the land. Zones without an entry
+look as painted. Raid halls have none.

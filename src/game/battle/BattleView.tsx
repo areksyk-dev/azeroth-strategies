@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CompanyDef, Id } from "../../core/data/types";
 import type { Field } from "../../core/battle/field";
+import type { Mood } from "../atmosphere";
 import { armyPower, formatPower, profileOf, isRanged } from "../../core/battle/profiles";
 import {
   STATE_CODE, TICKS_PER_DAY, autoDeploy, deploymentInfo, effectiveRange, runBattle,
@@ -31,8 +32,10 @@ const ROLE_NAME: Record<CompanyDef["role"], string> = { infantry: "piechota", ra
 /** Factions whose troops are drawn as hooded outlaws. */
 export const OUTLAW = /bandit|defias|outlaw/i;
 
-export function BattleView({ field, title, player, enemy, edges, playerAttacks, seed, onClose, onFight, replay }: {
+export function BattleView({ field, mood, title, player, enemy, edges, playerAttacks, seed, onClose, onFight, replay }: {
   field: Field;
+  /** The look of the zone the field lies in. */
+  mood?: Mood | null;
   title: string;
   player: BattleArmy;
   enemy: BattleArmy;
@@ -172,7 +175,7 @@ export function BattleView({ field, title, player, enemy, edges, playerAttacks, 
 
   return (
     <div className="battle-view">
-      <TopDownBattle field={field} regs={regs} result={result} play={play} own={own} edges={edges} rings={rings}
+      <TopDownBattle field={field} mood={mood} regs={regs} result={result} play={play} own={own} edges={edges} rings={rings}
         placements={dragged ? all.map((p, i) => (i === drag ? dragged : p)) : all}
         onPoint={onPoint} onHover={setHover}
         onGrab={(i) => { busy.current = true; setDrag(i); setPreview({ p: places[i], info: info(i, places[i]) }); }} />
