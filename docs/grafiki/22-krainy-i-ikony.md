@@ -27,7 +27,7 @@ Część budynków program przebarwia sam z obrazów Elwynn. Poniższe arkusze i
 | [x] | `element-westfall-domy.png` | Westfall: wiejskie chaty pod strzechą |
 | [x] | `element-westfall-pola.png` | Westfall: snopki, bele i gospodarstwo |
 | [x] | `element-duskwood-domy.png` | Duskwood: domy o ciemnych, stromych dachach |
-| [ ] | `element-duskwood-detale.png` | Duskwood: latarnie, groby i mroczne detale |
+| [x] | `element-duskwood-detale.png` | Duskwood: latarnie, groby i mroczne detale |
 
 ## Ikoniczne miejsca (muszą mieć unikalną formę)
 
