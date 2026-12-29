@@ -24,6 +24,24 @@ The simulation does not change: the view only shows where units are on their leg
    villagers (`people.ts`): walkers stroll the ways in near the centre, workers stay at their spot
    (radius `r`). Kinds: farmer, peasant_woman, townsman, baker, merchant, boy.
 
+## Generated places (Elwynn, Westfall, Duskwood)
+
+`tools/mapgen` composes a map from Arek's painted elements (`art-inbox/`) for every subregion of the
+three zones except Goldshire (his painting) and Stormwind (drawn plan):
+
+```
+python3 tools/mapgen/kit.py kit.pkl                      # cuts the element sheets
+npx -y tsx tools/mapgen/world.ts world.json              # roads, water, ridges from the world map
+python3 tools/mapgen/generate.py kit.pkl world.json public/maps2d [settlement ids]
+```
+
+- The scale is Goldshire's: a picture covers 400 x 266 world units.
+- Geography comes from the world data, so a change of roads or rivers there needs the maps regenerated.
+- What stands at a place (farm, mine, camp, village, ruin, landmark) is set per place in `places.py`.
+- The same place always comes out the same (the random seed is its id).
+- The game still adds Westfall's and Duskwood's colour (`atmosphere.ts`), so the maps are painted gently.
+- A place Arek paints himself replaces its folder; remove it from `places.py` then.
+
 ## Villagers (Arek 2026-12-08)
 
 The shared atlas `public/maps2d/people/villagers.webp` has 96 px cells. Its three columns
