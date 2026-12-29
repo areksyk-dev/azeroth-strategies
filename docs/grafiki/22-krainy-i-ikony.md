@@ -35,7 +35,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 
 | Zrobione | Kraina | Miejsce | Plik |
 |---|---|---|---|
-| [ ] | Elwynn | Stormwind Harbor | `s_stormwind_harbor.png` |
+| [x] | Elwynn | Stormwind Harbor | `s_stormwind_harbor.png` |
 | [ ] | Elwynn | Valley of Heroes | `s_valley_of_heroes.png` |
 | [ ] | Elwynn | Northshire Abbey | `s_abbey.png` |
 | [ ] | Elwynn | Goldshire: gospoda | `s_goldshire.png` |
