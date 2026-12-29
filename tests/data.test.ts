@@ -206,7 +206,7 @@ describe("Stranglethorn Vale", () => {
     player.surveyed.push(scout.at);
     expect(engine.pointsOfInterest(faction, "s_vile_reef")).toEqual([]);
     expect(engine.apply({ type: "survey", faction, city: "s_vile_reef", unit: scout.id }).ok).toBe(true);
-    engine.run(160);
+    engine.run(240); // the sea crossing and then 120 days of survey
     expect(engine.isSurveyed(faction, "s_vile_reef")).toBe(true);
     expect(player.resources.goods).toBe(8);
     expect(engine.availableBuildings(faction, "s_booty_bay").map((b) => b.id)).not.toContain("booty_bay_warehouse");
