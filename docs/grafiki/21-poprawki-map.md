@@ -298,7 +298,7 @@ Do nowych arkuszy dołącz `public/maps2d/s_goldshire/map.webp` (styl) i `art-in
 
 | Zrobione | Arkusz | Elementów | Co to |
 |---|---|---|---|
-| [ ] | `element-segmenty-lupek.png` | 9 | łączona zabudowa z łupkiem |
+| [x] | `element-segmenty-lupek.png` | 9 | łączona zabudowa z łupkiem |
 | [ ] | `element-segmenty-strzecha.png` | 9 | łączona zabudowa pod strzechą |
 | [ ] | `element-skromne-chaty.png` | 16 | skromne domy na obrzeża |
 
