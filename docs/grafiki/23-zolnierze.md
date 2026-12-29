@@ -126,7 +126,7 @@ Painted fantasy strategy game sprite sheet, camera STRICTLY straight overhead (t
 |---|---|---|
 | [x] | `bolt_thrower.png` | Balista |
 | [x] | `trebuchet.png` | Trebusz |
-| [ ] | `fieldgun.png` | Działo polowe |
+| [x] | `fieldgun.png` | Działo polowe |
 | [ ] | `mortar.png` | Moździerz |
 
 ### bolt_thrower.png
