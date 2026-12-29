@@ -58,7 +58,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 | [x] | Duskwood | Raven Hill | `s_raven_hill.png` |
 | [x] | Duskwood | Raven Hill Cemetery | `s_raven_cemetery.png` |
 | [x] | Duskwood | Tranquil Gardens | `s_tranquil_gardens.png` |
-| [ ] | Duskwood | Manor Mistmantle | `s_manor_mistmantle.png` |
+| [x] | Duskwood | Manor Mistmantle | `s_manor_mistmantle.png` |
 | [ ] | Duskwood | Twilight Grove | `s_twilight_grove.png` |
 | [ ] | Duskwood | Vul'Gol Ogre Mound | `s_vulgol_ogre_mound.png` |
 | [ ] | Duskwood | Forlorn Rowe | `s_forlorn_rowe.png` |
