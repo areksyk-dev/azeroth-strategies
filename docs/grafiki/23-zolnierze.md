@@ -158,7 +158,7 @@ Painted fantasy strategy game sprite sheet, camera STRICTLY straight overhead (t
 | Zrobione | Plik | Co to |
 |---|---|---|
 | [x] | `bandit.png` | Bandyci (Defias) |
-| [ ] | `wolf.png` | Wilki |
+| [x] | `wolf.png` | Wilki |
 | [ ] | `skeleton.png` | Nieumarli |
 | [ ] | `kobold.png` | Koboldy |
 | [ ] | `gnoll.png` | Gnolle |
