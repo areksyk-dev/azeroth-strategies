@@ -28,7 +28,7 @@ Część arkuszy z [listy 20](20-elementy-map.md) wyszła źle: budynki widać z
 | [x] | `element-zagrody.png` | 3, 4, 8, 9 | wiata, kurnik, klatki i ule widać od przodu |
 | [x] | `element-domy-srednie.png` | 8 | suszące się zioła wiszą na stojaku widzianym od przodu |
 | [x] | `element-domy-nietypowe.png` | 8 | szczyt domu ze ścianą, czaszką i skórami od przodu |
-| [ ] | `element-mury-obronne.png` | 4, 5 | palisada wygląda jak rząd pniaków |
+| [x] | `element-mury-obronne.png` | 4, 5 | palisada wygląda jak rząd pniaków |
 | [ ] | `element-ploty-drewniane.png` | wszystkie | płoty wyszły jak cienkie, krótkie patyki |
 | [ ] | `element-bramy.png` | wszystkie | bramy wyszły jak gołe pręty |
 
