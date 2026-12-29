@@ -56,25 +56,49 @@
 .deep-options button b, .deep-options button small { display: block; }
 .deep-options button small { margin-top: 2px; font-weight: normal; opacity: .85; }
 
-.start-screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: clamp(12px, 3vh, 40px) 20px 16px;
+.start-screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: clamp(8px, 1.6vh, 28px) 16px 12px;
   background: radial-gradient(circle at 50% -10%, #4a3a2c, #17120f 70%); color: #f0dfbf; }
 .start-screen header { text-align: center; }
-.start-screen h1 { margin: 0 0 6px; font-size: 34px; font-weight: normal; color: #ffdfa8; }
-.start-screen header p { margin: 0; color: #cbb891; }
-.start-races { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 22px; width: min(1240px, 100%); min-height: 0; overflow: auto; padding: 8px; }
-.start-race { position: relative; display: flex; flex-direction: column; padding: 8px; text-align: left; font: inherit; color: inherit; cursor: pointer; opacity: .8; transition: opacity .15s; }
-.start-race:hover, .start-race[aria-checked="true"] { opacity: 1; }
-.start-race[aria-checked="true"] { outline: 3px solid #ffcf73; outline-offset: 3px; }
-.start-crest { display: block; width: 100%; height: clamp(90px, 21vh, 230px); flex: none; }
-.start-race-body { display: flex; flex: 1; flex-direction: column; gap: 9px; padding: 16px 20px; color: #3f2817; line-height: 1.4; }
-.start-race-name { font-size: 25px; color: #4a2610; line-height: 1; }
-.start-race-seat { font-size: 13px; color: #6f5030; }
-.start-race-body ul { margin: 0; padding-left: 18px; }
-.start-race-body .bonus-list { padding: 0; }
-.start-bonuses { display: grid; gap: 6px; margin-top: auto; }
-.start-screen footer { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.start-go { padding: 12px 30px; font-size: 18px; }
-.start-screen footer .btn { width: auto; }
+.start-screen h1 { margin: 0 0 2px; font-size: 30px; font-weight: normal; color: #ffdfa8; }
+.start-screen header p { margin: 0; font-size: 15px; color: #e6d3ac; }
+/* Every card shares the same six rows, so a segment sits at the same height for every race. */
+.start-races { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); grid-auto-rows: max-content; align-content: start; column-gap: 14px;
+  width: min(1780px, 100%); min-height: 0; overflow: auto; padding: 8px; }
+.start-race { grid-row: span 6; display: grid; grid-template-rows: subgrid; row-gap: 8px; align-content: start; margin-bottom: 14px; padding: 8px;
+  text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.start-race:hover { filter: brightness(1.12); }
+.start-race[aria-checked="true"] { outline: 3px solid #ffcf73; outline-offset: 2px; }
+.start-banner { position: sticky; top: -8px; z-index: 2; display: block; overflow: hidden; background: var(--wood-1); border-bottom: 4px solid var(--race); }
+.start-crest { display: block; width: 100%; height: clamp(84px, 13vh, 170px); }
+img.start-crest { object-fit: cover; }
+span.start-crest { overflow: hidden; }
+.start-crest > svg { display: block; width: 100%; height: 100%; }
+.start-title { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 1px; padding: 22px 12px 6px;
+  background: linear-gradient(transparent, rgba(10, 6, 4, .92) 55%); text-shadow: 0 1px 3px #000; }
+.start-race-name { font-size: 27px; line-height: 1.1; color: #fff0cf; }
+.start-race-seat { font-size: 13px; color: #ecdab4; }
+.start-chosen { position: absolute; top: 8px; right: 8px; padding: 2px 10px; font-size: 13px; color: #2c1a05; background: #ffcf73; border-radius: 3px; }
+.start-seg { display: flex; flex-direction: column; gap: 6px; padding: 9px 11px; font-size: 14px; line-height: 1.35; color: #f1e4c8;
+  background: rgba(10, 7, 5, .55); border: 1px solid rgba(200, 160, 100, .3); border-radius: 5px; }
+.start-seg-title { padding-bottom: 4px; font-size: 16px; color: #ffd48a; border-bottom: 1px solid rgba(200, 160, 100, .3); }
+.start-seg[data-tone="good"] { border-left: 4px solid #7fc258; }
+.start-seg[data-tone="bad"] { border-left: 4px solid #e0624a; }
+.start-intro > b { font-size: 15px; color: #ffe6b4; }
+.start-points { display: grid; gap: 5px; }
+.start-points > span { position: relative; padding-left: 14px; }
+.start-points > span::before { content: ""; position: absolute; left: 1px; top: .48em; width: 6px; height: 6px; transform: rotate(45deg); background: #d4a73c; }
+.start-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.start-chip { padding: 2px 8px; font-size: 13px; border-radius: 3px; }
+.start-seg[data-tone="good"] .start-chip { background: #25421a; }
+.start-seg[data-tone="bad"] .start-chip { background: #4d1e16; }
+.start-seg[data-tone="good"] .start-chip b { color: #b9f08f; }
+.start-seg[data-tone="bad"] .start-chip b { color: #ffad9a; }
+.start-land { display: grid; gap: 1px; font-size: 13px; }
+.start-land[data-tone="good"] b { color: #b9f08f; }
+.start-land[data-tone="bad"] b { color: #ffad9a; }
+.start-screen footer { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+.start-go { padding: 10px 30px; font-size: 18px; }
+.start-screen footer .btn { width: auto; margin: 0; }
 
 /* A people with raw materials of its own has two more stores to show: a tighter ledger keeps them all in sight. */
 .game .resource-list:has(.res:nth-child(15)) .res { column-gap: 3px; padding: 1px 3px; }
@@ -84,8 +108,6 @@
 
 .research-art-fallback { background: radial-gradient(circle, #4a3a2c, #1c1614 75%); }
 .research-art-fallback svg { width: 42%; height: 42%; }
-img.start-crest { object-fit: cover; }
-
 /* Humans: the estates, Parliament and town charters. */
 .estate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 9px; }
 .estate-card { border-top: 4px solid var(--estate); }
@@ -112,8 +134,6 @@ img.start-crest { object-fit: cover; }
 .charter span { font-size: 12.5px; }
 
 /* Orcs and tauren: meters with bands, trophies, the wheel of the year and totems. */
-span.start-crest { overflow: hidden; }
-.start-crest > svg { display: block; width: 100%; height: 100%; }
 .band-meter { position: relative; margin: 6px 0 16px; }
 .band-meter > div { display: flex; height: 26px; border: 1px solid #1c120b; border-radius: 4px; overflow: hidden; }
 .band-meter span { display: grid; place-items: center; overflow: hidden; color: #fff3dc; font-size: 12px; white-space: nowrap; text-shadow: 0 1px 2px #000; opacity: .5; }
@@ -156,11 +176,3 @@ span.start-crest { overflow: hidden; }
 .totem-circle span[data-felt="true"] { opacity: 1; background: var(--element); }
 .totem-circle[data-full="true"] b { color: #ffdf8c; }
 @media (max-width: 900px) { .meter-now { grid-template-columns: minmax(0, 1fr); } .deed-list ul { columns: 1; } }
-/* Four peoples side by side on a wide screen. */
-@media (min-width: 1400px) {
-  .start-races:has(.start-race:nth-child(3)) { width: min(1780px, 100%); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-  .start-races:has(.start-race:nth-child(3)) .start-crest { height: clamp(80px, 15vh, 190px); }
-  .start-races:has(.start-race:nth-child(3)) .start-race-body { padding: 12px 14px; gap: 7px; font-size: 14px; line-height: 1.3; }
-  .start-races:has(.start-race:nth-child(3)) .bonus-list { font-size: 11.5px; gap: 3px; }
-  .start-races:has(.start-race:nth-child(3)) .bonus-list li { padding: 1px 5px; }
-}
