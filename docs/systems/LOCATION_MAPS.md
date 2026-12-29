@@ -27,7 +27,8 @@ The simulation does not change: the view only shows where units are on their leg
 ## Generated places (Elwynn, Westfall, Duskwood)
 
 `tools/mapgen` composes a map from Arek's painted elements (`art-inbox/`) for every subregion of the
-three zones except Goldshire (his painting) and Stormwind (drawn plan):
+three zones except Goldshire (his painting). Stormwind City has its own layout in `tools/mapgen/stormwind.py`
+(`python3 tools/mapgen/stormwind.py kit.pkl world.json public/maps2d`):
 
 ```
 python3 tools/mapgen/kit.py kit.pkl                      # cuts the element sheets

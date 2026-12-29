@@ -1,10 +1,10 @@
 {
  "harbors": {
-  "s_stormwind_harbor": {
+  "s_stormwind": {
    "size": 2,
    "dock": [
-    -3.6,
-    13.5
+    -218.1,
+    -28.5
    ]
   },
   "s_westfall_lighthouse": {

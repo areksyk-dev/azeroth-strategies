@@ -14,10 +14,8 @@ def P(kind, **more):
 
 PLACES = {
     # ---------- Elwynn ----------
-    "s_stormwind_harbor": P("site", icon=("s_stormwind_harbor", 380), sea="west"),
     "s_stonemasons_quarry": P("quarry", rocky=.55),
     "s_stormwind_mountains": P("mine", rocky=.75, folk="human"),
-    "s_valley_of_heroes": P("site", icon=("s_valley_of_heroes", 300), moat=True),
     "s_westridge": P("village", houses=9),
     "s_northshire": P("village", houses=12, crop="vineyard"),
     "s_abbey": P("temple", icon=("s_abbey", 200), crop="vineyard"),

@@ -70,6 +70,7 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
       state.factionOrder.push(id);
     }
   }
+  mergeRetiredPlaces(state, data);
   // Reconcile with the current world: drop removed cities, add new ones as unheld.
   for (const id of Object.keys(state.cities)) if (!data.world.settlements.some((s) => s.id === id)) delete state.cities[id];
   for (const s of data.world.settlements) if (!state.cities[s.id]) state.cities[s.id] = { owner: null, level: 0, pop: 0, buildings: [] };
@@ -115,6 +116,39 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   state.unitDaysFactor = travelFactor;
   state.worldDataVersion = data.world.dataVersion;
   return { state, warnings };
+}
+
+/** Places that have become part of a bigger town. */
+const RETIRED_PLACES: Readonly<Record<string, string>> = { s_stormwind_harbor: "s_stormwind", s_valley_of_heroes: "s_stormwind" };
+
+/** Moves everything a save holds about a retired place (buildings, parties, ships) to the town that absorbed it. */
+function mergeRetiredPlaces(state: any, data: GameData) {
+  const gone = Object.keys(RETIRED_PLACES).filter((id) => state.cities[id] && !data.world.settlements.some((s) => s.id === id));
+  if (!gone.length) return;
+  for (const id of gone) {
+    const from: CityState = state.cities[id], to: CityState | undefined = state.cities[RETIRED_PLACES[id]];
+    delete state.cities[id];
+    if (!to || (!to.owner && from.owner)) state.cities[RETIRED_PLACES[id]] = from;
+    else if (from.owner === to.owner) to.buildings.push(...from.buildings.filter((b) => !to.buildings.includes(b)));
+  }
+  // Every other mention, as a value or as a key, now names the town.
+  const rename = (value: any): any => {
+    if (typeof value === "string") return gone.includes(value) ? RETIRED_PLACES[value] : value;
+    if (Array.isArray(value)) return value.map(rename);
+    if (!value || typeof value !== "object") return value;
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      const name = gone.includes(key) ? RETIRED_PLACES[key] : key;
+      if (name === key || !(name in value)) out[name] = rename(item);
+    }
+    return out;
+  };
+  for (const key of Object.keys(state)) state[key] = rename(state[key]);
+  // A march between two parts of the town is over.
+  for (const unit of state.units ?? []) {
+    if (unit.leg && unit.leg.from === unit.leg.to) delete unit.leg;
+    if (unit.route) unit.route = unit.route.filter((city: string, i: number) => city !== (i ? unit.route[i - 1] : unit.leg?.to ?? unit.at));
+  }
 }
 
 /** Adds the realms and towns of the continents the save does not know, as they are at the start of a campaign. */

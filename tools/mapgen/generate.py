@@ -1634,7 +1634,7 @@ class Scene:
         folder = os.path.join(out, s.place)
         os.makedirs(folder, exist_ok=True)
         px = (1536, 1024)                  # the picture's own coordinates in the game
-        small = cv2.resize(M.img, (1920, 1280), interpolation=cv2.INTER_AREA)
+        small = cv2.resize(M.img, getattr(s, "map_size", (1920, 1280)), interpolation=cv2.INTER_AREA)
         cv2.imwrite(f"{folder}/map.webp", small, [cv2.IMWRITE_WEBP_QUALITY, 78])
         base = cv2.resize(M.img, px, interpolation=cv2.INTER_AREA)
         canopy = cv2.resize(M.canopy, px, interpolation=cv2.INTER_AREA)
