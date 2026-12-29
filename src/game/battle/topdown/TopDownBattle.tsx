@@ -5,6 +5,7 @@ import type { CompanyDef } from "../../../core/data/types";
 import { canvasAtmosphere, GRADE, type Mood } from "../../atmosphere";
 import { Crowd, SIZE, type Effect, type Kind } from "./crowd";
 import { fieldArt, type FieldArt } from "./paintField";
+import { painted } from "./painted";
 import { TEAMS, soft, sprites, type Team } from "./sprites";
 
 /** One company on the field, as the view needs it. */
@@ -190,7 +191,8 @@ export function TopDownBattle(props: Props) {
         dg.save(); dg.translate(e.x * DS, e.y * DS);
         dg.fillStyle = "rgba(70,14,6,.34)"; dg.beginPath(); dg.ellipse(0, 0, z * DS * 0.22, z * DS * 0.16, Math.random() * 3, 0, TAU); dg.fill();
         dg.rotate(e.dir + Math.PI + (Math.random() - 0.5)); dg.globalAlpha = 0.66;
-        dg.drawImage(sprites(kind, teamOf(e.g))[4][1], (-z * DS) / 2, (-z * DS) / 2, z * DS, z * DS);
+        const art = c.kind === "siege" ? null : painted(live.current.regs[e.g].company.id, teamOf(e.g));
+        dg.drawImage((art ? art[Math.floor(Math.random() * art.length)] : sprites(kind, teamOf(e.g)))[4][1], (-z * DS) / 2, (-z * DS) / 2, z * DS, z * DS);
         dg.restore();
       } else if (e.kind === "spark") sparks(e.x, e.y, 3, "#fff0b8", 16);
       else if (e.kind === "dust") puff(PUFF.dust, e.x, e.y, 2 + Math.random() * 3, 0.8 + Math.random() * 0.8, false, 0.8);
@@ -313,7 +315,8 @@ export function TopDownBattle(props: Props) {
         for (const [n, m] of co.men.entries()) {
           if (!m.alive || m.left) continue;
           const kind: Kind = co.kind === "siege" && n >= engines ? "inf" : co.kind;
-          const pics = sprites(kind, teamOf(i)), art = SIZE[kind].art, lod = s * D * art > 30 ? 1 : 0;
+          const men = co.kind === "siege" ? null : painted(p.regs[i].company.id, teamOf(i));
+          const pics = men ? men[n % men.length] : sprites(kind, teamOf(i)), art = SIZE[kind].art, lod = s * D * art > 30 ? 1 : 0;
           const moved = Math.hypot(m.vx, m.vy) > 0.8;
           const f = m.pose > 0 ? 3 : moved ? [0, 1, 2, 1][Math.floor(m.walk / (co.kind === "cav" ? 1.2 : 0.55)) % 4] : 1;
           const cos = Math.cos(m.dir), sin = Math.sin(m.dir), k = s * D;
