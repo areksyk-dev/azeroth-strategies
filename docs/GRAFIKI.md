@@ -56,7 +56,7 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 | [ ] | [Okręty](grafiki/15-okrety.md) | 4 arkusze | 28 jednostek; dziś rysowane kodem |
 | [ ] | [Surowce](grafiki/16-surowce.md) | 1 arkusz | 22 ikony; dziś proste ikony |
 | [ ] | [Karty badań](grafiki/17-pojedyncze-badania.md) | 1 arkusz | 5 kart |
-| [ ] | [Elementy map 2D](grafiki/20-elementy-map.md) | 69 obrazów | 548 elementów map (domy, drzewa, płoty, stragany, farmy, pola, detale) i 16 tekstur ziemi |
+| [x] | [Elementy map 2D](grafiki/20-elementy-map.md) | 69 obrazów | 548 elementów map (domy, drzewa, płoty, stragany, farmy, pola, detale) i 16 tekstur ziemi |
 
 ## D. Czego nie generować w ChatGPT z tej listy
 

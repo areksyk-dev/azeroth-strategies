@@ -19,75 +19,75 @@ Razem 69 obrazów: 53 arkusze (548 elementów) i 16 tekstur ziemi. Jeden blok to
 
 | Zrobione | Obraz | Dział | Elementów |
 |---|---|---|---|
-| [ ] | `element-domy-male.png` | Domy | 9 |
-| [ ] | `element-domy-srednie.png` | Domy | 9 |
-| [ ] | `element-domy-L-i-T.png` | Domy | 9 |
-| [ ] | `element-domy-nietypowe.png` | Domy | 9 |
-| [ ] | `element-domy-z-podworkiem.png` | Domy | 4 |
-| [ ] | `element-szopy-i-przybudowki.png` | Domy | 16 |
-| [ ] | `element-karczmy.png` | Duże budynki | 4 |
-| [ ] | `element-rzemioslo.png` | Duże budynki | 9 |
-| [ ] | `element-swiatynie-i-urzedy.png` | Duże budynki | 4 |
-| [ ] | `element-gospodarcze.png` | Duże budynki | 4 |
-| [ ] | `element-wojskowe.png` | Duże budynki | 4 |
-| [ ] | `element-mury-obronne.png` | Duże budynki | 9 |
-| [ ] | `element-deby.png` | Drzewa | 9 |
-| [ ] | `element-liscaste.png` | Drzewa | 9 |
-| [ ] | `element-iglaste.png` | Drzewa | 9 |
-| [ ] | `element-owocowe-i-kwitnace.png` | Drzewa | 9 |
-| [ ] | `element-specjalne.png` | Drzewa | 9 |
-| [ ] | `element-mlode-drzewka.png` | Drzewa | 16 |
-| [ ] | `element-kepy.png` | Drzewa | 9 |
-| [ ] | `element-laski.png` | Drzewa | 4 |
-| [ ] | `element-skraj-lasu.png` | Drzewa | 4 |
-| [ ] | `element-krzewy.png` | Krzewy i runo | 16 |
-| [ ] | `element-trawy-i-kwiaty.png` | Krzewy i runo | 16 |
-| [ ] | `element-lesne-drobiazgi.png` | Krzewy i runo | 16 |
-| [ ] | `element-glazy.png` | Skały i wzgórza | 9 |
-| [ ] | `element-skarpy.png` | Skały i wzgórza | 9 |
-| [ ] | `element-wzgorza.png` | Skały i wzgórza | 4 |
-| [ ] | `element-brzegi.png` | Woda | 16 |
-| [ ] | `element-rosliny-wodne.png` | Woda | 16 |
-| [ ] | `element-pomosty-i-lodzie.png` | Woda | 9 |
-| [ ] | `element-mosty-i-strumienie.png` | Woda | 9 |
-| [ ] | `element-ploty-drewniane.png` | Płoty, bramy, mury ogrodowe | 16 |
-| [ ] | `element-murki-i-zywoploty.png` | Płoty, bramy, mury ogrodowe | 16 |
-| [ ] | `element-bramy.png` | Płoty, bramy, mury ogrodowe | 16 |
-| [ ] | `element-stragany.png` | Targ, towary, podwórka | 9 |
-| [ ] | `element-skrzynie-beczki-worki.png` | Targ, towary, podwórka | 16 |
-| [ ] | `element-wozy.png` | Targ, towary, podwórka | 9 |
-| [ ] | `element-narzedzia-i-prace.png` | Targ, towary, podwórka | 16 |
-| [ ] | `element-studnie-i-ozdoby.png` | Targ, towary, podwórka | 9 |
-| [ ] | `element-drobne-miejskie.png` | Targ, towary, podwórka | 16 |
-| [ ] | `element-oboz.png` | Targ, towary, podwórka | 16 |
-| [ ] | `element-zwierzeta.png` | Targ, towary, podwórka | 16 |
-| [ ] | `element-cale-gospodarstwa.png` | Farmy | 4 |
-| [ ] | `element-domy-i-stodoly-farm.png` | Farmy | 9 |
-| [ ] | `element-zagrody.png` | Farmy | 9 |
-| [ ] | `element-sprzet-rolny.png` | Farmy | 16 |
-| [ ] | `element-ogrodki.png` | Pola i ogrody | 9 |
-| [ ] | `element-pola.png` | Pola i ogrody | 9 |
-| [ ] | `element-sady-i-siano.png` | Pola i ogrody | 4 |
-| [ ] | `element-siano-i-strachy.png` | Pola i ogrody | 16 |
-| [ ] | `element-pola-duze.png` | Pola i ogrody | 4 |
-| [ ] | `element-uprawy.png` | Pola i ogrody | 9 |
-| [ ] | `element-miedze-i-drogi-polne.png` | Pola i ogrody | 16 |
-| [ ] | `tekstura-trawa-soczysta.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-trawa-sucha.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-trawa-kwietna.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-sciolka-lisciasta.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-sciolka-iglasta.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-droga-ubita.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-droga-blotnista.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-podworko.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-bruk-okragly.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-bruk-plyty.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-woda-plytka.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-woda-gleboka.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-piasek.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-skala.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-pole-zaorane.png` | Tekstury ziemi | 1 |
-| [ ] | `tekstura-pole-pszenica.png` | Tekstury ziemi | 1 |
+| [x] | `element-domy-male.png` | Domy | 9 |
+| [x] | `element-domy-srednie.png` | Domy | 9 |
+| [x] | `element-domy-L-i-T.png` | Domy | 9 |
+| [x] | `element-domy-nietypowe.png` | Domy | 9 |
+| [x] | `element-domy-z-podworkiem.png` | Domy | 4 |
+| [x] | `element-szopy-i-przybudowki.png` | Domy | 16 |
+| [x] | `element-karczmy.png` | Duże budynki | 4 |
+| [x] | `element-rzemioslo.png` | Duże budynki | 9 |
+| [x] | `element-swiatynie-i-urzedy.png` | Duże budynki | 4 |
+| [x] | `element-gospodarcze.png` | Duże budynki | 4 |
+| [x] | `element-wojskowe.png` | Duże budynki | 4 |
+| [x] | `element-mury-obronne.png` | Duże budynki | 9 |
+| [x] | `element-deby.png` | Drzewa | 9 |
+| [x] | `element-liscaste.png` | Drzewa | 9 |
+| [x] | `element-iglaste.png` | Drzewa | 9 |
+| [x] | `element-owocowe-i-kwitnace.png` | Drzewa | 9 |
+| [x] | `element-specjalne.png` | Drzewa | 9 |
+| [x] | `element-mlode-drzewka.png` | Drzewa | 16 |
+| [x] | `element-kepy.png` | Drzewa | 9 |
+| [x] | `element-laski.png` | Drzewa | 4 |
+| [x] | `element-skraj-lasu.png` | Drzewa | 4 |
+| [x] | `element-krzewy.png` | Krzewy i runo | 16 |
+| [x] | `element-trawy-i-kwiaty.png` | Krzewy i runo | 16 |
+| [x] | `element-lesne-drobiazgi.png` | Krzewy i runo | 16 |
+| [x] | `element-glazy.png` | Skały i wzgórza | 9 |
+| [x] | `element-skarpy.png` | Skały i wzgórza | 9 |
+| [x] | `element-wzgorza.png` | Skały i wzgórza | 4 |
+| [x] | `element-brzegi.png` | Woda | 16 |
+| [x] | `element-rosliny-wodne.png` | Woda | 16 |
+| [x] | `element-pomosty-i-lodzie.png` | Woda | 9 |
+| [x] | `element-mosty-i-strumienie.png` | Woda | 9 |
+| [x] | `element-ploty-drewniane.png` | Płoty, bramy, mury ogrodowe | 16 |
+| [x] | `element-murki-i-zywoploty.png` | Płoty, bramy, mury ogrodowe | 16 |
+| [x] | `element-bramy.png` | Płoty, bramy, mury ogrodowe | 16 |
+| [x] | `element-stragany.png` | Targ, towary, podwórka | 9 |
+| [x] | `element-skrzynie-beczki-worki.png` | Targ, towary, podwórka | 16 |
+| [x] | `element-wozy.png` | Targ, towary, podwórka | 9 |
+| [x] | `element-narzedzia-i-prace.png` | Targ, towary, podwórka | 16 |
+| [x] | `element-studnie-i-ozdoby.png` | Targ, towary, podwórka | 9 |
+| [x] | `element-drobne-miejskie.png` | Targ, towary, podwórka | 16 |
+| [x] | `element-oboz.png` | Targ, towary, podwórka | 16 |
+| [x] | `element-zwierzeta.png` | Targ, towary, podwórka | 16 |
+| [x] | `element-cale-gospodarstwa.png` | Farmy | 4 |
+| [x] | `element-domy-i-stodoly-farm.png` | Farmy | 9 |
+| [x] | `element-zagrody.png` | Farmy | 9 |
+| [x] | `element-sprzet-rolny.png` | Farmy | 16 |
+| [x] | `element-ogrodki.png` | Pola i ogrody | 9 |
+| [x] | `element-pola.png` | Pola i ogrody | 9 |
+| [x] | `element-sady-i-siano.png` | Pola i ogrody | 4 |
+| [x] | `element-siano-i-strachy.png` | Pola i ogrody | 16 |
+| [x] | `element-pola-duze.png` | Pola i ogrody | 4 |
+| [x] | `element-uprawy.png` | Pola i ogrody | 9 |
+| [x] | `element-miedze-i-drogi-polne.png` | Pola i ogrody | 16 |
+| [x] | `tekstura-trawa-soczysta.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-trawa-sucha.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-trawa-kwietna.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-sciolka-lisciasta.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-sciolka-iglasta.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-droga-ubita.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-droga-blotnista.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-podworko.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-bruk-okragly.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-bruk-plyty.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-woda-plytka.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-woda-gleboka.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-piasek.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-skala.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-pole-zaorane.png` | Tekstury ziemi | 1 |
+| [x] | `tekstura-pole-pszenica.png` | Tekstury ziemi | 1 |
 
 ## Domy
 
