@@ -28,7 +28,7 @@ Dziś wojsko w bitwie rysuje sam program z prostych kształtów z czarną obwód
 | [x] | `grove_wardens.png` | Grove Druids |
 | [x] | `mounted_patrol.png` | Light Cavalry |
 | [x] | `iron_lancers.png` | Heavy Cavalry |
-| [ ] | `heath_bowriders.png` | Heath Bowriders |
+| [x] | `heath_bowriders.png` | Heath Bowriders |
 
 ### footmen.png
 
