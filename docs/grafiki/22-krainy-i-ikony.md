@@ -7,8 +7,8 @@ Przed masowym generowaniem map każda kraina dostaje własny styl, a miejsca z l
 | Kraina | Dachy | Otoczenie |
 |---|---|---|
 | Elwynn | łupek niebieskoszary, strzecha | zielone lasy, płotki drewniane, kamienne murki |
-| Westfall | strzecha i wyblakłe drewno, lepsze budynki tylko w miasteczkach | sucha złota trawa, pola, bele i snopki, mało drzew |
-| Duskwood | ciemne, strome dachy | gęsty ciemny las, martwe drzewa, latarnie, cmentarze |
+| Westfall | strzecha i wyblakłe drewno, lepsze budynki tylko w miasteczkach | wszystko żółte, nie zielone: sucha trawa, pszenica, bele i snopki, mało drzew |
+| Duskwood | ciemne, strome dachy | szary, mroczny las, martwe drzewa, latarnie, cmentarze, prawie bez pól |
 
 Część budynków program przebarwia sam z obrazów Elwynn. Poniższe arkusze i budowle trzeba wygenerować.
 
@@ -68,7 +68,7 @@ Stolica Stormwind nie jest generowana: dostanie osobną, w całości malowaną m
 ```
 One square image with a grid of 3 x 3 equal tiles, no gaps, no frames, no grid lines, each object alone and centred in its tile.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
-Style: a dry, golden farming land. Faded straw thatch, sun-bleached timber, patched and worn.
+Style: a dry, yellow farming land. Colours are yellow, ochre and straw, never green; any grass or plants are dried yellow. Faded straw thatch, sun-bleached timber, patched and worn.
 Draw 9 objects, reading left to right, top to bottom:
 1. (row 1, column 1) small thatched cottage
 2. (row 1, column 2) long thatched farmhouse
@@ -87,7 +87,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 ```
 One square image with a grid of 4 x 4 equal tiles, no gaps, no frames, no grid lines, each object alone and centred in its tile.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
-Objects of a dry golden farming land.
+Objects of a dry, yellow farming land. Colours are yellow, ochre and straw, never green; any grass or plants are dried yellow.
 Draw 16 objects, reading left to right, top to bottom:
 1. (row 1, column 1) rectangular straw bale
 2. (row 1, column 2) stack of rectangular straw bales
@@ -113,7 +113,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 ```
 One square image with a grid of 3 x 3 equal tiles, no gaps, no frames, no grid lines, each object alone and centred in its tile.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
-Style: a gloomy haunted forest village at dusk. Very dark slate and black wooden shingles, steep sharp ridges, moss, iron details.
+Style: a gloomy haunted forest village at dusk. Muted grey palette, hardly any colour, no fresh green. Very dark slate and black wooden shingles, steep sharp ridges, moss, iron details.
 Draw 9 objects, reading left to right, top to bottom:
 1. (row 1, column 1) narrow house with a steep dark roof
 2. (row 1, column 2) L-shaped dark house
@@ -132,7 +132,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 ```
 One square image with a grid of 4 x 4 equal tiles, no gaps, no frames, no grid lines, each object alone and centred in its tile.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
-Objects of a gloomy haunted forest at dusk. Lanterns glow warm orange.
+Objects of a gloomy haunted forest at dusk, muted grey palette, hardly any colour. Lanterns glow warm orange.
 Draw 16 objects, reading left to right, top to bottom:
 1. (row 1, column 1) street lantern on a post, its glowing glass seen from above
 2. (row 1, column 2) double-armed street lantern
@@ -253,6 +253,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a hill fort: a stone keep on a hill ringed by a wall and palisade, militia tents.
+Colours of the land are yellow, ochre and straw, never green.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -261,6 +262,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a lighthouse seen from above: round lantern room with a bright lamp, keeper cottage, rocks and surf.
+Colours of the land are yellow, ochre and straw, never green.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -269,6 +271,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: an abandoned town hall with a damaged roof above the hidden timber entrance of a deep mine, barricades around.
+Colours of the land are yellow, ochre and straw, never green.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -277,6 +280,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a huge dark crack in dry earth with broken cliffs and swirling dust.
+Colours of the land are yellow, ochre and straw, never green.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -285,6 +289,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: an outlaw camp among sharp rocks: patched tents, red cloth, crates of loot, a campfire.
+Colours of the land are yellow, ochre and straw, never green.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -293,6 +298,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a ruined round tower, open top with broken floor visible, fallen stones around.
+Colours of the land are yellow, ochre and straw, never green.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -301,6 +307,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: the burnt ruin of a large farmhouse: charred beams, broken chimney top, overgrown yard.
+Colours of the land are yellow, ochre and straw, never green.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -309,6 +316,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a dark stone town hall with a steep black roof, a clock tower roof and glowing lanterns around its square.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -317,6 +325,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a half-abandoned dark chapel and ruined houses around a dry fountain, ravens on the roofs.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -325,6 +334,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a large old cemetery with rows of graves, a great crypt roof and an iron fence.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -333,6 +343,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a walled garden cemetery with a small chapel roof, overgrown paths and mist.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -341,6 +352,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a ruined noble manor with collapsed wings, black roofs and a wild overgrown garden.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -349,6 +361,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a sacred clearing with a colossal ancient tree crown and a glowing green pool ringed by standing stones.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -357,6 +370,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: an ogre lair: a huge earthen mound with a cave mouth seen from above, bone piles, crude hide tents and a bonfire.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
@@ -365,6 +379,7 @@ Highly detailed hand-painted fantasy strategy game map art, matching the attache
 
 ```
 One single landmark for a game map, centred, filling about 90% of the image: a row of ruined roofless houses with cobwebs and a sunken crypt.
+Muted grey, gloomy palette, hardly any colour, no fresh green; warm lantern light only.
 CAMERA (the most important rule): orthographic view from directly above, 90 degrees, like a drone photo used as a game map. NOT isometric, NOT three-quarter. No facade, wall, door or window visible; a building is only its roof, a tower is only its roof cap or top platform. Nothing stands up towards the viewer. The attached element-domy-L-i-T.png shows the correct camera angle.
 Highly detailed hand-painted fantasy strategy game map art, matching the attached map painting. Perfectly flat pure magenta background (#FF00FF), no magenta or pink on the objects, no cast shadows on the background, no people, no text, no numbers, no logos. Your own original design; do not imitate any existing game, film or franchise. Largest square PNG you can make.
 ```
