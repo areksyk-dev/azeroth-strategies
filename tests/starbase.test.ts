@@ -17,7 +17,7 @@ describe("outpost modules", () => {
     const { engine, me, city } = rich();
     expect(engine.starbase.power(city)).toBe(0);
     expect(engine.apply({ type: "buildModule", faction: me, city, module: "archer_tower" }).ok).toBe(true);
-    expect(engine.starbase.slots(city).queued).toBe(1);
+    expect(engine.starbase.slots(city, "defence").queued).toBe(1);
     advance(engine, outpostModule("archer_tower")!.days + 2);
     expect(engine.state.cities[city].modules).toEqual(["archer_tower"]);
     expect(engine.starbase.power(city)).toBeGreaterThan(0);
@@ -26,7 +26,9 @@ describe("outpost modules", () => {
   it("is limited by the outpost level and can be taken apart", () => {
     const { engine, me, city } = rich();
     engine.state.cities[city].level = 1;
-    engine.state.cities[city].modules = ["muster_ground"];
+    engine.state.cities[city].modules = ["muster_ground", "quartermaster"];
+    // A full service row leaves the platform of the same outpost free.
+    expect(engine.starbase.canBuild(me, city, "archer_tower").ok).toBe(true);
     expect(engine.starbase.canBuild(me, city, "toll_house").ok).toBe(false);
     expect(engine.apply({ type: "removeModule", faction: me, city, index: 0 }).ok).toBe(true);
     expect(engine.starbase.canBuild(me, city, "toll_house").ok).toBe(true);

@@ -1,6 +1,6 @@
 import { armyPower } from "../battle/profiles";
 import { companyProfile } from "./companies";
-import { moduleSlots, outpostModule, OUTPOST_MODULES, type GarrisonRole, type OutpostModuleDef } from "../data/starbase";
+import { moduleKind, moduleSlots, outpostModule, OUTPOST_MODULES, type GarrisonRole, type ModuleKind, type OutpostModuleDef } from "../data/starbase";
 import type { CompanyDef, Id, ResourceBag } from "../data/types";
 import type { Engine } from "./engine";
 import { canAfford, addBag } from "./state";
@@ -16,13 +16,19 @@ export class StarbaseSystem {
     return (this.engine.state.cities[city]?.modules ?? []).flatMap((id) => outpostModule(id) ?? []);
   }
 
+  /** The works of one kind waiting to be finished. */
   private queued(city: Id) {
     const owner = this.engine.state.cities[city]?.owner;
     return this.engine.state.factions[owner ?? ""]?.projects.filter((p) => p.kind === "module" && p.city === city) ?? [];
   }
 
-  slots(city: Id) {
-    return { used: this.modules(city).length, queued: this.queued(city).length, limit: moduleSlots(this.engine.state.cities[city]?.level ?? 0) };
+  slots(city: Id, kind: ModuleKind) {
+    const of = (id: Id | undefined) => { const def = outpostModule(id ?? ""); return !!def && moduleKind(def) === kind; };
+    return {
+      used: this.modules(city).filter((m) => moduleKind(m) === kind).length,
+      queued: this.queued(city).filter((p) => of(p.module)).length,
+      limit: moduleSlots(this.engine.state.cities[city]?.level ?? 0, kind),
+    };
   }
 
   canBuild(faction: Id, city: Id, id: Id): { ok: boolean; reason?: string } {
@@ -31,7 +37,7 @@ export class StarbaseSystem {
     if (!cs || !def) return { ok: false, reason: "Nieznana rozbudowa." };
     if (cs.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w tym mieście." };
     if (cs.level < def.minLevel) return { ok: false, reason: `Wymaga posterunku na poziomie ${def.minLevel}.` };
-    const { used, queued, limit } = this.slots(city);
+    const { used, queued, limit } = this.slots(city, moduleKind(def));
     if (used + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc. Rozbuduj posterunek." };
     if (def.unique && (cs.modules?.includes(id) || this.queued(city).some((p) => p.module === id))) return { ok: false, reason: "Już tu stoi." };
     if (!canAfford(this.engine.state.factions[faction].resources, def.cost)) return { ok: false, reason: "Brak zasobów." };
@@ -61,6 +67,13 @@ export class StarbaseSystem {
   power(city: Id): number {
     const companies = this.garrison(city).map((g) => ({ company: companyProfile(this.engine.companyById.get(g.id)!, g.level as 1) }));
     return companies.length ? armyPower(companies) : 0;
+  }
+
+  /** What one finished work of this kind would add in this town. */
+  modulePower(city: Id, id: Id): number {
+    const cs = this.engine.state.cities[city], role = outpostModule(id)?.garrison;
+    const crew = cs?.owner && role ? this.crew(cs.owner, role) : undefined;
+    return crew ? armyPower([{ company: companyProfile(crew, Math.max(1, Math.min(5, cs.level)) as 1) }]) : 0;
   }
 
   /** How much longer an enemy needs to take this town over. */

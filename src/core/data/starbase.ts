@@ -39,5 +39,10 @@ export const OUTPOST_MODULES: OutpostModuleDef[] = [
 
 export const outpostModule = (id: Id) => OUTPOST_MODULES.find((m) => m.id === id);
 
-/** Module places of an outpost level (1..6). */
-export const moduleSlots = (level: number) => Math.max(0, Math.min(6, level));
+/** Defence platforms and service modules have places of their own, like a starbase's platforms and modules. */
+export type ModuleKind = "defence" | "service";
+export const moduleKind = (def: OutpostModuleDef): ModuleKind => def.garrison || def.siege ? "defence" : "service";
+
+/** Places of an outpost level (1..6): a platform per level; services grow from two to four. */
+export const moduleSlots = (level: number, kind: ModuleKind) =>
+  level <= 0 ? 0 : kind === "defence" ? Math.min(6, level) : Math.min(4, 1 + Math.ceil(level / 2));
