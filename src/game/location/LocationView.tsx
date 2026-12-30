@@ -31,6 +31,7 @@ import type { Engine } from "../../core/sim/engine";
 import { Icon } from "../ui/Icon";
 import { resourcePoint, resourceSites, resourceStatus } from "./resourceSites";
 import { WalkGrid } from "./walkGrid";
+import { planSettlement, SettlementLayer, settlementKey, type Settlement } from "./settlement";
 import { pointsOfInterest, Troops, type Squad, type Task } from "./troops";
 import { footRing, hammering, interest, lantern, scaffold, searchPulse } from "./unitFx";
 import "./location.css";
@@ -144,7 +145,7 @@ function LocationScene(props: Live) {
         return wx >= 0 && wy >= 0 && wx < walk.width && wy < walk.height ? walk.data[(wy * walk.width + wx) * 4] : 0;
       };
       if (destroyed) return;
-      const grid = new WalkGrid(loc.px, groundAt);
+      let grid = new WalkGrid(loc.px, groundAt);
       const troops = troopsOf(props.data, loc.place);
       const points0 = loc.routes.map((r) => new Track(r.path)).map((t) => t.at(t.length * 0.22).p);
       // Scouts visit every place that yields something first, then the rest of the region.
@@ -186,7 +187,11 @@ function LocationScene(props: Live) {
       cleanups.push(() => armies.dispose());
       // Rings and building sites lie on the ground, under the men.
       const ground = new Graphics();
-      world.addChild(ground, units, armies.layer, banners);
+      // The realm's buildings stand on the ground, the men walk before them.
+      const settlement = new SettlementLayer(`${spriteBase}buildings/`);
+      cleanups.push(() => settlement.dispose());
+      let built: Settlement | undefined, builtKey = "";
+      world.addChild(settlement.layer, ground, units, armies.layer, banners);
       if (canopyTex) {
         // Tree crowns swaying in the wind, crown by crown (effects.ts).
         const canopy = new Sprite(canopyTex);
@@ -375,6 +380,19 @@ function LocationScene(props: Live) {
         }
         points.update(time, tk.deltaMS / 1000);
 
+        const key = settlementKey(P.engine, loc.place, P.sites);
+        if (key !== builtKey) {
+          builtKey = key;
+          built = planSettlement(P.engine, loc.place, P.sites, groundAt, loc.px, loc.centre, loc.resourceAnchors,
+            loc.painted && P.engine.cityById.get(loc.place)?.kind === "capital");
+          void settlement.show(built.pieces);
+          // Nobody walks through the walls.
+          const solid = built.pieces.filter((piece) => !piece.key.startsWith("wall:"));
+          grid = new WalkGrid(loc.px, (x, y) => solid.some((piece) => Math.hypot(piece.at[0] - x, piece.at[1] - y) < piece.width * 0.32) ? 0 : groundAt(x, y));
+        }
+        /** Where a site lies: on clear ground, or the old spot if the map has none. */
+        const siteAt = (site: { key: string; point: Vec2 }): Vec2 => built?.points.get(site.key) ?? site.point;
+
         // Birds, their shadows on the ground below them.
         flock.clear();
         for (const b of birds(time, pw, ph)) {
@@ -429,7 +447,9 @@ function LocationScene(props: Live) {
           else if (project) {
             const resource = project.building && P.data.content.buildings.find((entry) => entry.id === project.building)?.resource;
             const site = resource ? P.sites.find((entry) => entry.resource === resource) : undefined;
-            task = { type: "build", project: project.id, at: site?.point ?? [loc.centre[0] + 70, loc.centre[1] + 55] };
+            const at = site && siteAt(site);
+            // Builders work at the foot of the house, not inside it.
+            task = { type: "build", project: project.id, at: at ? [at[0], at[1] + 34] : [loc.centre[0] + 70, loc.centre[1] + 55] };
           }
           // A unit that has just marched in walks on from where its road ended.
           troops.squad(unit.id, count, grid, loc.centre, arrived.has(unit.id) ? loc.centre : undefined);
@@ -571,7 +591,8 @@ function LocationScene(props: Live) {
         for (const site of P.sites) {
           const marker = siteLabels.current.get(site.key);
           if (!marker) continue;
-          const x = cam.x + site.point[0] * cam.s, y = cam.y + site.point[1] * cam.s;
+          const [px, py] = siteAt(site);
+          const x = cam.x + px * cam.s, y = cam.y + (py - (built?.lift.get(site.key) ?? 0)) * cam.s;
           marker.style.visibility = x >= 0 && x <= W && y >= 0 && y <= H ? "visible" : "hidden";
           marker.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         }
