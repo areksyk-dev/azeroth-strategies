@@ -268,6 +268,8 @@ export interface RulesDef {
   leader: { cost: ResourceBag };
   /** Raising a new builder party at the capital (outposts, stations and upgrades are built by builders on the spot). */
   builder: { cost: ResourceBag; days: number };
+  /** A settler caravan, raised at an outpost with a barracks: it turns an outpost into a settlement. */
+  settlers: { cost: ResourceBag; days: number };
   outpost: { cost: ResourceBag; costPerDistance: ResourceBag; days: number };
   outpostLevels: OutpostLevelDef[];
   buildingLevels?: BuildingLevelDef[];

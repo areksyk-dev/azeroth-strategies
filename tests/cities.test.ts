@@ -39,6 +39,27 @@ function takeCity(e: Engine, city: string) {
 }
 
 describe("cities as systems (M2)", () => {
+  it("an outpost holds empty land until a settler caravan from a barracks settles it", () => {
+    const e = solo();
+    const cap = e.capitalCity(me)!;
+    expect(e.state.cities[cap].buildings).toContain(e.races.building(me, "barracks"));
+    takeCity(e, "s_gate");
+    takeCity(e, "s_goldshire");
+    const city = "s_goldshire";
+    e.run(3 * e.content.rules.calendar.daysPerMonth);
+    expect(e.popOf(city)).toBe(0);
+    expect(e.canSettle(me, city).reason).toContain("karawany");
+    expect(e.canRecruitSettlers(me, city).ok).toBe(false); // no barracks there
+    Object.assign(e.state.factions[me].resources, { gold: 999, wood: 999 });
+    expect(e.apply({ type: "settlers", faction: me, city: cap }).ok).toBe(true);
+    until(e, () => e.unitsOf(me).some((u) => u.kind === "settlers"));
+    const caravan = e.unitsOf(me).find((u) => u.kind === "settlers")!;
+    expect(e.apply({ type: "settle", faction: me, city, unit: caravan.id }).ok).toBe(true);
+    until(e, () => e.popOf(city) > 0);
+    expect(e.unitsOf(me).some((u) => u.id === caravan.id)).toBe(false);
+    expect(e.canSettle(me, city).reason).toContain("już zasiedlone");
+  });
+
   it("every shipped world is one connected road network of cities", () => {
     for (const f of ["kraina-18", "kraina-27", "continent-1"]) {
       const world = ensureCities(migrateWorld(load<unknown>(`worlds/${f}.json`)));

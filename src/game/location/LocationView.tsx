@@ -56,13 +56,13 @@ interface Props {
 }
 
 /** How many figures a unit shows on the location map. */
-const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: partyRoles.scout.length, builder: partyRoles.builder.length };
+const FIGURES: Record<string, number> = { army: 14, raiders: 7, settlers: 6, scout: partyRoles.scout.length, builder: partyRoles.builder.length };
 const SPACING = 15;
 /** Figure size in picture pixels: larger than true scale, so single soldiers read at a glance. */
 const FIG = 1.7;
 /** How much larger than drawn the parties and soldiers stand, so they are not lost among the houses. */
 const PARTY_SCALE = 2.6, ARMY_SCALE = 1.9;
-const isParty = (unit: Unit) => unit.kind === "scout" || unit.kind === "builder";
+const isParty = (unit: Unit) => unit.kind === "scout" || unit.kind === "builder" || unit.kind === "settlers";
 /** How see-through your own man is under a tree. */
 const UNDER_TREE = 0.65;
 
@@ -491,6 +491,7 @@ function LocationScene(props: Live) {
             if (unit.survey && !unit.leg) lantern(lights, p, dir, time, k);
             if (doing === "build") hammering(effects, p, dir, time, k);
             if (k === 0 && (kind === "army" || kind === "raiders")) banner(mine ? effects : banners, x, y, color);
+            if (k === 0 && kind === "settlers") wagon(mine ? overGround : units, x, y, color);
             sx += x; sy += y; top = Math.min(top, y);
           }
           const c: Vec2 = [sx / n, sy / n];
@@ -675,6 +676,16 @@ function partyFallback(g: Graphics, x: number, y: number, color: string, kind: s
   g.circle(x + 0.8 * f, y + 1.2 * f, 3 * f).fill({ color: 0x000000, alpha: 0.3 });
   g.circle(x, y, 3 * f).fill({ color }).stroke({ width: 1.2, color: 0x1a120a });
   g.circle(x, y, 1.4 * f).fill({ color: kind === "scout" ? 0x7fd08a : 0xf0b85a });
+}
+
+/** The covered wagon a settler caravan travels with. */
+function wagon(g: Graphics, x: number, y: number, color: string) {
+  const f = FIG;
+  g.ellipse(x + 2 * f, y + 4 * f, 9 * f, 4 * f).fill({ color: 0x000000, alpha: 0.3 });
+  for (const dx of [-5, 5]) g.circle(x + dx * f, y + 3 * f, 2.6 * f).fill({ color: 0x3a2614 }).stroke({ width: 1, color: 0x1a120a });
+  g.rect(x - 8 * f, y - 1 * f, 16 * f, 4 * f).fill({ color: 0x8a5a2c }).stroke({ width: 1, color: 0x1a120a });
+  g.roundRect(x - 7 * f, y - 8 * f, 14 * f, 8 * f, 4 * f).fill({ color: 0xe8dcc0 }).stroke({ width: 1, color: 0x1a120a });
+  g.rect(x - 1.5 * f, y - 8 * f, 3 * f, 8 * f).fill({ color });
 }
 
 /** The standard carried at the head of a column, in the faction colour. */

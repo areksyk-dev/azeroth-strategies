@@ -329,7 +329,7 @@ export class SpoilsSystem {
     const bandits = e.content.wilds?.bandits, months = (bandits?.plunderMonths ?? 3) + (m.wakesAfter ? 3 : 0);
     const lost = Math.min(Math.max(0, f.resources.gold ?? 0), Math.round(30 * this.spoilsFactor(m.strength)));
     f.resources.gold -= lost;
-    e.state.cities[target].pop = Math.max(1, Math.floor(e.state.cities[target].pop * 0.85));
+    e.state.cities[target].pop = Math.min(e.state.cities[target].pop, Math.max(1, Math.floor(e.state.cities[target].pop * 0.85)));
     this.wilds.plundered[target] = months;
     e.log(owner, `${m.name} pustoszy ${c.name}.`, c.region);
     e.wilds.notify(f, {

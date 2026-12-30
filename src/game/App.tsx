@@ -138,7 +138,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
     const units = selectedUnits.map((id) => state.units.find((u) => u.id === id)!).filter((u) => u.faction === me);
     if (!units.length || at.menu) return openMenu();
     const place = engine.seen(me).has(city) ? engine.cityById.get(city)!.name : "nieznane miejsce";
-    if (!at.queue && units.some((u) => u.kind === "scout" || u.kind === "builder")) return openMenu();
+    if (!at.queue && units.some((u) => u.kind === "scout" || u.kind === "builder" || u.kind === "settlers")) return openMenu();
     const send = async (commands: Command[], text: () => string) => {
       setCtx(null);
       for (const command of commands) {

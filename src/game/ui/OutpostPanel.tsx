@@ -52,6 +52,7 @@ export function OutpostPanel({ data, engine, city, onCommand, initialView = "pos
     check: engine.canRecruit(me, kind),
     queued: faction.projects.find((p) => p.kind === kind),
   }));
+  const caravan = faction.projects.find((p) => p.kind === "settlers" && p.city === city);
   const works = (kind: ModuleKind) => (state.modules ?? []).flatMap((id, index) => {
     const def = outpostModule(id);
     return def && moduleKind(def) === kind ? [{ def, index }] : [];
@@ -165,6 +166,13 @@ export function OutpostPanel({ data, engine, city, onCommand, initialView = "pos
             {upgrade && !upgrade.ok && <small> {upgrade.reason}</small>}
           </div> : <p>Najwyższy poziom posterunku.</p>}
         </section>
+        {engine.unsettled(city) && <section className="outpost-block">
+          <h3>Teren niezasiedlony</h3>
+          <p>To sam posterunek. Ludność pojawi się, gdy dotrze tu karawana osadników (zbieraną w posterunku z koszarami).</p>
+          <button type="button" className="city-button" disabled={!engine.canSettle(me, city).ok}
+            onClick={() => onCommand({ type: "settle", faction: me, city })}>Wyślij karawanę osadników</button>
+          {!engine.canSettle(me, city).ok && <small> {engine.canSettle(me, city).reason}</small>}
+        </section>}
         {queue()}
         <section className="outpost-block defence">
           <h3>Platformy obronne <em>{slots.defence.used} / {slots.defence.limit}</em></h3>
@@ -198,6 +206,25 @@ export function OutpostPanel({ data, engine, city, onCommand, initialView = "pos
                   </>}
               </footer>
             </article>)}
+          </div>
+        </section>
+        <section className="outpost-block">
+          <h3>Osadnicy</h3>
+          <div className="outpost-cards">
+            <article className="outpost-card party">
+              <div className="outpost-card-text">
+                <h4>Karawana osadników</h4>
+                <p><Cost bag={data.content.rules.settlers.cost} data={data} have={faction.resources} /> · {engine.settlersDays(city)} dni</p>
+              </div>
+              <footer>
+                {caravan ? <ProjectRow data={data} p={caravan} onCancel={() => onCommand({ type: "cancel", faction: me, project: caravan.id })} />
+                  : <>
+                    <button type="button" className="city-button" disabled={!engine.canRecruitSettlers(me, city).ok}
+                      onClick={() => onCommand({ type: "settlers", faction: me, city })}>Zbierz karawanę</button>
+                    {!engine.canRecruitSettlers(me, city).ok && <small>{engine.canRecruitSettlers(me, city).reason}</small>}
+                  </>}
+              </footer>
+            </article>
           </div>
         </section>
         <Recruitment data={data} engine={engine} city={city} onCommand={onCommand} />

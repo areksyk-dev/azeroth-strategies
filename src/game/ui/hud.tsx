@@ -392,7 +392,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa posterunku", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi", module: "Moduł posterunku" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa posterunku", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi", module: "Moduł posterunku", settlers: "Karawana osadników" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean; paused?: boolean }) {
   const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
@@ -661,6 +661,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
     const sel = state.units.find((x) => x.id === selectedUnit && x.faction === me);
     const builder = sel?.kind === "builder" ? sel.id : undefined;
     const scout = sel?.kind === "scout" ? sel.id : undefined;
+    const caravan = sel?.kind === "settlers" ? sel.id : undefined;
 
     // A click on one resource site offers only what that site needs.
     const site = menu.site ? resourceSites(engine, me, id).find((entry) => entry.resource === menu.site?.resource) : undefined;
@@ -709,21 +710,28 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
     if (!menu.site && sel && (sel.route.length || sel.leg || sel.survey))
       items.push({ group: "orders", label: sel.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: `${sel.name}: ${stopNote(engine, sel)}`, result: { ok: true }, run: () => onCommand({ type: "stop", faction: me, unit: sel.id }) });
 
+    // Settling: the caravan goes there and founds the town or village.
+    if (!menu.site && mine && !scout && engine.unsettled(id) && (!sel || caravan != null))
+      items[caravan != null ? "unshift" : "push"]({ group: caravan != null ? "orders" : "post", label: "Zasiedl teren", sub: "karawana osadników założy tu osadę",
+        result: engine.canSettle(me, id, caravan), run: () => onCommand({ type: "settle", faction: me, city: id, unit: caravan }) });
     // The outpost.
     if (menu.site) {
       // offered above
     } else if (mine) {
+      if (!sel && state.cities[id].buildings.includes(engine.races.building(me, "barracks")))
+        items.push({ group: "post", label: "Zbierz karawanę osadników", sub: "wyruszy stąd, by zasiedlić posterunek", cost: data.content.rules.settlers.cost, days: engine.settlersDays(id),
+          result: engine.canRecruitSettlers(me, id), run: () => onCommand({ type: "settlers", faction: me, city: id }) });
       items.push({ group: "post", label: "Otwórz posterunek", sub: "umocnienia, moduły i werbunek", result: { ok: true }, run: () => onOpenOutpost(id) });
       const next = data.content.rules.outpostLevels.find((level) => level.level === cs.level + 1);
       if (next && !crossroads) items.push({ group: "post", label: `Rozbuduj: ${engine.races.outpostName(me, next.level)}`, cost: next.upgradeCost, days: engine.buildDays(id, next.upgradeDays),
         result: engine.canUpgrade(me, id, builder, true), run: () => onCommand({ type: "upgrade", faction: me, city: id, unit: builder, enqueue: true }) });
-    } else if (!cs.owner && !scout) {
+    } else if (!cs.owner && !scout && caravan == null) {
       items.push({ group: "post", label: crossroads ? "Zajmij skrzyżowanie" : "Zbuduj posterunek", sub: "budowniczowie ruszą na miejsce", cost: engine.outpostCost(me, id), days: data.content.rules.outpost.days,
         result: engine.canClaim(me, id, builder), run: () => onCommand({ type: "claim", faction: me, city: id, unit: builder }) });
     }
 
     // Construction: what a builder can raise here, the deposits first.
-    if (!menu.site && !scout && (mine || (!cs.owner && engine.isSurveyed(me, id)))) {
+    if (!menu.site && !scout && caravan == null && (mine || (!cs.owner && engine.isSurveyed(me, id)))) {
       for (const b of engine.availableBuildings(me, id)) {
         const built = cs.buildings.includes(b.id);
         const next = built ? engine.buildingUpgrade(id, b) : null;
@@ -823,6 +831,8 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose, local
   type Act = { label: string; sub?: string; res: { ok: boolean; reason?: string }; run: () => void };
   const acts: Act[] = [];
   if (mine) {
+    if (u.kind === "settlers" && standing && here)
+      acts.push({ label: `Zasiedl teren: ${here.name}`, sub: "karawana zostaje i zakłada osadę", res: engine.canSettle(me, u.at, u.id), run: () => onCommand({ type: "settle", faction: me, city: u.at, unit: u.id }) });
     if (u.kind === "builder" && standing && cs && here) {
       const crossroads = engine.isCrossroads(u.at);
       if (!cs.owner) acts.push({ label: crossroads ? "Zajmij skrzyżowanie" : `Załóż posterunek: ${here.name}`, sub: "wymaga rozpoznania i drogi", res: engine.canClaim(me, u.at), run: () => onCommand({ type: "claim", faction: me, city: u.at }) });
@@ -853,19 +863,19 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose, local
   }
   return (
     <div className="unitpanel wframe">
-      <div className="titlebar">{u.kind === "army" || u.kind === "raiders" ? u.name : u.kind === "scout" ? "Zwiadowcy" : "Budowniczowie"}</div>
+      <div className="titlebar">{u.kind === "army" || u.kind === "raiders" ? u.name : u.kind === "scout" ? "Zwiadowcy" : u.kind === "settlers" ? "Osadnicy" : "Budowniczowie"}</div>
       <div className="up-head">
         {u.kind === "army" ? <ArmyPortrait className="up-portrait" companies={engine.armyCompanies(u)} /> :
           leader ? <HeroPortrait className="up-portrait" leader={leader} year={state.date.year} /> :
             <img className="up-portrait" src={(unitIconTexture(u.kind, color).image as HTMLCanvasElement).toDataURL()} alt="" />}
         <div>
           <b>{leader ? leader.name : u.kind === "builder" ? "Brygada budowlana" : u.name}</b>
-          <div className="muted tiny">{u.kind === "raiders" ? `banda bandytów · moc ${formatPower(u.raid?.strength ?? 0)}${u.raid?.back ? " · wraca z łupem" : ""}` : u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy · moc ${formatPower(engine.armyPower(u))}` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : "nie potrzebują przywódcy"}</div>
+          <div className="muted tiny">{u.kind === "raiders" ? `banda bandytów · moc ${formatPower(u.raid?.strength ?? 0)}${u.raid?.back ? " · wraca z łupem" : ""}` : u.kind === "army" ? `${engine.armyStrength(u)} żołnierzy · moc ${formatPower(engine.armyPower(u))}` : u.kind === "scout" ? (leader ? "przywódca zwiadowców" : "bez przywódcy") : u.kind === "settlers" ? "wyślij ją do posterunku na niezasiedlonym terenie" : "nie potrzebują przywódcy"}</div>
           <div className="tiny">{status}</div>
           <SurveyBar unit={u} />
         </div>
       </div>
-      <p className="muted tiny up-hint">{local && standing ? (u.kind === "army" ? "Prawy klik na mapie: idź w to miejsce. Alt pokazuje rozkazy kampanii." : "Prawy klik na mapie: lista tego, co mogą zrobić.") : u.kind === "scout" ? "Prawy klik: lista rozkazów. Shift dodaje marsz do kolejki." : u.kind === "army" ? "Prawy klik: marsz. Shift dodaje do kolejki, Alt pokazuje listę." : "Prawy klik: lista rozkazów. Budowy tu, gdzie stoją:"}</p>
+      <p className="muted tiny up-hint">{local && standing && u.kind !== "settlers" ? (u.kind === "army" ? "Prawy klik na mapie: idź w to miejsce. Alt pokazuje rozkazy kampanii." : "Prawy klik na mapie: lista tego, co mogą zrobić.") : u.kind === "scout" ? "Prawy klik: lista rozkazów. Shift dodaje marsz do kolejki." : u.kind === "settlers" ? "Prawy klik na posterunku: lista rozkazów." : u.kind === "army" ? "Prawy klik: marsz. Shift dodaje do kolejki, Alt pokazuje listę." : "Prawy klik: lista rozkazów. Budowy tu, gdzie stoją:"}</p>
       <div className="up-acts">
         {acts.map((a) => (
           <button key={a.label} className="ctx-item" disabled={!a.res.ok} title={a.res.reason} onClick={a.run}>

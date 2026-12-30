@@ -57,6 +57,8 @@ export type Command =
   | { type: "transferCompanies"; faction: Id; source: number; target: number | null; slots: number[] }
   | { type: "scout"; faction: Id; leader?: number }
   | { type: "builder"; faction: Id }
+  | { type: "settlers"; faction: Id; city: Id }
+  | { type: "settle"; faction: Id; city: Id; unit?: number }
   | { type: "recruitCompany"; faction: Id; city: Id; company: Id; army?: number; level?: number; template?: number }
   | { type: "saveTemplate"; faction: Id; template?: number; company: Id; name: string; gear: Equipment }
   | { type: "deleteTemplate"; faction: Id; template: number }
@@ -145,6 +147,9 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       const halls = engine.races.of(f.id)?.deeps;
       if (halls && rid === f.capital && engine.races.diggable(f.id, c.id)) cities[c.id].deep = { level: 1, unrest: 0, stance: "steady" };
       if (rid === f.capital && !engine.isCrossroads(c.id)) for (const b of engine.races.buildings(f.id)) if (b.trains) cities[c.id].buildings.push(b.id);
+      // The first outpost starts with a barracks, so settler caravans can set out from it.
+      const hall = engine.races.building(f.id, "barracks");
+      if (rid === f.capital && !engine.isCrossroads(c.id) && !cities[c.id].buildings.includes(hall)) cities[c.id].buildings.push(hall);
     }
     engine.research.initialize(factions[f.id], true);
     // The harbour a realm begins with: its yard and the ships already lying there.
@@ -854,7 +859,7 @@ export class Engine {
     if (state?.owner !== faction || !definition || !state.buildings.includes(id))
       return { ok: false, reason: "Wybierz własny ukończony budynek." };
     const projects = this.state.factions[faction].projects.filter((project) => project.city === city);
-    if (projects.some((project) => project.building === id || (this.races.role(id) === "barracks" && project.kind === "company")
+    if (projects.some((project) => project.building === id || (this.races.role(id) === "barracks" && (project.kind === "company" || project.kind === "settlers"))
       || (definition.trains && project.kind === definition.trains)))
       return { ok: false, reason: "Poczekaj na ukończenie bieżących zleceń." };
     const zone = definition.district && this.buildingZones(city).find((quarter) => quarter.id === id);
@@ -982,6 +987,63 @@ export class Engine {
     return { ok: true };
   }
 
+  /** An outpost holds the land; only a settler caravan makes a settlement of it. */
+  unsettled(city: Id): boolean {
+    const def = this.cityById.get(city);
+    return !!def && settleable(def) && !this.state.cities[city]?.pop;
+  }
+
+  canRecruitSettlers(faction: Id, city: Id): CommandResult {
+    const f = this.state.factions[faction];
+    const cs = this.state.cities[city];
+    if (!f || cs?.owner !== faction) return { ok: false, reason: "Karawany wyruszają tylko z Twoich posterunków." };
+    const hall = this.races.building(faction, "barracks");
+    if (!cs.buildings.includes(hall) || cs.suspendedBuildings?.includes(hall)) return { ok: false, reason: `Potrzebny budynek: ${this.buildingName(hall)}.` };
+    if (this.hasProject(faction, city, "settlers")) return { ok: false, reason: "Karawana już się tu zbiera." };
+    if (!canAfford(f.resources, this.content.rules.settlers.cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  settlersDays(city: Id): number {
+    const hall = this.races.building(this.ownerOf(city) ?? "", "barracks");
+    const bonus = this.trainingBonus(this.ownerOf(city) ?? "") + leaderBonus(this.governor(city), "training");
+    return Math.max(1, Math.round(Math.ceil(this.content.rules.settlers.days * this.buildingProfile(city, hall).training) / (1 + bonus)));
+  }
+
+  /** The caravan that would reach the place soonest (one already there wins). */
+  pickSettlers(faction: Id, city: Id, only?: number): Unit | undefined {
+    let best: Unit | undefined, bd = Infinity;
+    for (const u of this.unitsOf(faction)) {
+      if (u.kind !== "settlers" || (only === undefined ? u.leg || u.route.length : u.id !== only)) continue;
+      const from = u.leg ? u.leg.to : u.at;
+      const days = from === city ? 0 : this.borders.path(u, from, city)?.days;
+      if (days !== undefined && days < bd) (bd = days), (best = u);
+    }
+    return best;
+  }
+
+  canSettle(faction: Id, city: Id, unit?: number): CommandResult {
+    const cs = this.state.cities[city];
+    const def = this.cityById.get(city);
+    if (!cs || !def) return { ok: false, reason: "Nieznane miejsce." };
+    if (cs.owner !== faction) return { ok: false, reason: "Najpierw zbuduj tu posterunek." };
+    if (!settleable(def)) return { ok: false, reason: "Tego miejsca nie da się zasiedlić." };
+    if (cs.pop > 0) return { ok: false, reason: "To miejsce jest już zasiedlone." };
+    if (!this.pickSettlers(faction, city, unit)) return { ok: false, reason: "Brak karawany osadników. Zbierz ją w posterunku z koszarami." };
+    return { ok: true };
+  }
+
+  /** A caravan at its goal founds the settlement and is gone. */
+  private settle(u: Unit): boolean {
+    const cs = this.state.cities[u.at];
+    const def = this.cityById.get(u.at);
+    if (u.kind !== "settlers" || u.leg || u.route.length || !def || cs?.owner !== u.faction || !this.unsettled(u.at)) return false;
+    cs.pop = Math.min(this.content.rules.pop.colonists, this.housing(u.at));
+    this.state.units = this.state.units.filter((x) => x.id !== u.id);
+    this.log(u.faction, `Osadnicy zasiedlili: ${def.name}.`, def.region);
+    return true;
+  }
+
   canClaim(faction: Id, city: Id, unit?: number): CommandResult {
     const f = this.state.factions[faction];
     if (!f) return { ok: false, reason: "Nieznana frakcja." };
@@ -1035,6 +1097,7 @@ export class Engine {
     if (f.projects.some((p) => p.kind === "building" && p.city === city && p.building === b.id)) return { ok: false, reason: "Budynek jest już w budowie." };
     if (b.district) {
       if (this.races.role(b.id) === "district_housing" && !settleable(this.cityById.get(city)!)) return { ok: false, reason: "Tego miejsca nie można zasiedlić (tylko miasta i wsie): pracuje tu jedynie załoga." };
+      if (this.races.role(b.id) === "district_housing" && this.unsettled(city)) return { ok: false, reason: "Najpierw zasiedl to miejsce karawaną osadników." };
       const { built, queued, limit } = this.districtSlots(city);
       if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
     } else if (!this.availableZone(city, buildingId, district)) {
@@ -1271,6 +1334,7 @@ export class Engine {
       if (this.war.encounter(u, from) || this.spoils.ambush(u, from)) continue;
       if (u.kind === "scout" && (!u.route.length || u.stops?.includes(u.at)) && this.beginSurvey(u)) continue;
       if (u.kind === "raiders" && this.wilds.onArrive(u)) continue;
+      if (u.kind === "settlers" && this.settle(u)) continue;
       this.startLeg(u);
     }
   }
@@ -1613,6 +1677,21 @@ export class Engine {
         // Not a step taken yet (the order was given just now): it simply stays.
         if (u.leg && !u.leg.sea && u.leg.daysLeft === u.leg.daysTotal) u.leg = undefined;
         return { ok: true };
+      }
+      case "settlers": {
+        const r = this.canRecruitSettlers(cmd.faction, cmd.city);
+        if (!r.ok) return r;
+        addBag(f.resources, rules.settlers.cost, -1);
+        this.addProject(f, "settlers", cmd.city, this.settlersDays(cmd.city));
+        return r;
+      }
+      case "settle": {
+        const r = this.canSettle(cmd.faction, cmd.city, cmd.unit);
+        if (!r.ok) return r;
+        const u = this.pickSettlers(cmd.faction, cmd.city, cmd.unit)!;
+        if ((u.leg ? u.leg.to : u.at) !== cmd.city || u.route.length) this.orderMove(u, cmd.city);
+        this.settle(u);
+        return r;
       }
       case "claim": {
         const r = this.canClaim(cmd.faction, cmd.city, cmd.unit);
@@ -2016,6 +2095,9 @@ export class Engine {
     if (p.kind === "builder") {
       this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "builder", name: "Budowniczowie", at: p.city, route: [] });
       this.log(f.id, `Nowi budowniczowie gotowi w mieście ${city.name}.`, city.region);
+    } else if (p.kind === "settlers") {
+      this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "settlers", name: "Karawana osadników", at: p.city, route: [] });
+      this.log(f.id, `Karawana osadników gotowa w: ${city.name}.`, city.region);
     } else if (p.kind === "scout") {
       const leader = f.leaders.find((l) => l.id === p.leader);
       this.state.units.push({ id: this.state.nextId++, faction: f.id, kind: "scout", name: leader ? `Zwiadowcy ${leader.name}` : "Zwiadowcy", leader: p.leader, at: p.city, route: [] });
@@ -2045,7 +2127,8 @@ export class Engine {
       cs.owner = f.id;
       this.races.takeOver(p.city);
       cs.level = 1;
-      cs.pop = Math.min(this.content.rules.pop.colonists, this.housing(p.city));
+      // Only an outpost: the land is settled later by a caravan.
+      cs.pop = 0;
       this.log(f.id, this.isCrossroads(city.id) ? `Zajęto skrzyżowanie ${city.name}.` : `Założono posterunek w mieście ${city.name}.`, city.region);
     } else if (p.kind === "clearLand") {
       if (cs.owner !== f.id || !this.landObstacle(p.city)) return;
@@ -2159,9 +2242,28 @@ export class Engine {
     const land = HABITABILITY[habitabilityOf(this.races.terrainFactor(state.owner ?? "", city))].growth;
     const growth = rules.growth * land * (1 + this.bonus(state.owner ?? "", "growth") + (this.races.estates.charter(city)?.growth ?? 0) + leaderBonus(this.governor(city), "growth")
       + leaderBonus(this.councillor(state.owner ?? "", "steward"), "growth"));
-    if (starving) return Math.max(0, state.pop - Math.max(1, Math.floor(state.pop * rules.starvation)));
+    // No one moves into an empty outpost by themselves, and a settlement never starves to nothing.
+    const def = this.cityById.get(city)!;
+    if (settleable(def) && !state.pop) return 0;
+    if (starving) return Math.max(settleable(def) ? 1 : 0, state.pop - Math.max(1, Math.floor(state.pop * rules.starvation)));
     if (state.pop < room) return Math.min(room, state.pop + Math.max(1, Math.round(state.pop * growth)));
     return state.pop > room ? state.pop - 1 : state.pop;
+  }
+
+  /** Caravans go to the empty outposts; one is raised when there is somewhere to send it. */
+  private settleAi(fid: Id): boolean {
+    const empty = this.owned(fid).filter((c) => this.unsettled(c));
+    if (!empty.length) return false;
+    const caravans = this.unitsOf(fid).filter((u) => u.kind === "settlers");
+    const headed = new Set(caravans.filter((u) => u.leg || u.route.length).map((u) => this.lastStop(u)));
+    for (const u of caravans) {
+      if (u.leg || u.route.length) continue;
+      const target = empty.find((c) => !headed.has(c) && this.canSettle(fid, c, u.id).ok);
+      if (target && this.apply({ type: "settle", faction: fid, city: target, unit: u.id }).ok) headed.add(target);
+    }
+    if (this.unitsOf(fid).some((u) => u.kind === "settlers") || this.state.factions[fid].projects.some((p) => p.kind === "settlers")) return false;
+    const home = this.owned(fid).find((c) => this.canRecruitSettlers(fid, c).ok);
+    return !!home && this.apply({ type: "settlers", faction: fid, city: home }).ok;
   }
 
   private runAi(fid: Id) {
@@ -2179,6 +2281,7 @@ export class Engine {
     const idleBuilder = this.unitsOf(fid).some((u) => u.kind === "builder" && !u.leg && !u.route.length && !f.projects.some((p) => p.builder === u.id));
     // Builders do the building: raise another party when none is free (at most two).
     if (!idleBuilder && this.unitsOf(fid).filter((u) => u.kind === "builder").length < 2 && this.apply({ type: "builder", faction: fid }).ok) return;
+    if (this.settleAi(fid)) return;
     if (this.portals.aiTurn(fid)) return;
     const need = (cid: Id) => (hungry && this.deposits(cid).some((d) => d.resource === "food") ? 5 : 0) + (poor && this.deposits(cid).some((d) => d.resource === "gold") ? 5 : 0);
     const value = (cid: Id) => need(cid) + this.deposits(cid).reduce((a, d) => a + d.amount, 0) + (this.portIncome(cid)?.gold ?? 0) + nextRandom(this.state); // random tie-break, deterministic
