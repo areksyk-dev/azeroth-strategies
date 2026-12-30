@@ -11,7 +11,7 @@ import { WildMarkers } from "./WildMarkers";
 import { Portals } from "./Portals";
 import { CityGraph } from "../../core/geo/cityGraph";
 import { cityCells } from "../../core/geo/cities";
-import { seenCities } from "../../core/sim/vision";
+import { seenCities, sightCities } from "../../core/sim/vision";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -131,20 +131,9 @@ export function MapView(props: Props) {
   const cells = useMemo(() => cityCells(props.data.world), [props.data.world]);
   const cityRegion = useMemo(() => new Map(props.data.world.settlements.map((c) => [c.id, c.region])), [props.data.world]);
   const seen = useMemo(() => seenCities(graph, props.state, props.state.player), [graph, props.state]);
-  // What the player can see: the known places, and the ground around the parties in the field.
   // With the fog of war off (testing) everything is in sight.
-  const visible = useMemo(() => {
-    if (!props.fog) return new Set(props.data.world.settlements.map((s) => s.id));
-    const out = new Set(seen);
-    for (const u of props.state.units) {
-      if (u.faction !== props.state.player) continue;
-      for (const at of u.leg ? [u.leg.from, u.leg.to] : [u.at]) {
-        out.add(at);
-        for (const e of graph.neighbours(at)) out.add(e.to);
-      }
-    }
-    return out;
-  }, [props.fog, props.data.world, props.state, seen, graph]);
+  const visible = useMemo(() => props.fog ? sightCities(graph, props.state, props.state.player)
+    : new Set(props.data.world.settlements.map((s) => s.id)), [props.fog, props.data.world, props.state, graph]);
   const ctx = useMemo(() => ({ graph, seen: visible, cells, cityRegion }), [graph, visible, cells, cityRegion]);
   const region = props.data.world.regions.find((entry) => entry.id === props.regional);
   const origin = originOf(props.data.world);
