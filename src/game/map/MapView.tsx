@@ -60,7 +60,7 @@ interface Props {
   dayFraction: (tick?: number) => number;
   selectedUnits: number[];
   onBoxSelectUnits: (ids: number[]) => void;
-  onSelectUnit?: (id: number | null) => void;
+  onSelectUnit?: (id: number | null, add?: boolean) => void;
   selectedCity?: Id | null;
   onSelectCity?: (id: Id | null) => void;
   /** Double click on a town: open its 3D view. */
@@ -190,7 +190,7 @@ export function MapView(props: Props) {
         onPointerMissed={(e) => { if (e.type === "click") props.onSelect(null); }}
         style={{ position: "absolute", inset: 0 }}
       >
-        <UnitBoxSelection state={props.state} box={box} onSelect={props.onBoxSelectUnits} />
+        <UnitBoxSelection state={props.state} selected={props.selectedUnits} box={box} onSelect={props.onBoxSelectUnits} />
         <CameraRig size={[w, h]} origin={origin} focus={props.focus} active onZoomIn={zoomIn} aerial={engraved}
           initialView={engraved ? overview : undefined} />
         <>
@@ -879,7 +879,7 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
 }
 
 /** Campaign parties follow their road polylines between simulation ticks. */
-function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, onContext }: { data: GameData; state: GameState; dayFraction: (tick?: number) => number; selectedUnits: number[]; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, onContext }: { data: GameData; state: GameState; dayFraction: (tick?: number) => number; selectedUnits: number[]; onSelectUnit?: (id: number | null, add?: boolean) => void; onContext?: (m: MapMenu) => void }) {
   const { seen: known } = useMap();
   const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at) || (u.leg && (known.has(u.leg.from) || known.has(u.leg.to))));
   return (
@@ -894,7 +894,7 @@ function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, on
   );
 }
 
-function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, onContext }: { data: GameData; state: GameState; dayFraction: (tick?: number) => number; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, onContext }: { data: GameData; state: GameState; dayFraction: (tick?: number) => number; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null, add?: boolean) => void; onContext?: (m: MapMenu) => void }) {
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const from = unit.leg?.from, to = unit.leg?.to;
@@ -978,11 +978,13 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
       onClick={(e) => {
         if (e.delta > 6) return;
         e.stopPropagation();
-        onSelect?.(selected ? null : unit.id);
+        if (e.nativeEvent.shiftKey) onSelect?.(unit.id, true);
+        else onSelect?.(selected ? null : unit.id);
       }}
       onContextMenu={(e) => {
         e.nativeEvent.preventDefault();
         e.stopPropagation();
+        if (e.delta > 6) return; // the map was dragged with the right button
         onContext?.({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, unit: unit.id });
       }}
     >

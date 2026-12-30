@@ -51,7 +51,7 @@ interface Props {
   onPlace: (id: Id) => void;
   onSelectCity?: (id: Id) => void;
   onOrder?: (city: Id, at: { x: number; y: number; menu?: boolean }) => void;
-  onSelectUnit?: (id: number | null) => void;
+  onSelectUnit?: (id: number | null, add?: boolean) => void;
   onBoxSelectUnits?: (ids: number[]) => void;
   onContext?: (menu: MapMenu) => void;
   onZoomOut: () => void;
@@ -273,7 +273,9 @@ function LocationScene(props: Live) {
         cam.y = my - wy * cam.s;
         clamp();
       };
-      let drag: { x: number; y: number; cx: number; cy: number; moved: boolean; box: boolean; to: Vec2 } | null = null;
+      // The left button frames units; the right or middle button (or a finger) moves the view.
+      let drag: { button: number; x: number; y: number; cx: number; cy: number; moved: boolean; box: boolean; to: Vec2 } | null = null;
+      let panned = false, orderOnRelease = false;
       const toWorld = (cx: number, cy: number): Vec2 => {
         const r = el.getBoundingClientRect();
         return [(cx - r.left - cam.x) / cam.s, (cy - r.top - cam.y) / cam.s];
@@ -290,7 +292,10 @@ function LocationScene(props: Live) {
       const nearCentre = (p: Vec2) => Math.hypot(p[0] - loc.centre[0], p[1] - loc.centre[1]) < 120;
       const onButton = (event: Event) => event.target instanceof Element && !!event.target.closest("button");
       const onDown = (e: PointerEvent) => {
-        if (e.button === 0 && !onButton(e)) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, box: e.shiftKey, to: [e.clientX, e.clientY] };
+        panned = orderOnRelease = false;
+        if (drag || e.button > 2 || onButton(e)) return;
+        e.preventDefault(); // no text highlighting or autoscroll while dragging
+        drag = { button: e.button, x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, box: e.button === 0 && e.pointerType !== "touch", to: [e.clientX, e.clientY] };
       };
       const onMove = (e: PointerEvent) => {
         if (!drag) return;
@@ -301,26 +306,40 @@ function LocationScene(props: Live) {
       };
       const onMap = ([x, y]: Vec2) => x >= 0 && x <= pw && y >= 0 && y <= ph;
       const onUp = (e: PointerEvent) => {
-        if (!drag || e.button !== 0) return;
-        const { moved, box, x, y } = drag;
+        if (!drag || e.button !== drag.button) return;
+        const { button, moved, box, x, y } = drag;
         drag = null;
+        if (button !== 0) {
+          panned = moved;
+          if (orderOnRelease && !moved) order(e);
+          orderOnRelease = false;
+          return;
+        }
         if (moved) {
           if (!box) return;
-          // Shift + drag picks every one of your units with a man inside the frame.
+          // Picks every one of your units with a man inside the frame; Shift adds them to those picked.
           const a = toWorld(Math.min(x, e.clientX), Math.min(y, e.clientY)), b = toWorld(Math.max(x, e.clientX), Math.max(y, e.clientY));
           const own = new Set(live.current.state.units.filter((q) => q.faction === live.current.state.player).map((q) => q.id));
-          live.current.onBoxSelectUnits?.([...new Set(hits.filter((h) => own.has(h.id) && h.p[0] >= a[0] && h.p[0] <= b[0] && h.p[1] >= a[1] && h.p[1] <= b[1]).map((h) => h.id))]);
+          const inside = hits.filter((h) => own.has(h.id) && h.p[0] >= a[0] && h.p[0] <= b[0] && h.p[1] >= a[1] && h.p[1] <= b[1]).map((h) => h.id);
+          live.current.onBoxSelectUnits?.([...new Set([...(e.shiftKey ? live.current.selectedUnits : []), ...inside])]);
           return;
         }
         const p = toWorld(e.clientX, e.clientY), u = unitAt(p), P = live.current;
         if (!onMap(p)) return;
-        if (u != null) P.onSelectUnit?.(P.selectedUnits.includes(u) ? null : u);
+        if (u != null && e.shiftKey) P.onSelectUnit?.(u, true);
+        else if (u != null) P.onSelectUnit?.(P.selectedUnits.includes(u) ? null : u);
         else if (nearCentre(p)) P.onSelectCity?.(loc.place);
         else P.onSelectUnit?.(null);
       };
       const onCtx = (e: MouseEvent) => {
         if (onButton(e)) return;
         e.preventDefault();
+        // Some systems ask for the menu as the button goes down: wait to see whether the view is dragged.
+        if (e.buttons & 2) orderOnRelease = true;
+        else if (!panned) order(e);
+        panned = false;
+      };
+      const order = (e: MouseEvent) => {
         const p = toWorld(e.clientX, e.clientY), P = live.current;
         if (!onMap(p)) return;
         const u = unitAt(p);
@@ -530,7 +549,7 @@ function LocationScene(props: Live) {
             chip = document.createElement("button");
             chip.type = "button";
             chip.className = "location-unit";
-            chip.addEventListener("click", () => live.current.onSelectUnit?.(unit.id));
+            chip.addEventListener("click", (e) => live.current.onSelectUnit?.(unit.id, e.shiftKey));
             chip.append(document.createElement("strong"), document.createElement("small"));
             tags.current?.append(chip);
             chips.set(unit.id, chip);
@@ -640,7 +659,7 @@ function LocationScene(props: Live) {
   return (
     <div className="location-scene" ref={host}>
       {props.selectedUnits.some((id) => props.state.units.some((u) => u.id === id && u.faction === props.state.player && u.at === loc.place && !u.leg)) && (
-        <div className="location-hint">Prawy klik: opcje (armie od razu idą) · Shift + przeciągnij: zaznacz kilka · Alt + prawy klik: rozkazy kampanii</div>
+        <div className="location-hint">Prawy klik: opcje (armie od razu idą) · Przeciągnij lewym: zaznacz kilka · prawym: przesuń widok · Alt + prawy klik: rozkazy kampanii</div>
       )}
       <div className="location-labels">
         <div ref={tags} />

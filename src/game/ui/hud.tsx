@@ -419,7 +419,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: 
   );
 }
 
-export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes, selectedUnits, onSelectUnit }: { data: GameData; state: GameState; engine: Engine; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onOpenHeroes: () => void; selectedUnits: number[]; onSelectUnit: (id: number | null) => void }) {
+export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes, selectedUnits, onSelectUnit }: { data: GameData; state: GameState; engine: Engine; onFocus: (id: Id) => void; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onOpenHeroes: () => void; selectedUnits: number[]; onSelectUnit: (id: number | null, add?: boolean) => void }) {
   const me = state.factions[state.player];
   const owned = Object.keys(state.cities).filter((c) => state.cities[c].owner === state.player);
   const myUnits = state.units.filter((u) => u.faction === state.player);
@@ -444,7 +444,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
           const where = data.world.settlements.find((c) => c.id === (destination ?? u.at))?.name ?? "";
           const scouts = u.kind === "scout" && engine.delves.of(u.faction) ? partyStatus(engine, u) : undefined;
           return (
-            <button key={u.id} className={"ol-row" + (selectedUnits.includes(u.id) ? " sel" : "")} onClick={() => onSelectUnit(selectedUnits.length === 1 && selectedUnits[0] === u.id ? null : u.id)}>
+            <button key={u.id} className={"ol-row" + (selectedUnits.includes(u.id) ? " sel" : "")} onClick={(e) => e.shiftKey ? onSelectUnit(u.id, true) : onSelectUnit(selectedUnits.length === 1 && selectedUnits[0] === u.id ? null : u.id)}>
               <span>{u.name}</span>
               <span className="muted tiny">{u.survey ? `rozpoznaje: ${where}, jeszcze ${u.survey.daysLeft} dn.` : scouts ?? engine.raids.busy(u) ?? (destination ? `w drodze: ${where} (${engine.travelDaysRemaining(u)} dn.)` : `postój: ${where}`)}</span>
               <SurveyBar unit={u} />
@@ -452,7 +452,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
           );
         })}
         <p className="muted tiny">Werbunek i umocnienia: kliknij ikonę posterunku na mapie.</p>
-        <p className="muted tiny">Shift + przeciągnij na mapie, aby zaznaczyć oddziały. Prawy przycisk na celu: armie ruszają od razu, zwiadowcy i budowniczowie pokazują listę rozkazów (Alt: lista także dla armii).</p>
+        <p className="muted tiny">Przeciągnij lewym przyciskiem po mapie, aby zaznaczyć kilka oddziałów (Shift dokłada, Shift + klik dodaje lub odejmuje). Mapę przesuwasz prawym przyciskiem, kółkiem lub klawiszami WASD. Prawy klik na celu: armie ruszają od razu, zwiadowcy i budowniczowie pokazują listę rozkazów (Alt: lista także dla armii).</p>
       </Section>
       <button type="button" className="ol-row" onClick={onOpenHeroes}>Zatrudnij bohaterów <Icon name="helm" size={15} /></button>
       <Section id="territory" title="Terytorium" count={owned.length}>

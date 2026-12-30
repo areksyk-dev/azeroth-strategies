@@ -58,7 +58,9 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   const [unitSelection, setUnitSelection] = useState<number[]>([]);
   const selectedUnits = unitSelection.filter((id) => state.units.some((unit) => unit.id === id));
   const selectedUnit = selectedUnits.length === 1 ? selectedUnits[0] : null;
-  const setSelectedUnit = (id: number | null) => setUnitSelection(id === null ? [] : [id]);
+  /** `add` (Shift + click) puts the unit into the picked group or takes it out. */
+  const setSelectedUnit = (id: number | null, add?: boolean) => setUnitSelection((picked) => id === null ? []
+    : !add ? [id] : picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id]);
   const [ctx, setCtx] = useState<MapMenu | null>(null);
   const [tab, setTab] = useState<string | null>(null);
   const [alertPanel, setAlertPanel] = useState<{ target: CampaignAlertTarget; sequence: number }>();
@@ -262,8 +264,9 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
     setTab(null);
     setFocus((last) => ({ x, y, n: (last?.n ?? 0) + 1 }));
   };
-  const focusUnit = (id: number | null) => {
-    setSelectedUnit(id);
+  const focusUnit = (id: number | null, add?: boolean) => {
+    setSelectedUnit(id, add);
+    if (add) return;
     const unit = state.units.find((item) => item.id === id);
     if (!unit) return;
     const point = unitPos(engine.graph, data.world, unit, client.dayFraction());
