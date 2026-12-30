@@ -86,15 +86,17 @@
 .panel-body.parchment { flex: 1; margin: 7px; padding: 15px 18px 18px; border: 1px solid #947046; }
 .panel-body h3 { font-size: 15px; font-weight: 400; color: var(--brass-hi); margin: 16px 0 6px; padding-bottom: 3px; text-shadow: var(--tshadow);
   border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, rgba(212, 167, 60, .8), transparent) 1; }
-.parchment h3 { color: #ffe0a0; text-shadow: none; border-image: linear-gradient(90deg, rgba(90, 42, 6, .7), transparent) 1; }
-.parchment .muted { color: #cdbb98; }
-.parchment .link { color: #ffe0a0; }
-.parchment .link:hover { color: #ff9f87; }
+/* Text colours on paper: dark ink. The big windows turn their cards dark and switch to light ones (ui/window/window.css). */
+.parchment { --paper-strong: #4a2a08; --paper-muted: #5c4022; --paper-good: #22501a; --paper-bad: #8c1d10; }
+.parchment h3 { color: var(--paper-strong); text-shadow: none; border-image: linear-gradient(90deg, rgba(90, 42, 6, .7), transparent) 1; }
+.parchment .muted { color: var(--paper-muted); }
+.parchment .link { color: var(--paper-strong); }
+.parchment .link:hover { color: var(--paper-bad); }
 .parchment .list li { border-bottom-color: rgba(90, 55, 15, .3); }
-.parchment .kv > span { color: #cdbb98; }
-.parchment .kv > b, .parchment .list li b { color: #ffe0a0; }
-.parchment .cost .short, .parchment .neg { color: #ff9f87; }
-.parchment .pos { color: #a9d68c; }
+.parchment .kv > span { color: var(--paper-muted); }
+.parchment .kv > b, .parchment .list li b { color: var(--paper-strong); }
+.parchment .cost .short, .parchment .neg { color: var(--paper-bad); }
+.parchment .pos { color: var(--paper-good); }
 
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin-top: 6px; }
 .kv > span { color: var(--ink-dim); }
