@@ -452,7 +452,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
           );
         })}
         <p className="muted tiny">Werbunek i umocnienia: kliknij ikonę posterunku na mapie.</p>
-        <p className="muted tiny">Shift + przeciągnij na mapie, aby zaznaczyć oddziały. Prawy przycisk na celu wydaje rozkaz (Alt: lista rozkazów).</p>
+        <p className="muted tiny">Shift + przeciągnij na mapie, aby zaznaczyć oddziały. Prawy przycisk na celu: armie ruszają od razu, zwiadowcy i budowniczowie pokazują listę rozkazów (Alt: lista także dla armii).</p>
       </Section>
       <button type="button" className="ol-row" onClick={onOpenHeroes}>Zatrudnij bohaterów <Icon name="helm" size={15} /></button>
       <Section id="territory" title="Terytorium" count={owned.length}>
@@ -700,7 +700,8 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
       items.push({ group: "orders", label: "Idź tutaj", sub: engine.portals.describe(sel, id), result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
     }
     if (!menu.site && (scout != null || !sel) && !engine.isSurveyed(me, id))
-      items.push({ group: "orders", label: scout != null ? "Zbadaj" : "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", cost: data.content.rules.survey.cost, days: data.content.rules.survey.days,
+      // A picked scout party offers its own work first.
+      items[scout != null ? "unshift" : "push"]({ group: "orders", label: scout != null ? "Zbadaj" : "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", cost: data.content.rules.survey.cost, days: data.content.rules.survey.days,
         result: known ? engine.canSurvey(me, id, scout) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: scout }) });
     if (!menu.site && sel && (sel.route.length || sel.leg || sel.survey))
       items.push({ group: "orders", label: sel.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: `${sel.name}: ${stopNote(engine, sel)}`, result: { ok: true }, run: () => onCommand({ type: "stop", faction: me, unit: sel.id }) });
@@ -861,7 +862,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
           <SurveyBar unit={u} />
         </div>
       </div>
-      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik: rozpoznanie. Shift dodaje do kolejki, Alt pokazuje listę." : u.kind === "army" ? "Prawy klik: marsz. Shift dodaje do kolejki, Alt pokazuje listę." : "Prawy klik: marsz lub rozkazy miasta. Budowy tu, gdzie stoją:"}</p>
+      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik: lista rozkazów. Shift dodaje marsz do kolejki." : u.kind === "army" ? "Prawy klik: marsz. Shift dodaje do kolejki, Alt pokazuje listę." : "Prawy klik: lista rozkazów. Budowy tu, gdzie stoją:"}</p>
       <div className="up-acts">
         {acts.map((a) => (
           <button key={a.label} className="ctx-item" disabled={!a.res.ok} title={a.res.reason} onClick={a.run}>
