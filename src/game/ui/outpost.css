@@ -16,7 +16,7 @@
 .outpost-levelcard h4 { margin: 0; font-size: 16px; font-weight: 400; color: #ffe0a0; }
 .outpost-levelcard p { margin: 8px 0; }
 
-.outpost-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+.outpost-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .outpost-slot { display: flex; flex-direction: column; margin: 0; min-height: 132px; overflow: hidden; text-align: center; color: #f4ead2; border: 2px solid #5f8a55; border-radius: 6px; background: #100d0d; }
 .outpost-slots.defence .outpost-slot { border-color: #d0892f; }
 .outpost-slot figcaption { padding: 4px 6px 0; font-size: 12px; }
@@ -25,6 +25,7 @@
 .outpost-slot.raising { border-style: dashed; }
 .outpost-slot.raising .outpost-art { opacity: .45; }
 button.outpost-slot.free { align-items: center; justify-content: center; font: inherit; cursor: pointer; border-style: dashed; color: #9c8d76; }
+.outpost-slots .outpost-slot.locked { align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #8d8780; border: 2px solid #4b4744; background: #1b1918; filter: grayscale(1); opacity: .7; }
 button.outpost-slot.free b { font-size: 30px; font-weight: 400; line-height: 1; }
 
 .outpost-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 195px), 1fr)); gap: 14px; }
