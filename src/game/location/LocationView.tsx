@@ -3,8 +3,9 @@
  *
  * One place up close, painted (Arek's image cut into layers by tools/maps2d/layers.py) or, until it
  * has a painting, its drawn plan. Layers, bottom to top: the picture, rippling water, fire glow and
- * fountains, soldiers walking the traced roads, the tree crowns swaying in the wind (soldiers hide
- * under them; the player's own stay visible as faint outlines), chimney smoke, fireflies, fog, rain
+ * fountains, strangers' soldiers, the tree crowns swaying in the wind (strangers hide under them),
+ * the player's own units (fading under trees; troops.ts moves them, the player can place them),
+ * what they are doing (unitFx.ts), chimney smoke, fireflies, fog, rain
  * or snow. Wind, water, smoke and fire are in effects.ts. Signposts at the road ends lead to
  * the neighbouring places. PixiJS 8 draws it; the simulation is untouched.
  */
@@ -28,7 +29,9 @@ import { placeUnit } from "./march";
 import type { Engine } from "../../core/sim/engine";
 import { Icon } from "../ui/Icon";
 import { resourcePoint, resourceSites, resourceStatus } from "./resourceSites";
-import { workTrack } from "./workTrack";
+import { WalkGrid } from "./walkGrid";
+import { pointsOfInterest, Troops, type Squad, type Task } from "./troops";
+import { footRing, hammering, interest, lantern, scaffold, searchPulse } from "./unitFx";
 import "./location.css";
 
 export type Weather = "clear" | "fog" | "rain" | "snow";
@@ -45,17 +48,33 @@ interface Props {
   selectedUnits: number[];
   onPlace: (id: Id) => void;
   onSelectCity?: (id: Id) => void;
-  onOrder?: (city: Id, at: { x: number; y: number }) => void;
+  onOrder?: (city: Id, at: { x: number; y: number; menu?: boolean }) => void;
   onSelectUnit?: (id: number | null) => void;
+  onBoxSelectUnits?: (ids: number[]) => void;
   onContext?: (menu: MapMenu) => void;
   onZoomOut: () => void;
 }
 
 /** How many figures a unit shows on the location map. */
 const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: partyRoles.scout.length, builder: partyRoles.builder.length };
-const SPACING = 11;
+const SPACING = 15;
 /** Figure size in picture pixels: larger than true scale, so single soldiers read at a glance. */
 const FIG = 1.7;
+/** How much larger than drawn the parties and soldiers stand, so they are not lost among the houses. */
+const PARTY_SCALE = 2.6, ARMY_SCALE = 1.9;
+const isParty = (unit: Unit) => unit.kind === "scout" || unit.kind === "builder";
+/** How see-through your own man is under a tree. */
+const UNDER_TREE = 0.65;
+
+/** Where the units stand in each place, kept while the campaign runs, so leaving the view does not reset them. */
+const standing = new WeakMap<GameData, Map<Id, Troops>>();
+function troopsOf(data: GameData, place: Id): Troops {
+  let places = standing.get(data);
+  if (!places) standing.set(data, (places = new Map()));
+  let troops = places.get(place);
+  if (!troops) places.set(place, (troops = new Troops()));
+  return troops;
+}
 
 export function LocationView(props: Props) {
   const { data, place } = props;
@@ -97,6 +116,7 @@ function LocationScene(props: Live) {
   const live = useRef({ ...props, sites });
   live.current = { ...props, sites };
   const tracks = useMemo(() => loc.routes.map((r) => new Track(r.path)), [loc]);
+  const tags = useRef<HTMLDivElement>(null);
   const centreName = props.data.world.settlements.find((s) => s.id === loc.place)?.name ?? loc.place;
 
   useEffect(() => {
@@ -126,8 +146,12 @@ function LocationScene(props: Live) {
         const wx = Math.floor((x / pw) * walk.width), wy = Math.floor((y / ph) * walk.height);
         return wx >= 0 && wy >= 0 && wx < walk.width && wy < walk.height ? walk.data[(wy * walk.width + wx) * 4] : 0;
       };
-      const underTrees = (x: number, y: number) => groundAt(x, y) > 200;
       if (destroyed) return;
+      const grid = new WalkGrid(loc.px, groundAt);
+      const troops = troopsOf(props.data, loc.place);
+      const points0 = loc.routes.map((r) => new Track(r.path)).map((t) => t.at(t.length * 0.22).p);
+      const deposits = Object.values(loc.resourceAnchors ?? {});
+      const tour = pointsOfInterest(grid, loc.px, loc.centre, [...deposits, ...points0]);
 
       // --- World (picture pixels) ---
       const world = new Container();
@@ -162,7 +186,9 @@ function LocationScene(props: Live) {
       const armies = new ArmySprites();
       const banners = new Graphics();
       cleanups.push(() => armies.dispose());
-      world.addChild(units, armies.layer, parties.layer, banners);
+      // Rings and building sites lie on the ground, under the men.
+      const ground = new Graphics();
+      world.addChild(ground, units, armies.layer, parties.layer, banners);
       if (canopyTex) {
         // Tree crowns swaying in the wind, crown by crown (effects.ts).
         const canopy = new Sprite(canopyTex);
@@ -176,9 +202,11 @@ function LocationScene(props: Live) {
         world.addChild(canopy);
       }
       world.addChild(points.over);
-      const ghosts = new Graphics();
-      ghosts.alpha = 0.55;
-      world.addChild(ghosts);
+      // Your own men are drawn over the trees and fade under them; strangers stay hidden beneath.
+      const overGround = new Graphics(), overMen = new Container(), lights = new Graphics(), effects = new Graphics();
+      // Lanterns and search rings add light, so they read on dark woods and bright fields alike.
+      lights.blendMode = "add";
+      world.addChild(overGround, overMen, lights, effects);
       const glow = new Graphics();
       glow.blendMode = "add";
       world.addChild(glow);
@@ -242,14 +270,14 @@ function LocationScene(props: Live) {
         cam.y = my - wy * cam.s;
         clamp();
       };
-      let drag: { x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
+      let drag: { x: number; y: number; cx: number; cy: number; moved: boolean; box: boolean; to: Vec2 } | null = null;
       const toWorld = (cx: number, cy: number): Vec2 => {
         const r = el.getBoundingClientRect();
         return [(cx - r.left - cam.x) / cam.s, (cy - r.top - cam.y) / cam.s];
       };
       const hits: { id: number; p: Vec2 }[] = [];
       const unitAt = (p: Vec2) => {
-        let best: number | null = null, d = 16 / Math.min(cam.s, 1.5);
+        let best: number | null = null, d = 14 / Math.min(cam.s, 1);
         for (const h of hits) {
           const dd = Math.hypot(h.p[0] - p[0], h.p[1] - p[1]);
           if (dd < d) { d = dd; best = h.id; }
@@ -259,20 +287,28 @@ function LocationScene(props: Live) {
       const nearCentre = (p: Vec2) => Math.hypot(p[0] - loc.centre[0], p[1] - loc.centre[1]) < 120;
       const onButton = (event: Event) => event.target instanceof Element && !!event.target.closest("button");
       const onDown = (e: PointerEvent) => {
-        if (e.button === 0 && !onButton(e)) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
+        if (e.button === 0 && !onButton(e)) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, box: e.shiftKey, to: [e.clientX, e.clientY] };
       };
       const onMove = (e: PointerEvent) => {
         if (!drag) return;
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.hypot(dx, dy) > 4) drag.moved = true;
-        if (drag.moved) { cam.x = drag.cx + dx; cam.y = drag.cy + dy; clamp(); }
+        drag.to = [e.clientX, e.clientY];
+        if (drag.moved && !drag.box) { cam.x = drag.cx + dx; cam.y = drag.cy + dy; clamp(); }
       };
       const onMap = ([x, y]: Vec2) => x >= 0 && x <= pw && y >= 0 && y <= ph;
       const onUp = (e: PointerEvent) => {
         if (!drag || e.button !== 0) return;
-        const moved = drag.moved;
+        const { moved, box, x, y } = drag;
         drag = null;
-        if (moved) return;
+        if (moved) {
+          if (!box) return;
+          // Shift + drag picks every one of your units with a man inside the frame.
+          const a = toWorld(Math.min(x, e.clientX), Math.min(y, e.clientY)), b = toWorld(Math.max(x, e.clientX), Math.max(y, e.clientY));
+          const own = new Set(live.current.state.units.filter((q) => q.faction === live.current.state.player).map((q) => q.id));
+          live.current.onBoxSelectUnits?.([...new Set(hits.filter((h) => own.has(h.id) && h.p[0] >= a[0] && h.p[0] <= b[0] && h.p[1] >= a[1] && h.p[1] <= b[1]).map((h) => h.id))]);
+          return;
+        }
         const p = toWorld(e.clientX, e.clientY), u = unitAt(p), P = live.current;
         if (!onMap(p)) return;
         if (u != null) P.onSelectUnit?.(P.selectedUnits.includes(u) ? null : u);
@@ -285,8 +321,16 @@ function LocationScene(props: Live) {
         const p = toWorld(e.clientX, e.clientY), P = live.current;
         if (!onMap(p)) return;
         const u = unitAt(p);
-        if (u != null) P.onContext?.({ x: e.clientX, y: e.clientY, unit: u });
-        else P.onOrder?.(loc.place, { x: e.clientX, y: e.clientY });
+        const own = (id: number) => P.state.units.find((q) => q.id === id && q.faction === P.state.player);
+        // Picked units that stand in this place. Alt (or nobody picked) goes to the campaign orders.
+        const here = e.altKey ? [] : P.selectedUnits.filter((id) => troops.squads.has(id) && own(id));
+        const walk = () => troops.send(here, p, grid);
+        if (u != null && !here.includes(u)) return P.onContext?.({ x: e.clientX, y: e.clientY, unit: u });
+        // Scouts and builders choose from the list of what they can do here; soldiers just walk.
+        if (here.some((id) => isParty(own(id)!))) P.onContext?.({ x: e.clientX, y: e.clientY, city: loc.place, here: walk });
+        else if (here.length) walk();
+        // Parties that are elsewhere or on the road get the list too, never an order at once.
+        else P.onOrder?.(loc.place, { x: e.clientX, y: e.clientY, menu: P.selectedUnits.some((id) => { const q = own(id); return !!q && isParty(q); }) });
       };
       el.addEventListener("wheel", onWheel, { passive: false });
       el.addEventListener("pointerdown", onDown);
@@ -301,12 +345,19 @@ function LocationScene(props: Live) {
         el.removeEventListener("contextmenu", onCtx);
       });
 
+      /** Units on their way here: when they arrive they walk in rather than appear in camp. */
+      const arrived = new Set<number>();
       // --- Every frame ---
-      const walks = new Map<number, { key: string; track: Track; distance: number }>();
+      const frameBox = new Graphics();
+      app.stage.addChild(frameBox);
+      const chips = new Map<number, HTMLButtonElement>();
+      cleanups.push(() => { for (const chip of chips.values()) chip.remove(); });
+      const fades = new Map<string, number>();
       let time = 0;
       app.ticker.add((tk) => {
         const P = live.current;
         time += tk.deltaMS / 1000;
+        const dt = Math.min(tk.deltaMS, 50) / 1000;
         clamp();
         world.scale.set(cam.s);
         world.position.set(cam.x, cam.y);
@@ -340,105 +391,144 @@ function LocationScene(props: Live) {
           flock.ellipse(x, y, 1, 0.8).fill({ color: mood === "duskwood" ? 0x14161a : 0xf1ede2 });
         }
 
-        // Soldiers.
+        // Units.
         units.clear();
         banners.clear();
+        ground.clear();
+        overGround.clear();
+        effects.clear();
+        lights.clear();
         parties.beginFrame();
         armies.beginFrame();
-        ghosts.clear();
         hits.length = 0;
         const colors = new Map(P.data.scenario.factions.map((f) => [f.id, f.color]));
         const day = P.dayFraction();
-        const parked: Unit[] = [];
         const threats: Vec2[] = [];
         const placeOwner = P.state.cities[loc.place]?.owner;
+        const here = new Set<number>(), tagged = new Set<number>();
+        let touring: Squad | undefined;
         for (const unit of P.state.units) {
           if (unit.faction !== P.state.player && !P.seen.has(unit.at) && !(unit.leg && (P.seen.has(unit.leg.from) || P.seen.has(unit.leg.to)))) continue;
           const at = placeUnit(unit, loc, P.graph, P.data, day);
           if (!at) continue;
-          if (at.parked) { parked.push(unit); continue; }
-          const track = tracks[at.route];
-          // The column walks towards the centre when arriving, away from it when leaving.
-          const head = at.s * track.length;
-          const dirSign = at.outbound ? -1 : 1;
-          drawColumn(unit, "walk", (k) => {
-            const pos = track.at(head - dirSign * k * SPACING);
-            return { p: pos.p, dir: pos.dir + (at.outbound ? Math.PI : 0) };
-          });
-        }
-        const stillHere = new Set<number>();
-        // Local parties walk from town to the artwork coordinates of their survey or project.
-        parked.forEach((unit, i) => {
-          const a = i * Math.PI * 2 / parked.length + 0.6, r = 55 + (i % 2) * 20;
-          const start: Vec2 = [loc.centre[0] + Math.cos(a) * r, loc.centre[1] + Math.sin(a) * r];
+          const count = FIGURES[unit.kind] ?? 4;
+          if (!at.parked) {
+            const track = tracks[at.route];
+            // The column walks towards the centre when arriving, away from it when leaving.
+            const head = at.s * track.length;
+            const dirSign = at.outbound ? -1 : 1;
+            drawUnit(unit, Array.from({ length: count }, (_, k) => {
+              const pos = track.at(head - dirSign * k * SPACING);
+              const dir = pos.dir + (at.outbound ? Math.PI : 0), off = ((k % 2) - 0.5) * 9; // two files
+              return { p: [pos.p[0] - Math.sin(dir) * off, pos.p[1] + Math.cos(dir) * off] as Vec2, dir };
+            }), "walk", "w drodze");
+            continue;
+          }
+          here.add(unit.id);
           const project = unit.kind === "builder" ? P.state.factions[unit.faction]?.projects.find(
             (entry) => entry.builder === unit.id && entry.city === loc.place && !entry.waitingForBuilder) : undefined;
-          const resource = project?.building && P.data.content.buildings.find((entry) => entry.id === project.building)?.resource;
-          const site = resource && P.sites.find((entry) => entry.resource === resource);
-          let approach = walks.get(unit.id);
-          const target = site ? site.point : unit.kind === "scout" ? resourcePoint(loc, undefined, 0) : approach ? start : undefined;
-          const motion = unit.kind === "scout" ? "observe" : project ? "build" : "plan";
-          if (!target) {
-            drawColumn(unit, motion, (k) => ({
-              p: [start[0] + ((k % 4) - 1.5) * SPACING, start[1] + (Math.floor(k / 4) - 1.5) * SPACING],
-              dir: Math.PI / 2,
-            }));
-            return;
+          let task: Task = { type: "idle" };
+          if (unit.survey) task = { type: "survey", points: tour };
+          else if (project) {
+            const resource = project.building && P.data.content.buildings.find((entry) => entry.id === project.building)?.resource;
+            const site = resource ? P.sites.find((entry) => entry.resource === resource) : undefined;
+            task = { type: "build", project: project.id, at: site?.point ?? [loc.centre[0] + 70, loc.centre[1] + 55] };
           }
-          stillHere.add(unit.id);
-          const key = site && project ? String(project.id) : unit.kind === "scout" ? "survey" : "return";
-          if (!approach || approach.key !== key) {
-            const from = approach ? approach.track.at(approach.distance).p : start;
-            approach = { key, track: workTrack(from, target, [pw, ph], walk ? groundAt : undefined), distance: 0 };
-            walks.set(unit.id, approach);
-          }
-          const { track } = approach;
-          approach.distance = Math.min(track.length, approach.distance + Math.min(tk.deltaMS, 50) * Math.max(32, track.length / 2.8) / 1000);
-          const distance = approach.distance;
-          const { p, dir } = track.at(distance);
-          const moving = distance < track.length;
-          drawColumn(unit, moving ? "walk" : motion, (k) => {
-            if (moving) return track.at(distance - k * 5);
-            const angle = k * Math.PI * 2 / (FIGURES[unit.kind] ?? 4);
-            return { p: [p[0] + Math.cos(angle) * 11, p[1] + Math.sin(angle) * 9], dir: dir + angle };
-          });
-        });
-        for (const id of walks.keys()) if (!stillHere.has(id)) walks.delete(id);
-        function drawColumn(unit: Unit, motion: PartyMotion, slot: (k: number) => { p: Vec2; dir: number }) {
+          // A unit that has just marched in walks on from where its road ended.
+          troops.squad(unit.id, count, grid, loc.centre, arrived.has(unit.id) ? loc.centre : undefined);
+          const squad = troops.update(unit.id, dt, task, grid, loc.centre);
+          let status = squad.doing === "walk" ? "idzie" : "czeka";
+          if (unit.survey) {
+            const percent = Math.round((1 - unit.survey.daysLeft / unit.survey.daysTotal) * 100);
+            status = `zwiad ${percent}%`;
+            if (unit.faction === P.state.player) touring = squad;
+          } else if (project) status = `buduje ${Math.round((1 - project.daysLeft / project.daysTotal) * 100)}%`;
+          if (project && squad.doing === "build") scaffold(squad.men.some((m) => grid.woods(m.p)) ? overGround : ground, squad.goal, 1 - project.daysLeft / project.daysTotal);
+          drawUnit(unit, squad.men, squad.doing, status);
+        }
+        arrived.clear();
+        for (const unit of P.state.units) if (unit.leg && unit.leg.to === loc.place) arrived.add(unit.id);
+        troops.keep(here);
+
+        // While scouts survey: the points they have to visit.
+        if (touring) tour.forEach((p, i) => interest(effects, p, time, i === touring!.stop && !touring!.order, i < touring!.stop));
+        // Where your picked units are heading.
+        for (const id of P.selectedUnits) {
+          const squad = troops.squads.get(id);
+          if (!squad || squad.doing !== "walk") continue;
+          const [x, y] = squad.goal, r = 9 + Math.sin(time * 6) * 2;
+          effects.ellipse(x, y, r, r * 0.7).stroke({ width: 2, color: 0xfff0a1 });
+          effects.moveTo(x, y).lineTo(x, y - 14).stroke({ width: 1.6, color: 0x2a1a0a });
+          effects.poly([x, y - 14, x + 9, y - 11.5, x, y - 9]).fill({ color: 0xfff0a1 });
+        }
+
+        function drawUnit(unit: Unit, men: { p: Vec2; dir: number }[], doing: Squad["doing"], status: string) {
           const { kind } = unit;
-          const n = FIGURES[kind] ?? 4;
+          const n = men.length;
           const party = kind === "scout" || kind === "builder";
           const color = colors.get(unit.faction) ?? "#b98c65";
           const mine = unit.faction === P.state.player;
           const selected = P.selectedUnits.includes(unit.id);
-          let sx = 0, sy = 0;
+          const ringColor = mine ? 0x58e06a : Number.parseInt(color.slice(1), 16);
+          const motion: PartyMotion = doing === "walk" ? "walk" : doing === "build" ? "build" : kind === "scout" ? "observe" : "plan";
+          let sx = 0, sy = 0, top = Infinity;
           for (let k = 0; k < n; k++) {
-            const { p, dir } = slot(k);
-            const off = ((k % 2) - 0.5) * 7; // two files
-            const x = p[0] - Math.sin(dir) * off, y = p[1] + Math.cos(dir) * off;
+            const { p, dir } = men[k], [x, y] = p;
             const bob = Math.sin(time * 9 + k * 1.7) * 0.5;
-            if (party && parties.draw(kind, unit.id, k, x, y, dir, motion, time)) {
-              units.ellipse(x + 1, y + 1, 2.9, 1.8).fill({ color: 0x261d11, alpha: 0.24 });
+            const key = `${unit.id}:${k}`;
+            const fade = (fades.get(key) ?? 1) + ((mine && grid.woods(p) ? UNDER_TREE : 1) - (fades.get(key) ?? 1)) * Math.min(1, dt * 8);
+            fades.set(key, fade);
+            footRing(mine ? overGround : ground, p, ringColor, selected);
+            if (party && parties.draw(kind, unit.id, k, x, y, dir, motion, time, mine ? overMen : parties.layer, fade, PARTY_SCALE)) {
+              // drawn
             } else if (party) {
-              partyFallback(units, x, y + bob, color, kind);
+              partyFallback(mine ? overGround : units, x, y + bob, color, kind);
             } else {
               const slot = companyAt(unit.companies?.map((id, i) => ({ id, i })) ?? [], k, n);
               const company = slot && P.engine.war.company(slot.id, unit.companyLevels?.[slot.i] ?? 1);
-              armies.draw(`${unit.id}:${k}`, company, color, [x, y], dir, motion === "walk");
+              armies.draw(key, company, color, p, dir, doing === "walk", mine ? overMen : armies.layer, fade, ARMY_SCALE);
             }
-            if (mine && underTrees(x, y)) ghosts.circle(x, y, 2.8 * FIG).stroke({ width: 1.2, color: selected ? 0xfff0a1 : 0xffffff });
-            if (k === 0 && (kind === "army" || kind === "raiders")) banner(banners, x, y, color);
-            sx += x; sy += y;
+            if (unit.survey && !unit.leg) lantern(lights, p, dir, time, k);
+            if (doing === "build") hammering(effects, p, dir, time, k);
+            if (k === 0 && (kind === "army" || kind === "raiders")) banner(mine ? effects : banners, x, y, color);
+            sx += x; sy += y; top = Math.min(top, y);
           }
           const c: Vec2 = [sx / n, sy / n];
-          hits.push({ id: unit.id, p: c });
+          for (const man of men) hits.push({ id: unit.id, p: man.p });
+          if (unit.survey && !unit.leg) searchPulse(lights, c, time);
           // Villagers run from fighting men who are not their lord's (in a place nobody holds:
           // from everyone but the player's).
           if ((kind === "army" || kind === "raiders") && unit.faction !== placeOwner && (placeOwner || unit.faction !== P.state.player)) threats.push(c);
-          if (selected) ghosts.ellipse(c[0], c[1], 26, 18).stroke({ width: 2, color: 0xfff0a1, alpha: 0.9 });
+          // A name plate over your own units, so they are found at once. Strangers under trees get none.
+          if (!mine) return;
+          let chip = chips.get(unit.id);
+          if (!chip) {
+            chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "location-unit";
+            chip.addEventListener("click", () => live.current.onSelectUnit?.(unit.id));
+            chip.append(document.createElement("strong"), document.createElement("small"));
+            tags.current?.append(chip);
+            chips.set(unit.id, chip);
+          }
+          tagged.add(unit.id);
+          chip.classList.toggle("selected", selected);
+          if (chip.firstChild!.textContent !== unit.name) chip.firstChild!.textContent = unit.name;
+          if (chip.lastChild!.textContent !== status) chip.lastChild!.textContent = status;
+          const px = cam.x + c[0] * cam.s, at = cam.y + (top - 22) * cam.s, py = Math.max(38, at);
+          // At the top edge the plate stays inside the picture; off screen it goes away with its unit.
+          chip.style.visibility = px >= 0 && px <= app.screen.width && at >= -20 && at <= app.screen.height ? "visible" : "hidden";
+          chip.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
         }
         parties.endFrame();
         armies.endFrame();
+        for (const [id, chip] of chips) if (!tagged.has(id)) { chip.remove(); chips.delete(id); }
+        frameBox.clear();
+        if (drag?.box && drag.moved) {
+          const r = el.getBoundingClientRect();
+          frameBox.rect(Math.min(drag.x, drag.to[0]) - r.left, Math.min(drag.y, drag.to[1]) - r.top, Math.abs(drag.to[0] - drag.x), Math.abs(drag.to[1] - drag.y))
+            .fill({ color: 0x58e06a, alpha: 0.12 }).stroke({ width: 1.5, color: 0x58e06a });
+        }
         villagers?.update(time, tk.deltaMS / 1000, threats);
 
         // Fireflies.
@@ -525,7 +615,11 @@ function LocationScene(props: Live) {
   const ownerName = props.data.scenario.factions.find((f) => f.id === owner)?.name;
   return (
     <div className="location-scene" ref={host}>
+      {props.selectedUnits.some((id) => props.state.units.some((u) => u.id === id && u.faction === props.state.player && u.at === loc.place && !u.leg)) && (
+        <div className="location-hint">Prawy klik: opcje (armie od razu idą) · Shift + przeciągnij: zaznacz kilka · Alt + prawy klik: rozkazy kampanii</div>
+      )}
       <div className="location-labels">
+        <div ref={tags} />
         <div className="location-centre" ref={(n) => { if (n) labels.current.set("centre", n); else labels.current.delete("centre"); }}>
           <strong>{centreName}</strong>
           {ownerName && <small>{ownerName}</small>}
@@ -561,7 +655,12 @@ function LocationScene(props: Live) {
             title={`Idź do: ${r.to} · prawy klik otwiera rozkazy`}
             ref={(n) => { if (n) labels.current.set(String(i), n); else labels.current.delete(String(i)); }}
             onClick={() => props.onPlace(r.toId)}
-            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); props.onOrder?.(r.toId, { x: e.clientX, y: e.clientY }); }}>
+            onContextMenu={(e) => {
+              e.preventDefault(); e.stopPropagation();
+              // With scouts or builders picked, a sign offers the list too instead of sending them off at once.
+              const menu = props.state.units.some((u) => isParty(u) && props.selectedUnits.includes(u.id));
+              props.onOrder?.(r.toId, { x: e.clientX, y: e.clientY, menu });
+            }}>
             ➜ {r.to}
           </button>
         ))}

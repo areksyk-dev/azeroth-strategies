@@ -1,6 +1,7 @@
 import { spriteDirection } from "../src/game/location/spriteDirections";
 import { resourcePoint, resourceSites } from "../src/game/location/resourceSites";
-import { workTrack } from "../src/game/location/workTrack";
+import { WalkGrid } from "../src/game/location/walkGrid";
+import { pointsOfInterest, SEARCH_SECONDS, Troops, type Task } from "../src/game/location/troops";
 import { Engine } from "../src/core/sim/engine";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -102,9 +103,60 @@ it("uses authored resource points and routes builders around blocked terrain", (
   const fallback = resourcePoint({ ...loc, resourceAnchors: undefined }, "food", 1);
   expect(fallback).not.toEqual([889, 595]);
   expect(resourcePoint({ ...loc, resourceAnchors: { food: [1800, 100] } }, "food", 1)).toEqual(fallback);
-  const groundAt = (x: number, y: number) => x >= 32 && x < 48 && y < 48 ? 0 : 170;
-  const track = workTrack([12, 12], [68, 12], [80, 80], groundAt);
-  expect(track.at(track.length).p).toEqual([68, 12]);
-  expect(track.pts.some(([, y]) => y >= 48)).toBe(true);
-  for (let d = 0; d < track.length; d += 2) expect(groundAt(...track.at(d).p)).toBeGreaterThan(0);
+});
+
+describe("units standing in a place", () => {
+  // A 480 x 320 picture: a house in the middle, a river down the right side with a bridge, woods at the top.
+  const ground = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= 480 || y >= 320) return 0;
+    if (x >= 200 && x < 260 && y >= 120 && y < 200) return 0;
+    if (x >= 360 && x < 390) return y >= 260 && y < 276 ? 85 : 0;
+    return y < 60 ? 255 : 170;
+  };
+  const grid = new WalkGrid([480, 320], ground);
+  const centre: [number, number] = [160, 160];
+  const step = (troops: Troops, task: Task, seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.05) {
+      troops.update(1, 0.05, task, grid, centre);
+      for (const man of troops.squads.get(1)!.men) expect(ground(...man.p)).toBeGreaterThan(0);
+    }
+  };
+
+  it("walks round houses and over the bridge, never through them", () => {
+    const path = grid.path([180, 160], [440, 160]);
+    expect(path.at(-1)![0]).toBeGreaterThan(400);
+    for (let i = 1; i < path.length; i++) expect(grid.clear(path[i - 1], path[i])).toBe(true);
+    expect(Math.max(...path.map((p) => p[1]))).toBeGreaterThan(255);
+    expect(grid.open(grid.nearest([230, 160]))).toBe(true);
+  });
+
+  it("goes where the player sends it, under the trees too, and stays there", () => {
+    const troops = new Troops();
+    troops.squad(1, 5, grid, centre);
+    troops.send([1], [300, 30], grid);
+    step(troops, { type: "idle" }, 12);
+    const squad = troops.squads.get(1)!;
+    for (const man of squad.men) {
+      expect(Math.hypot(man.p[0] - 300, man.p[1] - 30)).toBeLessThan(60);
+      expect(grid.woods(man.p)).toBe(true);
+    }
+    expect(squad.doing).toBe("idle");
+    expect(new Set(squad.men.map((m) => m.p.join())).size).toBe(5);
+  });
+
+  it("tours the points of interest while surveying and works at the site while building", () => {
+    const tour = pointsOfInterest(grid, [480, 320], centre, [[100, 100]]);
+    expect(tour.length).toBeGreaterThanOrEqual(5);
+    for (const p of tour) expect(grid.open(p)).toBe(true);
+    const troops = new Troops();
+    troops.squad(1, 5, grid, centre);
+    const visited = new Set<number>();
+    for (let i = 0; i < 40; i++) {
+      step(troops, { type: "survey", points: tour }, SEARCH_SECONDS);
+      visited.add(troops.squads.get(1)!.stop);
+    }
+    expect(visited.size).toBe(tour.length);
+    step(troops, { type: "build", at: [100, 250], project: 1 }, 15);
+    expect(troops.squads.get(1)!.doing).toBe("build");
+  });
 });

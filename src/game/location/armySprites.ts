@@ -34,7 +34,7 @@ export class ArmySprites {
   beginFrame() { this.visible.clear(); }
 
   /** `company` is undefined for a band that has no companies yet. */
-  draw(key: string, company: CompanyDef | undefined, color: string, [x, y]: Vec2, dir: number, walking: boolean) {
+  draw(key: string, company: CompanyDef | undefined, color: string, [x, y]: Vec2, dir: number, walking: boolean, into: Container = this.layer, alpha = 1, scale = 1) {
     const team = teamOf(color);
     const kind = company ? kindOf(company) : "inf";
     const men = painted(company ? sheetOf(company) : "bandit", team);
@@ -42,9 +42,10 @@ export class ArmySprites {
     if (!actor) {
       const sprite = new Sprite();
       sprite.anchor.set(0.5);
-      this.layer.addChild(sprite);
       this.actors.set(key, (actor = { sprite, x, y, steps: this.actors.size }));
     }
+    if (actor.sprite.parent !== into) into.addChild(actor.sprite);
+    actor.sprite.alpha = alpha;
     const distance = Math.hypot(x - actor.x, y - actor.y);
     if (walking && distance < 20) actor.steps += distance / 3;
     actor.x = x;
@@ -52,7 +53,7 @@ export class ArmySprites {
     const index = Number(key.slice(key.indexOf(":") + 1));
     const frames = men ? men[index % men.length] : sprites(kind, team);
     actor.sprite.texture = this.texture(frames[walking ? STRIDE[Math.floor(actor.steps) % 4] : 1][1]);
-    const size = SIZE[kind].art * SCALE * (men ? PAINTED_SCALE : 1);
+    const size = SIZE[kind].art * SCALE * (men ? PAINTED_SCALE : 1) * scale;
     actor.sprite.setSize(size, size);
     actor.sprite.rotation = dir;
     actor.sprite.position.set(x, y);
@@ -68,6 +69,7 @@ export class ArmySprites {
   }
 
   dispose() {
+    for (const actor of this.actors.values()) if (!actor.sprite.destroyed) actor.sprite.destroy();
     this.layer.destroy({ children: true });
     for (const texture of this.textures.values()) texture.destroy(true);
     this.textures.clear();

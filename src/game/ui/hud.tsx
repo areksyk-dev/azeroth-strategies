@@ -687,9 +687,12 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
     }
 
     // Orders for the chosen parties.
+    if (menu.here) items.push({ group: "orders", label: "Idź w to miejsce", sub: "ustaw oddział tam, gdzie klikasz", result: { ok: true }, run: menu.here });
     if (menu.site) {
       // nothing more for a site
     } else if (selectedUnits.length > 1) {
+      // Units standing here have nowhere to be sent.
+      if (!menu.here || selectedUnits.some((unit) => state.units.find((x) => x.id === unit)?.at !== id))
       items.push({ group: "orders", label: `Wyślij tutaj zaznaczone oddziały (${selectedUnits.length})`, result: engine.canMoveGroup(me, selectedUnits, id), run: () => onCommand({ type: "moveGroup", faction: me, units: selectedUnits, city: id }) });
     } else if (sel) {
       const flies = engine.naval.flies(me);
@@ -697,7 +700,7 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
         const way = engine.naval.crossing(me, sel.id, id);
         items.push({ group: "orders", label: flies ? "Przeleć sterowcem" : "Przepraw się morzem", sub: way.ok ? `${way.days} dni, ${flies ? "sterowce" : "statki"} transportowe: ${way.need}` : undefined, result: way, run: () => onCommand({ type: "sail", faction: me, unit: sel.id, city: id }) });
       }
-      items.push({ group: "orders", label: "Idź tutaj", sub: engine.portals.describe(sel, id), result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
+      if (!menu.here || sel.at !== id || sel.leg) items.push({ group: "orders", label: "Idź tutaj", sub: engine.portals.describe(sel, id), result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
     }
     if (!menu.site && (scout != null || !sel) && !engine.isSurveyed(me, id))
       items.push({ group: "orders", label: scout != null ? "Zbadaj" : "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", cost: data.content.rules.survey.cost, days: data.content.rules.survey.days,
@@ -803,7 +806,7 @@ export function PortalStatus({ engine, city }: { engine: Engine; city: Id }) {
 }
 
 /** The selected party's panel in the corner, like a ship's in Stellaris: who leads it, where it is, what it can do. */
-export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { data: GameData; state: GameState; engine: Engine; unit: number; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onClose: () => void }) {
+export function UnitPanel({ data, state, engine, unit, onCommand, onClose, local }: { data: GameData; state: GameState; engine: Engine; unit: number; /** A location map is open. */ local?: boolean; onCommand: (c: Parameters<Engine["apply"]>[0]) => void; onClose: () => void }) {
   const u = state.units.find((x) => x.id === unit);
   if (!u) return null;
   const me = state.player;
@@ -861,7 +864,7 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose }: { d
           <SurveyBar unit={u} />
         </div>
       </div>
-      <p className="muted tiny up-hint">{u.kind === "scout" ? "Prawy klik: rozpoznanie. Shift dodaje do kolejki, Alt pokazuje listę." : u.kind === "army" ? "Prawy klik: marsz. Shift dodaje do kolejki, Alt pokazuje listę." : "Prawy klik: marsz lub rozkazy miasta. Budowy tu, gdzie stoją:"}</p>
+      <p className="muted tiny up-hint">{local && standing ? (u.kind === "army" ? "Prawy klik na mapie: idź w to miejsce. Alt pokazuje rozkazy kampanii." : "Prawy klik na mapie: lista tego, co mogą zrobić.") : u.kind === "scout" ? "Prawy klik: rozpoznanie. Shift dodaje do kolejki, Alt pokazuje listę." : u.kind === "army" ? "Prawy klik: marsz. Shift dodaje do kolejki, Alt pokazuje listę." : "Prawy klik: marsz lub rozkazy miasta. Budowy tu, gdzie stoją:"}</p>
       <div className="up-acts">
         {acts.map((a) => (
           <button key={a.label} className="ctx-item" disabled={!a.res.ok} title={a.res.reason} onClick={a.run}>

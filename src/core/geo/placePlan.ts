@@ -100,6 +100,8 @@ export interface PlaceExit { to: string; toId: string; kind: string; at: Vec2 }
 export interface PlacePlan {
   id: string;
   svg: string;
+  /** The same plan as a walk mask: black blocked, #555 road, #aaa open, white woods. */
+  walkSvg: string;
   meta: { place: string; region: string; view: [number, number, number, number]; px: [number, number]; exits: PlaceExit[] };
   /** For every road end: the way in from the edge to the centre, in world units (the roads of the plan). */
   routes: (PlaceExit & { path: Vec2[] })[];
@@ -270,6 +272,25 @@ export function placePlan(world: WorldDef, place: SettlementDef, span = SPAN, op
   if (opts.labels === false) labels.length = 0;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${H}" width="${PX[0]}" height="${PX[1]}">${defs}${out.join("")}${labels.join("")}</svg>`;
 
+  // The walk mask: the same shapes in the colours of walk.png. Roads go over water, so they bridge it.
+  const mask: string[] = [`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="${woods ? "#fff" : "#aaa"}"/>`];
+  if (woods) {
+    mask.push(`<g fill="#aaa" stroke="#aaa" stroke-linecap="round" stroke-linejoin="round"><circle cx="${cx}" cy="${cy}" r="${reach * 0.95}"/>`);
+    for (const l of roadLines) mask.push(`<polyline points="${pts(l)}" fill="none" stroke-width="${24}"/>`);
+    for (const b of placed) mask.push(`<circle cx="${b.at[0]}" cy="${b.at[1]}" r="${b.kind === "glade" ? b.size[0] / 2 : Math.max(...b.size) * 0.9}"/>`);
+    mask.push(`</g>`);
+  }
+  for (const t of trees) mask.push(`<circle cx="${t[0]}" cy="${t[1]}" r="3" fill="#fff"/>`);
+  for (const f of water) mask.push(`<path d="${ring(f.points)}${(f.holes ?? []).map(ring).join("")}" fill="#000" fill-rule="evenodd"/>`);
+  for (const f of [...rivers, ...ridges]) mask.push(`<polyline points="${pts(f.points)}" fill="none" stroke="#000" stroke-width="${f.width ?? 8 * u}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  for (const r of roads) mask.push(`<polyline points="${pts(r.points)}" fill="none" stroke="#555" stroke-width="${(ROAD_PX[r.kind] ?? 22) * u}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  for (const b of placed) {
+    const [w, h] = b.size;
+    if (b.kind === "square") mask.push(`<circle cx="${b.at[0]}" cy="${b.at[1]}" r="${w / 9}" fill="#000"/>`);
+    else if (b.kind === "house" || b.kind === "landmark" || b.kind === "tents") mask.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="#000" transform="translate(${b.at[0]} ${b.at[1]}) rotate(${(b.rot * 180) / Math.PI})"/>`);
+  }
+  const walkSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${H}" width="${PX[0]}" height="${PX[1]}">${mask.join("")}</svg>`;
+
   // Ways in: along each road from its edge point to the point nearest the centre, then to the centre.
   const routes = exits.map((e) => {
     const r = roads.find((x) => x.toId === e.toId && x.kind === e.kind) ?? roads[0];
@@ -279,7 +300,7 @@ export function placePlan(world: WorldDef, place: SettlementDef, span = SPAN, op
     const part = start <= near ? inside.slice(start, near + 1) : inside.slice(near, start + 1).reverse();
     return { ...e, path: [e.at, ...part, place.pos] as Vec2[] };
   });
-  return { id: place.id, svg, meta: { place: place.id, region: region.id, view: [x0, y0, W, H], px: PX, exits }, routes };
+  return { id: place.id, svg, walkSvg, meta: { place: place.id, region: region.id, view: [x0, y0, W, H], px: PX, exits }, routes };
 }
 
 /** "top-left", "middle"... of the picture, for prompts. */

@@ -371,7 +371,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
         onTestBattle={() => { setSpeed(0); setBattle("s_goldshire"); }} />}
-      {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} />}
+      {selectedUnit != null && <UnitPanel data={data} state={state} engine={engine} unit={selectedUnit} onCommand={onCommand} onClose={() => setSelectedUnit(null)} local={!!regional} />}
       {selectedUnits.length > 1 && <div className="unit-selection-status" role="status">
         Zaznaczone oddziały: {selectedUnits.length}
         <button type="button" className="btn" onClick={() => setUnitSelection([])}>Odznacz</button>
