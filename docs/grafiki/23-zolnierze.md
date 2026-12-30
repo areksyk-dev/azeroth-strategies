@@ -163,7 +163,7 @@ Painted fantasy strategy game sprite sheet, camera STRICTLY straight overhead (t
 | [x] | `kobold.png` | Koboldy |
 | [x] | `gnoll.png` | Gnolle |
 | [x] | `murloc.png` | Murloki |
-| [ ] | `spider.png` | Pająki |
+| [x] | `spider.png` | Pająki |
 
 ### bandit.png
 
