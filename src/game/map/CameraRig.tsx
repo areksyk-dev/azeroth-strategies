@@ -58,8 +58,26 @@ export function CameraRig({ size, origin = [0, 0], focus, active = true, regiona
       const p = new THREE.Vector3();
       return ray.ray.intersectPlane(ground, p) ? p : null;
     };
+    // Some systems ask for the menu (which gives orders) as the right button goes down. It is held back
+    // until the button is released, and dropped when the map was dragged instead.
+    let held: { x: number; y: number; event: MouseEventInit } | null = null;
+    const hold = (e: MouseEvent) => {
+      if (!(e.buttons & 2)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const { clientX, clientY, shiftKey, altKey, ctrlKey, metaKey } = e;
+      held = { x: clientX, y: clientY, event: { bubbles: true, cancelable: true, button: 2, clientX, clientY, shiftKey, altKey, ctrlKey, metaKey } };
+    };
+    const release = (e: PointerEvent) => {
+      if (e.button !== 2 || !held) return;
+      const { x, y, event } = held;
+      held = null;
+      if (Math.hypot(e.clientX - x, e.clientY - y) <= 6) el.dispatchEvent(new MouseEvent("contextmenu", event));
+    };
     const down = (e: PointerEvent) => {
-      if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
+      // The right or middle button (or a finger) moves the map; the left button frames units.
+      if (e.button !== 1 && e.button !== 2 && !(e.button === 0 && e.pointerType === "touch")) return;
+      if (e.button === 1) e.preventDefault(); // no autoscroll cursor
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -105,6 +123,8 @@ export function CameraRig({ size, origin = [0, 0], focus, active = true, regiona
     };
     const ku = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
     const ctx = (e: Event) => e.preventDefault();
+    el.addEventListener("contextmenu", hold, true);
+    el.addEventListener("pointerup", release);
     el.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
@@ -113,6 +133,8 @@ export function CameraRig({ size, origin = [0, 0], focus, active = true, regiona
     window.addEventListener("keydown", kd);
     window.addEventListener("keyup", ku);
     return () => {
+      el.removeEventListener("contextmenu", hold, true);
+      el.removeEventListener("pointerup", release);
       el.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
