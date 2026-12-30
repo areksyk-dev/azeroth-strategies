@@ -2,6 +2,7 @@ import type { GameData } from "../core/data/types";
 import { Engine, type Command, type CommandResult } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
 import type { GameState } from "../core/sim/state";
+import { DayClock } from "./dayClock";
 import type { FromWorker, ToWorker } from "./protocol";
 
 /**
@@ -17,8 +18,7 @@ export class GameClient {
   readonly view: Engine;
   state: GameState;
   speed = 0;
-  private dayStartedAt = performance.now();
-  private dayStartFraction = 0;
+  private readonly clock = new DayClock();
   version = 0;
   lastError: string | null = null;
 
@@ -37,13 +37,7 @@ export class GameClient {
   private onMessage(m: FromWorker) {
     switch (m.t) {
       case "snapshot":
-        if (m.state.tick !== this.state.tick) {
-          this.dayStartedAt = performance.now();
-          this.dayStartFraction = 0;
-        } else if (m.speed !== this.speed) {
-          this.dayStartFraction = this.dayFraction();
-          this.dayStartedAt = performance.now();
-        }
+        this.clock.update(m.state.tick, m.speed, this.data.content.rules.speedsMs[m.speed - 1] ?? 200, performance.now());
         this.state = m.state;
         this.view.state = m.state;
         this.speed = m.speed;
@@ -79,13 +73,11 @@ export class GameClient {
     return () => this.listeners.delete(fn);
   };
   getVersion = () => this.version;
-  /** Render progress between worker ticks. While paused, hold the last displayed position. */
-  dayFraction = () => {
-    if (!this.speed) return this.dayStartFraction;
-    const duration = this.data.content.rules.speedsMs[this.speed - 1] ?? 200;
-    const elapsed = Math.min(1, (performance.now() - this.dayStartedAt) / duration);
-    return this.dayStartFraction + elapsed * (1 - this.dayStartFraction);
-  };
+  /**
+   * How far past day `tick` the map is drawn, for moving things smoothly between the worker's days.
+   * Pass the tick of the state being drawn: it may lag the newest one by a frame. Holds while paused.
+   */
+  dayFraction = (tick = this.state.tick) => this.clock.at(performance.now()) - tick;
   private emit() {
     for (const l of this.listeners) l();
   }

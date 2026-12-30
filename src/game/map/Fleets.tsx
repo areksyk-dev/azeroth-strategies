@@ -25,7 +25,7 @@ interface Sailing {
 }
 
 /** Expeditions and empty ships under way: a ship sign, its course and the spot it makes for. */
-export function Fleets({ data, state, engine, height, dayFraction, onOpen }: { data: GameData; state: GameState; engine: Engine; height: number; dayFraction: () => number; onOpen?: () => void }) {
+export function Fleets({ data, state, engine, height, dayFraction, onOpen }: { data: GameData; state: GameState; engine: Engine; height: number; dayFraction: (tick?: number) => number; onOpen?: () => void }) {
   const naval = state.naval, me = state.player;
   const list = useMemo(() => {
     if (!naval) return [];
@@ -41,7 +41,7 @@ export function Fleets({ data, state, engine, height, dayFraction, onOpen }: { d
     return out;
   }, [naval, engine, me]);
   return <group name="fleets">
-    {list.map((s) => <Sailer key={s.id} sailing={s} own={s.faction === me} color={data.scenario.factions.find((f) => f.id === s.faction)?.color ?? "#ccc"} height={height} dayFraction={dayFraction} onOpen={s.faction === me ? onOpen : undefined} />)}
+    {list.map((s) => <Sailer key={s.id} tick={state.tick} sailing={s} own={s.faction === me} color={data.scenario.factions.find((f) => f.id === s.faction)?.color ?? "#ccc"} height={height} dayFraction={dayFraction} onOpen={s.faction === me ? onOpen : undefined} />)}
   </group>;
 }
 
@@ -68,11 +68,11 @@ function dotted(path: Vec2[], width: number, step: number, height: number) {
   return geometryFrom(pos);
 }
 
-function Sailer({ sailing, own, color, height, dayFraction, onOpen }: { sailing: Sailing; own: boolean; color: string; height: number; dayFraction: () => number; onOpen?: () => void }) {
+function Sailer({ tick, sailing, own, color, height, dayFraction, onOpen }: { tick: number; sailing: Sailing; own: boolean; color: string; height: number; dayFraction: (tick?: number) => number; onOpen?: () => void }) {
   const ref = useRef<THREE.Group>(null), aim = useRef<THREE.Mesh>(null);
   const badge = useMemo(() => unitBadgeTexture(sailing.flies ? "airship" : "ship", color, sailing.waiting ? "!" : String(sailing.ships)), [color, sailing.flies, sailing.waiting, sailing.ships]);
   useFrame(({ camera, clock }) => {
-    const k = seaScale(camera.position.y), [x, z] = sailing.at(dayFraction());
+    const k = seaScale(camera.position.y), [x, z] = sailing.at(dayFraction(tick));
     ref.current?.position.set(x, height + 3.5, z);
     ref.current?.scale.setScalar(k * (sailing.waiting ? 1.08 + Math.sin(clock.elapsedTime * 5) * 0.1 : 1));
     aim.current?.scale.setScalar(k);
