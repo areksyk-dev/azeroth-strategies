@@ -209,7 +209,7 @@ Painted fantasy strategy game sprite sheet, camera STRICTLY straight overhead (t
 
 ## Potwory — kolejne arkusze (38)
 
-Po pająkach (`spider.png`) rób te, od góry: na początku są te, które gracz spotyka najczęściej. Zasady jak wyżej (jeden prompt, jeden obraz, `art-inbox/23-wojsko/<nazwa>.png`).
+Rób te arkusze od góry: na początku są te, które gracz spotyka najczęściej. Zasady jak wyżej (jeden prompt, jeden obraz, `art-inbox/23-wojsko/<nazwa>.png`).
 
 **Wielkość ustawia gra, nie obraz.** Każde stworzenie ma wypełniać swoją kratkę tak samo, także małe impy i ogromne smoki. Kolumna „Wielkość” mówi, ile razy większe od piechura będzie zwykły osobnik; boss jest jeszcze większy, tym bardziej, im groźniejszy (najwyżej 5,5 piechura).
 
