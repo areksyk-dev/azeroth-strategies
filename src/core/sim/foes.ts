@@ -1,6 +1,7 @@
 import { soldierPower, profileOf, type CombatProfile } from "../battle/profiles";
 import type { CompanyDef, Id } from "../data/types";
 import type { MonsterDef, MonsterKind } from "../data/wilds";
+import { figureOf } from "./monsterForms";
 
 /**
  * Monsters on the battlefield. A single boss fights as one very tough company of few "soldiers"
@@ -64,7 +65,7 @@ export function foeCompany(id: Id, monster: (id: Id) => MonsterDef | undefined):
   const m = monster(monsterId);
   if (!m) return undefined;
   const look = part === "boss" ? BOSS : RETINUE[m.kind][Number(part)];
-  const base: CompanyDef = { id, name: part === "boss" ? m.name : m.guards?.[Number(part)] ?? look.name, role: look.role, soldiers: look.soldiers, barracksLevel: 1, days: 0, cost: {}, recruitable: false, combat: look.combat };
+  const base: CompanyDef = { id, name: part === "boss" ? m.name : m.guards?.[Number(part)] ?? look.name, role: look.role, soldiers: look.soldiers, barracksLevel: 1, days: 0, cost: {}, recruitable: false, combat: look.combat, figure: figureOf(m, part === "boss" ? null : Number(part)) };
   const p = profileOf(base);
   // Better, not more: a stronger pack hits harder and takes more, in equal parts.
   const want = Number(power) / look.soldiers, scale = want / soldierPower(p);

@@ -381,6 +381,8 @@ export interface ContentDef {
 }
 
 export interface CompanyDef {
+  /** Monsters only: the sheet of figures and how big they are drawn, in footmen (sim/monsterForms.ts). */
+  figure?: { sheet: string; size: number };
   id: Id;
   name: string;
   /** Names for levels 2–5. Level 1 uses name. */

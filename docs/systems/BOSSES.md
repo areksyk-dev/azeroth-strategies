@@ -43,3 +43,7 @@ Razem jest ich 3468: po 6 dla 524 bossów i 54 śpiących. Bossowie z gęstych k
 ## Dane
 
 Treść pisze się w arkuszach `scripts/spoils/*.txt`, a `npx tsx scripts/spoils/build.ts` składa z nich `spoils.json` i `relics.json` oraz ustawia siły w `wilds.json` i `wilds-places.json` (potwory gęstych krain; po zmianie ich arkusza `scripts/zones/dense/monsters.txt` uruchom najpierw `npx tsx scripts/places-wilds.ts`). Siły potworów zmieniaj więc przez arkusze, nie wprost w JSON-ie.
+
+## Looks in battle
+
+Every monster has a figure sheet and a drawn size by its threat (`src/core/data/monster-forms.json`, `src/core/sim/monsterForms.ts`): a footman is 1, a murloc 0.7, a dragon boss up to 5.5. Sheets still to paint are in `docs/grafiki/23-zolnierze.md`; after `python3 tools/units/slice.py <name>` the game shows them by itself. Looks only.

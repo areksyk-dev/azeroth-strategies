@@ -1,0 +1,463 @@
+[
+ {
+  "sheet": "whelp",
+  "size": 0.8,
+  "upright": false,
+  "name": "Smocze pisklęta",
+  "words": "whelp|broodling|wyrmling",
+  "kinds": [
+   "dragonkin"
+  ]
+ },
+ {
+  "sheet": "drakonid",
+  "size": 1.8,
+  "upright": true,
+  "name": "Smocza straż",
+  "words": "brood_guard",
+  "kinds": [
+   "dragonkin"
+  ]
+ },
+ {
+  "sheet": "chimaera",
+  "size": 2.6,
+  "upright": false,
+  "name": "Chimery, wiwerny, gryfy",
+  "words": "chimaera|wyvern|wind_serpent|gryphon|goldfeather",
+  "kinds": [
+   "beast",
+   "dragonkin"
+  ]
+ },
+ {
+  "sheet": "turtle",
+  "size": 2.2,
+  "upright": false,
+  "name": "Żółwie i olbrzymie kraby",
+  "words": "turtle|crab|crawler|makrura|lobster|reedshell|dustclaw",
+  "kinds": [
+   "beast",
+   "aquatic"
+  ]
+ },
+ {
+  "sheet": "golem",
+  "size": 2.2,
+  "upright": true,
+  "name": "Golemy",
+  "words": "golem|sentry|warden$|sentinel|jailer|gate_guard|gargoyle|notary|obsidian_outrider",
+  "kinds": [
+   "construct"
+  ]
+ },
+ {
+  "sheet": "giant",
+  "size": 3.6,
+  "upright": true,
+  "name": "Olbrzymy i kolosy",
+  "words": "giant|colossus|titan|behemoth",
+  "kinds": [
+   "elemental",
+   "aquatic",
+   "construct"
+  ]
+ },
+ {
+  "sheet": "felhound",
+  "size": 1.3,
+  "upright": false,
+  "name": "Piekielne ogary",
+  "words": "felhound|hellhound|felhunter|molten_hound",
+  "kinds": [
+   "demon",
+   "elemental"
+  ]
+ },
+ {
+  "sheet": "imp",
+  "size": 0.6,
+  "upright": true,
+  "name": "Impy",
+  "words": "\\bimp|_imp|gremlin",
+  "kinds": [
+   "demon",
+   "construct"
+  ]
+ },
+ {
+  "sheet": "doomguard",
+  "size": 2.6,
+  "upright": true,
+  "name": "Wielkie demony",
+  "words": "doomguard|felguard|infernal|azhira|inmate|rift_collector|thornveil|inquisitor",
+  "kinds": [
+   "demon"
+  ]
+ },
+ {
+  "sheet": "satyr",
+  "size": 1.2,
+  "upright": true,
+  "name": "Satyry",
+  "words": "satyr|jadefire|xavian|haldarr|thicket_satyr|ashroot",
+  "kinds": [
+   "demon"
+  ]
+ },
+ {
+  "sheet": "treant",
+  "size": 2.6,
+  "upright": true,
+  "name": "Drzewce i żywe drewno",
+  "words": "treant|wood_elder|stump|mossback|sporefather|irontree|thornling|rotwood|wreck_vine|strangler|bogroot|fen_creeper|thornbelly|shambler|cinderlash",
+  "kinds": [
+   "elemental"
+  ]
+ },
+ {
+  "sheet": "ooze",
+  "size": 1.3,
+  "upright": false,
+  "name": "Szlamy i smoła",
+  "words": "ooze|slime|sludge|\\btar_|tarbound|bog_heart|slag_heap|pool",
+  "kinds": [
+   "elemental"
+  ]
+ },
+ {
+  "sheet": "ghost",
+  "size": 1.0,
+  "upright": true,
+  "name": "Duchy i zjawy",
+  "words": "ghost|shade|banshee|phantom|spectral|haunt|mourner|weeper|skater|spirit_|nightmare|drowned|revenant|wight|lich|hanged_widow",
+  "kinds": [
+   "undead",
+   "elemental"
+  ]
+ },
+ {
+  "sheet": "abomination",
+  "size": 2.3,
+  "upright": true,
+  "name": "Zszytki",
+  "words": "abomination|stitched|butcher|gate_butcher",
+  "kinds": [
+   "undead",
+   "construct"
+  ]
+ },
+ {
+  "sheet": "ghoul",
+  "size": 1.0,
+  "upright": true,
+  "name": "Ghule",
+  "words": "ghoul|leprithus|bone_tallyman|marrow|orchard_reaper|pumpkin|rotbrain|gutterfang|ribcage",
+  "kinds": [
+   "undead"
+  ]
+ },
+ {
+  "sheet": "harvester",
+  "size": 1.8,
+  "upright": true,
+  "name": "Maszyny żniwne",
+  "words": "harvester|harrow|reaper|jack|shredder|mekgineer|clockmaker|lurcher|crucible|nine_saws",
+  "kinds": [
+   "construct"
+  ]
+ },
+ {
+  "sheet": "ogre",
+  "size": 2.1,
+  "upright": true,
+  "name": "Ogry",
+  "words": "ogre|mosh|gorlash|mogrosh|boulderfist|glopgut|gorn|hurg|briarhide|gravelmaw|brute|mauler|gorrak|koroth|two_crowns|arena_champion|splithoof|gordunni|dreadmaul",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "kobold",
+  "size": 0.7,
+  "upright": true,
+  "name": "Koboldy",
+  "words": "kobold|candle|fizzik|goldtooth|grubwick|coldtooth|drywhisker|matted_foreman|motherlode|windshear",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "gnoll",
+  "size": 1.3,
+  "upright": true,
+  "name": "Gnolle",
+  "words": "gnoll|riverpaw|hogger|redpine|palemane|shadeclaw|snout_gnoll",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "trogg",
+  "size": 0.9,
+  "upright": true,
+  "name": "Troggi",
+  "words": "trogg|hammerspine|stonesplinter|rockjaw",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "troll",
+  "size": 1.35,
+  "upright": true,
+  "name": "Trolle",
+  "words": "troll|atal|bloodscalp|gurubashi|zanzil|jintha|amani|witherbark|mossflayer|frostmane|winterax|sandfury|zanjari|umbaji|zunjo|jinzu|shatterspear|zalazane|watha|torjo|zalashji|bloodseer",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "harpy",
+  "size": 1.2,
+  "upright": true,
+  "name": "Harpie",
+  "words": "harpy|windfury|screecher_harpy|netweaver$",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "quilboar",
+  "size": 1.2,
+  "upright": true,
+  "name": "Świnioludzie",
+  "words": "quilboar|bramble|thorncaller|agamagor|razorwind|thornweaver|thornsnout",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "centaur",
+  "size": 1.8,
+  "upright": true,
+  "name": "Centaury",
+  "words": "kolkar|galak|magram|centaur|khan_",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "naga",
+  "size": 1.5,
+  "upright": true,
+  "name": "Nagi",
+  "words": "naga|nazjvel|wrathscale|slitherblade|siren|nekmani|drowned_court|coilguard",
+  "kinds": [
+   "humanoid",
+   "aquatic"
+  ]
+ },
+ {
+  "sheet": "murloc",
+  "size": 0.7,
+  "upright": true,
+  "name": "Murloki",
+  "words": "murloc|murk|mrrgul|mudfin|greengill|hexfin|murkfin|brinejaw",
+  "kinds": [
+   "humanoid",
+   "aquatic"
+  ]
+ },
+ {
+  "sheet": "cultist",
+  "size": 1.0,
+  "upright": true,
+  "name": "Kultyści i czarownicy",
+  "words": "cultist|acolyte|shadowbinder|summoner|magister|reliquarist|prophet|doomcaller|geolord|stone_caller|firecaller|hexer|preacher|coven|warlock",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "bandit",
+  "size": 1.0,
+  "upright": true,
+  "name": "Bandyci i najemnicy",
+  "words": "defias|cutpurse|smuggler|morgaine|redkerchief|deserter|mortwake|turncoat|mutineer|corsair|bloodsail|southsea|wastewander|knife",
+  "kinds": [
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "scorpion",
+  "size": 1.3,
+  "upright": false,
+  "name": "Skorpiony",
+  "words": "scorpid|scorpion|venomlash",
+  "kinds": [
+   "spider",
+   "beast"
+  ]
+ },
+ {
+  "sheet": "silithid",
+  "size": 1.5,
+  "upright": false,
+  "name": "Owady z roju",
+  "words": "hive|zukkash|drone|pillar_reaver",
+  "kinds": [
+   "spider"
+  ]
+ },
+ {
+  "sheet": "spider",
+  "size": 1.3,
+  "upright": false,
+  "name": "Pająki",
+  "words": "",
+  "kinds": []
+ },
+ {
+  "sheet": "boar",
+  "size": 1.1,
+  "upright": false,
+  "name": "Dziki",
+  "words": "boar|tusk|princess|thornback|rootgnaw|grubmound",
+  "kinds": [
+   "beast"
+  ]
+ },
+ {
+  "sheet": "bear",
+  "size": 1.9,
+  "upright": false,
+  "name": "Niedźwiedzie",
+  "words": "bear(?!er)|threeclaw|ice_claw|snowmaw|ursine|thistlefur|deadwood|moonkin",
+  "kinds": [
+   "beast",
+   "humanoid"
+  ]
+ },
+ {
+  "sheet": "gorilla",
+  "size": 2.0,
+  "upright": false,
+  "name": "Goryle i yeti",
+  "words": "silverback|gorilla|yeti|wendigo|icebeard",
+  "kinds": [
+   "beast"
+  ]
+ },
+ {
+  "sheet": "cat",
+  "size": 1.4,
+  "upright": false,
+  "name": "Wielkie koty",
+  "words": "panther|lynx|nightsaber|frostsaber|stalker|leaper|stripes|bronzemane|velvet|mist_stalker|shadowmaw",
+  "kinds": [
+   "beast",
+   "undead"
+  ]
+ },
+ {
+  "sheet": "raptor",
+  "size": 1.6,
+  "upright": false,
+  "name": "Raptory",
+  "words": "raptor|razorclaw|screamer",
+  "kinds": [
+   "beast",
+   "undead"
+  ]
+ },
+ {
+  "sheet": "devilsaur",
+  "size": 3.8,
+  "upright": false,
+  "name": "Wielkie gady i hydry",
+  "words": "devilsaur|hydra|diemetradon|sandworm|kingjaw|devourer|leviathan",
+  "kinds": [
+   "beast",
+   "aquatic"
+  ]
+ },
+ {
+  "sheet": "crocolisk",
+  "size": 1.8,
+  "upright": false,
+  "name": "Krokodyle i bazyliszki",
+  "words": "croc|basilisk|snapjaw|snapper|longjaw|thunderlizard|mudmaw|fogtooth|lizard",
+  "kinds": [
+   "beast",
+   "aquatic"
+  ]
+ },
+ {
+  "sheet": "serpent",
+  "size": 2.4,
+  "upright": false,
+  "name": "Węże wodne i głębinowe bestie",
+  "words": "lurker|eel|coil|lochshadow|keelbreaker|lanternjaw|deepjaw|threshmaw|reefclaw|oldshell|stormhusk",
+  "kinds": [
+   "beast",
+   "aquatic"
+  ]
+ },
+ {
+  "sheet": "bird",
+  "size": 1.3,
+  "upright": false,
+  "name": "Ptaki",
+  "words": "highperch|crow|buzzard|vulture|roc$|_roc|dustwing|ashfeather|swoop|carrion|pterror|bat|gallows",
+  "kinds": [
+   "beast",
+   "undead"
+  ]
+ },
+ {
+  "sheet": "stag",
+  "size": 1.7,
+  "upright": false,
+  "name": "Rogata zwierzyna",
+  "words": "stag|antler|zhevra|strider|thunderstep|thunderhoof|cloudmane|kodo|barrowtusk|toad",
+  "kinds": [
+   "beast",
+   "undead"
+  ]
+ },
+ {
+  "sheet": "wolf",
+  "size": 1.15,
+  "upright": false,
+  "name": "Wilki",
+  "words": "wolf|worg|howler|fenros|greymaw|moor_hound|whitefang|prairie_alpha|packmother|nightbane|pelt|fang",
+  "kinds": [
+   "beast"
+  ]
+ },
+ {
+  "sheet": "drake",
+  "size": 3.6,
+  "upright": false,
+  "name": "Smoki",
+  "words": "",
+  "kinds": []
+ },
+ {
+  "sheet": "elemental",
+  "size": 1.7,
+  "upright": true,
+  "name": "Żywiołaki",
+  "words": "",
+  "kinds": []
+ },
+ {
+  "sheet": "skeleton",
+  "size": 1.0,
+  "upright": true,
+  "name": "Szkielety",
+  "words": "",
+  "kinds": []
+ }
+]

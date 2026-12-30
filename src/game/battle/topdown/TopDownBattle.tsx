@@ -3,7 +3,7 @@ import type { Field } from "../../../core/battle/field";
 import { STATE_CODE, zoneRect, type BattleResult, type Edge, type Placement } from "../../../core/battle/sim";
 import type { CompanyDef } from "../../../core/data/types";
 import { canvasAtmosphere, GRADE, type Mood } from "../../atmosphere";
-import { Crowd, SIZE, type Effect, type Kind } from "./crowd";
+import { Crowd, sizeOf, type Effect, type Kind } from "./crowd";
 import { fieldArt, type FieldArt } from "./paintField";
 import { PAINTED_SCALE, painted, sheetOf } from "./painted";
 import { TEAMS, soft, sprites, type Team } from "./sprites";
@@ -192,7 +192,7 @@ export function TopDownBattle(props: Props) {
     };
     const apply = (e: Effect) => {
       if (e.kind === "corpse") {
-        const c = crowd.companies[e.g], kind: Kind = c.kind === "siege" ? "inf" : c.kind, z = SIZE[kind].art;
+        const c = crowd.companies[e.g], kind: Kind = c.kind === "siege" ? "inf" : c.kind, z = sizeOf(live.current.regs[e.g].company, kind).art;
         dg.save(); dg.translate(e.x * DS, e.y * DS);
         dg.fillStyle = "rgba(70,14,6,.34)"; dg.beginPath(); dg.ellipse(0, 0, z * DS * 0.22, z * DS * 0.16, Math.random() * 3, 0, TAU); dg.fill();
         dg.rotate(e.dir + Math.PI + (Math.random() - 0.5)); dg.globalAlpha = 0.66;
@@ -322,7 +322,7 @@ export function TopDownBattle(props: Props) {
           if (!m.alive || m.left) continue;
           const kind: Kind = co.kind === "siege" && n >= engines ? "inf" : co.kind;
           const men = paintedFor(i, kind);
-          const pics = men ? men[n % men.length] : sprites(kind, teamOf(i)), art = SIZE[kind].art, lod = s * D * art > 30 ? 1 : 0;
+          const pics = men ? men[n % men.length] : sprites(kind, teamOf(i)), art = sizeOf(p.regs[i].company, kind).art, lod = s * D * art > 30 ? 1 : 0;
           const moved = Math.hypot(m.vx, m.vy) > 0.8;
           const f = m.pose > 0 ? 3 : moved ? [0, 1, 2, 1][Math.floor(m.walk / (co.kind === "cav" ? 1.2 : 0.55)) % 4] : 1;
           const cos = Math.cos(m.dir), sin = Math.sin(m.dir), k = s * D;

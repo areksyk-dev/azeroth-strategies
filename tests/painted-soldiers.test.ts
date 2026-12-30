@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { recolour, sheetOf } from "../src/game/battle/topdown/painted";
+import { figureOf } from "../src/core/sim/monsterForms";
+import forms from "../src/core/data/monster-forms.json";
+import type { MonsterDef } from "../src/core/data/wilds";
 
 describe("painted soldiers", () => {
   it("repaints the blue cloth for the other side and leaves steel and leather", () => {
@@ -11,15 +14,23 @@ describe("painted soldiers", () => {
   });
 
   it("finds a sheet on disk for companies and for the followers of lairs", () => {
-    const foe = (id: string, name = "Zbrojna banda") => sheetOf({ id, name });
-    const sheets = [
-      sheetOf({ id: "footmen", name: "" }), sheetOf({ id: "trebuchet_company", name: "" }),
-      foe("foe:m_fargodeep_kobolds:0:20"), foe("foe:m_hogger:0:20"), foe("foe:m_defias_thugs:0:20"),
-      foe("foe:m_leprithus:0:20", "Wstający z grobów"), foe("foe:m_packmother:0:20", "Wataha"),
-    ];
-    expect(sheets).toEqual(["footmen", "trebuchet", "kobold", "gnoll", "bandit", "skeleton", "wolf"]);
+    const sheets = [sheetOf({ id: "footmen" }), sheetOf({ id: "trebuchet_company" }), sheetOf({ id: "foe:m_hogger:boss:90", figure: { sheet: "gnoll" } })];
+    expect(sheets).toEqual(["footmen", "trebuchet", "gnoll"]);
     for (const sheet of sheets) expect(existsSync(`public/assets/units/topdown/${sheet}.webp`)).toBe(true);
-    expect(foe("foe:m_hogger:boss:90")).toBeNull();
-    expect(sheetOf({ id: "dwarf_something", name: "" })).toBeNull();
+    expect(sheetOf({ id: "foe:m_x:boss:1", figure: { sheet: "not_painted_yet" } })).toBeNull();
+    expect(sheetOf({ id: "dwarf_something" })).toBeNull();
+  });
+
+  it("draws monsters by their threat: dragons big, murlocs small, every one with a form", () => {
+    const monsters = ["wilds", "wilds-places"].flatMap((f) => JSON.parse(readFileSync(`public/data/content/${f}.json`, "utf8")).monsters as MonsterDef[]);
+    const known = new Set(forms.map((f) => f.sheet));
+    for (const m of monsters) for (const part of [null, 0, 1]) expect(known).toContain(figureOf(m, part).sheet);
+    const of = (id: string, part: number | null = null) => figureOf(monsters.find((m) => m.id === id)!, part);
+    expect(of("m_crystal_lake_murlocs", 0)).toEqual({ sheet: "murloc", size: 0.7 });
+    expect(of("m_fargodeep_kobolds", 0).sheet).toBe("kobold");
+    expect(of("m_hogger").sheet).toBe("gnoll");
+    expect(of("m_azure_ledgerkeeper")).toEqual({ sheet: "drake", size: 5.5 });
+    expect(of("m_old_murk_eye").size).toBeLessThan(of("m_hogger").size);
+    expect(of("m_hogger").size).toBeLessThan(of("m_azure_ledgerkeeper").size);
   });
 });

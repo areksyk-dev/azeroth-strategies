@@ -1,4 +1,5 @@
 import type { Team } from "./sprites";
+import sheets from "./sheets.json";
 
 /**
  * Painted soldiers, for the companies that have a sheet (tools/units/slice.py). Everyone else is
@@ -15,21 +16,14 @@ const COMPANIES: Record<string, string> = {
   bolt_thrower_crew: "bolt_thrower", trebuchet_company: "trebuchet",
   bronze_fieldguns: "fieldgun", ember_mortars: "mortar",
 };
-const WOLVES = /packmother|fenros|greymaw|moor_hound|worg|howler|whitefang|prairie_alpha/;
-const GNOLLS = /gnoll|riverpaw|hogger/;
-const BANDITS = /defias|cutpurse|smuggler|morgaine|redkerchief|deserter|mortwake|turncoat|mutineer/;
-
-/** The sheet of a company, or of the followers of a lair ("foe:<monster>:<part>:<power>"). */
-export function sheetOf(company: { id: string; name: string }): string | null {
-  const [prefix, monster, part] = company.id.split(":");
-  if (prefix !== "foe") return COMPANIES[company.id] ?? null;
-  if (part === "boss") return null;
-  if (/kobold/.test(monster)) return "kobold";
-  if (GNOLLS.test(monster)) return "gnoll";
-  if (BANDITS.test(monster)) return "bandit";
-  if (company.name === "Wstający z grobów") return "skeleton";
-  return WOLVES.test(monster) ? "wolf" : null;
+/** The sheet of a company, or of the followers of a lair. Null until that sheet is painted. */
+export function sheetOf(company: { id: string; figure?: { sheet: string } }): string | null {
+  const sheet = company.figure?.sheet ?? COMPANIES[company.id];
+  return sheet && PAINTED.has(sheet) ? sheet : null;
 }
+
+/** Sheets that have an atlas, written by tools/units/slice.py. */
+const PAINTED = new Set(sheets);
 
 const CELL = 224, FRAMES = 5;
 /** A painted picture is drawn this much wider than the coded one, for the margin round the man. */
@@ -58,14 +52,16 @@ export function painted(sheet: string | null, team: Team): HTMLCanvasElement[][]
     recolour(data.data, team.main);
     w.putImageData(data, 0, 0);
   }
-  const pics = Array.from({ length: img.naturalHeight / CELL }, (_, man) => Array.from({ length: FRAMES }, (_, frame) =>
-    [64, CELL].map((px) => {
+  // Big creatures have bigger cells, so they stay sharp.
+  const cell = img.naturalWidth / FRAMES;
+  const pics = Array.from({ length: img.naturalHeight / cell }, (_, man) => Array.from({ length: FRAMES }, (_, frame) =>
+    [64, cell].map((px) => {
       const c = canvas(px, px), k = c.getContext("2d")!;
       k.imageSmoothingQuality = "high";
       if (frame < FRAMES - 1) {
         k.fillStyle = "#0005"; k.beginPath(); k.ellipse(px * 0.515, px * 0.535, px * 0.19, px * 0.18, 0, 0, Math.PI * 2); k.fill();
       }
-      k.drawImage(whole, frame * CELL, man * CELL, CELL, CELL, 0, 0, px, px);
+      k.drawImage(whole, frame * cell, man * cell, cell, cell, 0, 0, px, px);
       return c;
     })));
   cache.set(key, pics);
