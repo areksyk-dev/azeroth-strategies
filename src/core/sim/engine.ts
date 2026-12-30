@@ -18,6 +18,8 @@ import { NavalSystem, type NavalCommand } from "./naval";
 import { WildsSystem, type WildsCommand } from "./wilds";
 import { DelveSystem, type DelveCommand } from "./delves";
 import { SpoilsSystem, type SpoilsCommand } from "./spoils";
+import { StarbaseSystem } from "./starbase";
+import { outpostModule } from "../data/starbase";
 import { WarSystem } from "./war";
 import { RaceSystem, type RaceCommand } from "./races";
 import { raceOfFaction } from "../data/races";
@@ -42,6 +44,8 @@ export type Command =
   | { type: "demolish"; faction: Id; city: Id; building: Id }
   | { type: "suspendBuilding"; faction: Id; city: Id; building: Id; suspended: boolean }
   | { type: "clearLand"; faction: Id; city: Id }
+  | { type: "buildModule"; faction: Id; city: Id; module: Id }
+  | { type: "removeModule"; faction: Id; city: Id; index: number }
   | { type: "prioritizeConstruction"; faction: Id; city: Id; project: number }
   | { type: "assignGovernor"; faction: Id; city: Id; leader: number | null }
   | { type: "cityPolicy"; faction: Id; city: Id; specialization: CitySpecialization; automated: boolean }
@@ -211,6 +215,8 @@ export class Engine {
   readonly spoils: SpoilsSystem;
   /** Battles in the campaign. */
   readonly war: WarSystem;
+  /** Outpost modules and their garrisons. */
+  readonly starbase: StarbaseSystem;
   /** Relations, treaties, claims, wars and peace (docs/systems/DIPLOMACY.md). */
   readonly diplomacy: DiplomacySystem;
   /** The market and deals between factions (docs/systems/TRADE.md). */
@@ -251,6 +257,7 @@ export class Engine {
     this.naval = new NavalSystem(this);
     this.spoils = new SpoilsSystem(this);
     this.war = new WarSystem(this);
+    this.starbase = new StarbaseSystem(this);
     this.diplomacy = new DiplomacySystem(this);
     this.borders = new BorderSystem(this);
     this.trade = new TradeSystem(this);
@@ -402,7 +409,7 @@ export class Engine {
   }
 
   companyDays(faction: Id, city: Id, company: CompanyDef) {
-    const bonus = this.trainingBonus(faction) + leaderBonus(this.governor(city), "training");
+    const bonus = this.trainingBonus(faction) + leaderBonus(this.governor(city), "training") + this.starbase.trainingBonus(city);
     return Math.max(1, Math.round(company.days * this.buildingProfile(city, this.races.building(faction, "barracks")).training / (1 + bonus)));
   }
 
@@ -1405,6 +1412,13 @@ export class Engine {
       addBag(ports, localPort);
       const localUpkeep: Record<Id, number> = {};
       addBag(localUpkeep, levels.find((l) => l.level === cs.level)?.upkeep ?? {}, -1);
+      const works = this.starbase.balance(cid);
+      addBag(localUpkeep, works.upkeep, -1);
+      const toll = { ...works.income } as Record<Id, number>;
+      boost(toll);
+      boostLocal(toll);
+      addBag(ports, toll);
+      addBag(localPort, toll);
       const food = -cs.pop * this.content.rules.pop.foodPerPop;
       eaten.food = (eaten.food ?? 0) + food;
       local.food = food;
@@ -1662,6 +1676,20 @@ export class Engine {
         else suspended.delete(cmd.building);
         state.suspendedBuildings = [...suspended];
         f.income = this.monthlyBalance(cmd.faction).total;
+        return { ok: true };
+      }
+      case "buildModule": {
+        const result = this.starbase.canBuild(cmd.faction, cmd.city, cmd.module);
+        if (!result.ok) return result;
+        const def = outpostModule(cmd.module)!;
+        addBag(f.resources, def.cost, -1);
+        this.addProject(f, "module", cmd.city, def.days, { module: def.id });
+        return result;
+      }
+      case "removeModule": {
+        const cs = this.state.cities[cmd.city];
+        if (cs?.owner !== cmd.faction || !cs.modules?.[cmd.index]) return { ok: false, reason: "Nie ma tu takiej rozbudowy." };
+        cs.modules.splice(cmd.index, 1);
         return { ok: true };
       }
       case "clearLand": {
@@ -1945,7 +1973,7 @@ export class Engine {
     if (project.kind === "company") return this.trainingQueue(faction, project.city)[0] !== project;
     if (project.builder !== undefined || project.waitingForBuilder) return false;
     const shared = this.state.factions[faction].projects.filter((item) =>
-      item.kind !== "company" && item.builder === undefined && !item.waitingForBuilder);
+      item.kind !== "company" && item.kind !== "module" && item.builder === undefined && !item.waitingForBuilder);
     return shared.indexOf(project) >= this.content.rules.maxParallelProjects;
   }
 
@@ -1962,15 +1990,18 @@ export class Engine {
     const training = new Map<Id, Project>();
     const shared: Project[] = [];
     const construction: Project[] = [];
+    const works = new Map<Id, Project>();
     const hall = this.races.building(f.id, "barracks");
     for (const project of f.projects) {
       if (project.kind === "company") {
         if (!training.has(project.city) && !this.state.cities[project.city]?.suspendedBuildings?.includes(hall))
           training.set(project.city, project);
+      } else if (project.kind === "module") {
+        if (!works.has(project.city)) works.set(project.city, project);
       } else if (project.builder === undefined && !project.waitingForBuilder) shared.push(project);
       else if (project.builder !== undefined && onSite(project)) construction.push(project);
     }
-    const active = [...shared.slice(0, this.content.rules.maxParallelProjects), ...construction, ...training.values()];
+    const active = [...shared.slice(0, this.content.rules.maxParallelProjects), ...construction, ...training.values(), ...works.values()];
     for (const p of active) p.daysLeft--;
     for (const p of active.filter((p) => p.daysLeft <= 0)) {
       f.projects.splice(f.projects.indexOf(p), 1);
@@ -2042,6 +2073,11 @@ export class Engine {
       if (cs.owner !== f.id) return;
       cs.level = Math.max(cs.level, p.level ?? cs.level + 1);
       this.log(f.id, `Posterunek w mieście ${city.name} rozbudowano do poziomu: ${this.races.outpostName(f.id, cs.level)}.`, city.region);
+    } else if (p.kind === "module") {
+      const def = outpostModule(p.module ?? "");
+      if (cs.owner !== f.id || !def) return;
+      (cs.modules ??= []).push(def.id);
+      this.log(f.id, `Posterunek w mieście ${city.name}: ukończono ${def.name}.`, city.region);
     } else if (p.kind === "delve") {
       this.races.completeDelve(f, p);
     }

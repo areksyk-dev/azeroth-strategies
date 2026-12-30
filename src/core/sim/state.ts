@@ -23,7 +23,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve" | "module";
 
 export interface Project {
   id: number;
@@ -46,6 +46,8 @@ export interface Project {
   builder?: number;
   waitingForBuilder?: boolean;
   company?: Id;
+  /** Outpost module being raised. */
+  module?: Id;
   army?: number;
   companySlot?: number;
   kit?: EquippedKit;
@@ -334,6 +336,8 @@ export interface CityState {
   specialization?: CitySpecialization;
   automated?: boolean;
   clearedLand?: boolean;
+  /** Modules and defensive works of the outpost, in the order they were raised. */
+  modules?: Id[];
   suspendedBuildings?: Id[];
   /** The charter a human town holds. */
   charter?: Id;

@@ -1,13 +1,14 @@
 import { formatPower } from "../../core/battle/profiles";
 import { useMemo, useState, type ReactNode } from "react";
 import { WildsSection } from "./WildsPanel";
-import type { BuildingDef, GameData, Id, ResourceBag } from "../../core/data/types";
+import type { GameData, Id, ResourceBag } from "../../core/data/types";
+import { outpostModule } from "../../core/data/starbase";
 import { researchBag } from "../../core/data/research";
 import { formatDate, type Engine, type RecipeStatus } from "../../core/sim/engine";
 import { companyName } from "../../core/sim/companies";
 import type { Workplace } from "../../core/sim/pop";
 import { regionCenter } from "../../core/geo/geometry";
-import type { GameState, Project, Unit } from "../../core/sim/state";
+import { addBag, canAfford, type GameState, type Project, type Unit } from "../../core/sim/state";
 import type { MapMenu, MapMode } from "../map/MapView";
 import { resourceSites, resourceStatus } from "../location/resourceSites";
 import { partyStatus } from "./DelvePanel";
@@ -391,7 +392,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa posterunku", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi", module: "Moduł posterunku" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean; paused?: boolean }) {
   const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
@@ -402,7 +403,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: 
     <div className="project">
       <div className="project-top">
         <button className="link" onClick={onFocus}>
-          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : ""}: {name}
+          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : p.module ? ` (${outpostModule(p.module)?.name ?? ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : ""}: {name}
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">
@@ -450,21 +451,8 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
             </button>
           );
         })}
+        <p className="muted tiny">Werbunek i umocnienia: kliknij ikonę posterunku na mapie.</p>
         <p className="muted tiny">Shift + przeciągnij na mapie, aby zaznaczyć oddziały. Prawy przycisk na celu wydaje rozkaz (Alt: lista rozkazów).</p>
-        {(() => {
-          const rules = data.content.rules;
-          const cost = (bag: ResourceBag) => Object.entries(bag).map(([k, v]) => `${v} ${data.content.resources.find((r) => r.id === k)?.name ?? k}`).join(", ");
-          const rows = [
-            { label: "+ Zwerbuj budowniczych", cost: cost(rules.builder.cost), res: engine.canRecruit(state.player, "builder"), cmd: { type: "builder", faction: state.player } as const },
-            { label: "+ Zwerbuj zwiadowców", cost: cost(rules.scout.cost), res: engine.canRecruit(state.player, "scout"), cmd: { type: "scout", faction: state.player } as const },
-          ];
-          return rows.map((r) => (
-            <button key={r.label} className="ol-row" disabled={!r.res.ok} title={r.res.reason} style={r.res.ok ? undefined : { opacity: 0.5, cursor: "default" }} onClick={() => onCommand(r.cmd)}>
-              <span>{r.label}</span>
-              <span className="muted tiny">{r.res.ok ? r.cost : r.res.reason}</span>
-            </button>
-          ));
-        })()}
       </Section>
       <button type="button" className="ol-row" onClick={onOpenHeroes}>Zatrudnij bohaterów <Icon name="helm" size={15} /></button>
       <Section id="territory" title="Terytorium" count={owned.length}>
@@ -624,7 +612,16 @@ export function SurveyBar({ unit }: { unit: Unit }) {
 }
 
 /** Right-click menu (as in Stellaris): the orders available for a region or a unit, with the reason when one is blocked. */
-export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedUnits, onCommand, onOpenCity, onSelectUnit, onClose }: {
+type CtxGroup = "orders" | "post" | "resources" | "districts" | "buildings";
+const CTX_GROUPS: { id: CtxGroup; name: string; folded?: boolean }[] = [
+  { id: "orders", name: "Rozkazy" },
+  { id: "post", name: "Posterunek" },
+  { id: "resources", name: "Budynki na złożach" },
+  { id: "districts", name: "Dzielnice", folded: true },
+  { id: "buildings", name: "Pozostałe budynki", folded: true },
+];
+
+export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedUnits, onCommand, onOpenCity, onOpenOutpost, onSelectUnit, onClose }: {
   data: GameData;
   state: GameState;
   engine: Engine;
@@ -633,22 +630,24 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
   selectedUnits: number[];
   onCommand: (c: Parameters<Engine["apply"]>[0]) => void;
   onOpenCity: (id: Id) => void;
+  onOpenOutpost: (id: Id) => void;
   onSelectUnit: (id: number | null) => void;
   onClose: () => void;
 }) {
   const me = state.player;
-  type Item = { label: string; sub?: string; result: { ok: boolean; reason?: string; warning?: string }; run: () => void };
+  const [toggled, setToggled] = useState<Partial<Record<CtxGroup, boolean>>>({});
+  type Item = { group: CtxGroup; label: string; sub?: string; cost?: ResourceBag; days?: number; result: { ok: boolean; reason?: string; warning?: string }; run: () => void };
   const items: Item[] = [];
   let title = "";
   if (menu.unit != null) {
     const u = state.units.find((x) => x.id === menu.unit);
     if (!u) return null;
     title = u.name;
-    items.push({ label: selectedUnit === u.id ? "Odznacz" : "Zaznacz", result: { ok: true }, run: () => onSelectUnit(selectedUnit === u.id ? null : u.id) });
+    items.push({ group: "orders", label: selectedUnit === u.id ? "Odznacz" : "Zaznacz", result: { ok: true }, run: () => onSelectUnit(selectedUnit === u.id ? null : u.id) });
     if (u.faction === me) {
-      items.push({ label: u.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: stopNote(engine, u), result: { ok: !!(u.route.length || u.leg || u.survey), reason: "Oddział nie ma rozkazów." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
+      items.push({ group: "orders", label: u.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: stopNote(engine, u), result: { ok: !!(u.route.length || u.leg || u.survey), reason: "Oddział nie ma rozkazów." }, run: () => onCommand({ type: "stop", faction: me, unit: u.id }) });
       const home = engine.homeCity(me);
-      if (home) items.push({ label: "Wróć do stolicy", result: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
+      if (home) items.push({ group: "orders", label: "Wróć do stolicy", result: engine.canMove(me, u.id, home), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home }) });
     }
   } else if (menu.city) {
     const id = menu.city;
@@ -657,107 +656,137 @@ export function ContextMenu({ data, state, engine, menu, selectedUnit, selectedU
     const known = engine.seen(me).has(id);
     title = known ? def.name : "Nieznane miejsce";
     const cs = state.cities[id];
+    const mine = cs.owner === me;
     const crossroads = engine.isCrossroads(id);
-    const claimLabel = crossroads ? "Zajmij skrzyżowanie" : "Zbuduj posterunek";
     const sel = state.units.find((x) => x.id === selectedUnit && x.faction === me);
-    const sub = (b: BuildingDef) => {
-      if (crossroads) return "fortyfikacje";
-      if (b.district) return "dzielnica";
-      if (b.housing != null) return `mieszkania dla ${b.housing} osób`;
-      if (b.portal) return "budzi stary portal";
-      if (b.recipe) return "placówka produkcyjna";
-      return b.trains === "scout" ? "werbunek zwiadowców" : "werbunek budowniczych";
-    };
+    const builder = sel?.kind === "builder" ? sel.id : undefined;
+    const scout = sel?.kind === "scout" ? sel.id : undefined;
+
+    // A click on one resource site offers only what that site needs.
+    const site = menu.site ? resourceSites(engine, me, id).find((entry) => entry.resource === menu.site?.resource) : undefined;
     if (menu.site) {
-      const site = resourceSites(engine, me, id).find((entry) => entry.resource === menu.site?.resource);
       if (!site) return null;
-      const isUnexplored = site.status === "unexplored";
       title = [site.name, site.amount === undefined ? "" : `+${site.amount}`, site.building?.name].filter(Boolean).join(" · ");
-      if (isUnexplored) {
-        const unit = sel?.kind === "scout" ? sel.id : undefined;
-        items.push({
-          label: "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii w osadzie",
-          result: engine.canSurvey(me, id, unit),
-          run: () => onCommand({ type: "survey", faction: me, city: id, unit }),
-        });
+      const building = site.building;
+      if (site.status === "unexplored") {
+        items.push({ group: "orders", label: "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii w osadzie", cost: data.content.rules.survey.cost, days: data.content.rules.survey.days,
+          result: engine.canSurvey(me, id, scout), run: () => onCommand({ type: "survey", faction: me, city: id, unit: scout }) });
       } else {
-        const unit = sel?.kind === "builder" ? sel.id : undefined;
-        if (!cs.owner) {
-          items.push({ label: claimLabel, sub: "budowniczowie podejdą do osady", result: engine.canClaim(me, id, unit),
-            run: () => onCommand({ type: "claim", faction: me, city: id, unit }) });
-        }
-        const building = site.building?.id;
-        if (building && (!cs.owner || cs.owner === me)) {
-          const upgrade = cs.buildings.includes(building);
-          const label = `${upgrade ? "Ulepsz" : "Zbuduj"}: ${site.building?.name}`;
-          const result = upgrade ? engine.canUpgradeBuilding(me, id, building, unit, true)
-            : engine.canBuild(me, id, building, unit, undefined, true);
-          items.push({
-            label, sub: site.status === "working" || site.status === "underway" ? resourceStatus[site.status] : "budowniczowie podejdą do miejsca pracy",
-            result,
-            run: () => onCommand({ type: upgrade ? "upgradeBuilding" : "build", faction: me, city: id, building, unit, enqueue: true }),
-          });
+        if (!cs.owner) items.push({ group: "post", label: crossroads ? "Zajmij skrzyżowanie" : "Zbuduj posterunek", sub: "budowniczowie podejdą do osady", cost: engine.outpostCost(me, id), days: data.content.rules.outpost.days,
+          result: engine.canClaim(me, id, builder), run: () => onCommand({ type: "claim", faction: me, city: id, unit: builder }) });
+        if (building && (!cs.owner || mine)) {
+          const built = cs.buildings.includes(building.id);
+          const next = built ? engine.buildingUpgrade(id, building) : null;
+          items.push({ group: "resources", label: `${built ? "Ulepsz" : "Zbuduj"}: ${building.name}`,
+            sub: site.status === "working" || site.status === "underway" ? resourceStatus[site.status] : "budowniczowie podejdą do miejsca pracy",
+            cost: next?.cost ?? (built ? undefined : building.cost), days: next?.days ?? (built ? undefined : engine.buildDays(id, building.days)),
+            result: built ? engine.canUpgradeBuilding(me, id, building.id, builder, true) : engine.canBuild(me, id, building.id, builder, undefined, true),
+            run: () => onCommand({ type: built ? "upgradeBuilding" : "build", faction: me, city: id, building: building.id, unit: builder, enqueue: true }) });
         }
       }
+    }
+
+    // Orders for the chosen parties.
+    if (menu.site) {
+      // nothing more for a site
     } else if (selectedUnits.length > 1) {
-      items.push({
-        label: `Wyślij tutaj zaznaczone oddziały (${selectedUnits.length})`,
-        result: engine.canMoveGroup(me, selectedUnits, id),
-        run: () => onCommand({ type: "moveGroup", faction: me, units: selectedUnits, city: id }),
-      });
+      items.push({ group: "orders", label: `Wyślij tutaj zaznaczone oddziały (${selectedUnits.length})`, result: engine.canMoveGroup(me, selectedUnits, id), run: () => onCommand({ type: "moveGroup", faction: me, units: selectedUnits, city: id }) });
     } else if (sel) {
       const flies = engine.naval.flies(me);
       if ((flies || (engine.harbor(id) && engine.harbor(sel.at))) && sel.at !== id && !sel.leg) {
         const way = engine.naval.crossing(me, sel.id, id);
-        items.push({ label: flies ? "Przeleć sterowcem" : "Przepraw się morzem", sub: way.ok ? `${way.days} dni, ${flies ? "sterowce" : "statki"} transportowe: ${way.need}` : undefined, result: way, run: () => onCommand({ type: "sail", faction: me, unit: sel.id, city: id }) });
+        items.push({ group: "orders", label: flies ? "Przeleć sterowcem" : "Przepraw się morzem", sub: way.ok ? `${way.days} dni, ${flies ? "sterowce" : "statki"} transportowe: ${way.need}` : undefined, result: way, run: () => onCommand({ type: "sail", faction: me, unit: sel.id, city: id }) });
       }
-      items.push({ label: "Idź tutaj", sub: engine.portals.describe(sel, id), result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
-      if (sel.kind === "scout") {
-        items.unshift({ label: "Zbadaj", sub: "rozpoznanie złóż i anomalii", result: known ? engine.canSurvey(me, id, sel.id) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: sel.id }) });
-      } else if (sel.kind === "builder") {
-        if (!cs.owner) items.unshift({ label: claimLabel, sub: "wymaga rozpoznania i drogi z własnego terenu", result: engine.canClaim(me, id, sel.id), run: () => onCommand({ type: "claim", faction: me, city: id, unit: sel.id }) });
-        else if (cs.owner !== me) items.unshift({ label: claimLabel, result: { ok: false, reason: "Miejsce należy do innej frakcji." }, run: () => {} });
-        else {
-          const list: Item[] = [];
-          for (const b of engine.availableBuildings(me, id)) {
-            if (cs.buildings.includes(b.id)) continue;
-            const res = engine.canBuild(me, id, b.id, sel.id);
-            const dep = b.resource ? engine.deposits(id).find((d) => d.resource === b.resource) : undefined;
-            list.push({ label: `Zbuduj: ${b.name}`, sub: dep ? `złoże +${dep.amount}` : sub(b), result: res, run: () => onCommand({ type: "build", faction: me, city: id, building: b.id, unit: sel.id }) });
-          }
-          if (!crossroads) list.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id, sel.id), run: () => onCommand({ type: "upgrade", faction: me, city: id, unit: sel.id }) });
-          items.unshift(...list);
-        }
+      items.push({ group: "orders", label: "Idź tutaj", sub: engine.portals.describe(sel, id), result: engine.canMove(me, sel.id, id), run: () => onCommand({ type: "move", faction: me, unit: sel.id, city: id }) });
+    }
+    if (!menu.site && (scout != null || !sel) && !engine.isSurveyed(me, id))
+      items.push({ group: "orders", label: scout != null ? "Zbadaj" : "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", cost: data.content.rules.survey.cost, days: data.content.rules.survey.days,
+        result: known ? engine.canSurvey(me, id, scout) : { ok: false, reason: "Miejsce poza zasięgiem." }, run: () => onCommand({ type: "survey", faction: me, city: id, unit: scout }) });
+    if (!menu.site && sel && (sel.route.length || sel.leg || sel.survey))
+      items.push({ group: "orders", label: sel.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: `${sel.name}: ${stopNote(engine, sel)}`, result: { ok: true }, run: () => onCommand({ type: "stop", faction: me, unit: sel.id }) });
+
+    // The outpost.
+    if (menu.site) {
+      // offered above
+    } else if (mine) {
+      items.push({ group: "post", label: "Otwórz posterunek", sub: "umocnienia, moduły i werbunek", result: { ok: true }, run: () => onOpenOutpost(id) });
+      const next = data.content.rules.outpostLevels.find((level) => level.level === cs.level + 1);
+      if (next && !crossroads) items.push({ group: "post", label: `Rozbuduj: ${engine.races.outpostName(me, next.level)}`, cost: next.upgradeCost, days: engine.buildDays(id, next.upgradeDays),
+        result: engine.canUpgrade(me, id, builder, true), run: () => onCommand({ type: "upgrade", faction: me, city: id, unit: builder, enqueue: true }) });
+    } else if (!cs.owner && !scout) {
+      items.push({ group: "post", label: crossroads ? "Zajmij skrzyżowanie" : "Zbuduj posterunek", sub: "budowniczowie ruszą na miejsce", cost: engine.outpostCost(me, id), days: data.content.rules.outpost.days,
+        result: engine.canClaim(me, id, builder), run: () => onCommand({ type: "claim", faction: me, city: id, unit: builder }) });
+    }
+
+    // Construction: what a builder can raise here, the deposits first.
+    if (!menu.site && !scout && (mine || (!cs.owner && engine.isSurveyed(me, id)))) {
+      for (const b of engine.availableBuildings(me, id)) {
+        const built = cs.buildings.includes(b.id);
+        const next = built ? engine.buildingUpgrade(id, b) : null;
+        if (built && !next) continue;
+        items.push({
+          group: b.resource ? "resources" : b.district ? "districts" : "buildings",
+          label: `${built ? "Ulepsz" : "Zbuduj"}: ${b.name}`,
+          sub: b.resource ? `złoże +${engine.deposits(id).find((d) => d.resource === b.resource)?.amount ?? 0}` : b.description,
+          cost: next?.cost ?? b.cost, days: next?.days ?? engine.buildDays(id, b.days),
+          result: built ? engine.canUpgradeBuilding(me, id, b.id, builder, true) : engine.canBuild(me, id, b.id, builder, undefined, true),
+          run: () => onCommand(built ? { type: "upgradeBuilding", faction: me, city: id, building: b.id, unit: builder, enqueue: true }
+            : { type: "build", faction: me, city: id, building: b.id, unit: builder, enqueue: true }),
+        });
       }
-    } else {
-      if (known && !engine.isSurveyed(me, id)) items.push({ label: "Wyślij zwiadowców", sub: "rozpoznanie złóż i anomalii", result: engine.canSurvey(me, id), run: () => onCommand({ type: "survey", faction: me, city: id }) });
-      if (known && engine.isSurveyed(me, id) && !cs.owner) items.push({ label: claimLabel, sub: "budowniczowie ruszą na miejsce", result: engine.canClaim(me, id), run: () => onCommand({ type: "claim", faction: me, city: id }) });
-      if (cs.owner === me) {
-        for (const b of engine.availableBuildings(me, id).filter((x) => !cs.buildings.includes(x.id))) {
-          const res = engine.canBuild(me, id, b.id);
-          const dep = b.resource ? engine.deposits(id).find((d) => d.resource === b.resource) : undefined;
-          items.push({ label: `Zbuduj: ${b.name}`, sub: dep ? `złoże +${dep.amount}` : sub(b), result: res, run: () => onCommand({ type: "build", faction: me, city: id, building: b.id }) });
-        }
-        if (!crossroads) items.push({ label: "Rozbuduj posterunek", result: engine.canUpgrade(me, id), run: () => onCommand({ type: "upgrade", faction: me, city: id }) });
+      // As with Stellaris mining stations: every free deposit of the subregion in one order.
+      const all = data.world.settlements.filter((s) => s.region === def.region && state.cities[s.id]?.owner === me).flatMap((s) =>
+        engine.availableBuildings(me, s.id).filter((b) => {
+          if (!b.resource || state.cities[s.id].buildings.includes(b.id)) return false;
+          // Money is checked last, so a lack of it alone still counts the deposit into the total.
+          const check = engine.canBuild(me, s.id, b.id, builder, undefined, true);
+          return check.ok || check.reason === "Brak zasobów.";
+        })
+          .map((b) => ({ city: s.id, building: b })));
+      if (all.length > 1) {
+        const cost: Record<Id, number> = {};
+        for (const { building } of all) addBag(cost, building.cost);
+        items.unshift({ group: "resources", label: `Zbuduj wszystkie (${all.length})`, sub: "cały podregion, po kolei", cost,
+          result: canAfford(state.factions[me].resources, cost) ? { ok: true } : { ok: false, reason: "Brak zasobów na wszystkie naraz." },
+          run: () => all.forEach(({ city, building }) => onCommand({ type: "build", faction: me, city, building: building.id, unit: builder, enqueue: true })) });
       }
     }
-    if (sel && !menu.site && (sel.route.length || sel.leg || sel.survey))
-      items.push({ label: sel.survey ? "Przerwij rozpoznanie" : "Odwołaj rozkaz", sub: `${sel.name}: ${stopNote(engine, sel)}`, result: { ok: true }, run: () => onCommand({ type: "stop", faction: me, unit: sel.id }) });
-    items.push({ label: "Otwórz panel", result: { ok: true }, run: () => onOpenCity(id) });
+    items.push({ group: "post", label: "Panel miejsca", result: { ok: true }, run: () => onOpenCity(id) });
   }
-  const left = Math.max(4, Math.min(menu.x, window.innerWidth - 270)), top = Math.max(4, Math.min(menu.y, window.innerHeight - 52 - items.length * 55));
+  const left = Math.max(4, Math.min(menu.x, window.innerWidth - 310));
   return (
     <>
       <div className="ctx-backdrop" onClick={onClose} onContextMenu={(e) => (e.preventDefault(), onClose())} />
-      <div className="ctx wframe" style={{ left, top }}>
+      <div className="ctx wframe" style={{ left }} ref={(el) => {
+        // Opens at the pointer, moved up as far as the whole list needs.
+        if (el) el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - el.offsetHeight - 8))}px`;
+      }}>
         <div className="titlebar">{title}</div>
-        {items.map((it, i) => (
-          <button key={i} className="ctx-item" disabled={!it.result.ok} title={it.result.reason} onClick={() => (it.run(), onClose())}>
-            <span>{it.label}</span>
-            {(it.sub || (!it.result.ok && it.result.reason)) && <span className="tiny muted">{!it.result.ok ? it.result.reason : it.sub}</span>}
-            {it.result.ok && it.result.warning && <span className="tiny ctx-warning">{it.result.warning}</span>}
-          </button>
-        ))}
+        <div className="ctx-scroll">
+          {CTX_GROUPS.map((group) => {
+            const list = items.filter((it) => it.group === group.id);
+            if (!list.length) return null;
+            const open = toggled[group.id] ?? !group.folded;
+            return (
+              <section key={group.id}>
+                <button type="button" className="ctx-group" aria-expanded={open} onClick={() => setToggled({ ...toggled, [group.id]: !open })}>
+                  <span>{open ? "▾" : "▸"} {group.name}</span><span>{list.length}</span>
+                </button>
+                {open && list.map((it) => (
+                  <button key={it.label} className="ctx-item" disabled={!it.result.ok} title={it.result.reason} onClick={() => (it.run(), onClose())}>
+                    <span>{it.label}</span>
+                    {(it.cost || it.days != null) && <span className="ctx-price">
+                      {it.cost && <Cost bag={it.cost} data={data} have={state.factions[me].resources} />}
+                      {it.days != null && <span className="muted">{it.days} dni</span>}
+                    </span>}
+                    {(it.sub || (!it.result.ok && it.result.reason)) && <span className="tiny muted">{!it.result.ok ? it.result.reason : it.sub}</span>}
+                    {it.result.ok && it.result.warning && <span className="tiny ctx-warning">{it.result.warning}</span>}
+                  </button>
+                ))}
+              </section>
+            );
+          })}
+        </div>
       </div>
     </>
   );

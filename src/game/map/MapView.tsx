@@ -42,6 +42,8 @@ const NO_AREAS: ReadonlySet<Id> = new Set();
 export type MapMode = "political" | "terrain" | "regions" | "logistics";
 
 interface Props {
+  /** The outpost badge or name plate of an own place was clicked. */
+  onOutpost: (city: Id) => void;
   /** Fog of war over the land out of sight. */
   fog: boolean;
   data: GameData;
@@ -219,7 +221,7 @@ export function MapView(props: Props) {
           <Settlements data={props.data} state={props.state} pencil={pencil} />
           <FactionBorders data={props.data} state={props.state} cells={cells} visible={visible} height={H.road + 1.2} />
           {props.fog && <FogOfWar cells={cells} visible={visible} height={H.road + .9} />}
-          <MapMarkers data={props.data} state={props.state} engine={props.engine} visible={visible} />
+          <MapMarkers data={props.data} state={props.state} engine={props.engine} visible={visible} onOutpost={props.onOutpost} />
           <WildMarkers data={props.data} state={props.state} seen={visible} />
           <Portals data={props.data} state={props.state} engine={props.engine} seen={seen} selected={props.selectedCity ?? null} selectedUnits={props.selectedUnits} />
           <UnitMarkers data={props.data} state={props.state} dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onContext={props.onContext} />
