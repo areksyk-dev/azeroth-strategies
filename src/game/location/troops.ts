@@ -31,7 +31,7 @@ export interface Squad {
 }
 
 /** Picture pixels a second. */
-const SPEED = 46;
+const SPEED = 34;
 /** Seconds a scout party searches one point before moving on. */
 export const SEARCH_SECONDS = 5;
 
@@ -39,10 +39,10 @@ export const SEARCH_SECONDS = 5;
 function formation(n: number): Vec2[] {
   if (n <= 6) return Array.from({ length: n }, (_, k) => {
     const a = (k * Math.PI * 2) / n + 0.4;
-    return [Math.cos(a) * 17, Math.sin(a) * 14];
+    return [Math.cos(a) * 14, Math.sin(a) * 12];
   });
   const cols = Math.ceil(Math.sqrt(n * 1.6)), rows = Math.ceil(n / cols);
-  return Array.from({ length: n }, (_, k) => [((k % cols) - (cols - 1) / 2) * 18, (Math.floor(k / cols) - (rows - 1) / 2) * 18]);
+  return Array.from({ length: n }, (_, k) => [((k % cols) - (cols - 1) / 2) * 14, (Math.floor(k / cols) - (rows - 1) / 2) * 14]);
 }
 
 export class Troops {

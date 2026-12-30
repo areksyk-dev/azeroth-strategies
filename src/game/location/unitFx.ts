@@ -64,5 +64,5 @@ export function interest(g: Graphics, [x, y]: Vec2, time: number, active: boolea
 
 /** The ground ring that says whose a man is. */
 export function footRing(g: Graphics, [x, y]: Vec2, color: number, selected: boolean) {
-  g.ellipse(x, y + 4, 6.5, 4).fill({ color, alpha: selected ? 0.35 : 0.14 }).stroke({ width: selected ? 1.6 : 0.9, color: selected ? 0xfff0a1 : color, alpha: 0.85 });
+  g.ellipse(x, y + 1, 7, 5).fill({ color, alpha: selected ? 0.35 : 0.14 }).stroke({ width: selected ? 1.6 : 0.9, color: selected ? 0xfff0a1 : color, alpha: 0.85 });
 }

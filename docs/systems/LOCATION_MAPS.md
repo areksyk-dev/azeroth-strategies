@@ -100,19 +100,13 @@ między drzewami. Rysowany plan ma taką samą maskę (`walkSvg` z `placePlan`).
 
 ## Zwiadowcy i budowniczowie
 
-Mapa używa atlasów WebP z `public/maps2d/parties` dla pięciu zwiadowców
-oraz czterech budowniczych. Każda ma osiem rzędów, po jednym na kąt
-wymieniony w manifeście. Zmiana kierunku wybiera inny rząd i zachowuje
-fazę kroku. Próg przełączenia ma małą strefę tolerancji, więc na granicy
-dwóch ujęć postać nie przeskakuje między nimi od drobnej zmiany kierunku.
-
-Marsz jest związany z drogą i pokonanym dystansem. Na postoju zwiadowcy
-obserwują otoczenie, a budowniczowie przeglądają plany lub pracują, kiedy
-wykonują przydzielony projekt w danej osadzie. Klatki bojowe zwiadowców
-są w atlasie do wykorzystania przez przyszły widok ich starć.
-
-Eksport można powtórzyć w Chromium narzędziem
-`/tools/maps2d/company-sprites.html` po wybraniu zestawu zwiadowców i budowniczych.
+Stoją na mapie jako ludzie widziani z góry, ci sami namalowani co w bitwach
+(`public/assets/units/topdown`): który arkusz gra którą profesję, mówi
+`partySheets` w `partySpriteFormat.ts`. Budowniczowie korzystają na razie z
+arkusza milicji. Póz jest mało, więc `armySprites.ts` przenika jedną w drugą,
+obraca człowieka płynnie i dodaje kołysanie barków w marszu, rozglądanie się
+przy zwiadzie i oddech na postoju. Wielkość (`MAN_SIZE`) jest tuż powyżej
+mieszkańców, żeby oddziały nie przerastały domów.
 
 ## View (`src/game/location/`)
 
