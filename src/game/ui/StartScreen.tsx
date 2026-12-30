@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { HUMAN, type RaceDef } from "../../core/data/races";
 import type { FactionDef, GameData } from "../../core/data/types";
 import { Icon } from "./Icon";
 import { HordeCrest } from "./hordeArt";
 import { racePicture } from "./raceArt";
-import { BonusList, TerrainAffinity } from "./RaceSection";
+import { bonusText } from "./RaceSection";
 
 export interface Seat { race: RaceDef; faction: FactionDef }
 
@@ -40,6 +40,18 @@ function Crest({ race }: { race: RaceDef }) {
   </svg>;
 }
 
+function Segment({ title, tone, children }: { title: string; tone?: "good" | "bad"; children: ReactNode }) {
+  return <span className="start-seg" data-tone={tone}><span className="start-seg-title">{title}</span>{children}</span>;
+}
+
+/** Bonuses as large chips, the number first so the cards compare at a glance. */
+function Chips({ items }: { items: { text: string }[] }) {
+  return <span className="start-chips">{items.map(({ text }) => {
+    const cut = text.indexOf(" ");
+    return <span key={text} className="start-chip"><b>{text.slice(0, cut)}</b> {text.slice(cut + 1)}</span>;
+  })}</span>;
+}
+
 /** "Wybierz rasę": the first thing a new campaign asks. */
 export function StartScreen({ data, onStart, onContinue }: { data: GameData; onStart: (faction: string) => void; onContinue?: () => void }) {
   const seats = playableSeats(data);
@@ -47,18 +59,32 @@ export function StartScreen({ data, onStart, onContinue }: { data: GameData; onS
   return <main className="start-screen">
     <header><h1>Wybierz rasę</h1><p>Każda ma własne budynki, wojska, bohaterów i badania. W trakcie kampanii nie można jej zmienić.</p></header>
     <div className="start-races" role="radiogroup" aria-label="Rasa">
-      {seats.map(({ race, faction }) => <button type="button" role="radio" aria-checked={chosen === faction.id} className="start-race wframe" key={race.id}
-        onClick={() => setChosen(faction.id)} onDoubleClick={() => onStart(faction.id)}>
-        <Crest race={race} />
-        <span className="start-race-body parchment">
-          <span className="start-race-name">{race.name}</span>
-          <span className="start-race-seat">{faction.name} · stolica {data.world.settlements.find((s) => s.region === faction.capital)?.name}</span>
-          <b>{race.tagline}</b>
-          <span>{race.description}</span>
-          <ul>{race.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
-          {race.traits.length > 0 && <span className="start-bonuses"><BonusList content={data.content} bonuses={race.traits.flatMap((t) => t.bonuses)} /><TerrainAffinity content={data.content} race={race} /></span>}
-        </span>
-      </button>)}
+      {seats.map(({ race, faction }) => {
+        const bonuses = race.traits.flatMap((t) => t.bonuses).map((bonus) => bonusText(data.content, bonus));
+        const terrain = race.terrain;
+        const lands = (ids: string[]) => ids.map((id) => data.content.terrains.find((t) => t.id === id)?.name.toLocaleLowerCase("pl") ?? id).join(", ");
+        return <button type="button" role="radio" aria-checked={chosen === faction.id} className="start-race wframe" key={race.id}
+          style={{ "--race": race.color } as CSSProperties} onClick={() => setChosen(faction.id)} onDoubleClick={() => onStart(faction.id)}>
+          <span className="start-banner">
+            <Crest race={race} />
+            <span className="start-title">
+              <span className="start-race-name">{race.name}</span>
+              <span className="start-race-seat">{faction.name} · stolica {data.world.settlements.find((s) => s.region === faction.capital)?.name}</span>
+            </span>
+            {chosen === faction.id && <span className="start-chosen">Wybrana</span>}
+          </span>
+          <span className="start-seg start-intro"><b>{race.tagline}</b><span>{race.description}</span></span>
+          <Segment title="Co ich wyróżnia">
+            <span className="start-points">{race.highlights.map((h) => <span key={h}>{h}</span>)}</span>
+          </Segment>
+          <Segment title="Mocne strony" tone="good"><Chips items={bonuses.filter((x) => x.good)} /></Segment>
+          <Segment title="Słabe strony" tone="bad"><Chips items={bonuses.filter((x) => !x.good)} /></Segment>
+          {terrain && <Segment title="Teren">
+            <span className="start-land" data-tone="good"><b>+{Math.round(terrain.bonus * 100)}% produkcji</b><span>{lands(terrain.favoured)}</span></span>
+            <span className="start-land" data-tone="bad"><b>−{Math.round(terrain.penalty * 100)}% produkcji</b><span>{lands(terrain.poor)}</span></span>
+          </Segment>}
+        </button>;
+      })}
     </div>
     <footer>
       <button type="button" className="btn start-go" disabled={!chosen} onClick={() => chosen && onStart(chosen)}><Icon name="flag" size={17} /> Rozpocznij kampanię</button>
