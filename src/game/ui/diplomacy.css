@@ -41,12 +41,12 @@ button.dip-chip { cursor: pointer; }
 .dip-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px dotted rgba(216, 179, 106, .25); }
 .dip-lines .pos { color: #9fd270; }
 .dip-lines .neg { color: #ff977c; }
-.parchment .dip-lines .pos { color: #a9d68c; }
-.parchment .dip-lines .neg { color: #ff9f87; }
+.parchment .dip-lines .pos { color: var(--paper-good); }
+.parchment .dip-lines .neg { color: var(--paper-bad); }
 .dip-total { font-weight: bold; border-top: 1px solid rgba(216, 179, 106, .6); }
 .dip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dip-row label { display: flex; gap: 6px; align-items: center; color: #f1e2c0; }
-.parchment .dip-row label { color: #ffe0a0; }
+.parchment .dip-row label { color: var(--paper-strong); }
 .dip-row select, .dip-envoy select, .dip-action select { padding: 4px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
 .dip-treaties, .dip-actions, .dip-pacts, .dip-wars, .dip-inbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 9px; }
 .dip-wars { grid-template-columns: 1fr; }

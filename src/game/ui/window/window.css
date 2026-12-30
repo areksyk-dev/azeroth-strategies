@@ -55,6 +55,7 @@
 .game :is(.diplomacy-panel, .army-panel, .fleet-panel, .delve-panel, .leadership-panel, .trade-panel, .armory-panel, .research-panel, .city-panel) .parchment,
 .game :is(.diplomacy-panel, .army-panel, .fleet-panel, .delve-panel, .leadership-panel, .trade-panel, .armory-panel).parchment {
   --ink-brown: #eadcc0;
+  --paper-strong: #ffe0a0; --paper-muted: #cdbb98; --paper-good: #a9d68c; --paper-bad: #ff9f87;
   color: #eadcc0;
   background: linear-gradient(180deg, #2a201c, #181213);
   border-color: #7b643c;

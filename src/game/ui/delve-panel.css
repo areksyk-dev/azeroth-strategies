@@ -80,7 +80,7 @@
 .delve-dungeon .delve-auto { margin: 2px 0 8px; }
 .delve-pick select { margin-left: 6px; padding: 4px; background: #2a211d; color: #f7e9ca; border: 1px solid #a98d5a; }
 .delve-loan { color: #f0c65c !important; }
-.parchment .delve-loan { color: #cdbb98 !important; }
+.parchment .delve-loan { color: var(--paper-muted) !important; }
 .delve-band { display: grid; flex: none; place-items: center; width: 34px; height: 34px; font-size: 16px; color: #fff4d6; background: #37542c; border: 1px solid #b08a4a; border-radius: 50%; }
 .delve-band.band-1 { background: #5d5a22; }
 .delve-band.band-2 { background: #7a4d1a; }
@@ -102,5 +102,5 @@
 .delve-skill i { font-style: normal; }
 .delve-party-foot .good, .delve-place .good { color: #a6d89c; }
 .delve-party-foot .bad, .delve-place .bad { color: #f0a091; }
-.parchment .delve-place .good { color: #a9d68c; }
-.parchment .delve-place .bad { color: #ff9f87; }
+.parchment .delve-place .good { color: var(--paper-good); }
+.parchment .delve-place .bad { color: var(--paper-bad); }

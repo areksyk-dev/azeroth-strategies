@@ -10,7 +10,7 @@
 .wild-hostile { border-left-color: #e0412f; }
 .wild-neutral { border-left-color: #e6b43c; }
 .wild-foe-state { color: #f0a65c !important; }
-.parchment .wild-foe-state { color: #ff9f87 !important; }
+.parchment .wild-foe-state { color: var(--paper-bad) !important; }
 .wild-camp { border-left-color: #c8262b; }
 .wild-dig { border-left-color: #e7bb72; }
 .wild-plundered { display: flex; gap: 8px; align-items: center; color: #f0a65c; font-size: 12.5px; margin: 0; }
@@ -36,10 +36,10 @@
 .wild-event-buttons .wild-ghost { filter: saturate(.25) brightness(.85); }
 /* On parchment panels: ink on paper instead of light on iron. */
 .parchment .wild-card { background: rgba(90, 55, 15, .07); border-color: rgba(90, 55, 15, .3); }
-.parchment .wild-card header b { color: #ffe0a0; }
-.parchment .wild-card header small, .parchment .dig-now small { color: #cdbb98; }
-.parchment .wild-card p { color: #ffe0a0; }
-.parchment .dig-done { color: #a9d68c; }
-.parchment .dig-next { color: #cdbb98; }
-.parchment .dig-raid { color: #ff9f87; }
-.parchment .wild-plundered { color: #ff9f87; }
+.parchment .wild-card header b { color: var(--paper-strong); }
+.parchment .wild-card header small, .parchment .dig-now small { color: var(--paper-muted); }
+.parchment .wild-card p { color: var(--paper-strong); }
+.parchment .dig-done { color: var(--paper-good); }
+.parchment .dig-next { color: var(--paper-muted); }
+.parchment .dig-raid { color: var(--paper-bad); }
+.parchment .wild-plundered { color: var(--paper-bad); }
