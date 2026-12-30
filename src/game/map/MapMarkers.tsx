@@ -4,12 +4,13 @@ import * as THREE from "three";
 import type { GameData, Id, SettlementDef, Vec2 } from "../../core/data/types";
 import { HABITABILITY, habitabilityOf, settleable } from "../../core/data/settle";
 import { area, regionLabelPoint, regionRings } from "../../core/geo/geometry";
+import { formatPower } from "../../core/battle/profiles";
 import { depositsOf } from "../../core/geo/cities";
 import type { Engine } from "../../core/sim/engine";
 import type { GameState } from "../../core/sim/state";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
 import { yieldsTexture } from "./meshes";
-import { outpostIcon, planetIcon } from "./markerArt";
+import { outpostIcon, villageIcon } from "./markerArt";
 
 const KNOWN = "#ffffff";
 const UNKNOWN = "#a7aeb6";
@@ -21,6 +22,8 @@ interface Props {
   engine: Engine;
   /** Places in sight (everything when the fog of war is off). */
   visible: ReadonlySet<Id>;
+  /** A click on the badge or plate of an own outpost. */
+  onOutpost: (city: Id) => void;
 }
 
 interface Place {
@@ -35,12 +38,43 @@ interface Place {
  * the planet of a place that can be settled and the yields under it. Drawn on a 2D canvas over the
  * map so everything keeps its size on screen and stays sharp at any zoom. Clicks pass through.
  */
-export function MapMarkers({ data, state, engine, visible }: Props) {
+export function MapMarkers({ data, state, engine, visible, onOutpost }: Props) {
   const { gl, size } = useThree();
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const drawn = useRef("");
   const version = useRef(0);
   version.current++;
+  /** Where the own outposts' badges and plates were last drawn, for clicking. */
+  const targets = useRef<{ id: Id; x: number; y: number; w: number; h: number }[]>([]);
+  const open = useRef(onOutpost);
+  open.current = onOutpost;
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const hit = (e: MouseEvent) => {
+      const box = el.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+      return targets.current.find((t) => x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h);
+    };
+    let down = { x: 0, y: 0 };
+    const press = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
+    const click = (e: MouseEvent) => {
+      const target = hit(e);
+      // A drag of the map that ends on a badge is no click.
+      if (!target || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+      e.stopPropagation();
+      open.current(target.id);
+    };
+    const hover = (e: PointerEvent) => { el.style.cursor = hit(e) ? "pointer" : ""; };
+    el.addEventListener("pointerdown", press);
+    el.addEventListener("click", click);
+    el.addEventListener("pointermove", hover);
+    return () => {
+      el.removeEventListener("pointerdown", press);
+      el.removeEventListener("click", click);
+      el.removeEventListener("pointermove", hover);
+      el.style.cursor = "";
+    };
+  }, [gl]);
 
   useEffect(() => {
     const el = document.createElement("canvas");
@@ -153,6 +187,10 @@ export function MapMarkers({ data, state, engine, visible }: Props) {
     /** Screen pixels per map unit under the middle of the view. */
     const zoom = size.height / (2 * camera.position.y * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2)));
 
+    targets.current = [];
+    const badge = (id: Id, owner: string | null, x: number, y: number, w: number, h: number) => {
+      if (owner === state.player) targets.current.push({ id, x, y, w, h });
+    };
     const boxes: [number, number, number, number][] = [];
     const free = (x: number, y: number, w: number, h: number) => !boxes.some((b) => x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]);
     const text = (label: string, x: number, y: number, color: string) => {
@@ -249,8 +287,17 @@ export function MapMarkers({ data, state, engine, visible }: Props) {
             text(people, x - pw / 2 + 14 + w, ny + 1, "#8fe6a0");
             ctx.textAlign = "center";
           } else text(p.s.name, x, ny + 1, color);
-          if (outpost) outpostIcon(ctx, x - pw / 2 - outpost / 2 - 3, ny, outpost, p.cs!.level, colors.get(p.owner!) ?? "#fff");
-          if (planet) planetIcon(ctx, x + pw / 2 + planet + 3, ny, planet, HABITABILITY[habitabilityOf(engine.races.terrainFactor(state.player, p.s.id))].color);
+          if (outpost) {
+            outpostIcon(ctx, x - pw / 2 - outpost / 2 - 3, ny, outpost, p.cs!.level, colors.get(p.owner!) ?? "#fff");
+            badge(p.s.id, p.owner, x - pw / 2 - outpost - 5, ny - 11, outpost + (plate ? pw + 5 : 4), 22);
+            const power = engine.starbase.power(p.s.id);
+            if (power) {
+              ctx.font = `bold 10px ${FONT}`;
+              text(formatPower(power), x - pw / 2 - outpost / 2 - 3, ny + outpost / 2 + 6, "#ffd48a");
+              ctx.font = `${font}px ${FONT}`;
+            }
+          }
+          if (planet) villageIcon(ctx, x + pw / 2 + planet + 3, ny, planet, HABITABILITY[habitabilityOf(engine.races.terrainFactor(state.player, p.s.id))].color);
           if (p.known && zoom > (important ? 0.9 : 1.25)) {
             const strip = yields(p.s);
             if (strip) {
@@ -265,8 +312,11 @@ export function MapMarkers({ data, state, engine, visible }: Props) {
       }
       // Too far out (or too crowded) for a name: the icons alone stay.
       if (!labelled) {
-        if (outpost) outpostIcon(ctx, x - dot - outpost / 2, y - 2, outpost * 0.85, p.cs!.level, colors.get(p.owner!) ?? "#fff");
-        if (planet && zoom > 0.3) planetIcon(ctx, x + dot + planet, y - dot - planet * 0.6, planet * 0.8, HABITABILITY[habitabilityOf(engine.races.terrainFactor(state.player, p.s.id))].color);
+        if (outpost) {
+          outpostIcon(ctx, x - dot - outpost / 2, y - 2, outpost * 0.85, p.cs!.level, colors.get(p.owner!) ?? "#fff");
+          badge(p.s.id, p.owner, x - dot - outpost, y - 11, outpost + 2, 20);
+        }
+        if (planet && zoom > 0.3) villageIcon(ctx, x + dot + planet, y - dot - planet * 0.6, planet * 0.8, HABITABILITY[habitabilityOf(engine.races.terrainFactor(state.player, p.s.id))].color);
       }
     }
   });

@@ -17,6 +17,7 @@ import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { DiplomacyPanel } from "./ui/DiplomacyPanel";
 import { TradePanel } from "./ui/TradePanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
+import { OutpostPanel } from "./ui/OutpostPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { HuntPanel, TaleWindow } from "./ui/HuntPanel";
 import { DelvePanel, DelveStoryWindow, pendingDelve } from "./ui/DelvePanel";
@@ -278,6 +279,17 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   };
   const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
   const deepAlert = alertPanel?.target.type === "deeps" && alertPanel.target.city === managedCity ? alertPanel.sequence : 0;
+  const outpost = tab === "outpost" && selectedCity && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
+  const [outpostView, setOutpostView] = useState<"post" | "recruit">("post");
+  const openOutpost = (id: Id, view: "post" | "recruit" = "post") => {
+    const place = data.world.settlements.find((s) => s.id === id);
+    if (!place) return;
+    setSelected(place.region);
+    setSelectedCity(id);
+    setUnitSelection([]);
+    setOutpostView(view);
+    setTab("outpost");
+  };
   const panel =
     tab === "region" && selected && !managedCity ? (
       <RegionPanel key={`${selected}.${selectedCity}`} data={data} state={state} engine={engine} id={selected} selectedCity={selectedCity}
@@ -315,6 +327,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
         }}
         onOrder={orderTo}
         onContext={setCtx}
+        onOutpost={openOutpost}
         onFleets={() => { setAlertPanel(undefined); setTab("fleets"); }}
         onSelect={(id) => {
           setSelected(id);
@@ -334,8 +347,10 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={`${managedCity}.${deepAlert}`} initialTab={deepAlert ? "deeps" : undefined} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onOpenRaid={openRaid} onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => { setAlertPanel(undefined); setTab("armies"); }}
+        onOpenRaid={openRaid} onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => openOutpost(managedCity, "recruit")}
         onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
+      {outpost && <OutpostPanel key={outpost} initialView={outpostView} data={data} engine={engine} city={outpost} onCommand={onCommand}
+        onManage={() => setTab("region")} onClose={() => setTab(null)} />}
       {tab === "tech" && <ResearchPanel key={alertPanel?.sequence} data={data} engine={engine}
         initialArea={alertPanel?.target.type === "research" ? alertPanel.target.field : undefined}
         initialTechnology={alertPanel?.target.type === "research" ? alertPanel.target.technology : undefined}
@@ -352,7 +367,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
       {tab === "raids" && <RaidPanel key={raidId} data={data} engine={engine} initial={raidId} onCommand={onCommand} onClose={() => setTab(null)}
         onFocusCity={focusCity} onFocusUnit={(id) => { focusUnit(id); setTab(null); }} />}
       <RaidWatch engine={engine} onCommand={onCommand} onOpen={openRaid} />
-      {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine} preferredCity={selectedCity}
+      {tab === "armies" && <ArmyPanel key={alertPanel?.sequence} data={data} engine={engine}
         initialView={alertPanel?.target.type === "army" ? "field" : undefined}
         onCommand={onCommand} onClose={() => setTab(null)} onFocus={(id) => { focusUnit(id); setTab(null); }}
         onTestBattle={() => { setSpeed(0); setBattle("s_goldshire"); }} />}
@@ -364,7 +379,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
       <Outliner data={data} state={state} engine={engine} onFocus={focusCity} onCommand={onCommand} onOpenHeroes={() => setTab("heroes")} selectedUnits={selectedUnits} onSelectUnit={focusUnit} />
       {!regional && <MapModes mode={mode} onMode={setMode} fog={fog} onFog={changeFog} />}
       {ctx && (
-        <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} selectedUnits={selectedUnits} onCommand={onCommand} onOpenCity={focusCity} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
+        <ContextMenu data={data} state={state} engine={engine} menu={ctx} selectedUnit={selectedUnit} selectedUnits={selectedUnits} onCommand={onCommand} onOpenCity={focusCity} onOpenOutpost={openOutpost} onSelectUnit={setSelectedUnit} onClose={() => setCtx(null)} />
       )}
       {state.log.length > 0 && (
         <button type="button" className="lastevent" onClick={() => setTab("chronicle")}>

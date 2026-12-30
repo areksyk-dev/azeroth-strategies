@@ -43,6 +43,8 @@ export interface BattleSideRecord {
   companies: BattleCompanyRecord[];
   /** A bandit camp's garrison defends. */
   camp?: Id;
+  /** The defensive works of an outpost fight on this side. */
+  works?: boolean;
   /** A monster of the wilds: a boss with its retinue, or a pack. */
   foe?: Id;
   /** How much better (0.1 = by a tenth) this side fights thanks to its realm's artifacts and trophies. */
@@ -198,11 +200,22 @@ export class WarSystem {
     if (this.pending) return false;
     const e = this.engine;
     const foes = e.state.units.filter((x) => x !== u && !x.leg && !x.inRaid && x.at === u.at && this.hostile(u, x));
-    if (!foes.length) return false;
-    const enemy = foes[0].faction;
+    // The works of the town fight for its owner, with or without troops at their side.
+    const owner = this.garrisonAgainst(u);
+    if (!foes.length && !owner) return false;
+    const enemy = owner ?? foes[0].faction;
     const attackers = [u];
     const defenders = foes.filter((x) => x.faction === enemy);
-    return this.begin(u.at, attackers, defenders, from);
+    return this.begin(u.at, attackers, defenders, from, undefined, owner ?? undefined);
+  }
+
+  /** The owner of a town whose defensive works stand against this party, if any. */
+  private garrisonAgainst(u: Unit): Id | null {
+    const e = this.engine;
+    const owner = e.ownerOf(u.at);
+    if (!owner || owner === u.faction || !e.starbase.garrison(u.at).length) return null;
+    const raider = u.kind === "raiders";
+    return raider || e.diplomacy.atWar(u.faction, owner) ? owner : null;
   }
 
   /** An army storms a bandit camp: the garrison (and the band, when home) defends it. */
@@ -236,10 +249,19 @@ export class WarSystem {
     return this.open(m.city, mine, foe, undefined, raid);
   }
 
-  private begin(city: Id, attackers: Unit[], defenders: Unit[], from?: Id, camp?: Id): boolean {
+  private begin(city: Id, attackers: Unit[], defenders: Unit[], from?: Id, camp?: Id, works?: Id): boolean {
     const [aEdge, dEdge] = sideEdges(this.edgeFrom(city, from), this.edgeFrom(city, from), 1);
     const att = this.sideOf(attackers, true, aEdge);
     const def = { ...this.sideOf(defenders, false, dEdge), ...(camp ? { camp } : {}) };
+    if (works) {
+      // Defence works join the defenders; they are no unit of their own.
+      if (!defenders.length) {
+        def.faction = works;
+        def.name = `Umocnienia ${this.engine.cityById.get(city)!.name}`;
+      }
+      def.works = true;
+      def.companies.push(...this.engine.starbase.garrison(city).map((g) => ({ ...g, men: this.company(g.id, g.level)!.soldiers })));
+    }
     // A camp's garrison is not a real unit: keep it out of the loss bookkeeping.
     for (const c of def.companies) if (c.unit === -1) { delete c.unit; delete c.slot; }
     if (!att.companies.length || !def.companies.length) return false;
@@ -310,6 +332,9 @@ export class WarSystem {
 
     if (!winner.foe) e.races.warpath.deed(winner.faction, !loser.foe ? "battleWon" : e.spoils.foeById.get(loser.foe)?.pack ? "beast" : "boss", rec.city);
     if (!loser.foe) e.races.warpath.deed(loser.faction, "battleLost", rec.city);
+
+    // Lost works lie in ruins.
+    if (loser.works) e.starbase.wreck(rec.city);
 
     // The camp.
     if (loser.camp) e.wilds.campFalls(winner.faction, loser.camp, units(w)[0]);
@@ -452,7 +477,7 @@ export class WarSystem {
     const walled = this.field(city).site.features.some((f) => f.kind === "walls");
     const sappers = Math.max(0, ...(unit?.companies ?? []).map((id) => this.engine.companyById.get(id)?.sapping ?? 0));
     const haste = sappers + (unit ? this.engine.bonus(unit.faction, "occupy") : 0);
-    return Math.max(1, Math.round((OCCUPY_BASE_DAYS + OCCUPY_DAYS_PER_LEVEL * level) * (walled ? 2 : 1) / (1 + haste)));
+    return Math.max(1, Math.round((OCCUPY_BASE_DAYS + OCCUPY_DAYS_PER_LEVEL * level) * (walled ? 2 : 1) * this.engine.starbase.siegeFactor(city) / (1 + haste)));
   }
 
   occupation(unit: number) {
@@ -486,6 +511,12 @@ export class WarSystem {
     const e = this.engine;
     const u = e.state.units.find((x) => x.id === unitId)!;
     const days = this.occupyDays(u.at, u);
+    // The works of the town must be stormed first.
+    if (e.starbase.garrison(u.at).length) {
+      if (this.pending) return { ok: false, reason: "Najpierw rozstrzygnij czekającą bitwę." };
+      this.begin(u.at, [u], this.defendersOf(u.at, faction), undefined, undefined, e.ownerOf(u.at)!);
+      return { ok: true };
+    }
     (this.state.occupations ??= []).push({ unit: u.id, city: u.at, daysLeft: days, daysTotal: days });
     const c = e.cityById.get(u.at)!;
     e.log(faction, `${u.name} zajmuje ${c.name} (${days} dni).`, c.region);

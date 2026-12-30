@@ -1,6 +1,6 @@
 /**
  * Icons of the map markers, drawn straight onto the 2D overlay (original art, no image files):
- * the outpost badge that grows with its level (a starbase of this world), and the little planet
+ * the outpost badge that grows with its level (a starbase of this world), and the little hamlet
  * of a place that can be settled.
  */
 type Ctx = CanvasRenderingContext2D;
@@ -57,24 +57,29 @@ export function outpostIcon(ctx: Ctx, x: number, y: number, size: number, level:
   ctx.restore();
 }
 
-/** A small globe: this place can be settled, coloured by how well its land suits your people. */
-export function planetIcon(ctx: Ctx, x: number, y: number, r: number, color: string) {
+/** A tiny hamlet, two houses: this place can be settled, coloured by how well its land suits your people. */
+export function villageIcon(ctx: Ctx, x: number, y: number, r: number, color: string) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7);
-  ctx.fillStyle = color;
-  ctx.fill();
-  // Two patches of land and a glint, so it reads as a world and not as another dot.
-  ctx.save();
-  ctx.clip();
-  ctx.fillStyle = "rgba(0,40,20,0.45)";
-  ctx.beginPath(); ctx.ellipse(r * 0.3, r * 0.3, r * 0.6, r * 0.38, 0.7, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-r * 0.55, -r * 0.05, r * 0.3, r * 0.45, -0.3, 0, 7); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.55)";
-  ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.45, r * 0.34, r * 0.2, -0.5, 0, 7); ctx.fill();
-  ctx.restore();
-  ctx.lineWidth = 1.2;
+  ctx.scale(r / 7, r / 7);
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 2.6;
   ctx.strokeStyle = "rgba(6,10,14,0.95)";
-  ctx.stroke();
+  ctx.fillStyle = color;
+  const house = (left: number, top: number, width: number) => {
+    ctx.beginPath();
+    ctx.moveTo(left, top + width * 0.55);
+    ctx.lineTo(left + width / 2, top);
+    ctx.lineTo(left + width, top + width * 0.55);
+    ctx.lineTo(left + width, 6);
+    ctx.lineTo(left, 6);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+  };
+  house(0, -2, 8);
+  house(-8, -7, 10);
+  ctx.fillStyle = "rgba(6,20,10,0.7)";
+  ctx.fillRect(-4.5, 1, 3, 5);
   ctx.restore();
 }

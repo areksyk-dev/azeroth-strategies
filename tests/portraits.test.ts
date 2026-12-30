@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { companyLevels, companyProfile } from "../src/core/sim/companies";
 import { Engine } from "../src/core/sim/engine";
-import { ArmyPanel } from "../src/game/ui/ArmyPanel";
+import { Recruitment } from "../src/game/ui/Recruitment";
 import { ArmyPortrait, CompanyPortrait, HeroPortrait } from "../src/game/ui/Portraits";
 import { testData } from "./helpers";
 
@@ -43,8 +43,8 @@ it("gives all five levels of every company unique names and illustrations", () =
 it("shows the illustration before the details of every recruitable company", () => {
   const data = testData();
   const engine = Engine.newGame(data);
-  const html = renderToStaticMarkup(createElement(ArmyPanel, {
-    data, engine, preferredCity: null, onCommand: () => {}, onFocus: () => {}, onClose: () => {},
+  const html = renderToStaticMarkup(createElement(Recruitment, {
+    data, engine, city: engine.capitalCity(engine.state.player)!, onCommand: () => {},
   }));
   const cards = [...html.matchAll(/<article class="leadership-card parchment army-recruit-card">(.*?)<\/article>/g)];
   const catalogue = engine.recruitableCompanies();
