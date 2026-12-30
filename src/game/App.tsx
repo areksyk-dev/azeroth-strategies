@@ -128,8 +128,9 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
     else if ((c.type === "diplomacy" || c.type === "trade") && r.reason) say(r.reason);
   };
   /**
-   * A right click with parties picked is an order at once, as in Stellaris: scouts survey, everyone else marches.
-   * The list of orders opens when there is a choice to make (builders), a price to see or a reason to read, and with Alt.
+   * A right click with armies picked is an order at once, as in Stellaris. Scouts and builders get the list of
+   * orders instead, so the player chooses what they do there. The list also opens when there is a price to see
+   * or a reason to read, and with Alt. Shift still queues a march.
    */
   const orderTo = async (city: Id, at: OrderPoint) => {
     const engine = client.view, me = state.player;
@@ -137,6 +138,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
     const units = selectedUnits.map((id) => state.units.find((u) => u.id === id)!).filter((u) => u.faction === me);
     if (!units.length || at.menu) return openMenu();
     const place = engine.seen(me).has(city) ? engine.cityById.get(city)!.name : "nieznane miejsce";
+    if (!at.queue && units.some((u) => u.kind === "scout" || u.kind === "builder")) return openMenu();
     const send = async (commands: Command[], text: () => string) => {
       setCtx(null);
       for (const command of commands) {
@@ -155,11 +157,8 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
       return send([{ type: "moveGroup", faction: me, units: selectedUnits, city }], () => `Oddziały (${units.length}) ruszają: ${place}.`);
     }
     const [unit] = units;
-    if (unit.kind === "scout" && engine.seen(me).has(city) && engine.canSurvey(me, city, unit.id).ok)
-      return send([{ type: "survey", faction: me, city, unit: unit.id }], () => `${unit.name}: rozpoznanie, ${place}.`);
     const check = engine.canMove(me, unit.id, city);
-    const builds = unit.kind === "builder" && (engine.ownerOf(city) === me || engine.canClaim(me, city, unit.id).ok);
-    if (!check.ok || check.warning || builds) return openMenu();
+    if (!check.ok || check.warning) return openMenu();
     return send([{ type: "move", faction: me, unit: unit.id, city }], () => `${unit.name}: marsz, ${place}.`);
   };
   const setSpeed = (s: number) => {
