@@ -94,6 +94,10 @@ class Scene:
         s.zone = info["zone"].lower()
         s.rng = np.random.default_rng(zlib.crc32(place.encode()))
         s.M = P.Map()
+        # Everything that grows moves in the wind, and painted water moves (Arek 2026-12-30).
+        for name in ("deby", "liscaste", "iglaste", "owocowe-i-kwitnace", "mlode-drzewka", "kepy", "specjalne", "krzewy", "cienie"):
+            s.M.sway.update({id(x): x for x in kit[name]})
+        s.M.wet.update({id(x): x for x in list(icons.values()) + kit["mosty-i-strumienie"][4:] + kit["brzegi"]})
         s.x0, s.y0 = info["view"][0], info["view"][1]
         s.yy, s.xx = np.mgrid[0:H, 0:W].astype(np.float32)
         s.drawn, s.paths, s.homes, s.lamps, s.chimneys, s.fires, s.fountains, s.work = [], [], [], [], [], [], [], []
@@ -726,6 +730,7 @@ class Scene:
         nz = cv2.resize(s.rng.random((h // 24 + 2, w // 24 + 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
         a *= np.clip(d / (max(h, w) * .055) + (nz - .5) * 1.2, 0, 1)
         spr = np.dstack([spr[..., :3], (a * 255).astype(np.uint8)])
+        s.M.wet[id(spr)] = spr
         cx, cy = (s.C[0] if x is None else x), (s.C[1] if y is None else y)
         spot = (cx, cy)
         if not over_road:
@@ -1188,11 +1193,13 @@ class Scene:
         if not (cv2.distanceTransform(1 - s.water, cv2.DIST_L2, 3)[int(C[1]), int(C[0])] < 320 and s.water.sum() > 3000):
             # The lake of the lore, where the world map has none in the picture.
             m = np.zeros((H, W), np.uint8)
-            a = s.rng.uniform(0, 6.283)
+            # Goldshire's lake lies east of the village.
+            a = -.3 if spec.get("lake") else s.rng.uniform(0, 6.283)
+            size = (150, 105) if spec.get("lake") else (105, 70)
             for d in np.linspace(a, a + 6.283, 9)[:-1]:
                 at = (int(C[0] + np.cos(d) * 230), int(C[1] + np.sin(d) * 170))
                 probe = np.zeros_like(m)
-                cv2.ellipse(probe, at, (105, 70), np.degrees(a), 0, 360, 1, -1)
+                cv2.ellipse(probe, at, size, np.degrees(a), 0, 360, 1, -1)
                 if s.inside(*at, 90) and not (probe & (s.rdist < 30)).any():
                     s.extra_water = probe
                     return
@@ -1645,7 +1652,7 @@ class Scene:
     def build(s):
         s.geography()
         s.extra_water = None
-        if s.spec["kind"] == "pond":
+        if s.spec["kind"] == "pond" or s.spec.get("lake"):
             s.pond(s.spec)
             if s.extra_water is not None:
                 wob = (s.xx + (noise(s.rng, 30) - .5) * 50).astype(np.float32), (s.yy + (noise(s.rng, 30) - .5) * 50).astype(np.float32)
@@ -1682,6 +1689,8 @@ class Scene:
         blank = np.zeros((px[1], px[0], 3), np.uint8)
         cv2.imwrite(f"{folder}/canopy.webp", np.dstack([blank, canopy]), [cv2.IMWRITE_WEBP_QUALITY, 80])
         wet = cv2.resize((s.water & (1 - s.decks)).astype(np.float32), px, interpolation=cv2.INTER_LINEAR)
+        # Ponds, springs and falls painted into pictures ripple too.
+        wet = np.maximum(wet, cv2.resize(M.ripple, px, interpolation=cv2.INTER_AREA).astype(np.float32) / 255)
         wet = cv2.GaussianBlur(wet, (9, 9), 0)
         # Written even when the place is dry: the game loads it for every painted place.
         cv2.imwrite(f"{folder}/water.webp", np.dstack([np.zeros((px[1], px[0], 3), np.uint8), (wet * 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 80])
@@ -1770,7 +1779,7 @@ class Scene:
 
 def reference_tone():
     here = os.path.dirname(os.path.abspath(__file__))
-    img = cv2.imread(os.path.join(here, "../../public/maps2d/s_goldshire/map.webp"))
+    img = cv2.imread(os.path.join(here, "../../art-inbox/goldshire-painting.webp"))
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
     return lab.mean(0), lab.std(0)
 
