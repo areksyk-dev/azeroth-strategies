@@ -10,21 +10,22 @@
  * the neighbouring places. PixiJS 8 draws it; the simulation is untouched.
  */
 import { Application, Container, Graphics, ImageSource, Sprite, Texture, TilingSprite } from "pixi.js";
-import { ArmySprites, companyAt } from "./armySprites";
+import { ArmySprites, companyAt, type Gait } from "./armySprites";
+import { kindOf } from "../battle/topdown/crowd";
+import { sheetOf } from "../battle/topdown/painted";
 import { birds } from "./birds";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
 import { drifts, dust, dustTile, GRADE, mistTile, moodOf, shadowTile } from "../atmosphere";
 import { loadPeople, Villagers } from "./people";
-import { loadPartySprites } from "./partySprites";
-import { partyRoles, type PartyMotion } from "./partySpriteFormat";
+import { partyRoles, partySheets } from "./partySpriteFormat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameData, Id, RegionDef, Vec2 } from "../../core/data/types";
 import { foesOf, isElder, livingFoes } from "../../core/data/spoils";
 import type { CityGraph } from "../../core/geo/cityGraph";
 import type { GameState, Unit } from "../../core/sim/state";
 import type { MapMenu } from "../map/MapView";
-import { loadLocation, Track, type LocationData } from "./locationData";
+import { loadLocation, Track, type LocationData, figureScale } from "./locationData";
 import { placeUnit } from "./march";
 import type { Engine } from "../../core/sim/engine";
 import { Icon } from "../ui/Icon";
@@ -45,7 +46,7 @@ interface Props {
   place: Id;
   graph: CityGraph;
   seen: Set<Id>;
-  dayFraction: () => number;
+  dayFraction: (tick?: number) => number;
   selectedUnits: number[];
   onPlace: (id: Id) => void;
   onSelectCity?: (id: Id) => void;
@@ -58,11 +59,7 @@ interface Props {
 
 /** How many figures a unit shows on the location map. */
 const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: partyRoles.scout.length, builder: partyRoles.builder.length };
-const SPACING = 15;
-/** Figure size in picture pixels: larger than true scale, so single soldiers read at a glance. */
-const FIG = 1.7;
-/** How much larger than drawn the parties and soldiers stand, so they are not lost among the houses. */
-const PARTY_SCALE = 2.6, ARMY_SCALE = 1.9;
+const SPACING = 12;
 const isParty = (unit: Unit) => unit.kind === "scout" || unit.kind === "builder";
 /** How see-through your own man is under a tree. */
 const UNDER_TREE = 0.65;
@@ -151,8 +148,10 @@ function LocationScene(props: Live) {
       let grid = new WalkGrid(loc.px, groundAt);
       const troops = troopsOf(props.data, loc.place);
       const points0 = loc.routes.map((r) => new Track(r.path)).map((t) => t.at(t.length * 0.22).p);
-      const deposits = Object.values(loc.resourceAnchors ?? {});
-      const tour = pointsOfInterest(grid, loc.px, loc.centre, [...deposits, ...points0]);
+      // Scouts visit every place that yields something first, then the rest of the region.
+      const deposits = [...Object.values(loc.resourceAnchors ?? {}), ...props.engine.deposits(loc.place).map(({ resource }) =>
+        resourcePoint(loc, resource, props.data.content.resources.findIndex((entry) => entry.id === resource)))];
+      const tour = pointsOfInterest(grid, loc.px, loc.centre, [...deposits, ...points0], 10);
 
       // --- World (picture pixels) ---
       const world = new Container();
@@ -176,9 +175,8 @@ function LocationScene(props: Live) {
       // Villagers (people.ts): only on painted places that list them in fx.json.
       const people = fx.people;
       const spriteBase = `${import.meta.env.BASE_URL}maps2d/`;
-      const [sheets, parties] = await Promise.all([people ? loadPeople(spriteBase) : null, loadPartySprites(spriteBase)]);
-      if (destroyed) { parties.dispose(); return; }
-      cleanups.push(() => parties.dispose());
+      const sheets = people ? await loadPeople(spriteBase) : null;
+      if (destroyed) return;
       const villagers = sheets && people
         ? new Villagers(sheets, tracks, people, people.shelters ?? fx.chimneys ?? [], loc.centre, ([x, y]) => groundAt(x, y) > 0)
         : null;
@@ -193,7 +191,7 @@ function LocationScene(props: Live) {
       const settlement = new SettlementLayer(`${spriteBase}buildings/`);
       cleanups.push(() => settlement.dispose());
       let built: Settlement | undefined, builtKey = "";
-      world.addChild(settlement.layer, ground, units, armies.layer, parties.layer, banners);
+      world.addChild(settlement.layer, ground, units, armies.layer, banners);
       if (canopyTex) {
         // Tree crowns swaying in the wind, crown by crown (effects.ts).
         const canopy = new Sprite(canopyTex);
@@ -416,11 +414,10 @@ function LocationScene(props: Live) {
         overGround.clear();
         effects.clear();
         lights.clear();
-        parties.beginFrame();
         armies.beginFrame();
         hits.length = 0;
         const colors = new Map(P.data.scenario.factions.map((f) => [f.id, f.color]));
-        const day = P.dayFraction();
+        const day = P.dayFraction(P.state.tick);
         const threats: Vec2[] = [];
         const placeOwner = P.state.cities[loc.place]?.owner;
         const here = new Set<number>(), tagged = new Set<number>();
@@ -482,31 +479,34 @@ function LocationScene(props: Live) {
           effects.poly([x, y - 14, x + 9, y - 11.5, x, y - 9]).fill({ color: 0xfff0a1 });
         }
 
-        function drawUnit(unit: Unit, men: { p: Vec2; dir: number }[], doing: Squad["doing"], status: string) {
+        function drawUnit(unit: Unit, men: { p: Vec2; dir: number; path?: Vec2[]; wait?: number }[], doing: Squad["doing"], status: string) {
           const { kind } = unit;
           const n = men.length;
           const party = kind === "scout" || kind === "builder";
+          const size = figureScale(loc);
           const color = colors.get(unit.faction) ?? "#b98c65";
           const mine = unit.faction === P.state.player;
           const selected = P.selectedUnits.includes(unit.id);
           const ringColor = mine ? 0x58e06a : Number.parseInt(color.slice(1), 16);
-          const motion: PartyMotion = doing === "walk" ? "walk" : doing === "build" ? "build" : kind === "scout" ? "observe" : "plan";
+          const still: Gait = doing === "build" ? "work" : doing === "search" ? "search" : "idle";
+          const into = mine ? overMen : armies.layer;
           let sx = 0, sy = 0, top = Infinity;
           for (let k = 0; k < n; k++) {
-            const { p, dir } = men[k], [x, y] = p;
-            const bob = Math.sin(time * 9 + k * 1.7) * 0.5;
+            const { p, dir, path, wait = 0 } = men[k], [x, y] = p;
+            // Marching columns have no path of their own; a standing man walks only while he has one.
+            const gait: Gait = (path ? path.length && wait <= 0 : doing === "walk") ? "walk" : still;
             const key = `${unit.id}:${k}`;
             const fade = (fades.get(key) ?? 1) + ((mine && grid.woods(p) ? UNDER_TREE : 1) - (fades.get(key) ?? 1)) * Math.min(1, dt * 8);
             fades.set(key, fade);
             footRing(mine ? overGround : ground, p, ringColor, selected);
-            if (party && parties.draw(kind, unit.id, k, x, y, dir, motion, time, mine ? overMen : parties.layer, fade, PARTY_SCALE)) {
-              // drawn
-            } else if (party) {
-              partyFallback(mine ? overGround : units, x, y + bob, color, kind);
+            if (party) {
+              const role = partyRoles[kind][k];
+              const kit = role === "archer" ? "arc" : role === "mage" ? "mag" : role === "healer" ? "priest" : "inf";
+              armies.draw(key, partySheets[role], kit, color, p, dir, gait, time, into, fade, size);
             } else {
               const slot = companyAt(unit.companies?.map((id, i) => ({ id, i })) ?? [], k, n);
               const company = slot && P.engine.war.company(slot.id, unit.companyLevels?.[slot.i] ?? 1);
-              armies.draw(key, company, color, p, dir, doing === "walk", mine ? overMen : armies.layer, fade, ARMY_SCALE);
+              armies.draw(key, company ? sheetOf(company) : "bandit", company ? kindOf(company) : "inf", color, p, dir, gait, time, into, fade, size);
             }
             if (unit.survey && !unit.leg) lantern(lights, p, dir, time, k);
             if (doing === "build") hammering(effects, p, dir, time, k);
@@ -540,7 +540,6 @@ function LocationScene(props: Live) {
           chip.style.visibility = px >= 0 && px <= app.screen.width && at >= -20 && at <= app.screen.height ? "visible" : "hidden";
           chip.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
         }
-        parties.endFrame();
         armies.endFrame();
         for (const [id, chip] of chips) if (!tagged.has(id)) { chip.remove(); chips.delete(id); }
         frameBox.clear();
@@ -691,17 +690,10 @@ function LocationScene(props: Live) {
 }
 
 /** A scout or builder while their picture cannot be loaded. */
-function partyFallback(g: Graphics, x: number, y: number, color: string, kind: string) {
-  const f = FIG;
-  g.circle(x + 0.8 * f, y + 1.2 * f, 3 * f).fill({ color: 0x000000, alpha: 0.3 });
-  g.circle(x, y, 3 * f).fill({ color }).stroke({ width: 1.2, color: 0x1a120a });
-  g.circle(x, y, 1.4 * f).fill({ color: kind === "scout" ? 0x7fd08a : 0xf0b85a });
-}
-
 /** The standard carried at the head of a column, in the faction colour. */
 function banner(g: Graphics, x: number, y: number, color: string) {
-  g.moveTo(x, y).lineTo(x, y - 16).stroke({ width: 1.4, color: 0x2a1a0a });
-  g.poly([x, y - 16, x + 10, y - 13.5, x, y - 10]).fill({ color }).stroke({ width: 0.8, color: 0x1a120a });
+  g.moveTo(x, y).lineTo(x, y - 12).stroke({ width: 1.1, color: 0x2a1a0a });
+  g.poly([x, y - 12, x + 7, y - 10, x, y - 7.5]).fill({ color }).stroke({ width: 0.8, color: 0x1a120a });
 }
 
 /** An image's pixels (for the walk map). */

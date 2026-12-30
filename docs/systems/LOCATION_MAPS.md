@@ -28,7 +28,8 @@ The simulation does not change: the view only shows where units are on their leg
 ## Generated places (Elwynn, Westfall, Duskwood)
 
 `tools/mapgen` composes a map from Arek's painted elements (`art-inbox/`) for every subregion of the
-three zones except Goldshire (his painting). Stormwind City has its own layout in `tools/mapgen/stormwind.py`
+three zones, Goldshire included (Arek 2026-12-30; his old painting stays as the colour reference,
+`art-inbox/goldshire-painting.webp`). Stormwind City has its own layout in `tools/mapgen/stormwind.py`
 (`python3 tools/mapgen/stormwind.py kit.pkl world.json public/maps2d`):
 
 ```
@@ -41,6 +42,8 @@ python3 tools/mapgen/generate.py kit.pkl world.json public/maps2d [settlement id
 - Maps are saved at the full painted size (3840 x 2560; Arek 2026-12-30). `canopy.webp` and
   `water.webp` there are masks only (`"layers": "mask"` in place.json): the game cuts their colours out
   of `map.webp`, so trees and water are as sharp as the ground. Textures are mipmapped.
+- Trees and bushes are all in `canopy.webp` so they move in the wind; ponds and springs painted into
+  pictures are added to `water.webp` by their colour.
 - Geography comes from the world data, so a change of roads or rivers there needs the maps regenerated.
 - What stands at a place (farm, mine, camp, village, ruin, landmark) is set per place in `places.py`.
 - The same place always comes out the same (the random seed is its id).
@@ -100,19 +103,17 @@ między drzewami. Rysowany plan ma taką samą maskę (`walkSvg` z `placePlan`).
 
 ## Zwiadowcy i budowniczowie
 
-Mapa używa atlasów WebP z `public/maps2d/parties` dla pięciu zwiadowców
-oraz czterech budowniczych. Każda ma osiem rzędów, po jednym na kąt
-wymieniony w manifeście. Zmiana kierunku wybiera inny rząd i zachowuje
-fazę kroku. Próg przełączenia ma małą strefę tolerancji, więc na granicy
-dwóch ujęć postać nie przeskakuje między nimi od drobnej zmiany kierunku.
+Stoją na mapie jako ludzie widziani z góry, ci sami namalowani co w bitwach
+(`public/assets/units/topdown`): który arkusz gra którą profesję, mówi
+`partySheets` w `partySpriteFormat.ts`. Budowniczowie korzystają na razie z
+arkusza milicji. Póz jest mało, więc `armySprites.ts` przenika jedną w drugą,
+obraca człowieka płynnie i dodaje kołysanie barków w marszu, rozglądanie się
+przy zwiadzie i oddech na postoju. Wielkość dobiera `figureScale` do domów
+danej lokacji (w Stormwind są mniejsze niż we wsiach).
 
-Marsz jest związany z drogą i pokonanym dystansem. Na postoju zwiadowcy
-obserwują otoczenie, a budowniczowie przeglądają plany lub pracują, kiedy
-wykonują przydzielony projekt w danej osadzie. Klatki bojowe zwiadowców
-są w atlasie do wykorzystania przez przyszły widok ich starć.
-
-Eksport można powtórzyć w Chromium narzędziem
-`/tools/maps2d/company-sprites.html` po wybraniu zestawu zwiadowców i budowniczych.
+W marszu drużyna idzie gęsiego za pierwszym, rusza i zatrzymuje się
+stopniowo. Przy zwiadzie obchodzi najpierw miejsca ze złożami, potem resztę
+regionu; w każdym punkcie ludzie rozglądają się i robią po kilka kroków.
 
 ## View (`src/game/location/`)
 

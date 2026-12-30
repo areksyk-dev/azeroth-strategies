@@ -32,8 +32,8 @@ describe("2D location maps", () => {
     }
   }, 30000);
 
-  it("Goldshire's painting has a way in for each of its six roads, from outside the frame to the centre", () => {
-    expect(loc.routes.map((r) => r.toId).sort()).toEqual(["s_maclure_vineyards", "s_northshire", "s_stonefield_farm", "s_stormwind", "s_tower_of_azora", "s_westbrook_garrison"]);
+  it("Goldshire has a way in for each of its roads, from outside the frame to the centre", () => {
+    expect(loc.routes.map((r) => r.toId).sort()).toEqual(["s_fargodeep_mine", "s_jerods_landing", "s_maclure_vineyards", "s_northshire", "s_stormwind", "s_tower_of_azora", "s_westbrook_garrison"]);
     const [w, h] = loc.px;
     for (const r of loc.routes) {
       const [x, y] = r.path[0];
@@ -99,9 +99,9 @@ it("conceals the deposits of an unsurveyed location and matches a revealed depos
 });
 
 it("uses authored resource points and routes builders around blocked terrain", () => {
-  expect(resourcePoint(loc, "food", 1)).toEqual([889, 595]);
+  expect(resourcePoint(loc, "food", 1)).toEqual([504, 469]);
   const fallback = resourcePoint({ ...loc, resourceAnchors: undefined }, "food", 1);
-  expect(fallback).not.toEqual([889, 595]);
+  expect(fallback).not.toEqual([504, 469]);
   expect(resourcePoint({ ...loc, resourceAnchors: { food: [1800, 100] } }, "food", 1)).toEqual(fallback);
 });
 
@@ -156,7 +156,26 @@ describe("units standing in a place", () => {
       visited.add(troops.squads.get(1)!.stop);
     }
     expect(visited.size).toBe(tour.length);
-    step(troops, { type: "build", at: [100, 250], project: 1 }, 15);
+    step(troops, { type: "build", at: [100, 250], project: 1 }, 30);
     expect(troops.squads.get(1)!.doing).toBe("build");
   });
+});
+
+it("scouts walk in file at a walking pace and stroll about while they search", () => {
+  const grid = new WalkGrid([480, 320], () => 170);
+  const troops = new Troops();
+  troops.squad(1, 5, grid, [80, 160]);
+  troops.send([1], [400, 160], grid);
+  const men = troops.squads.get(1)!.men;
+  let before = men.map((m) => m.p);
+  for (let i = 0; i < 100; i++) {
+    troops.update(1, 0.05, { type: "idle" }, grid, [80, 160]);
+    men.forEach((m, k) => expect(Math.hypot(m.p[0] - before[k][0], m.p[1] - before[k][1])).toBeLessThan(31 * 0.05));
+    before = men.map((m) => m.p);
+  }
+  const task: Task = { type: "survey", points: [[400, 160]] };
+  for (let i = 0; i < 600; i++) troops.update(1, 0.05, task, grid, [80, 160]);
+  expect(troops.squads.get(1)!.doing).toBe("search");
+  expect(men.some((m) => m.steps > 2)).toBe(true);
+  for (const m of men) expect(Math.hypot(m.p[0] - m.spot[0], m.p[1] - m.spot[1])).toBeLessThanOrEqual(17);
 });
