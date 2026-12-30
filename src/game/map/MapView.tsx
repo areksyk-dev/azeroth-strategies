@@ -57,7 +57,7 @@ interface Props {
   onRegionView: (region: Id | null) => void;
   atlasOpen: boolean;
   onElwynnMap?: () => void;
-  dayFraction: () => number;
+  dayFraction: (tick?: number) => number;
   selectedUnits: number[];
   onBoxSelectUnits: (ids: number[]) => void;
   onSelectUnit?: (id: number | null) => void;
@@ -149,7 +149,7 @@ export function MapView(props: Props) {
   }, [props.data, props.engine]);
   const routes = useMemo(() => props.state.units.flatMap((unit) => {
     if (unit.faction !== props.state.player || !props.selectedUnits.includes(unit.id)) return [];
-    const paths = remainingRoute(graph, props.data.world, unit, props.dayFraction(), (a, b) => !!props.engine.portals.step(unit, a, b)?.portal);
+    const paths = remainingRoute(graph, props.data.world, unit, props.dayFraction(props.state.tick), (a, b) => !!props.engine.portals.step(unit, a, b)?.portal);
     const last = unit.route.at(-1) ?? unit.leg?.to;
     return last ? [{ unit: unit.id, paths, destination: props.data.world.settlements.find((s) => s.id === last)?.pos }] : [];
   }), [graph, props.data.world, props.state, props.engine, props.selectedUnits, props.dayFraction]);
@@ -879,7 +879,7 @@ function Selection({ data, id }: { data: GameData; id: Id }) {
 }
 
 /** Campaign parties follow their road polylines between simulation ticks. */
-function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, onContext }: { data: GameData; state: GameState; dayFraction: () => number; selectedUnits: number[]; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, onContext }: { data: GameData; state: GameState; dayFraction: (tick?: number) => number; selectedUnits: number[]; onSelectUnit?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const { seen: known } = useMap();
   const shown = state.units.filter((u) => u.faction === state.player || known.has(u.at) || (u.leg && (known.has(u.leg.from) || known.has(u.leg.to))));
   return (
@@ -894,7 +894,7 @@ function UnitMarkers({ data, state, dayFraction, selectedUnits, onSelectUnit, on
   );
 }
 
-function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, onContext }: { data: GameData; state: GameState; dayFraction: () => number; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
+function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, onContext }: { data: GameData; state: GameState; dayFraction: (tick?: number) => number; slot: number; unit: GameState["units"][number]; selected: boolean; onSelect?: (id: number | null) => void; onContext?: (m: MapMenu) => void }) {
   const ref = useRef<THREE.Group>(null);
   const { graph } = useMap();
   const from = unit.leg?.from, to = unit.leg?.to;
@@ -918,6 +918,8 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   const pill = shownPower ? formatPower(shownPower) : undefined;
   const badge = useMemo(() => unitBadgeTexture(sea ? (flies ? "airship" : "ship") : unit.kind, color, sea ? undefined : pill), [!!sea, flies, unit.kind, color, pill]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef(true);
+  // Where the sign stood when its road changed: it slides over from there instead of hopping.
+  const course = useRef(""), slip = useRef<Vec2>([0, 0]);
   const heading = useRef<[number, number]>([0, 0]);
   useFrame(({ camera }, dt) => {
     const g = ref.current;
@@ -926,7 +928,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
     g.scale.setScalar(sea ? seaScale(camera.position.y) : zoomed);
     const target: Vec2 = [parked[0] + (19 + slot) * zoomed, parked[1] - 15 * zoomed];
     if (unit.leg) {
-      const p = legProgress(unit.leg, dayFraction());
+      const p = legProgress(unit.leg, dayFraction(state.tick));
       if (unit.leg.portal) {
         // Gone in at one end, and in the second half of the passage already coming out at the other.
         const [x, z] = line[p < 0.5 ? 0 : line.length - 1] ?? parked;
@@ -937,12 +939,22 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
       const [x, z] = pointAlong(line, p);
       const [ax, az] = pointAlong(line, Math.min(1, p + 0.02));
       if (ax !== x || az !== z) heading.current = [ax - x, az - z];
-      g.position.set(x, H.label, z);
+      const key = `${unit.leg.from}>${unit.leg.to}`;
+      if (course.current !== key) {
+        const jump: Vec2 = [g.position.x - x, g.position.z - z];
+        slip.current = !first.current && Math.hypot(...jump) < 120 ? jump : [0, 0];
+        course.current = key;
+      }
+      const fade = Math.exp(-dt * 5);
+      slip.current = [slip.current[0] * fade, slip.current[1] * fade];
+      g.position.set(x + slip.current[0], H.label, z + slip.current[1]);
       first.current = false;
     } else if (first.current) {
+      course.current = "";
       g.position.set(target[0], H.label, target[1]);
       first.current = false;
     } else {
+      course.current = "";
       const k = 1 - Math.exp(-dt * 2.5);
       g.position.x += (target[0] - g.position.x) * k;
       g.position.z += (target[1] - g.position.z) * k;
@@ -952,7 +964,7 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
   useFrame(() => {
     const work = unit.survey, fill = bar.current;
     if (!work || !fill) return;
-    const done = Math.min(1, (work.daysTotal - work.daysLeft + dayFraction()) / work.daysTotal);
+    const done = Math.min(1, (work.daysTotal - work.daysLeft + dayFraction(state.tick)) / work.daysTotal);
     fill.scale.x = Math.max(0.02, done);
     fill.position.x = -(1 - fill.scale.x) * 16;
   });
