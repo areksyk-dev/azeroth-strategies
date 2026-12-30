@@ -90,6 +90,8 @@ export interface MapMenu {
   city?: Id;
   unit?: number;
   site?: { resource?: Id };
+  /** On a location map: walk the picked units to the clicked point. */
+  here?: () => void;
 }
 
 /** Things every layer needs: the road network between cities, the cities the player has heard of, the territory of each city. */
@@ -177,7 +179,7 @@ export function MapView(props: Props) {
     <MapCtx.Provider value={ctx}>
     {region && place ? (
       <LocationView key={place} data={props.data} state={props.state} engine={props.engine} region={region} place={place} graph={graph} seen={seen}
-        dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit}
+        dayFraction={props.dayFraction} selectedUnits={props.selectedUnits} onSelectUnit={props.onSelectUnit} onBoxSelectUnits={props.onBoxSelectUnits}
         onPlace={goToPlace} onSelectCity={props.onSelectCity} onOrder={props.onOrder}
         onContext={props.onContext} onZoomOut={zoomOut} />
     ) : (

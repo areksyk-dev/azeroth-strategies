@@ -63,7 +63,8 @@ export function drawnLocation(data: GameData, place: Id): LocationData {
     const out: Vec2 = sx < 2 ? [-30, sy] : sx > pw - 2 ? [pw + 30, sy] : sy < 2 ? [sx, -30] : [sx, ph + 30];
     return { to: r.to, toId: r.toId, kind: r.kind, path: [out, ...path] };
   });
-  return { place, view: plan.meta.view, px: plan.meta.px, centre: toPx(settlement.pos), routes, map: url, painted: false, dispose: () => URL.revokeObjectURL(url) };
+  const walk = URL.createObjectURL(new Blob([plan.walkSvg], { type: "image/svg+xml" }));
+  return { place, view: plan.meta.view, px: plan.meta.px, centre: toPx(settlement.pos), routes, map: url, walk, painted: false, dispose: () => { URL.revokeObjectURL(url); URL.revokeObjectURL(walk); } };
 }
 
 /** A polyline with its running length, to walk along by distance. */

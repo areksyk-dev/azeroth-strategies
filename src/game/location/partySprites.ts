@@ -17,7 +17,8 @@ export class PartySprites {
 
   beginFrame() { this.visible.clear(); }
 
-  draw(kind: PartyKind, unit: number, index: number, x: number, y: number, heading: number, motion: PartyMotion, seconds: number) {
+  draw(kind: PartyKind, unit: number, index: number, x: number, y: number, heading: number, motion: PartyMotion, seconds: number,
+    into: Container = this.layer, alpha = 1, scale = 1) {
     const sheet = this.sheets.get(partyRoles[kind][index]);
     if (!sheet) return false;
     const key = `${unit}:${index}`;
@@ -25,11 +26,12 @@ export class PartySprites {
     if (!actor) {
       const sprite = new Sprite(sheet.poses[0][0]);
       sprite.anchor.set(...partyFrame.anchor);
-      sprite.scale.set(24 / partyFrame.size);
-      this.layer.addChild(sprite);
       actor = { sprite, x, y, steps: index };
       this.actors.set(key, actor);
     }
+    if (actor.sprite.parent !== into) into.addChild(actor.sprite);
+    actor.sprite.scale.set((24 * scale) / partyFrame.size);
+    actor.sprite.alpha = alpha;
     const distance = Math.hypot(x - actor.x, y - actor.y);
     if (motion === "walk" && distance < 20) actor.steps += distance / 1.5;
     actor.direction = spriteDirection(heading, actor.direction);
@@ -52,6 +54,7 @@ export class PartySprites {
   }
 
   dispose() {
+    for (const actor of this.actors.values()) if (!actor.sprite.destroyed) actor.sprite.destroy();
     this.layer.destroy({ children: true });
     for (const { poses, atlas } of this.sheets.values()) {
       for (const row of poses) for (const pose of row) pose.destroy();

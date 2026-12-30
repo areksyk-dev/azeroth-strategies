@@ -80,6 +80,24 @@ własności co panel osady. Przydzielona drużyna najpierw maszeruje drogami
 kampanii do osady, potem przechodzi od osady do znacznika po masce terenu
 i przełącza animację na pracę.
 
+## Oddziały w miejscu (Arek 2026-12-30)
+
+Każdy żołnierz, zwiadowca i budowniczy chodzi osobno po masce `walk.png`
+(`walkGrid.ts`): omija domy, skały i wodę, przechodzi mostami i może stać
+między drzewami. Rysowany plan ma taką samą maskę (`walkSvg` z `placePlan`).
+
+- `troops.ts`: stanie w obozie, rozkaz gracza, obchód punktów przy zwiadzie,
+  praca budowniczych. To tylko obraz: symulacja wie, że oddział jest w osadzie,
+  a nie gdzie w niej stoi. Pozycje są pamiętane do odświeżenia gry i nie
+  wpływają jeszcze na bitwy.
+- Sterowanie: klik wybiera, Shift + przeciągnięcie zaznacza kilka. Prawy klik
+  zwiadowcami i budowniczymi otwiera listę opcji (w tym „Idź w to miejsce”),
+  armia idzie od razu w punkt, Alt + prawy klik to rozkazy kampanii.
+- Własne oddziały są rysowane nad koronami i lekko znikają pod drzewami,
+  obce kryją się pod nimi.
+- `unitFx.ts`: pierścienie i latarki zwiadu, rusztowanie, młoty i kurz
+  budowy, znaczniki punktów do zbadania.
+
 ## Zwiadowcy i budowniczowie
 
 Mapa używa atlasów WebP z `public/maps2d/parties` dla pięciu zwiadowców
@@ -99,7 +117,7 @@ Eksport można powtórzyć w Chromium narzędziem
 ## View (`src/game/location/`)
 
 PixiJS 8 (WebGL). Layers: painting, water, fire glow and fountains, soldier columns (walking the
-traced ways in; a leg's share of the stretch between the place and the frame; armies are the painted
+traced ways in; units standing in the place are described above; a leg's share of the stretch between the place and the frame; armies are the painted
 battlefield soldiers, `armySprites.ts`), canopy, outlines of
 the player's own soldiers under trees, chimney and camp smoke, fireflies (Duskwood), fog, rain or
 snow (buttons; Duskwood starts in fog).

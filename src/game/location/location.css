@@ -2,7 +2,7 @@
 .location-scene { position: absolute; inset: 134px 286px 64px calc(var(--panel-left) + 3px); cursor: grab; }
 .location-scene:active { cursor: grabbing; }
 .location-scene canvas { display: block; }
-.location-labels { position: absolute; inset: 0; pointer-events: none; }
+.location-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .location-labels > * { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; }
 .location-centre { display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none !important;
   color: #fff1cd; font-family: Marcellus, serif; text-shadow: 0 0 3px #000, 0 1px 2px #000; text-align: center; white-space: nowrap; }
@@ -58,3 +58,8 @@
   .location-resource { gap: 2px; padding: 2px 5px 2px 2px; }
   .location-resource-label strong { font-size: 11px; }
 }
+
+.location-unit { position: absolute; left: 0; top: 0; display: grid; padding: 2px 9px; border: 1px solid #58e06a; border-radius: 4px; background: rgba(14, 24, 16, .86); color: #eafbe8; font: inherit; font-size: 12px; line-height: 1.25; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+.location-unit small { color: #ffe27a; font-size: 11px; }
+.location-unit.selected { border-color: #fff0a1; box-shadow: 0 0 10px #fff0a1; }
+.location-hint { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 4; padding: 3px 12px; border: 1px solid #977545; border-radius: 4px; background: #1b140de0; color: #fff1cd; font: 12px Marcellus, serif; white-space: nowrap; pointer-events: none; }
