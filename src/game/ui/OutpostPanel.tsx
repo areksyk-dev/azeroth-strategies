@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { formatPower } from "../../core/battle/profiles";
 import { settleable } from "../../core/data/settle";
-import { moduleKind, outpostModule, type ModuleKind, type OutpostModuleDef } from "../../core/data/starbase";
+import { moduleKind, moduleSlots, outpostModule, type ModuleKind, type OutpostModuleDef } from "../../core/data/starbase";
 import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
 import { Cost, ProjectRow } from "./hud";
+import { Icon } from "./Icon";
 import { OutpostArt } from "./OutpostArt";
 import { Recruitment } from "./Recruitment";
 import { RailWindow } from "./window/Window";
@@ -82,6 +83,11 @@ export function OutpostPanel({ data, engine, city, onCommand, initialView = "pos
       </figure>)}
       {Array.from({ length: Math.max(0, slots[kind].limit - built.length - raising.length) }, (_, i) =>
         <button key={`free-${i}`} type="button" className="outpost-slot free" onClick={() => setView(kind)}><b>+</b><span>wolne</span></button>)}
+      {/* The places higher levels will open, each with the level that opens it. */}
+      {Array.from({ length: moduleSlots(levels.length, kind) - slots[kind].limit }, (_, i) => {
+        const opens = levels.find((l) => moduleSlots(l.level, kind) > slots[kind].limit + i)!.level;
+        return <div key={`locked-${i}`} className="outpost-slot locked"><Icon name="lock" size={22} flat /><span>od poziomu {opens}</span></div>;
+      })}
     </div>;
   };
 
