@@ -1,6 +1,6 @@
 # Lista grafik do wygenerowania
 
-Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 587 obrazów do wygenerowania (364 w części A, 100 w B, 123 w C).
+Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 625 obrazów do wygenerowania (364 w części A, 100 w B, 161 w C).
 
 ## Instrukcja dla ChatGPT
 
@@ -60,7 +60,7 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 | [x] | [Elementy map 2D](grafiki/20-elementy-map.md) | 69 obrazów | 548 elementów map (domy, drzewa, płoty, stragany, farmy, pola, detale) i 16 tekstur ziemi |
 | [ ] | [Poprawki elementów map](grafiki/21-poprawki-map.md) | 16 poprawek i 3 nowe arkusze | **Do zrobienia teraz:** budynki widziane z boku, płoty i bramy, łączona zabudowa i skromne chaty |
 | [ ] | [Style krain i ikoniczne miejsca](grafiki/22-krainy-i-ikony.md) | 4 arkusze i 27 budowli | Elwynn, Westfall, Duskwood; po poprawkach z listy 21 |
-| [ ] | [Żołnierze i przeciwnicy w bitwie](grafiki/23-zolnierze.md) | 26 arkuszy | najpierw jeden wzorcowy (`footmen.png`) |
+| [ ] | [Żołnierze, przeciwnicy i potwory w bitwie](grafiki/23-zolnierze.md) — **potwory: zrób teraz** | 64 arkusze | zostało 38 rodzajów potworów |
 
 ## D. Czego nie generować w ChatGPT z tej listy
 

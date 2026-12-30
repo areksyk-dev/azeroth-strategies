@@ -28,6 +28,13 @@ export const SIZE: Record<Kind, { art: number; gap: number }> = {
   priest: { art: 4.2, gap: 2.5 }, siege: { art: 7, gap: 3 }, boss: { art: 14, gap: 6 },
 };
 
+/** How big a company's figures are drawn and how much room they keep: monsters by their threat. */
+export function sizeOf(c: CompanyDef, kind: Kind): { art: number; gap: number } {
+  if (!c.figure) return SIZE[kind];
+  const art = SIZE.inf.art * c.figure.size;
+  return { art, gap: kind === "boss" ? art * 0.45 : SIZE.inf.gap * Math.max(0.8, c.figure.size) };
+}
+
 export interface Man {
   g: number;
   /** Place in the formation: x forward, y to the right, metres. */
@@ -107,7 +114,7 @@ export class Crowd {
     this.companies = regs.map((r, g) => {
       const kind = kindOf(r.company);
       const n = kind === "boss" ? 1 : Math.round(r.men);
-      const gap = SIZE[kind].gap;
+      const gap = sizeOf(r.company, kind).gap;
       const cols = Math.max(1, Math.ceil(Math.sqrt(n * 2))), rows = Math.ceil(n / cols);
       const men: Man[] = Array.from({ length: n }, (_, i) => {
         const row = Math.floor(i / cols), inRow = row === rows - 1 ? n - row * cols : cols;
@@ -260,7 +267,8 @@ export class Crowd {
         if (d < nd) { nd = d; foes = o; }
       }
     }
-    const reach = SIZE[c.kind].art * 0.45 + 0.7;
+    const size = sizeOf(this.regs[g].company, c.kind);
+    const reach = size.art * 0.45 + 0.7;
     const top = Math.max(5, p.speed * 8 * 1.9);
     const shooting = !foes && isRanged(p) && c.state < ROUT && !c.moving;
     for (const m of c.men) {
@@ -311,7 +319,7 @@ export class Crowd {
       const want = d < idle ? 0 : Math.min(speed * (d > 6 ? 1.6 : 1), d * 3.5);
       let ax = d ? (dx / d) * want : 0, ay = d ? (dy / d) * want : 0;
       // Room for the neighbour.
-      const room = SIZE[c.kind].gap * 0.75;
+      const room = size.gap * 0.75;
       const hx = Math.floor(m.x / 4), hy = Math.floor(m.y / 4);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of this.hash.get((hx + i) * 1000 + hy + j) ?? []) {
         if (o === m) continue;
