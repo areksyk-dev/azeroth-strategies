@@ -99,7 +99,8 @@ Eksport można powtórzyć w Chromium narzędziem
 ## View (`src/game/location/`)
 
 PixiJS 8 (WebGL). Layers: painting, water, fire glow and fountains, soldier columns (walking the
-traced ways in; a leg's share of the stretch between the place and the frame), canopy, outlines of
+traced ways in; a leg's share of the stretch between the place and the frame; armies are the painted
+battlefield soldiers, `armySprites.ts`), canopy, outlines of
 the player's own soldiers under trees, chimney and camp smoke, fireflies (Duskwood), fog, rain or
 snow (buttons; Duskwood starts in fog).
 

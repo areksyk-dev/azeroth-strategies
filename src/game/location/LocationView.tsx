@@ -9,6 +9,7 @@
  * the neighbouring places. PixiJS 8 draws it; the simulation is untouched.
  */
 import { Application, Container, Graphics, ImageSource, Sprite, Texture, TilingSprite } from "pixi.js";
+import { ArmySprites, companyAt } from "./armySprites";
 import { birds } from "./birds";
 import { PointEffects, waterFilter, windFilter, type PlaceFx } from "./effects";
 import { treeMap } from "./treeMap";
@@ -158,7 +159,10 @@ function LocationScene(props: Live) {
         : null;
       if (villagers) world.addChild(villagers.layer);
       const units = new Graphics();
-      world.addChild(units, parties.layer);
+      const armies = new ArmySprites();
+      const banners = new Graphics();
+      cleanups.push(() => armies.dispose());
+      world.addChild(units, armies.layer, parties.layer, banners);
       if (canopyTex) {
         // Tree crowns swaying in the wind, crown by crown (effects.ts).
         const canopy = new Sprite(canopyTex);
@@ -338,7 +342,9 @@ function LocationScene(props: Live) {
 
         // Soldiers.
         units.clear();
+        banners.clear();
         parties.beginFrame();
+        armies.beginFrame();
         ghosts.clear();
         hits.length = 0;
         const colors = new Map(P.data.scenario.factions.map((f) => [f.id, f.color]));
@@ -413,9 +419,15 @@ function LocationScene(props: Live) {
             const bob = Math.sin(time * 9 + k * 1.7) * 0.5;
             if (party && parties.draw(kind, unit.id, k, x, y, dir, motion, time)) {
               units.ellipse(x + 1, y + 1, 2.9, 1.8).fill({ color: 0x261d11, alpha: 0.24 });
-            } else figure(units, x, y + bob, dir, color, kind);
+            } else if (party) {
+              partyFallback(units, x, y + bob, color, kind);
+            } else {
+              const slot = companyAt(unit.companies?.map((id, i) => ({ id, i })) ?? [], k, n);
+              const company = slot && P.engine.war.company(slot.id, unit.companyLevels?.[slot.i] ?? 1);
+              armies.draw(`${unit.id}:${k}`, company, color, [x, y], dir, motion === "walk");
+            }
             if (mine && underTrees(x, y)) ghosts.circle(x, y, 2.8 * FIG).stroke({ width: 1.2, color: selected ? 0xfff0a1 : 0xffffff });
-            if (k === 0 && (kind === "army" || kind === "raiders")) banner(units, x, y, color);
+            if (k === 0 && (kind === "army" || kind === "raiders")) banner(banners, x, y, color);
             sx += x; sy += y;
           }
           const c: Vec2 = [sx / n, sy / n];
@@ -426,6 +438,7 @@ function LocationScene(props: Live) {
           if (selected) ghosts.ellipse(c[0], c[1], 26, 18).stroke({ width: 2, color: 0xfff0a1, alpha: 0.9 });
         }
         parties.endFrame();
+        armies.endFrame();
         villagers?.update(time, tk.deltaMS / 1000, threats);
 
         // Fireflies.
@@ -557,22 +570,12 @@ function LocationScene(props: Live) {
   );
 }
 
-/** A soldier seen from above: shadow, shoulders in the faction colour, head, weapon. */
-function figure(g: Graphics, x: number, y: number, dir: number, color: string, kind: string) {
-  const c = Math.cos(dir) * FIG, s = Math.sin(dir) * FIG;
+/** A scout or builder while their picture cannot be loaded. */
+function partyFallback(g: Graphics, x: number, y: number, color: string, kind: string) {
   const f = FIG;
-  if (kind === "scout" || kind === "builder") {
-    // Fallback when a sprite asset cannot be loaded.
-    g.circle(x + 0.8 * f, y + 1.2 * f, 3 * f).fill({ color: 0x000000, alpha: 0.3 });
-    g.circle(x, y, 3 * f).fill({ color }).stroke({ width: 1.2, color: 0x1a120a });
-    g.circle(x, y, 1.4 * f).fill({ color: kind === "scout" ? 0x7fd08a : 0xf0b85a });
-    return;
-  }
-  g.ellipse(x + 1.2 * f, y + 1.6 * f, 3.4 * f, 2.6 * f).fill({ color: 0x000000, alpha: 0.3 });
-  // Shoulders across the heading, head, and a spear or tool held forward.
-  g.ellipse(x, y, 3.1 * f, 3.1 * f).fill({ color: kind === "raiders" ? 0x6d4438 : color }).stroke({ width: 1, color: 0x1a120a });
-  g.circle(x + c * 0.6, y + s * 0.6, 1.6 * f).fill({ color: kind === "scout" ? 0x3d644d : kind === "builder" ? 0xc09045 : 0xa4a8aa }).stroke({ width: 0.6, color: 0x1a120a });
-  if (kind === "army" || kind === "raiders") g.moveTo(x - s * 2.4, y + c * 2.4).lineTo(x - s * 2.4 + c * 6, y + c * 2.4 + s * 6).stroke({ width: 1.1, color: 0x3a2a1a });
+  g.circle(x + 0.8 * f, y + 1.2 * f, 3 * f).fill({ color: 0x000000, alpha: 0.3 });
+  g.circle(x, y, 3 * f).fill({ color }).stroke({ width: 1.2, color: 0x1a120a });
+  g.circle(x, y, 1.4 * f).fill({ color: kind === "scout" ? 0x7fd08a : 0xf0b85a });
 }
 
 /** The standard carried at the head of a column, in the faction colour. */
