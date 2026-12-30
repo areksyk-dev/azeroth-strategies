@@ -10,11 +10,12 @@ import { ICON_PATHS } from "./Icon";
  *   companies/<id>-<rank>.webp or companies/<id>.webp
  *   leaders/<key>.webp
  *   gear/<id>.webp, research/<branch>.webp, scenes/<capital|town>.webp
+ * Outposts look the same for every people: shared/outpost/<module id>.webp and level-<1..6>.webp.
  */
 const files = import.meta.glob<string>("../art/*/*/*.{webp,png,jpg}", { eager: true, query: "?url", import: "default" });
 const pictures = new Map(Object.entries(files).map(([path, url]) => [path.split("/art/")[1].replace(/\.\w+$/, ""), url]));
 
-export type ArtGroup = "buildings" | "companies" | "leaders" | "gear" | "scenes" | "research";
+export type ArtGroup = "buildings" | "companies" | "leaders" | "gear" | "scenes" | "research" | "outpost";
 
 /** The picture for this level, else the nearest lower one, else the general one. */
 export function racePicture(race: string, group: ArtGroup, id: string, level = 1): string | undefined {

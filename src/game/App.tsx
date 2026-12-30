@@ -17,7 +17,7 @@ import { LeadershipPanel } from "./ui/LeadershipPanel";
 import { DiplomacyPanel } from "./ui/DiplomacyPanel";
 import { TradePanel } from "./ui/TradePanel";
 import { ArmyPanel } from "./ui/ArmyPanel";
-import { OutpostPanel } from "./ui/OutpostPanel";
+import { OutpostPanel, type View as OutpostView } from "./ui/OutpostPanel";
 import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { HuntPanel, TaleWindow } from "./ui/HuntPanel";
 import { DelvePanel, DelveStoryWindow, pendingDelve } from "./ui/DelvePanel";
@@ -280,8 +280,8 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
   const managedCity = tab === "region" && selectedCity && !engine.isCrossroads(selectedCity) && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
   const deepAlert = alertPanel?.target.type === "deeps" && alertPanel.target.city === managedCity ? alertPanel.sequence : 0;
   const outpost = tab === "outpost" && selectedCity && state.cities[selectedCity]?.owner === state.player ? selectedCity : null;
-  const [outpostView, setOutpostView] = useState<"post" | "recruit">("post");
-  const openOutpost = (id: Id, view: "post" | "recruit" = "post") => {
+  const [outpostView, setOutpostView] = useState<OutpostView>("post");
+  const openOutpost = (id: Id, view: OutpostView = "post") => {
     const place = data.world.settlements.find((s) => s.id === id);
     if (!place) return;
     setSelected(place.region);
