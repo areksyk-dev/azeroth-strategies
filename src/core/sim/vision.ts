@@ -13,3 +13,17 @@ export function seenCities(graph: CityGraph, state: Pick<GameState, "cities" | "
   }
   return out;
 }
+
+/**
+ * What a realm has in sight on the map: the places it knows, and the ground around its parties.
+ * A party on the march still sees from the place it left, until it arrives.
+ */
+export function sightCities(graph: CityGraph, state: Pick<GameState, "cities" | "factions" | "units">, faction: Id): Set<Id> {
+  const out = seenCities(graph, state, faction);
+  for (const unit of state.units) {
+    if (unit.faction !== faction) continue;
+    out.add(unit.at);
+    for (const e of graph.neighbours(unit.at)) out.add(e.to);
+  }
+  return out;
+}
