@@ -25,7 +25,7 @@ export type Gait = "walk" | "idle" | "search" | "work";
 /** Picture pixels across a footman's frame, a little bigger than a villager; riders and engines grow with their kind. */
 export const MAN_SIZE = 26;
 /** Picture pixels walked from one painted pose to the next. */
-const STEP = 4;
+const STEP = 5;
 
 /** The two painted poses to blend and how far the second one is in, for a phase that only ever grows. */
 export function blend(cycle: readonly number[], phase: number): { from: number; to: number; mix: number } {
@@ -36,7 +36,7 @@ export function blend(cycle: readonly number[], phase: number): { from: number; 
 /** Eases a heading towards `to` the short way round. */
 export function turn(from: number, to: number, dt: number) {
   const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-  return from + d * (1 - Math.exp(-dt * 10));
+  return from + d * (1 - Math.exp(-dt * 7));
 }
 
 interface Actor { man: Container; base: Sprite; over: Sprite; x: number; y: number; steps: number; dir: number; time: number }
@@ -65,7 +65,7 @@ export class ArmySprites {
     if (actor.man.parent !== into) into.addChild(actor.man);
     const dt = Math.min(0.1, Math.max(0, time - actor.time));
     const distance = Math.hypot(x - actor.x, y - actor.y);
-    if (gait === "walk" && distance < 20) actor.steps += distance / (STEP * scale);
+    if (gait === "walk" && distance < 20) actor.steps += distance / STEP;
     actor.dir = turn(actor.dir, dir, dt);
     actor.x = x;
     actor.y = y;
@@ -83,8 +83,8 @@ export class ArmySprites {
       sprite.alpha = alpha * opacity;
     }
     // Shoulders roll with each step; a man at rest breathes, a scout looks about him.
-    const roll = gait === "walk" ? Math.sin(actor.steps * Math.PI / 2) * 0.09
-      : gait === "search" ? Math.sin(time * 1.3 + index * 2.1) * 0.7 : 0;
+    const roll = gait === "walk" ? Math.sin(actor.steps * Math.PI / 2) * 0.05
+      : gait === "search" ? Math.sin(time * 0.9 + index * 2.1) * 0.35 : 0;
     actor.man.rotation = actor.dir + roll;
     actor.man.scale.set(1 + Math.sin(time * 2.2 + index * 1.7) * (gait === "walk" ? 0 : 0.02));
     actor.man.position.set(x, y);

@@ -67,6 +67,12 @@ export function drawnLocation(data: GameData, place: Id): LocationData {
   return { place, view: plan.meta.view, px: plan.meta.px, centre: toPx(settlement.pos), routes, map: url, walk, painted: false, dispose: () => { URL.revokeObjectURL(url); URL.revokeObjectURL(walk); } };
 }
 
+/** How big a man stands on this map, to suit its houses: a multiplier of the figures' base size. */
+export function figureScale(loc: Pick<LocationData, "place">): number {
+  // Stormwind's city is drawn smaller than every village round it.
+  return loc.place === "s_stormwind" ? 0.42 : 0.5;
+}
+
 /** A polyline with its running length, to walk along by distance. */
 export class Track {
   readonly length: number;

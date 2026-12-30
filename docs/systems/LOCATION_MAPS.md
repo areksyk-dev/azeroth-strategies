@@ -105,8 +105,12 @@ Stoją na mapie jako ludzie widziani z góry, ci sami namalowani co w bitwach
 `partySheets` w `partySpriteFormat.ts`. Budowniczowie korzystają na razie z
 arkusza milicji. Póz jest mało, więc `armySprites.ts` przenika jedną w drugą,
 obraca człowieka płynnie i dodaje kołysanie barków w marszu, rozglądanie się
-przy zwiadzie i oddech na postoju. Wielkość (`MAN_SIZE`) jest tuż powyżej
-mieszkańców, żeby oddziały nie przerastały domów.
+przy zwiadzie i oddech na postoju. Wielkość dobiera `figureScale` do domów
+danej lokacji (w Stormwind są mniejsze niż we wsiach).
+
+W marszu drużyna idzie gęsiego za pierwszym, rusza i zatrzymuje się
+stopniowo. Przy zwiadzie obchodzi najpierw miejsca ze złożami, potem resztę
+regionu; w każdym punkcie ludzie rozglądają się i robią po kilka kroków.
 
 ## View (`src/game/location/`)
 

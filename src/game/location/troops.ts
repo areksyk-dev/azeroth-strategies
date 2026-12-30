@@ -15,7 +15,16 @@ export type Task =
 
 export type Doing = "walk" | "idle" | "search" | "build";
 
-export interface Man { p: Vec2; dir: number; path: Vec2[]; wait: number; pace: number }
+export interface Man {
+  p: Vec2; dir: number; path: Vec2[]; wait: number; pace: number;
+  /** Speed now, picture pixels a second: men set off and stop gradually. */
+  v: number;
+  /** Where the man stands in the formation, to search around. */
+  spot: Vec2;
+  /** Walking a few steps about the point being searched, not marching anywhere. */
+  stroll: boolean;
+  steps: number;
+}
 
 export interface Squad {
   men: Man[];
@@ -30,10 +39,16 @@ export interface Squad {
   doing: Doing;
 }
 
-/** Picture pixels a second. */
-const SPEED = 34;
+/** A walking pace, picture pixels a second. */
+const SPEED = 28;
+/** How quickly a man gets up to it and comes to a halt. */
+const ACCELERATION = 45;
+/** Seconds between one man setting off and the next, so a party walks in file. */
+const FILE_GAP = 0.35;
+/** How far from his place a searching man wanders. */
+const WANDER = 16;
 /** Seconds a scout party searches one point before moving on. */
-export const SEARCH_SECONDS = 5;
+export const SEARCH_SECONDS = 8;
 
 /** Formation offsets: a loose ring for a small party, ranks for a company. */
 function formation(n: number): Vec2[] {
@@ -69,11 +84,11 @@ export class Troops {
       goal, task: squad?.task ?? "", order: squad?.order, stop: 0, searched: 0, doing: "idle",
       men: spots.map((spot, k) => {
         const p: Vec2 = from ? grid.nearest([from[0] + (k % 3) * 4, from[1] + (k % 2) * 4]) : spot;
-        const man: Man = { p, dir: Math.PI / 2, path: [], wait: 0, pace: 0.85 + ((k * 37 + id * 11) % 30) / 100 };
+        const man: Man = { p, dir: Math.PI / 2, path: [], wait: 0, pace: 0.95 + ((k * 37 + id * 11) % 10) / 100, v: 0, spot, stroll: false, steps: 0 };
         return man;
       }),
     };
-    if (from) squad.men.forEach((man, k) => { man.path = grid.path(man.p, spots[k]).slice(1); man.wait = k * 0.09; });
+    if (from) squad.men.forEach((man, k) => { man.path = grid.path(man.p, spots[k]).slice(1); man.wait = k * FILE_GAP; });
     this.squads.set(id, squad);
     return squad;
   }
@@ -91,12 +106,18 @@ export class Troops {
   private march(id: number, squad: Squad, grid: WalkGrid, goal: Vec2) {
     squad.goal = goal;
     const spots = this.spots(grid, goal, squad.men.length, id);
-    // Those nearest the goal set off first, so the unit strings out as it goes.
+    // The man nearest the goal leads and the others follow in his steps, one after another.
     const rank = squad.men.map((man, i) => [Math.hypot(man.p[0] - goal[0], man.p[1] - goal[1]), i]).sort((a, b) => a[0] - b[0]);
+    const lead = grid.path(squad.men[rank[0][1]].p, goal).slice(1);
+    const way = lead.slice(0, -1);
     rank.forEach(([, i], k) => {
       const man = squad.men[i];
-      man.path = grid.path(man.p, spots[i]).slice(1);
-      man.wait = k * 0.08;
+      const follows = way.length > 0 && grid.clear(man.p, way[0]) && grid.clear(way[way.length - 1], spots[i]);
+      man.path = follows ? [...way, spots[i]] : grid.path(man.p, spots[i]).slice(1);
+      man.spot = spots[i];
+      man.stroll = false;
+      // A big company sets off a few abreast, or the last man would wait for ever.
+      man.wait = Math.floor(k / Math.ceil(rank.length / 6)) * FILE_GAP;
     });
     squad.searched = 0;
   }
@@ -133,22 +154,29 @@ export class Troops {
     let walking = false;
     for (const man of squad.men) {
       if (!man.path.length) continue;
-      walking = true;
+      if (!man.stroll) walking = true;
       if (man.wait > 0) { man.wait -= dt; continue; }
-      let go = SPEED * man.pace * dt;
+      let left = 0;
+      for (let i = 0, from = man.p; i < man.path.length; from = man.path[i++]) left += Math.hypot(man.path[i][0] - from[0], man.path[i][1] - from[1]);
+      const pace = SPEED * man.pace * (man.stroll ? 0.5 : 1);
+      man.v = Math.min(man.v + ACCELERATION * dt, pace, Math.max(6, Math.sqrt(2 * ACCELERATION * left)));
+      let go = man.v * dt;
       while (go > 0 && man.path.length) {
         const [x, y] = man.path[0], dx = x - man.p[0], dy = y - man.p[1], d = Math.hypot(dx, dy);
         if (d > 0.01) man.dir = Math.atan2(dy, dx);
         if (d <= go) { man.p = [x, y]; man.path.shift(); go -= d; }
         else { man.p = [man.p[0] + (dx / d) * go, man.p[1] + (dy / d) * go]; go = 0; }
       }
+      if (!man.path.length) man.v = 0;
     }
     if (walking) squad.doing = "walk";
     else if (task.type === "survey") {
       squad.doing = "search";
       squad.searched += dt;
+      this.look(id, squad, grid, dt);
       if (!squad.order && task.points.length > 1 && squad.searched >= SEARCH_SECONDS) {
         squad.stop = (squad.stop + 1) % task.points.length;
+        squad.searched = 0;
         this.march(id, squad, grid, grid.nearest(task.points[squad.stop], centre));
       }
     } else if (task.type === "build" && !squad.order) {
@@ -157,6 +185,21 @@ export class Troops {
       for (const man of squad.men) man.dir = Math.atan2(squad.goal[1] - man.p[1], squad.goal[0] - man.p[0]);
     } else squad.doing = "idle";
     return squad;
+  }
+
+  /** Searching: each man stands and looks, then walks a few steps and looks again. */
+  private look(id: number, squad: Squad, grid: WalkGrid, dt: number) {
+    squad.men.forEach((man, k) => {
+      if (man.path.length) return;
+      man.wait -= dt;
+      if (man.wait > 0) return;
+      const seed = ++man.steps * 2.399963 + k * 1.7 + id;
+      man.wait = 1.2 + ((man.steps * 37 + k * 53) % 20) / 10;
+      const near: Vec2 = [man.spot[0] + Math.cos(seed) * WANDER, man.spot[1] + Math.sin(seed) * WANDER * 0.8];
+      if (!grid.open(near) || !grid.clear(man.p, near)) return;
+      man.path = [near];
+      man.stroll = true;
+    });
   }
 
   /** Forget units that left the place. */

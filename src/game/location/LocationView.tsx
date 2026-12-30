@@ -25,7 +25,7 @@ import { foesOf, isElder, livingFoes } from "../../core/data/spoils";
 import type { CityGraph } from "../../core/geo/cityGraph";
 import type { GameState, Unit } from "../../core/sim/state";
 import type { MapMenu } from "../map/MapView";
-import { loadLocation, Track, type LocationData } from "./locationData";
+import { loadLocation, Track, type LocationData, figureScale } from "./locationData";
 import { placeUnit } from "./march";
 import type { Engine } from "../../core/sim/engine";
 import { Icon } from "../ui/Icon";
@@ -147,8 +147,10 @@ function LocationScene(props: Live) {
       const grid = new WalkGrid(loc.px, groundAt);
       const troops = troopsOf(props.data, loc.place);
       const points0 = loc.routes.map((r) => new Track(r.path)).map((t) => t.at(t.length * 0.22).p);
-      const deposits = Object.values(loc.resourceAnchors ?? {});
-      const tour = pointsOfInterest(grid, loc.px, loc.centre, [...deposits, ...points0]);
+      // Scouts visit every place that yields something first, then the rest of the region.
+      const deposits = [...Object.values(loc.resourceAnchors ?? {}), ...props.engine.deposits(loc.place).map(({ resource }) =>
+        resourcePoint(loc, resource, props.data.content.resources.findIndex((entry) => entry.id === resource)))];
+      const tour = pointsOfInterest(grid, loc.px, loc.centre, [...deposits, ...points0], 10);
 
       // --- World (picture pixels) ---
       const world = new Container();
@@ -457,20 +459,22 @@ function LocationScene(props: Live) {
           effects.poly([x, y - 14, x + 9, y - 11.5, x, y - 9]).fill({ color: 0xfff0a1 });
         }
 
-        function drawUnit(unit: Unit, men: { p: Vec2; dir: number }[], doing: Squad["doing"], status: string) {
+        function drawUnit(unit: Unit, men: { p: Vec2; dir: number; path?: Vec2[]; wait?: number }[], doing: Squad["doing"], status: string) {
           const { kind } = unit;
           const n = men.length;
           const party = kind === "scout" || kind === "builder";
-          const size = fx.people?.scale ?? 1;
+          const size = figureScale(loc);
           const color = colors.get(unit.faction) ?? "#b98c65";
           const mine = unit.faction === P.state.player;
           const selected = P.selectedUnits.includes(unit.id);
           const ringColor = mine ? 0x58e06a : Number.parseInt(color.slice(1), 16);
-          const gait: Gait = doing === "walk" ? "walk" : doing === "build" ? "work" : doing === "search" ? "search" : "idle";
+          const still: Gait = doing === "build" ? "work" : doing === "search" ? "search" : "idle";
           const into = mine ? overMen : armies.layer;
           let sx = 0, sy = 0, top = Infinity;
           for (let k = 0; k < n; k++) {
-            const { p, dir } = men[k], [x, y] = p;
+            const { p, dir, path, wait = 0 } = men[k], [x, y] = p;
+            // Marching columns have no path of their own; a standing man walks only while he has one.
+            const gait: Gait = (path ? path.length && wait <= 0 : doing === "walk") ? "walk" : still;
             const key = `${unit.id}:${k}`;
             const fade = (fades.get(key) ?? 1) + ((mine && grid.woods(p) ? UNDER_TREE : 1) - (fades.get(key) ?? 1)) * Math.min(1, dt * 8);
             fades.set(key, fade);
@@ -667,8 +671,8 @@ function LocationScene(props: Live) {
 /** A scout or builder while their picture cannot be loaded. */
 /** The standard carried at the head of a column, in the faction colour. */
 function banner(g: Graphics, x: number, y: number, color: string) {
-  g.moveTo(x, y).lineTo(x, y - 16).stroke({ width: 1.4, color: 0x2a1a0a });
-  g.poly([x, y - 16, x + 10, y - 13.5, x, y - 10]).fill({ color }).stroke({ width: 0.8, color: 0x1a120a });
+  g.moveTo(x, y).lineTo(x, y - 12).stroke({ width: 1.1, color: 0x2a1a0a });
+  g.poly([x, y - 12, x + 7, y - 10, x, y - 7.5]).fill({ color }).stroke({ width: 0.8, color: 0x1a120a });
 }
 
 /** An image's pixels (for the walk map). */

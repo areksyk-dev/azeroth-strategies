@@ -6,19 +6,19 @@ import type { Vec2 } from "../../core/data/types";
 export function searchPulse(g: Graphics, [x, y]: Vec2, time: number) {
   for (let k = 0; k < 3; k++) {
     const t = (time * 0.6 + k / 3) % 1;
-    g.ellipse(x, y, 16 + t * 58, (16 + t * 58) * 0.78).stroke({ width: 4 * (1 - t) + 1, color: 0xb6ffc4, alpha: 1 - t });
+    g.ellipse(x, y, 10 + t * 34, (10 + t * 34) * 0.78).stroke({ width: 1.6 * (1 - t) + 0.5, color: 0xb6ffc4, alpha: 1 - t });
   }
-  g.ellipse(x, y, 30, 23).fill({ color: 0xd8ffb0, alpha: 0.08 + 0.06 * Math.sin(time * 5) });
+  g.ellipse(x, y, 20, 15).fill({ color: 0xd8ffb0, alpha: 0.08 + 0.06 * Math.sin(time * 5) });
 }
 
 /** A man's lantern sweeping from side to side. */
 export function lantern(g: Graphics, [x, y]: Vec2, dir: number, time: number, k: number) {
   const aim = dir + Math.sin(time * 1.7 + k * 2.3) * 1.5 + k * 1.26;
-  for (const [reach, spread, alpha] of [[84, 0.32, 0.2], [56, 0.24, 0.24], [30, 0.18, 0.3]]) {
+  for (const [reach, spread, alpha] of [[40, 0.32, 0.18], [27, 0.24, 0.22], [15, 0.18, 0.28]]) {
     g.poly([x, y, x + Math.cos(aim - spread) * reach, y + Math.sin(aim - spread) * reach, x + Math.cos(aim + spread) * reach, y + Math.sin(aim + spread) * reach])
       .fill({ color: 0xffe59a, alpha });
   }
-  g.circle(x + Math.cos(aim) * 7, y + Math.sin(aim) * 7, 2.6).fill({ color: 0xfff6c8, alpha: 0.95 });
+  g.circle(x + Math.cos(aim) * 4, y + Math.sin(aim) * 4, 1.4).fill({ color: 0xfff6c8, alpha: 0.95 });
 }
 
 /** Scaffolding that grows with the work (`done` 0..1), drawn under the builders. */
@@ -35,13 +35,13 @@ export function scaffold(g: Graphics, [x, y]: Vec2, done: number) {
 /** Hammer sparks and saw dust over a builder. */
 export function hammering(g: Graphics, [x, y]: Vec2, dir: number, time: number, k: number) {
   const beat = (time * 1.8 + k * 0.37) % 1;
-  const hx = x + Math.cos(dir) * 8, hy = y + Math.sin(dir) * 8 - 3;
+  const hx = x + Math.cos(dir) * 5, hy = y + Math.sin(dir) * 5 - 2;
   const lift = beat < 0.7 ? beat / 0.7 : 1 - (beat - 0.7) / 0.3;
   // The hammer: raised, then brought down.
   const a = -1.9 + (1 - lift) * 1.8;
-  const tx = x + Math.cos(a) * 9, ty = y - 6 + Math.sin(a) * 9;
-  g.moveTo(x, y - 6).lineTo(tx, ty).stroke({ width: 1.6, color: 0x6a4a24 });
-  g.circle(tx, ty, 2.2).fill({ color: 0x8e939b }).stroke({ width: 0.6, color: 0x1a1a1a });
+  const tx = x + Math.cos(a) * 5, ty = y - 3 + Math.sin(a) * 5;
+  g.moveTo(x, y - 3).lineTo(tx, ty).stroke({ width: 1, color: 0x6a4a24 });
+  g.circle(tx, ty, 1.3).fill({ color: 0x8e939b }).stroke({ width: 0.6, color: 0x1a1a1a });
   if (beat >= 0.95 || beat < 0.18) {
     const t = ((beat + 0.05) % 1) / 0.23;
     for (let i = 0; i < 5; i++) {
@@ -56,13 +56,13 @@ export function hammering(g: Graphics, [x, y]: Vec2, dir: number, time: number, 
 
 /** A point the scouts have to visit; `active` is the one they are at or on their way to. */
 export function interest(g: Graphics, [x, y]: Vec2, time: number, active: boolean, visited: boolean) {
-  const lift = active ? Math.sin(time * 4) * 3 : 0, r = active ? 9 : 6;
-  if (active) g.ellipse(x, y, 14 + Math.sin(time * 4) * 3, 10 + Math.sin(time * 4) * 2).stroke({ width: 1.6, color: 0xffe27a, alpha: 0.9 });
-  g.poly([x, y - 12 - r + lift, x + r * 0.7, y - 12 + lift, x, y - 12 + r + lift, x - r * 0.7, y - 12 + lift])
-    .fill({ color: visited ? 0x7fd08a : 0xffd24a, alpha: active ? 1 : 0.85 }).stroke({ width: 1.4, color: 0x2a1a0a });
+  const lift = active ? Math.sin(time * 4) * 2 : 0, r = active ? 5 : 3.5;
+  if (active) g.ellipse(x, y, 9 + Math.sin(time * 4) * 2, 6.5 + Math.sin(time * 4) * 1.4).stroke({ width: 1.1, color: 0xffe27a, alpha: 0.9 });
+  g.poly([x, y - 11 - r + lift, x + r * 0.7, y - 11 + lift, x, y - 11 + r + lift, x - r * 0.7, y - 11 + lift])
+    .fill({ color: visited ? 0x7fd08a : 0xffd24a, alpha: active ? 1 : 0.85 }).stroke({ width: 0.9, color: 0x2a1a0a });
 }
 
 /** The ground ring that says whose a man is. */
 export function footRing(g: Graphics, [x, y]: Vec2, color: number, selected: boolean) {
-  g.ellipse(x, y + 1, 7, 5).fill({ color, alpha: selected ? 0.35 : 0.14 }).stroke({ width: selected ? 1.6 : 0.9, color: selected ? 0xfff0a1 : color, alpha: 0.85 });
+  g.ellipse(x, y + 1, 6, 4.2).fill({ color, alpha: selected ? 0.35 : 0.14 }).stroke({ width: selected ? 1.6 : 0.9, color: selected ? 0xfff0a1 : color, alpha: 0.85 });
 }
