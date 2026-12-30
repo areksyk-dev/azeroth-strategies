@@ -28,7 +28,8 @@ The simulation does not change: the view only shows where units are on their leg
 ## Generated places (Elwynn, Westfall, Duskwood)
 
 `tools/mapgen` composes a map from Arek's painted elements (`art-inbox/`) for every subregion of the
-three zones except Goldshire (his painting). Stormwind City has its own layout in `tools/mapgen/stormwind.py`
+three zones, Goldshire included (Arek 2026-12-30; his old painting stays as the colour reference,
+`art-inbox/goldshire-painting.webp`). Stormwind City has its own layout in `tools/mapgen/stormwind.py`
 (`python3 tools/mapgen/stormwind.py kit.pkl world.json public/maps2d`):
 
 ```
@@ -41,6 +42,8 @@ python3 tools/mapgen/generate.py kit.pkl world.json public/maps2d [settlement id
 - Maps are saved at the full painted size (3840 x 2560; Arek 2026-12-30). `canopy.webp` and
   `water.webp` there are masks only (`"layers": "mask"` in place.json): the game cuts their colours out
   of `map.webp`, so trees and water are as sharp as the ground. Textures are mipmapped.
+- Trees and bushes are all in `canopy.webp` so they move in the wind; ponds and springs painted into
+  pictures are added to `water.webp` by their colour.
 - Geography comes from the world data, so a change of roads or rivers there needs the maps regenerated.
 - What stands at a place (farm, mine, camp, village, ruin, landmark) is set per place in `places.py`.
 - The same place always comes out the same (the random seed is its id).

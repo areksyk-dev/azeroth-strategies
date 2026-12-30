@@ -4,7 +4,7 @@ kind: village | farm | vineyard | orchard | pumpkins | mine | quarry | lumber | 
       crossroads | garrison | gate | tower | temple | port | pond | site
 icon: (picture in art-inbox/22-ikony, width in layout pixels). A house is about 30 wide, so a picture
       with several houses on it is around 200.
-Goldshire keeps Arek's painting and Stormwind keeps its drawn plan.
+Stormwind has its own composer (stormwind.py).
 """
 
 
@@ -14,6 +14,7 @@ def P(kind, **more):
 
 PLACES = {
     # ---------- Elwynn ----------
+    "s_goldshire": P("village", houses=24, icon=("s_goldshire", 150), lake=True),
     "s_stonemasons_quarry": P("quarry", rocky=.55),
     "s_stormwind_mountains": P("mine", rocky=.75, folk="human"),
     "s_westridge": P("village", houses=9),
