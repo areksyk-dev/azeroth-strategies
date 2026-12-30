@@ -1,6 +1,6 @@
 # Lista grafik do wygenerowania
 
-Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 574 obrazy do wygenerowania (351 w części A, 100 w B, 123 w C).
+Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 587 obrazów do wygenerowania (364 w części A, 100 w B, 123 w C).
 
 ## Instrukcja dla ChatGPT
 
@@ -17,6 +17,7 @@ Obrazy ras mają nazwy `.webp` (może być też `.png` lub `.jpg` o tej samej na
 
 | Zrobione | Lista | Obrazów | Folder |
 |---|---|---|---|
+| [ ] | [Posterunki i platformy obronne](grafiki/24-posterunki.md) — **zrób teraz** | 13 | `src/game/art/shared/outpost/` |
 | [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 113 | `src/game/art/dwarf/` |
 | [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 112 | `src/game/art/orc/` |
 | [ ] | [Taureni](grafiki/rasa-taureni.md) | 111 | `src/game/art/tauren/` |
