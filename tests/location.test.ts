@@ -32,8 +32,8 @@ describe("2D location maps", () => {
     }
   }, 30000);
 
-  it("Goldshire's painting has a way in for each of its six roads, from outside the frame to the centre", () => {
-    expect(loc.routes.map((r) => r.toId).sort()).toEqual(["s_maclure_vineyards", "s_northshire", "s_stonefield_farm", "s_stormwind", "s_tower_of_azora", "s_westbrook_garrison"]);
+  it("Goldshire has a way in for each of its roads, from outside the frame to the centre", () => {
+    expect(loc.routes.map((r) => r.toId).sort()).toEqual(["s_fargodeep_mine", "s_jerods_landing", "s_maclure_vineyards", "s_northshire", "s_stormwind", "s_tower_of_azora", "s_westbrook_garrison"]);
     const [w, h] = loc.px;
     for (const r of loc.routes) {
       const [x, y] = r.path[0];
@@ -99,9 +99,9 @@ it("conceals the deposits of an unsurveyed location and matches a revealed depos
 });
 
 it("uses authored resource points and routes builders around blocked terrain", () => {
-  expect(resourcePoint(loc, "food", 1)).toEqual([889, 595]);
+  expect(resourcePoint(loc, "food", 1)).toEqual([504, 469]);
   const fallback = resourcePoint({ ...loc, resourceAnchors: undefined }, "food", 1);
-  expect(fallback).not.toEqual([889, 595]);
+  expect(fallback).not.toEqual([504, 469]);
   expect(resourcePoint({ ...loc, resourceAnchors: { food: [1800, 100] } }, "food", 1)).toEqual(fallback);
 });
 

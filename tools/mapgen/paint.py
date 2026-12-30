@@ -19,6 +19,7 @@ def tiled(name,px,off=(0,0),turn=0):
     reps=(OH//px+3,OW//px+3,1)
     return np.tile(t,reps)[off[1]%px:off[1]%px+OH, off[0]%px:off[0]%px+OW]
 
+def ell(n): return cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
 def up(m): return cv2.resize(m.astype(np.float32),(OW,OH),interpolation=cv2.INTER_LINEAR)
 
 def paint(canvas,tex,mask):
@@ -67,6 +68,9 @@ class Map:
         s.img=None
         s.canopy=np.zeros((OH,OW),np.uint8); s.block=np.zeros((H,W),np.uint8); s.occ=np.zeros((H,W),np.uint8); s.build=np.zeros((H,W),np.uint8)
         s.cache={}
+        # Pictures whose whole shape sways (trees, bushes), and pictures with water painted in them.
+        s.sway,s.wet={},{}
+        s.ripple=np.zeros((OH,OW),np.uint8)
     def sprite(s,spr,size,angle=0,flip=False,tone=1.0):
         "scaled (longest side = size base px), rotated copy"
         h,w=spr.shape[:2]; f=size*K/max(h,w)
@@ -101,11 +105,24 @@ class Map:
         if not R: return
         a=al[r][...,None]
         s.img[R]=(s.img[R]*(1-a)+rgb[r]*a).astype(np.uint8)
+        canopy = canopy or id(spr) in s.sway
+        water = s.water_of(spr,rgb) if id(spr) in s.wet else None
+        if water is None: s.ripple[R]=(s.ripple[R]*(1-al[r])).astype(np.uint8)
+        else: s.ripple[R]=(s.ripple[R]*(1-al[r])+water[r]*al[r]).astype(np.uint8)
         if canopy: s.canopy[R]=np.maximum(s.canopy[R],(al[r]*255).astype(np.uint8))
         else: s.canopy[R]=(s.canopy[R]*(1-al[r])).astype(np.uint8)
         if block:
             m=cv2.resize((al>.6).astype(np.uint8),(max(1,w//K),max(1,h//K)),interpolation=cv2.INTER_NEAREST)
             s.mark(s.block,m,cx,cy)
+    def water_of(s,spr,rgb):
+        """Where a stamped picture shows open water (strong teal or blue, not grey-blue slate)."""
+        hsv=cv2.cvtColor(rgb.astype(np.uint8),cv2.COLOR_BGR2HSV)
+        m=cv2.inRange(hsv,(78,105,30),(112,255,235))
+        m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,ell(9))
+        n,lab,stats,_=cv2.connectedComponentsWithStats(m)
+        for i in range(1,n):
+            if stats[i,cv2.CC_STAT_AREA]<260*K: m[lab==i]=0
+        return m
     def footprint(s,spr,size,angle=0,flip=False,grow=2):
         h,w=spr.shape[:2]; f=size/max(h,w)
         m=cv2.resize(spr[...,3],(max(1,int(w*f)),max(1,int(h*f))),interpolation=cv2.INTER_AREA)
