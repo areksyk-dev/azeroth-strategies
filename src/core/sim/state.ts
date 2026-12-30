@@ -23,7 +23,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve" | "module";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve" | "module" | "settlers";
 
 export interface Project {
   id: number;
@@ -53,7 +53,7 @@ export interface Project {
   kit?: EquippedKit;
 }
 
-export type UnitKind = "scout" | "builder" | "army" | "raiders";
+export type UnitKind = "scout" | "builder" | "army" | "raiders" | "settlers";
 
 /** A small party sent out by a faction (M2: scouts; armies later). Moves along roads, region to region. */
 export interface Unit {

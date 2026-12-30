@@ -490,7 +490,7 @@ export function sketchTexture(): THREE.CanvasTexture {
 
 const unitIcons = new Map<string, THREE.CanvasTexture>();
 /** Round medallion in the faction colour with a drawn glyph: spyglass (scouts) or hammer and trowel (builders). */
-export function unitIconTexture(kind: "scout" | "builder" | "army" | "raiders", color: string): THREE.CanvasTexture {
+export function unitIconTexture(kind: "scout" | "builder" | "settlers" | "army" | "raiders", color: string): THREE.CanvasTexture {
   const key = `${kind}:${color}`;
   const hit = unitIcons.get(key);
   if (hit) return hit;

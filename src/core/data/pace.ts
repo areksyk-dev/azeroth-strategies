@@ -42,6 +42,7 @@ export function applyPace(content: ContentDef): ContentDef {
       station: days(rules.station, pace.station),
       scout: days(rules.scout, pace.party),
       builder: days(rules.builder, pace.party),
+      settlers: days(rules.settlers, pace.party),
       outpostLevels: rules.outpostLevels.map((level) => ({ ...level, upgradeDays: Math.round(level.upgradeDays * pace.upgrade) })),
     },
     buildings: content.buildings.map((b) => days(b, pace.building)),

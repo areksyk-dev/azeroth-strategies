@@ -7,7 +7,7 @@ import * as THREE from "three";
  * underneath. A soft sheen across the top makes them look slightly glossy, like enamel.
  * Drawn on a canvas: original art, no image files.
  */
-export type UnitBadgeKind = "scout" | "builder" | "army" | "raiders" | "port" | "ship" | "airship";
+export type UnitBadgeKind = "scout" | "builder" | "settlers" | "army" | "raiders" | "port" | "ship" | "airship";
 
 const DISC = "#0d1219";
 const GLYPH = "#f4ead2";
@@ -71,6 +71,7 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
   if (kind === "army") shield(ctx, ring);
   else if (kind === "scout") spyglass(ctx);
   else if (kind === "builder") hammer(ctx);
+  else if (kind === "settlers") wagon(ctx);
   else if (kind === "port") anchor(ctx);
   else if (kind === "ship") ship(ctx);
   else if (kind === "airship") airship(ctx);
@@ -164,6 +165,15 @@ function hammer(ctx: CanvasRenderingContext2D) {
   // A trowel behind it.
   ctx.fillRect(-2.5, 4, 5, 24);
   ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(11, -12); ctx.lineTo(0, 4); ctx.lineTo(-11, -12); ctx.closePath(); ctx.fill();
+}
+
+/** A covered wagon, side on. */
+function wagon(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath(); ctx.moveTo(-26, 6); ctx.bezierCurveTo(-28, -36, 24, -36, 22, 6); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-28, 8, 54, 9);
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(26, 12); ctx.lineTo(36, 6); ctx.stroke();
+  for (const x of [-17, 15]) { ctx.beginPath(); ctx.arc(x, 23, 8, 0, 7); ctx.stroke(); }
 }
 
 function daggers(ctx: CanvasRenderingContext2D) {

@@ -740,6 +740,13 @@
       },
       "days": 20
     },
+    "settlers": {
+      "cost": {
+        "gold": 40,
+        "wood": 20
+      },
+      "days": 45
+    },
     "builder": {
       "cost": {
         "gold": 40

@@ -58,9 +58,9 @@ interface Props {
 }
 
 /** How many figures a unit shows on the location map. */
-const FIGURES: Record<string, number> = { army: 14, raiders: 7, scout: partyRoles.scout.length, builder: partyRoles.builder.length };
+const FIGURES: Record<string, number> = { army: 14, raiders: 7, settlers: 6, scout: partyRoles.scout.length, builder: partyRoles.builder.length };
 const SPACING = 12;
-const isParty = (unit: Unit) => unit.kind === "scout" || unit.kind === "builder";
+const isParty = (unit: Unit) => unit.kind === "scout" || unit.kind === "builder" || unit.kind === "settlers";
 /** How see-through your own man is under a tree. */
 const UNDER_TREE = 0.65;
 
@@ -503,6 +503,9 @@ function LocationScene(props: Live) {
               const role = partyRoles[kind][k];
               const kit = role === "archer" ? "arc" : role === "mage" ? "mag" : role === "healer" ? "priest" : "inf";
               armies.draw(key, partySheets[role], kit, color, p, dir, gait, time, into, fade, size);
+            } else if (kind === "settlers") {
+              // Plain folk on the road: the militia painting, as for the builders.
+              armies.draw(key, partySheets[partyRoles.builder[k % partyRoles.builder.length]], "inf", color, p, dir, gait, time, into, fade, size);
             } else {
               const slot = companyAt(unit.companies?.map((id, i) => ({ id, i })) ?? [], k, n);
               const company = slot && P.engine.war.company(slot.id, unit.companyLevels?.[slot.i] ?? 1);
@@ -511,6 +514,7 @@ function LocationScene(props: Live) {
             if (unit.survey && !unit.leg) lantern(lights, p, dir, time, k);
             if (doing === "build") hammering(effects, p, dir, time, k);
             if (k === 0 && (kind === "army" || kind === "raiders")) banner(mine ? effects : banners, x, y, color);
+            if (k === 0 && kind === "settlers") wagon(mine ? overGround : units, x, y, color, size * 2);
             sx += x; sy += y; top = Math.min(top, y);
           }
           const c: Vec2 = [sx / n, sy / n];
@@ -689,7 +693,15 @@ function LocationScene(props: Live) {
   );
 }
 
-/** A scout or builder while their picture cannot be loaded. */
+/** The covered wagon a settler caravan travels with. */
+function wagon(g: Graphics, x: number, y: number, color: string, f: number) {
+  g.ellipse(x + 2 * f, y + 4 * f, 9 * f, 4 * f).fill({ color: 0x000000, alpha: 0.3 });
+  for (const dx of [-5, 5]) g.circle(x + dx * f, y + 3 * f, 2.6 * f).fill({ color: 0x3a2614 }).stroke({ width: 1, color: 0x1a120a });
+  g.rect(x - 8 * f, y - 1 * f, 16 * f, 4 * f).fill({ color: 0x8a5a2c }).stroke({ width: 1, color: 0x1a120a });
+  g.roundRect(x - 7 * f, y - 8 * f, 14 * f, 8 * f, 4 * f).fill({ color: 0xe8dcc0 }).stroke({ width: 1, color: 0x1a120a });
+  g.rect(x - 1.5 * f, y - 8 * f, 3 * f, 8 * f).fill({ color });
+}
+
 /** The standard carried at the head of a column, in the faction colour. */
 function banner(g: Graphics, x: number, y: number, color: string) {
   g.moveTo(x, y).lineTo(x, y - 12).stroke({ width: 1.1, color: 0x2a1a0a });
