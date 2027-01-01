@@ -1360,7 +1360,7 @@ export class Engine {
         // The border was closed meanwhile, or a portal went dark: then look for another way.
         const goal = u.route[u.route.length - 1];
         const other = e || goal === u.at ? null : this.borders.path(u, u.at, goal);
-        if (!e) this.log(u.faction, `${u.name}: portal nie działa, ${other ? "szukamy innej drogi" : "nie ma innej drogi"}.`, this.regionOf(u.at));
+        if (!e) this.log(u.faction, `${u.name}: tędy nie da się już przejść, ${other ? "szukamy innej drogi" : "nie ma innej drogi"}.`, this.regionOf(u.at));
         u.route = other?.cities.slice(1) ?? [];
         if (other) continue;
         return;
