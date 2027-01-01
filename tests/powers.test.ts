@@ -71,3 +71,45 @@ describe("dealings with the sleeping powers", () => {
     expect(e.state.factions[ME].resources.gold).toBeLessThan(before);
   }, 120_000);
 });
+
+describe("taking a power over", () => {
+  type Way = "greatAccept" | "greatComplete" | "inherit" | "coup" | "strike";
+  const go = (e: Engine, a: Way) => e.apply({ type: "power", faction: ME, power: P, act: a });
+
+  it("inheritance: trust and three great tasks hand over the seat and most of the hosts", async () => {
+    const e = await game();
+    rich(e);
+    expect(go(e, "inherit").reason).toMatch(/zaufania 80/);
+    e.powers.with(P).trust = 80;
+    expect(go(e, "inherit").reason).toMatch(/wielkie zadania/);
+    e.powers.with(P).great = 3;
+    expect(go(e, "inherit").ok).toBe(true);
+    expect(e.ownerOf("s_stormwind")).toBe(ME);
+    expect(e.capitalCity(ME)).toBe("s_stormwind");
+    expect(e.unitsOf(P)).toEqual([]);
+    expect(e.unitsOf(ME).filter((u) => u.companies?.includes("pw_crown_guard")).length).toBeGreaterThanOrEqual(4);
+    expect(e.powers.known()).not.toContain(P);
+  });
+
+  it("coup: the agents bring half the hosts over and open the gates", async () => {
+    const e = await game();
+    rich(e);
+    expect(e.diplomacy.canDeclareWar(ME, P, "none", "humiliation").reason).toMatch(/mocy/);
+    e.powers.with(P).trust = 40;
+    expect(go(e, "coup").ok).toBe(true);
+    for (let m = 0; m < 12; m++) e.powers.monthly();
+    const before = e.unitsOf(P).length;
+    expect(go(e, "strike")).toEqual({ ok: true });
+    expect(e.diplomacy.atWar(ME, P)).toBe(true);
+    expect(e.unitsOf(P).length).toBe(before - Math.floor(before / 2));
+    expect(e.starbase.garrison("s_stormwind")).toEqual([]);
+    // The loyal hosts beaten, our army takes the city.
+    e.state.units = e.state.units.filter((u) => u.faction !== P);
+    const army = e.unitsOf(ME).find((u) => u.companies?.includes("pw_crown_guard"))!;
+    army.at = "s_stormwind";
+    expect(e.war.occupy(ME, army.id).ok).toBe(true);
+    for (let d = 0; d < 11; d++) e.war.daily();
+    expect(e.ownerOf("s_stormwind")).toBe(ME);
+    expect(e.capitalCity(ME)).toBe("s_stormwind");
+  });
+});

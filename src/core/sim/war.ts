@@ -424,6 +424,7 @@ export class WarSystem {
     if (!u.companies.length) {
       e.state.units = e.state.units.filter((x) => x !== u);
       const c = e.cityById.get(u.at);
+      if (e.sleeping(u.faction) && e.diplomacy.atWar(e.state.player, u.faction)) e.powers.broken(u.faction);
       e.log(u.faction, `${u.name} została rozbita${c ? ` pod ${c.name}` : ""}.`, c?.region);
     }
   }
@@ -510,7 +511,8 @@ export class WarSystem {
     if (!r.ok) return r;
     const e = this.engine;
     const u = e.state.units.find((x) => x.id === unitId)!;
-    const days = this.occupyDays(u.at, u);
+    const owning = e.ownerOf(u.at)!;
+    const days = e.powers.gatesOpen(owning) ? e.powers.def!.rules.succession.coup.siegeDays : this.occupyDays(u.at, u);
     // The works of the town must be stormed first.
     if (e.starbase.garrison(u.at).length) {
       if (this.pending) return { ok: false, reason: "Najpierw rozstrzygnij czekającą bitwę." };
@@ -558,6 +560,7 @@ export class WarSystem {
     if (old) e.races.warpath.deed(old, "townLost", city);
     delete cs.governor;
     e.diplomacy.onCapture(city, u.faction, old);
+    if (old && u.faction === e.state.player && e.sleeping(old)) e.powers.seized(old, city);
     const of = old ? e.state.factions[old] : undefined;
     if (of) of.projects = of.projects.filter((p) => p.city !== city);
     const g = e.unitLeader(u);

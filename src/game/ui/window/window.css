@@ -73,3 +73,5 @@
 .raid-look .leadership-section > h3:first-child { margin-top: 0; color: #ffe0a0; }
 .gwin-tab b { display: flex; align-items: center; gap: 6px; }
 .gwin-tab.attention { border-color: #e0912f; box-shadow: 0 0 10px #e0912f55; }
+
+.powers-panel .btn:disabled{opacity:.45;filter:saturate(.3);cursor:default}

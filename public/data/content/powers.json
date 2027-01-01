@@ -46,7 +46,72 @@
    "share": 0.3,
    "repelled": 10
   },
-  "repeatGrowth": 0.5
+  "repeatGrowth": 0.5,
+  "succession": {
+   "inherit": {
+    "trust": 80,
+    "keepArmies": 0.75
+   },
+   "coup": {
+    "trust": 40,
+    "cost": {
+     "gold": 300,
+     "influence": 60
+    },
+    "months": 12,
+    "keepArmies": 0.5,
+    "popLoss": 0.25,
+    "siegeDays": 10
+   },
+   "conquest": {
+    "force": 1.5,
+    "loot": {
+     "gold": 500,
+     "food": 200,
+     "wood": 200,
+     "stone": 200
+    }
+   },
+   "spoils": {
+    "research": 60,
+    "guardChance": 0.35
+   },
+   "great": [
+    {
+     "title": "Skarbiec w potrzebie",
+     "text": "Dwór chce zobaczyć, czy potrafisz utrzymać coś więcej niż własną wieś.",
+     "kind": "deliver",
+     "amount": {
+      "gold": 500,
+      "food": 300
+     },
+     "trust": 0,
+     "reward": {
+      "influence": 50
+     }
+    },
+    {
+     "title": "Własne ziemie",
+     "text": "Dziedzic musi umieć zakładać i utrzymywać osady. Załóż trzy kolejne.",
+     "kind": "towns",
+     "amount": 3,
+     "trust": 0,
+     "reward": {
+      "gold": 200
+     }
+    },
+    {
+     "title": "Godny następca",
+     "text": "Pokaż armię, której nie trzeba się wstydzić obok ich chorągwi.",
+     "kind": "power",
+     "amount": 4000,
+     "trust": 0,
+     "reward": {
+      "influence": 80
+     }
+    }
+   ]
+  }
  },
  "powers": {
   "stormwind": {

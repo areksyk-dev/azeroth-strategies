@@ -17,6 +17,8 @@ export function PowersPanel({ data, engine, onCommand, onClose }: { data: GameDa
   const state = engine.powers.peek(id), task = engine.powers.task(id), progress = engine.powers.progress(id);
   const { levels } = def.rules;
   const unique = data.content.companies?.find((c) => c.id === def.powers[faction(id).profile!]?.unique);
+  const ways = def.rules.succession, great = engine.powers.greatTask(id), greatProgress = engine.powers.greatProgress(id);
+  const heir = faction(id).sleeping?.heir === engine.state.player;
   const button = (act: PowerAct, label: string) => {
     const check = engine.powers.can(id, act);
     return <button type="button" className="btn" disabled={!check.ok} title={check.reason}
@@ -50,5 +52,20 @@ export function PowersPanel({ data, engine, onCommand, onClose }: { data: GameDa
       {button("unique", "Przyjmij oddział")}
     </Module>
     <Module title={`Od ${levels.protect} zaufania`}><p>Gdy wróg stanie na naszej ziemi, przyślą armię na rok.</p></Module>
+    {heir && <Module title="Dziedzictwo" wide>
+      <p>Zaufanie {ways.inherit.trust} i trzy wielkie zadania: stolica, budynki i większość armii przechodzą do nas bez wojny. Wykonane: {state.great ?? 0} z {ways.great.length}.</p>
+      {great && <>
+        <p><b>{great.title}.</b> {great.text} {great.kind === "deliver" ? `Do oddania: ${bag(great.amount as ResourceBag)}.` : greatProgress ? `Postęp: ${greatProgress.have} z ${greatProgress.need}.` : ""}</p>
+        {state.greatTask ? button("greatComplete", great.kind === "deliver" ? "Oddaj" : "Zadanie wykonane") : button("greatAccept", "Przyjmij wielkie zadanie")}
+      </>}
+      {button("inherit", "Przejmij dziedzictwo")}
+    </Module>}
+    {heir && <Module title="Przewrót">
+      <p>Od {ways.coup.trust} zaufania. Agenci: {bag(ways.coup.cost)}, {ways.coup.months} miesięcy. Potem bramy otworzą się, a połowa wojska przejdzie do nas. Resztę trzeba pobić i zająć miasto.{state.coup ? ` Gotowość za ${state.coup} mies.` : ""}</p>
+      {state.coup === 0 ? button("strike", "Rozpocznij przewrót") : button("coup", "Wyślij agentów")}
+    </Module>}
+    <Module title="Podbój">
+      <p>{engine.powers.mayAttack(id).reason ?? "Mamy dość wojska, by wypowiedzieć im wojnę w panelu Dyplomacji."} Zdobycie stolicy daje miasto i łupy, a każda rozbita armia badania.</p>
+    </Module>
   </RailWindow>;
 }
