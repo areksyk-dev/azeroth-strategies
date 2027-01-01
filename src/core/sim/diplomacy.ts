@@ -1030,6 +1030,9 @@ export class DiplomacySystem {
     if (f === target || !this.engine.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
     for (const x of [f, target]) if (this.enclave(x) && !this.engine.enclaves.def(x)?.treaties.includes(kind)) return { ok: false, reason: NEUTRAL };
     if ((this.engine.sleeping(f) || this.engine.sleeping(target)) && !AWAKE_ONLY_TREATIES.has(kind)) return { ok: false, reason: SLEEPING };
+    const powers = this.engine.powers;
+    const sleeper = this.engine.sleeping(target) ? target : this.engine.sleeping(f) ? f : undefined;
+    if (sleeper && kind === "tradeAgreement" && powers.def && powers.peek(sleeper).trust < powers.def.rules.levels.trade) return { ok: false, reason: `Wymaga zaufania ${powers.def.rules.levels.trade} (panel Potęgi).` };
     const lord = this.overlordOf(f);
     if (lord && lord !== target && !this.subjectTerms(this.subjectPact(f)!.kind).ownTreaties) return { ok: false, reason: `Polityką zagraniczną kieruje nasz senior: ${this.name(lord)}.` };
     const theirLord = this.overlordOf(target);

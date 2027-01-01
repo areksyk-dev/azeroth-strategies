@@ -22,6 +22,7 @@ import { CampaignAlerts, type CampaignAlertTarget } from "./ui/CampaignAlerts";
 import { HuntPanel, TaleWindow } from "./ui/HuntPanel";
 import { DelvePanel, DelveStoryWindow, pendingDelve } from "./ui/DelvePanel";
 import { RaidPanel } from "./ui/raids/RaidPanel";
+import { PowersPanel } from "./ui/PowersPanel";
 import { raidCall, RaidCallWindow, RaidWatch } from "./ui/raids/RaidWatch";
 import { EventPopup } from "./ui/WildsPanel";
 import { FleetPanel } from "./ui/FleetPanel";
@@ -363,6 +364,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
         onFocusCity={focusCity} onFocusPoint={focusPoint} onBattle={setSeaBattle} />}
       {tab === "diplomacy" && <DiplomacyPanel key={alertPanel?.sequence} initialTab={alertPanel?.target.type === "senate" ? "senate" : undefined} data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
         onTrade={(partner) => { setTradePartner(partner); setTab("trade"); }} />}
+      {tab === "powers" && <PowersPanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)} />}
       {tab === "trade" && <TradePanel engine={engine} onCommand={onCommand} onClose={() => setTab(null)} initialPartner={tradePartner} />}
       {tab === "delves" && <DelvePanel data={data} engine={engine} onCommand={onCommand} onClose={() => setTab(null)}
         onFocusUnit={(id) => { focusUnit(id); setTab(null); }} onFocusCity={focusCity} onOpenHeroes={() => setTab("heroes")} />}

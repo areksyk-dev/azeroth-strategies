@@ -31,10 +31,19 @@ Goldshire, Kharanos, Razor Hill, Bloodhoof (z masztem dla sterowca), Brill, Falc
 | Darnassus | 4 | 13 300 |
 | Exodar | 3 | 10 000 |
 
+## Zaufanie, zadania i żądania (etap 3)
+
+Logika: `src/core/sim/powers.ts` (`engine.powers`), dane: `public/data/content/powers.json`, panel „Potęgi” (`src/game/ui/PowersPanel.tsx`). Dotyczy tylko gracza; komputer nie robi zadań.
+
+- Zaufanie 0–100. Start: 20 u potęgi własnej rasy, 10 w tym samym bloku, 0 poza nim. Rośnie za zadania (5 na potęgę, potem od nowa z większymi wymaganiami).
+- 20: układ handlowy. 40: pożyczka i najemna armia. 60: wyjątkowa jednostka (do 3). 80: odsiecz, gdy wróg stoi na naszej ziemi.
+- Co 5 lat (pierwszy raz po 3) potęga żąda daniny albo opuszczenia osady przy swoich murach. Odmowa lub 6 miesięcy ciszy: −20 zaufania i wyprawa karna, która bierze 30% złota i żywności, chyba że w celu stoi równie silne wojsko. Wyprawa nie toczy bitwy.
+- Osiem wyjątkowych kompanii (`pw_*` w `base.json`, `recruitable: false`) stoi też w armiach potęg.
+
 ## Starsze zapisy
 
 Kampania zapisana wcześniej toczy się po staremu: potęgi nie mają w niej miast ani armii, a `FactionState.capital` trzyma dawną stolicę państwa.
 
 ## Jeszcze nie ma
 
-Wyjątkowych jednostek, zaufania, zadań, żądań, dziedzictwa i przebudzeń.
+Dziedzictwa i przebudzeń.
