@@ -26,7 +26,7 @@ export function racePicture(race: string, group: ArtGroup, id: string, level = 1
   return pictures.get(`${race}/${group}/${id}`);
 }
 
-const PREFIXES: Record<string, string> = { dw_: "dwarf", or_: "orc", ta_: "tauren", tr_: "troll", hu_: "human" };
+const PREFIXES: Record<string, string> = { dw_: "dwarf", or_: "orc", ta_: "tauren", tr_: "troll", gn_: "gnome", hu_: "human" };
 /** Whose building, company or hero this is, by its id; undefined for the shared set. */
 export const raceOfId = (id: string | undefined): string | undefined => id === undefined ? undefined : PREFIXES[id.slice(0, 3)];
 const isHorde = (race: string | undefined): race is HordeRace => race === "orc" || race === "tauren" || race === "troll";

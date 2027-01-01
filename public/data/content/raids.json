@@ -24869,6 +24869,11 @@
    "place": "Sen'jin",
    "text": "Trofea wiszą między maskami. Maski udają, że same je zdobyły."
   },
+  "f_gnomeregan": {
+   "name": "Gabinet Osobliwości",
+   "place": "Obóz przy Gnomeregan",
+   "text": "Każde trofeum ma tabliczkę, numer i schemat, jak je poskładać z powrotem."
+  },
   "f_thunder_bluff": {
    "name": "Hunter Rise",
    "place": "Thunder Bluff",

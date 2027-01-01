@@ -2016,6 +2016,8 @@ export class Engine {
       case "chooseLoa":
       case "offerLoa":
       case "voodoo":
+      case "invent":
+      case "reclaim":
         return this.races.apply(cmd);
       case "slay":
       case "assault":

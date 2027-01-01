@@ -5,6 +5,7 @@ import type { Command, Engine } from "../../core/sim/engine";
 import { EarthSection } from "./EarthPanel";
 import { EstatesSection } from "./EstatesPanel";
 import { LoaSection } from "./LoaPanel";
+import { WorkshopSection } from "./WorkshopPanel";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import { WarpathSection } from "./WarpathPanel";
@@ -82,6 +83,7 @@ export function RaceSection({ data, engine, onCommand }: { data: GameData; engin
     <WarpathSection data={data} engine={engine} onCommand={onCommand} />
     <EarthSection data={data} engine={engine} onCommand={onCommand} />
     <LoaSection data={data} engine={engine} onCommand={onCommand} />
+    <WorkshopSection data={data} engine={engine} onCommand={onCommand} />
     <EstatesSection data={data} engine={engine} onCommand={onCommand} />
     <section className="leadership-section">
       <h3>Cechy ludu: {race.name}</h3>
