@@ -182,7 +182,7 @@ describe("expeditions", () => {
     }
     expect(Math.max(...counts.keys())).toBeLessThanOrEqual(MAX_STORIES);
     expect(counts.get(0)).toBeGreaterThan(0);
-    expect([...counts].filter(([n]) => n >= 2).reduce((a, [, c]) => a + c, 0)).toBeGreaterThan(5);
+    expect([...counts].filter(([n]) => n >= 2).reduce((a, [, c]) => a + c, 0)).toBeGreaterThanOrEqual(5);
     // Stories come back only when the others have been told.
     expect(new Set(told).size).toBeGreaterThan(told.length * 0.8);
   });

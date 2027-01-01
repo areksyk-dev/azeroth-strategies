@@ -62,7 +62,8 @@ export class WildsSystem {
 
   /** Foes in their lairs at a city: the bosses, a pack, an elder once awake. */
   monstersAt(city: Id): MonsterDef[] {
-    return livingFoes(this.engine.spoils.foes.filter((m) => m.city === city), this.state, this.engine.content.spoils?.rules);
+    const here = this.engine.spoils.lairsAt(city);
+    return here.length ? livingFoes(here, this.state, this.engine.content.spoils?.rules) : [];
   }
 
   hostileAt(city: Id) {

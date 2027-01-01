@@ -99,6 +99,17 @@ export class SpoilsSystem {
 
   // ------------------------------------------------------------- queries
 
+  private byCity?: Map<Id, MonsterDef[]>;
+
+  /** Everything that ever lairs at a city, there this time or not. */
+  lairsAt(city: Id): readonly MonsterDef[] {
+    if (!this.byCity) {
+      this.byCity = new Map();
+      for (const m of this.foes) (this.byCity.get(m.city) ?? this.byCity.set(m.city, []).get(m.city)!).push(m);
+    }
+    return this.byCity.get(city) ?? [];
+  }
+
   /** Everything that stands in its lair now, with its strength of today. */
   living(): MonsterDef[] {
     return livingFoes(this.foes, this.wilds, this.def?.rules);
