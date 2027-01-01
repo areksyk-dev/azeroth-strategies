@@ -1229,8 +1229,10 @@ export class Engine {
     const busy = new Set(this.state.factions[faction].projects.map((p) => p.builder));
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
-      if (u.kind !== "builder" || u.leg || u.route.length || busy.has(u.id) || (only !== undefined && u.id !== only)) continue;
-      const days = u.at === city ? 0 : this.borders.path(u, u.at, city)?.days;
+      if (u.kind !== "builder" || (u.leg && !u.halted) || u.route.length || busy.has(u.id) || (only !== undefined && u.id !== only)) continue;
+      const from = u.leg?.to ?? u.at;
+      const way = from === city ? 0 : this.borders.path(u, from, city)?.days;
+      const days = way === undefined ? undefined : way + (u.leg?.daysLeft ?? 0);
       if (days !== undefined && days < bd) (bd = days), (best = u);
     }
     return best;
@@ -1282,6 +1284,7 @@ export class Engine {
   }
 
   orderMove(u: Unit, city: Id, queue = false) {
+    delete u.halted;
     if (queue && (u.leg || u.route.length || u.survey)) {
       const from = this.lastStop(u);
       const path = this.borders.path(u, from, city);
@@ -1734,18 +1737,16 @@ export class Engine {
       case "stop": {
         const u = this.state.units.find((x) => x.id === cmd.unit);
         if (!u || u.faction !== cmd.faction) return { ok: false, reason: "To nie jest Twój oddział." };
-        u.route = []; // finishes the stretch of road it is on, then stands
-        u.stops = undefined;
-        u.survey = undefined;
-        // Not a step taken yet (the order was given just now): it simply stays.
-        if (u.leg && !u.leg.sea && u.leg.daysLeft === u.leg.daysTotal) u.leg = undefined;
+        // Calling the builders off calls off what they were raising, so nothing waits for them for ever.
+        for (const p of f.projects.filter((p) => p.builder === u.id)) this.cancelProject(f, p);
+        this.halt(u);
         return { ok: true };
       }
       case "settlers": {
         const r = this.canRecruitSettlers(cmd.faction, cmd.city);
         if (!r.ok) return r;
         addBag(f.resources, rules.settlers.cost, -1);
-        this.addProject(f, "settlers", cmd.city, this.settlersDays(cmd.city));
+        this.addProject(f, "settlers", cmd.city, this.settlersDays(cmd.city), { paid: { ...rules.settlers.cost } });
         return r;
       }
       case "settle": {
@@ -1759,8 +1760,9 @@ export class Engine {
       case "claim": {
         const r = this.canClaim(cmd.faction, cmd.city, cmd.unit);
         if (!r.ok) return r;
-        addBag(f.resources, this.outpostCost(cmd.faction, cmd.city), -1);
-        this.addBuildProject(f, "outpost", cmd.city, rules.outpost.days, {}, cmd.unit);
+        const paid = this.outpostCost(cmd.faction, cmd.city);
+        addBag(f.resources, paid, -1);
+        this.addBuildProject(f, "outpost", cmd.city, rules.outpost.days, { paid }, cmd.unit);
         return r;
       }
       case "upgrade": {
@@ -1768,7 +1770,7 @@ export class Engine {
         if (!r.ok) return r;
         const next = rules.outpostLevels.find((l) => l.level === this.state.cities[cmd.city].level + 1)!;
         addBag(f.resources, next.upgradeCost, -1);
-        this.addBuildProject(f, "upgrade", cmd.city, this.buildDays(cmd.city, next.upgradeDays), { level: next.level }, cmd.unit, cmd.enqueue);
+        this.addBuildProject(f, "upgrade", cmd.city, this.buildDays(cmd.city, next.upgradeDays), { level: next.level, paid: { ...next.upgradeCost } }, cmd.unit, cmd.enqueue);
         return r;
       }
       case "build": {
@@ -1777,7 +1779,7 @@ export class Engine {
         const b = this.content.buildings.find((x) => x.id === cmd.building)!;
         const placement = b.district ? undefined : this.availableZone(cmd.city, b.id, cmd.district);
         addBag(f.resources, b.cost, -1);
-        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id, district: placement?.id }, cmd.unit, cmd.enqueue);
+        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id, district: placement?.id, paid: { ...b.cost } }, cmd.unit, cmd.enqueue);
         return r;
       }
       case "expandDistrict": {
@@ -1785,7 +1787,7 @@ export class Engine {
         if (!r.ok) return r;
         const b = this.content.buildings.find((item) => item.id === cmd.building)!;
         addBag(f.resources, b.cost, -1);
-        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id, districtExpansion: true }, cmd.unit, cmd.enqueue);
+        this.addBuildProject(f, "building", cmd.city, this.buildDays(cmd.city, b.days), { building: b.id, districtExpansion: true, paid: { ...b.cost } }, cmd.unit, cmd.enqueue);
         return r;
       }
       case "upgradeBuilding": {
@@ -1794,7 +1796,7 @@ export class Engine {
         const building = this.content.buildings.find((candidate) => candidate.id === cmd.building)!;
         const next = this.buildingUpgrade(cmd.city, building)!;
         addBag(f.resources, next.cost, -1);
-        this.addBuildProject(f, "building", cmd.city, next.days, { building: building.id, level: next.level }, cmd.unit, cmd.enqueue);
+        this.addBuildProject(f, "building", cmd.city, next.days, { building: building.id, level: next.level, paid: { ...next.cost } }, cmd.unit, cmd.enqueue);
         return result;
       }
       case "demolish": {
@@ -1825,7 +1827,7 @@ export class Engine {
         if (!result.ok) return result;
         const def = outpostModule(cmd.module)!;
         addBag(f.resources, def.cost, -1);
-        this.addProject(f, "module", cmd.city, def.days, { module: def.id });
+        this.addProject(f, "module", cmd.city, def.days, { module: def.id, paid: { ...def.cost } });
         return result;
       }
       case "removeModule": {
@@ -1839,7 +1841,7 @@ export class Engine {
         if (!result.ok) return result;
         const obstacle = this.landObstacle(cmd.city)!;
         addBag(f.resources, obstacle.cost, -1);
-        this.addBuildProject(f, "clearLand", cmd.city, this.buildDays(cmd.city, obstacle.days), {}, undefined, true);
+        this.addBuildProject(f, "clearLand", cmd.city, this.buildDays(cmd.city, obstacle.days), { paid: { ...obstacle.cost } }, undefined, true);
         return result;
       }
       case "prioritizeConstruction": {
@@ -1891,7 +1893,7 @@ export class Engine {
         if (!r.ok) return r;
         const home = this.trainingCity(cmd.faction, "builder")!;
         addBag(f.resources, rules.builder.cost, -1);
-        this.addProject(f, "builder", home, this.trainingDays(home, "builder"));
+        this.addProject(f, "builder", home, this.trainingDays(home, "builder"), { paid: { ...rules.builder.cost } });
         return { ok: true };
       }
       case "scout": {
@@ -1899,7 +1901,7 @@ export class Engine {
         if (!r.ok) return r;
         const home = this.trainingCity(cmd.faction, "scout")!;
         addBag(f.resources, rules.scout.cost, -1);
-        this.addProject(f, "scout", home, this.trainingDays(home, "scout"), { leader: this.freeLeader(cmd.faction, cmd.leader)!.id });
+        this.addProject(f, "scout", home, this.trainingDays(home, "scout"), { leader: this.freeLeader(cmd.faction, cmd.leader)!.id, paid: { ...rules.scout.cost } });
         return { ok: true };
       }
       case "saveTemplate": {
@@ -1935,7 +1937,7 @@ export class Engine {
         const template = this.kitForTemplate(cmd.faction, cmd.company, cmd.template);
         const kit = template && { name: template.name, gear: copyEquipment(template.gear) };
         addBag(f.resources, company.cost, -1);
-        this.addProject(f, "company", cmd.city, this.companyDays(cmd.faction, cmd.city, company), { company: cmd.company, army: cmd.army, level, kit });
+        this.addProject(f, "company", cmd.city, this.companyDays(cmd.faction, cmd.city, company), { company: cmd.company, army: cmd.army, level, kit, paid: { ...company.cost } });
         return check;
       }
       case "trainCompany": {
@@ -1944,7 +1946,7 @@ export class Engine {
         if (!upgrade.check.ok) return upgrade.check;
         addBag(f.resources, upgrade.cost, -1);
         this.addProject(f, "company", upgrade.city, upgrade.days, {
-          company: upgrade.company.id, army: cmd.army, companySlot: cmd.slot, level: upgrade.company.level,
+          company: upgrade.company.id, army: cmd.army, companySlot: cmd.slot, level: upgrade.company.level, paid: upgrade.cost,
         });
         return upgrade.check;
       }
@@ -2051,12 +2053,30 @@ export class Engine {
       case "closeTale":
         return this.spoils.apply(cmd);
       case "cancel": {
-        const i = f.projects.findIndex((p) => p.id === cmd.project);
-        if (i < 0) return { ok: false, reason: "Nie ma takiego projektu." };
-        f.projects.splice(i, 1); // No refund, as in Stellaris.
+        const project = f.projects.find((p) => p.id === cmd.project);
+        if (!project) return { ok: false, reason: "Nie ma takiego projektu." };
+        const builder = this.state.units.find((u) => u.id === project.builder);
+        this.cancelProject(f, project);
+        if (builder) this.halt(builder);
         return { ok: true };
       }
     }
+  }
+
+  /** Takes an order off the list and hands back what was paid for it, as Stellaris does. */
+  private cancelProject(f: FactionState, project: Project) {
+    f.projects.splice(f.projects.indexOf(project), 1);
+    if (project.paid) addBag(f.resources, project.paid, 1);
+  }
+
+  /** Drops a unit's orders: it finishes the stretch of road it is on, then stands. */
+  private halt(u: Unit) {
+    u.route = [];
+    u.stops = undefined;
+    u.survey = undefined;
+    // Not a step taken yet (the order was given just now): it simply stays.
+    if (u.leg && !u.leg.sea && u.leg.daysLeft === u.leg.daysTotal) u.leg = undefined;
+    if (u.leg && !u.leg.sea) u.halted = true;
   }
 
   /** A building project run by the nearest idle builder party: it walks there first, the work starts on arrival. */
@@ -2071,7 +2091,7 @@ export class Engine {
   private assignBuilder(project: Project, builder: Unit) {
     project.builder = builder.id;
     delete project.waitingForBuilder;
-    if (builder.at !== project.city) this.orderMove(builder, project.city);
+    if (builder.leg || builder.at !== project.city) this.orderMove(builder, project.city);
   }
 
   private addProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}) {
@@ -2130,8 +2150,21 @@ export class Engine {
       const u = this.state.units.find((x) => x.id === p.builder);
       return !!u && !u.leg && u.at === p.city;
     };
+    // A party that stands away from its site goes back to it; when no road leads there, the order waits for another.
     for (const project of f.projects) {
-      if (!project.waitingForBuilder || this.ownerOf(project.city) !== f.id) continue;
+      if (project.builder === undefined) continue;
+      const u = this.state.units.find((x) => x.id === project.builder);
+      if (u && (u.leg || u.route.length || u.at === project.city)) continue;
+      if (u && this.borders.path(u, u.at, project.city)) this.orderMove(u, project.city);
+      else {
+        delete project.builder;
+        project.waitingForBuilder = true;
+      }
+    }
+    for (const project of f.projects) {
+      // An outpost is raised on land nobody owns yet.
+      const owner = this.ownerOf(project.city);
+      if (!project.waitingForBuilder || (owner !== f.id && !(project.kind === "outpost" && !owner))) continue;
       const builder = this.pickBuilder(f.id, project.city);
       if (builder) this.assignBuilder(project, builder);
     }
@@ -2190,6 +2223,7 @@ export class Engine {
       this.log(f.id, `Zwerbowano oddział ${companyName(company, level)} w mieście ${city.name}.`, city.region);
     } else if (p.kind === "outpost") {
       if (cs.owner) {
+        if (p.paid) addBag(f.resources, p.paid, 1);
         this.log(f.id, `Budowa posterunku w mieście ${city.name} przerwana – zajęła je inna frakcja.`, city.region);
         return;
       }

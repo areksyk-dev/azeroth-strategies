@@ -433,7 +433,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
                 {project.waitingForBuilder && project !== projects.find((item) => item.waitingForBuilder) && <button type="button"
                   aria-label={`Przenieś zlecenie na początek kolejki: ${name}`}
                   onClick={() => onCommand({ type: "prioritizeConstruction", faction: player, city, project: project.id })}>↑</button>}
-                <button type="button" aria-label={`Anuluj zlecenie: ${name}`} title="Anuluj bez zwrotu kosztów"
+                <button type="button" aria-label={`Anuluj zlecenie: ${name}`} title="Anuluj (surowce wracają)"
                   onClick={() => onCommand({ type: "cancel", faction: player, project: project.id })}><Icon name="close" size={12} /></button>
               </div>
               <progress aria-label={`Postęp: ${name}`} max={project.daysTotal} value={project.daysTotal - project.daysLeft} />
