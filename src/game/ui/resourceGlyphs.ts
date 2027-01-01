@@ -60,6 +60,16 @@ export const resourceGlyphs: Readonly<Record<string, readonly Shape[]>> = {
     ["#e6dcc0", "M7 5q2-1 2 2l7 9q3-1 2 2t-3 1-1-4L7 8q-3 1-3-1t3-2Z"],
     ["#fff8e0", "M7 6l1 1 6 8-2-1Z"],
   ],
+  "res-cogparts": [
+    ["#5a4318", "M10 2h4l1 3 3-1 3 3-2 3 3 1v4l-3 1 1 3-3 3-3-2-1 3H9l-1-3-3 1-3-3 2-3-3-1v-4l3-1-1-3 3-3 3 2Z"],
+    ["#c9a25a", "M12 5a7 7 0 1 1 0 14 7 7 0 1 1 0-14Z"],
+    ["#3a2c12", "M12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z"],
+  ],
+  "res-sparkcrystal": [
+    ["#1f4a5c", "M12 2 19 9l-3 12H8L5 9Z"],
+    ["#6ad0e8", "M12 4 17 9l-3 10h-4L7 9Z"],
+    ["#f4feff", "M13 6 9 13h3l-1 5 4-8h-3Z"],
+  ],
   "res-windstone": [
     ["#3f6b72", "m4 13 6-9 9 3 2 9-8 6-7-2Z"],
     ["#8fc9c4", "m4 13 6-9 3 8-5 8Z"],

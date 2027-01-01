@@ -1961,8 +1961,8 @@
    }
   ],
   "deposits": {
-   "s_senjin_village": {"mojo_root":2,"spiritbone":1,"food":2,"wood":2,"gold":4},
-   "s_revantusk_village": {"mojo_root":2,"spiritbone":1,"food":1,"wood":1,"gold":4},
+   "s_senjin_village": {"mojo_root":2,"spiritbone":1,"food":2,"wood":2,"gold":7},
+   "s_revantusk_village": {"mojo_root":2,"spiritbone":1,"food":1,"wood":1,"gold":7},
    "s_echo_isles": {"mojo_root":3,"spiritbone":2,"food":2,"wood":2},
    "s_jagged_reef": {"mojo_root":1},
    "s_kurzens_compound": {"mojo_root":1},

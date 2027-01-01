@@ -247,6 +247,12 @@ export interface LoaDef {
   curse: { favor: number; share: number };
   events: RealmEvents;
 }
+/** Gnomes (sim/workshop.ts): inventions that may blow up, and the lost city to take back. */
+export interface WorkshopDef {
+  inventions: { id: Id; name: string; description: string; cost: ResourceBag; months: number; chance: number; requires?: Id; bonuses: RaceBonus[] }[];
+  reclaim?: { city: Id; power: number; cost: ResourceBag; level: number; pop: number };
+  events: RealmEvents;
+}
 /** Seasons: 0 winter (from the twelfth month), 1 spring, 2 summer, 3 autumn. */
 export interface RiteDef { id: Id; season: number; name: string; description: string; cost: ResourceBag; bonuses: RaceBonus[] }
 export interface TotemDef { id: Id; name: string; description: string; color: string; output: ResourceBag; share: ResourceBag }
@@ -291,6 +297,7 @@ export interface RaceDef {
   warpath?: WarpathDef;
   earth?: EarthDef;
   loa?: LoaDef;
+  workshop?: WorkshopDef;
 }
 
 export interface RacesFile {
@@ -327,7 +334,7 @@ export function joinRaces(base: RacesFile, ...more: (Omit<RacesFile, "races"> & 
 }
 
 /** Files under content/races/. */
-export const RACE_FILES = ["orc", "tauren", "troll", "human"] as const;
+export const RACE_FILES = ["orc", "tauren", "troll", "gnome", "human"] as const;
 
 /** Adds the races' buildings, companies and trades to the shared content. */
 export function mergeRaces(content: ContentDef, file: RacesFile): ContentDef {

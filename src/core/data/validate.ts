@@ -425,6 +425,13 @@ function validateRace(c: ContentDef, race: RaceDef): Issue[] {
     bag("loa.offering", loa.offering.cost);
     realmEvents("loa.events", loa.events);
   }
+  const workshop = race.workshop;
+  if (workshop) {
+    bonusSets("workshop", workshop.inventions);
+    for (const item of workshop.inventions) bag(`workshop.${item.id}`, item.cost);
+    if (workshop.reclaim) bag("workshop.reclaim", workshop.reclaim.cost);
+    realmEvents("workshop.events", workshop.events);
+  }
   const estates = race.estates;
   if (estates) {
     const known = new Set(estates.list.map((estate) => estate.id));

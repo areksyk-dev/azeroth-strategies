@@ -1327,7 +1327,8 @@
  "styles": {
   "dwarf": {
    "factions": [
-    "f_ironforge"
+    "f_ironforge",
+    "f_gnomeregan"
    ],
    "yards": [
     "Kuźnia okrętowa",
