@@ -16,6 +16,11 @@ const marketPlace: Record<Id, number> = { capital: 8, port: 6, major_site: 5, vi
 
 export const rawDistrictRoles: Id[] = ["district_farm", "district_mining", "district_trade"];
 
+/** Every district but homes and the raw ones is a specialization of the town: it takes one of two slots. */
+export const isSpecialization = (role: Id) => role !== "district_housing" && !rawDistrictRoles.includes(role);
+/** The outpost level that opens the second slot, as a Stellaris planet's second-tier capital does. */
+export const secondSpecializationLevel = 2;
+
 /** A stable number for a place: the same town has the same room in every campaign of a seed. */
 function jitter(text: string) {
   let h = 2166136261;

@@ -11,7 +11,7 @@ import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
 import { BASE_ARMY_CAPACITY, companyCommandCost, companyLevels, companyName, companyProfile } from "./companies";
-import { districtRoom, rawDistrictRoles } from "./districtCaps";
+import { districtRoom, isSpecialization, rawDistrictRoles, secondSpecializationLevel } from "./districtCaps";
 import { citySpecializations, landObstacle, specializationBonus, type CitySpecialization } from "./cityPolicy";
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
@@ -824,6 +824,19 @@ export class Engine {
     return Math.max(standing, districtRoom({ role, building, city, seed: this.scenario.seed, kind: place.kind, terrain, deposits: this.deposits(city) }));
   }
 
+  /**
+   * The town's specialization slots: which districts hold them (raised or ordered) and how many are open.
+   * Towns of older campaigns may hold more than the slots; they keep them all.
+   */
+  specializations(city: Id): { taken: Id[]; open: number } {
+    const state = this.state.cities[city];
+    const ordered = this.state.factions[state?.owner ?? ""]?.projects
+      .flatMap((p) => p.city === city && p.kind === "building" && !p.level && p.building != null ? [p.building] : []) ?? [];
+    const taken = [...new Set([...state?.buildings ?? [], ...ordered])].filter((id) =>
+      this.content.buildings.some((b) => b.id === id && b.district) && isSpecialization(this.races.role(id)));
+    return { taken, open: (state?.level ?? 0) >= secondSpecializationLevel ? 2 : 1 };
+  }
+
   districtSectors(city: Id, district: Id): number {
     const state = this.state.cities[city];
     return state?.buildings.includes(district) ? state.districtSectors?.[district] ?? 1 : 0;
@@ -1167,6 +1180,9 @@ export class Engine {
       if (this.races.role(b.id) === "district_housing" && this.unsettled(city)) return { ok: false, reason: "Najpierw zasiedl to miejsce karawaną osadników." };
       const { built, queued, limit } = this.districtSlots(city);
       if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
+      const { taken, open } = this.specializations(city);
+      if (isSpecialization(this.races.role(b.id)) && taken.length >= open) return { ok: false, reason: open < 2
+        ? "Drugą specjalizację otwiera wyższy poziom posterunku." : "Obie specjalizacje są zajęte. Rozbierz jedną, aby wybrać inną." };
     } else if (!this.availableZone(city, buildingId, district)) {
       return { ok: false, reason: district === undefined ? "Brak wolnej parceli. Rozwiń dzielnicę." : "Ta dzielnica nie ma wolnej parceli dla tego budynku." };
     }

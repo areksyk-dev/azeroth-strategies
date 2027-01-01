@@ -39,6 +39,10 @@ Domy zwiększają pojemność dopiero po ukończeniu budowy. Gdy frakcja ma doś
 
 Panel osady jest ułożony jak ekran planety w Stellarisie: obraz z gubernatorem i strzałkami do innych osad, pasek liczb, karta dzielnicy mieszkalnej z parcelami centrum i specjalizacjami (administracyjna, militarna, magiczna, rasowe), obok miesięczna produkcja i zużycie, pod spodem dzielnice handlowa, surowcowa i rolnicza, a budowanie budynków w osobnym oknie po prawej.
 
+### Specjalizacje dzielnicy miejskiej
+
+Centrum osady ma budynki bazowe. Do tego są dwa miejsca na specjalizację (druga od poziomu 2 posterunku): w wolnym miejscu gracz wybiera dzielnicę administracyjną, militarną, magiczną albo rasową, a każda przynosi własne budynki. Zmiana wymaga rozebrania dzielnicy. Osady ze starszych zapisów zachowują wszystko, co mają, także ponad dwie.
+
 ### Miejsce na dzielnice
 
 Każda osada ma własny limit sektorów dzielnic handlowej, surowcowej i rolniczej (pasek `n/max`), jak planeta w Stellarisie (`src/core/sim/districtCaps.ts`). Teren daje podstawę, znane złoża ją podnoszą, a każda osada różni się o jeden w górę lub w dół. Żaden teren nie zamyka całkiem tych dzielnic; uboga ziemia surowcowa daje połowę drewna i kamienia. Łączną liczbę sektorów w osadzie nadal ogranicza poziom posterunku. Dzielnica handlowa daje złoto.

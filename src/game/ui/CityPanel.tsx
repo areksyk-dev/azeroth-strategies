@@ -5,6 +5,7 @@ import type { BuildingDef, GameData, Id } from "../../core/data/types";
 import { researchBag, type TechnologyDef } from "../../core/data/research";
 import type { BuildingZone, Command, Engine } from "../../core/sim/engine";
 import { citySpecializations, type CitySpecialization } from "../../core/sim/cityPolicy";
+import { secondSpecializationLevel } from "../../core/sim/districtCaps";
 import { Cost, Occupations, PortalStatus } from "./hud";
 import "./planet.css";
 import { Icon } from "./Icon";
@@ -82,10 +83,10 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
 }) {
   const [tab, setTab] = useState<CityTab>(initialTab);
   /** What the construction window on the right shows; closed when null. */
-  const [selection, setSelection] = useState<{ district: Id | null; building?: Id } | null>(null);
+  const [selection, setSelection] = useState<{ district: Id | null; building?: Id; choose?: boolean } | null>(null);
   const content = useRef<HTMLDivElement>(null);
   const sidebar = useRef<HTMLDivElement>(null);
-  const inspect = (next: { district: Id | null; building?: Id }) => {
+  const inspect = (next: { district: Id | null; building?: Id; choose?: boolean }) => {
     setSelection(next);
     if (sidebar.current) sidebar.current.scrollTop = 0;
   };
@@ -110,7 +111,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   const available = engine.availableBuildings(player, city);
   const buildings = available.filter((building) => !building.district);
   const zones = engine.buildingZones(city);
-  const zone = selection ? zones.find((item) => item.id === selection.district) : undefined;
+  const zone = selection && !selection.choose ? zones.find((item) => item.id === selection.district) : undefined;
   const catalogue = zone ? buildings.filter((building) => !state.buildings.includes(building.id)
     && !projects.some((project) => project.building === building.id)
     && (!building.requiresDistrict || building.requiresDistrict === zone.id)
@@ -258,7 +259,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
       {Array.from({ length: Math.max(0, quarter.capacity - occupied.length) }, (_, index) =>
         <button type="button" className="city-parcel city-parcel-empty" key={index}
           aria-label={`Wybierz budynek · ${quarter.name}, parcela ${occupied.length + index + 1}`}
-          aria-pressed={!!selection && !selection.building && selection.district === quarter.id}
+          aria-pressed={!!selection && !selection.building && !selection.choose && selection.district === quarter.id}
           onClick={() => inspect({ district: quarter.id })}>+</button>)}
     </div>;
   }
@@ -267,9 +268,12 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   const byRole = (role: Id) => districtBuildings.find((building) => races.role(building.id) === role);
   const housingDistrict = byRole("district_housing");
   const resourceDistricts = ["district_trade", "district_mining", "district_farm"].flatMap((role) => byRole(role) ?? []);
-  // The rest are the town's specializations; those the ground here never allows are not offered.
+  // The rest are specializations to choose from; those the ground here never allows are not offered.
   const specializations = districtBuildings.filter((building) => building !== housingDistrict && !resourceDistricts.includes(building)
     && engine.districtMax(city, building.id) > 0);
+  const chosen = engine.specializations(city);
+  const slotCount = Math.max(2, chosen.taken.length);
+  const choices = specializations.filter((building) => !chosen.taken.includes(building.id));
 
   function district(building: BuildingDef) {
     const role = races.role(building.id);
@@ -339,7 +343,8 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
           {zones[0] && <div className="planet-center-slots" aria-label="Centrum osady">{parcels(zones[0])}</div>}
         </div>
         <div className="planet-specializations">
-          {specializations.map((building) => {
+          {chosen.taken.map((id) => {
+            const building = data.content.buildings.find((item) => item.id === id)!;
             const spec = district(building);
             return <div className="planet-specialization" key={building.id} data-district={spec.role}>
               <button type="button" className="planet-specialization-name" aria-pressed={selection?.building === building.id}
@@ -351,6 +356,15 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
               {spec.zone ? parcels(spec.zone) : shutSlots(building.district?.buildingSlots ?? 2)}
               {buildButton(building, spec)}
             </div>;
+          })}
+          {Array.from({ length: slotCount - chosen.taken.length }, (_, index) => {
+            const shut = chosen.taken.length + index >= chosen.open;
+            return <button type="button" className="planet-specialization planet-specialization-empty" key={index} disabled={shut}
+              aria-pressed={!shut && !!selection?.choose} onClick={() => inspect({ district: null, choose: true })}>
+              <Icon name={shut ? "lock" : "hammer"} size={17} />
+              <span><b>{shut ? "Druga specjalizacja" : "Wybierz specjalizację"}</b>
+                <small>{shut ? `od poziomu: ${races.outpostName(player, secondSpecializationLevel)}` : "nowa dzielnica z własnymi budynkami"}</small></span>
+            </button>;
           })}
         </div>
       </div>
@@ -550,11 +564,33 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
       </div>
       {tab === "construction" && selection && <div className="planet-construct">
         <header>
-          <h3>{inspected ? "Szczegóły" : "Buduj budynek"}</h3>
+          <h3>{selection.choose ? "Wybierz specjalizację" : inspected ? "Szczegóły" : "Buduj budynek"}</h3>
           <button type="button" className="city-icon-button" aria-label="Zamknij okno budowy" onClick={() => setSelection(null)}><Icon name="close" size={13} /></button>
         </header>
         <div className="planet-construct-body" ref={sidebar}>
-          {inspected ? <>
+          {selection.choose ? <ul className="planet-catalogue">
+            {choices.map((b) => {
+              const info = district(b);
+              const output = engine.districtOutput(city, b);
+              const unique = buildings.concat(races.buildings(player).filter((item) => item.requiresDistrict === b.id))
+                .filter((item, index, all) => (item.requiresDistrict === b.id || b.district?.accepts?.includes(item.id)) && all.indexOf(item) === index);
+              return <li key={b.id} data-blocked={!info.check.ok}>
+                <h4>{b.name}</h4>
+                <button type="button" className="planet-catalogue-art" aria-label={`Szczegóły: ${b.name}`} onClick={() => inspect({ district: b.id, building: b.id })}>
+                  <BuildingArtwork id={b.id} level={1} fallback={buildingArt(b)} />
+                </button>
+                <div>
+                  {output && <span>Daje <Cost bag={output} data={data} precision={1} /></span>}
+                  {unique.length > 0 && <small>Budynki: {unique.map((item) => item.name).join(", ")}</small>}
+                </div>
+                <button type="button" className="planet-catalogue-buy" disabled={!info.check.ok} aria-label={`Wybierz: ${b.name}`}
+                  onClick={() => { info.order(); setSelection(null); }}>
+                  <Cost bag={b.cost} data={data} have={faction.resources} /> · {engine.buildDays(city, b.days)} dni
+                </button>
+                {!info.check.ok && <small className="city-blocker planet-catalogue-why">{info.check.reason}</small>}
+              </li>;
+            })}
+          </ul> : inspected ? <>
             {!inspected.district && <button className="city-inspector-back" type="button" onClick={() => setSelection({ district: selection.district })}>← {zone?.name ?? "Parcele"}</button>}
             {renderBuilding(inspected)}
           </> : zone && <>
