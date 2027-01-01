@@ -95,7 +95,7 @@ export interface Unit {
 
 export interface FactionState {
   id: Id;
-  /** Capital subregion of this campaign where it differs from the scenario's (saves older than the sleeping powers). */
+  /** Capital subregion of this campaign: the start chosen or drawn, or the old capital in saves older than the sleeping powers. */
   capital?: Id;
   resources: Record<Id, number>;
   /** Last computed monthly balance per resource (for the top bar). */

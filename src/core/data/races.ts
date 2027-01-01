@@ -1,5 +1,5 @@
 import type { BonusTarget, ResearchEffect, ResearchPoints, TechnologyDef } from "./research";
-import type { BuildingDef, CompanyDef, ContentDef, Id, PointOfInterestDef, ResourceBag, ResourceDef, ScenarioDef } from "./types";
+import type { FactionDef, BuildingDef, CompanyDef, ContentDef, Id, PointOfInterestDef, ResourceBag, ResourceDef, ScenarioDef } from "./types";
 import type { LeaderCandidate } from "../sim/leaders";
 
 /**
@@ -364,6 +364,27 @@ export function canonicalBuilding(content: ContentDef, id: Id): Id {
 export function raceBuildings(content: ContentDef, race: Id): BuildingDef[] {
   const replaced = new Set(content.buildings.filter((b) => b.race === race && b.counterpart).map((b) => b.counterpart));
   return content.buildings.filter((b) => b.race ? b.race === race : !replaced.has(b.id));
+}
+
+/** A realm moved to one of its start places; it is named after the place. */
+export function startingAt(faction: FactionDef, region: Id): FactionDef {
+  const choice = faction.startChoices?.find((c) => c.region === region);
+  return choice ? { ...faction, name: choice.name, adjective: choice.name, capital: choice.region, regions: [choice.region], harbor: choice.harbor } : faction;
+}
+
+/**
+ * A new campaign's starts: the player's realm where they chose, every computer realm at a place
+ * drawn from its own list.
+ */
+export function rollStarts(scenario: ScenarioDef, player: Id, chosen: Id | undefined, random: () => number): ScenarioDef {
+  return {
+    ...scenario,
+    factions: scenario.factions.map((f) => {
+      if (!f.startChoices) return f;
+      if (f.id === player) return startingAt(f, chosen ?? f.capital);
+      return startingAt(f, f.startChoices[Math.min(f.startChoices.length - 1, Math.floor(random() * f.startChoices.length))].region);
+    }),
+  };
 }
 
 /** The scenario as seen by a player who picked this realm: the one it was written for joins the AI. */

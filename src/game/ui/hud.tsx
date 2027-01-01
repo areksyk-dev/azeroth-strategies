@@ -482,7 +482,7 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
             const f = data.scenario.factions.find((x) => x.id === fid)!;
             const n = Object.values(state.cities).filter((c) => c.owner === fid).length;
             return (
-              <button key={fid} className="ol-row" onClick={() => onFocus(engineCapital(data, f.capital))}>
+              <button key={fid} className="ol-row" onClick={() => onFocus(engine.capitalCity(f.id)!)}>
                 <span>
                   <span className="chip" style={{ background: f.color }} /> {f.name}
                 </span>
@@ -497,9 +497,6 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
 }
 
 /** The main town of a subregion (where a faction's capital is). */
-function engineCapital(data: GameData, region: Id): Id {
-  return regionCenter(data.world, region)?.id ?? region;
-}
 
 export function MapModes({ mode, onMode, fog, onFog }: { mode: MapMode; onMode: (m: MapMode) => void; fog: boolean; onFog: (on: boolean) => void }) {
   const modes: { id: MapMode; name: string; icon: string }[] = [

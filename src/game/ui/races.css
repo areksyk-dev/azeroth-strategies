@@ -176,3 +176,14 @@ span.start-crest { overflow: hidden; }
 .totem-circle span[data-felt="true"] { opacity: 1; background: var(--element); }
 .totem-circle[data-full="true"] b { color: #ffdf8c; }
 @media (max-width: 900px) { .meter-now { grid-template-columns: minmax(0, 1fr); } .deed-list ul { columns: 1; } }
+
+/* Where the chosen race begins. */
+.start-places { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: min(100%, 1100px); }
+.start-places h2 { flex-basis: 100%; margin: 0; text-align: center; font-size: 18px; font-weight: normal; color: #ffdfa8; }
+.start-place { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; gap: 2px 10px; flex: 1 1 220px; max-width: 270px; padding: 8px 12px; text-align: left; font: inherit; color: #ecdab4; cursor: pointer; }
+.start-place > span:last-child { grid-column: 1 / -1; font-size: 13px; }
+.start-place[aria-checked="true"] { outline: 3px solid #ffcf73; outline-offset: 2px; }
+.start-difficulty { font-size: 12px; text-transform: uppercase; }
+.start-difficulty[data-level="łatwy"] { color: #7fdc8f; }
+.start-difficulty[data-level="średni"] { color: #e8c64a; }
+.start-difficulty[data-level="trudny"] { color: #f08564; }
