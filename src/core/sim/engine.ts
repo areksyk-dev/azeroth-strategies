@@ -129,7 +129,7 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
   for (const f of scenario.factions) {
     const resources: Record<Id, number> = {};
     for (const res of content.resources) resources[res.id] = f.resources[res.id] ?? engine.races.of(f.id)?.start?.[res.id] ?? 0;
-    factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [], leaders: [] };
+    factions[f.id] = { id: f.id, resources, income: {}, surveyed: [], projects: [], leaders: [], ...(f.startChoices ? { capital: f.capital } : {}) };
     // A faction starts holding the main town of each of its starting subregions, fully built.
     // A nomadic faction holds nothing: it lives in its camp (set up by the wilds) and only raids.
     // So does a neutral enclave: it lives in a town that belongs to someone else, or to nobody.

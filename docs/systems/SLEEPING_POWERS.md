@@ -1,4 +1,4 @@
-# Śpiące potęgi i starty w osadach (etap 1)
+# Śpiące potęgi i starty w osadach
 
 Dane: `public/data/scenarios/azeroth.json` (`starts`, `powers`). Logika: `raisePower` w `src/core/sim/engine.ts`.
 
@@ -7,6 +7,10 @@ Nowa kampania na wspólnej mapie: państwa ras zaczynają w jednej osadzie, a da
 ## Starty (`starts`)
 
 Goldshire, Kharanos, Razor Hill, Bloodhoof (z masztem dla sterowca), Brill, Falconwing, Dolanaar, Azure Watch. Wpis nadpisuje nazwę, stolicę, podkrainy i port frakcji.
+
+## Wybór startu (etap 2)
+
+`starts.<frakcja>.startChoices` to lista miejsc (pierwsze jest domyślne): podkraina, nazwa, trudność, opis i ewentualna przystań. Gracz wybiera na ekranie startowym (`?start=<podkraina>`), a komputer losuje ze swojej listy przy nowej kampanii (`rollStarts` w `src/core/data/races.ts`). Wybrane miejsce trzyma `FactionState.capital`, więc zapis go pamięta.
 
 ## Potęga (`powers`, `FactionDef.sleeping`)
 
@@ -33,4 +37,4 @@ Kampania zapisana wcześniej toczy się po staremu: potęgi nie mają w niej mia
 
 ## Jeszcze nie ma
 
-Wyjątkowych jednostek, wyboru z kilku startów, zaufania, zadań, żądań, dziedzictwa i przebudzeń.
+Wyjątkowych jednostek, zaufania, zadań, żądań, dziedzictwa i przebudzeń.

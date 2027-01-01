@@ -431,11 +431,22 @@ export interface FactionDef {
    * A sleeping power: developed and heavily armed from the first day, but it neither grows, settles, researches
    * nor starts anything. Its armies stand in its capital. `heir` is the young realm of the same people.
    */
+  /** Places this realm may begin in; the first is the default. */
+  startChoices?: StartChoice[];
   sleeping?: { armies: number; companies: Id[]; level: 1 | 2 | 3 | 4 | 5; heir?: Id;
     /** What the power sends its heir every month while it holds its capital. */
     allowance?: ResourceBag };
   /** Lore profile in content/diplomacy.json (bloc, ideology, traits). */
   profile?: Id;
+}
+
+export interface StartChoice {
+  /** Capital subregion of this start. */
+  region: Id;
+  name: string;
+  difficulty: "łatwy" | "średni" | "trudny";
+  blurb: string;
+  harbor?: FactionDef["harbor"];
 }
 
 export interface ScenarioDef {

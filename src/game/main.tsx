@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { playAs } from "../core/data/races";
+import { playAs, rollStarts } from "../core/data/races";
 import type { GameData } from "../core/data/types";
 import type { SaveFile } from "../core/sim/save";
 import { loadGameData } from "../shared/loadData";
@@ -26,10 +26,11 @@ function Game({ data: loaded }: { data: GameData }) {
   const [choosing, setChoosing] = useState(!params.has("realm") && params.get("world") !== "editor" && !location.hash && playableSeats(loaded).length > 1);
   const stored = useMemo(() => storedSave(loaded.world.id), [loaded]);
   if (!choosing) return <App data={data} save={save} />;
-  const start = (faction: string) => {
+  const start = (faction: string, place?: string) => {
     params.set("realm", faction);
+    if (place) params.set("start", place); else params.delete("start");
     history.replaceState(null, "", `?${params}`);
-    setData({ ...loaded, scenario: playAs(loaded.scenario, faction) });
+    setData({ ...loaded, scenario: rollStarts(playAs(loaded.scenario, faction), faction, place, Math.random) });
     setChoosing(false);
   };
   return <StartScreen data={loaded} onStart={start} onContinue={stored && (() => {

@@ -53,9 +53,12 @@ function Chips({ items }: { items: { text: string }[] }) {
 }
 
 /** "Wybierz rasę": the first thing a new campaign asks. */
-export function StartScreen({ data, onStart, onContinue }: { data: GameData; onStart: (faction: string) => void; onContinue?: () => void }) {
+export function StartScreen({ data, onStart, onContinue }: { data: GameData; onStart: (faction: string, place?: string) => void; onContinue?: () => void }) {
   const seats = playableSeats(data);
   const [chosen, setChosen] = useState(seats[0]?.faction.id);
+  const [places, setPlaces] = useState<Record<string, string>>({});
+  const seat = seats.find((s) => s.faction.id === chosen)?.faction;
+  const placeOf = (faction: FactionDef) => places[faction.id] ?? faction.capital;
   return <main className="start-screen">
     <header><h1>Wybierz rasę</h1><p>Każda ma własne budynki, wojska, bohaterów i badania. W trakcie kampanii nie można jej zmienić.</p></header>
     <div className="start-races" role="radiogroup" aria-label="Rasa">
@@ -64,12 +67,12 @@ export function StartScreen({ data, onStart, onContinue }: { data: GameData; onS
         const terrain = race.terrain;
         const lands = (ids: string[]) => ids.map((id) => data.content.terrains.find((t) => t.id === id)?.name.toLocaleLowerCase("pl") ?? id).join(", ");
         return <button type="button" role="radio" aria-checked={chosen === faction.id} className="start-race wframe" key={race.id}
-          style={{ "--race": race.color } as CSSProperties} onClick={() => setChosen(faction.id)} onDoubleClick={() => onStart(faction.id)}>
+          style={{ "--race": race.color } as CSSProperties} onClick={() => setChosen(faction.id)} onDoubleClick={() => onStart(faction.id, faction.startChoices && placeOf(faction))}>
           <span className="start-banner">
             <Crest race={race} />
             <span className="start-title">
               <span className="start-race-name">{race.name}</span>
-              <span className="start-race-seat">{faction.name} · początek: {data.world.settlements.find((s) => s.region === faction.capital)?.name}</span>
+              <span className="start-race-seat">{faction.name} · początek: {data.world.settlements.find((s) => s.region === placeOf(faction))?.name}</span>
             </span>
             {chosen === faction.id && <span className="start-chosen">Wybrana</span>}
           </span>
@@ -86,8 +89,15 @@ export function StartScreen({ data, onStart, onContinue }: { data: GameData; onS
         </button>;
       })}
     </div>
+    {seat?.startChoices && <div className="start-places" role="radiogroup" aria-label="Miejsce startu">
+      <h2>Gdzie zaczynasz?</h2>
+      {seat.startChoices.map((c) => <button type="button" role="radio" aria-checked={placeOf(seat) === c.region} className="start-place wframe" key={c.region}
+        onClick={() => setPlaces({ ...places, [seat.id]: c.region })}>
+        <b>{c.name}</b><span className="start-difficulty" data-level={c.difficulty}>{c.difficulty}</span><span>{c.blurb}</span>
+      </button>)}
+    </div>}
     <footer>
-      <button type="button" className="btn start-go" disabled={!chosen} onClick={() => chosen && onStart(chosen)}><Icon name="flag" size={17} /> Rozpocznij kampanię</button>
+      <button type="button" className="btn start-go" disabled={!chosen} onClick={() => seat && onStart(seat.id, seat.startChoices && placeOf(seat))}><Icon name="flag" size={17} /> Rozpocznij kampanię</button>
       {onContinue && <button type="button" className="btn" onClick={onContinue}>Wczytaj ostatni szybki zapis</button>}
     </footer>
   </main>;
