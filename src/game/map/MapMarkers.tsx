@@ -222,6 +222,8 @@ export function MapMarkers({ data, state, engine, visible, onOutpost }: Props) {
       ctx.font = `${Math.round(THREE.MathUtils.clamp(11 + zoom * 16, 13, 22))}px ${FONT}`;
       ctx.letterSpacing = "2px";
       for (const land of lands) {
+        // Nothing is written over the dark.
+        if (!land.cities.some((c) => visible.has(c))) continue;
         const at = project(land.pos);
         if (!at) continue;
         const w = ctx.measureText(land.name).width, box: [number, number, number, number] = [at[0] - w / 2 - 6, at[1] - 12, w + 12, 24];
@@ -233,7 +235,7 @@ export function MapMarkers({ data, state, engine, visible, onOutpost }: Props) {
     }
 
     const shown = places.flatMap((place) => {
-      const at = project(place.s.pos);
+      const at = visible.has(place.s.id) ? project(place.s.pos) : null;
       if (!at) return [];
       const cs = state.cities[place.s.id];
       // Who holds a place out of sight is not known.

@@ -57,8 +57,8 @@ export function Course({ path, color, height }: { path: Vec2[]; color: string; h
     if (near.current) near.current.visible = !high;
     if (far.current) far.current.visible = high;
   });
-  return <>{([[near, fine], [far, broad]] as const).map(([ref, geometry], i) => <mesh key={i} ref={ref} geometry={geometry} renderOrder={8}>
-    <meshBasicMaterial color={color} transparent opacity={0.8} side={THREE.DoubleSide} depthWrite={false} />
+  return <>{([[near, fine], [far, broad]] as const).map(([ref, geometry], i) => <mesh key={i} ref={ref} geometry={geometry} renderOrder={16}>
+    <meshBasicMaterial color={color} transparent opacity={0.8} side={THREE.DoubleSide} depthTest={false} depthWrite={false} />
   </mesh>)}</>;
 }
 
@@ -85,9 +85,9 @@ function Sailer({ tick, sailing, own, color, height, dayFraction, onOpen }: { ti
   };
   return <>
     {own && <Course path={sailing.path} color="#ffe7a3" height={height} />}
-    {sailing.target && <mesh ref={aim} position={[sailing.target[0], height + 0.4, sailing.target[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={8}>
+    {sailing.target && <mesh ref={aim} position={[sailing.target[0], height + 0.4, sailing.target[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={16}>
       <ringGeometry args={[7, 9, 28]} />
-      <meshBasicMaterial color="#ffe7a3" side={THREE.DoubleSide} transparent opacity={0.9} depthWrite={false} />
+      <meshBasicMaterial color="#ffe7a3" side={THREE.DoubleSide} transparent opacity={0.9} depthTest={false} depthWrite={false} />
     </mesh>}
     <group ref={ref} onClick={click}>
       <mesh position={[0, 0, (size / badge.aspect - size) / 2]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={21}>
