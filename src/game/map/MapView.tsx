@@ -137,6 +137,15 @@ export function MapView(props: Props) {
   const visible = useMemo(() => props.fog ? sightCities(graph, props.state, props.state.player)
     : new Set(props.data.world.settlements.map((s) => s.id)), [props.fog, props.data.world, props.state, graph]);
   const ctx = useMemo(() => ({ graph, seen: visible, cells, cityRegion }), [graph, visible, cells, cityRegion]);
+  // Own fleets light up the water around them (in coarse steps, so the fog is not repainted daily).
+  const ships = useMemo(() => {
+    const me = props.state.player, { naval } = props.engine;
+    const afloat = [
+      ...(props.state.naval?.voyages ?? []).filter((v) => v.faction === me).map((v) => naval.position(v)),
+      ...(props.state.naval?.ferries ?? []).filter((x) => x.faction === me).map((x) => pointAlong(x.path, 1 - x.daysLeft / Math.max(1, x.daysTotal))),
+    ];
+    return afloat.map(([x, z]): Vec2 => [Math.round(x / 40) * 40, Math.round(z / 40) * 40]);
+  }, [props.state, props.engine]);
   const region = props.data.world.regions.find((entry) => entry.id === props.regional);
   const origin = originOf(props.data.world);
   // On the joined map the camera starts over the player's own capital.
@@ -211,7 +220,7 @@ export function MapView(props: Props) {
           {props.selectedCity && <Selection data={props.data} id={props.selectedCity} />}
           <Settlements data={props.data} state={props.state} pencil={pencil} />
           <FactionBorders data={props.data} state={props.state} cells={cells} visible={visible} height={H.road + 1.2} />
-          {props.fog && <FogOfWar cells={cells} visible={visible} height={H.road + .9} />}
+          {props.fog && <FogOfWar cells={cells} visible={visible} ships={ships} origin={origin} size={[w, h]} height={H.road + .9} />}
           <MapMarkers data={props.data} state={props.state} engine={props.engine} visible={visible} onOutpost={props.onOutpost} />
           <WildMarkers data={props.data} state={props.state} seen={visible} />
           <Portals data={props.data} state={props.state} engine={props.engine} seen={seen} selected={props.selectedCity ?? null} selectedUnits={props.selectedUnits} />

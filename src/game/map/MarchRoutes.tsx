@@ -45,11 +45,11 @@ export function MarchRoutes({ routes, height, regional = false }: {
   useEffect(() => () => meshes.forEach(({ geometry, arrows }) => { geometry.dispose(); arrows.dispose(); }), [meshes]);
   return <group name="march-routes">
     {meshes.map(({ unit, geometry, arrows, color, destination }) => <group key={unit}>
-      <mesh geometry={geometry}><meshBasicMaterial color={color} side={DoubleSide} transparent opacity={0.78} depthWrite={false} /></mesh>
-      <mesh geometry={arrows}><meshBasicMaterial color={color} side={DoubleSide} /></mesh>
-      {destination && <mesh position={[destination[0], height(...destination) + 0.3, destination[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh geometry={geometry} renderOrder={16}><meshBasicMaterial color={color} side={DoubleSide} transparent opacity={0.78} depthTest={regional} depthWrite={false} /></mesh>
+      <mesh geometry={arrows} renderOrder={16.1}><meshBasicMaterial color={color} side={DoubleSide} transparent depthTest={regional} /></mesh>
+      {destination && <mesh position={[destination[0], height(...destination) + 0.3, destination[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={16.2}>
         <ringGeometry args={regional ? [4, 5, 24] : [9, 12, 24]} />
-        <meshBasicMaterial color={color} side={DoubleSide} />
+        <meshBasicMaterial color={color} side={DoubleSide} transparent depthTest={regional} />
       </mesh>}
     </group>)}
   </group>;
