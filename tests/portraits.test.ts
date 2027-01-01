@@ -30,7 +30,8 @@ it("uses the illustration for the troop type with the most soldiers", () => {
 });
 
 it("gives all five levels of every company unique names and illustrations", () => {
-  const companies = testData().content.companies ?? [];
+  // The guards of the sleeping powers borrow the figures of ordinary companies.
+  const companies = (testData().content.companies ?? []).filter((company) => !company.id.startsWith("pw_"));
   const portraits = companies.flatMap((company) => companyLevels.map((level) =>
     renderToStaticMarkup(createElement(CompanyPortrait, { company: companyProfile(company, level) })),
   ));

@@ -257,7 +257,7 @@ export function CityPanel({ data, engine, city, onCommand, onClose, onRegion, on
   return (
     <aside className="city-panel" aria-label={`Zarządzanie osadą ${place.name}`}>
       <header className="city-banner">
-        {["dwarf", "orc", "tauren"].includes(races.id(player)) ? <RaceTownScene race={races.id(player)} capital={place.kind === "capital"} /> : <CityArt scene={banner} />}
+        {["dwarf", "orc", "tauren", "troll"].includes(races.id(player)) ? <RaceTownScene race={races.id(player)} capital={place.kind === "capital"} /> : <CityArt scene={banner} />}
         <div className="city-banner-shade" />
         <button type="button" className="city-icon-button city-close" onClick={onClose} aria-label="Zamknij zarządzanie miastem"><Icon name="close" /></button>
         <div className="city-banner-content">

@@ -8,6 +8,7 @@ import { nextRandom, type CommandResult, type Engine } from "./engine";
 import { leaderBonus } from "./leaders";
 import { EstateSystem, type EstateCommand } from "./estates";
 import { EarthSystem, type EarthCommand } from "./earth";
+import { LoaSystem, type LoaCommand } from "./loa";
 import { WarpathSystem, type WarpathCommand } from "./warpath";
 import type { Workplace } from "./pop";
 import { addBag, canAfford, type CityState, type DeepState, type FactionState, type Project } from "./state";
@@ -19,7 +20,8 @@ export type RaceCommand =
   | { type: "leadClan"; faction: Id; clan: Id }
   | EstateCommand
   | WarpathCommand
-  | EarthCommand;
+  | EarthCommand
+  | LoaCommand;
 
 /** Anything that waits for a decision: what stirs in the deeps, a petition of the estates, a matter of the whole realm. */
 type Question = { id: Id; title: string; text: string; options: DeepOptionDef[] };
@@ -61,11 +63,13 @@ export class RaceSystem {
   readonly estates: EstateSystem;
   readonly warpath: WarpathSystem;
   readonly earth: EarthSystem;
+  readonly loa: LoaSystem;
 
   constructor(private readonly engine: Engine) {
     this.estates = new EstateSystem(engine);
     this.warpath = new WarpathSystem(engine);
     this.earth = new EarthSystem(engine);
+    this.loa = new LoaSystem(engine);
   }
 
   private get content() {
@@ -109,7 +113,7 @@ export class RaceSystem {
   private sets(faction: Id): { name: string; bonuses: RaceBonus[] }[] {
     const race = this.of(faction);
     const clan = this.clan(faction);
-    return race ? [...race.traits, ...(clan ? [clan] : []), ...this.estates.sets(faction), ...this.warpath.sets(faction), ...this.earth.sets(faction)] : [];
+    return race ? [...race.traits, ...(clan ? [clan] : []), ...this.estates.sets(faction), ...this.warpath.sets(faction), ...this.earth.sets(faction), ...this.loa.sets(faction)] : [];
   }
 
   bonus(faction: Id, target: BonusTarget): number {
@@ -269,7 +273,7 @@ export class RaceSystem {
 
   event(faction: Id, id: Id): Question | undefined {
     return this.of(faction)?.deeps?.events.find((ev) => ev.id === id) ?? this.estates.petition(faction, id)
-      ?? this.warpath.event(faction, id) ?? this.earth.event(faction, id);
+      ?? this.warpath.event(faction, id) ?? this.earth.event(faction, id) ?? this.loa.def(faction)?.events.list.find((ev) => ev.id === id);
   }
 
   monthly(faction: Id) {
@@ -279,6 +283,7 @@ export class RaceSystem {
       this.estates.monthly(f);
       this.warpath.monthly(f);
       this.earth.monthly(f);
+      this.loa.monthly(f);
     }
     const def = this.of(faction)?.deeps;
     if (!f || !def) return;
@@ -399,6 +404,8 @@ export class RaceSystem {
         return this.warpath.addTrophy(f, fx.trophy);
       case "harmony":
         return this.earth.shift(f, fx.amount);
+      case "loaFavor":
+        return this.loa.shift(f, fx.amount);
       case "collapse":
         if (!cs.deep) return [];
         if (--cs.deep.level <= 0) delete cs.deep;
@@ -425,6 +432,10 @@ export class RaceSystem {
       case "wayOfLife":
       case "raiseTotem":
         return this.earth.apply(cmd);
+      case "chooseLoa":
+      case "offerLoa":
+      case "voodoo":
+        return this.loa.apply(cmd);
     }
     if (cmd.type === "deepen") {
       const r = this.canDelve(cmd.faction, cmd.city, cmd.unit);
@@ -479,6 +490,7 @@ export class RaceSystem {
     this.estates.aiTurn(faction);
     this.warpath.aiTurn(faction);
     this.earth.aiTurn(faction);
+    this.loa.aiTurn(faction);
     if (!race?.deeps) return false;
     for (const city of e.owned(faction)) {
       const deep = this.deep(city);

@@ -138,6 +138,7 @@ export interface FactionState {
   warpath?: WarpathState;
   /** Harmony, way of life and rites (races bound to the earth). */
   earth?: EarthState;
+  loa?: LoaState;
 }
 
 export interface ActiveModifier {
@@ -285,6 +286,15 @@ export interface EarthState {
   repeat?: boolean;
   /** Per season, the number of the month it was last celebrated in. */
   held?: Record<number, number>;
+  quiet?: number;
+  seen?: Id[];
+}
+
+/** The trolls' standing with their loa: favour 0..100, the patron, months until the next offering. */
+export interface LoaState {
+  favor: number;
+  patron?: Id;
+  wait?: number;
   quiet?: number;
   seen?: Id[];
 }
