@@ -203,6 +203,9 @@ export const ATTITUDE_NAMES: Record<Attitude, string> = {
 };
 
 const BIG = 1000;
+/** What a sleeping power will sign: talk and trade, never a bond that wakes it. */
+const AWAKE_ONLY_TREATIES = new Set<TreatyKind>(["embassy", "tradeAgreement", "nonAggression"]);
+const SLEEPING = "Śpiąca potęga nie wiąże się sojuszami ani hołdem.";
 const NEUTRAL = "To neutralna enklawa: nie zawiera sojuszy, nie bierze stron i nikt z nią nie walczy.";
 const MAX_TRUST = 100;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -1026,6 +1029,7 @@ export class DiplomacySystem {
     if (inverse && t.shape !== "directed") return { ok: false, reason: "Tego układu nie da się odwrócić." };
     if (f === target || !this.engine.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
     for (const x of [f, target]) if (this.enclave(x) && !this.engine.enclaves.def(x)?.treaties.includes(kind)) return { ok: false, reason: NEUTRAL };
+    if ((this.engine.sleeping(f) || this.engine.sleeping(target)) && !AWAKE_ONLY_TREATIES.has(kind)) return { ok: false, reason: SLEEPING };
     const lord = this.overlordOf(f);
     if (lord && lord !== target && !this.subjectTerms(this.subjectPact(f)!.kind).ownTreaties) return { ok: false, reason: `Polityką zagraniczną kieruje nasz senior: ${this.name(lord)}.` };
     const theirLord = this.overlordOf(target);

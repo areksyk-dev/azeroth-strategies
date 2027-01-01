@@ -8,12 +8,13 @@ import { remainingRoute, unitPos } from "../src/core/geo/unitPos";
 import { Engine } from "../src/core/sim/engine";
 import { fromSave, stateHash, toSave } from "../src/core/sim/save";
 import type { Unit } from "../src/core/sim/state";
+import { capitalStarts } from "./capitalStarts";
 
 const load = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const TECH = "magic.portal_attunement", HOME = "s_stormwind", FAR = "s_theramore_isle", KEEP = "portal_keep";
 let data: GameData;
 beforeAll(async () => {
-  const campaign = await readCampaign("azeroth", (async (p: string) => load(p)) as never);
+  const campaign = await readCampaign("azeroth", (async (p: string) => p === "scenarios/azeroth.json" ? capitalStarts(load(p)) : load(p)) as never);
   const content = load<ContentDef>("content/base.json");
   Object.assign(content, {
     wilds: load("content/wilds.json"), delves: load("content/delves.json"), spoils: load("content/spoils.json"), diplomacy: load("content/diplomacy.json"), raids: load("content/raids.json"),

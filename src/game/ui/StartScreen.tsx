@@ -69,7 +69,7 @@ export function StartScreen({ data, onStart, onContinue }: { data: GameData; onS
             <Crest race={race} />
             <span className="start-title">
               <span className="start-race-name">{race.name}</span>
-              <span className="start-race-seat">{faction.name} · stolica {data.world.settlements.find((s) => s.region === faction.capital)?.name}</span>
+              <span className="start-race-seat">{faction.name} · początek: {data.world.settlements.find((s) => s.region === faction.capital)?.name}</span>
             </span>
             {chosen === faction.id && <span className="start-chosen">Wybrana</span>}
           </span>

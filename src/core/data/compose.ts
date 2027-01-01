@@ -24,6 +24,10 @@ export interface ComposedWorldFile {
 /** A scenario that joins the starting situations of several others (scenarios/azeroth.json). */
 export interface ComposedScenarioFile extends Omit<ScenarioDef, "factions"> {
   parts: Id[];
+  /** Where realms begin in this campaign instead of where their own continent's file puts them. */
+  starts?: Record<Id, Partial<FactionDef>>;
+  /** Sleeping powers holding the old capitals (see FactionDef.sleeping). */
+  powers?: FactionDef[];
 }
 
 export const isComposedWorld = (raw: unknown): raw is ComposedWorldFile => Array.isArray((raw as ComposedWorldFile)?.parts);
@@ -55,10 +59,12 @@ export function composeWorld(file: ComposedWorldFile, raw: Record<Id, unknown>):
 }
 
 export function composeScenario(file: ComposedScenarioFile, parts: ScenarioDef[]): ScenarioDef {
-  const { parts: _parts, ...rest } = file;
+  const { parts: _parts, starts, powers, ...rest } = file;
   // Each part was made with its own player's realm standing idle; here the realms the player does not pick lead themselves.
-  const factions: FactionDef[] = parts.flatMap((p) => p.factions).map((f) => (f.playable && f.ai === "none" ? { ...f, ai: "expander" } : f));
-  return { ...rest, factions };
+  const factions: FactionDef[] = parts.flatMap((p) => p.factions).map((f) => (f.playable && f.ai === "none" ? { ...f, ai: "expander" as const } : f))
+    // A start replaces the realm's harbour too: a village has none unless the start names one.
+    .map((f) => (starts?.[f.id] ? { ...f, harbor: undefined, ...starts[f.id] } : f));
+  return { ...rest, factions: [...factions, ...(powers ?? [])] };
 }
 
 /** Reads a scenario and its world through `get`, joining their parts where a file names some. */

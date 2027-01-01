@@ -107,6 +107,8 @@ describe("the whole game together", () => {
 
   it("dwarves wake their portal and march through it to a friend's one over the sea", async () => {
     const e = Engine.newGame(await load("f_ironforge")), me = "f_ironforge", keep = "portal_keep", far = "s_theramore_isle";
+    // A young realm starts in Kharanos; here the dwarves already hold Ironforge again.
+    e.state.cities.s_ironforge = { ...e.state.cities.s_ironforge, owner: me };
     e.state.factions[me].research!.completed.push("magic.portal_attunement");
     Object.assign(e.state.factions[me].resources, { gold: 999, stone: 999, mana: 999 });
     expect(e.canBuild(me, "s_ironforge", keep)).toEqual({ ok: true });
