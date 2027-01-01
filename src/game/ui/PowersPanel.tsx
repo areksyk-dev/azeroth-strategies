@@ -24,11 +24,20 @@ export function PowersPanel({ data, engine, onCommand, onClose }: { data: GameDa
     return <button type="button" className="btn" disabled={!check.ok} title={check.reason}
       onClick={() => onCommand({ type: "power", faction: engine.state.player, power: id, act })}>{label}</button>;
   };
+  const woken = engine.awakening.awake(id), titans = engine.awakening.titanWar();
   return <RailWindow className="leadership-panel powers-panel" label="Śpiące potęgi" icon="castle" heading="Potęgi" closeLabel="Zamknij potęgi"
     rail={known.map((f) => ({ id: f, title: faction(f).name, color: faction(f).color, note: `Zaufanie ${engine.powers.peek(f).trust}`, progress: engine.powers.peek(f).trust / 100, attention: !!engine.powers.peek(f).demand }))}
-    chosen={id} onChoose={setChosen} title={faction(id).name} sub="Śpiąca potęga: sama niczego nie zaczyna." color={faction(id).color}
+    chosen={id} onChoose={setChosen} title={faction(id).name} sub={woken ? `Przebudzona w roku ${woken.since}.` : "Śpiąca potęga: sama niczego nie zaczyna."} color={faction(id).color}
     stats={[{ label: "Zaufanie", value: state.trust }, { label: "Armie", value: armies.length }, { label: "Moc", value: armies.reduce((a, u) => a + engine.armyPower(u), 0) }]}
     onClose={onClose}>
+    {woken?.choice !== undefined && <Module title="Ultimatum" wide>
+      <p>Przebudzili się i chcą wiedzieć, po czyjej stronie stoimy. Zostało miesięcy: {woken.choice}. Milczenie to opór.</p>
+      {button("submit", "Zostań ich wasalem")} {button("tribute", "Neutralność za daninę")} {button("resist", "Stawiamy opór (wojna)")}
+    </Module>}
+    {titans && engine.diplomacy.sideOf(titans, id) && <Module title="Wojna tytanów" wide>
+      <p>{titans.attackers.map((f) => engine.diplomacy.name(f)).join(", ")} przeciw {titans.defenders.map((f) => engine.diplomacy.name(f)).join(", ")}.</p>
+      {button("side", "Stań po ich stronie")}
+    </Module>}
     {state.demand && <Module title="Żądanie" wide>
       <p>{state.demand.kind === "tribute" ? `Chcą daniny: ${state.demand.gold} złota.` : `Chcą, byśmy opuścili ${engine.cityById.get(state.demand.city!)?.name}.`} Zostało miesięcy: {state.demand.months}.</p>
       {button("pay", state.demand.kind === "tribute" ? "Zapłać" : "Opuść osadę")} {button("refuse", "Odmów (przyjdzie wyprawa karna)")}

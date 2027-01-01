@@ -424,7 +424,7 @@ export class WarSystem {
     if (!u.companies.length) {
       e.state.units = e.state.units.filter((x) => x !== u);
       const c = e.cityById.get(u.at);
-      if (e.sleeping(u.faction) && e.diplomacy.atWar(e.state.player, u.faction)) e.powers.broken(u.faction);
+      if (e.scenario.factions.some((x) => x.id === u.faction && x.sleeping) && e.diplomacy.atWar(e.state.player, u.faction)) e.powers.broken(u.faction);
       e.log(u.faction, `${u.name} została rozbita${c ? ` pod ${c.name}` : ""}.`, c?.region);
     }
   }

@@ -29,6 +29,7 @@ import { RaidSystem, type RaidCommand } from "./raids";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
 import { TradeSystem, type TradeAct } from "./trade";
 import { DEFAULT_ENCLAVES, EnclaveSystem, type EnclaveAct } from "./enclaves";
+import { AwakeningSystem } from "./awakening";
 import { PowerSystem, type PowerCommand } from "./powers";
 import type { Placement } from "../battle/sim";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Leader, type Project, type Unit } from "./state";
@@ -264,6 +265,7 @@ export class Engine {
   /** Neutral enclaves and their mercenaries (docs/systems/ENCLAVES.md). */
   readonly enclaves: EnclaveSystem;
   readonly powers: PowerSystem;
+  readonly awakening: AwakeningSystem;
   /** Traits, building sets, the deeps and the clan moot (docs/systems/DWARVES.md). */
   readonly races: RaceSystem;
   /** Crossed and closed borders. */
@@ -304,6 +306,7 @@ export class Engine {
     this.trade = new TradeSystem(this);
     this.enclaves = new EnclaveSystem(this);
     this.powers = new PowerSystem(this);
+    this.awakening = new AwakeningSystem(this);
     this.portals = new PortalSystem(this);
     this.raids = new RaidSystem(this);
     this.delves = new DelveSystem(this);
@@ -339,6 +342,7 @@ export class Engine {
   aiOf(faction: Id) {
     const def = this.scenario.factions.find((f) => f.id === faction);
     if (!def || faction === this.state.player) return "none";
+    if (this.state.awakening?.awake[faction]) return "expander";
     return def.ai === "none" && def.id === (this.scenario.originalPlayer ?? this.scenario.playerFaction) ? "expander" : def.ai;
   }
 
@@ -368,6 +372,7 @@ export class Engine {
 
   /** A sleeping power: it holds its ground and does nothing else (FactionDef.sleeping). */
   sleeping(faction: Id) {
+    if (this.state.awakening?.awake[faction]) return undefined;
     return this.scenario.factions.find((f) => f.id === faction)?.sleeping;
   }
 
@@ -1607,7 +1612,8 @@ export class Engine {
     if (Object.keys(deepProduction).length) lines.push({ label: "Wydobycie z Głębi (według obsady)", bag: deepProduction });
     if (Object.keys(charterProduction).length) lines.push({ label: this.races.customName(faction), bag: charterProduction });
     const military = this.militaryCapacity(faction);
-    if (military.used) lines.push({ label: "Utrzymanie armii", bag: { gold: -military.used * (1 - Math.min(MAX_UPKEEP_SAVING, this.bonus(faction, "upkeep"))) } });
+    // A woken power keeps its hosts from old hoards, as it did asleep.
+    if (military.used && !this.state.awakening?.awake[faction]) lines.push({ label: "Utrzymanie armii", bag: { gold: -military.used * (1 - Math.min(MAX_UPKEEP_SAVING, this.bonus(faction, "upkeep"))) } });
     if (military.surcharge > 0) lines.push({
       label: "Przekroczenie limitu wojskowego",
       bag: { gold: -military.used * military.surcharge },
@@ -2256,6 +2262,7 @@ export class Engine {
     this.trade.monthly();
     this.enclaves.monthly();
     this.powers.monthly();
+    this.awakening.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 

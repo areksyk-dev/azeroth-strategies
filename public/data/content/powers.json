@@ -111,6 +111,36 @@
      }
     }
    ]
+  },
+  "awakening": {
+   "notBefore": 60,
+   "hops": 2,
+   "neighbourForce": 0.5,
+   "greatTowns": 10,
+   "weakKin": 0.25,
+   "answer": 6,
+   "hoard": {
+    "gold": 3000,
+    "food": 1500,
+    "wood": 1000,
+    "stone": 1000,
+    "influence": 300
+   },
+   "tribute": {
+    "share": 0.15,
+    "months": 120
+   },
+   "extraArmies": 2,
+   "recruitMonths": 24,
+   "rebuildMonths": 60,
+   "guard": 2,
+   "titans": {
+    "notBefore": 100,
+    "profiles": [
+     "stormwind",
+     "orgrimmar"
+    ]
+   }
   }
  },
  "powers": {
@@ -171,6 +201,10 @@
       "gold": 100
      }
     }
+   ],
+   "wake": [
+    "foreignTown",
+    "strongNeighbour"
    ]
   },
   "ironforge": {
@@ -229,6 +263,9 @@
       "gold": 150
      }
     }
+   ],
+   "wake": [
+    "foreignMines"
    ]
   },
   "orgrimmar": {
@@ -288,6 +325,10 @@
       "gold": 110
      }
     }
+   ],
+   "wake": [
+    "rivalGreat",
+    "weakKin"
    ]
   },
   "thunder_bluff": {
@@ -347,6 +388,9 @@
       "mana": 30
      }
     }
+   ],
+   "wake": [
+    "foreignTown"
    ]
   },
   "undercity": {
@@ -404,6 +448,9 @@
       "gold": 150
      }
     }
+   ],
+   "wake": [
+    "foreignArmy"
    ]
   },
   "silvermoon": {
@@ -463,6 +510,9 @@
       "gold": 140
      }
     }
+   ],
+   "wake": [
+    "foreignArmy"
    ]
   },
   "darnassus": {
@@ -520,6 +570,9 @@
       "influence": 40
      }
     }
+   ],
+   "wake": [
+    "foreignTown"
    ]
   },
   "exodar": {
@@ -579,6 +632,9 @@
       "gold": 130
      }
     }
+   ],
+   "wake": [
+    "demons"
    ]
   }
  }

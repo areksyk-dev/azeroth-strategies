@@ -49,10 +49,22 @@ Liczby w `powers.json` → `rules.succession`.
 - **Podbój** (dowolna potęga): wojnę można wypowiedzieć przy mocy armii co najmniej 1,5× ich. Zajęcie stolicy daje miasto i łupy. Każda rozbita armia potęgi: +60 badań w każdej dziedzinie i 35% szansy na ich wyjątkowy oddział.
 - Komputer nie może wypowiadać wojny potęgom. Wyjątkowych technologii potęg jeszcze nie ma.
 
+## Przebudzenie i wojna tytanów (etap 5)
+
+Logika: `src/core/sim/awakening.ts`, liczby: `powers.json` → `rules.awakening`, powody: `powers.<profil>.wake`.
+
+- Po 60. roku kampanii, gdy potęga trzyma stolicę i w promieniu dwóch dróg: Stormwind (obca osada lub silny sąsiad), Ironforge (obcy przy złożach rudy), Thunder Bluff i Darnassus (obca osada), Undercity i Silvermoon (obca armia), Exodar (demony). Orgrimmar: wrogie mocarstwo z 10 osadami albo słaby lud-dziedzic.
+- Przebudzona potęga dostaje skarbiec, buduje i zakłada osady jak inne państwa, werbuje armię co 2 lata (do dwóch ponad stan), jej armie idą na wrogie miasta. Nie płaci żołdu.
+- Ultimatum na 6 miesięcy: wasalstwo, neutralność za 15% dochodu przez 10 lat albo wojna. Milczenie to opór.
+- Po 100. roku, gdy Stormwind i Orgrimmar nie śpią: wojna tytanów, państwa dołączają według bloków, gracz może wybrać stronę. Neutralni zawierają sojusze zwykłym systemem.
+- Przebudzona potęga bez własnej wojny dołącza do wojny przeciw Pladze.
+- Stracone armie potęg wracają, jedna na 5 lat.
+- Przebudzonej nie da się przejąć dziedzictwem ani przewrotem; żądania ustają.
+
 ## Starsze zapisy
 
 Kampania zapisana wcześniej toczy się po staremu: potęgi nie mają w niej miast ani armii, a `FactionState.capital` trzyma dawną stolicę państwa.
 
 ## Jeszcze nie ma
 
-Przebudzeń.
+Wyjątkowych technologii potęg i dostępu do ich portów.

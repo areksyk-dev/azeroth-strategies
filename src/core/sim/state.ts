@@ -394,6 +394,8 @@ export interface GameState {
   /** Neutral enclaves, by faction. Created on first use. */
   enclaves?: Record<Id, EnclaveState>;
   /** The player's standing with each sleeping power. Created on first use. */
+  /** Powers that have woken, and what came of it. */
+  awakening?: import("./awakening").AwakeningState;
   powers?: Record<Id, import("./powers").PowerState>;
 }
 
