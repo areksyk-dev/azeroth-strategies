@@ -87,6 +87,7 @@ Folder `buildings/`, kwadrat, 768 px. Jeden obraz na budynek wystarczy. Dla pozi
 | `ta_guest_tent.webp` · Namiot gościnny | a wide guest tent with cushions, peace pipe and visitors of many races |
 | `ta_pole_raisers.webp` · Stawiacze pali | tauren raising huge wooden poles and tent frames with ropes |
 | `ta_trail_lodge.webp` · Dom tropicieli | a hunters' and trackers' lodge with maps on bark and trail markers |
+| `ta_district_trade.webp` · Krąg wymiany | a circle of painted trade tents with blankets of grain, hides and pottery |
 | `ta_district_tents.webp` · Krąg namiotów | a ring of tall painted tents and longhouses on green grass |
 | `ta_district_plains.webp` · Wspólne równiny | endless shared plains with herds, gardens and wildflowers |
 | `ta_district_quarry.webp` · Dary ziemi | a modest resource district blending quarry terraces and managed woods |

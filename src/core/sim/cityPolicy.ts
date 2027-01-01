@@ -4,6 +4,7 @@ export const citySpecializations = {
   balanced: { name: "Wszechstronna", district: null, resources: [] },
   agriculture: { name: "Rolnicza", district: "district_farm", resources: ["food"] },
   mining: { name: "Surowcowa", district: "district_mining", resources: ["wood", "ore", "stone"] },
+  trade: { name: "Handlowa", district: "district_trade", resources: ["gold"] },
   administration: { name: "Administracyjna", district: "district_administration", resources: ["influence", "unity", "research_society"] },
   military: { name: "Militarna", district: "district_military", resources: ["manpower", "alloys"] },
   magic: { name: "Magiczna", district: "district_magic", resources: ["mana", "research_magic"] },

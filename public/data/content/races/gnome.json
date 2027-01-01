@@ -325,6 +325,7 @@
       "accepts": ["gn_auto_saw","gn_steam_quarry","gn_drill_mine","gn_arc_furnace","gn_survey_post","gn_coke_oven","gn_glue_still","gn_stone_cutter","gn_cement_kiln","gn_scrap_press","workers_housing","jangolode_assay_office","stormwind_foundry","eastvale_joinery"]
      }
     },
+    {"id": "gn_district_trade", "counterpart": "district_trade", "name": "Kantory wynalazców", "description": "Patenty i gadżety na sprzedaż. Przynosi złoto.", "cost": {"gold": 35, "wood": 20, "stone": 8}, "days": 26, "jobs": 6, "occupation": "merchant", "upkeep": {"gold": 1}, "district": {"output": {"gold": 5}, "buildingSlots": 2, "maxSectors": 8, "accepts": ["gn_gadget_stall", "workers_housing"]}},
     {
      "id": "gn_district_bureau",
      "counterpart": "district_administration",

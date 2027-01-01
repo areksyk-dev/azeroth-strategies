@@ -13,7 +13,7 @@ const atlasRows = {
 const buildingImages = new Map(Object.entries(atlasRows).flatMap(([atlas, buildings]) =>
   buildings.flatMap((id, row) => id ? [[id, { atlas, row, rows: buildings.length }] as const] : [])));
 
-const civicArtwork: Record<string, string> = { town_hall: "embassy", civic_archive: "library", portal_keep: "mage_tower" };
+const civicArtwork: Record<string, string> = { town_hall: "embassy", civic_archive: "library", portal_keep: "mage_tower", district_trade: "market" };
 
 const districtTiles = [
   "district_military", "district_magic", "grain_barn", "windmill",
@@ -29,6 +29,9 @@ export function hasLevelArtwork(id: string) {
 export function BuildingArtwork({ id, level, fallback }: { id: string; level: number; fallback: string }) {
   const race = raceOfId(id);
   if (race && (race !== "human" || racePicture(race, "buildings", id, level))) return <RaceBuildingArt id={id} level={level} />;
+  // A picture dropped into src/game/art/shared/buildings/ replaces the sheet's tile.
+  const own = racePicture("shared", "buildings", id, level);
+  if (own) return <div className="building-art" aria-hidden="true"><div style={{ backgroundImage: `url(${own})`, backgroundSize: "cover", backgroundPosition: "center", aspectRatio: 1 }} /></div>;
   const tile = districtTiles.indexOf(id);
   if (tile >= 0) return <div className="building-art" aria-hidden="true"><div style={{
     backgroundImage: `url(${import.meta.env.BASE_URL}art/city-district-buildings.jpg)`,

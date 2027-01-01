@@ -340,6 +340,7 @@
       "accepts": ["tr_jungle_cutters","tr_stone_pit","tr_shallow_mine","tr_mud_forge","tr_pathfinders","tr_bone_yard","tr_ember_pits","tr_sap_tappers","tr_idol_carvers","tr_clay_pots","workers_housing","jangolode_assay_office","stormwind_foundry","eastvale_joinery"]
      }
     },
+    {"id": "tr_district_trade", "counterpart": "district_trade", "name": "Bazar na pomostach", "description": "Kupcy z wysp i dżungli. Przynosi złoto.", "cost": {"gold": 35, "wood": 20, "stone": 8}, "days": 26, "jobs": 6, "occupation": "merchant", "upkeep": {"gold": 1}, "district": {"output": {"gold": 5}, "buildingSlots": 2, "maxSectors": 8, "accepts": ["tr_barter_dock", "workers_housing"]}},
     {
      "id": "tr_district_council",
      "counterpart": "district_administration",

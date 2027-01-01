@@ -11,6 +11,7 @@ import { assignWorkers, housingOf, startingPop, type Workplace } from "./pop";
 import { seenCities } from "./vision";
 import { ResearchSystem } from "./research";
 import { BASE_ARMY_CAPACITY, companyCommandCost, companyLevels, companyName, companyProfile } from "./companies";
+import { districtRoom, isSpecialization, rawDistrictRoles, secondSpecializationLevel } from "./districtCaps";
 import { citySpecializations, landObstacle, specializationBonus, type CitySpecialization } from "./cityPolicy";
 import { armyPower } from "../battle/profiles";
 import { candidatesFor, initialLeaderBirthYear, leaderBonus, councilSeats, leaderCareer, leaderRank, type CouncilSeat } from "./leaders";
@@ -787,10 +788,9 @@ export class Engine {
     if (this.isCrossroads(city)) return this.content.buildings.filter((b) => b.id === "crossroads_palisade");
     const points = this.pointsOfInterest(faction, city);
     const deposits = this.deposits(city);
-    const terrain = this.world.regions.find((region) => region.id === this.regionOf(city))?.terrain;
     const barracks = this.races.building(faction, "barracks");
     return this.races.buildings(faction).filter((b) => {
-      if (b.district) return !b.district.terrains || b.district.terrains.some((id) => id === terrain);
+      if (b.district) return this.districtMax(city, b.id) > 0;
       if (b.requiresDistrict) return this.districtSectors(city, b.requiresDistrict) > 0;
       if (b.id === barracks && this.districtSectors(city, this.races.building(faction, "district_military")) > 0) return true;
       if (b.recipe || b.housing != null || b.portal) return points.some((p) => p.building === b.id);
@@ -811,6 +811,32 @@ export class Engine {
     return { built, queued, limit };
   }
 
+  /** The most sectors of one district this place has room for. */
+  districtMax(city: Id, district: Id): number {
+    const building = this.content.buildings.find((b) => b.id === district);
+    const place = this.cityById.get(city);
+    if (!building?.district || !place || this.isCrossroads(city)) return 0;
+    const role = this.races.role(district);
+    const terrain = this.world.regions.find((region) => region.id === this.regionOf(city))?.terrain ?? "";
+    const standing = this.districtSectors(city, district);
+    if (role === "district_housing" && !settleable(place)) return standing;
+    if (!rawDistrictRoles.includes(role) && building.district.terrains && !building.district.terrains.includes(terrain)) return standing;
+    return Math.max(standing, districtRoom({ role, building, city, seed: this.scenario.seed, kind: place.kind, terrain, deposits: this.deposits(city) }));
+  }
+
+  /**
+   * The town's specialization slots: which districts hold them (raised or ordered) and how many are open.
+   * Towns of older campaigns may hold more than the slots; they keep them all.
+   */
+  specializations(city: Id): { taken: Id[]; open: number } {
+    const state = this.state.cities[city];
+    const ordered = this.state.factions[state?.owner ?? ""]?.projects
+      .flatMap((p) => p.city === city && p.kind === "building" && !p.level && p.building != null ? [p.building] : []) ?? [];
+    const taken = [...new Set([...state?.buildings ?? [], ...ordered])].filter((id) =>
+      this.content.buildings.some((b) => b.id === id && b.district) && isSpecialization(this.races.role(id)));
+    return { taken, open: (state?.level ?? 0) >= secondSpecializationLevel ? 2 : 1 };
+  }
+
   districtSectors(city: Id, district: Id): number {
     const state = this.state.cities[city];
     return state?.buildings.includes(district) ? state.districtSectors?.[district] ?? 1 : 0;
@@ -820,8 +846,10 @@ export class Engine {
     const district = building.district;
     if (!district?.outputTerrains || !district.output) return district?.output;
     const terrain = this.world.regions.find((region) => region.id === this.regionOf(city))?.terrain ?? "";
-    return Object.fromEntries(Object.entries(district.output).filter(([resource]) =>
-      district.outputTerrains?.[resource]?.includes(terrain) ?? true));
+    const native = Object.entries(district.output).filter(([resource]) => district.outputTerrains?.[resource]?.includes(terrain) ?? true);
+    // Poor ground (open plains, fields) still gives a little timber and stone.
+    return native.length ? Object.fromEntries(native) : Object.fromEntries(Object.entries(district.output)
+      .filter(([resource]) => resource !== "ore").map(([resource, amount]) => [resource, (amount ?? 0) / 2]));
   }
 
   buildingZones(city: Id): BuildingZone[] {
@@ -1139,7 +1167,7 @@ export class Engine {
     if (cs.owner !== faction) return { ok: false, reason: "Najpierw załóż posterunek w tym mieście." };
     if (!this.availableBuildings(faction, city).includes(b)) {
       if (this.isCrossroads(city)) return { ok: false, reason: "Na skrzyżowaniu można budować tylko fortyfikacje." };
-      return { ok: false, reason: b.district ? "Teren nie pozwala na tę dzielnicę."
+      return { ok: false, reason: b.district ? "W tej osadzie nie ma miejsca na tę dzielnicę."
         : b.requiresDistrict ? "Najpierw zbuduj wymaganą dzielnicę."
         : b.portal ? "Nie ma tu portalu." : b.recipe || b.housing != null ? "Tu nie ma punktu dla tej placówki." : "Tu nie ma takiego złoża." };
     }
@@ -1152,6 +1180,9 @@ export class Engine {
       if (this.races.role(b.id) === "district_housing" && this.unsettled(city)) return { ok: false, reason: "Najpierw zasiedl to miejsce karawaną osadników." };
       const { built, queued, limit } = this.districtSlots(city);
       if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
+      const { taken, open } = this.specializations(city);
+      if (isSpecialization(this.races.role(b.id)) && taken.length >= open) return { ok: false, reason: open < 2
+        ? "Drugą specjalizację otwiera wyższy poziom posterunku." : "Obie specjalizacje są zajęte. Rozbierz jedną, aby wybrać inną." };
     } else if (!this.availableZone(city, buildingId, district)) {
       return { ok: false, reason: district === undefined ? "Brak wolnej parceli. Rozwiń dzielnicę." : "Ta dzielnica nie ma wolnej parceli dla tego budynku." };
     }
@@ -1167,7 +1198,7 @@ export class Engine {
     const sectors = this.districtSectors(city, buildingId);
     if (this.ownerOf(city) !== faction || !builderFaction || !building?.district || !sectors)
       return { ok: false, reason: "Najpierw załóż własną dzielnicę." };
-    if (sectors >= (building.district.maxSectors ?? 1)) return { ok: false, reason: "Osiągnięto limit sektorów tej dzielnicy." };
+    if (sectors >= this.districtMax(city, buildingId)) return { ok: false, reason: "Wykorzystano wszystkie miejsca na tę dzielnicę w tej osadzie." };
     const { built, queued, limit } = this.districtSlots(city);
     if (built + queued >= limit) return { ok: false, reason: "Brak wolnych miejsc na dzielnice. Rozbuduj posterunek." };
     if (builderFaction.projects.some((p) => p.city === city && p.kind === "building" && p.building === buildingId))

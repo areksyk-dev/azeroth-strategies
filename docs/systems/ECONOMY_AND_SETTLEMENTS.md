@@ -37,6 +37,16 @@ Domy zwiększają pojemność dopiero po ukończeniu budowy. Gdy frakcja ma doś
 
 ## Zarządzanie miastem
 
+Panel osady jest ułożony jak ekran planety w Stellarisie: obraz z gubernatorem i strzałkami do innych osad, pasek liczb, karta dzielnicy mieszkalnej z parcelami centrum i specjalizacjami (administracyjna, militarna, magiczna, rasowe), obok miesięczna produkcja i zużycie, pod spodem dzielnice handlowa, surowcowa i rolnicza, a budowanie budynków w osobnym oknie po prawej.
+
+### Specjalizacje dzielnicy miejskiej
+
+Centrum osady ma budynki bazowe. Do tego są dwa miejsca na specjalizację (druga od poziomu 2 posterunku): w wolnym miejscu gracz wybiera dzielnicę administracyjną, militarną, magiczną albo rasową, a każda przynosi własne budynki. Zmiana wymaga rozebrania dzielnicy. Osady ze starszych zapisów zachowują wszystko, co mają, także ponad dwie.
+
+### Miejsce na dzielnice
+
+Każda osada ma własny limit sektorów dzielnic handlowej, surowcowej i rolniczej (pasek `n/max`), jak planeta w Stellarisie (`src/core/sim/districtCaps.ts`). Teren daje podstawę, znane złoża ją podnoszą, a każda osada różni się o jeden w górę lub w dół. Żaden teren nie zamyka całkiem tych dzielnic; uboga ziemia surowcowa daje połowę drewna i kamienia. Łączną liczbę sektorów w osadzie nadal ogranicza poziom posterunku. Dzielnica handlowa daje złoto.
+
 Kliknięcie posiadanego miejsca na mapie lub w przeglądzie terytorium otwiera panel miasta. Zakładki **Zabudowa**, **Ludność** i **Miejsca** pokazują dostępne działania. W kolejce można śledzić i anulować projekty miasta. Ilustracje przedstawiają ludzką architekturę w stylu Stormwind.
 
 Dzielnica mieszkalna zwiększa pojemność miasta. Dzielnica rolnicza zapewnia żywność. Dzielnica surowcowa pozyskuje drewno w lasach i dżungli, rudę i kamień w górach, a wszystkie trzy surowce na wzgórzach. Poziom posterunku wyznacza wspólny limit sektorów. Budowa otwiera pierwszy sektor dzielnicy, a każde zlecenie dobudowy zajmuje kolejne miejsce z limitu. Sektor dodaje parcele i powiela bazowy efekt dzielnicy, m.in. mieszkania lub stanowiska pracy. Kolejka rezerwuje sektor lub parcelę, a anulowanie zwalnia rezerwację.

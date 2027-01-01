@@ -783,6 +783,24 @@ describe("city development", () => {
     expect(loaded.buildingZones(city)[0].buildings).toContain("builders_yard");
   });
 
+  it("opens two specialization slots, the second with a higher outpost, and keeps older towns whole", () => {
+    const e = solo();
+    const city = "s_stormwind";
+    const state = e.state.cities[city];
+    state.buildings = state.buildings.filter((id) => !id.startsWith("district_"));
+    Object.assign(e.state.factions[me].resources, { gold: 500, wood: 300, stone: 300 });
+    state.level = 1;
+    state.clearedLand = true; // room for a second sector
+    expect(e.specializations(city)).toEqual({ taken: [], open: 1 });
+    state.buildings.push("district_military");
+    expect(e.canBuild(me, city, "district_magic").reason).toContain("Drugą specjalizację");
+    state.level = 2;
+    expect(e.canBuild(me, city, "district_magic").reason ?? "").not.toContain("specjaliz");
+    state.buildings.push("district_magic", "district_administration"); // three, as an older campaign may have
+    expect(e.specializations(city).taken).toHaveLength(3);
+    expect(e.districtSectors(city, "district_administration")).toBe(1);
+  });
+
   it("reserves a district slot during construction and preserves the district in a save", () => {
     const e = solo();
     const city = "s_stormwind";
@@ -790,7 +808,10 @@ describe("city development", () => {
     state.level = 1;
     const originalHousing = e.housing(city);
     e.world.regions.find((region) => region.id === e.regionOf(city))!.terrain = "plains";
-    expect(e.canBuild(me, city, "district_mining").reason).toContain("Teren");
+    // Every land has some room for each raw district; only how much differs.
+    expect(e.districtMax(city, "district_farm")).toBeGreaterThanOrEqual(5);
+    expect(e.districtMax(city, "district_mining")).toBeGreaterThanOrEqual(1);
+    expect(e.districtMax(city, "district_mining")).toBeLessThan(e.districtMax(city, "district_farm"));
     const command = { type: "build", faction: me, city, building: "district_housing" } as const;
     expect(e.apply(command).ok).toBe(true);
     expect(e.districtSlots(city)).toEqual({ built: 0, queued: 1, limit: 1 });
