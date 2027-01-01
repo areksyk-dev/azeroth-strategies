@@ -39,7 +39,7 @@ import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDat
 export type Command =
   /** `unit`: send this very party (else the nearest free one goes). */
   | { type: "survey"; faction: Id; city: Id; unit?: number }
-  | { type: "claim"; faction: Id; city: Id; unit?: number }
+  | { type: "claim"; faction: Id; city: Id; unit?: number; enqueue?: boolean }
   | { type: "upgrade"; faction: Id; city: Id; unit?: number; enqueue?: boolean }
   | { type: "build"; faction: Id; city: Id; building: Id; unit?: number; district?: Id | null; enqueue?: boolean }
   | { type: "expandDistrict"; faction: Id; city: Id; building: Id; unit?: number; enqueue?: boolean }
@@ -1030,7 +1030,7 @@ export class Engine {
     if (this.isImpassable(city)) return { ok: false, reason: "Teren nie do przebycia." };
     if (this.isSurveyed(faction, city)) return { ok: false, reason: "Miejsce jest już w pełni rozpoznane." };
     if (!this.seen(faction).has(city)) return { ok: false, reason: "Miejsce jest poza zasięgiem (brak drogi z poznanych ziem)." };
-    if (this.scoutsEnRoute(faction).some((u) => u.route[u.route.length - 1] === city || u.leg?.to === city)) return { ok: false, reason: "Zwiadowcy już tam idą." };
+    if (this.scoutsEnRoute(faction).some((u) => u.route[u.route.length - 1] === city || u.leg?.to === city || u.stops?.includes(city))) return { ok: false, reason: "Zwiadowcy już tam idą." };
     if (this.scoutsEnRoute(faction).some((u) => u.survey && u.at === city)) return { ok: false, reason: "Zwiadowcy już je rozpoznają." };
     if (!this.pickScout(faction, city, unit)) return { ok: false, reason: "Brak wolnych zwiadowców, którzy dotrą na miejsce." };
     if (!canAfford(f.resources, this.content.rules.survey.cost)) return { ok: false, reason: "Brak zasobów." };
@@ -1096,7 +1096,7 @@ export class Engine {
     return true;
   }
 
-  canClaim(faction: Id, city: Id, unit?: number): CommandResult {
+  canClaim(faction: Id, city: Id, unit?: number, enqueue = false): CommandResult {
     const f = this.state.factions[faction];
     if (!f) return { ok: false, reason: "Nieznana frakcja." };
     const cs = this.state.cities[city];
@@ -1109,7 +1109,7 @@ export class Engine {
     if (this.wilds.campAt(city)) return { ok: false, reason: "Tu stoi obóz bandytów: najpierw go zniszcz." };
     if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
     if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction) && !this.naval.reaches(faction, city)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta albo być portem, gdy sam masz port." };
-    const nb = this.needBuilder(faction, city, unit);
+    const nb = this.needBuilder(faction, city, unit, enqueue);
     if (!nb.ok) return nb;
     if (!canAfford(f.resources, this.outpostCost(faction, city))) return { ok: false, reason: "Brak zasobów." };
     return { ok: true };
@@ -1215,7 +1215,7 @@ export class Engine {
     let best: Unit | undefined, bd = Infinity;
     for (const u of this.unitsOf(faction)) {
       // A party busy surveying is only called away by name.
-      if (u.kind !== "scout" || u.leg || u.route.length || this.delves.busy(u) || (only === undefined ? !!u.survey : u.id !== only)) continue;
+      if (u.kind !== "scout" || this.delves.busy(u) || (only === undefined ? u.leg || u.route.length || u.survey : u.id !== only)) continue;
       const p = this.borders.path(u, u.at, city);
       if (!p) continue;
       const days = p.days / (1 + leaderBonus(this.unitLeader(u), "travel"));
@@ -1241,12 +1241,20 @@ export class Engine {
   needBuilder(faction: Id, city: Id, unit?: number, enqueue = false): CommandResult {
     if (enqueue && unit === undefined && this.unitsOf(faction).some((party) =>
       party.kind === "builder" && (party.at === city || this.borders.path(party, party.at, city)))) return { ok: true };
+    if (enqueue && this.unitsOf(faction).some((party) =>
+      party.id === unit && party.kind === "builder" && (party.at === city || this.borders.path(party, party.at, city)))) return { ok: true };
     return this.pickBuilder(faction, city, unit) ? { ok: true } : { ok: false, reason: "Brak wolnych budowniczych, którzy dotrą na miejsce. Zwerbuj ich w stolicy." };
   }
 
   /** Where the unit's orders end: where a queued order starts from. */
   lastStop(u: Unit): Id {
-    return u.route[u.route.length - 1] ?? u.leg?.to ?? u.at;
+    return u.after?.[u.after.length - 1] ?? u.route[u.route.length - 1] ?? u.leg?.to ?? u.at;
+  }
+
+  /** The party is at its building site or on the way there. */
+  private atWork(u: Unit): boolean {
+    const end = u.route[u.route.length - 1] ?? u.leg?.to ?? u.at;
+    return u.kind === "builder" && this.state.factions[u.faction].projects.some((p) => p.builder === u.id && p.city === end);
   }
 
   canMove(faction: Id, unitId: number, city: Id, queue = false): CommandResult {
@@ -1686,7 +1694,8 @@ export class Engine {
         if (!r.ok) return r;
         addBag(f.resources, rules.survey.cost, -1);
         const scout = this.pickScout(cmd.faction, cmd.city, cmd.unit)!;
-        if (!scout.leg && scout.at === cmd.city) {
+        if (scout.leg || scout.route.length || scout.survey) this.orderMove(scout, cmd.city, true);
+        else if (scout.at === cmd.city) {
           scout.stops = undefined;
           this.beginSurvey(scout);
         } else this.orderMove(scout, cmd.city);
@@ -1700,6 +1709,7 @@ export class Engine {
         if (!check.ok) return check;
         for (const id of ids) {
           const unit = this.state.units.find((item) => item.id === id)!;
+          unit.after = undefined;
           if (unit.leg || unit.at !== cmd.city) this.orderMove(unit, cmd.city);
         }
         return check;
@@ -1707,7 +1717,12 @@ export class Engine {
       case "move": {
         const r = this.canMove(cmd.faction, cmd.unit, cmd.city, cmd.queue);
         if (!r.ok) return r;
-        this.orderMove(this.state.units.find((x) => x.id === cmd.unit)!, cmd.city, cmd.queue);
+        const unit = this.state.units.find((x) => x.id === cmd.unit)!;
+        if (cmd.queue && this.atWork(unit)) (unit.after ??= []).push(cmd.city);
+        else {
+          if (!cmd.queue) unit.after = undefined;
+          this.orderMove(unit, cmd.city, cmd.queue);
+        }
         return r;
       }
       case "fightBattle": {
@@ -1737,8 +1752,9 @@ export class Engine {
       case "stop": {
         const u = this.state.units.find((x) => x.id === cmd.unit);
         if (!u || u.faction !== cmd.faction) return { ok: false, reason: "To nie jest Twój oddział." };
-        // Calling the builders off calls off what they were raising, so nothing waits for them for ever.
-        for (const p of f.projects.filter((p) => p.builder === u.id)) this.cancelProject(f, p);
+        // Calling a party off drops everything it was told to do: works under way and queued are refunded.
+        for (const p of f.projects.filter((p) => p.builder === u.id || p.queuedFor === u.id)) this.cancelProject(f, p);
+        u.after = undefined;
         this.halt(u);
         return { ok: true };
       }
@@ -1758,11 +1774,11 @@ export class Engine {
         return r;
       }
       case "claim": {
-        const r = this.canClaim(cmd.faction, cmd.city, cmd.unit);
+        const r = this.canClaim(cmd.faction, cmd.city, cmd.unit, cmd.enqueue);
         if (!r.ok) return r;
         const paid = this.outpostCost(cmd.faction, cmd.city);
         addBag(f.resources, paid, -1);
-        this.addBuildProject(f, "outpost", cmd.city, rules.outpost.days, { paid }, cmd.unit);
+        this.addBuildProject(f, "outpost", cmd.city, rules.outpost.days, { paid }, cmd.unit, cmd.enqueue);
         return r;
       }
       case "upgrade": {
@@ -2081,16 +2097,22 @@ export class Engine {
 
   /** A building project run by the nearest idle builder party: it walks there first, the work starts on arrival. */
   addBuildProject(f: FactionState, kind: Project["kind"], city: Id, days: number, extra: Partial<Project> = {}, only?: number, enqueue = false) {
-    const builder = this.pickBuilder(f.id, city, only);
+    // Works already waiting for this party go first.
+    const behind = only !== undefined && f.projects.some((p) => p.queuedFor === only);
+    const builder = behind ? undefined : this.pickBuilder(f.id, city, only);
     this.addProject(f, kind, city, days, extra);
     const project = f.projects[f.projects.length - 1];
     if (builder) this.assignBuilder(project, builder);
-    else if (enqueue) project.waitingForBuilder = true;
+    else if (enqueue) {
+      project.waitingForBuilder = true;
+      if (only !== undefined) project.queuedFor = only;
+    }
   }
 
   private assignBuilder(project: Project, builder: Unit) {
     project.builder = builder.id;
     delete project.waitingForBuilder;
+    delete project.queuedFor;
     if (builder.leg || builder.at !== project.city) this.orderMove(builder, project.city);
   }
 
@@ -2162,11 +2184,20 @@ export class Engine {
       }
     }
     for (const project of f.projects) {
-      // An outpost is raised on land nobody owns yet.
+      if (!project.waitingForBuilder) continue;
+      if (project.queuedFor !== undefined && !this.state.units.some((u) => u.id === project.queuedFor)) delete project.queuedFor;
       const owner = this.ownerOf(project.city);
-      if (!project.waitingForBuilder || (owner !== f.id && !(project.kind === "outpost" && !owner))) continue;
-      const builder = this.pickBuilder(f.id, project.city);
+      // Outposts, and works ordered from a particular party, also start on unclaimed land.
+      if (owner !== f.id && (owner || (project.kind !== "outpost" && project.queuedFor === undefined))) continue;
+      const builder = this.pickBuilder(f.id, project.city, project.queuedFor);
       if (builder) this.assignBuilder(project, builder);
+    }
+    // A party with no works left sets off on the marches ordered meanwhile.
+    for (const u of this.state.units) {
+      if (u.faction !== f.id || !u.after || u.leg || u.route.length || f.projects.some((p) => p.builder === u.id || p.queuedFor === u.id)) continue;
+      const next = u.after.shift();
+      if (!u.after.length) u.after = undefined;
+      if (next && next !== u.at) this.orderMove(u, next);
     }
     const training = new Map<Id, Project>();
     const shared: Project[] = [];
