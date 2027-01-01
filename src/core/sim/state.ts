@@ -45,6 +45,8 @@ export interface Project {
   /** The builder party doing the work: construction only advances while it stands at the city. */
   builder?: number;
   waitingForBuilder?: boolean;
+  /** What the order cost; handed back when it is cancelled. Missing in older saves. */
+  paid?: ResourceBag;
   company?: Id;
   /** Outpost module being raised. */
   module?: Id;
@@ -93,6 +95,8 @@ export interface Unit {
   inRaid?: Id;
   /** Foreign subregions entered on this march ("owner:region"): each is a crossed border. */
   trespass?: string[];
+  /** Called off on the road: free for new work although still walking to the end of the stretch. */
+  halted?: boolean;
   /** Days a beaten scout party still recovers: until then it takes no orders. */
   rest?: number;
 }
