@@ -426,7 +426,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: 
           {workName(data, p)}: {name}
         </button>
         {onCancel && (
-          <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">
+          <button className="x small" onClick={onCancel} title="Anuluj (surowce wracają)">
             <Icon name="close" size={10} flat />
           </button>
         )}
@@ -615,6 +615,7 @@ export function ChroniclePanel({ data, state, onClose, onFocus }: { data: GameDa
 /** What calling the orders off does right now. */
 function stopNote(engine: Engine, u: Unit) {
   if (u.survey) return "postęp rozpoznania przepada";
+  if (engine.state.factions[u.faction].projects.some((p) => p.builder === u.id)) return "budowa zostaje anulowana, surowce wracają";
   if (u.leg && !u.leg.sea && u.leg.daysLeft === u.leg.daysTotal) return "oddział jeszcze nie ruszył i zostaje";
   return u.leg ? `dojdzie do: ${engine.cityById.get(u.leg.to)?.name ?? "końca drogi"} i stanie` : "oddział zostanie na miejscu";
 }
@@ -880,9 +881,9 @@ export function UnitPanel({ data, state, engine, unit, onCommand, onClose, local
       acts.push({ label: `Zawróć: ${engine.cityById.get(back)?.name ?? ""}`, res: engine.canMove(me, u.id, back), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: back }) });
     }
     const work = u.kind === "builder" ? state.factions[me].projects.find((p) => p.builder === u.id) : undefined;
-    if (work) acts.push({ label: "Odwołaj budowę", sub: "bez zwrotu surowców", res: { ok: true }, run: () => onCommand({ type: "cancel", faction: me, project: work.id }) });
+    if (work) acts.push({ label: "Odwołaj budowę", sub: "surowce wracają", res: { ok: true }, run: () => onCommand({ type: "cancel", faction: me, project: work.id }) });
     const queued = u.kind === "builder" ? state.factions[me].projects.filter((p) => p.queuedFor === u.id) : [];
-    queued.forEach((p, i) => acts.push({ label: `Usuń z kolejki ${i + 1}: ${workName(data, p)}`, sub: "bez zwrotu surowców", res: { ok: true }, run: () => onCommand({ type: "cancel", faction: me, project: p.id }) }));
+    queued.forEach((p, i) => acts.push({ label: `Usuń z kolejki ${i + 1}: ${workName(data, p)}`, sub: "surowce wracają", res: { ok: true }, run: () => onCommand({ type: "cancel", faction: me, project: p.id }) }));
     const home = engine.homeCity(me);
     const queue = u.kind !== "army";
     if (home) acts.push({ label: "Wróć do stolicy", res: engine.canMove(me, u.id, home, queue), run: () => onCommand({ type: "move", faction: me, unit: u.id, city: home, queue }) });
