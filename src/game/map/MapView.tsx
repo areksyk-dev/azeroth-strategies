@@ -5,7 +5,7 @@ import { equippedCompany } from "../../core/sim/armory";
 import { companyProfile } from "../../core/sim/companies";
 import { leaderRank } from "../../core/sim/leaders";
 import { legProgress, pointAlong, remainingRoute, travelLine } from "../../core/geo/unitPos";
-import { unitBadgeTexture } from "./unitBadges";
+import { queueBadgeTexture, unitBadgeTexture } from "./unitBadges";
 import { Course, Fleets, seaScale } from "./Fleets";
 import { WildMarkers } from "./WildMarkers";
 import { Portals } from "./Portals";
@@ -969,11 +969,21 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
       g.position.z += (target[1] - g.position.z) * k;
     }
   });
+  // A working party shows it: the survey or the construction on a bar above the badge, and how many orders wait.
+  const own = unit.faction === state.player;
+  const projects = own && unit.kind === "builder" ? state.factions[unit.faction].projects : [];
+  const build = projects.find((p) => p.builder === unit.id);
+  const waiting = own ? projects.filter((p) => p.queuedFor === unit.id).length + (unit.after?.length ?? 0) : 0;
+  const onSite = !!build && !unit.leg && unit.at === build.city;
+  const work = unit.survey ?? build;
+  const count = useMemo(() => waiting ? queueBadgeTexture(waiting) : null, [waiting]);
   const bar = useRef<THREE.Mesh>(null);
   useFrame(() => {
-    const work = unit.survey, fill = bar.current;
+    const fill = bar.current;
     if (!work || !fill) return;
-    const done = Math.min(1, (work.daysTotal - work.daysLeft + dayFraction(state.tick)) / work.daysTotal);
+    // On the way to the site there is nothing done yet.
+    const ticking = unit.survey || onSite ? dayFraction(state.tick) : 0;
+    const done = Math.min(1, (work.daysTotal - work.daysLeft + ticking) / work.daysTotal);
     fill.scale.x = Math.max(0.02, done);
     fill.position.x = -(1 - fill.scale.x) * 16;
   });
@@ -1010,16 +1020,20 @@ function UnitMarker({ data, state, unit, slot, dayFraction, selected, onSelect, 
         <planeGeometry args={[size, size / badge.aspect]} />
         <meshBasicMaterial map={badge.tex} transparent depthTest={false} depthWrite={false} />
       </mesh>
-      {unit.survey && <group name="survey-progress" position={[0, 1, -size * 0.78]}>
+      {work && <group name={unit.survey ? "survey-progress" : "build-progress"} position={[0, 1, -size * 0.78]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={21}>
           <planeGeometry args={[35, 7]} />
           <meshBasicMaterial color="#14100a" transparent depthTest={false} depthWrite={false} />
         </mesh>
         <mesh ref={bar} position-y={0.1} rotation={[-Math.PI / 2, 0, 0]} renderOrder={22}>
           <planeGeometry args={[32, 4.4]} />
-          <meshBasicMaterial color="#6fd3e8" transparent depthTest={false} depthWrite={false} />
+          <meshBasicMaterial color={unit.survey ? "#6fd3e8" : "#ffb63d"} transparent depthTest={false} depthWrite={false} />
         </mesh>
       </group>}
+      {count && <mesh name="queued-orders" position={[size * 0.55, 2, -size * 0.35]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={23}>
+        <planeGeometry args={[size * 0.62, size * 0.62]} />
+        <meshBasicMaterial map={count} transparent depthTest={false} depthWrite={false} />
+      </mesh>}
     </group>
     </>
   );

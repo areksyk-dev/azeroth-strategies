@@ -32,6 +32,28 @@ export function unitBadgeTexture(kind: UnitBadgeKind, color: string, power?: str
   return out;
 }
 
+/** "+2": orders a party has waiting behind the one it is on. */
+export function queueBadgeTexture(count: number): THREE.CanvasTexture {
+  const key = `queue:${count}`;
+  const hit = cache.get(key);
+  if (hit) return hit.tex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = DISC;
+  ctx.beginPath(); ctx.arc(32, 32, 28, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#ffb63d"; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = GLYPH;
+  ctx.font = "bold 30px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`+${count}`, 32, 34);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cache.set(key, { tex, aspect: 1 });
+  return tex;
+}
+
 export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: string): HTMLCanvasElement {
   const S = 128, pill = power != null ? 44 : 0;
   const c = document.createElement("canvas");
