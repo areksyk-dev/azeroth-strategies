@@ -73,7 +73,7 @@ describe("sleeping powers", () => {
   it("every listed start gives a town of its own, also after a save", async () => {
     const data = await load();
     const listed = data.scenario.factions.filter((f) => f.startChoices);
-    expect(listed).toHaveLength(9);
+    expect(listed).toHaveLength(10);
     for (const realm of listed) for (const choice of realm.startChoices!) {
       const picked = { ...data, scenario: rollStarts({ ...data.scenario, playerFaction: realm.id }, realm.id, choice.region, () => 0) };
       const e = Engine.newGame(picked), town = data.world.settlements.find((s) => s.region === choice.region)!;

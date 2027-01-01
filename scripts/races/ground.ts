@@ -7,6 +7,10 @@ const spread = (resource: string, text: string) => text.trim().split(/\s+/).map(
 });
 
 const resources = {
+  gnome: [
+    { id: "cogparts", name: "Części zębate", description: "Sprężyny, tryby i śrubki. Gnomy nie wyrzucają żadnej, inni nie wiedzą, do czego służą.", icon: "res-cogparts", color: "#c9a25a", topBar: true, usedBy: ["gnome"] },
+    { id: "sparkcrystal", name: "Kryształ iskrowy", description: "Kryształ, który kopie prądem. Napędza gnomie wynalazki, inni sprzedają go w rękawicach.", icon: "res-sparkcrystal", color: "#6ad0e8", topBar: true, usedBy: ["gnome"] },
+  ],
   troll: [
     { id: "mojo_root", name: "Korzeń mojo", description: "Fioletowy korzeń, który sam się rusza. Trolle warzą z niego lekarstwa i klątwy, inni go sprzedają.", icon: "res-mojo-root", color: "#a86ac8", topBar: true, usedBy: ["troll"] },
     { id: "spiritbone", name: "Kość duchów", description: "Stara kość, w której coś jeszcze mieszka. Na maski, proce i wybrańców loa.", icon: "res-spiritbone", color: "#e6dcc0", topBar: true, usedBy: ["troll"] },
@@ -24,6 +28,10 @@ const resources = {
   ],
 };
 const buildings = {
+  gnome: [
+    works("scrap_yard", "Składowisko części", "cogparts", "Przebiera złom na części zębate. Używają ich gnomy, inne ludy mogą nimi handlować.", "artisan"),
+    works("spark_dig", "Szyb iskrowy", "sparkcrystal", "Wydobywa kryształ iskrowy. Używają go gnomy, inne ludy mogą nim handlować.", "miner"),
+  ],
   troll: [
     works("mojo_grove", "Zagajnik mojo", "mojo_root", "Zbiera korzeń mojo. Używają go trolle, inne ludy mogą nim handlować.", "farmer"),
     works("spiritbone_dig", "Wykopisko kości duchów", "spiritbone", "Wydobywa kość duchów. Używają jej trolle, inne ludy mogą nią handlować.", "miner"),
@@ -39,13 +47,21 @@ const buildings = {
   human: [works("brightsilver_mine", "Kopalnia jasnego srebra", "brightsilver", "Wydobywa jasne srebro. Używają go ludzie, inne ludy mogą nim handlować.", "miner")],
 };
 const places = {
+  gnome: [
+    ...spread("cogparts", `gnomeregan_reclamation_camp:2 gnomeregan:4 brewnall_village:1 steelgrills_depot:2 ironbands_excavation:2 booty_bay:1 menethil_harbor:1 thelsamar:1 uldaman:2`),
+    ...spread("sparkcrystal", `gnomeregan_reclamation_camp:1 gnomeregan:3 shimmer_ridge:2 shimmer_ridge_caves:2 iceflow_lake:1 thorium_point:1 ironbands_excavation:1 stonewrought_dam:2`),
+    // The camp has to feed itself.
+    ...spread("food", `gnomeregan_reclamation_camp:3 brewnall_village:3`),
+    ...spread("wood", `gnomeregan_reclamation_camp:2`),
+    ...spread("gold", `gnomeregan_reclamation_camp:7`),
+  ],
   troll: [
     ...spread("mojo_root", `senjin_village:2 revantusk_village:2 echo_isles:3 jagged_reef:1 kurzens_compound:1 jaguero_isle:2 ratchet:1 stonard:2 tranquillien:1 zulaman:3`),
     ...spread("spiritbone", `senjin_village:1 revantusk_village:1 kolkar_crag:2 echo_isles:2 the_altar_of_zul:2 crystalvein_mine:1 valley_of_trials:1 razor_hill:1 kargath:1 gurubashi_arena:2 ruins_of_jubuwal:1`),
     // Sen'jin has to feed its own.
     ...spread("food", `senjin_village:2 echo_isles:2 revantusk_village:1`),
     ...spread("wood", `senjin_village:2 echo_isles:2 revantusk_village:1`),
-    ...spread("gold", `senjin_village:4 revantusk_village:4`),
+    ...spread("gold", `senjin_village:7 revantusk_village:7`),
   ],
   orc: [
     ...spread("bloodiron", `orgrimmar:1 drygulch_ravine:2 durotar_red_quarry:2 skull_rock:2 thunder_ridge:2 ragefire_chasm:3 boulder_lode_mine:2 the_dry_hills:1

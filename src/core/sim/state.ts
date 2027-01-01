@@ -139,6 +139,7 @@ export interface FactionState {
   /** Harmony, way of life and rites (races bound to the earth). */
   earth?: EarthState;
   loa?: LoaState;
+  workshop?: WorkshopState;
 }
 
 export interface ActiveModifier {
@@ -295,6 +296,15 @@ export interface LoaState {
   favor: number;
   patron?: Id;
   wait?: number;
+  quiet?: number;
+  seen?: Id[];
+}
+
+/** The gnomes' workshop: what works, what is being built and what blew up how often. */
+export interface WorkshopState {
+  done: Id[];
+  active?: { id: Id; left: number };
+  failed?: Record<Id, number>;
   quiet?: number;
   seen?: Id[];
 }

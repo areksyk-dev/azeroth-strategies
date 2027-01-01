@@ -12,8 +12,11 @@ const LAIRS = new Set<Id>([
   "s_isle_of_dread", "s_zulfarrak", "s_caverns_of_time", "s_fire_plume_ridge", "s_ahnqiraj", "s_darkmoon_faire",
 ]);
 
+/** Camps large enough to grow into a town: a people starts there. */
+const CAMPS = new Set<Id>(["s_gnomeregan_reclamation_camp"]);
+
 export function settleable(city: Pick<SettlementDef, "id" | "kind">): boolean {
-  return SETTLEMENT_KINDS.has(city.kind) && !LAIRS.has(city.id);
+  return (SETTLEMENT_KINDS.has(city.kind) || CAMPS.has(city.id)) && !LAIRS.has(city.id);
 }
 
 export type Habitability = "good" | "fair" | "poor";

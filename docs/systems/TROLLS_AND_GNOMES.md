@@ -10,3 +10,14 @@ Treść rasy: `scripts/races/troll.ts` → `npx tsx scripts/races/build.ts` → 
 - Surowce: korzeń mojo, kość duchów.
 - Okręty: pożyczone od orków (własnych jeszcze nie ma).
 - Brakuje własnych obrazków i ekwipunku; do czasu dostarczenia stoją rysowane zamienniki.
+
+## Gnomy (wygnańcy Gnomeregan)
+
+Grywalne państwo `f_gnomeregan` (blok Przymierza). Start: Gnomeregan Reclamation Camp (obóz, w którym wyjątkowo można mieć osadę).
+Treść rasy: `scripts/races/gnome.ts`.
+
+- **Warsztat** (`src/core/sim/workshop.ts`, panel Polityka): 6 wynalazków, jeden naraz, mogą wybuchnąć; każda porażka daje +15% szansy. Działające dają stałą premię.
+- **Powrót do Gnomeregan:** potwory w ruinach pokonane, w mieście armia o mocy 1500, 500 złota, 300 kamienia, 20 części. Miasto zostaje stolicą.
+- **Mocne strony:** badania, dobra, budowa, strzelcy, moździerze, czołgi parowe. **Słabe:** walka wręcz, mały limit wojska, wolny marsz, słaby przyrost i rolnictwo.
+- Surowce: części zębate, kryształ iskrowy.
+- Brakuje własnych obrazków, ekwipunku i okrętów; stoją rysowane zamienniki.

@@ -150,6 +150,7 @@
         "manpower": 45
       }
     },
+    {"id": "f_gnomeregan", "race": "gnome", "profile": "gnomeregan", "name": "Wygnańcy Gnomeregan", "adjective": "gnomi", "color": "#c75a8a", "playable": true, "ai": "expander", "capital": "r_gnomeregan_reclamation_camp", "regions": ["r_gnomeregan_reclamation_camp"], "resources": {"gold": 140, "food": 80, "wood": 60, "stone": 50, "ore": 20, "alloys": 0, "goods": 0, "mana": 0, "research": 0, "unity": 0, "influence": 80, "manpower": 35}},
     {
       "id": "f_undercity",
       "profile": "undercity",
