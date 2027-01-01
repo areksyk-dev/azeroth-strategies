@@ -60,7 +60,7 @@
       "name": "Mana",
       "icon": "res-mana",
       "color": "#7fa8ff",
-      "topBar": true
+      "topBar": true, "barGroup": "special"
     },
     {
       "id": "research",
@@ -74,21 +74,21 @@
       "name": "Magic Research",
       "icon": "res-magic",
       "color": "#ac7af3",
-      "topBar": true
+      "topBar": true, "barGroup": "research"
     },
     {
       "id": "research_engineering",
       "name": "Engineering Research",
       "icon": "res-engineering",
       "color": "#f0a75c",
-      "topBar": true
+      "topBar": true, "barGroup": "research"
     },
     {
       "id": "research_society",
       "name": "Social Research",
       "icon": "res-society",
       "color": "#83c7a6",
-      "topBar": true
+      "topBar": true, "barGroup": "research"
     },
     {
       "id": "unity",

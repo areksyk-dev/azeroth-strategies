@@ -100,11 +100,6 @@ span.start-crest { overflow: hidden; }
 .start-go { padding: 10px 30px; font-size: 18px; }
 .start-screen footer .btn { width: auto; margin: 0; }
 
-/* A people with raw materials of its own has two more stores to show: a tighter ledger keeps them all in sight. */
-.game .resource-list:has(.res:nth-child(15)) .res { column-gap: 3px; padding: 1px 3px; }
-.game .resource-list:has(.res:nth-child(15)) .res-ico { width: 19px; height: 19px; }
-.game .resource-list:has(.res:nth-child(15)) .res-amount { font-size: 14px; }
-@media (max-width: 1700px) { .game .resource-list:has(.res:nth-child(15)) ~ .res-envoys .res-envoys-label { display: none; } }
 
 .research-art-fallback { background: radial-gradient(circle, #4a3a2c, #1c1614 75%); }
 .research-art-fallback svg { width: 42%; height: 42%; }
