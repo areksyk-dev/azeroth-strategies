@@ -324,6 +324,8 @@ export class DiplomacySystem {
     if (a === b) return false;
     if (this.pactsBetween(a, b).length || this.atWar(a, b) || this.senate.together(a, b)) return true;
     if (this.engine.state.diplomacy?.relations[key(a, b)]?.rival) return true;
+    // A people always knows the power of its own kin.
+    if (this.engine.sleeping(b)?.heir === a || this.engine.sleeping(a)?.heir === b) return true;
     const seen = this.engine.seen(a);
     for (const c of seen) if (this.engine.ownerOf(c) === b) return true;
     const camp = this.engine.state.wilds?.camps[b];
@@ -1138,6 +1140,11 @@ export class DiplomacySystem {
     if (f === target || !e.state.factions[target]) return { ok: false, reason: "Nieznana frakcja." };
     if (this.enclave(target) || this.enclave(f)) return { ok: false, reason: NEUTRAL };
     if (this.atWar(f, target)) return { ok: false, reason: "Już jesteśmy w stanie wojny." };
+    if (e.sleeping(target)) {
+      if (f !== e.state.player) return { ok: false, reason: SLEEPING };
+      const may = e.powers.mayAttack(target);
+      if (!may.ok) return may;
+    }
     if (!this.contact(f, target)) return { ok: false, reason: "Nie nawiązaliśmy jeszcze kontaktu." };
     if (this.hasTrait(f, "noDiplomacy")) return { ok: true };
     const lord = this.overlordOf(f);

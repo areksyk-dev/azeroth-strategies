@@ -1,6 +1,9 @@
+import { regionCenter } from "../geo/geometry";
 import type { PowersDef, PowerTask } from "../data/powers";
 import type { Id, ResourceBag } from "../data/types";
 import type { CommandResult, Engine } from "./engine";
+import { nextRandom } from "./engine";
+import { RESEARCH_FIELDS } from "../data/research";
 import { addBag, canAfford, type Unit } from "./state";
 
 /** What the player's realm has with one power. */
@@ -18,11 +21,19 @@ export interface PowerState {
   loan?: number;
   /** Months before the power's help can come again. */
   rest?: number;
+  /** Great tasks done, and the one under way. */
+  great?: number;
+  greatTask?: { from: number };
+  /** Months until the agents are ready; 0: they wait for the word. */
+  coup?: number;
+  /** The coup has begun: their gates are open to us. */
+  struck?: boolean;
 }
 
 export interface Demand { kind: "tribute" | "withdraw"; gold?: number; city?: Id; months: number }
 
-export type PowerAct = "accept" | "complete" | "pay" | "refuse" | "loan" | "hire" | "unique";
+export type PowerAct = "accept" | "complete" | "pay" | "refuse" | "loan" | "hire" | "unique"
+  | "greatAccept" | "greatComplete" | "inherit" | "coup" | "strike";
 export type PowerCommand = { type: "power"; faction: Id; power: Id; act: PowerAct };
 
 /** Trust, tasks, favours, demands and punitive expeditions between the sleeping powers and the player. */
@@ -75,6 +86,16 @@ export class PowerSystem {
     return { ...t, amount, reward: scale(t.reward) };
   }
 
+  /** The great task on offer or under way, until all are done. */
+  greatTask(power: Id): PowerTask | undefined {
+    return this.def?.rules.succession.great[this.peek(power).great ?? 0];
+  }
+
+  greatProgress(power: Id): { have: number; need: number } | undefined {
+    const t = this.greatTask(power), taken = this.peek(power).greatTask;
+    return t && taken ? this.count(t, taken.from) : undefined;
+  }
+
   /** What a counting task reads right now. */
   private measure(kind: PowerTask["kind"]): number {
     const e = this.engine, me = e.state.player;
@@ -89,9 +110,32 @@ export class PowerSystem {
   progress(power: Id): { have: number; need: number } | undefined {
     const t = this.task(power), taken = this.peek(power).task;
     if (!t || !taken || typeof t.amount !== "number") return undefined;
-    const now = this.measure(t.kind);
-    return { have: t.kind === "slay" || t.kind === "towns" ? Math.max(0, now - taken.from) : now, need: t.amount };
+    return this.count(t, taken.from);
   }
+
+  private count(t: PowerTask, from: number) {
+    const now = this.measure(t.kind);
+    return { have: t.kind === "slay" || t.kind === "towns" ? Math.max(0, now - from) : now, need: t.amount as number };
+  }
+
+  /** The seat the power began with: taking it is taking the power. */
+  private seat(power: Id): Id {
+    return regionCenter(this.engine.world, this.engine.scenario.factions.find((f) => f.id === power)!.capital!)!.id;
+  }
+
+  private heir(power: Id) { return this.engine.scenario.factions.find((f) => f.id === power)?.sleeping?.heir === this.engine.state.player; }
+
+  private hosts(power: Id) { return this.engine.unitsOf(power).filter((u) => u.kind === "army"); }
+
+  /** War on a power needs far more soldiers than it has, unless our agents have opened the way. */
+  mayAttack(power: Id): CommandResult {
+    const force = this.def?.rules.succession.conquest.force;
+    if (force === undefined || this.peek(power).struck) return { ok: true };
+    const need = Math.ceil(force * this.hosts(power).reduce((a, u) => a + this.engine.armyPower(u), 0));
+    return this.measure("power") >= need ? { ok: true } : { ok: false, reason: `Na potęgę trzeba mocy ${need} (${force}× ich armii).` };
+  }
+
+  gatesOpen(power: Id): boolean { return !!this.engine.state.powers?.[power]?.struck; }
 
   can(power: Id, act: PowerAct): CommandResult {
     const e = this.engine, def = this.def, me = e.state.player;
@@ -100,6 +144,24 @@ export class PowerSystem {
     if (e.diplomacy.atWar(me, power)) return { ok: false, reason: "Jesteśmy w stanie wojny." };
     const need = (level: number) => s.trust >= level ? undefined : { ok: false, reason: `Wymaga zaufania ${level}.` };
     const afford = (cost: ResourceBag) => canAfford(res, cost) ? { ok: true } : { ok: false, reason: "Brak zasobów." };
+    const ways = rules.succession;
+    if (act === "greatAccept" || act === "greatComplete" || act === "inherit" || act === "coup" || act === "strike") {
+      if (!this.heir(power)) return { ok: false, reason: "To nie jest potęga naszego ludu." };
+      if (e.ownerOf(this.seat(power)) !== power) return { ok: false, reason: "Ich stolica jest w obcych rękach." };
+      if (act === "inherit") return need(ways.inherit.trust) ?? ((s.great ?? 0) >= ways.great.length ? { ok: true } : { ok: false, reason: "Najpierw trzy wielkie zadania." });
+      if (act === "coup") return s.coup !== undefined ? { ok: false, reason: "Agenci już działają." } : need(ways.coup.trust) ?? afford(ways.coup.cost);
+      if (act === "strike") {
+        if (s.coup !== 0) return { ok: false, reason: s.coup ? `Agenci będą gotowi za ${s.coup} mies.` : "Nie mamy tam agentów." };
+        return afford(e.diplomacy.def.casusBelli.none.cost);
+      }
+      const t = this.greatTask(power);
+      if (!t) return { ok: false, reason: "Wielkie zadania wykonane." };
+      if (act === "greatAccept") return need(ways.inherit.trust) ?? (s.greatTask ? { ok: false, reason: "Zadanie już trwa." } : { ok: true });
+      if (!s.greatTask) return { ok: false, reason: "Nie ma przyjętego zadania." };
+      if (t.kind === "deliver") return afford(t.amount as ResourceBag);
+      const p = this.greatProgress(power)!;
+      return p.have >= p.need ? { ok: true } : { ok: false, reason: "Zadanie jeszcze niewykonane." };
+    }
     if (act === "accept") return s.task ? { ok: false, reason: "Zadanie już trwa." } : { ok: true };
     if (act === "complete") {
       const t = this.task(power);
@@ -138,6 +200,19 @@ export class PowerSystem {
       e.log(cmd.faction, `${who}: zadanie „${t.title}” wykonane.`);
     } else if (cmd.act === "pay") this.comply(cmd.power);
     else if (cmd.act === "refuse") this.defy(cmd.power);
+    else if (cmd.act === "greatAccept") s.greatTask = { from: this.measure(this.greatTask(cmd.power)!.kind) };
+    else if (cmd.act === "greatComplete") {
+      const t = this.greatTask(cmd.power)!;
+      if (t.kind === "deliver") addBag(res, t.amount as ResourceBag, -1);
+      addBag(res, t.reward);
+      s.great = (s.great ?? 0) + 1;
+      delete s.greatTask;
+      e.log(cmd.faction, `${who}: wielkie zadanie „${t.title}” wykonane.`);
+    } else if (cmd.act === "inherit") this.takeOver(cmd.power, rules.succession.inherit.keepArmies, "dziedzictwo");
+    else if (cmd.act === "coup") {
+      addBag(res, rules.succession.coup.cost, -1);
+      s.coup = rules.succession.coup.months;
+    } else if (cmd.act === "strike") return this.strike(cmd.power);
     else if (cmd.act === "loan") {
       addBag(res, { gold: rules.loan.gold });
       s.loan = rules.loan.months;
@@ -150,6 +225,80 @@ export class PowerSystem {
       e.state.units.push({ id, faction: cmd.faction, kind: "army", name: `Dar: ${who}`, at: e.homeCity(cmd.faction)!, route: [], companies: [this.info(cmd.power)!.unique], companyLevels: { 0: rules.unique.level } });
     }
     return { ok: true };
+  }
+
+  /** The coup: war, their gates opened, and half their hosts come over to us. */
+  private strike(power: Id): CommandResult {
+    const e = this.engine, s = this.with(power), me = e.state.player;
+    const hosts = this.hosts(power), join = Math.floor(hosts.length * this.def!.rules.succession.coup.keepArmies);
+    s.struck = true;
+    const war = e.diplomacy.declareWar(me, power, "none", e.diplomacy.def.casusBelli.none.goals.find((g) => g !== "conquest")!);
+    if (!war.ok) {
+      delete s.struck;
+      return war;
+    }
+    for (const u of hosts.slice(0, join)) this.adopt(u, me);
+    e.diplomacy.notify(me, `${this.name(power)}: przewrót`, "Agenci otworzyli bramy, a część wojska przeszła na naszą stronę. Teraz trzeba pobić wiernych i zająć miasto.", [`Armie po naszej stronie: ${join}`, `Armie wierne władcom: ${hosts.length - join}`]);
+    return { ok: true };
+  }
+
+  private adopt(u: Unit, to: Id) {
+    u.faction = to;
+    u.route = [];
+    delete u.leg;
+    delete u.expedition;
+  }
+
+  /** The seat and its lands pass to the player without a war; part of the hosts follows. */
+  private takeOver(power: Id, keep: number, how: string) {
+    const e = this.engine, me = e.state.player, seat = this.seat(power);
+    const hosts = this.hosts(power);
+    hosts.slice(0, Math.ceil(hosts.length * keep)).forEach((u) => this.adopt(u, me));
+    for (const city of e.owned(power)) e.diplomacy.transferCity(city, me, true);
+    this.crown(power, seat);
+    e.diplomacy.notify(me, `${this.name(power)} jest nasze`, `Przez ${how} przejmujemy stolicę i jej budynki.`, [`Armie pod naszą chorągwią: ${Math.ceil(hosts.length * keep)}`]);
+  }
+
+  /** The seat of our own people's power becomes our capital and what is left of the power is gone. */
+  private crown(power: Id, seat: Id) {
+    const e = this.engine;
+    e.state.factions[e.state.player].capital = e.regionOf(seat);
+    this.dissolve(power);
+  }
+
+  private dissolve(power: Id) {
+    const e = this.engine;
+    e.state.units = e.state.units.filter((u) => u.faction !== power);
+    if (e.state.powers) delete e.state.powers[power];
+  }
+
+  /** The player's army has taken a power's seat. */
+  seized(power: Id, city: Id) {
+    const e = this.engine, me = e.state.player, ways = this.def?.rules.succession;
+    if (!ways || city !== this.seat(power)) return;
+    const coup = this.peek(power).struck;
+    for (const town of e.owned(power)) e.diplomacy.transferCity(town, me, true);
+    if (coup) {
+      e.state.cities[city].pop = Math.round(e.state.cities[city].pop * (1 - ways.coup.popLoss));
+      this.crown(power, city);
+      e.diplomacy.notify(me, `${this.name(power)}: władza przejęta`, "Miasto jest nasze i staje się naszą stolicą. Część mieszkańców uciekła przed nową władzą.", []);
+      return;
+    }
+    addBag(e.state.factions[me].resources, ways.conquest.loot);
+    this.dissolve(power);
+    e.diplomacy.notify(me, `${this.name(power)} zdobyte`, "Potęga upadła. Miasto i łupy są nasze.", [`Złoto: ${ways.conquest.loot.gold}`]);
+  }
+
+  /** A power's army destroyed in battle by the player leaves knowledge behind, and sometimes its guard. */
+  broken(power: Id) {
+    const e = this.engine, me = e.state.player, spoils = this.def?.rules.succession.spoils, info = this.info(power);
+    if (!spoils || !info) return;
+    const res = e.state.factions[me].resources;
+    for (const field of Object.values(RESEARCH_FIELDS)) addBag(res, { [field.resource]: spoils.research });
+    const home = e.homeCity(me);
+    const guard = home !== undefined && nextRandom(e.state) < spoils.guardChance;
+    if (guard) e.state.units.push({ id: e.state.nextId++, faction: me, kind: "army", name: `Jeńcy: ${this.name(power)}`, at: home!, route: [], companies: [info.unique] });
+    e.diplomacy.notify(me, `${this.name(power)}: armia rozbita`, "Wśród zdobyczy są ich księgi i warsztaty.", [`Badania: +${spoils.research} w każdej dziedzinie`, ...(guard ? ["Ich gwardziści przeszli na naszą służbę."] : [])]);
   }
 
   /** An army of the power, without its chosen guard, serving the player for a while. */
@@ -241,6 +390,12 @@ export class PowerSystem {
     for (const power of this.known()) {
       const s = this.with(power);
       if (s.rest) s.rest--;
+      if (s.coup && --s.coup === 0) e.diplomacy.notify(me, `${this.name(power)}: agenci gotowi`, "Wystarczy słowo w panelu Potęgi, a bramy się otworzą.", []);
+      // A coup ended by peace has to be prepared anew.
+      if (s.struck && !e.diplomacy.atWar(me, power)) {
+        delete s.struck;
+        delete s.coup;
+      }
       if (s.loan) {
         addBag(res, { gold: rules.loan.repay }, -1);
         s.loan--;

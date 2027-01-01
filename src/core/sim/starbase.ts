@@ -55,7 +55,8 @@ export class StarbaseSystem {
   /** The defenders the works of a town put into a battle. */
   garrison(city: Id): { id: Id; level: number }[] {
     const cs = this.engine.state.cities[city];
-    if (!cs?.owner) return [];
+    // A coup has opened the gates: nobody mans the works.
+    if (!cs?.owner || this.engine.powers.gatesOpen(cs.owner)) return [];
     const level = Math.max(1, Math.min(5, cs.level));
     return this.modules(city).flatMap((m) => {
       const crew = m.garrison && this.crew(cs.owner!, m.garrison);

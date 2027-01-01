@@ -23,6 +23,15 @@ export interface PowersDef {
     demand: { first: number; every: number; answer: number; tribute: number; accept: number; refuse: number; share: number; repelled: number };
     /** How much every further round of tasks asks for on top. */
     repeatGrowth: number;
+    /** The three ways to take a power over. */
+    succession: {
+      inherit: { trust: number; keepArmies: number };
+      coup: { trust: number; cost: ResourceBag; months: number; keepArmies: number; popLoss: number; siegeDays: number };
+      conquest: { force: number; loot: ResourceBag };
+      spoils: { research: number; guardChance: number };
+      /** The great tasks before an inheritance, in order. */
+      great: PowerTask[];
+    };
   };
   /** Keyed by the power's diplomatic profile. */
   powers: Record<Id, { unique: Id; tasks: PowerTask[] }>;

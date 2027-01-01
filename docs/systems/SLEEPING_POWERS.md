@@ -40,10 +40,19 @@ Logika: `src/core/sim/powers.ts` (`engine.powers`), dane: `public/data/content/p
 - Co 5 lat (pierwszy raz po 3) potęga żąda daniny albo opuszczenia osady przy swoich murach. Odmowa lub 6 miesięcy ciszy: −20 zaufania i wyprawa karna, która bierze 30% złota i żywności, chyba że w celu stoi równie silne wojsko. Wyprawa nie toczy bitwy.
 - Osiem wyjątkowych kompanii (`pw_*` w `base.json`, `recruitable: false`) stoi też w armiach potęg.
 
+## Przejęcie potęgi (etap 4)
+
+Liczby w `powers.json` → `rules.succession`.
+
+- **Dziedzictwo** (tylko potęga własnego ludu): zaufanie 80 i trzy wielkie zadania. Stolica z budynkami staje się naszą stolicą, przechodzi trzy czwarte armii (w górę), reszta znika.
+- **Przewrót** (tylko własny lud): zaufanie 40, agenci (300 złota, 60 wpływów, 12 miesięcy). Po haśle: wojna, połowa armii przechodzi do nas, umocnienia stolicy nie mają załogi, zajęcie trwa 10 dni. Miasto traci 25% mieszkańców i staje się naszą stolicą. Pokój przed zajęciem kasuje przewrót.
+- **Podbój** (dowolna potęga): wojnę można wypowiedzieć przy mocy armii co najmniej 1,5× ich. Zajęcie stolicy daje miasto i łupy. Każda rozbita armia potęgi: +60 badań w każdej dziedzinie i 35% szansy na ich wyjątkowy oddział.
+- Komputer nie może wypowiadać wojny potęgom. Wyjątkowych technologii potęg jeszcze nie ma.
+
 ## Starsze zapisy
 
 Kampania zapisana wcześniej toczy się po staremu: potęgi nie mają w niej miast ani armii, a `FactionState.capital` trzyma dawną stolicę państwa.
 
 ## Jeszcze nie ma
 
-Dziedzictwa i przebudzeń.
+Przebudzeń.
