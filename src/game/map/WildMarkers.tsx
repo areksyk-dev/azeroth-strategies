@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import type { GameData, Id } from "../../core/data/types";
-import { foesOf, isElder, livingFoes } from "../../core/data/spoils";
+import { foesOf, isElder, livingFoes, strengthHidden } from "../../core/data/spoils";
 import { anomalyOf } from "../../core/geo/cities";
 import type { GameState } from "../../core/sim/state";
 import { wildBadgeTexture, type WildBadge } from "./wildIcons";
@@ -9,7 +9,8 @@ import { wildBadgeTexture, type WildBadge } from "./wildIcons";
 interface Badge {
   key: string;
   kind: WildBadge;
-  power?: number;
+  /** A skull: nobody knows how strong it is. */
+  power?: number | "☠";
 }
 
 const SIZE = 21;
@@ -39,7 +40,7 @@ export function WildMarkers({ data, state, seen }: { data: GameData; state: Game
           badges.push({ key: `camp:${faction}`, kind: "camp", power: camp.strength + (out ? 0 : camp.raiders) });
         }
       const monsters = foes.filter((m) => m.city === s.id).sort((a, b) => Number(b.hostile) - Number(a.hostile));
-      for (const m of monsters) badges.push({ key: m.id, kind: isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral", power: m.strength });
+      for (const m of monsters) badges.push({ key: m.id, kind: isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral", power: strengthHidden(state.wilds, m.id) ? "☠" : m.strength });
       if (state.wilds?.plundered[s.id]) badges.push({ key: "plundered", kind: "plundered" });
       const raids = data.content.raids?.raids.filter((r) => r.city === s.id) ?? [];
       if (raids.length) badges.push({ key: "raid", kind: "raid", power: Math.min(...raids.map((r) => r.power)) });

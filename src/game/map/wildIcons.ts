@@ -24,7 +24,7 @@ const RING: Record<WildBadge, string> = {
 
 const cache = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
 
-export function wildBadgeTexture(kind: WildBadge, power?: number): { tex: THREE.CanvasTexture; aspect: number } {
+export function wildBadgeTexture(kind: WildBadge, power?: number | "☠"): { tex: THREE.CanvasTexture; aspect: number } {
   const key = `${kind}:${power ?? ""}`;
   const hit = cache.get(key);
   if (hit) return hit;

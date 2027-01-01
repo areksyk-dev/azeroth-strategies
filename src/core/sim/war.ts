@@ -272,6 +272,8 @@ export class WarSystem {
   private open(city: Id, att: BattleSideRecord, def: BattleSideRecord, from?: Id, raid?: BattleRecord["raid"]): boolean {
     const e = this.engine;
     const player = e.state.player;
+    if (att.faction === player && def.foe) e.spoils.reveal(def.foe);
+    if (def.faction === player && att.foe) e.spoils.reveal(att.foe);
     const sides: [BattleSideRecord, BattleSideRecord] = def.faction === player ? [def, att] : [att, def];
     const rec: BattleRecord = { id: e.state.nextId++, city, date: { ...e.state.date }, seed: 1 + (e.state.tick * 7919 + city.length * 104729 + e.state.nextId) % 2147483646, sides, from, ...(raid ? { raid } : {}) };
     if (att.faction === player || def.faction === player) {

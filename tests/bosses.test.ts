@@ -181,7 +181,7 @@ describe("single bosses", () => {
 
   it("beat a weak army, keep their wounds, and heal", () => {
     const { e, me } = game();
-    const m = e.spoils.living().filter((x) => !x.pack && x.strength > 900 && x.strength < 1500)[0];
+    const m = e.spoils.living().filter((x) => !x.pack && x.strength > 1500 && x.strength < 2200)[0];
     army(e, me, m.city, 3, "footmen");
     expect(e.apply({ type: "slay", faction: me, monster: m.id }).ok).toBe(true);
     e.apply({ type: "fightBattle", faction: me });

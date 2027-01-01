@@ -1,4 +1,5 @@
 import type { GameData, Id } from "../../core/data/types";
+import { strengthHidden } from "../../core/data/spoils";
 import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
 import type { BossTale } from "../../core/sim/state";
@@ -21,7 +22,8 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
     // The player sees only regions they have looked into.
     .filter(({ hunt }) => hunt.dead > 0 || hunt.awake || hunt.bosses.some((m) => seen.has(m.city)))
     .sort((a, b) => Number(b.hunt.awake && !b.hunt.elderDead) - Number(a.hunt.awake && !a.hunt.elderDead) || b.hunt.dead / b.hunt.needed - a.hunt.dead / a.hunt.needed || a.area.name.localeCompare(b.area.name));
-  const single = spoils.foes.filter((m) => !m.pack && !spoils.elders.some((x) => x.id === m.id));
+  const absent = new Set(engine.state.wilds?.absent);
+  const single = spoils.foes.filter((m) => !m.pack && !absent.has(m.id) && !spoils.elders.some((x) => x.id === m.id));
   const lords = spoils.elders.filter((x) => !x.wakesAfter), ancients = spoils.elders.filter((x) => x.wakesAfter).sort((a, b) => a.wakesAfter! - b.wakesAfter!);
   const lordsDead = lords.filter((x) => slain.has(x.id)).length;
   const relics = engine.state.factions[me].items ?? [];
@@ -52,7 +54,7 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
           const m = alive.get(x.id), dead = slain.has(x.id);
           return (
             <li key={x.id} className={dead ? "hunt-dead" : m ? "hunt-awake" : ""}>
-              {m && <Badge kind="elder" power={m.strength} />}
+              {m && <Badge kind="elder" power={strengthHidden(engine.state.wilds, x.id) ? "☠" : m.strength} />}
               <div>
                 <b>{m || dead ? x.name : "Coś śpi głęboko"}</b>
                 <small>{dead ? "pokonany" : m ? <>przebudzony · <button type="button" className="hunt-link" onClick={() => onFocusCity(x.city)}>{cityName(x.city)}</button></> : `obudzi się po śmierci ${x.wakesAfter} władców (${lordsDead} z ${x.wakesAfter})`}</small>
@@ -67,14 +69,14 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
         const { area, hunt } = picked, elder = hunt.elder, awake = elder && alive.get(elder.id);
         return <Module key={area.id} title="Bossowie i władca" wide>
             {elder && <p className="small">{hunt.elderDead ? `${elder.name}: pokonany.` : awake
-              ? <><b>{elder.name}</b> ⚔ {awake.strength}, <button type="button" className="hunt-link" onClick={() => onFocusCity(elder.city)}>{cityName(elder.city)}</button>. Co {spoils.def?.rules.menaceMonths} miesięcy napada na osady w pobliżu.</>
+              ? <><b>{elder.name}</b> {strengthHidden(engine.state.wilds, elder.id) ? "☠" : `⚔ ${awake.strength}`}, <button type="button" className="hunt-link" onClick={() => onFocusCity(elder.city)}>{cityName(elder.city)}</button>. Co {spoils.def?.rules.menaceMonths} miesięcy napada na osady w pobliżu.</>
               : `Władca krainy obudzi się najpóźniej po śmierci ${hunt.needed} bossów. Hałas po walce może go zbudzić wcześniej.`}</p>}
             <ul className="hunt-list">
               {hunt.bosses.filter((m) => slain.has(m.id) || seen.has(m.city)).sort((a, b) => a.strength - b.strength).map((m) => {
                 const now = alive.get(m.id);
                 return (
                   <li key={m.id} className={now ? "" : "hunt-dead"}>
-                    <div><b>{m.name}</b><small>{now ? `⚔ ${now.strength}` : "pokonany"} · <button type="button" className="hunt-link" onClick={() => onFocusCity(m.city)}>{cityName(m.city)}</button></small></div>
+                    <div><b>{m.name}</b><small>{now ? (strengthHidden(engine.state.wilds, m.id) ? "moc ☠" : `⚔ ${now.strength}`) : "pokonany"} · <button type="button" className="hunt-link" onClick={() => onFocusCity(m.city)}>{cityName(m.city)}</button></small></div>
                   </li>
                 );
               })}

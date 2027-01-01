@@ -1,4 +1,5 @@
 import type { Equipment, EquippedKit } from "../data/armory";
+import { strengthHidden } from "../data/spoils";
 import { checkKit, copyEquipment, equippedCompany, kitSummary } from "./armory";
 import type { FactionDef, BuildingDef, BuildingLevelDef, CompanyDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type BonusTarget, type ResearchField } from "../data/research";
@@ -316,8 +317,10 @@ export class Engine {
     void this.diplomacy.state;
   }
 
-  static newGame(data: GameData): Engine {
+  /** `seed` draws which lairs are taken; the scenario's own when none is given. */
+  static newGame(data: GameData, seed = data.scenario.seed): Engine {
     const engine = new Engine(data, createInitialState(data.world, data.content, data.scenario));
+    engine.spoils.scatter(seed);
     // Old enemies and allies know each other from the first day.
     if (data.content.diplomacy?.start) void engine.diplomacy.state;
     return engine;
@@ -1076,6 +1079,8 @@ export class Engine {
     if (cs.owner !== faction) return { ok: false, reason: "Najpierw zbuduj tu posterunek." };
     if (!settleable(def)) return { ok: false, reason: "Tego miejsca nie da się zasiedlić." };
     if (cs.pop > 0) return { ok: false, reason: "To miejsce jest już zasiedlone." };
+    const monster = this.wilds.hostileAt(city);
+    if (monster) return { ok: false, reason: `Najpierw pokonaj: ${monster.name}.` };
     if (!this.pickSettlers(faction, city, unit)) return { ok: false, reason: "Brak karawany osadników. Zbierz ją w posterunku z koszarami." };
     return { ok: true };
   }
@@ -1084,7 +1089,7 @@ export class Engine {
   private settle(u: Unit): boolean {
     const cs = this.state.cities[u.at];
     const def = this.cityById.get(u.at);
-    if (u.kind !== "settlers" || u.leg || u.route.length || !def || cs?.owner !== u.faction || !this.unsettled(u.at)) return false;
+    if (u.kind !== "settlers" || u.leg || u.route.length || !def || cs?.owner !== u.faction || !this.unsettled(u.at) || this.wilds.hostileAt(u.at)) return false;
     cs.pop = Math.min(this.content.rules.pop.colonists, this.housing(u.at));
     this.state.units = this.state.units.filter((x) => x.id !== u.id);
     this.log(u.faction, `Osadnicy zasiedlili: ${def.name}.`, def.region);
@@ -1100,7 +1105,7 @@ export class Engine {
     if (cs.owner) return { ok: false, reason: cs.owner === faction ? "Miejsce już należy do Ciebie." : "Miejsce należy do innej frakcji." };
     if (!f.surveyed.includes(city)) return { ok: false, reason: "Najpierw rozpoznaj miejsce zwiadowcami." };
     const monster = this.wilds.hostileAt(city);
-    if (monster) return { ok: false, reason: `Najpierw pokonaj: ${monster.name} (moc ${monster.strength}).` };
+    if (monster) return { ok: false, reason: `Najpierw pokonaj: ${monster.name} (${strengthHidden(this.state.wilds, monster.id) ? "moc ☠ nieznana" : `moc ${monster.strength}`}).` };
     if (this.wilds.campAt(city)) return { ok: false, reason: "Tu stoi obóz bandytów: najpierw go zniszcz." };
     if (this.hasProject(faction, city, "outpost")) return { ok: false, reason: "Posterunek jest już w budowie." };
     if (!this.graph.neighbours(city).some((e) => this.ownerOf(e.to) === faction) && !this.naval.reaches(faction, city)) return { ok: false, reason: "Miejsce musi leżeć przy drodze z Twojego miasta albo być portem, gdy sam masz port." };

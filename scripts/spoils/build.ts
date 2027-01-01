@@ -197,6 +197,24 @@ wilds.monsters = wilds.monsters.map((m): MonsterDef => {
   return { ...rest, strength: round(Math.max(pack ? 200 : 320, expected(far(m.city)) * 1.15 * local * grim * (pack ? 0.6 : 1))), ...(pack ? { pack, hostile: true } : {}) };
 });
 
+// ------------------------------------------------------------- red or yellow
+
+const temper = { red: new Set<Id>(), turns: new Set<Id>() };
+{
+  let list = temper.red;
+  for (const line of sheet("temper")) {
+    if (line.startsWith("=")) list = temper[line.slice(1).trim() as "red"];
+    else for (const id of line.split(/\s+/)) list.add(`m_${id}`);
+  }
+  for (const id of [...temper.red, ...temper.turns]) if (!wilds.monsters.some((m) => m.id === id)) problems.push(`temper: nie ma potwora „${id}”`);
+}
+const CREATURES = new Set<MonsterKind>(["beast", "aquatic", "spider", "elemental", "construct", "dragonkin"]);
+wilds.monsters = wilds.monsters.map((m) => {
+  if (m.pack || !CREATURES.has(m.kind)) return m;
+  const { turns: _old, ...rest } = m, red = temper.red.has(m.id);
+  return { ...rest, hostile: red, ...(!red && temper.turns.has(m.id) ? { turns: true } : {}) };
+});
+
 // ------------------------------------------------------------- elders
 
 const elders: ElderDef[] = [];
@@ -294,7 +312,7 @@ for (const s of [...world.settlements].sort((a, b) => a.id.localeCompare(b.id)))
 // ------------------------------------------------------------- out
 
 const spoils: SpoilsDef = {
-  rules: { wakeShare: 0.67, menaceMonths: 6, menaceRange: 2, packReturn: 18, heal: 0.1, roused: 1.35, aiMargin: 1.25 },
+  rules: { wakeShare: 0.67, menaceMonths: 6, menaceRange: 2, packReturn: 18, heal: 0.1, roused: 1.35, aiMargin: 1.25, spawn: { boss: 0.45, pack: 0.3, might: [1.25, 1.75], veiled: 0.35 } },
   stories: stories.map((s) => (nexts.has(s.id) ? { ...s, chained: true } : s)), packs, packPlaces, elders,
 };
 if (problems.length) throw new Error(problems.join("\n"));

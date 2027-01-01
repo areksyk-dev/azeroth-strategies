@@ -226,6 +226,9 @@ export class WildsSystem {
     for (const [at, units] of camps) {
       if (units.reduce((a, u) => a + e.armyPower(u), 0) < power) continue;
       const path = e.borders.path(units[0], at, city), days = path?.days ?? Infinity;
+      // Nor is it worth walking into something red and stronger on the way.
+      const here = units.reduce((a, u) => a + e.armyPower(u), 0);
+      if (path?.cities.slice(1, -1).some((c) => (this.hostileAt(c)?.strength ?? 0) > here)) continue;
       // Monsters are not worth a quarrel with a neighbour.
       if (!path || e.borders.crossing(fid, path.cities.slice(1)).trespass.length) continue;
       if (days < bestDays) { best = units; bestDays = days; }
