@@ -418,6 +418,13 @@ function validateRace(c: ContentDef, race: RaceDef): Issue[] {
     for (const t of earth.totems.list) { bag(`earth.${t.id}`, t.output); bag(`earth.${t.id}`, t.share); }
     realmEvents("earth.events", earth.events);
   }
+  const loa = race.loa;
+  if (loa) {
+    bands("loa.bands", loa.bands);
+    bonusSets("loa", [...loa.bands, ...loa.loas]);
+    bag("loa.offering", loa.offering.cost);
+    realmEvents("loa.events", loa.events);
+  }
   const estates = race.estates;
   if (estates) {
     const known = new Set(estates.list.map((estate) => estate.id));

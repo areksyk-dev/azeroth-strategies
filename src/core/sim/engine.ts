@@ -2013,6 +2013,9 @@ export class Engine {
       case "repeatRites":
       case "wayOfLife":
       case "raiseTotem":
+      case "chooseLoa":
+      case "offerLoa":
+      case "voodoo":
         return this.races.apply(cmd);
       case "slay":
       case "assault":

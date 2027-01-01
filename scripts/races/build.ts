@@ -8,6 +8,7 @@ import { allGear, gearLevels, gearRequirements } from "../../src/core/data/armor
 import { human } from "./silver";
 import { orc } from "./orc";
 import { tauren } from "./tauren";
+import { troll } from "./troll";
 import { ground } from "./ground";
 
 const root = new URL("../../public/data/", import.meta.url);
@@ -27,7 +28,7 @@ function print(value: unknown, depth = 0): string {
 }
 
 mkdirSync(new URL("content/races/", root), { recursive: true });
-for (const race of [orc, tauren, human]) {
+for (const race of [orc, tauren, troll, human]) {
   const missing: string[] = [];
   for (const tech of race.research.technologies) (tech.effects as object[]).push(...gearOf(tech.id));
   const shared = ground(race.id as "orc", known, missing);

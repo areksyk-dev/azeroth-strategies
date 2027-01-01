@@ -130,7 +130,9 @@ export type DeepEffect =
   | { kind: "glory"; amount: number }
   | { kind: "trophy"; trophy: Id }
   /** Tauren: harmony with the land. */
-  | { kind: "harmony"; amount: number };
+  | { kind: "harmony"; amount: number }
+  /** Trolls: favour of the loa. */
+  | { kind: "loaFavor"; amount: number };
 
 export interface DeepOptionDef {
   label: string;
@@ -232,6 +234,19 @@ export interface EarthDef {
   };
   events: RealmEvents;
 }
+/** Trolls (sim/loa.ts): a patron loa whose gift grows with favour, offerings and voodoo. */
+export interface LoaDef {
+  start: number;
+  /** Favour lost each month. */
+  decay: number;
+  bands: (BandDef & { power: number })[];
+  loas: { id: Id; name: string; description: string; bonuses: RaceBonus[] }[];
+  offering: { cost: ResourceBag; favor: number; wait: number };
+  /** Favour lost on taking another patron. */
+  change: number;
+  curse: { favor: number; share: number };
+  events: RealmEvents;
+}
 /** Seasons: 0 winter (from the twelfth month), 1 spring, 2 summer, 3 autumn. */
 export interface RiteDef { id: Id; season: number; name: string; description: string; cost: ResourceBag; bonuses: RaceBonus[] }
 export interface TotemDef { id: Id; name: string; description: string; color: string; output: ResourceBag; share: ResourceBag }
@@ -275,6 +290,7 @@ export interface RaceDef {
   clans?: { cost: ResourceBag; cooldownMonths: number; list: ClanDef[] };
   warpath?: WarpathDef;
   earth?: EarthDef;
+  loa?: LoaDef;
 }
 
 export interface RacesFile {
@@ -311,7 +327,7 @@ export function joinRaces(base: RacesFile, ...more: (Omit<RacesFile, "races"> & 
 }
 
 /** Files under content/races/. */
-export const RACE_FILES = ["orc", "tauren", "human"] as const;
+export const RACE_FILES = ["orc", "tauren", "troll", "human"] as const;
 
 /** Adds the races' buildings, companies and trades to the shared content. */
 export function mergeRaces(content: ContentDef, file: RacesFile): ContentDef {

@@ -66,6 +66,34 @@
       }
     },
     {
+      "id": "f_senjin",
+      "race": "troll",
+      "profile": "darkspear",
+      "name": "Sen'jin",
+      "adjective": "Sen'jin",
+      "color": "#2f8f86",
+      "playable": true,
+      "ai": "expander",
+      "capital": "r_senjin_village",
+      "regions": [
+        "r_senjin_village"
+      ],
+      "resources": {
+        "gold": 120,
+        "food": 90,
+        "wood": 80,
+        "stone": 40,
+        "ore": 0,
+        "alloys": 0,
+        "goods": 0,
+        "mana": 0,
+        "research": 0,
+        "unity": 0,
+        "influence": 60,
+        "manpower": 45
+      }
+    },
+    {
       "id": "f_darnassus",
       "profile": "darnassus",
       "name": "Darnassus",

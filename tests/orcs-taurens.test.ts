@@ -111,7 +111,7 @@ describe("the four thrones", () => {
   it("can all be taken in the joined world, and hate and love as they should", async () => {
     const data = await azeroth(ORCS);
     expect(validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error")).toEqual([]);
-    expect(playableSeats(data).map((s) => s.faction.id).sort()).toEqual([HUMANS, DWARVES, ORCS, TAUREN].sort());
+    expect(playableSeats(data).map((s) => s.faction.id).sort()).toEqual([HUMANS, DWARVES, ORCS, TAUREN, "f_senjin"].sort());
     const engine = Engine.newGame(data), d = engine.diplomacy;
     for (const ours of [ORCS, TAUREN]) for (const theirs of [HUMANS, DWARVES]) {
       expect(d.rel(ours, theirs).rival).toBe(true);
