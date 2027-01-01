@@ -1,0 +1,520 @@
+{
+ "rules": {
+  "startTrust": {
+   "heir": 20,
+   "bloc": 10,
+   "other": 0
+  },
+  "levels": {
+   "trade": 20,
+   "aid": 40,
+   "unique": 60,
+   "protect": 80
+  },
+  "loan": {
+   "gold": 200,
+   "repay": 20,
+   "months": 12
+  },
+  "mercenaries": {
+   "cost": {
+    "gold": 150
+   },
+   "wage": 15,
+   "months": 24,
+   "level": 3
+  },
+  "unique": {
+   "cost": {
+    "gold": 200,
+    "influence": 30
+   },
+   "level": 3,
+   "max": 3
+  },
+  "protect": {
+   "months": 12,
+   "rest": 60
+  },
+  "demand": {
+   "first": 36,
+   "every": 60,
+   "answer": 6,
+   "tribute": 60,
+   "accept": 5,
+   "refuse": 20,
+   "share": 0.3,
+   "repelled": 10
+  },
+  "repeatGrowth": 0.5
+ },
+ "powers": {
+  "stormwind": {
+   "unique": "pw_crown_guard",
+   "tasks": [
+    {
+     "title": "Chleb dla garnizonu",
+     "text": "Spichlerze koszar świecą pustkami, a kwatermistrz liczy worki po dwa razy.",
+     "kind": "deliver",
+     "amount": {
+      "food": 60
+     },
+     "trust": 12,
+     "reward": {
+      "gold": 60
+     }
+    },
+    {
+     "title": "Trakty bez strachu",
+     "text": "Kupcy boją się własnych dróg. Rozpraw się z dwiema plagami okolicy.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 18,
+     "reward": {
+      "gold": 120
+     }
+    },
+    {
+     "title": "Nowe pola",
+     "text": "Korona chce widzieć dym z nowych kominów. Załóż dwie kolejne osady.",
+     "kind": "towns",
+     "amount": 2,
+     "trust": 18,
+     "reward": {
+      "influence": 40
+     }
+    },
+    {
+     "title": "Chorągiew na wezwanie",
+     "text": "Pokaż, że masz kogo wysłać, gdy zabrzmią dzwony.",
+     "kind": "power",
+     "amount": 1200,
+     "trust": 20,
+     "reward": {
+      "gold": 150
+     }
+    },
+    {
+     "title": "Kamień na mury",
+     "text": "Południowy bastion pęka. Mularze czekają na bloki.",
+     "kind": "deliver",
+     "amount": {
+      "stone": 120
+     },
+     "trust": 14,
+     "reward": {
+      "gold": 100
+     }
+    }
+   ]
+  },
+  "ironforge": {
+   "unique": "pw_mountain_watch",
+   "tasks": [
+    {
+     "title": "Wozy z drewnem",
+     "text": "Szalunki w sztolniach butwieją szybciej, niż starszyzna liczy.",
+     "kind": "deliver",
+     "amount": {
+      "wood": 80
+     },
+     "trust": 12,
+     "reward": {
+      "gold": 70,
+      "stone": 40
+     }
+    },
+    {
+     "title": "Coś w sztolniach",
+     "text": "Górnicy nie zejdą na dół, póki dwie bestie łażą po okolicy.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 18,
+     "reward": {
+      "ore": 60
+     }
+    },
+    {
+     "title": "Twierdza godna kowala",
+     "text": "Rozbuduj jeden posterunek do trzeciego poziomu.",
+     "kind": "outpost",
+     "amount": 3,
+     "trust": 18,
+     "reward": {
+      "alloys": 30
+     }
+    },
+    {
+     "title": "Nowe wyrobiska",
+     "text": "Załóż dwie osady, żeby było skąd brać urobek.",
+     "kind": "towns",
+     "amount": 2,
+     "trust": 16,
+     "reward": {
+      "gold": 120
+     }
+    },
+    {
+     "title": "Tarcze w szeregu",
+     "text": "Klany chcą zobaczyć twoją armię, zanim dadzą ci swoją broń.",
+     "kind": "power",
+     "amount": 1300,
+     "trust": 20,
+     "reward": {
+      "gold": 150
+     }
+    }
+   ]
+  },
+  "orgrimmar": {
+   "unique": "pw_warchief_guard",
+   "tasks": [
+    {
+     "title": "Łby na palach",
+     "text": "Słowa nic tu nie ważą. Ubij dwie bestie i pokaż dowody.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 18,
+     "reward": {
+      "gold": 100
+     }
+    },
+    {
+     "title": "Horda ma siłę",
+     "text": "Zbierz wojsko, na które warto spojrzeć.",
+     "kind": "power",
+     "amount": 1500,
+     "trust": 22,
+     "reward": {
+      "gold": 160
+     }
+    },
+    {
+     "title": "Mięso na wyprawę",
+     "text": "Wojownik nie maszeruje o pustym brzuchu.",
+     "kind": "deliver",
+     "amount": {
+      "food": 80
+     },
+     "trust": 10,
+     "reward": {
+      "manpower": 30
+     }
+    },
+    {
+     "title": "Ziemia dla silnych",
+     "text": "Zajmij trzy nowe miejsca i utrzymaj je.",
+     "kind": "towns",
+     "amount": 3,
+     "trust": 20,
+     "reward": {
+      "influence": 50
+     }
+    },
+    {
+     "title": "Bramy z żelaznego drzewa",
+     "text": "Warsztaty oblężnicze potrzebują belek.",
+     "kind": "deliver",
+     "amount": {
+      "wood": 120
+     },
+     "trust": 12,
+     "reward": {
+      "gold": 110
+     }
+    }
+   ]
+  },
+  "thunder_bluff": {
+   "unique": "pw_totem_wardens",
+   "tasks": [
+    {
+     "title": "Dar dla starszych",
+     "text": "Zima była długa. Podziel się tym, co zebraliście.",
+     "kind": "deliver",
+     "amount": {
+      "food": 60
+     },
+     "trust": 14,
+     "reward": {
+      "gold": 60
+     }
+    },
+    {
+     "title": "Ziemia odetchnie",
+     "text": "Dwie bestie zatruwają pastwiska. Skróć ich cierpienie.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 18,
+     "reward": {
+      "influence": 40
+     }
+    },
+    {
+     "title": "Ogniska na równinie",
+     "text": "Załóż dwie osady tam, gdzie dotąd wył tylko wiatr.",
+     "kind": "towns",
+     "amount": 2,
+     "trust": 16,
+     "reward": {
+      "gold": 100
+     }
+    },
+    {
+     "title": "Strażnicy stad",
+     "text": "Miej dość wojowników, by nikt nie tknął karawan.",
+     "kind": "power",
+     "amount": 1200,
+     "trust": 18,
+     "reward": {
+      "gold": 120
+     }
+    },
+    {
+     "title": "Kamienne kręgi",
+     "text": "Szamani stawiają nowe kręgi i szukają kamienia.",
+     "kind": "deliver",
+     "amount": {
+      "stone": 80
+     },
+     "trust": 12,
+     "reward": {
+      "mana": 30
+     }
+    }
+   ]
+  },
+  "undercity": {
+   "unique": "pw_shadow_guard",
+   "tasks": [
+    {
+     "title": "Próbki",
+     "text": "Alchemicy płacą dobrze i nie lubią pytań. Dostarcz sprzęt i odczynniki.",
+     "kind": "deliver",
+     "amount": {
+      "gold": 100
+     },
+     "trust": 12,
+     "reward": {
+      "mana": 40
+     }
+    },
+    {
+     "title": "Świeże okazy",
+     "text": "Dwie bestie z okolicy mają trafić na stoły.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 18,
+     "reward": {
+      "gold": 150
+     }
+    },
+    {
+     "title": "Ciche przyczółki",
+     "text": "Dwie nowe osady, dwie nowe pary uszu.",
+     "kind": "towns",
+     "amount": 2,
+     "trust": 16,
+     "reward": {
+      "influence": 40
+     }
+    },
+    {
+     "title": "Mur z trupów i stali",
+     "text": "Wystaw armię, która zatrzyma ciekawskich.",
+     "kind": "power",
+     "amount": 1300,
+     "trust": 20,
+     "reward": {
+      "gold": 140
+     }
+    },
+    {
+     "title": "Piwnice",
+     "text": "Rozbuduj posterunek do trzeciego poziomu i zrób miejsce na skrzynie.",
+     "kind": "outpost",
+     "amount": 3,
+     "trust": 18,
+     "reward": {
+      "gold": 150
+     }
+    }
+   ]
+  },
+  "silvermoon": {
+   "unique": "pw_spellbreakers",
+   "tasks": [
+    {
+     "title": "Kryształy",
+     "text": "Magistrzy liczą każdy okruch many.",
+     "kind": "deliver",
+     "amount": {
+      "mana": 30
+     },
+     "trust": 16,
+     "reward": {
+      "gold": 130
+     }
+    },
+    {
+     "title": "Skażone knieje",
+     "text": "Usuń dwie istoty, które psują widok z wież.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 18,
+     "reward": {
+      "mana": 40
+     }
+    },
+    {
+     "title": "Złoto na iglice",
+     "text": "Naprawy zaklętych wież kosztują.",
+     "kind": "deliver",
+     "amount": {
+      "gold": 150
+     },
+     "trust": 14,
+     "reward": {
+      "mana": 50
+     }
+    },
+    {
+     "title": "Forpoczty",
+     "text": "Załóż dwie osady pod naszą chorągwią.",
+     "kind": "towns",
+     "amount": 2,
+     "trust": 16,
+     "reward": {
+      "influence": 40
+     }
+    },
+    {
+     "title": "Godna eskorta",
+     "text": "Dumny lud nie zadaje się ze słabymi.",
+     "kind": "power",
+     "amount": 1300,
+     "trust": 20,
+     "reward": {
+      "gold": 140
+     }
+    }
+   ]
+  },
+  "darnassus": {
+   "unique": "pw_grove_sentinels",
+   "tasks": [
+    {
+     "title": "Ulecz gaj",
+     "text": "Dwie bestie kaleczą las. Uwolnij go od nich.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 20,
+     "reward": {
+      "mana": 30
+     }
+    },
+    {
+     "title": "Nasiona",
+     "text": "Druidzi przyjmą żywność dla wygnanych z pożarów.",
+     "kind": "deliver",
+     "amount": {
+      "food": 70
+     },
+     "trust": 12,
+     "reward": {
+      "wood": 60
+     }
+    },
+    {
+     "title": "Wieże strażnicze",
+     "text": "Rozbuduj posterunek do trzeciego poziomu.",
+     "kind": "outpost",
+     "amount": 3,
+     "trust": 18,
+     "reward": {
+      "gold": 120
+     }
+    },
+    {
+     "title": "Łuki na granicy",
+     "text": "Wystaw wojsko, które dotrzyma warty.",
+     "kind": "power",
+     "amount": 1200,
+     "trust": 20,
+     "reward": {
+      "gold": 130
+     }
+    },
+    {
+     "title": "Nowe straże",
+     "text": "Załóż dwie osady i pilnuj ich okolic.",
+     "kind": "towns",
+     "amount": 2,
+     "trust": 14,
+     "reward": {
+      "influence": 40
+     }
+    }
+   ]
+  },
+  "exodar": {
+   "unique": "pw_crystal_knights",
+   "tasks": [
+    {
+     "title": "Odłamki",
+     "text": "Uczeni płacą za rudę, w której tkwią resztki statku.",
+     "kind": "deliver",
+     "amount": {
+      "ore": 40
+     },
+     "trust": 16,
+     "reward": {
+      "gold": 120
+     }
+    },
+    {
+     "title": "Skażenie",
+     "text": "Dwie spaczone istoty muszą zniknąć.",
+     "kind": "slay",
+     "amount": 2,
+     "trust": 20,
+     "reward": {
+      "mana": 40
+     }
+    },
+    {
+     "title": "Zapasy dla rozbitków",
+     "text": "Wciąż brakuje drewna na dachy.",
+     "kind": "deliver",
+     "amount": {
+      "wood": 90
+     },
+     "trust": 12,
+     "reward": {
+      "gold": 90
+     }
+    },
+    {
+     "title": "Przyjazne ognie",
+     "text": "Dwie nowe osady to dwa schronienia.",
+     "kind": "towns",
+     "amount": 2,
+     "trust": 16,
+     "reward": {
+      "influence": 40
+     }
+    },
+    {
+     "title": "Tarcza przybyszów",
+     "text": "Zbierz siłę, która obroni słabszych.",
+     "kind": "power",
+     "amount": 1200,
+     "trust": 18,
+     "reward": {
+      "gold": 130
+     }
+    }
+   ]
+  }
+ }
+}

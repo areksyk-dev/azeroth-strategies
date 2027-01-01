@@ -351,6 +351,7 @@ export interface AnomalyDef {
 }
 
 export interface ContentDef {
+  powers?: import("./powers").PowersDef;
   resources: ResourceDef[];
   terrains: TerrainDef[];
   settlementKinds: SettlementKindDef[];

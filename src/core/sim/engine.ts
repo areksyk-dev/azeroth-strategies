@@ -29,6 +29,7 @@ import { RaidSystem, type RaidCommand } from "./raids";
 import { DiplomacySystem, type DiplomacyAct } from "./diplomacy";
 import { TradeSystem, type TradeAct } from "./trade";
 import { DEFAULT_ENCLAVES, EnclaveSystem, type EnclaveAct } from "./enclaves";
+import { PowerSystem, type PowerCommand } from "./powers";
 import type { Placement } from "../battle/sim";
 import { addBag, canAfford, SAVE_SCHEMA_VERSION, type FactionState, type GameDate, type GameState, type Leader, type Project, type Unit } from "./state";
 
@@ -75,6 +76,7 @@ export type Command =
   | NavalCommand
   | { type: "trade"; faction: Id; act: TradeAct }
   | { type: "enclave"; faction: Id; act: EnclaveAct }
+  | PowerCommand
   | RaceCommand
   | WildsCommand
   | DelveCommand
@@ -261,6 +263,7 @@ export class Engine {
   readonly trade: TradeSystem;
   /** Neutral enclaves and their mercenaries (docs/systems/ENCLAVES.md). */
   readonly enclaves: EnclaveSystem;
+  readonly powers: PowerSystem;
   /** Traits, building sets, the deeps and the clan moot (docs/systems/DWARVES.md). */
   readonly races: RaceSystem;
   /** Crossed and closed borders. */
@@ -300,6 +303,7 @@ export class Engine {
     this.borders = new BorderSystem(this);
     this.trade = new TradeSystem(this);
     this.enclaves = new EnclaveSystem(this);
+    this.powers = new PowerSystem(this);
     this.portals = new PortalSystem(this);
     this.raids = new RaidSystem(this);
     this.delves = new DelveSystem(this);
@@ -483,7 +487,7 @@ export class Engine {
     }, 0);
     const limit = BASE_MILITARY_CAPACITY + barracks + this.bonus(faction, "militaryCapacity") +
       (marshal ? leaderRank(marshal).level * 2 + (marshal.trait === "recruiter" ? 2 : 0) : 0);
-    const used = this.unitsOf(faction).filter((unit) => unit.kind === "army" && !unit.contract)
+    const used = this.unitsOf(faction).filter((unit) => unit.kind === "army" && !unit.contract && !unit.lent)
       .reduce((total, unit) => total + this.armyCommandCost(unit), 0);
     return { used, limit, surcharge: Math.max(0, used / limit - 1) };
   }
@@ -496,7 +500,7 @@ export class Engine {
     let reason: string | undefined;
     if (!source || !stationed.includes(source) || (targetId !== null && (!target || target === source)))
       reason = "Armie muszą pozostawać na postoju w tej samej osadzie.";
-    else if (source.contract || target?.contract)
+    else if (source.contract || target?.contract || source.lent || target?.lent)
       reason = MERCENARY;
     else if (!slots.length || new Set(slots).size !== slots.length || slots.some((slot) => !Number.isInteger(slot) || slot < 0 || slot >= size))
       reason = "Zaznacz kompanie do przeniesienia.";
@@ -631,7 +635,7 @@ export class Engine {
     const definition = unit && this.companyById.get(unit.companies?.[slot] ?? "");
     if (!unit || !definition || !this.armiesAt(faction, unit.at).includes(unit) || this.ownerOf(unit.at) !== faction)
       return { ok: false, reason: "Przezbrojenie wymaga postoju we własnej osadzie." };
-    if (unit.contract) return { ok: false, reason: MERCENARY };
+    if (unit.contract || unit.lent) return { ok: false, reason: MERCENARY };
     const city = this.state.cities[unit.at];
     const armory = this.races.building(faction, "armory");
     if (!city.buildings.includes(armory) || city.suspendedBuildings?.includes(armory))
@@ -676,7 +680,7 @@ export class Engine {
     if (target !== undefined) {
       const army = this.armiesAt(faction, city).find((unit) => unit.id === target);
       if (!army) return { ok: false, reason: "Armia musi stacjonować w mieście werbunku." };
-      if (army.contract) return { ok: false, reason: MERCENARY };
+      if (army.contract || army.lent) return { ok: false, reason: MERCENARY };
     }
     return canAfford(this.state.factions[faction].resources, company.cost) ? { ok: true } : { ok: false, reason: "Brak zasobów lub rezerw." };
   }
@@ -686,7 +690,7 @@ export class Engine {
     const definition = this.companyById.get(army?.companies?.[slot] ?? "");
     const currentLevel = army?.companyLevels?.[slot] ?? 1;
     const level = companyLevels.find((rank) => rank === currentLevel + 1);
-    if (!army || army.contract || !definition || level === undefined) return undefined;
+    if (!army || army.contract || army.lent || !definition || level === undefined) return undefined;
     const company = companyProfile(definition, level);
     const current = companyProfile(definition, currentLevel);
     const cost = Object.fromEntries(Object.entries(company.cost).map(([id, value]) => [id, value - (current.cost[id] ?? 0)]));
@@ -1706,6 +1710,11 @@ export class Engine {
       }
       case "trade":
         return this.trade.apply(cmd.faction, cmd.act);
+      case "power": {
+        const r = this.powers.apply(cmd);
+        f.income = this.monthlyBalance(cmd.faction).total;
+        return r;
+      }
       case "enclave": {
         const r = this.enclaves.apply(cmd.faction, cmd.act);
         f.income = this.monthlyBalance(cmd.faction).total;
@@ -2066,6 +2075,7 @@ export class Engine {
     this.war.daily();
     this.naval.daily();
     this.enclaves.daily();
+    this.powers.daily();
     this.delves.daily();
     this.raids.daily();
     this.spoils.daily();
@@ -2245,6 +2255,7 @@ export class Engine {
     this.borders.monthly();
     this.trade.monthly();
     this.enclaves.monthly();
+    this.powers.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 

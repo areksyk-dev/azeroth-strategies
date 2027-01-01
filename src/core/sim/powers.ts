@@ -1,0 +1,268 @@
+import type { PowersDef, PowerTask } from "../data/powers";
+import type { Id, ResourceBag } from "../data/types";
+import type { CommandResult, Engine } from "./engine";
+import { addBag, canAfford, type Unit } from "./state";
+
+/** What the player's realm has with one power. */
+export interface PowerState {
+  trust: number;
+  /** The task taken up, with the count it is measured from. */
+  task?: { from: number };
+  /** Tasks done so far: picks the next one. */
+  done: number;
+  /** A demand waiting for an answer. */
+  demand?: Demand;
+  /** Months until the next demand. */
+  wait: number;
+  /** Months of repayment left on a loan. */
+  loan?: number;
+  /** Months before the power's help can come again. */
+  rest?: number;
+}
+
+export interface Demand { kind: "tribute" | "withdraw"; gold?: number; city?: Id; months: number }
+
+export type PowerAct = "accept" | "complete" | "pay" | "refuse" | "loan" | "hire" | "unique";
+export type PowerCommand = { type: "power"; faction: Id; power: Id; act: PowerAct };
+
+/** Trust, tasks, favours, demands and punitive expeditions between the sleeping powers and the player. */
+export class PowerSystem {
+  constructor(private engine: Engine) {}
+
+  get def(): PowersDef | undefined { return this.engine.content.powers; }
+
+  private profile(power: Id) { return this.engine.scenario.factions.find((f) => f.id === power)?.profile ?? ""; }
+  private info(power: Id) { return this.def?.powers[this.profile(power)]; }
+  private name(power: Id) { return this.engine.scenario.factions.find((f) => f.id === power)?.name ?? power; }
+
+  /** The powers the player deals with: standing, and met (their own people's power is always known). */
+  known(): Id[] {
+    const e = this.engine, me = e.state.player;
+    if (!this.def) return [];
+    return e.scenario.factions.filter((f) => f.sleeping && this.info(f.id) && e.owned(f.id).length
+      && (f.sleeping.heir === me || e.diplomacy.contact(me, f.id))).map((f) => f.id);
+  }
+
+  /** The state with a power, made on first use. */
+  with(power: Id): PowerState {
+    const all = (this.engine.state.powers ??= {});
+    return (all[power] ??= this.fresh(power));
+  }
+
+  /** The state without creating it (for views). */
+  peek(power: Id): PowerState { return this.engine.state.powers?.[power] ?? this.fresh(power); }
+
+  private fresh(power: Id): PowerState {
+    const e = this.engine, rules = this.def!.rules, me = e.state.player;
+    const def = e.scenario.factions.find((f) => f.id === power);
+    const kin = def?.sleeping?.heir === me, bloc = e.diplomacy.bloc(power) === e.diplomacy.bloc(me);
+    return { trust: kin ? rules.startTrust.heir : bloc ? rules.startTrust.bloc : rules.startTrust.other, done: 0, wait: rules.demand.first };
+  }
+
+  private change(power: Id, by: number) {
+    const s = this.with(power);
+    s.trust = Math.max(0, Math.min(100, s.trust + by));
+  }
+
+  /** The task on offer or under way, grown by the rounds already done. */
+  task(power: Id): PowerTask | undefined {
+    const tasks = this.info(power)?.tasks;
+    if (!tasks?.length) return undefined;
+    const done = this.peek(power).done, grow = 1 + this.def!.rules.repeatGrowth * Math.floor(done / tasks.length);
+    const t = tasks[done % tasks.length];
+    const scale = (bag: ResourceBag) => Object.fromEntries(Object.entries(bag).map(([k, v]) => [k, Math.round(v! * grow)]));
+    const amount = typeof t.amount !== "number" ? scale(t.amount) : t.kind === "outpost" ? t.amount : Math.round(t.amount * grow);
+    return { ...t, amount, reward: scale(t.reward) };
+  }
+
+  /** What a counting task reads right now. */
+  private measure(kind: PowerTask["kind"]): number {
+    const e = this.engine, me = e.state.player;
+    if (kind === "slay") return e.state.wilds?.slain.length ?? 0;
+    if (kind === "towns") return e.owned(me).length;
+    if (kind === "outpost") return Math.max(0, ...e.owned(me).map((c) => e.state.cities[c].level));
+    if (kind === "power") return e.unitsOf(me).filter((u) => u.kind === "army" && !u.lent && !u.contract).reduce((a, u) => a + e.armyPower(u), 0);
+    return 0;
+  }
+
+  /** How far the task under way has got. */
+  progress(power: Id): { have: number; need: number } | undefined {
+    const t = this.task(power), taken = this.peek(power).task;
+    if (!t || !taken || typeof t.amount !== "number") return undefined;
+    const now = this.measure(t.kind);
+    return { have: t.kind === "slay" || t.kind === "towns" ? Math.max(0, now - taken.from) : now, need: t.amount };
+  }
+
+  can(power: Id, act: PowerAct): CommandResult {
+    const e = this.engine, def = this.def, me = e.state.player;
+    if (!def || !this.known().includes(power)) return { ok: false, reason: "Nie znamy tej potęgi." };
+    const s = this.peek(power), rules = def.rules, res = e.state.factions[me].resources;
+    if (e.diplomacy.atWar(me, power)) return { ok: false, reason: "Jesteśmy w stanie wojny." };
+    const need = (level: number) => s.trust >= level ? undefined : { ok: false, reason: `Wymaga zaufania ${level}.` };
+    const afford = (cost: ResourceBag) => canAfford(res, cost) ? { ok: true } : { ok: false, reason: "Brak zasobów." };
+    if (act === "accept") return s.task ? { ok: false, reason: "Zadanie już trwa." } : { ok: true };
+    if (act === "complete") {
+      const t = this.task(power);
+      if (!t || !s.task) return { ok: false, reason: "Nie ma przyjętego zadania." };
+      if (t.kind === "deliver") return afford(t.amount as ResourceBag);
+      const p = this.progress(power)!;
+      return p.have >= p.need ? { ok: true } : { ok: false, reason: "Zadanie jeszcze niewykonane." };
+    }
+    if (act === "pay") return !s.demand ? { ok: false, reason: "Nie ma żądania." } : s.demand.kind === "tribute" ? afford({ gold: s.demand.gold }) : { ok: true };
+    if (act === "refuse") return s.demand ? { ok: true } : { ok: false, reason: "Nie ma żądania." };
+    if (act === "loan") return need(rules.levels.aid) ?? (s.loan ? { ok: false, reason: "Najpierw spłać poprzednią pożyczkę." } : { ok: true });
+    if (!e.homeCity(me)) return { ok: false, reason: "Nie mamy osady, do której mogłoby przyjść wojsko." };
+    if (act === "hire") {
+      if (e.unitsOf(me).some((u) => u.lent?.power === power && u.lent.kind === "mercenaries")) return { ok: false, reason: "Ich wojsko już u nas służy." };
+      return need(rules.levels.aid) ?? afford(rules.mercenaries.cost);
+    }
+    const unique = this.info(power)!.unique;
+    const have = e.unitsOf(me).reduce((a, u) => a + (u.companies ?? []).filter((c) => c === unique).length, 0);
+    if (have >= rules.unique.max) return { ok: false, reason: `Potęga nie da więcej niż ${rules.unique.max} takie oddziały.` };
+    return need(rules.levels.unique) ?? afford(rules.unique.cost);
+  }
+
+  apply(cmd: PowerCommand): CommandResult {
+    const e = this.engine, check = cmd.faction === e.state.player ? this.can(cmd.power, cmd.act) : { ok: false, reason: "Potęgi rozmawiają tylko z graczem." };
+    if (!check.ok) return check;
+    const s = this.with(cmd.power), rules = this.def!.rules, res = e.state.factions[cmd.faction].resources;
+    const who = this.name(cmd.power);
+    if (cmd.act === "accept") s.task = { from: this.measure(this.task(cmd.power)!.kind) };
+    else if (cmd.act === "complete") {
+      const t = this.task(cmd.power)!;
+      if (t.kind === "deliver") addBag(res, t.amount as ResourceBag, -1);
+      addBag(res, t.reward);
+      this.change(cmd.power, t.trust);
+      s.done++;
+      delete s.task;
+      e.log(cmd.faction, `${who}: zadanie „${t.title}” wykonane.`);
+    } else if (cmd.act === "pay") this.comply(cmd.power);
+    else if (cmd.act === "refuse") this.defy(cmd.power);
+    else if (cmd.act === "loan") {
+      addBag(res, { gold: rules.loan.gold });
+      s.loan = rules.loan.months;
+    } else if (cmd.act === "hire") {
+      addBag(res, rules.mercenaries.cost, -1);
+      this.send(cmd.power, "mercenaries", rules.mercenaries.months, rules.mercenaries.wage);
+    } else {
+      addBag(res, rules.unique.cost, -1);
+      const id = e.state.nextId++;
+      e.state.units.push({ id, faction: cmd.faction, kind: "army", name: `Dar: ${who}`, at: e.homeCity(cmd.faction)!, route: [], companies: [this.info(cmd.power)!.unique], companyLevels: { 0: rules.unique.level } });
+    }
+    return { ok: true };
+  }
+
+  /** An army of the power, without its chosen guard, serving the player for a while. */
+  private send(power: Id, kind: "mercenaries" | "help", months: number, wage: number) {
+    const e = this.engine, me = e.state.player, roster = e.scenario.factions.find((f) => f.id === power)!.sleeping!.companies;
+    const companies = roster.filter((c) => c !== this.info(power)!.unique);
+    e.state.units.push({
+      id: e.state.nextId++, faction: me, kind: "army", name: `${this.name(power)}: ${kind === "help" ? "odsiecz" : "najemna armia"}`, at: e.homeCity(me)!, route: [],
+      companies, companyLevels: Object.fromEntries(companies.map((_, i) => [i, this.def!.rules.mercenaries.level])),
+      lent: { power, kind, months, wage },
+    });
+  }
+
+  private comply(power: Id) {
+    const e = this.engine, s = this.with(power), d = s.demand!;
+    if (d.kind === "tribute") addBag(e.state.factions[e.state.player].resources, { gold: d.gold }, -1);
+    else if (d.city && e.ownerOf(d.city) === e.state.player) e.state.cities[d.city] = { owner: null, level: 0, pop: 0, buildings: [] };
+    delete s.demand;
+    this.change(power, this.def!.rules.demand.accept);
+  }
+
+  private defy(power: Id) {
+    const e = this.engine, s = this.with(power), me = e.state.player;
+    delete s.demand;
+    this.change(power, -this.def!.rules.demand.refuse);
+    const target = e.homeCity(me), army = e.unitsOf(power).find((u) => u.kind === "army" && !u.expedition && !u.leg);
+    if (!target || !army) return;
+    army.expedition = { target };
+    e.orderMove(army, target);
+    e.diplomacy.notify(me, `${this.name(power)}: wyprawa karna`, "Odmowa nie została zapomniana. Ich armia rusza po haracz. Jeśli w celu będzie stało równie silne wojsko, zawróci z niczym.", [`Moc wyprawy: ⚔ ${e.armyPower(army)}`, `Cel: ${e.cityById.get(target)!.name}`]);
+  }
+
+  /** The next thing a power wants: by turns gold, and the town that stands closest to its walls. */
+  private demand(power: Id) {
+    const e = this.engine, s = this.with(power), me = e.state.player, rules = this.def!.rules.demand;
+    const seat = e.capitalCity(power)!;
+    const near = new Set(e.graph.neighbours(seat).flatMap((a) => [a.to, ...e.graph.neighbours(a.to).map((b) => b.to)]));
+    const close = e.owned(me).filter((c) => near.has(c) && c !== e.capitalCity(me)).sort()[0];
+    const kin = e.scenario.factions.find((f) => f.id === power)!.sleeping!.heir === me;
+    // Only their own people and their neighbours are asked for anything.
+    if (!kin && !close) return;
+    const turn = Math.round(e.state.date.year + e.state.date.month);
+    s.demand = close && (!kin || turn % 2 === 0) ? { kind: "withdraw", city: close, months: rules.answer }
+      : { kind: "tribute", gold: rules.tribute + 10 * e.owned(me).length, months: rules.answer };
+    const what = s.demand.kind === "tribute" ? `Żądają daniny: ${s.demand.gold} złota.` : `Żądają, byśmy opuścili ${e.cityById.get(s.demand.city!)!.name}.`;
+    e.diplomacy.notify(me, `${this.name(power)}: żądanie`, `${what} Czekają ${rules.answer} miesięcy. Odpowiedź w panelu Potęgi.`, ["Odmowa albo milczenie: wyprawa karna i utrata zaufania."]);
+  }
+
+  daily() {
+    if (!this.def) return;
+    const e = this.engine, me = e.state.player;
+    for (const u of e.state.units) {
+      if (!u.expedition || u.leg || u.route.length) continue;
+      const power = u.faction, home = e.capitalCity(power)!;
+      if (u.expedition.back || u.at !== u.expedition.target) {
+        // Home again, or the road was lost: the expedition is over.
+        if (u.at !== home) e.orderMove(u, home);
+        if (u.at === home || (!u.leg && !u.route.length)) delete u.expedition;
+        continue;
+      }
+      const guard = e.armiesAt(me, u.at).reduce((a, x) => a + e.armyPower(x), 0);
+      if (guard >= e.armyPower(u)) {
+        this.change(power, -this.def.rules.demand.repelled);
+        e.diplomacy.notify(me, `${this.name(power)}: wyprawa odparta`, "Zobaczyli nasze szeregi i zawrócili z pustymi wozami. Urazy nie zapomną.", []);
+      } else {
+        const res = e.state.factions[me].resources;
+        const taken = Object.fromEntries((["gold", "food"] as const).map((k) => [k, Math.floor(Math.max(0, res[k] ?? 0) * this.def!.rules.demand.share)]));
+        addBag(res, taken, -1);
+        e.diplomacy.notify(me, `${this.name(power)}: haracz zabrany`, "Wyprawa wzięła, po co przyszła, i wraca do domu.", [`Złoto: ${taken.gold}`, `Żywność: ${taken.food}`]);
+      }
+      u.expedition.back = true;
+      e.orderMove(u, home);
+    }
+  }
+
+  monthly() {
+    const def = this.def;
+    if (!def) return;
+    const e = this.engine, me = e.state.player, rules = def.rules, res = e.state.factions[me].resources;
+    // Lent armies go home when their time or, for mercenaries, the gold runs out.
+    e.state.units = e.state.units.filter((u) => {
+      if (u.faction !== me || !u.lent || u.inRaid) return true;
+      const paid = (res.gold ?? 0) >= u.lent.wage;
+      if (paid) addBag(res, { gold: u.lent.wage }, -1);
+      if (--u.lent.months > 0 && paid) return true;
+      e.log(me, `${u.name} wraca do domu.`);
+      return false;
+    });
+    for (const power of this.known()) {
+      const s = this.with(power);
+      if (s.rest) s.rest--;
+      if (s.loan) {
+        addBag(res, { gold: rules.loan.repay }, -1);
+        s.loan--;
+      }
+      if (e.diplomacy.atWar(me, power)) continue;
+      if (s.demand) {
+        if (--s.demand.months <= 0) this.defy(power);
+      } else if (--s.wait <= 0) {
+        s.wait = rules.demand.every;
+        this.demand(power);
+      }
+      if (s.trust >= rules.levels.protect && !s.rest && e.homeCity(me) && this.invaded()) {
+        s.rest = rules.protect.rest;
+        this.send(power, "help", rules.protect.months, 0);
+        e.diplomacy.notify(me, `${this.name(power)}: odsiecz`, "Wróg stoi na naszej ziemi, więc przysłali armię. Zostanie z nami przez rok.", []);
+      }
+    }
+  }
+
+  private invaded(): boolean {
+    const e = this.engine, me = e.state.player;
+    const lands = new Set(e.owned(me).map((c) => e.regionOf(c)));
+    return e.state.units.some((u: Unit) => u.kind === "army" && u.faction !== me && e.diplomacy.atWar(me, u.faction) && lands.has(e.regionOf(u.at)));
+  }
+}

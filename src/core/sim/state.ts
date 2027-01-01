@@ -85,6 +85,10 @@ export interface Unit {
   raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
   /** Mercenaries: a hired army that leaves when its time or the gold runs out. */
   contract?: Contract;
+  /** An army lent by a sleeping power to the player, until its months run out. */
+  lent?: { power: Id; kind: "mercenaries" | "help"; months: number; wage: number };
+  /** A sleeping power's army out to collect what was refused. */
+  expedition?: { target: Id; back?: boolean };
   /** The raid the army is inside of: until it comes out it takes no other orders. */
   inRaid?: Id;
   /** Foreign subregions entered on this march ("owner:region"): each is a crossed border. */
@@ -389,6 +393,8 @@ export interface GameState {
   trade?: TradeState;
   /** Neutral enclaves, by faction. Created on first use. */
   enclaves?: Record<Id, EnclaveState>;
+  /** The player's standing with each sleeping power. Created on first use. */
+  powers?: Record<Id, import("./powers").PowerState>;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {
