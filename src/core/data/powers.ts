@@ -1,5 +1,8 @@
 import type { Id, ResourceBag } from "./types";
 
+/** What can wake a sleeping power. */
+export type WakeSign = "foreignTown" | "foreignArmy" | "foreignMines" | "strongNeighbour" | "rivalGreat" | "weakKin" | "demons";
+
 /** What the sleeping powers ask and give (public/data/content/powers.json). */
 export interface PowerTask {
   title: string;
@@ -32,7 +35,24 @@ export interface PowersDef {
       /** The great tasks before an inheritance, in order. */
       great: PowerTask[];
     };
+    awakening: {
+      /** No power wakes in this campaign year or earlier. */
+      notBefore: number;
+      /** How many roads from the seat count as its borders. */
+      hops: number;
+      neighbourForce: number;
+      greatTowns: number;
+      weakKin: number;
+      answer: number;
+      hoard: ResourceBag;
+      tribute: { share: number; months: number };
+      extraArmies: number;
+      recruitMonths: number;
+      rebuildMonths: number;
+      guard: number;
+      titans: { notBefore: number; profiles: [Id, Id] };
+    };
   };
   /** Keyed by the power's diplomatic profile. */
-  powers: Record<Id, { unique: Id; tasks: PowerTask[] }>;
+  powers: Record<Id, { unique: Id; tasks: PowerTask[]; wake: WakeSign[] }>;
 }

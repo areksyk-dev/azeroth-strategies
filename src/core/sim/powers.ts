@@ -2,6 +2,7 @@ import { regionCenter } from "../geo/geometry";
 import type { PowersDef, PowerTask } from "../data/powers";
 import type { Id, ResourceBag } from "../data/types";
 import type { CommandResult, Engine } from "./engine";
+import type { Stance } from "./awakening";
 import { nextRandom } from "./engine";
 import { RESEARCH_FIELDS } from "../data/research";
 import { addBag, canAfford, type Unit } from "./state";
@@ -33,8 +34,11 @@ export interface PowerState {
 export interface Demand { kind: "tribute" | "withdraw"; gold?: number; city?: Id; months: number }
 
 export type PowerAct = "accept" | "complete" | "pay" | "refuse" | "loan" | "hire" | "unique"
-  | "greatAccept" | "greatComplete" | "inherit" | "coup" | "strike";
+  | "greatAccept" | "greatComplete" | "inherit" | "coup" | "strike"
+  | "submit" | "tribute" | "resist" | "side";
 export type PowerCommand = { type: "power"; faction: Id; power: Id; act: PowerAct };
+
+const STANCES: Partial<Record<PowerAct, Stance>> = { submit: "vassal", tribute: "tribute", resist: "resist" };
 
 /** Trust, tasks, favours, demands and punitive expeditions between the sleeping powers and the player. */
 export class PowerSystem {
@@ -141,10 +145,14 @@ export class PowerSystem {
     const e = this.engine, def = this.def, me = e.state.player;
     if (!def || !this.known().includes(power)) return { ok: false, reason: "Nie znamy tej potęgi." };
     const s = this.peek(power), rules = def.rules, res = e.state.factions[me].resources;
+    const reply = STANCES[act];
+    if (reply) return e.awakening.can(power, reply);
     if (e.diplomacy.atWar(me, power)) return { ok: false, reason: "Jesteśmy w stanie wojny." };
     const need = (level: number) => s.trust >= level ? undefined : { ok: false, reason: `Wymaga zaufania ${level}.` };
     const afford = (cost: ResourceBag) => canAfford(res, cost) ? { ok: true } : { ok: false, reason: "Brak zasobów." };
     const ways = rules.succession;
+    if (act === "side") return e.awakening.canSide(power);
+    if (e.awakening.awake(power) && (act === "inherit" || act === "coup" || act === "strike")) return { ok: false, reason: "Przebudzonej potęgi nie da się przejąć po cichu." };
     if (act === "greatAccept" || act === "greatComplete" || act === "inherit" || act === "coup" || act === "strike") {
       if (!this.heir(power)) return { ok: false, reason: "To nie jest potęga naszego ludu." };
       if (e.ownerOf(this.seat(power)) !== power) return { ok: false, reason: "Ich stolica jest w obcych rękach." };
@@ -188,7 +196,15 @@ export class PowerSystem {
     const e = this.engine, check = cmd.faction === e.state.player ? this.can(cmd.power, cmd.act) : { ok: false, reason: "Potęgi rozmawiają tylko z graczem." };
     if (!check.ok) return check;
     const s = this.with(cmd.power), rules = this.def!.rules, res = e.state.factions[cmd.faction].resources;
-    const who = this.name(cmd.power);
+    const who = this.name(cmd.power), stance = STANCES[cmd.act];
+    if (stance) {
+      e.awakening.answer(cmd.power, stance);
+      return { ok: true };
+    }
+    if (cmd.act === "side") {
+      e.awakening.side(cmd.power);
+      return { ok: true };
+    }
     if (cmd.act === "accept") s.task = { from: this.measure(this.task(cmd.power)!.kind) };
     else if (cmd.act === "complete") {
       const t = this.task(cmd.power)!;
@@ -403,7 +419,7 @@ export class PowerSystem {
       if (e.diplomacy.atWar(me, power)) continue;
       if (s.demand) {
         if (--s.demand.months <= 0) this.defy(power);
-      } else if (--s.wait <= 0) {
+      } else if (!e.awakening.awake(power) && --s.wait <= 0) {
         s.wait = rules.demand.every;
         this.demand(power);
       }
