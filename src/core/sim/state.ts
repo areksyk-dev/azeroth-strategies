@@ -23,7 +23,7 @@ export interface GameDate {
   day: number; // 1-based
 }
 
-export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve" | "module" | "settlers";
+export type ProjectKind = "outpost" | "upgrade" | "building" | "scout" | "builder" | "company" | "clearLand" | "delve" | "module" | "settlers" | "specialize";
 
 export interface Project {
   id: number;
@@ -52,6 +52,8 @@ export interface Project {
   company?: Id;
   /** Outpost module being raised. */
   module?: Id;
+  /** District specialization being set up ("specialize"). */
+  specialization?: Id;
   army?: number;
   companySlot?: number;
   kit?: EquippedKit;
@@ -369,6 +371,8 @@ export interface CityState {
   governor?: number;
   specialization?: CitySpecialization;
   automated?: boolean;
+  /** Chosen specialization of each raw district, by district role. */
+  districtSpecializations?: Record<Id, Id>;
   clearedLand?: boolean;
   /** Modules and defensive works of the outpost, in the order they were raised. */
   modules?: Id[];

@@ -135,3 +135,9 @@
 .game .city-panel .planet-specialization-empty:hover:not(:disabled), .game .city-panel .planet-specialization-empty[aria-pressed="true"] { border-color: #ffe0a3; }
 .game .city-panel .planet-specialization-empty:disabled { color: #7d7468; cursor: default; }
 .planet-catalogue-why { grid-column: 1 / -1; }
+.game .city-panel .planet-turn { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 34px; margin-top: 6px; padding: 3px 7px; color: var(--accent); text-align: left; background: #16191c; border: 1px solid #4f4533; border-radius: 3px; cursor: pointer; }
+.game .city-panel .planet-turn:hover, .game .city-panel .planet-turn[aria-pressed="true"] { border-color: #ffe0a3; }
+.game .city-panel .planet-turn[data-locked="true"] { color: #8f8577; }
+.planet-turn b, .planet-turn small { display: block; font-weight: 400; font-size: 11px; }
+.planet-turn b { color: #f3e6cc; }
+.planet-turn small { color: #c8b48a; }

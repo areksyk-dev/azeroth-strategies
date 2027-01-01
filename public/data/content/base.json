@@ -794,6 +794,14 @@
     { "id": "mage", "name": "Magowie" },
     { "id": "administrator", "name": "Administratorzy" }
   ],
+  "districtSpecializations": [
+    {"id": "food_processing", "district": "district_farm", "name": "Przetwórstwo żywności", "description": "Spichrze, młyny i wędzarnie przy polach. +25% produkcji dzielnicy.", "technology": "engineering.farming.03", "cost": {"gold": 60, "wood": 20}, "days": 45, "bonus": 0.25},
+    {"id": "cash_crops", "district": "district_farm", "name": "Uprawy rzemieślnicze", "description": "Len, chmiel i zioła dla warsztatów. Każdy sektor daje też dobra konsumpcyjne.", "technology": "engineering.farming.01", "cost": {"gold": 60, "wood": 20}, "days": 45, "output": {"goods": 2}},
+    {"id": "refining", "district": "district_mining", "name": "Oczyszczanie urobku", "description": "Sortownie i płuczki. +25% produkcji dzielnicy.", "technology": "engineering.mining.02", "cost": {"gold": 60, "wood": 20}, "days": 45, "bonus": 0.25},
+    {"id": "smelting", "district": "district_mining", "name": "Hutnictwo", "description": "Dymarki przy wyrobiskach. Każdy sektor daje też materiały wojskowe.", "technology": "engineering.metallurgy.01", "cost": {"gold": 60, "wood": 20}, "days": 45, "output": {"alloys": 1}},
+    {"id": "merchant_guilds", "district": "district_trade", "name": "Gildie kupieckie", "description": "Wspólne składy i cenniki. +30% produkcji dzielnicy.", "technology": "society.trade.03", "cost": {"gold": 60, "wood": 20}, "days": 45, "bonus": 0.3},
+    {"id": "trading_posts", "district": "district_trade", "name": "Faktorie", "description": "Posłowie i faktorzy w obcych stronach. Każdy sektor daje też wpływy.", "technology": "society.trade.01", "cost": {"gold": 60, "wood": 20}, "days": 45, "output": {"influence": 1}}
+  ],
   "buildings": [
     {
       "id": "booty_bay_warehouse",

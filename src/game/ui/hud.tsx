@@ -393,7 +393,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa posterunku", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi", module: "Moduł posterunku", settlers: "Karawana osadników" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa posterunku", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi", module: "Moduł posterunku", settlers: "Karawana osadników", specialize: "Specjalizacja" };
 
 /** What a working builder party is on, and how many orders wait behind it. */
 function builderStatus(data: GameData, state: GameState, u: Unit): string | undefined {
@@ -412,7 +412,7 @@ function workName(data: GameData, p: Project) {
   const company = data.content.companies?.find((item) => item.id === p.company);
   const companyLevel = p.level ?? 1;
   const kind = p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind];
-  const what = p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : p.module ? ` (${outpostModule(p.module)?.name ?? ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : "";
+  const what = p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : p.specialization ? ` (${data.content.districtSpecializations?.find((item) => item.id === p.specialization)?.name ?? ""})` : p.module ? ` (${outpostModule(p.module)?.name ?? ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : "";
   return kind + what;
 }
 
