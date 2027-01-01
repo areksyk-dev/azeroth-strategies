@@ -171,6 +171,8 @@ export interface ResourceDef {
   color: string;
   /** Shown in the top bar. */
   topBar: boolean;
+  /** Folded into a drop-down of the top bar instead of a place of its own. A race's own materials (`usedBy`) go to "special". */
+  barGroup?: "research" | "special";
   /** Races that have a use for it. Others can only dig it up and sell it; missing: everyone. */
   usedBy?: Id[];
 }
