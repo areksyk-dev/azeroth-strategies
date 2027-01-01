@@ -6,7 +6,16 @@
     "packReturn": 18,
     "heal": 0.1,
     "roused": 1.35,
-    "aiMargin": 1.25
+    "aiMargin": 1.25,
+    "spawn": {
+      "boss": 0.45,
+      "pack": 0.3,
+      "might": [
+        1.25,
+        1.75
+      ],
+      "veiled": 0.35
+    }
   },
   "stories": [
     {"id":"beast_den","title":"Legowisko pod korzeniami","text":"Za truchłem bestii ciemnieje wejście do jamy. Ze środka dobiega ciche, miarowe stukanie, jakby ktoś uderzał kamieniem o kamień.","tags":["kind:beast"],"choices":[{"label":"Wejść z pochodniami","check":{"chance":0.65,"per":{"edge":0.3}},"success":{"text":"W głębi siedzi człowiek z nogą w łupkach, który od tygodnia odstraszał bestię hałasem. Prosi tylko o wodę i o miejsce w szeregu.","effects":[{"kind":"scout"}]},"failure":{"text":"Strop był podkopany. Zanim wyciągnięto wszystkich, stukanie ucichło.","effects":[{"kind":"hurt","share":0.06}]}},{"label":"Rozkopać jamę z góry","success":{"text":"Zajęło to dwa dni. W jamie nie było już nikogo, został po nim plecak i porządny nóż.","effects":[{"kind":"item","slot":"weapon"}]}},{"label":"Zasypać wejście","success":{"text":"Nikt nie chce wiedzieć, co stukało. Armia rusza dalej z pustymi rękami."}}]},

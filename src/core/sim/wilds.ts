@@ -62,7 +62,8 @@ export class WildsSystem {
 
   /** Foes in their lairs at a city: the bosses, a pack, an elder once awake. */
   monstersAt(city: Id): MonsterDef[] {
-    return livingFoes(this.engine.spoils.foes.filter((m) => m.city === city), this.state, this.engine.content.spoils?.rules);
+    const here = this.engine.spoils.lairsAt(city);
+    return here.length ? livingFoes(here, this.state, this.engine.content.spoils?.rules) : [];
   }
 
   hostileAt(city: Id) {
@@ -226,6 +227,9 @@ export class WildsSystem {
     for (const [at, units] of camps) {
       if (units.reduce((a, u) => a + e.armyPower(u), 0) < power) continue;
       const path = e.borders.path(units[0], at, city), days = path?.days ?? Infinity;
+      // Nor is it worth walking into something red and stronger on the way.
+      const here = units.reduce((a, u) => a + e.armyPower(u), 0);
+      if (path?.cities.slice(1, -1).some((c) => (this.hostileAt(c)?.strength ?? 0) > here)) continue;
       // Monsters are not worth a quarrel with a neighbour.
       if (!path || e.borders.crossing(fid, path.cities.slice(1)).trespass.length) continue;
       if (days < bestDays) { best = units; bestDays = days; }

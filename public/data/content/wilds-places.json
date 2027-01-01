@@ -20,7 +20,7 @@
       "name": "Greengill Drummer",
       "kind": "aquatic",
       "city": "s_greengill_village",
-      "hostile": true,
+      "hostile": false,
       "strength": 1070,
       "description": "Murlok bijący w muszlę tak głośno, że pękają okna sanktuarium.",
       "events": [
@@ -35,7 +35,8 @@
       "name": "Arcane Sentry Prime",
       "kind": "construct",
       "city": "s_suns_reach_armory",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 1260,
       "description": "Strażnik zbrojowni, który nie poznaje już hasła.",
       "events": [
@@ -50,7 +51,8 @@
       "name": "Sunwell Flicker",
       "kind": "elemental",
       "city": "s_sunwell_outer_gate",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 1780,
       "description": "Odłamek światła, parzący każdego, kto spojrzy.",
       "events": [
@@ -94,7 +96,7 @@
       "name": "Charred Treant",
       "kind": "elemental",
       "city": "s_the_scorched_grove",
-      "hostile": true,
+      "hostile": false,
       "strength": 780,
       "description": "Drzewo, które pamięta ogień i oddaje go innym.",
       "events": [
@@ -138,6 +140,7 @@
       "kind": "elemental",
       "city": "s_the_living_wood",
       "hostile": false,
+      "turns": true,
       "strength": 710,
       "description": "Stare drzewo, które odpowiada na pytania raz do roku.",
       "events": [
@@ -152,7 +155,7 @@
       "name": "Ley-Gorged Wyrmling",
       "kind": "dragonkin",
       "city": "s_ley_line_nexus",
-      "hostile": true,
+      "hostile": false,
       "strength": 1160,
       "description": "Pisklę napęczniałe mocą, świecące jak lampa.",
       "events": [
@@ -197,7 +200,7 @@
       "name": "Underlight Deepjaw",
       "kind": "aquatic",
       "city": "s_underlight_mines",
-      "hostile": true,
+      "hostile": false,
       "strength": 1450,
       "description": "Ślepa ryba z zalanych sztolni.",
       "events": [
@@ -255,7 +258,7 @@
       "name": "Terrorweb Matriarch",
       "kind": "spider",
       "city": "s_terrorweb_tunnel",
-      "hostile": true,
+      "hostile": false,
       "strength": 2840,
       "description": "Jej sieci wiszą w poprzek całego tunelu.",
       "events": [
@@ -270,7 +273,7 @@
       "name": "Ix'lar the Hungry",
       "kind": "spider",
       "city": "s_ixlars_domain",
-      "hostile": true,
+      "hostile": false,
       "strength": 2780,
       "description": "Pajęczy pan norujący pod wrzosowiskiem.",
       "events": [
@@ -329,7 +332,7 @@
       "name": "Fungal Shambler",
       "kind": "elemental",
       "city": "s_fungal_hollow",
-      "hostile": true,
+      "hostile": false,
       "strength": 2270,
       "description": "Chodzący grzyb o kapeluszu wielkim jak stół.",
       "events": [
@@ -403,7 +406,7 @@
       "name": "Orchard Creeper",
       "kind": "spider",
       "city": "s_dalsons_orchard",
-      "hostile": true,
+      "hostile": false,
       "strength": 1300,
       "description": "Pająk o ciele w kształcie jabłka.",
       "events": [
@@ -433,7 +436,8 @@
       "name": "Night Web Broodmother",
       "kind": "spider",
       "city": "s_night_webs_hollow",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 1240,
       "description": "Matka jaskini, zazdrosna o każde jajo.",
       "events": [
@@ -448,7 +452,7 @@
       "name": "Scythemaw",
       "kind": "beast",
       "city": "s_scythemaw_cave",
-      "hostile": true,
+      "hostile": false,
       "strength": 1340,
       "description": "Śluzowaty czerw z paszczą jak kosa.",
       "events": [
@@ -522,7 +526,7 @@
       "name": "Hiri'watha Web-Priestess",
       "kind": "spider",
       "city": "s_hiriwatha_research_station",
-      "hostile": true,
+      "hostile": false,
       "strength": 3380,
       "description": "Pajęczyca badająca badaczy.",
       "events": [
@@ -581,7 +585,7 @@
       "name": "Thicket Screecher",
       "kind": "beast",
       "city": "s_owlbeast_thicket",
-      "hostile": true,
+      "hostile": false,
       "strength": 3220,
       "description": "Sowoniedźwiedź, którego słychać w trzech dolinach.",
       "events": [
@@ -611,7 +615,7 @@
       "name": "Fenris Greyback",
       "kind": "beast",
       "city": "s_fenris_keep",
-      "hostile": true,
+      "hostile": false,
       "strength": 1530,
       "description": "Wilkołak zasiadający na miejscu dawnego pana zamku.",
       "events": [
@@ -626,7 +630,7 @@
       "name": "Lordamere Snapper",
       "kind": "aquatic",
       "city": "s_lordamere_lake",
-      "hostile": true,
+      "hostile": false,
       "strength": 1160,
       "description": "Żółw o pancerzu z wieżą obserwacyjną z gniazd.",
       "events": [
@@ -641,7 +645,7 @@
       "name": "Skittering Queen",
       "kind": "spider",
       "city": "s_skittering_cavern",
-      "hostile": true,
+      "hostile": false,
       "strength": 1250,
       "description": "Królowa, której dzieci chodzą równym krokiem.",
       "events": [
@@ -670,7 +674,7 @@
       "name": "Sludge Titan",
       "kind": "elemental",
       "city": "s_sludge_fields",
-      "hostile": true,
+      "hostile": false,
       "strength": 2320,
       "description": "Góra szlamu, która pamięta, że była polem.",
       "events": [
@@ -700,7 +704,8 @@
       "name": "Uplands Bear-Mother",
       "kind": "beast",
       "city": "s_the_uplands",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 2170,
       "description": "Niedźwiedzica, której wszyscy myśliwi schodzą z drogi.",
       "events": [
@@ -743,7 +748,7 @@
       "name": "Bound Tempest",
       "kind": "elemental",
       "city": "s_circle_of_outer_binding",
-      "hostile": true,
+      "hostile": false,
       "strength": 3730,
       "description": "Żywioł burzy na trzech łańcuchach z czterech.",
       "events": [
@@ -802,7 +807,7 @@
       "name": "Blackwald Howler",
       "kind": "beast",
       "city": "s_blackwald_crypts",
-      "hostile": true,
+      "hostile": false,
       "strength": 2840,
       "description": "Wilkołak mieszkający we własnym grobowcu.",
       "events": [
@@ -831,7 +836,7 @@
       "name": "Headland Stalker",
       "kind": "beast",
       "city": "s_northern_headlands_mine",
-      "hostile": true,
+      "hostile": false,
       "strength": 2550,
       "description": "Pantera polująca na światła latarni.",
       "events": [
@@ -874,7 +879,7 @@
       "name": "Cathedral Gargoyle",
       "kind": "construct",
       "city": "s_cathedral_quarter",
-      "hostile": true,
+      "hostile": false,
       "strength": 3550,
       "description": "Rzygacz, który zszedł z dachu po zmroku.",
       "events": [
@@ -919,7 +924,7 @@
       "name": "Elementium Golem",
       "kind": "construct",
       "city": "s_elementium_depths",
-      "hostile": true,
+      "hostile": false,
       "strength": 3550,
       "description": "Golem z metalu, który nie rdzewieje ani nie zapomina.",
       "events": [
@@ -962,7 +967,7 @@
       "name": "Drakgor Ember-Wyrm",
       "kind": "dragonkin",
       "city": "s_ruins_of_drakgor",
-      "hostile": true,
+      "hostile": false,
       "strength": 3510,
       "description": "Czarny smok śpiący na popiele wioski.",
       "events": [
@@ -992,7 +997,7 @@
       "name": "Reefclaw Grandfather",
       "kind": "aquatic",
       "city": "s_bluegill_reef",
-      "hostile": true,
+      "hostile": false,
       "strength": 2580,
       "description": "Krab porośnięty tak starym koralem, że mapy zaznaczają go jako skałę.",
       "events": [
@@ -1022,7 +1027,7 @@
       "name": "Bog Heart",
       "kind": "elemental",
       "city": "s_greenwardens_bog",
-      "hostile": true,
+      "hostile": false,
       "strength": 2790,
       "description": "Serce torfowiska w ciele z korzeni.",
       "events": [
@@ -1037,7 +1042,7 @@
       "name": "Clutchthief Raptor",
       "kind": "beast",
       "city": "s_the_raptor_nests",
-      "hostile": true,
+      "hostile": false,
       "strength": 2640,
       "description": "Raptor podkradający jaja innym raptorom.",
       "events": [
@@ -1095,6 +1100,7 @@
       "kind": "beast",
       "city": "s_frostwolf_keep",
       "hostile": false,
+      "turns": true,
       "strength": 2470,
       "description": "Biała wilczyca, która sama wybiera jeźdźca.",
       "events": [
@@ -1139,7 +1145,7 @@
       "name": "Collar-Snapper",
       "kind": "beast",
       "city": "s_barad_marsh",
-      "hostile": true,
+      "hostile": false,
       "strength": 3290,
       "description": "Krokodyl, który przegryzł własną obrożę.",
       "events": [
@@ -1154,7 +1160,7 @@
       "name": "Slagworks Fury",
       "kind": "elemental",
       "city": "s_slagworks_furnace",
-      "hostile": true,
+      "hostile": false,
       "strength": 3340,
       "description": "Ogień, któremu znudził się piec.",
       "events": [
@@ -1211,7 +1217,7 @@
       "name": "Leaking Mekgineer",
       "kind": "construct",
       "city": "s_loading_room",
-      "hostile": true,
+      "hostile": false,
       "strength": 1780,
       "description": "Maszyna, która wciąż ładuje nieistniejące wagoniki.",
       "events": [
@@ -1226,7 +1232,7 @@
       "name": "Old Ice Claw",
       "kind": "beast",
       "city": "s_ice_claw_den",
-      "hostile": true,
+      "hostile": false,
       "strength": 1000,
       "description": "Siwy niedźwiedź z odłamanym harpunem w grzbiecie.",
       "events": [
@@ -1256,7 +1262,7 @@
       "name": "Shimmer Ice-Wight",
       "kind": "elemental",
       "city": "s_shimmer_ridge_caves",
-      "hostile": true,
+      "hostile": false,
       "strength": 1210,
       "description": "Kryształ lodu, który chodzi za ciepłem.",
       "events": [
@@ -1285,7 +1291,7 @@
       "name": "Drained-Bed Lurker",
       "kind": "aquatic",
       "city": "s_loch_drained_bed",
-      "hostile": true,
+      "hostile": false,
       "strength": 1860,
       "description": "Stwór, któremu zabrano jezioro.",
       "events": [
@@ -1342,7 +1348,7 @@
       "name": "Ember Weaver",
       "kind": "spider",
       "city": "s_ember_spider_caves",
-      "hostile": true,
+      "hostile": false,
       "strength": 2010,
       "description": "Tka nić, która przepala skórę.",
       "events": [
@@ -1371,7 +1377,7 @@
       "name": "Lava Snapper",
       "kind": "beast",
       "city": "s_molten_overlook",
-      "hostile": true,
+      "hostile": false,
       "strength": 2460,
       "description": "Żółw, który pływa w lawie dla przyjemności.",
       "events": [
@@ -1386,7 +1392,7 @@
       "name": "Scar-Born Magmaw",
       "kind": "elemental",
       "city": "s_scar_of_the_worldbreaker",
-      "hostile": true,
+      "hostile": false,
       "strength": 2940,
       "description": "Paszcza z lawy, która otwiera się pod stopami.",
       "events": [
@@ -1416,7 +1422,8 @@
       "name": "Tomb Watcher",
       "kind": "construct",
       "city": "s_tomb_of_the_watchers",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 2720,
       "description": "Posąg, który mruga raz na sto lat.",
       "events": [
@@ -1446,6 +1453,7 @@
       "kind": "dragonkin",
       "city": "s_rheas_hollow",
       "hostile": false,
+      "turns": true,
       "strength": 2460,
       "description": "Samotne smoczątko, które nie boi się ludzi.",
       "events": [
@@ -1474,7 +1482,8 @@
       "name": "Roost Tyrant",
       "kind": "dragonkin",
       "city": "s_black_drake_roost",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 3830,
       "description": "Czarny smok liczący swoje łupy głośno.",
       "events": [
@@ -1503,7 +1512,7 @@
       "name": "Ancient Flame",
       "kind": "elemental",
       "city": "s_altar_of_ancient_flame",
-      "hostile": true,
+      "hostile": false,
       "strength": 3310,
       "description": "Płomień starszy od góry, w której płonie.",
       "events": [
@@ -1532,7 +1541,7 @@
       "name": "Everstill Eel",
       "kind": "aquatic",
       "city": "s_lake_everstill",
-      "hostile": true,
+      "hostile": false,
       "strength": 1210,
       "description": "Węgorz dłuższy od pomostu.",
       "events": [
@@ -1561,7 +1570,7 @@
       "name": "Tear-Drinker",
       "kind": "beast",
       "city": "s_pool_of_tears",
-      "hostile": true,
+      "hostile": false,
       "strength": 2620,
       "description": "Krokodyl, który płacze szczerze.",
       "events": [
@@ -1576,7 +1585,7 @@
       "name": "Wreck-Vine",
       "kind": "elemental",
       "city": "s_marshtide_shipwreck",
-      "hostile": true,
+      "hostile": false,
       "strength": 2500,
       "description": "Drzewo, które nauczyło się sterować wrakiem.",
       "events": [
@@ -1591,7 +1600,7 @@
       "name": "Dreambough Drake",
       "kind": "dragonkin",
       "city": "s_dreamers_bough",
-      "hostile": true,
+      "hostile": false,
       "strength": 2540,
       "description": "Zielony smok lunatykujący od trzech pokoleń.",
       "events": [
@@ -1650,7 +1659,7 @@
       "name": "Weeping Stump",
       "kind": "elemental",
       "city": "s_tainted_forest",
-      "hostile": true,
+      "hostile": false,
       "strength": 2400,
       "description": "Pień z zieloną krwią zamiast żywicy.",
       "events": [
@@ -1709,7 +1718,7 @@
       "name": "Nek'mani Coilguard",
       "kind": "aquatic",
       "city": "s_nekmani_wellspring",
-      "hostile": true,
+      "hostile": false,
       "strength": 2550,
       "description": "Naga pilnująca świętej wody, której sama nie pije.",
       "events": [
@@ -1753,7 +1762,7 @@
       "name": "Bluff Raptor Alpha",
       "kind": "beast",
       "city": "s_raptor_bluff",
-      "hostile": true,
+      "hostile": false,
       "strength": 1850,
       "description": "Raptor, który otwiera zamki pazurem.",
       "events": [
@@ -1768,7 +1777,7 @@
       "name": "Rig-Crusher",
       "kind": "aquatic",
       "city": "s_venture_oil_rig",
-      "hostile": true,
+      "hostile": false,
       "strength": 2200,
       "description": "Ośmiornica, która polubiła smak ropy.",
       "events": [
@@ -1798,7 +1807,7 @@
       "name": "Shadowthread Matron",
       "kind": "spider",
       "city": "s_shadowthread_cave",
-      "hostile": true,
+      "hostile": false,
       "strength": 1010,
       "description": "Pajęczyca utkana jakby z samego zmierzchu.",
       "events": [
@@ -1857,7 +1866,7 @@
       "name": "Rootsap Ooze",
       "kind": "elemental",
       "city": "s_teldrassil_root_caves",
-      "hostile": true,
+      "hostile": false,
       "strength": 800,
       "description": "Żywica żywsza, niż powinna.",
       "events": [
@@ -1872,7 +1881,7 @@
       "name": "Wrathscale Myrmidon",
       "kind": "aquatic",
       "city": "s_wrathscale_point",
-      "hostile": true,
+      "hostile": false,
       "strength": 770,
       "description": "Naga zbierająca kryształy na koronę.",
       "events": [
@@ -1887,7 +1896,7 @@
       "name": "Nestlewood Mutant",
       "kind": "beast",
       "city": "s_nestlewood_thicket",
-      "hostile": true,
+      "hostile": false,
       "strength": 700,
       "description": "Sowa o dwóch dziobach i jednym apetycie.",
       "events": [
@@ -1902,7 +1911,7 @@
       "name": "Escaped Ravager",
       "kind": "beast",
       "city": "s_menagerie_wreckage",
-      "hostile": true,
+      "hostile": false,
       "strength": 640,
       "description": "Obcy drapieżnik, który sam otworzył klatkę.",
       "events": [
@@ -1961,7 +1970,7 @@
       "name": "Crimson Ravager",
       "kind": "beast",
       "city": "s_the_crimson_reach",
-      "hostile": true,
+      "hostile": false,
       "strength": 1260,
       "description": "Pancerz ma czerwony, i nie od farby.",
       "events": [
@@ -1976,7 +1985,7 @@
       "name": "Foul Pool Elemental",
       "kind": "elemental",
       "city": "s_the_foul_pool",
-      "hostile": true,
+      "hostile": false,
       "strength": 970,
       "description": "Woda, która zachorowała i się obraziła.",
       "events": [
@@ -1991,7 +2000,7 @@
       "name": "Vortex Shard",
       "kind": "elemental",
       "city": "s_eye_of_the_vortex",
-      "hostile": true,
+      "hostile": false,
       "strength": 1290,
       "description": "Kawałek huraganu, który nie umie przestać.",
       "events": [
@@ -2020,7 +2029,7 @@
       "name": "Nazj'vel Tidecaller",
       "kind": "aquatic",
       "city": "s_nazjvel",
-      "hostile": true,
+      "hostile": false,
       "strength": 1610,
       "description": "Naga budząca przypływ o niewłaściwej porze.",
       "events": [
@@ -2050,7 +2059,7 @@
       "name": "Withering Thornling",
       "kind": "elemental",
       "city": "s_withering_thicket",
-      "hostile": true,
+      "hostile": false,
       "strength": 880,
       "description": "Ciernie, które rosną w stronę kroków.",
       "events": [
@@ -2065,7 +2074,8 @@
       "name": "Deeps Jailer",
       "kind": "construct",
       "city": "s_barrow_deeps_descent",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 4530,
       "description": "Strażnik więzienia, w którym nie ma już więźnia.",
       "events": [
@@ -2124,7 +2134,7 @@
       "name": "Irontree Stomper",
       "kind": "elemental",
       "city": "s_irontree_clearing",
-      "hostile": true,
+      "hostile": false,
       "strength": 3360,
       "description": "Spaczony ent depczący piły.",
       "events": [
@@ -2182,7 +2192,7 @@
       "name": "Moon Horror Chimaera",
       "kind": "dragonkin",
       "city": "s_moon_horror_den",
-      "hostile": true,
+      "hostile": false,
       "strength": 5060,
       "description": "Dwie głowy kłócą się, która zje pierwsza.",
       "events": [
@@ -2197,7 +2207,7 @@
       "name": "Frostmaul Elder",
       "kind": "elemental",
       "city": "s_frostmaul_heights",
-      "hostile": true,
+      "hostile": false,
       "strength": 5800,
       "description": "Lodowy olbrzym z lodowcem zamiast brody.",
       "events": [
@@ -2257,7 +2267,7 @@
       "name": "Arkkoran Makrura",
       "kind": "aquatic",
       "city": "s_ruins_of_arkkoran",
-      "hostile": true,
+      "hostile": false,
       "strength": 3440,
       "description": "Homar w zbroi elfiego kapitana.",
       "events": [
@@ -2272,7 +2282,7 @@
       "name": "Storm Cliff Giant",
       "kind": "elemental",
       "city": "s_storm_cliffs",
-      "hostile": true,
+      "hostile": false,
       "strength": 3810,
       "description": "Morski olbrzym, który łapie pioruny w sieć.",
       "events": [
@@ -2302,7 +2312,7 @@
       "name": "Lab Experiment Eleven",
       "kind": "beast",
       "city": "s_secret_lab",
-      "hostile": true,
+      "hostile": false,
       "strength": 3050,
       "description": "Dziesięć poprzednich zjadł.",
       "events": [
@@ -2317,7 +2327,7 @@
       "name": "Eldara Spellwing",
       "kind": "dragonkin",
       "city": "s_tower_of_eldara",
-      "hostile": true,
+      "hostile": false,
       "strength": 3850,
       "description": "Błękitny smok czytający przez okno wieży.",
       "events": [
@@ -2332,7 +2342,8 @@
       "name": "Howling Vale Alpha",
       "kind": "beast",
       "city": "s_the_howling_vale",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 2430,
       "description": "Wilk, na którego głos milknie cała dolina.",
       "events": [
@@ -2377,7 +2388,7 @@
       "name": "Peak Magma Lord",
       "kind": "elemental",
       "city": "s_thunder_peak",
-      "hostile": true,
+      "hostile": false,
       "strength": 2750,
       "description": "Władca wulkanu, który ma dopiero kilka lat.",
       "events": [
@@ -2435,7 +2446,7 @@
       "name": "Valley Bombspawn",
       "kind": "elemental",
       "city": "s_battlescar_valley",
-      "hostile": true,
+      "hostile": false,
       "strength": 2240,
       "description": "Zielona chmura, która została po wybuchu.",
       "events": [
@@ -2450,7 +2461,7 @@
       "name": "Sishir Silkmother",
       "kind": "spider",
       "city": "s_sishir_canyon",
-      "hostile": true,
+      "hostile": false,
       "strength": 2070,
       "description": "Rozwiesza kokony według wielkości.",
       "events": [
@@ -2479,7 +2490,7 @@
       "name": "Unearthed Basilisk",
       "kind": "beast",
       "city": "s_unearthed_grounds",
-      "hostile": true,
+      "hostile": false,
       "strength": 1880,
       "description": "Wykluł się z jaja sprzed tysiąca lat, głodny.",
       "events": [
@@ -2568,7 +2579,7 @@
       "name": "Zalazane's Voodoo Doll",
       "kind": "construct",
       "city": "s_zalazanes_hollow",
-      "hostile": true,
+      "hostile": false,
       "strength": 1550,
       "description": "Kukła wielkości człowieka, która chodzi nocą.",
       "events": [
@@ -2583,7 +2594,7 @@
       "name": "Thunder Ridge Crackler",
       "kind": "beast",
       "city": "s_thunder_ridge",
-      "hostile": true,
+      "hostile": false,
       "strength": 460,
       "description": "Jaszczur, od którego stają włosy.",
       "events": [
@@ -2612,7 +2623,7 @@
       "name": "Deadeye Crab",
       "kind": "aquatic",
       "city": "s_deadeye_shore",
-      "hostile": true,
+      "hostile": false,
       "strength": 700,
       "description": "Krab z jednym okiem i długą urazą.",
       "events": [
@@ -2669,7 +2680,7 @@
       "name": "Lushwater Snapjaw",
       "kind": "beast",
       "city": "s_lushwater_oasis",
-      "hostile": true,
+      "hostile": false,
       "strength": 1080,
       "description": "Krokodyl, w którego grzbiecie rosną lilie.",
       "events": [
@@ -2684,7 +2695,7 @@
       "name": "Overgrowth Hydra",
       "kind": "beast",
       "city": "s_the_overgrowth",
-      "hostile": true,
+      "hostile": false,
       "strength": 1420,
       "description": "Trzy głowy, każda w innym krzaku.",
       "events": [
@@ -2713,7 +2724,7 @@
       "name": "Mound Devourer",
       "kind": "spider",
       "city": "s_silithid_mound",
-      "hostile": true,
+      "hostile": false,
       "strength": 1360,
       "description": "Owad, który wykopał własną górę.",
       "events": [
@@ -2829,7 +2840,8 @@
       "name": "Emberstrife's Brood-Guard",
       "kind": "dragonkin",
       "city": "s_emberstrifes_den",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 2230,
       "description": "Czarny smoczy strażnik o manierach dworzanina.",
       "events": [
@@ -2844,7 +2856,7 @@
       "name": "Darkmist Widow",
       "kind": "spider",
       "city": "s_darkmist_cavern",
-      "hostile": true,
+      "hostile": false,
       "strength": 1280,
       "description": "Czarna wdowa utkana z mgły i cierpliwości.",
       "events": [
@@ -2859,7 +2871,7 @@
       "name": "Bloodfen Screamer",
       "kind": "beast",
       "city": "s_bloodfen_burrow",
-      "hostile": true,
+      "hostile": false,
       "strength": 1070,
       "description": "Raptor budzący całe bagno przed świtem.",
       "events": [
@@ -2874,7 +2886,7 @@
       "name": "Quagmire Toad",
       "kind": "beast",
       "city": "s_the_quagmire",
-      "hostile": true,
+      "hostile": false,
       "strength": 1210,
       "description": "Ropucha, która połknęła dzwon i dzwoni przy skokach.",
       "events": [
@@ -2904,7 +2916,7 @@
       "name": "Dread Lagoon Hydra",
       "kind": "beast",
       "city": "s_dreadmurk_lagoon",
-      "hostile": true,
+      "hostile": false,
       "strength": 1020,
       "description": "Każda głowa ma ulubiony gatunek ryby.",
       "events": [
@@ -2933,7 +2945,7 @@
       "name": "Feral Scar Yeti",
       "kind": "beast",
       "city": "s_feral_scar_cave",
-      "hostile": true,
+      "hostile": false,
       "strength": 3410,
       "description": "Biały yeti ozdabiający jamę czaszkami jeleni.",
       "events": [
@@ -2948,7 +2960,7 @@
       "name": "Oneiros Sleepwalker",
       "kind": "dragonkin",
       "city": "s_oneiros",
-      "hostile": true,
+      "hostile": false,
       "strength": 3630,
       "description": "Smok, który walczy z zamkniętymi oczami.",
       "events": [
@@ -2963,7 +2975,7 @@
       "name": "Zukk'ash Harvester",
       "kind": "spider",
       "city": "s_zukkash_hive",
-      "hostile": true,
+      "hostile": false,
       "strength": 2880,
       "description": "Zbiera żywe zapasy na zimę, której tu nie ma.",
       "events": [
@@ -2978,7 +2990,7 @@
       "name": "Reef Titan",
       "kind": "elemental",
       "city": "s_sea_giant_reef",
-      "hostile": true,
+      "hostile": false,
       "strength": 4060,
       "description": "Morski olbrzym, który sieje rafę kamień po kamieniu.",
       "events": [
@@ -3007,7 +3019,8 @@
       "name": "Highperch Patriarch",
       "kind": "beast",
       "city": "s_highperch_eyrie",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 2760,
       "description": "Wywerna, której nikt nie osiodłał dwa razy.",
       "events": [
@@ -3051,7 +3064,7 @@
       "name": "Salt Flat Scorpid",
       "kind": "spider",
       "city": "s_rockwall_oasis",
-      "hostile": true,
+      "hostile": false,
       "strength": 2410,
       "description": "Skorpion wygrzewający się na każdym suchym siodle.",
       "events": [
@@ -3066,7 +3079,7 @@
       "name": "Noxious Hive-Lord",
       "kind": "spider",
       "city": "s_the_noxious_lair",
-      "hostile": true,
+      "hostile": false,
       "strength": 3590,
       "description": "Owadzi pan, którego klekot rozumieją trolle.",
       "events": [
@@ -3081,7 +3094,7 @@
       "name": "Freighter Golem",
       "kind": "construct",
       "city": "s_the_rusted_freighter",
-      "hostile": true,
+      "hostile": false,
       "strength": 3520,
       "description": "Maszyna okrętowa, która wciąż trzyma kurs.",
       "events": [
@@ -3096,7 +3109,8 @@
       "name": "Uldum Sand-Sentinel",
       "kind": "construct",
       "city": "s_uldum_obelisk_field",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 4460,
       "description": "Kamienny strażnik z głową sokoła.",
       "events": [
@@ -3125,7 +3139,7 @@
       "name": "Dune Sea Roc",
       "kind": "beast",
       "city": "s_tanaris_dune_sea",
-      "hostile": true,
+      "hostile": false,
       "strength": 3430,
       "description": "Ptak, którego cień myli się z chmurą.",
       "events": [
@@ -3140,7 +3154,7 @@
       "name": "Cactus-King Thornbelly",
       "kind": "elemental",
       "city": "s_thistleshrub_oasis",
-      "hostile": true,
+      "hostile": false,
       "strength": 3660,
       "description": "Kaktus w kapeluszu ostatniego podróżnego.",
       "events": [
@@ -3155,7 +3169,7 @@
       "name": "Caldera Flamebreaker",
       "kind": "elemental",
       "city": "s_fire_plume_caldera",
-      "hostile": true,
+      "hostile": false,
       "strength": 5720,
       "description": "Żywioł pilnujący środka krateru w kraterze.",
       "events": [
@@ -3170,7 +3184,7 @@
       "name": "Crossing Devilsaur",
       "kind": "beast",
       "city": "s_devilsaur_crossing",
-      "hostile": true,
+      "hostile": false,
       "strength": 5600,
       "description": "Najpierw słychać ptaki milknące, potem kroki.",
       "events": [
@@ -3185,7 +3199,8 @@
       "name": "Gorishi Hive-Queen",
       "kind": "spider",
       "city": "s_gorishi_hive",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 5090,
       "description": "Królowa kopca, której boi się nawet dżungla.",
       "events": [
@@ -3200,7 +3215,7 @@
       "name": "Silverback Chieftain",
       "kind": "beast",
       "city": "s_alcove_of_the_gorillas",
-      "hostile": true,
+      "hostile": false,
       "strength": 4750,
       "description": "Goryl zasiadający za kamiennym stołem.",
       "events": [
@@ -3215,7 +3230,7 @@
       "name": "Bloodpetal Strangler",
       "kind": "elemental",
       "city": "s_bloodpetal_grove",
-      "hostile": true,
+      "hostile": false,
       "strength": 4880,
       "description": "Kwiat, który kłania się przed ugryzieniem.",
       "events": [
@@ -3230,7 +3245,7 @@
       "name": "Diemetradon Bull",
       "kind": "beast",
       "city": "s_diemetradon_wallow",
-      "hostile": true,
+      "hostile": false,
       "strength": 4280,
       "description": "Jaszczur o grzbietowym żaglu w barwach zachodu.",
       "events": [
@@ -3245,7 +3260,7 @@
       "name": "Swarming Pillar Reaver",
       "kind": "spider",
       "city": "s_the_swarming_pillar",
-      "hostile": true,
+      "hostile": false,
       "strength": 6180,
       "description": "Ostrza zamiast nóg, a nóg ma dwanaście.",
       "events": [
@@ -3289,7 +3304,8 @@
       "name": "Qiraji Gate-Guard",
       "kind": "construct",
       "city": "s_temple_gates_of_ahnqiraj",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 8140,
       "description": "Obsydianowy strażnik, który czeka na uderzenie w gong.",
       "events": [
@@ -3304,7 +3320,7 @@
       "name": "Dune Hermit's Bane",
       "kind": "elemental",
       "city": "s_crystalline_dunes",
-      "hostile": true,
+      "hostile": false,
       "strength": 6570,
       "description": "Wir piasku i błękitnego szkła.",
       "events": [
@@ -3319,7 +3335,7 @@
       "name": "Hive'Ashi Stinger-Lord",
       "kind": "spider",
       "city": "s_hiveashi_spire",
-      "hostile": true,
+      "hostile": false,
       "strength": 6490,
       "description": "Dowodzi rojem ze szczytu wieży.",
       "events": [
@@ -3363,7 +3379,7 @@
       "name": "Gallows Crow",
       "kind": "beast",
       "city": "s_crossroads_gallows",
-      "hostile": true,
+      "hostile": false,
       "strength": 2340,
       "description": "Wielka wrona, która zna nazwiska skazanych.",
       "events": [
@@ -3407,7 +3423,8 @@
       "name": "Obsidian Shore Drake",
       "kind": "dragonkin",
       "city": "s_obsidian_shore",
-      "hostile": true,
+      "hostile": false,
+      "turns": true,
       "strength": 3720,
       "description": "Czarny smok pilnujący kultystycznych żagli.",
       "events": [
@@ -3422,7 +3439,7 @@
       "name": "Gulf Tidecrier",
       "kind": "aquatic",
       "city": "s_arathi_gulf_shore",
-      "hostile": true,
+      "hostile": false,
       "strength": 3080,
       "description": "Murlok, na którego krzyk wychodzi cała ławica.",
       "events": [
@@ -3452,7 +3469,7 @@
       "name": "Whitefang",
       "kind": "beast",
       "city": "s_whitefang_forest",
-      "hostile": true,
+      "hostile": false,
       "strength": 1600,
       "description": "Biały wilk przewodzący trzem stadom naraz.",
       "events": [
@@ -3481,7 +3498,7 @@
       "name": "Slag Heap Horror",
       "kind": "elemental",
       "city": "s_eastern_slag_heaps",
-      "hostile": true,
+      "hostile": false,
       "strength": 2660,
       "description": "Hałda, która wstaje, gdy ktoś zabiera żużel.",
       "events": [
@@ -3496,7 +3513,7 @@
       "name": "Cascade Coil",
       "kind": "aquatic",
       "city": "s_naga_cascade",
-      "hostile": true,
+      "hostile": false,
       "strength": 2530,
       "description": "Naga nurkująca pod prąd wodospadu.",
       "events": [
@@ -3525,7 +3542,7 @@
       "name": "Darkwood Nightsaber",
       "kind": "beast",
       "city": "s_eastern_darkwood",
-      "hostile": true,
+      "hostile": false,
       "strength": 1350,
       "description": "Czarny kot widoczny tylko, gdy ziewa.",
       "events": [
@@ -3540,7 +3557,7 @@
       "name": "Rotwood Colossus",
       "kind": "elemental",
       "city": "s_western_rotwood",
-      "hostile": true,
+      "hostile": false,
       "strength": 3130,
       "description": "Drzewny olbrzym, którego trzyma razem sama pleśń.",
       "events": [
@@ -3555,7 +3572,7 @@
       "name": "Nightbane Bat-Lord",
       "kind": "beast",
       "city": "s_nightbane_grotto",
-      "hostile": true,
+      "hostile": false,
       "strength": 2700,
       "description": "Nietoperz o rozpiętości małego żagla.",
       "events": [
@@ -3585,7 +3602,7 @@
       "name": "Reach Wreck-Golem",
       "kind": "construct",
       "city": "s_the_eastern_reach",
-      "hostile": true,
+      "hostile": false,
       "strength": 3770,
       "description": "Goblińska maszyna złożona ze szczątków innych goblińskich maszyn.",
       "events": [
@@ -3630,7 +3647,7 @@
       "name": "Shadowprey Lobster-King",
       "kind": "aquatic",
       "city": "s_shadowprey_reef",
-      "hostile": true,
+      "hostile": false,
       "strength": 2930,
       "description": "Homar noszący koronę z wędkarskich haków.",
       "events": [
@@ -3645,7 +3662,7 @@
       "name": "Southfury Longjaw",
       "kind": "beast",
       "city": "s_southfury_bend",
-      "hostile": true,
+      "hostile": false,
       "strength": 1100,
       "description": "Krokodyl, który pamięta, kiedy rzeka była szersza.",
       "events": [
@@ -3675,7 +3692,7 @@
       "name": "Foothill Thunderlizard",
       "kind": "beast",
       "city": "s_stonetalon_foothills",
-      "hostile": true,
+      "hostile": false,
       "strength": 2540,
       "description": "Jaszczur, na którym odpoczywają błyskawice.",
       "events": [
@@ -3720,7 +3737,7 @@
       "name": "Mire Leviathan",
       "kind": "aquatic",
       "city": "s_southwest_mire",
-      "hostile": true,
+      "hostile": false,
       "strength": 1680,
       "description": "Coś, co mieszkańcy bagna nazywają po prostu \"tam nie idź\".",
       "events": [
@@ -3735,7 +3752,7 @@
       "name": "Alcaz Inquisitor",
       "kind": "aquatic",
       "city": "s_alcaz_isle",
-      "hostile": true,
+      "hostile": false,
       "strength": 570,
       "description": "Naga prowadząca przesłuchania od stu lat.",
       "events": [
@@ -3779,7 +3796,7 @@
       "name": "Crater Rim Pterror",
       "kind": "beast",
       "city": "s_crater_rim",
-      "hostile": true,
+      "hostile": false,
       "strength": 4290,
       "description": "Skrzydlaty gad startujący tylko z krawędzi.",
       "events": [
@@ -3794,7 +3811,7 @@
       "name": "Tar-Bound Behemoth",
       "kind": "elemental",
       "city": "s_southern_tar_fields",
-      "hostile": true,
+      "hostile": false,
       "strength": 4500,
       "description": "Smoła, która utopiła zwierzę i przejęła jego kształt.",
       "events": [
@@ -3809,7 +3826,7 @@
       "name": "Sandworm Matron",
       "kind": "beast",
       "city": "s_sandworm_flats",
-      "hostile": true,
+      "hostile": false,
       "strength": 7480,
       "description": "Czerw reagujący na równy krok.",
       "events": [
@@ -3824,7 +3841,7 @@
       "name": "Obsidian Outrider",
       "kind": "construct",
       "city": "s_qiraji_outskirts",
-      "hostile": true,
+      "hostile": false,
       "strength": 7860,
       "description": "Kamienny jeździec na kamiennym skorpionie.",
       "events": [

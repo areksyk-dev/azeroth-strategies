@@ -32,7 +32,7 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
     switch (m.t) {
       case "init": {
         data = m.data;
-        engine = Engine.newGame(data);
+        engine = Engine.newGame(data, Math.floor(Math.random() * 2 ** 31));
         if (m.save) {
           const r = fromSave(m.save, data);
           if (r.state) engine = new Engine(data, r.state);

@@ -41,8 +41,13 @@ export interface MonsterDef {
   kind: MonsterKind;
   /** The city it lairs at. */
   city: Id;
-  /** Hostile monsters block founding an outpost at their city; neutral ones only live there. */
+  /**
+   * Hostile (red) monsters fall on every army that arrives and block outposts and settlers;
+   * neutral (yellow) ones only live there until somebody attacks them.
+   */
   hostile: boolean;
+  /** A neutral that can turn red: when somebody settles next door or attacks it and loses. */
+  turns?: boolean;
   /** Army power (Engine.armyPower) needed to slay it. */
   strength: number;
   description: string;

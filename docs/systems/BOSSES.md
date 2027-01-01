@@ -6,12 +6,28 @@ Uzupełnia `WILDS.md`. Kod: `src/core/sim/spoils.ts` (kto żyje, co zostawia, ko
 
 | | Ile | Jak dochodzi do walki | Po porażce |
 |---|---|---|---|
-| Boss | 524 | trzeba go zaatakować armią stojącą na miejscu | znika na zawsze, zawsze zostawia wydarzenie |
+| Boss | 524 | czerwony napada na armię, która wejdzie; żółtego trzeba zaatakować | znika na zawsze, zawsze zostawia wydarzenie |
 | Mniejszy przeciwnik | ok. 500 miejsc | napada od razu na każdą armię, która wejdzie | drobny łup; wraca po 18 miesiącach, jeśli ziemia nadal jest niczyja |
 | Władca krainy | 50 (1 na krainę) | śpi, potem jak boss | znika na zawsze, legendarny relikt i wydarzenie |
 | Pradawny | 4 | budzi się po śmierci 4, 8, 12 i 16 władców | jak wyżej |
 
-Zwiadowcy i budowniczowie przechodzą bez walki. Wrogi boss i mniejszy przeciwnik blokują założenie posterunku.
+Zwiadowcy i budowniczowie przechodzą bez walki. Czerwoni (wrogi boss, mniejszy przeciwnik, władca) napadają na każdą armię i blokują założenie posterunku oraz osadników. Obóz bandytów też przyjmuje bitwę od razu po wejściu armii.
+
+## Nowa kampania losuje mapę
+
+`rules.spawn` w `spoils.json`, losowanie w `SpoilsSystem.scatter` (ziarno z `Engine.newGame`, w przeglądarce losowe):
+
+- stoi 45% bossów i 30% miejsc z mniejszymi przeciwnikami (razem ok. co czwarte miejsce), nigdy tam, gdzie ktoś już jest; każda kraina zachowuje co najmniej jednego bossa,
+- siła każdego (poza śpiącymi) jest mnożona przez 1,25–1,75,
+- 35% bossów i wszyscy władcy mają **ukrytą moc** (☠), dopóki gracz z nimi nie walczy.
+
+Stare zapisy nie mają losowania i zostają jak były.
+
+## Czerwoni i żółci
+
+Humanoidy, nieumarli i demony mają usposobienie z własnych arkuszy. Wśród zwierząt, istot wodnych, pająków, żywiołaków, konstruktów i smoków czerwone są tylko te, które według opisu polują na ludzi; reszta jest żółta. Lista: `scripts/spoils/temper.txt`. Żółte z `turns` czerwienieją, gdy ktoś osiądzie w ich miejscu lub obok (8% na miesiąc) albo gdy ich zaatakuje i przegra.
+
+
 
 ## Trudność
 

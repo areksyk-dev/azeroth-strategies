@@ -1,4 +1,4 @@
-import { bossRank, foesOf, isElder, landOf, livingFoes, type ElderDef, type SpoilEffect, type SpoilsDef } from "../data/spoils";
+import { bossRank, foesOf, isElder, landOf, livingFoes, noise, strengthHidden, type ElderDef, type SpoilEffect, type SpoilsDef } from "../data/spoils";
 import type { Id, RegionDef, ResourceBag } from "../data/types";
 import type { MonsterDef, WildEffect } from "../data/wilds";
 import type { CommandResult, Engine } from "./engine";
@@ -19,6 +19,8 @@ const EVEN_STRENGTH = 600;
 const SHORT_EVENT = 0.05;
 /** Under this share of a region's bosses dead, noise only rouses a living boss; past it, the elder hears. */
 const ELDER_HEARS = 0.34;
+/** The monthly chance that a neutral turns red once somebody has settled by its lair. */
+const ANGERS = 0.08;
 /** An army worth this share of an elder's strength keeps it out of a town. */
 const HOLDS_ELDER = 0.6;
 
@@ -52,7 +54,61 @@ export class SpoilsSystem {
 
   private random = () => nextRandom(this.engine.state);
 
+  // ------------------------------------------------------------- the draw of a new campaign
+
+  /**
+   * Which lairs are taken this time, and whose strength nobody knows. Nothing stands where a realm
+   * already is, and every region keeps at least one boss for its elder.
+   */
+  scatter(seed: number) {
+    const spawn = this.def?.rules.spawn;
+    if (!spawn) return;
+    const e = this.engine;
+    const held = new Set([...Object.keys(e.state.cities).filter((c) => e.state.cities[c].owner), ...e.state.units.map((u) => u.at)]);
+    const roll = (what: string, id: Id) => noise(`${seed}:${what}:${id}`);
+    const lairs = this.foes.filter((m) => !isElder(m));
+    const out = new Set(lairs.filter((m) => held.has(m.city) || roll("here", m.id) >= (m.pack ? spawn.pack : spawn.boss)).map((m) => m.id));
+    const areas = new Map<Id, MonsterDef[]>();
+    for (const m of lairs) {
+      const area = this.regionOf(m.city)?.area;
+      if (area && !m.pack && !held.has(m.city)) (areas.get(area) ?? areas.set(area, []).get(area)!).push(m);
+    }
+    for (const list of areas.values()) if (list.every((m) => out.has(m.id))) out.delete(list.reduce((a, b) => (roll("here", a.id) <= roll("here", b.id) ? a : b)).id);
+    const w = this.wilds;
+    w.roll = seed;
+    w.absent = [...out];
+    w.veiled = this.foes.filter((m) => !m.pack && !out.has(m.id) && (isElder(m) || roll("veil", m.id) < spawn.veiled)).map((m) => m.id);
+  }
+
+  /** The player has met it in battle: its strength is no secret any more. */
+  reveal(monster: Id) {
+    const w = this.wilds;
+    if (strengthHidden(w, monster)) (w.known ??= []).push(monster);
+  }
+
+  /** A neutral that can be provoked turns red. */
+  private anger(m: MonsterDef) {
+    const e = this.engine, w = this.wilds;
+    if (!m.turns || w.angry?.includes(m.id)) return;
+    (w.angry ??= []).push(m.id);
+    const city = e.cityById.get(m.city)!, me = e.state.factions[e.state.player];
+    if (!me || !e.seen(me.id).has(m.city)) return;
+    e.log(me.id, `${m.name} (${city.name}) jest teraz wrogi.`, city.region);
+    e.wilds.notify(me, { title: `${m.name} czerwienieje`, text: m.description, city: m.city, button: "Rozumiem", lines: ["Napada teraz na każdą armię, która tam wejdzie.", "Blokuje posterunek i osadników, dopóki żyje."] });
+  }
+
   // ------------------------------------------------------------- queries
+
+  private byCity?: Map<Id, MonsterDef[]>;
+
+  /** Everything that ever lairs at a city, there this time or not. */
+  lairsAt(city: Id): readonly MonsterDef[] {
+    if (!this.byCity) {
+      this.byCity = new Map();
+      for (const m of this.foes) (this.byCity.get(m.city) ?? this.byCity.set(m.city, []).get(m.city)!).push(m);
+    }
+    return this.byCity.get(city) ?? [];
+  }
 
   /** Everything that stands in its lair now, with its strength of today. */
   living(): MonsterDef[] {
@@ -63,9 +119,10 @@ export class SpoilsSystem {
     return this.regions.get(this.engine.cityById.get(city)?.region ?? "");
   }
 
-  /** The single bosses of a region of the world, without its elder. */
+  /** The single bosses of a region of this campaign, without its elder. */
   bossesOf(area: Id | undefined): MonsterDef[] {
-    return this.foes.filter((m) => !m.pack && !isElder(m) && this.regionOf(m.city)?.area === area);
+    const absent = new Set(this.wilds.absent);
+    return this.foes.filter((m) => !m.pack && !isElder(m) && !absent.has(m.id) && this.regionOf(m.city)?.area === area);
   }
 
   /** How far the hunt in a region has come. */
@@ -105,17 +162,24 @@ export class SpoilsSystem {
 
   // ------------------------------------------------------------- battles
 
-  /** An army stands on the ground of a pack: it is attacked at once. True when a battle began. */
+  /** An army arrives where something red waits: it is attacked at once. True when a battle began. */
   ambush(u: Unit, from?: Id): boolean {
     if (u.kind !== "army" || u.leg || u.inRaid || !u.companies?.length) return false;
-    const pack = this.engine.wilds.monstersAt(u.at).find((m) => m.pack);
-    if (!pack) return false;
+    const e = this.engine;
+    const red = e.wilds.monstersAt(u.at).filter((m) => m.hostile);
+    const foe = red.find((m) => m.pack) ?? red[0];
+    const camp = foe ? undefined : e.wilds.campAt(u.at);
+    const storm = camp && camp.faction !== u.faction && !e.diplomacy.spared(camp.faction, u.at);
+    if (!foe && !storm) return false;
     // The player's troops wait their turn: one battle at a time.
-    if (u.faction === this.engine.state.player && this.engine.war.pending) return false;
-    return this.engine.war.fightFoe([u], pack, true, from);
+    if (u.faction === e.state.player && e.war.pending) return false;
+    if (!foe) return e.war.assaultCamp(u, camp!.faction);
+    // Everyone of the realm who stands there joins in.
+    const armies = e.armiesAt(u.faction, u.at).filter((x) => !x.leg && !x.inRaid && x.companies?.length);
+    return e.war.fightFoe(armies.length ? armies : [u], foe, true, from);
   }
 
-  /** Every day: whoever still stands where a pack lairs (it came back, or another battle was going on) is attacked. */
+  /** Every day: whoever still stands where something red lairs (it came back, turned, or a battle was going on) is attacked. */
   daily() {
     if (!this.def) return;
     for (const u of [...this.engine.state.units]) if (u.kind === "army" && !u.leg) this.ambush(u);
@@ -149,6 +213,7 @@ export class SpoilsSystem {
   holds(monster: Id, kept: number): string[] {
     const m = this.foeById.get(monster);
     if (!m) return [];
+    this.anger(m);
     const wounds = (this.wilds.wounds ??= {});
     const now = 1 - (1 - (wounds[m.id] ?? 0)) * Math.max(0.1, Math.min(1, kept));
     if (now > 0.02) wounds[m.id] = now;
@@ -279,7 +344,7 @@ export class SpoilsSystem {
       const me = e.state.factions[e.state.player];
       if (me && (m.wakesAfter || e.seen(me.id).has(m.city))) e.wilds.notify(me, {
         title: m.wakesAfter ? `Pradawny powstaje: ${m.name}` : `Przebudzenie: ${m.name}`, text: m.description, city: m.city, button: "Niech przyjdzie",
-        lines: [`Moc ⚔ ${m.strength}, legowisko: ${city.name}`, "Co kilka miesięcy napada na zajęte osady w pobliżu.", `Strzeże reliktu: ${e.content.items?.find((i) => i.id === m.relic)?.name ?? "nieznany"}`],
+        lines: [`Moc ${strengthHidden(w, m.id) ? "☠ nieznana" : `⚔ ${m.strength}`}, legowisko: ${city.name}`, "Co kilka miesięcy napada na zajęte osady w pobliżu.", `Strzeże reliktu: ${e.content.items?.find((i) => i.id === m.relic)?.name ?? "nieznany"}`],
       });
     }
     return `Przebudzenie: ${m.name} (${city.name}).`;
@@ -306,6 +371,8 @@ export class SpoilsSystem {
       if (city && e.ownerOf(city)) continue;
       if (--w.beaten![id] <= 0) delete w.beaten![id];
     }
+    // Somebody settling next door is not to every neighbour's liking.
+    for (const m of this.living()) if (m.turns && !m.hostile && [m.city, ...e.graph.neighbours(m.city).map((n) => n.to)].some((c) => e.ownerOf(c)) && this.random() < ANGERS) this.anger(m);
     for (const m of this.living()) if (isElder(m) && w.menace && --w.menace[m.id] <= 0) {
       w.menace[m.id] = rules.menaceMonths;
       this.raid(m);
@@ -335,7 +402,7 @@ export class SpoilsSystem {
     e.wilds.notify(f, {
       title: `${m.name} pustoszy ${c.name}`, city: target, button: "Zapłaci za to",
       text: `${m.name} schodzi z legowiska i spada na ${c.name}. Kto mógł, ten uciekł. Reszta liczy straty.`,
-      lines: [`-${Math.round(lost)} Złoto`, `${c.name} pracuje na ${Math.round((bandits?.plunderOutput ?? 0.5) * 100)}% przez ${months} mies.`, `Odstraszy go armia o mocy ⚔ ${Math.round(m.strength * HOLDS_ELDER)} w osadzie, a zakończy to dopiero jego śmierć.`],
+      lines: [`-${Math.round(lost)} Złoto`, `${c.name} pracuje na ${Math.round((bandits?.plunderOutput ?? 0.5) * 100)}% przez ${months} mies.`, strengthHidden(this.wilds, m.id) ? "Odstraszy go tylko bardzo silna armia w osadzie, a zakończy to dopiero jego śmierć." : `Odstraszy go armia o mocy ⚔ ${Math.round(m.strength * HOLDS_ELDER)} w osadzie, a zakończy to dopiero jego śmierć.`],
     });
   }
 }

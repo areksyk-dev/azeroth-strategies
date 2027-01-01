@@ -3,7 +3,7 @@ import type { GameData, Id } from "../../core/data/types";
 import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
 import type { MonsterDef } from "../../core/data/wilds";
-import { isElder } from "../../core/data/spoils";
+import { isElder, strengthHidden } from "../../core/data/spoils";
 import { Cost } from "./hud";
 import { wildBadgeTexture, type WildBadge } from "../map/wildIcons";
 import { raidState } from "./raids/RaidPanel";
@@ -12,7 +12,7 @@ import { DungeonCard } from "./DelvePanel";
 import "./wilds.css";
 
 /** The map badge as a small picture, so the panel speaks the same visual language as the map. */
-export function Badge({ kind, power }: { kind: WildBadge; power?: number }) {
+export function Badge({ kind, power }: { kind: WildBadge; power?: number | "☠" }) {
   const src = useMemo(() => (wildBadgeTexture(kind, power).tex.image as HTMLCanvasElement).toDataURL(), [kind, power]);
   return <img className="wild-badge" src={src} alt="" />;
 }
@@ -32,7 +32,7 @@ export const oddsWord = (ratio: number) => (ratio < 0.85 ? "raczej porażka" : r
 
 function FoeState({ engine, monster }: { engine: Engine; monster: MonsterDef }) {
   const w = engine.state.wilds, wound = w?.wounds?.[monster.id] ?? 0;
-  const lines = [w?.roused?.includes(monster.id) && "Rozjuszony śmiercią innego bossa: silniejszy i wrogi.", wound > 0.02 && `Ranny: brakuje mu ${Math.round(wound * 100)}% siły.`].filter(Boolean);
+  const lines = [w?.angry?.includes(monster.id) && "Rozdrażniony: teraz wrogi.", strengthHidden(w, monster.id) && "Nikt nie wie, jak jest silny. Przekonasz się dopiero w walce.", w?.roused?.includes(monster.id) && "Rozjuszony śmiercią innego bossa: silniejszy i wrogi.", wound > 0.02 && `Ranny: brakuje mu ${Math.round(wound * 100)}% siły.`].filter(Boolean);
   return lines.length ? <p className="wild-foe-state">{lines.join(" ")}</p> : null;
 }
 
@@ -71,10 +71,12 @@ export function WildsSection({ data, engine, city, onCommand, onOpenRaid }: { da
           </article>
         );
       })()}
-      {monsters.map((m) => (
+      {monsters.map((m) => {
+        const hidden = strengthHidden(engine.state.wilds, m.id);
+        return (
         <article key={m.id} className={`wild-card ${m.hostile ? "wild-hostile" : "wild-neutral"}`}>
-          <header><Badge kind={isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral"} power={m.strength} /><div><b>{m.name}</b><small>{
-            isElder(m) ? (m.wakesAfter ? "pradawny" : "władca krainy") : m.pack ? "mniejszy przeciwnik · napada na każdą armię, która tu wejdzie" : `boss · ${m.hostile ? "wrogi: blokuje założenie posterunku" : "neutralny"}`
+          <header><Badge kind={isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral"} power={hidden ? "☠" : m.strength} /><div><b>{m.name}</b><small>{
+            isElder(m) ? (m.wakesAfter ? "pradawny" : "władca krainy") : m.pack ? "mniejszy przeciwnik · napada na każdą armię, która tu wejdzie" : `boss · ${m.hostile ? "wrogi: napada na armie, blokuje posterunek i osadników" : m.turns ? "neutralny · może poczerwienieć, gdy ktoś osiądzie obok albo zaatakuje go i przegra" : "neutralny: sam nie atakuje"}`
           }</small></div></header>
           <p>{m.description}</p>
           <FoeState engine={engine} monster={m} />
@@ -82,12 +84,13 @@ export function WildsSection({ data, engine, city, onCommand, onOpenRaid }: { da
             ? <p>Bitwa zaczyna się od razu po wejściu armii. Rozbity przeciwnik wraca po {engine.spoils.def?.rules.packReturn} miesiącach, jeśli nikt nie zajmie tej ziemi.</p>
             : <>
               <Act label={isElder(m) ? "Rzuć wyzwanie" : "Zaatakuj bossa"} result={wilds.canSlay(me, m.id)} onClick={() => onCommand({ type: "slay", faction: me, monster: m.id })}>
-                moc ⚔ {m.strength} · {armies.length ? `Twoje armie: ⚔ ${joined}, ${oddsWord(joined / m.strength)}` : "brak armii na miejscu"}
+                moc {hidden ? "☠ nieznana" : `⚔ ${m.strength}`} · {armies.length ? `Twoje armie: ⚔ ${joined}${hidden ? "" : `, ${oddsWord(joined / m.strength)}`}` : "brak armii na miejscu"}
               </Act>
               <p className="tiny">Po zwycięstwie zawsze czeka wydarzenie. Pokonany boss znika na zawsze.</p>
             </>}
         </article>
-      ))}
+        );
+      })}
       {raids.map((r) => (
         <article key={r.id} className="wild-card raid-card"><RaidScene theme={r.theme} still />
           <header><Badge kind="raid" power={r.power} /><div><b>{r.name}</b><small>rajd dla armii · {raidState(engine, r).word}</small></div></header>

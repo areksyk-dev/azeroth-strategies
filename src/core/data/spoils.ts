@@ -66,6 +66,16 @@ export interface SpoilRules {
   roused: number;
   /** Power of an army over the monster's, for a computer realm to dare. */
   aiMargin: number;
+  /** What a new campaign draws. Without it every lair is taken, at its listed strength, in the open. */
+  spawn?: {
+    /** Share of the bosses and of the packs that are out there. */
+    boss: number;
+    pack: number;
+    /** Each one's strength is multiplied by a number between these two. */
+    might: [number, number];
+    /** Share of the bosses whose strength is a skull until the player has fought them. Elders always. */
+    veiled: number;
+  };
 }
 
 export interface SpoilsDef {
@@ -116,16 +126,47 @@ export interface FoeState {
   wounds?: Record<Id, number>;
   /** Months until a beaten pack is back. */
   beaten?: Record<Id, number>;
+  /** What this campaign drew: lairs left empty, the seed of the strengths, the hidden strengths. */
+  absent?: Id[];
+  roll?: number;
+  veiled?: Id[];
+  /** Hidden strengths the player has since seen. */
+  known?: Id[];
+  /** Neutrals that have turned red. */
+  angry?: Id[];
+}
+
+/** A steady number in 0..1 from a text. */
+export function noise(text: string) {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h ^= h >>> 13;
+  h = Math.imul(h, 1540483477);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+
+/** True while the player sees a skull instead of this one's strength. */
+export const strengthHidden = (state: FoeState | undefined, id: Id) => !!state?.veiled && has(state.veiled, id) && !state.known?.includes(id);
+
+// The drawn lists never change after the start and are long: read them once.
+const SETS = new WeakMap<readonly Id[], ReadonlySet<Id>>();
+function has(list: readonly Id[], id: Id) {
+  let set = SETS.get(list);
+  if (!set) SETS.set(list, (set = new Set(list)));
+  return set.has(id);
 }
 
 /** The foes that stand in their lairs now, as they are now: roused, wounded, awake. */
 export function livingFoes(foes: readonly MonsterDef[], state: FoeState | undefined, rules?: SpoilRules): MonsterDef[] {
   if (!state) return foes.filter((m) => !isElder(m));
   const slain = new Set(state.slain), awake = new Set(state.awake), roused = new Set(state.roused);
-  return foes.filter((m) => !slain.has(m.id) && !state.beaten?.[m.id] && (!isElder(m) || awake.has(m.id))).map((m) => {
+  const angry = new Set(state.angry), might = state.roll === undefined ? undefined : rules?.spawn?.might;
+  return foes.filter((m) => !(state.absent && has(state.absent, m.id)) && !slain.has(m.id) && !state.beaten?.[m.id] && (!isElder(m) || awake.has(m.id))).map((m) => {
     const wound = state.wounds?.[m.id] ?? 0, wild = roused.has(m.id);
-    if (!wound && !wild) return m;
-    return { ...m, hostile: m.hostile || wild, strength: Math.max(10, Math.round(m.strength * (wild ? rules?.roused ?? 1.35 : 1) * (1 - wound))) };
+    const drawn = might && !isElder(m) ? might[0] + (might[1] - might[0]) * noise(`${state.roll}:might:${m.id}`) : 1;
+    const red = m.hostile || wild || angry.has(m.id);
+    if (!wound && !wild && drawn === 1 && red === m.hostile) return m;
+    return { ...m, hostile: red, strength: Math.max(10, Math.round(m.strength * drawn * (wild ? rules?.roused ?? 1.35 : 1) * (1 - wound))) };
   });
 }
 

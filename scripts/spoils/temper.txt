@@ -1,0 +1,19 @@
+#! Who is red and who is yellow among the wild creatures (beast, aquatic, spider, elemental, construct,
+#! dragonkin). Listed under `red`: their lore has them hunting people. Every other one is neutral and
+#! leaves armies alone; those under `turns` go red when somebody settles next door or beats at them and
+#! loses. Humanoids, the undead and demons keep the temper of their own sheets. Ids without the m_.
+= red
+brinejaw brushfang rusted_golem mrrgul harrow_reaper stitched ashpelt fenros redrock_ravager cindrex
+ashwing carrion_lord mirefang sorrowmurk_tidelord razorclaw reef_siren foe_reaper old_murk_eye
+tidewarden_oshuun velvet_hunger bluff_leaper zhevra_tooth saltglass_skimmer venture_shredder_nine
+overseer_nine_saws lumber_shredder_nine reef_siren_thessala bloodcurse_siren echo_reef_siren
+sewer_colossus overlook_threshmaw pestilent_gorger nerubian_tunnelwife shattershore_hulk
+seaward_chimaera icecliff_roc rocket_gremlin slitherblade_tide_baron
+= turns
+silkweaver fen_matriarch greymaw mother_fang gruff_swiftbite bloodrock_boar cliffscale grey_matron
+packmother dreamscale rheas_whelp frostwolf_matriarch living_wood_elder corrupted_bear_mother
+uplands_bear_mother frosthide_patriarch clutch_guardian_rakka canyon_drake_whelpkeeper obelisk_warden
+tomb_watcher uldum_sand_sentinel qiraji_gate_guard roost_tyrant obsidian_shore_drake
+emberstrifes_brood_guard magma_brood_tender night_web_broodmother drone_mother_xixara gorishi_hive_queen
+queen_of_the_gaping_dark silkmother_of_shadowglen wyvern_matriarch highperch_patriarch
+howling_vale_alpha prairie_alpha granite_notary gravel_wing deeps_jailer arcane_sentry_prime sunwell_flicker
