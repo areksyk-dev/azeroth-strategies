@@ -24864,6 +24864,11 @@
    "place": "Orgrimmar",
    "text": "Sala, do której wchodzi się w ciszy. Każde trofeum ma pod spodem imiona tych, którzy po nie poszli."
   },
+  "f_senjin": {
+   "name": "Chata Masek",
+   "place": "Sen'jin",
+   "text": "Trofea wiszą między maskami. Maski udają, że same je zdobyły."
+  },
   "f_thunder_bluff": {
    "name": "Hunter Rise",
    "place": "Thunder Bluff",

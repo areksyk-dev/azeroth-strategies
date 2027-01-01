@@ -1337,7 +1337,8 @@
   },
   "orc": {
    "factions": [
-    "f_orgrimmar"
+    "f_orgrimmar",
+    "f_senjin"
    ],
    "yards": [
     "Klanowa pochylnia",

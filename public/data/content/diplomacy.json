@@ -604,6 +604,7 @@
    },
    "leader": "Vol'jin"
   },
+  "darkspear": {"name": "Trolle z Sen'jin", "bloc": "horde", "desc": "Mały lud wybrzeża. Wierni przyjaciołom, pamiętliwi wobec reszty.", "ethos": {"spirituality": 2, "tradition": 1, "militarism": 1}, "traits": ["honor_bound"], "ai": {"aggression": 0.45, "honor": 0.7, "greed": 0.4, "caution": 0.6, "loyalty": 0.8}, "leader": "Rakwe Kieł"},
   "thunder_bluff": {
    "name": "Tauren of Thunder Bluff",
    "bloc": "horde",
@@ -1265,6 +1266,7 @@
    "opinion": 10,
    "reason": "Wspólny Krąg Cenariusa"
   },
+  {"a": "darkspear", "b": "orgrimmar", "opinion": 35, "reason": "Dług krwi i wspólna wędrówka"},
   {
    "a": "silvermoon",
    "b": "amani",

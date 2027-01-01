@@ -125,10 +125,11 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
  */
 function sleepThrough(state: GameState, data: GameData) {
   for (const f of data.scenario.factions) {
-    if (!f.sleeping || state.factions[f.id]) continue;
+    // Realms added to the game later (the powers, new peoples) join an old campaign without towns.
+    if (!(f.sleeping || f.playable) || state.factions[f.id]) continue;
     state.factions[f.id] = { id: f.id, resources: Object.fromEntries(data.content.resources.map((r) => [r.id, 0])), income: {}, surveyed: [], projects: [], leaders: [] };
     state.factionOrder.push(f.id);
-    const heir = f.sleeping.heir && state.factions[f.sleeping.heir];
+    const heir = f.sleeping?.heir && state.factions[f.sleeping.heir];
     if (heir) heir.capital = f.capital;
   }
 }

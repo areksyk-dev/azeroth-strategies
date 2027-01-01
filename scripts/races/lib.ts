@@ -103,4 +103,5 @@ export const vein = (bag: Bag): Fx => ({ kind: "deposit", bag });
 export const blood = (amount: number): Fx => ({ kind: "blood", amount });
 export const glory = (amount: number): Fx => ({ kind: "glory", amount });
 export const trophy = (id: string): Fx => ({ kind: "trophy", trophy: id });
+export const loaFavor = (amount: number): Fx => ({ kind: "loaFavor", amount });
 export const harmony = (amount: number): Fx => ({ kind: "harmony", amount });

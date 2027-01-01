@@ -26,10 +26,10 @@ export function racePicture(race: string, group: ArtGroup, id: string, level = 1
   return pictures.get(`${race}/${group}/${id}`);
 }
 
-const PREFIXES: Record<string, string> = { dw_: "dwarf", or_: "orc", ta_: "tauren", hu_: "human" };
+const PREFIXES: Record<string, string> = { dw_: "dwarf", or_: "orc", ta_: "tauren", tr_: "troll", hu_: "human" };
 /** Whose building, company or hero this is, by its id; undefined for the shared set. */
 export const raceOfId = (id: string | undefined): string | undefined => id === undefined ? undefined : PREFIXES[id.slice(0, 3)];
-const isHorde = (race: string | undefined): race is HordeRace => race === "orc" || race === "tauren";
+const isHorde = (race: string | undefined): race is HordeRace => race === "orc" || race === "tauren" || race === "troll";
 
 const TONES: [RegExp, string, string, string][] = [
   // id, glyph, light, dark
@@ -85,11 +85,13 @@ const CLOTH = ["#4b5d6e", "#6d3b32", "#54613f", "#5a4a6b", "#7a5a2e"];
 const WOMEN = /^(Tova|Sigga|Helka|Runa|Gudrun|Embla|Aslaug|Solveig|Morga|Dagna|Torunn|Signe|Ketta|Ingra|Yngvild|Yrsa)\b/;
 const hash = (text: string) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+const TROLL_SCOUTS = /^(Zuma|Rakwe|Tazi|Nambu|Senji|Kijara|Mezra|Jinwa|Zazu|Bwemba|Hexi|Ungo) /;
+
 /** Scouts carry only a name; it tells their people (lists in content/races/*.json). */
 const ORC_SCOUTS = /^(Rikka|Morg|Dreshka|Uglor|Zarga|Hask|Brunna|Gorvak|Nella|Tarkul|Oshka|Vorgan) /;
 const TAUREN_SCOUTS = /^(Suni|Orono|Lenmana|Pahana|Kosumi|Wakiza|Tala|Motega|Halona|Nashoba|Chenoa|Elsu) /;
 export const raceOfHero = (id: string | undefined, name: string): string =>
-  raceOfId(id) ?? (ORC_SCOUTS.test(name) ? "orc" : TAUREN_SCOUTS.test(name) ? "tauren" : "dwarf");
+  raceOfId(id) ?? (ORC_SCOUTS.test(name) ? "orc" : TAUREN_SCOUTS.test(name) ? "tauren" : TROLL_SCOUTS.test(name) ? "troll" : "dwarf");
 
 /** A bust, bearded or braided, a little different for every name. */
 export function RaceHeroArt({ id, name, className }: { id?: string; name: string; className?: string }) {

@@ -7,6 +7,10 @@ const spread = (resource: string, text: string) => text.trim().split(/\s+/).map(
 });
 
 const resources = {
+  troll: [
+    { id: "mojo_root", name: "Korzeń mojo", description: "Fioletowy korzeń, który sam się rusza. Trolle warzą z niego lekarstwa i klątwy, inni go sprzedają.", icon: "res-mojo-root", color: "#a86ac8", topBar: true, usedBy: ["troll"] },
+    { id: "spiritbone", name: "Kość duchów", description: "Stara kość, w której coś jeszcze mieszka. Na maski, proce i wybrańców loa.", icon: "res-spiritbone", color: "#e6dcc0", topBar: true, usedBy: ["troll"] },
+  ],
   orc: [
     { id: "bloodiron", name: "Krwawa ruda", description: "Ruda czerwona jak rozcięta dłoń. Orkowie kują z niej najlepsze topory, inne ludy mogą ją sprzedać.", icon: "res-bloodiron", color: "#c8452f", topBar: true, usedBy: ["orc"] },
     { id: "ochre", name: "Bojowa ochra", description: "Czerwona ziemia na farbę wojenną. Bez niej żaden okrzyk nie brzmi jak trzeba.", icon: "res-ochre", color: "#d9893b", topBar: true, usedBy: ["orc"] },
@@ -20,6 +24,10 @@ const resources = {
   ],
 };
 const buildings = {
+  troll: [
+    works("mojo_grove", "Zagajnik mojo", "mojo_root", "Zbiera korzeń mojo. Używają go trolle, inne ludy mogą nim handlować.", "farmer"),
+    works("spiritbone_dig", "Wykopisko kości duchów", "spiritbone", "Wydobywa kość duchów. Używają jej trolle, inne ludy mogą nią handlować.", "miner"),
+  ],
   orc: [
     works("bloodiron_pit", "Kopalnia krwawej rudy", "bloodiron", "Wydobywa krwawą rudę. Używają jej orkowie, inne ludy mogą nią handlować.", "miner"),
     works("ochre_dig", "Odkrywka ochry", "ochre", "Zbiera bojową ochrę. Używają jej orkowie, inne ludy mogą nią handlować.", "miner"),
@@ -31,6 +39,14 @@ const buildings = {
   human: [works("brightsilver_mine", "Kopalnia jasnego srebra", "brightsilver", "Wydobywa jasne srebro. Używają go ludzie, inne ludy mogą nim handlować.", "miner")],
 };
 const places = {
+  troll: [
+    ...spread("mojo_root", `senjin_village:2 revantusk_village:2 echo_isles:3 jagged_reef:1 kurzens_compound:1 jaguero_isle:2 ratchet:1 stonard:2 tranquillien:1 zulaman:3`),
+    ...spread("spiritbone", `senjin_village:1 revantusk_village:1 kolkar_crag:2 echo_isles:2 the_altar_of_zul:2 crystalvein_mine:1 valley_of_trials:1 razor_hill:1 kargath:1 gurubashi_arena:2 ruins_of_jubuwal:1`),
+    // Sen'jin has to feed its own.
+    ...spread("food", `senjin_village:2 echo_isles:2 revantusk_village:1`),
+    ...spread("wood", `senjin_village:2 echo_isles:2 revantusk_village:1`),
+    ...spread("gold", `senjin_village:4 revantusk_village:4`),
+  ],
   orc: [
     ...spread("bloodiron", `orgrimmar:1 drygulch_ravine:2 durotar_red_quarry:2 skull_rock:2 thunder_ridge:2 ragefire_chasm:3 boulder_lode_mine:2 the_dry_hills:1
       ironstone_camp:2 bael_modan:1 stonetalon_peak:1 windshear_mine:2 dreadmaul_hold:3 dreadmaul_rock:1 stonard:2 blackrock_stronghold:2  dustwallow_bay:1
