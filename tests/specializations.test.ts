@@ -33,6 +33,11 @@ describe("district specializations", () => {
     expect(e.canSpecialize(me, city, command.specialization).reason).toContain("Wymaga technologii");
     faction.research!.completed.push("engineering.farming.03");
     const plain = e.districtOutput(city, e.content.buildings.find((b) => b.id === "district_farm")!)!.food!;
+    const before = faction.resources.gold;
+    expect(e.apply(command).ok).toBe(true);
+    // Calling it off hands the price back.
+    expect(e.apply({ type: "cancel", faction: me, project: faction.projects.find((p) => p.kind === "specialize")!.id }).ok).toBe(true);
+    expect(faction.resources.gold).toBe(before);
     expect(e.apply(command).ok).toBe(true);
     expect(e.canSpecialize(me, city, command.specialization).reason).toContain("trwa");
     for (let day = 0; day < 2000 && !state.districtSpecializations; day++) e.step();

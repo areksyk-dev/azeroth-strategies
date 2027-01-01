@@ -45,6 +45,10 @@ export interface Project {
   /** The builder party doing the work: construction only advances while it stands at the city. */
   builder?: number;
   waitingForBuilder?: boolean;
+  /** What the order cost; handed back when it is cancelled. Missing in older saves. */
+  paid?: ResourceBag;
+  /** Work ordered from a particular busy builder party: it takes it up after the earlier ones. */
+  queuedFor?: number;
   company?: Id;
   /** Outpost module being raised. */
   module?: Id;
@@ -83,6 +87,8 @@ export interface Unit {
   survey?: { daysLeft: number; daysTotal: number };
   /** Queued destinations on the way where a scout party stays to survey before going on. */
   stops?: Id[];
+  /** Marches ordered from a working builder party, done once its works are finished. */
+  after?: Id[];
   /** A raiding band of a nomadic faction: where it strikes, where it returns, how strong it is and what it carries. */
   raid?: { target: Id; home: Id; strength: number; back?: boolean; loot?: ResourceBag };
   /** Mercenaries: a hired army that leaves when its time or the gold runs out. */
@@ -95,6 +101,8 @@ export interface Unit {
   inRaid?: Id;
   /** Foreign subregions entered on this march ("owner:region"): each is a crossed border. */
   trespass?: string[];
+  /** Called off on the road: free for new work although still walking to the end of the stretch. */
+  halted?: boolean;
   /** Days a beaten scout party still recovers: until then it takes no orders. */
   rest?: number;
 }

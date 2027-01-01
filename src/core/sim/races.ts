@@ -451,7 +451,7 @@ export class RaceSystem {
       if (!r.ok) return r;
       const tier = this.nextTier(cmd.faction, cmd.city)!;
       addBag(f.resources, tier.cost, -1);
-      e.addBuildProject(f, "delve", cmd.city, e.buildDays(cmd.city, tier.days), { level: tier.level }, cmd.unit, true);
+      e.addBuildProject(f, "delve", cmd.city, e.buildDays(cmd.city, tier.days), { level: tier.level, paid: { ...tier.cost } }, cmd.unit, true);
       return r;
     }
     if (cmd.type === "deepStance") {
