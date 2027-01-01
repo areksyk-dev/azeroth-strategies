@@ -49,26 +49,39 @@
 .planet-tip > span { display: block; }
 .planet-build:is(:hover, :has(:focus-visible)) .planet-tip { display: grid; }
 
-.planet-city-body { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 9px; }
 .game .city-panel .planet-picture { position: relative; display: block; width: 100%; aspect-ratio: 1.6; padding: 0; overflow: hidden; border: 1px solid #8a7149; border-radius: 3px; background: #12171b; cursor: pointer; }
 .planet-picture:hover, .planet-picture[aria-pressed="true"] { border-color: #ffe0a3 !important; }
 .planet-picture-icon { position: absolute; right: 3px; top: 3px; display: grid; place-items: center; width: 21px; height: 21px; color: var(--accent); background: #14171be8; border: 1px solid var(--accent); border-radius: 50%; }
 .planet-picture progress { position: absolute; left: 0; bottom: 0; margin: 0; }
-.planet-center-slots { margin-top: 5px; }
-.planet .city-parcels { gap: 3px; }
-.planet .city-parcel { width: 37px; height: 35px; }
-.planet-center-slots .city-parcel { width: 32px; height: 30px; }
-.planet-center-slots .city-parcel-empty { font-size: 18px; }
 .planet-slot-shut { display: grid; place-items: center; color: #6d655a; background: #131619; cursor: default; }
-.planet-specializations { display: grid; align-content: start; gap: 4px; }
-.planet-specialization { --accent: #d3aa72; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px; background: #16191c; border: 1px solid #4f4533; border-radius: 3px; }
 .planet-specialization[data-district="district_military"] { --accent: #e4a495; }
 .planet-specialization[data-district="district_magic"] { --accent: #cabbf3; }
-.planet-specialization-name { display: flex; flex: 1 1 150px; align-items: center; gap: 6px; min-width: 0; padding: 2px; text-align: left; color: var(--accent); background: none; border: 0; cursor: pointer; }
+
+/* Building squares as on a Stellaris planet: big, the same for the town's own and its specializations'. */
+.planet { --slot: 52px; }
+.planet .city-parcels { display: grid; grid-template-columns: repeat(3, var(--slot)); grid-auto-rows: var(--slot); align-content: start; gap: 4px; }
+.planet .planet-center-slots .city-parcels { grid-template-columns: repeat(4, var(--slot)); }
+.planet .city-parcel { width: var(--slot); height: var(--slot); }
+.planet .city-parcel-empty { font-size: 24px; }
+.planet .city-parcel > span { font-size: 11px; }
+.planet-city-body { display: grid; grid-template-columns: 112px max-content minmax(0, 1fr); align-items: start; gap: 10px; }
+.game .city-panel .planet-city-body > .planet-picture { aspect-ratio: auto; align-self: stretch; min-height: calc(var(--slot) * 2 + 4px); }
+.planet-city-body > .planet-picture .building-art { position: absolute; inset: 0; }
+.planet-specializations { display: grid; align-content: start; gap: 4px; }
+.planet-specialization { --accent: #d3aa72; display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: stretch; gap: 4px; min-height: var(--slot); }
+.planet-specialization-name { display: flex; align-items: center; gap: 6px; min-width: 0; height: var(--slot); padding: 2px 7px; text-align: left; color: var(--accent); background: #16191c; border: 1px solid #4f4533; border-radius: 3px; cursor: pointer; }
+.planet-specialization-name svg { flex: none; }
+.planet-specialization-name span { min-width: 0; }
 .planet-specialization-name b, .planet-specialization-name small { display: block; font-weight: 400; }
-.planet-specialization-name b { color: #f3e6cc; font-size: 12px; }
+.planet-specialization-name b { overflow: hidden; color: #f3e6cc; font-size: 12px; line-height: 1.2; text-overflow: ellipsis; }
 .planet-specialization-name small { color: #b9ab93; font-size: 11px; }
-.planet-specialization-name:hover b, .planet-specialization-name[aria-pressed="true"] b { color: #ffe0a3; }
+.planet-specialization-name:hover, .planet-specialization-name[aria-pressed="true"] { border-color: #ffe0a3; }
+.game .city-panel .planet-specialization-empty { display: flex; align-items: center; gap: 8px; width: 100%; height: var(--slot); padding: 3px 9px; color: var(--city-gold); text-align: left; background: #16191c; border: 1px dashed #8a7149; border-radius: 3px; cursor: pointer; }
+.planet-specialization-empty b, .planet-specialization-empty small { display: block; font-weight: 400; font-size: 12px; }
+.planet-specialization-empty small { color: #b9ab93; font-size: 11px; }
+.planet-resource-body { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 7px; }
+.game .city-panel .planet-resources .planet-picture { aspect-ratio: auto; align-self: start; height: calc(var(--slot) * 2); }
+.planet-resources { --slot: 48px; }
 
 .planet-count { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
 .planet-count b { padding: 0 5px; color: #14171a; font-weight: 400; font-size: 12px; background: var(--accent); border-radius: 2px; font-variant-numeric: tabular-nums; }
@@ -86,10 +99,7 @@
 .planet-ledger > span { display: inline-flex; align-items: center; gap: 3px; }
 
 .planet-resources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
-.planet-resource-body { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 7px; min-height: 72px; }
-.planet-resource-body > div { display: grid; align-content: space-between; gap: 5px; }
-.planet-resources .planet-picture { aspect-ratio: 1; }
-.planet-resources .city-parcel { width: 33px; height: 32px; }
+.planet-resource-body > div { display: grid; align-content: space-between; gap: 5px; min-width: 0; }
 .planet-yield { color: #cbbd9f; font-size: 11px; }
 
 .planet-queue { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; margin-top: 9px; }
@@ -125,13 +135,27 @@
 }
 @media (max-width: 740px) {
   .game .city-panel.planet, .game .city-panel.planet[data-window="false"] { width: auto; }
-  .planet-city-body { grid-template-columns: minmax(0, 1fr); }
-  .game .city-panel .planet-picture { max-width: 180px; }
 }
 
-.game .city-panel .planet-specialization-empty { width: 100%; flex-wrap: nowrap; min-height: 45px; padding: 7px; color: var(--city-gold); text-align: left; border: 1px dashed #8a7149; cursor: pointer; }
-.planet-specialization-empty b, .planet-specialization-empty small { display: block; font-weight: 400; font-size: 12px; }
-.planet-specialization-empty small { color: #b9ab93; font-size: 11px; }
 .game .city-panel .planet-specialization-empty:hover:not(:disabled), .game .city-panel .planet-specialization-empty[aria-pressed="true"] { border-color: #ffe0a3; }
 .game .city-panel .planet-specialization-empty:disabled { color: #7d7468; cursor: default; }
 .planet-catalogue-why { grid-column: 1 / -1; }
+.game .city-panel .planet-turn { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 34px; margin-top: 6px; padding: 3px 7px; color: var(--accent); text-align: left; background: #16191c; border: 1px solid #4f4533; border-radius: 3px; cursor: pointer; }
+.game .city-panel .planet-turn:hover, .game .city-panel .planet-turn[aria-pressed="true"] { border-color: #ffe0a3; }
+.game .city-panel .planet-turn[data-locked="true"] { color: #8f8577; }
+.planet-turn b, .planet-turn small { display: block; font-weight: 400; font-size: 11px; }
+.planet-turn b { color: #f3e6cc; }
+.planet-turn small { color: #c8b48a; }
+
+@media (max-width: 1500px) {
+  .planet { --slot: 44px; }
+  .planet-resources { --slot: 40px; }
+  .planet-city-body { grid-template-columns: 96px max-content minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 1100px) {
+  .planet-city-body { grid-template-columns: 96px max-content; }
+  .planet-specializations { grid-column: 1 / -1; }
+}
+@media (max-width: 740px) {
+  .planet .planet-center-slots .city-parcels { grid-template-columns: repeat(3, var(--slot)); }
+}
