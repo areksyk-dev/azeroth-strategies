@@ -70,6 +70,7 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
       state.factionOrder.push(id);
     }
   }
+  sleepThrough(state, data);
   mergeRetiredPlaces(state, data);
   // Reconcile with the current world: drop removed cities, add new ones as unheld.
   for (const id of Object.keys(state.cities)) if (!data.world.settlements.some((s) => s.id === id)) delete state.cities[id];
@@ -118,6 +119,20 @@ export function fromSave(raw: unknown, data: GameData): LoadResult {
   return { state, warnings };
 }
 
+/**
+ * A campaign begun before the sleeping powers goes on as it was: its realms keep their old capitals,
+ * and the powers stay out of it, without towns or armies.
+ */
+function sleepThrough(state: GameState, data: GameData) {
+  for (const f of data.scenario.factions) {
+    if (!f.sleeping || state.factions[f.id]) continue;
+    state.factions[f.id] = { id: f.id, resources: Object.fromEntries(data.content.resources.map((r) => [r.id, 0])), income: {}, surveyed: [], projects: [], leaders: [] };
+    state.factionOrder.push(f.id);
+    const heir = f.sleeping.heir && state.factions[f.sleeping.heir];
+    if (heir) heir.capital = f.capital;
+  }
+}
+
 /** Places that have become part of a bigger town. */
 const RETIRED_PLACES: Readonly<Record<string, string>> = { s_stormwind_harbor: "s_stormwind", s_valley_of_heroes: "s_stormwind" };
 
@@ -154,7 +169,10 @@ function mergeRetiredPlaces(state: any, data: GameData) {
 /** Adds the realms and towns of the continents the save does not know, as they are at the start of a campaign. */
 function joinWorld(state: GameState, data: GameData) {
   const fresh = new Engine(data, createInitialState(data.world, data.content, data.scenario)).state;
-  const added = fresh.factionOrder.filter((id) => !state.factions[id]);
+  // A power whose capital lies on the continent the save already plays stays out of it (sleepThrough).
+  const played = new Set(data.scenario.factions.filter((f) => f.sleeping)
+    .filter((f) => data.world.settlements.some((s) => s.region === f.capital && state.cities[s.id])).map((f) => f.id));
+  const added = fresh.factionOrder.filter((id) => !state.factions[id] && !played.has(id));
   // People and parties get numbers after the save's own.
   const shift = state.nextId;
   for (const id of added) {

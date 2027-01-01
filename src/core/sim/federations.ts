@@ -112,7 +112,7 @@ export class FederationSystem {
     s.federations ??= [];
     for (const [bloc, def] of Object.entries(this.d.def.blocs)) {
       if (!def.federation || s.federations.some((x) => x.bloc === bloc)) continue;
-      const members = this.e.state.factionOrder.filter((f) => this.d.bloc(f) === bloc && !this.d.landless(f));
+      const members = this.e.state.factionOrder.filter((f) => this.d.bloc(f) === bloc && !this.d.landless(f) && !this.e.sleeping(f));
       if (members.length < 2) continue;
       const tagged = members.find((f) => this.d.profileId(f) === def.federation!.leaderTag);
       s.federations.push({

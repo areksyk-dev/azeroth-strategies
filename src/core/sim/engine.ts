@@ -1,6 +1,6 @@
 import type { Equipment, EquippedKit } from "../data/armory";
 import { checkKit, copyEquipment, equippedCompany, kitSummary } from "./armory";
-import type { BuildingDef, BuildingLevelDef, CompanyDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
+import type { FactionDef, BuildingDef, BuildingLevelDef, CompanyDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
 import { RESEARCH_AREAS, RESEARCH_FIELDS, researchBag, type BonusTarget, type ResearchField } from "../data/research";
 import { CityGraph } from "../geo/cityGraph";
 import { anomalyOf, depositsOf, type Deposit } from "../geo/cities";
@@ -137,6 +137,10 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
       engine.research.initialize(factions[f.id], true);
       continue;
     }
+    if (f.sleeping) {
+      raisePower(engine, f);
+      continue;
+    }
     for (const rid of f.regions) {
       const c = regionCenter(world, rid);
       if (!c) continue;
@@ -168,6 +172,35 @@ export function createInitialState(world: WorldDef, content: ContentDef, scenari
   engine.delves.initialize();
   for (const fid of state.factionOrder) factions[fid].income = engine.monthlyBalance(fid).total;
   return state;
+}
+
+/** Sets up a sleeping power: the greatest outpost, every building at its best, and its armies at home. */
+function raisePower(engine: Engine, f: FactionDef) {
+  const { state, world, content } = engine, power = f.sleeping!;
+  for (const rid of f.regions) {
+    const c = regionCenter(world, rid);
+    if (!c) continue;
+    const buildings = [...new Set([
+      ...engine.deposits(c.id).map((d) => engine.buildingFor(d.resource, f.id)?.id),
+      ...engine.races.buildings(f.id).filter((b) => b.trains).map((b) => b.id),
+      engine.races.building(f.id, "barracks"),
+    ].filter((x): x is Id => !!x))];
+    state.cities[c.id] = {
+      owner: f.id, level: 6, pop: startingPop({ world, content }, c, 6), buildings,
+      buildingLevels: Object.fromEntries(buildings.map((id) => [id, 5])),
+      modules: ["ramparts", "archer_tower", "ballista_bastion", "arcane_spire"],
+    };
+    state.factions[f.id].surveyed.push(c.id);
+  }
+  engine.research.initialize(state.factions[f.id], true);
+  const home = engine.capitalCity(f.id);
+  if (!home) return;
+  for (let i = 0; i < power.armies; i++) state.units.push({
+    id: state.nextId++, faction: f.id, kind: "army", name: `${f.name}: ${i + 1}. armia`, at: home, route: [],
+    companies: [...power.companies], companyLevels: Object.fromEntries(power.companies.map((_, slot) => [slot, power.level])),
+  });
+  if (f.harbor && state.cities[f.harbor.city]?.owner === f.id)
+    engine.naval.state.ports[f.harbor.city] = { yard: f.harbor.yard, ships: { ...f.harbor.ships }, orders: [], offers: [], nextOffer: 1 };
 }
 
 export interface IncomeBreakdown {
@@ -329,10 +362,15 @@ export class Engine {
     return this.cityById.get(city)?.kind === "crossroads";
   }
 
+  /** A sleeping power: it holds its ground and does nothing else (FactionDef.sleeping). */
+  sleeping(faction: Id) {
+    return this.scenario.factions.find((f) => f.id === faction)?.sleeping;
+  }
+
   /** The faction's capital: the main town of its capital subregion. */
   capitalCity(faction: Id): Id | undefined {
     const def = this.scenario.factions.find((f) => f.id === faction);
-    const rid = def?.enclave ? undefined : def?.capital;
+    const rid = def?.enclave ? undefined : this.state.factions[faction]?.capital ?? def?.capital;
     return rid ? regionCenter(this.world, rid)?.id : undefined;
   }
 
@@ -1580,6 +1618,11 @@ export class Engine {
     lines.push(...this.raids.incomeLines(faction));
     lines.push(...this.diplomacy.incomeLines(faction));
     lines.push(...this.trade.incomeLines(faction));
+    for (const power of this.scenario.factions) {
+      const seat = power.sleeping?.heir === faction && power.sleeping.allowance ? this.capitalCity(power.id) : undefined;
+      if (seat && this.ownerOf(seat) === power.id && this.owned(faction).length && !this.diplomacy.atWar(faction, power.id))
+        lines.push({ label: `Wsparcie: ${power.name}`, bag: power.sleeping!.allowance! });
+    }
     lines.push(...this.enclaves.incomeLines(faction));
     const total: Record<Id, number> = {};
     for (const l of lines) addBag(total, l.bag);
@@ -2169,6 +2212,8 @@ export class Engine {
   private monthly() {
     this.trade.beginMonth();
     for (const fid of this.state.factionOrder) {
+      // A sleeping power neither earns nor spends: its hosts are kept from old hoards.
+      if (this.sleeping(fid)) continue;
       const f = this.state.factions[fid];
       const bal = this.monthlyBalance(fid);
       this.growPopulation(fid, (f.resources.food ?? 0) + (bal.total.food ?? 0) < 0);
@@ -2188,7 +2233,7 @@ export class Engine {
         if (this.state.cities[city].automated) this.automateCity(fid, city);
       }
     }
-    for (const fid of this.state.factionOrder) this.races.monthly(fid);
+    for (const fid of this.state.factionOrder) if (!this.sleeping(fid)) this.races.monthly(fid);
     this.wilds.monthly();
     this.naval.monthly();
     this.portals.monthly();

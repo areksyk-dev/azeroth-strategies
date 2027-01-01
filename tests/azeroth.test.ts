@@ -47,7 +47,8 @@ describe("Azeroth: both continents on one map", () => {
     const engine = Engine.newGame(await campaign("azeroth", "f_orgrimmar"));
     engine.run(360 * 2);
     expect(engine.state.player).toBe("f_orgrimmar");
-    expect(engine.owned("f_orgrimmar")).toEqual(["s_dranoshar_yards", "s_orgrimmar"]);
+    expect(engine.owned("f_orgrimmar")).toContain("s_razor_hill");
+    expect(engine.owned("p_orgrimmar")).toEqual(["s_orgrimmar"]);
     expect(engine.state.factions.f_crown.surveyed.length + engine.state.factions.f_crown.projects.length).toBeGreaterThan(1);
   }, 20_000);
 });
@@ -84,8 +85,8 @@ describe("ports", () => {
 });
 
 describe("saves of a single continent", () => {
-  // Stormwind is one town with its harbour; Orgrimmar still has two.
-  for (const [id, player, other, towns] of [["continent-1", "f_crown", "f_orgrimmar", 2], ["kalimdor", "f_orgrimmar", "f_crown", 1]] as const) {
+  // The continent the save does not know starts by the campaign's rules: a village, and a power in the capital.
+  for (const [id, player, other, towns] of [["continent-1", "f_crown", "f_orgrimmar", 1], ["kalimdor", "f_orgrimmar", "f_crown", 1]] as const) {
     it(`${id} goes on on the joined map`, async () => {
       const old = Engine.newGame(await campaign(id));
       old.run(200);

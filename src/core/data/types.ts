@@ -427,6 +427,13 @@ export interface FactionDef {
   harbor?: { city: Id; yard: number; ships?: Record<Id, number> };
   /** A neutral enclave: lives in one town without owning it and stays there whoever holds it (content/enclaves.json). */
   enclave?: { city: Id };
+  /**
+   * A sleeping power: developed and heavily armed from the first day, but it neither grows, settles, researches
+   * nor starts anything. Its armies stand in its capital. `heir` is the young realm of the same people.
+   */
+  sleeping?: { armies: number; companies: Id[]; level: 1 | 2 | 3 | 4 | 5; heir?: Id;
+    /** What the power sends its heir every month while it holds its capital. */
+    allowance?: ResourceBag };
   /** Lore profile in content/diplomacy.json (bloc, ideology, traits). */
   profile?: Id;
 }
