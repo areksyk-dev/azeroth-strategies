@@ -86,6 +86,7 @@ Folder `buildings/`, format kwadrat, 768 px. Jeden obraz na budynek wystarczy. D
 | `dw_envoy_gate.webp` · Brama poselska | a richly carved inner gate with banners and a stone bench for envoys |
 | `dw_masons_guild.webp` · Cech kamieniarzy | a masons' guild yard with scaffolding, cranes and stone arches |
 | `dw_trail_post.webp` · Izba tropicieli | a snowbound scouts' lodge with skis, maps and lanterns |
+| `dw_district_trade.webp` · Hale kupieckie | a long vaulted stone market hall with merchant stalls, scales and coin chests |
 | `dw_district_dwellings.webp` · Komnaty mieszkalne | a cavern district of round-doored homes carved in the walls, shared hearth |
 | `dw_district_caverns.webp` · Groty uprawne | a wide farming cavern with mushroom terraces and underground ponds |
 | `dw_district_delvings.webp` · Dzielnica wydobywcza | a mining district with shafts, winches and ore heaps |

@@ -1094,7 +1094,7 @@
       "jobs": 6,
       "occupation": "farmer",
       "upkeep": { "gold": 1 },
-      "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 }, "buildingSlots": 2, "maxSectors": 4, "accepts": ["grain_barn", "windmill", "apiary", "market_gardens", "farmstead", "saldean_storehouse", "workers_housing"] }
+      "district": { "terrains": ["plains", "farmland"], "output": { "food": 12 }, "buildingSlots": 2, "maxSectors": 8, "accepts": ["grain_barn", "windmill", "apiary", "market_gardens", "farmstead", "saldean_storehouse", "workers_housing"] }
     },
     {
       "id": "district_mining",
@@ -1114,6 +1114,35 @@
         "maxSectors": 8,
         "replaces": ["district_lumber"],
         "accepts": ["charcoal_kiln", "resin_works", "sawmill", "eastvale_joinery", "scout_lodge", "workers_housing", "stonecutters", "lime_kiln", "quarry_works", "mine_works", "forge", "jangolode_assay_office", "stormwind_foundry"]
+      }
+    },
+    {
+      "id": "district_trade",
+      "name": "Dzielnica handlowa",
+      "description": "Kramy, składy i warsztaty kupców. Przynosi złoto.",
+      "cost": {
+        "gold": 35,
+        "wood": 20,
+        "stone": 8
+      },
+      "days": 26,
+      "jobs": 6,
+      "occupation": "merchant",
+      "upkeep": {
+        "gold": 1
+      },
+      "district": {
+        "output": {
+          "gold": 5
+        },
+        "buildingSlots": 2,
+        "maxSectors": 8,
+        "accepts": [
+          "market",
+          "workshop",
+          "workers_housing",
+          "booty_bay_warehouse"
+        ]
       }
     },
     {

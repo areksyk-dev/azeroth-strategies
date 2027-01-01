@@ -368,6 +368,7 @@
       "accepts": ["or_charcoal_mounds","or_tar_pit","or_lumber_mill","or_wolf_post","workers_housing","or_stone_breakers","or_clay_oven","or_red_quarry","or_pit_mine","or_war_forge","or_blood_forge","or_ochre_mill","jangolode_assay_office","stormwind_foundry","eastvale_joinery"]
      }
     },
+    {"id": "or_district_trade", "counterpart": "district_trade", "name": "Targ łupów", "description": "Miejsce wymiany zdobyczy i skór. Przynosi złoto.", "cost": {"gold": 35, "wood": 20, "stone": 8}, "days": 26, "jobs": 6, "occupation": "merchant", "upkeep": {"gold": 1}, "district": {"output": {"gold": 5}, "buildingSlots": 2, "maxSectors": 8, "accepts": ["or_trade_tents", "workers_housing"]}},
     {
      "id": "or_district_chieftains",
      "counterpart": "district_administration",

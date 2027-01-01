@@ -350,7 +350,7 @@ export function App({ data: rawData, save: initialSave }: { data: GameData; save
       }} />
       {panel && <div className="leftpanel">{panel}</div>}
       {managedCity && <CityPanel key={`${managedCity}.${deepAlert}`} initialTab={deepAlert ? "deeps" : undefined} data={data} engine={engine} city={managedCity} onCommand={onCommand}
-        onOpenRaid={openRaid} onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onOpenArmies={() => openOutpost(managedCity, "recruit")}
+        onOpenRaid={openRaid} onClose={() => setTab(null)} onRegion={() => setSelectedCity(null)} onSelectCity={focusCity} onOpenArmies={() => openOutpost(managedCity, "recruit")}
         onOpenTechnology={(tech) => openAlert({ type: "research", field: tech.field, technology: tech.id })} />}
       {outpost && <OutpostPanel key={outpost} initialView={outpostView} data={data} engine={engine} city={outpost} onCommand={onCommand}
         onManage={() => setTab("region")} onClose={() => setTab(null)} />}

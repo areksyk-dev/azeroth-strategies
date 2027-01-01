@@ -87,6 +87,7 @@ Folder `buildings/`, kwadrat, 768 px. Jeden obraz na budynek wystarczy. Dla pozi
 | `or_envoy_tent.webp` · Namiot poselski | a grand leather tent with banners of many tribes and a low council table |
 | `or_builders_pit.webp` · Plac budowniczych | a builders yard with sharpened logs, iron spikes, ropes and a crane |
 | `or_wolf_post.webp` · Wilczy posterunek | a scouts' outpost with resting war wolves, a lookout tower and maps on hide |
+| `or_district_trade.webp` · Targ łupów | a rough open market of hide tents, trophies, furs and barter tables |
 | `or_district_huts.webp` · Dzielnica chat | a district of round orcish huts with hide roofs and tusks around common fires |
 | `or_district_pastures.webp` · Pastwiska i zagrody | dry pastures with boar herds, cactus fields and wooden fences |
 | `or_district_pits.webp` · Doły wydobywcze | a sprawling mining pit district with scaffolds, smoke and carts |

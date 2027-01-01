@@ -1,6 +1,6 @@
 # Lista grafik do wygenerowania
 
-Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 625 obrazów do wygenerowania (364 w części A, 100 w B, 161 w C).
+Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 635 obrazów do wygenerowania (374 w części A, 100 w B, 161 w C).
 
 ## Instrukcja dla ChatGPT
 
@@ -18,9 +18,10 @@ Obrazy ras mają nazwy `.webp` (może być też `.png` lub `.jpg` o tej samej na
 | Zrobione | Lista | Obrazów | Folder |
 |---|---|---|---|
 | [ ] | [Posterunki i platformy obronne](grafiki/24-posterunki.md) — **zrób teraz** | 13 | `src/game/art/shared/outpost/` |
-| [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 113 | `src/game/art/dwarf/` |
-| [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 112 | `src/game/art/orc/` |
-| [ ] | [Taureni](grafiki/rasa-taureni.md) | 111 | `src/game/art/tauren/` |
+| [ ] | [Panel osady: dzielnica handlowa](grafiki/25-panel-osady.md) — **zrób teraz** | 7 | `src/game/art/shared/buildings/`, `troll/`, `gnome/` |
+| [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 114 | `src/game/art/dwarf/` |
+| [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 113 | `src/game/art/orc/` |
+| [ ] | [Taureni](grafiki/rasa-taureni.md) | 112 | `src/game/art/tauren/` |
 | [ ] | [Ludzie (nowe rzeczy)](grafiki/rasa-ludzie.md) | 15 | `src/game/art/human/` |
 
 Krasnoludy (18/113) — gotowe wszystkie sceny i 15 kompanii. Następne są portrety bohaterów.

@@ -530,6 +530,7 @@
           "upkeep": {"gold": 1},
           "district": {"terrains": ["forest", "hills", "jungle", "mountains", "snow", "barren", "volcanic"], "output": {"wood": 6, "ore": 6, "stone": 6}, "outputTerrains": {"wood": ["forest", "hills", "jungle"], "ore": ["hills", "mountains", "snow", "barren", "volcanic"], "stone": ["hills", "mountains", "snow", "barren", "volcanic"]}, "occupationByTerrain": {"forest": "forester", "jungle": "forester"}, "buildingSlots": 3, "maxSectors": 8, "accepts": ["dw_coal_pit", "dw_gem_grinder", "dw_timber_drift", "dw_trail_post", "workers_housing", "dw_stonecarvers", "dw_slate_kiln", "dw_stone_gallery", "dw_deep_adit", "dw_rune_smithy", "dw_saltpetre_works", "jangolode_assay_office", "stormwind_foundry", "eastvale_joinery", "runestone_quarry", "firesalt_pit"]}
         },
+        {"id": "dw_district_trade", "counterpart": "district_trade", "name": "Hale kupieckie", "description": "Kramy pod kamiennym sklepieniem. Przynoszą złoto.", "cost": {"gold": 35, "wood": 20, "stone": 8}, "days": 26, "jobs": 6, "occupation": "merchant", "upkeep": {"gold": 1}, "district": {"output": {"gold": 5}, "buildingSlots": 2, "maxSectors": 8, "accepts": ["dw_goldsmith_hall", "workers_housing"]}},
         {
           "id": "dw_district_elders",
           "counterpart": "district_administration",

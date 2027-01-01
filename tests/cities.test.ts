@@ -790,7 +790,10 @@ describe("city development", () => {
     state.level = 1;
     const originalHousing = e.housing(city);
     e.world.regions.find((region) => region.id === e.regionOf(city))!.terrain = "plains";
-    expect(e.canBuild(me, city, "district_mining").reason).toContain("Teren");
+    // Every land has some room for each raw district; only how much differs.
+    expect(e.districtMax(city, "district_farm")).toBeGreaterThanOrEqual(5);
+    expect(e.districtMax(city, "district_mining")).toBeGreaterThanOrEqual(1);
+    expect(e.districtMax(city, "district_mining")).toBeLessThan(e.districtMax(city, "district_farm"));
     const command = { type: "build", faction: me, city, building: "district_housing" } as const;
     expect(e.apply(command).ok).toBe(true);
     expect(e.districtSlots(city)).toEqual({ built: 0, queued: 1, limit: 1 });

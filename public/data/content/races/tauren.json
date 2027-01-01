@@ -369,6 +369,7 @@
       "accepts": ["ta_smoke_pits","ta_resin_tappers","ta_wood_camp","ta_trail_lodge","workers_housing","ta_stone_carvers","ta_pottery","ta_stone_terrace","ta_careful_mine","ta_open_forge","ta_windstone_carvers","jangolode_assay_office","stormwind_foundry","eastvale_joinery"]
      }
     },
+    {"id": "ta_district_trade", "counterpart": "district_trade", "name": "Krąg wymiany", "description": "Plemiona wymieniają tu dary ziemi. Przynosi złoto.", "cost": {"gold": 35, "wood": 20, "stone": 8}, "days": 26, "jobs": 6, "occupation": "merchant", "upkeep": {"gold": 1}, "district": {"output": {"gold": 5}, "buildingSlots": 2, "maxSectors": 8, "accepts": ["ta_trade_circle", "workers_housing"]}},
     {
      "id": "ta_district_elders",
      "counterpart": "district_administration",

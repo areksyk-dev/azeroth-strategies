@@ -50,7 +50,7 @@ describe("the dwarven set", { timeout: 20_000 }, () => {
     const ours = engine.races.buildings(DWARVES), theirs = engine.races.buildings(HUMANS);
     const common = ours.filter((b) => theirs.includes(b));
     expect(common.every((b) => !b.race)).toBe(true);
-    expect(ours.filter((b) => b.race === "dwarf")).toHaveLength(42);
+    expect(ours.filter((b) => b.race === "dwarf")).toHaveLength(43);
     expect(theirs.some((b) => b.race === "dwarf")).toBe(false);
     for (const role of ["barracks", "forge", "farmstead", "town_hall", "district_military"]) expect(engine.races.building(DWARVES, role)).toMatch(/^dw_/);
     const companies = engine.recruitableCompanies(DWARVES).map((c) => c.id);

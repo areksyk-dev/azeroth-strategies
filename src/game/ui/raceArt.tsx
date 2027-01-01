@@ -40,6 +40,7 @@ const TONES: [RegExp, string, string, string][] = [
   [/great_forge|smithy|furnace|foundry|armory|steamworks/, "anvil", "#f08a3c", "#3a1f1a"],
   [/delvings|adit|coal|drift|saltpetre|firesalt/, "ore", "#c9a27a", "#2f2a2a"],
   [/stone|slate|masons|runestone/, "stone", "#b9c0c4", "#33383d"],
+  [/district_trade/, "coins", "#e3cf5a", "#352d1e"],
   [/gem|goldsmith/, "crystal", "#8fd3c8", "#23343a"],
   [/elders|council|envoy|oath/, "crown", "#d8bc7a", "#3a2f2a"],
   [/garrison|war_hall|drill|deep_watch/, "shield", "#b56a5a", "#2e2326"],
