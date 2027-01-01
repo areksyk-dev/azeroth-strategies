@@ -48,6 +48,7 @@ export type Command =
   | { type: "demolish"; faction: Id; city: Id; building: Id }
   | { type: "suspendBuilding"; faction: Id; city: Id; building: Id; suspended: boolean }
   | { type: "clearLand"; faction: Id; city: Id }
+  | { type: "specializeDistrict"; faction: Id; city: Id; specialization: Id; unit?: number; enqueue?: boolean }
   | { type: "buildModule"; faction: Id; city: Id; module: Id }
   | { type: "removeModule"; faction: Id; city: Id; index: number }
   | { type: "prioritizeConstruction"; faction: Id; city: Id; project: number }
@@ -843,6 +844,49 @@ export class Engine {
   }
 
   districtOutput(city: Id, building: BuildingDef): ResourceBag | undefined {
+    const district = building.district;
+    if (!district) return undefined;
+    const ground = this.groundOutput(city, building);
+    const chosen = this.districtSpecialization(city, building.id);
+    if (!chosen) return ground;
+    const output: ResourceBag = {};
+    for (const [resource, amount] of Object.entries(ground ?? {})) output[resource] = (amount ?? 0) * (1 + (chosen.bonus ?? 0));
+    for (const [resource, amount] of Object.entries(chosen.output ?? {})) output[resource] = (output[resource] ?? 0) + (amount ?? 0);
+    return output;
+  }
+
+  /** What this town's district has been turned to, if anything. */
+  districtSpecialization(city: Id, district: Id) {
+    const chosen = this.state.cities[city]?.districtSpecializations?.[this.races.role(district)];
+    return chosen ? this.content.districtSpecializations?.find((item) => item.id === chosen) : undefined;
+  }
+
+  /** The technology a faction still lacks for a specialization, if any. */
+  specializationGate(faction: Id, id: Id) {
+    const spec = this.content.districtSpecializations?.find((item) => item.id === id);
+    if (!spec || this.state.factions[faction]?.research?.completed.includes(spec.technology)) return undefined;
+    return this.research.technology(faction, spec.technology);
+  }
+
+  canSpecialize(faction: Id, city: Id, id: Id, unit?: number, enqueue = false): CommandResult {
+    const f = this.state.factions[faction];
+    const spec = this.content.districtSpecializations?.find((item) => item.id === id);
+    if (!f || !spec || this.ownerOf(city) !== faction) return { ok: false, reason: "Nieznana specjalizacja." };
+    const district = this.races.building(faction, spec.district);
+    const standing = this.state.cities[city].buildings.find((item) => this.races.role(item) === spec.district);
+    if (!standing) return { ok: false, reason: "Najpierw zbuduj tę dzielnicę." };
+    const gate = this.specializationGate(faction, id);
+    if (gate) return { ok: false, reason: `Wymaga technologii: ${gate.name}.` };
+    if (this.districtSpecialization(city, district)?.id === id) return { ok: false, reason: "Dzielnica ma już tę specjalizację." };
+    if (f.projects.some((p) => p.city === city && p.kind === "specialize" && this.races.role(p.building ?? "") === spec.district))
+      return { ok: false, reason: "Przebudowa tej dzielnicy już trwa." };
+    const builder = this.needBuilder(faction, city, unit, enqueue);
+    if (!builder.ok) return builder;
+    if (!canAfford(f.resources, spec.cost)) return { ok: false, reason: "Brak zasobów." };
+    return { ok: true };
+  }
+
+  private groundOutput(city: Id, building: BuildingDef): ResourceBag | undefined {
     const district = building.district;
     if (!district?.outputTerrains || !district.output) return district?.output;
     const terrain = this.world.regions.find((region) => region.id === this.regionOf(city))?.terrain ?? "";
@@ -1836,6 +1880,7 @@ export class Engine {
         if (state.buildingLevels) delete state.buildingLevels[cmd.building];
         if (state.buildingDistricts) delete state.buildingDistricts[cmd.building];
         if (state.districtSectors) delete state.districtSectors[cmd.building];
+        if (state.districtSpecializations) delete state.districtSpecializations[this.races.role(cmd.building)];
         if (state.suspendedBuildings) state.suspendedBuildings = state.suspendedBuildings.filter((id) => id !== cmd.building);
         f.income = this.monthlyBalance(cmd.faction).total;
         return result;
@@ -1863,6 +1908,15 @@ export class Engine {
         const cs = this.state.cities[cmd.city];
         if (cs?.owner !== cmd.faction || !cs.modules?.[cmd.index]) return { ok: false, reason: "Nie ma tu takiej rozbudowy." };
         cs.modules.splice(cmd.index, 1);
+        return { ok: true };
+      }
+      case "specializeDistrict": {
+        const r = this.canSpecialize(cmd.faction, cmd.city, cmd.specialization, cmd.unit, cmd.enqueue);
+        if (!r.ok) return r;
+        const spec = this.content.districtSpecializations!.find((item) => item.id === cmd.specialization)!;
+        const district = this.state.cities[cmd.city].buildings.find((item) => this.races.role(item) === spec.district)!;
+        addBag(f.resources, spec.cost, -1);
+        this.addBuildProject(f, "specialize", cmd.city, this.buildDays(cmd.city, spec.days), { building: district, specialization: spec.id }, cmd.unit, cmd.enqueue);
         return { ok: true };
       }
       case "clearLand": {
@@ -2230,6 +2284,11 @@ export class Engine {
       // Only an outpost: the land is settled later by a caravan.
       cs.pop = 0;
       this.log(f.id, this.isCrossroads(city.id) ? `Zajęto skrzyżowanie ${city.name}.` : `Założono posterunek w mieście ${city.name}.`, city.region);
+    } else if (p.kind === "specialize") {
+      const spec = this.content.districtSpecializations?.find((item) => item.id === p.specialization);
+      if (cs.owner !== f.id || !spec || !cs.buildings.some((item) => this.races.role(item) === spec.district)) return;
+      (cs.districtSpecializations ??= {})[spec.district] = spec.id;
+      this.log(f.id, `${spec.name}: gotowe w osadzie ${city.name}.`, city.region);
     } else if (p.kind === "clearLand") {
       if (cs.owner !== f.id || !this.landObstacle(p.city)) return;
       cs.clearedLand = true;

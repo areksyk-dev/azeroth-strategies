@@ -393,7 +393,7 @@ function ActionButton({ label, result, onClick, children }: { label: string; res
   );
 }
 
-const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa posterunku", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi", module: "Moduł posterunku", settlers: "Karawana osadników" };
+const PROJECT_NAMES: Record<Project["kind"], string> = { builder: "Werbunek budowniczych", scout: "Werbunek zwiadowców", company: "Werbunek oddziału", outpost: "Budowa posterunku", upgrade: "Rozbudowa posterunku", building: "Budynek", clearLand: "Przygotowanie terenu", delve: "Drążenie Głębi", module: "Moduł posterunku", settlers: "Karawana osadników", specialize: "Specjalizacja" };
 
 export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: Project; data: GameData; onCancel?: () => void; onFocus?: () => void; queued?: boolean; paused?: boolean }) {
   const name = data.world.settlements.find((s) => s.id === p.city)?.name ?? p.city;
@@ -404,7 +404,7 @@ export function ProjectRow({ p, data, onCancel, onFocus, queued, paused }: { p: 
     <div className="project">
       <div className="project-top">
         <button className="link" onClick={onFocus}>
-          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : p.module ? ` (${outpostModule(p.module)?.name ?? ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : ""}: {name}
+          {p.districtExpansion ? "Dobudowa sektora" : p.kind === "building" && p.level ? "Rozbudowa" : p.kind === "company" && p.companySlot !== undefined ? "Szkolenie oddziału" : PROJECT_NAMES[p.kind]}{p.kind === "building" ? ` (${data.content.buildings.find((b) => b.id === p.building)?.name ?? ""}${p.level ? ` · poz. ${p.level}` : ""})` : p.specialization ? ` (${data.content.districtSpecializations?.find((item) => item.id === p.specialization)?.name ?? ""})` : p.module ? ` (${outpostModule(p.module)?.name ?? ""})` : company ? ` (${companyName(company, companyLevel)} · poz. ${companyLevel}${p.kit ? ` · ${p.kit.name}` : ""})` : ""}: {name}
         </button>
         {onCancel && (
           <button className="x small" onClick={onCancel} title="Anuluj (bez zwrotu kosztów)">

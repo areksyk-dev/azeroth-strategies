@@ -334,6 +334,21 @@ export interface BuildingDef {
   recipe?: { inputs: ResourceBag; outputs: ResourceBag };
 }
 
+export interface DistrictSpecializationDef {
+  id: Id;
+  /** The shared district role it belongs to; every race's district of that role can take it. */
+  district: Id;
+  name: string;
+  description: string;
+  technology: Id;
+  cost: ResourceBag;
+  days: number;
+  /** Share added to the district's output. */
+  bonus?: number;
+  /** Extra output of every sector. */
+  output?: ResourceBag;
+}
+
 export type PointOfInterestDef = {
   id: Id;
   city: Id;
@@ -357,6 +372,8 @@ export interface ContentDef {
   settlementKinds: SettlementKindDef[];
   roadKinds: RoadKindDef[];
   buildings: BuildingDef[];
+  /** What a raw district can be turned to, each behind a technology (Stellaris district specializations). */
+  districtSpecializations?: DistrictSpecializationDef[];
   anomalies: AnomalyDef[];
   pointsOfInterest?: PointOfInterestDef[];
   occupations?: { id: Id; name: string }[];
