@@ -486,6 +486,8 @@ export interface ScenarioDef {
   firstContact?: boolean;
   /** Young realms get a government and a drawn lore name (content/governments.json). */
   realmNames?: boolean;
+  /** Computer realms claim, offer treaties, wage wars and make peace. */
+  aiWars?: boolean;
   /** The government and name the player chose on the start screen. */
   playerRealm?: import("./governments").RealmName;
   /** The realm the scenario was written for, when the player chose another: it then plays itself. */
