@@ -5,6 +5,7 @@ import type { WildsDef } from "../core/data/wilds";
 import type { DelvesDef } from "../core/data/delves";
 import type { RaidsDef } from "../core/data/raids";
 import type { PowersDef } from "../core/data/powers";
+import type { GovernmentsDef } from "../core/data/governments";
 import type { DiplomacyDef } from "../core/data/diplomacy";
 import { joinRaces, mergeRaces, playAs, startingAt, RACE_FILES, type RacesFile } from "../core/data/races";
 import { applyPace } from "../core/data/pace";
@@ -31,7 +32,7 @@ async function json<T>(path: string): Promise<T> {
  */
 export async function loadGameData(params = new URLSearchParams(location.search)): Promise<GameData> {
   const scenarioId = params.get("scenario") ?? DEFAULT_SCENARIO;
-  const [base, campaign, research, wilds, places, diplomacy, naval, items, seaStories, races, delves, spoils, relics, raids, powers, ...raceFiles] = await Promise.all([
+  const [base, campaign, research, wilds, places, diplomacy, naval, items, seaStories, races, delves, spoils, relics, raids, powers, governments, ...raceFiles] = await Promise.all([
     json<ContentDef>("content/base.json"),
     readCampaign(scenarioId, json),
     json<ResearchDef>("content/technologies.json"),
@@ -47,10 +48,11 @@ export async function loadGameData(params = new URLSearchParams(location.search)
     json<ItemDef[]>("content/relics.json"),
     json<RaidsDef>("content/raids.json"),
     json<PowersDef>("content/powers.json"),
+    json<GovernmentsDef>("content/governments.json"),
     ...RACE_FILES.map((race) => json<RacesFile>(`content/races/${race}.json`)),
   ]);
   const content = applyPace(mergeRaces({
-    ...base, diplomacy, research, delves, spoils, raids, powers,
+    ...base, diplomacy, research, delves, spoils, raids, powers, governments,
     items: [...items, ...relics],
     wilds: { ...wilds, monsters: [...wilds.monsters, ...places.monsters] },
     naval: { ...naval, stories: seaStories },

@@ -1,0 +1,344 @@
+{
+ "governments": [
+  {
+   "id": "monarchy",
+   "name": "Monarchia",
+   "desc": "Korona i dziedzic. Więcej wojska pod sztandarem i tańsze nadania ziemi.",
+   "bonuses": [
+    {
+     "target": "militaryCapacity",
+     "amount": 2
+    },
+    {
+     "target": "claim",
+     "amount": 0.05
+    }
+   ],
+   "forms": [
+    "Królestwo",
+    "Księstwo",
+    "Wielkie Księstwo",
+    "Korona",
+    "Marchia"
+   ],
+   "raceForms": {
+    "orc": [
+     "Wodzostwo",
+     "Tron Wodza",
+     "Klan"
+    ],
+    "tauren": [
+     "Dziedzictwo Wodzów",
+     "Szczep"
+    ],
+    "troll": [
+     "Wodzostwo",
+     "Plemię"
+    ],
+    "dwarf": [
+     "Królestwo",
+     "Tanostwo",
+     "Tron pod Górą"
+    ]
+   }
+  },
+  {
+   "id": "council",
+   "name": "Republika",
+   "desc": "Rada wybrańców. Nauki społeczne kwitną, pobór idzie opornie.",
+   "bonuses": [
+    {
+     "target": "research:society",
+     "amount": 0.1
+    },
+    {
+     "target": "training",
+     "amount": -0.08
+    }
+   ],
+   "forms": [
+    "Republika",
+    "Wolne Miasto",
+    "Rada",
+    "Wolne Ziemie",
+    "Rzeczpospolita"
+   ],
+   "raceForms": {
+    "orc": [
+     "Rada Klanów",
+     "Krąg Wodzów"
+    ],
+    "tauren": [
+     "Krąg Starszych",
+     "Rada Szczepów"
+    ],
+    "troll": [
+     "Rada Starszych",
+     "Krąg Starszych"
+    ],
+    "dwarf": [
+     "Rada Klanów",
+     "Senat Klanów"
+    ]
+   }
+  },
+  {
+   "id": "theocracy",
+   "name": "Teokracja",
+   "desc": "Władza kapłanów. Silniejsza magia i większe rodziny, słabsza inżynieria.",
+   "bonuses": [
+    {
+     "target": "research:magic",
+     "amount": 0.1
+    },
+    {
+     "target": "growth",
+     "amount": 0.05
+    },
+    {
+     "target": "research:engineering",
+     "amount": -0.08
+    }
+   ],
+   "forms": [
+    "Święte Królestwo",
+    "Diecezja",
+    "Opactwo",
+    "Zakon",
+    "Biskupstwo"
+   ],
+   "raceForms": {
+    "orc": [
+     "Krąg Szamanów",
+     "Kult Przodków z"
+    ],
+    "tauren": [
+     "Krąg Szamanów",
+     "Dzieci Matki Ziemi z"
+    ],
+    "troll": [
+     "Kapłaństwo Loa z",
+     "Krąg Szamanów"
+    ],
+    "dwarf": [
+     "Świątynia",
+     "Zakon Run z"
+    ]
+   }
+  },
+  {
+   "id": "dictatorship",
+   "name": "Dyktatura wojskowa",
+   "desc": "Rządzi dowódca. Szybki pobór i tańsza armia, ludzie się nie garną.",
+   "bonuses": [
+    {
+     "target": "training",
+     "amount": 0.15
+    },
+    {
+     "target": "upkeep",
+     "amount": 0.1
+    },
+    {
+     "target": "growth",
+     "amount": -0.08
+    }
+   ],
+   "forms": [
+    "Dyktatura",
+    "Protektorat",
+    "Komendantura",
+    "Żelazna Marchia",
+    "Dominium"
+   ],
+   "raceForms": {
+    "orc": [
+     "Horda Wojenna z",
+     "Żelazny Klan"
+    ],
+    "troll": [
+     "Wojenne Plemię z",
+     "Dominium"
+    ]
+   }
+  },
+  {
+   "id": "merchant",
+   "name": "Oligarchia kupiecka",
+   "desc": "Rządzą ci, którzy płacą. Więcej złota, mniej żołnierzy.",
+   "bonuses": [
+    {
+     "target": "yield:gold",
+     "amount": 0.12
+    },
+    {
+     "target": "militaryCapacity",
+     "amount": -2
+    }
+   ],
+   "forms": [
+    "Kompania Handlowa",
+    "Liga Kupiecka",
+    "Gildia",
+    "Hanza",
+    "Dom Kupiecki"
+   ],
+   "raceForms": {}
+  },
+  {
+   "id": "confederation",
+   "name": "Konfederacja osad",
+   "desc": "Wolne osady pod wspólnym słowem. Szybko rosną i osiedlają się, wolniej maszerują.",
+   "bonuses": [
+    {
+     "target": "growth",
+     "amount": 0.08
+    },
+    {
+     "target": "claim",
+     "amount": 0.1
+    },
+    {
+     "target": "march",
+     "amount": -0.08
+    }
+   ],
+   "forms": [
+    "Konfederacja",
+    "Wolne Hrabstwa",
+    "Związek Osad",
+    "Unia",
+    "Przymierze Osad"
+   ],
+   "raceForms": {
+    "orc": [
+     "Związek Klanów z"
+    ],
+    "tauren": [
+     "Związek Szczepów z"
+    ],
+    "troll": [
+     "Związek Plemion z"
+    ],
+    "dwarf": [
+     "Liga Klanów z"
+    ]
+   }
+  }
+ ],
+ "lands": {
+  "human": [
+   "Elwynn",
+   "Northshire",
+   "Lordaeron",
+   "Stromgarde",
+   "Alterac",
+   "Gilneas",
+   "Kul Tiras",
+   "Arathi",
+   "Redridge",
+   "Westfall",
+   "Duskwood",
+   "Hillsbrad",
+   "Tirisfal",
+   "Andorhal",
+   "Southshore",
+   "Menethil",
+   "Lakeshire",
+   "Darrowshire",
+   "Brill",
+   "Hearthglen",
+   "Refuge Pointe",
+   "Theramore"
+  ],
+  "dwarf": [
+   "Kharanos",
+   "Aerie Peak",
+   "Thelsamar",
+   "Grim Batol",
+   "Dun Morogh",
+   "Bael Modan",
+   "Dun Algaz",
+   "Stonewrought",
+   "Khaz'goroth",
+   "Anvilmar"
+  ],
+  "gnome": [
+   "Gnomeregan",
+   "Gearspring",
+   "Toshley",
+   "Fizzcrank",
+   "Mekkatorque",
+   "Cogspinner"
+  ],
+  "orc": [
+   "Durotar",
+   "Nagrand",
+   "Frostwolf",
+   "Warsong",
+   "Blackrock",
+   "Shattered Hand",
+   "Razor Hill",
+   "Laughing Skull",
+   "Thunderlord",
+   "Bleeding Hollow"
+  ],
+  "tauren": [
+   "Mulgore",
+   "Bloodhoof",
+   "Runetotem",
+   "Skychaser",
+   "Winterhoof",
+   "Wildmane",
+   "Grimtotem",
+   "Highmountain"
+  ],
+  "troll": [
+   "Darkspear",
+   "Sen'jin",
+   "Echo Isles",
+   "Zandalar",
+   "Shadowtooth",
+   "Revantusk",
+   "Vilebranch"
+  ],
+  "undercity": [
+   "Tirisfal",
+   "Deathknell",
+   "Brill",
+   "Sylvanas",
+   "Lordamere",
+   "Agamand"
+  ],
+  "silvermoon": [
+   "Quel'Thalas",
+   "Eversong",
+   "Sunstrider",
+   "Tranquillien",
+   "Dawnstar",
+   "Quel'Danas"
+  ],
+  "darnassus": [
+   "Teldrassil",
+   "Ashenvale",
+   "Hyjal",
+   "Moonglade",
+   "Dolanaar",
+   "Astranaar"
+  ],
+  "exodar": [
+   "Azuremyst",
+   "Argus",
+   "Bloodmyst",
+   "Shattrath",
+   "Azure Watch"
+  ],
+  "default": [
+   "Azeroth",
+   "Kalimdor",
+   "Arathor",
+   "Northwind",
+   "Greymane"
+  ]
+ }
+}

@@ -7,6 +7,7 @@
   "startDate": {"year": 1, "month": 1, "day": 1},
   "seed": 1337,
   "firstContact": true,
+  "realmNames": true,
   "playerFaction": "f_crown",
   "starts": {
     "f_crown": {"name": "Goldshire", "adjective": "Goldshire", "capital": "r_goldshire", "regions": ["r_goldshire"], "startChoices": [{"region": "r_goldshire", "name": "Goldshire", "difficulty": "łatwy", "blurb": "Lasy i farmy, Stormwind tuż obok."}, {"region": "r_redridge_lakeshire", "name": "Lakeshire", "difficulty": "średni", "blurb": "Kamień i jezioro w cieniu groźnych gór."}, {"region": "r_southshore", "name": "Southshore", "difficulty": "trudny", "blurb": "Przystań od pierwszego dnia, daleko od korony.", "harbor": {"city": "s_southshore", "yard": 1, "ships": {"transport": 1}}}, {"region": "r_east", "name": "Sentinel Hill", "difficulty": "średni", "blurb": "Żyzny Westfall i walka z Defias."}]},

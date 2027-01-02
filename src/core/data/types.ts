@@ -369,6 +369,7 @@ export interface AnomalyDef {
 
 export interface ContentDef {
   powers?: import("./powers").PowersDef;
+  governments?: import("./governments").GovernmentsDef;
   resources: ResourceDef[];
   terrains: TerrainDef[];
   settlementKinds: SettlementKindDef[];
@@ -483,6 +484,10 @@ export interface ScenarioDef {
   playerFaction: Id;
   /** Realms begin among strangers: only their own people's old power is known, the rest needs a first contact. */
   firstContact?: boolean;
+  /** Young realms get a government and a drawn lore name (content/governments.json). */
+  realmNames?: boolean;
+  /** The government and name the player chose on the start screen. */
+  playerRealm?: import("./governments").RealmName;
   /** The realm the scenario was written for, when the player chose another: it then plays itself. */
   originalPlayer?: Id;
 }

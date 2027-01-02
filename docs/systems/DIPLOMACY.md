@@ -39,6 +39,10 @@ Dyplomacja z frakcją jest możliwa po kontakcie: jej miasto, obóz lub oddział
 
 Na start znamy tylko śpiące imperium swojego ludu (następcę albo tę samą rasę; `sleeping.kinRaces` dołącza trolle do Orgrimmaru i gnomy do Ironforge). Zobaczenie osady, obozu lub oddziału otwiera pierwszy kontakt. Dyplomata po jednej stronie dodaje `rules.firstContact.perEnvoy` punktów miesięcznie, potrzeba `need`; komputer przydziela go sam, śpiące imperia nie wysyłają nikogo. Gracz wybiera powitanie (przyjazne, ostrożne, wrogie). Po poznaniu (`DiplomacySystem.meet`) działają dawne spory i przyjaźnie z `start`, a członkowie jednego bloku zawiązują Przymierze albo Hordę; gracz dostaje zaproszenie. Wojna, układ lub propozycja też oznaczają, że strony się znają. Zapisy bez `diplomacy.met` działają po staremu: kontakt to zobaczenie.
 
+## Ustrój i nazwy państw (`scenario.realmNames`, `content/governments.json`)
+
+Młode państwa (bez śpiących imperiów, enklaw i koczowników) dostają ustrój i nazwę: polska forma z `forms` lub `raceForms` oraz angielska nazwa z lore z `lands`. Gracz wybiera ustrój i nazwę na ekranie startu, komputer losuje (bez powtórzeń ziem). Premie ustroju wchodzą do `Engine.bonus`. Wybór leży w `state.factions[id].realm`; `nameRealms` przepisuje nazwy na frakcje scenariusza, więc zapis je przywraca. Nowe nazwy i formy dopisuje się w pliku JSON; forma musi dać się połączyć z nieodmienną nazwą.
+
 ## Układy
 
 Koszt jednorazowy i miesięczny w **Wpływach**. Każdy ma wymagane zaufanie i opinię (poniżej nich zgoda mocno spada), pułap i przyrost zaufania, premię do opinii, okres wypowiedzenia i cenę zdrady.
