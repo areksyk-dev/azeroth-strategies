@@ -1,4 +1,5 @@
 import type { Equipment, EquippedKit } from "../data/armory";
+import { StrategistSystem } from "./strategist";
 import { drawRealms, nameRealms } from "../data/governments";
 import { strengthHidden } from "../data/spoils";
 import { checkKit, copyEquipment, equippedCompany, kitSummary } from "./armory";
@@ -273,6 +274,7 @@ export class Engine {
   readonly enclaves: EnclaveSystem;
   readonly powers: PowerSystem;
   readonly awakening: AwakeningSystem;
+  readonly strategist: StrategistSystem;
   /** Traits, building sets, the deeps and the clan moot (docs/systems/DWARVES.md). */
   readonly races: RaceSystem;
   /** Crossed and closed borders. */
@@ -315,6 +317,7 @@ export class Engine {
     this.enclaves = new EnclaveSystem(this);
     this.powers = new PowerSystem(this);
     this.awakening = new AwakeningSystem(this);
+    this.strategist = new StrategistSystem(this);
     this.portals = new PortalSystem(this);
     this.raids = new RaidSystem(this);
     this.delves = new DelveSystem(this);
@@ -2452,6 +2455,7 @@ export class Engine {
     this.enclaves.monthly();
     this.powers.monthly();
     this.awakening.monthly();
+    this.strategist.monthly();
     for (const fid of this.state.factionOrder) if (fid !== this.state.player) this.runAi(fid);
   }
 

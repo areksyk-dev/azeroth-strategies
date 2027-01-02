@@ -189,6 +189,8 @@ export class WildsSystem {
 
   /** Clears the way for its settlers: fights what its armies can surely beat, and keeps raising them. */
   private aiHunt(fid: Id): boolean {
+    // At war the armies have other work.
+    if (this.engine.diplomacy.wars().some((w) => this.engine.diplomacy.sideOf(w, fid))) return this.aiMuster(fid, AI_ARMY_CEILING);
     const e = this.engine;
     const prey = this.aiPrey(fid);
     const powerAt = (city: Id) => e.armiesAt(fid, city).reduce((a, u) => a + e.armyPower(u), 0);

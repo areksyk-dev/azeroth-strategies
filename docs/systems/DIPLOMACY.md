@@ -43,6 +43,13 @@ Na start znamy tylko śpiące imperium swojego ludu (następcę albo tę samą r
 
 Młode państwa (bez śpiących imperiów, enklaw i koczowników) dostają ustrój i nazwę: polska forma z `forms` lub `raceForms` oraz angielska nazwa z lore z `lands`. Gracz wybiera ustrój i nazwę na ekranie startu, komputer losuje (bez powtórzeń ziem). Premie ustroju wchodzą do `Engine.bonus`. Wybór leży w `state.factions[id].realm`; `nameRealms` przepisuje nazwy na frakcje scenariusza, więc zapis je przywraca. Nowe nazwy i formy dopisuje się w pliku JSON; forma musi dać się połączyć z nieodmienną nazwą.
 
+## Komputer: charaktery, wojny i oferty (`scenario.aiWars`, `core/sim/strategist.ts`)
+
+- Charakter wynika z `profiles.ai` i ustroju: Zdobywcy, Chciwi kupcy, Izolacjoniści, Honorowi strażnicy, Pragmatycy. Panel Dyplomacji pokazuje go przy frakcji.
+- Co trzy miesiące w pokoju: rywalizacje i roszczenia wobec sąsiadów w zasięgu (`REACH`), wypowiedzenie wojny słabszemu z powodem, albo jeden list w roku (układ lub żądanie daniny).
+- Brak wojen przez pierwsze 3 lata, na gracza przez 10 lat i póki ma mniej niż 4 osady; ostatniej osady gracza komputer nie zajmuje. Po wojnie 5 lat odpoczynku, naraz najwyżej 4 wojny.
+- W wojnie armie idą na najbliższe wrogie miasto, które mogą pobić. Przywódca co pół roku proponuje pokój; po 6 latach pokój zawiera się sam.
+
 ## Układy
 
 Koszt jednorazowy i miesięczny w **Wpływach**. Każdy ma wymagane zaufanie i opinię (poniżej nich zgoda mocno spada), pułap i przyrost zaufania, premię do opinii, okres wypowiedzenia i cenę zdrady.

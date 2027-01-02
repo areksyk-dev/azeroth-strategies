@@ -1,3 +1,4 @@
+import { character } from "../../core/sim/strategist";
 import { useState, type ReactNode } from "react";
 import type { GameData, Id } from "../../core/data/types";
 import type { OneSidedAction, TreatyKind } from "../../core/data/diplomacy";
@@ -218,6 +219,7 @@ function FactionView({ data, engine, target, act, goWars, onTrade, onCommand }: 
         <p className="muted">{d.def.blocs[prof.bloc]?.name ?? prof.bloc}{prof.leader ? ` · przywódca: ${prof.leader}` : ""}{d.nomadic(target) ? " · koczownicy" : enclave ? " · neutralna enklawa" : ""}
           {lord ? ` · ${d.def.treaties[d.subjectPact(target)!.kind].name}: ${d.name(lord)}` : ""}{d.fed.of(target) ? ` · ${d.fed.of(target)!.name}` : ""}</p>
         {prof.desc && <p>{prof.desc}</p>}
+        {data.scenario.aiWars && !d.enclave(target) && <p><b>{character(engine, target).name}</b> <span className="muted">{character(engine, target).desc}</span></p>}
         <div className="dip-traits">
           {prof.traits.map((t) => <span key={t} className="dip-chip" title={d.def.traits[t]?.desc}>{d.def.traits[t]?.name ?? t}</span>)}
         </div>

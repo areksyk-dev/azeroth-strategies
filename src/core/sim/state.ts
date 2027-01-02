@@ -436,6 +436,12 @@ export interface GameState {
 }
 
 export interface AiMemory {
+  /** Last month spent at war, and last letter sent (ticks). */
+  foughtAt?: number;
+  offeredAt?: number;
+  /** When each old enemy was last fought. */
+  foes?: Record<Id, number>;
+
   /** Monsters that have beaten this realm's armies: the power it lost with, and when. */
   beaten?: Record<Id, { power: number; tick: number }>;
 }
