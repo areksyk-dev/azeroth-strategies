@@ -241,6 +241,9 @@ const BASE_BUILDING_LEVEL: BuildingLevelDef = { level: 1, cost: 1, days: 1, outp
  */
 /** Monthly surplus a computer realm keeps before it builds anything but farms and markets, and before it takes another town. */
 const AI_SPARE = { food: 1, gold: 3, claim: 1 };
+/** A realm short of income still takes land while its treasury covers the shortfall for this many months. */
+const AI_RUNWAY = 60;
+const AI_NEST_EGG = 300;
 
 export class Engine {
   readonly world: WorldDef;
@@ -2499,7 +2502,6 @@ export class Engine {
     const ai = this.aiOf(fid);
     if (!def || ai === "none") return;
     const f = this.state.factions[fid];
-    const rules = this.content.rules;
     const own = this.owned(fid);
     if (!own.length) return;
     // The wilds (monsters, dungeons) take their own order, alongside the building below.
@@ -2526,28 +2528,34 @@ export class Engine {
     const sites = own.flatMap((cid) => this.deposits(cid).map((d) => [cid, this.buildingFor(d.resource, fid)] as const))
       .filter(([cid, b]) => b && this.canBuild(fid, cid, b.id).ok);
     const wanted = (hungry && sites.find(([, b]) => b!.resource === "food")) || (poor ? sites.find(([, b]) => b!.resource === "gold") : sites[0]);
-    if (wanted) return void this.apply({ type: "build", faction: fid, city: wanted[0], building: wanted[1]!.id });
+    // Building and spreading out are separate work: one does not hold up the other.
     const farms = this.races.building(fid, "district_farm");
-    if (hungry) for (const city of own) {
-      if (this.apply({ type: "build", faction: fid, city, building: farms }).ok) return;
-      if (this.apply({ type: "expandDistrict", faction: fid, city, building: farms }).ok) return;
+    const built = !!wanted && this.apply({ type: "build", faction: fid, city: wanted[0], building: wanted[1]!.id }).ok;
+    if (!built && hungry) for (const city of own) {
+      if (this.apply({ type: "build", faction: fid, city, building: farms }).ok) break;
+      if (this.apply({ type: "expandDistrict", faction: fid, city, building: farms }).ok) break;
     }
     if (this.races.aiTurn(fid)) return;
+    const scouts = this.unitsOf(fid).filter((u) => u.kind === "scout");
+    if (scouts.length < Math.min(3, 1 + Math.floor(own.length / 4)) && !f.projects.some((p) => p.kind === "scout")) {
+      if (!this.freeLeader(fid) && (f.resources.gold ?? 0) >= AI_NEST_EGG) this.apply({ type: "hire", faction: fid });
+      this.apply({ type: "scout", faction: fid });
+    }
     const frontier = [...new Set(own.flatMap((c) => this.graph.neighbours(c).map((e) => e.to)))].filter((c) => this.ownerOf(c) === null).sort();
-    // Every town costs upkeep: a poor realm settles what it has before it takes more.
-    const claimable = (income.gold ?? 0) < AI_SPARE.claim ? [] : frontier.filter((c) => this.canClaim(fid, c).ok);
+    // Every town costs upkeep: a poor realm settles what it has before it takes more, unless its treasury is deep.
+    const deficit = Math.max(0, -(income.gold ?? 0));
+    const rich = (income.gold ?? 0) >= AI_SPARE.claim || (f.resources.gold ?? 0) >= AI_NEST_EGG + deficit * AI_RUNWAY;
+    const claimable = rich ? frontier.filter((c) => this.canClaim(fid, c).ok) : [];
     if (claimable.length) {
       const best = claimable.map((c) => [c, value(c)] as const).sort((a, b) => b[1] - a[1])[0][0];
-      return void this.apply({ type: "claim", faction: fid, city: best });
+      this.apply({ type: "claim", faction: fid, city: best });
     }
-    const surveyable = frontier.filter((c) => this.canSurvey(fid, c).ok);
-    if (surveyable.length) {
-      const city = surveyable[Math.floor(nextRandom(this.state) * surveyable.length)];
-      // Scouts on their way to a dungeon stay on it.
-      const scout = this.unitsOf(fid).find((u) => u.kind === "scout" && !this.delves.run(fid, u.id) && this.pickScout(fid, city, u.id));
-      if (scout) this.apply({ type: "survey", faction: fid, city, unit: scout.id });
+    // Every idle scout party looks further.
+    for (const scout of this.unitsOf(fid)) {
+      if (scout.kind !== "scout" || this.delves.run(fid, scout.id)) continue;
+      const open = frontier.filter((c) => this.canSurvey(fid, c, scout.id).ok && this.pickScout(fid, c, scout.id));
+      if (open.length) this.apply({ type: "survey", faction: fid, city: open[Math.floor(nextRandom(this.state) * open.length)], unit: scout.id });
     }
-    void rules;
   }
 
   log(faction: Id | null, text: string, region?: Id) {

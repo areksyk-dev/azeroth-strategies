@@ -429,6 +429,13 @@ export interface GameState {
   /** Powers that have woken, and what came of it. */
   awakening?: import("./awakening").AwakeningState;
   powers?: Record<Id, import("./powers").PowerState>;
+  /** What the computer realms remember between months. Created on first use. */
+  ai?: Record<Id, AiMemory>;
+}
+
+export interface AiMemory {
+  /** Monsters that have beaten this realm's armies: the power it lost with, and when. */
+  beaten?: Record<Id, { power: number; tick: number }>;
 }
 
 export function addBag(target: Record<Id, number>, bag: ResourceBag, mul = 1) {
