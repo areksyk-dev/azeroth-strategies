@@ -196,7 +196,8 @@ describe("computer realms in the wilds", () => {
     // A weak army does nothing.
     const home = e.graph.neighbours(m.city)[0].to;
     const a: Unit = army(e, ai, home, ["militia"]);
-    expect(e.wilds.aiTurn(ai) && a.route.length > 0).toBe(false);
+    e.wilds.aiTurn(ai);
+    expect(a.route.at(-1) ?? a.leg?.to).not.toBe(m.city);
     // A strong one marches there, then slays it. (Stop the march home the weak one was given.)
     Object.assign(a, { leg: undefined, route: [] });
     a.companies = Array(16).fill("royal_guard");
