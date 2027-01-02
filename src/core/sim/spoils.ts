@@ -19,6 +19,8 @@ const EVEN_STRENGTH = 600;
 const SHORT_EVENT = 0.05;
 /** Under this share of a region's bosses dead, noise only rouses a living boss; past it, the elder hears. */
 const ELDER_HEARS = 0.34;
+/** Lairs this many roads from a starting town keep their listed strength and show it. */
+const NEAR_ROADS = 3;
 /** The monthly chance that a neutral turns red once somebody has settled by its lair. */
 const ANGERS = 0.08;
 /** An army worth this share of an elder's strength keeps it out of a town. */
@@ -77,7 +79,22 @@ export class SpoilsSystem {
     const w = this.wilds;
     w.roll = seed;
     w.absent = [...out];
-    w.veiled = this.foes.filter((m) => !m.pack && !out.has(m.id) && (isElder(m) || roll("veil", m.id) < spawn.veiled)).map((m) => m.id);
+    const near = this.nearStarts(NEAR_ROADS);
+    w.soft = lairs.filter((m) => !out.has(m.id) && near.has(m.city)).map((m) => m.id);
+    const soft = new Set(w.soft);
+    w.veiled = this.foes.filter((m) => !m.pack && !out.has(m.id) && !soft.has(m.id) && (isElder(m) || roll("veil", m.id) < spawn.veiled)).map((m) => m.id);
+  }
+
+  /** Places within this many roads of a town a living realm starts with. */
+  private nearStarts(roads: number): Set<Id> {
+    const e = this.engine;
+    let edge = Object.keys(e.state.cities).filter((c) => { const owner = e.state.cities[c].owner; return !!owner && !e.sleeping(owner); });
+    const seen = new Set(edge);
+    for (let d = 0; d < roads; d++) {
+      edge = edge.flatMap((c) => e.graph.neighbours(c).map((n) => n.to)).filter((c) => !seen.has(c));
+      for (const c of edge) seen.add(c);
+    }
+    return seen;
   }
 
   /** The player has met it in battle: its strength is no secret any more. */

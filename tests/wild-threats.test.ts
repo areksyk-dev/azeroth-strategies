@@ -32,7 +32,9 @@ describe("the foes of a new campaign", () => {
     expect(cities(a).size).toBeGreaterThan(data.world.settlements.length * 0.15);
     expect(cities(a).size).toBeLessThan(data.world.settlements.length * 0.35);
     expect([...cities(a)].sort()).not.toEqual([...cities(b)].sort());
-    for (const m of a.spoils.living()) expect(m.strength).toBeGreaterThan(a.spoils.foeById.get(m.id)!.strength * 1.2);
+    const soft = new Set(a.state.wilds!.soft);
+    // Lairs by the starting towns keep their listed strength; the rest are stronger.
+    for (const m of a.spoils.living()) expect(m.strength).toBeGreaterThan(a.spoils.foeById.get(m.id)!.strength * (soft.has(m.id) ? 0.99 : 1.2));
     for (const c of Object.keys(a.state.cities)) if (a.state.cities[c].owner) expect(cities(a).has(c), c).toBe(false);
     for (const area of data.world.areas!) if (a.spoils.foes.some((m) => !m.pack && !("relic" in m) && a.spoils.regionOf(m.city)?.area === area.id))
       expect(a.spoils.bossesOf(area.id).length, area.name).toBeGreaterThan(0);

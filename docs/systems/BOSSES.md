@@ -17,6 +17,7 @@ Zwiadowcy i budowniczowie przechodzą bez walki. Czerwoni (wrogi boss, mniejszy 
 
 `rules.spawn` w `spoils.json`, losowanie w `SpoilsSystem.scatter` (ziarno z `Engine.newGame`, w przeglądarce losowe):
 
+- potwory do 3 dróg od osady startowej żywego państwa zachowują siłę z listy i jej nie ukrywają (`soft`), żeby młode państwo mogło je pokonać,
 - stoi 45% bossów i 30% miejsc z mniejszymi przeciwnikami (razem ok. co czwarte miejsce), nigdy tam, gdzie ktoś już jest; każda kraina zachowuje co najmniej jednego bossa,
 - siła każdego (poza śpiącymi) jest mnożona przez 1,25–1,75,
 - 35% bossów i wszyscy władcy mają **ukrytą moc** (☠), dopóki gracz z nimi nie walczy.
@@ -54,7 +55,9 @@ Razem jest ich 3468: po 6 dla 524 bossów i 54 śpiących. Bossowie z gęstych k
 
 ## Państwa komputera
 
-`WildsSystem.aiHunt`/`aiMuster`: stawiają koszary, zbierają jedną armię, atakują to, co im zagradza drogę, gdy mają 1,25 siły przeciwnika. `runAi` pilnuje najpierw jedzenia i złota, dopiero potem bierze kolejne osady. `rules.aiIncome` w `base.json` to stały dodatek dla państw komputera („Zaplecze stolicy”): bez niego i bez tej kolejności bankrutowały w ok. 5 lat. W próbach po 25 latach mają od 3 do 18 osad.
+`WildsSystem.aiHunt`/`aiMuster`: stawiają koszary i trzymają stałe wojsko (400 mocy na osadę, najwyżej 8000, albo tyle, ile potrzeba na najsłabszą przeszkodę), werbują oddziały własnego ludu, a przy pełnym limicie dobudowują koszary. Atakują to, co im zagradza drogę, gdy mają 1,25 siły przeciwnika. Po przegranej z potworem wracają dopiero z 1,4 mocy, z którą przegrali (`GameState.ai`, pamięć na 5 lat).
+
+`runAi` buduje i rozrasta się w tym samym miesiącu, każdy wolny oddział zwiadowców szuka dalej (do trzech). Nowe osady państwo bierze przy dodatnim przychodzie złota albo gdy skarbiec pokrywa niedobór przez 60 miesięcy. `rules.aiIncome` w `base.json` to stały dodatek dla państw komputera („Zaplecze stolicy”).
 
 ## Dane
 

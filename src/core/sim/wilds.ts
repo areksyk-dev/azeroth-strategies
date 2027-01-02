@@ -18,9 +18,15 @@ export type WildsCommand =
 const MAX_NOTICES = 12;
 /** Computer realms send an army after a monster only this many days away. */
 const AI_HUNT_DAYS = 240;
-/** What a computer realm raises against the wilds, how many companies, and the gold it keeps for building. */
-const AI_ROSTER = ["footmen", "longbow_company", "militia"];
-const AI_COMPANIES = 6;
+/** How many kinds of company a computer realm mixes, how many go in one army, and the gold it keeps for building. */
+const AI_KINDS = 3;
+const AI_COMPANIES = 12;
+/** The army a realm wants even with nothing in its way: this much power for every town, up to a ceiling. */
+const AI_ARMY_PER_TOWN = 400;
+const AI_ARMY_CEILING = 8000;
+/** An army that lost to a monster comes back only this much stronger, and forgets after this many days. */
+const AI_LEARNED = 1.4;
+const AI_MEMORY_DAYS = 1800;
 const AI_WAR_CHEST = 70;
 /** Every company costs upkeep: none is raised below this monthly surplus of gold. */
 const AI_ARMY_INCOME = 1;
@@ -174,30 +180,40 @@ export class WildsSystem {
     return e.spoils.living().filter((m) => near(m.city)).sort((a, b) => Number(b.hostile) - Number(a.hostile) || a.strength - b.strength || a.id.localeCompare(b.id));
   }
 
-  /** Clears the way for its settlers: fights what its armies can surely beat, else raises them until they can. */
+  /** The power a computer realm wants to bring against a foe: a margin over it, and more if it has already lost there. */
+  private aiNeed(fid: Id, m: MonsterDef) {
+    const e = this.engine, memory = e.state.ai?.[fid]?.beaten?.[m.id];
+    const learned = memory && e.state.tick - memory.tick < AI_MEMORY_DAYS ? memory.power * AI_LEARNED : 0;
+    return Math.max(m.strength * (e.content.spoils?.rules.aiMargin ?? 1.25), learned);
+  }
+
+  /** Clears the way for its settlers: fights what its armies can surely beat, and keeps raising them. */
   private aiHunt(fid: Id): boolean {
-    const e = this.engine, margin = e.content.spoils?.rules.aiMargin ?? 1.25;
+    const e = this.engine;
     const prey = this.aiPrey(fid);
     const powerAt = (city: Id) => e.armiesAt(fid, city).reduce((a, u) => a + e.armyPower(u), 0);
-    for (const m of prey) if (powerAt(m.city) >= m.strength * margin && e.apply({ type: "slay", faction: fid, monster: m.id }).ok) return true;
-    for (const m of prey) if (this.aiSendArmy(fid, m.city, m.strength * margin)) return true;
-    const blocked = prey.find((m) => m.hostile);
-    return !!blocked && this.aiMuster(fid, blocked.strength * margin);
+    for (const m of prey) if (powerAt(m.city) >= this.aiNeed(fid, m) && e.apply({ type: "slay", faction: fid, monster: m.id }).ok) return true;
+    for (const m of prey) if (this.aiSendArmy(fid, m.city, this.aiNeed(fid, m))) return true;
+    // The easiest thing still in the way sets the size of the army, within what a realm can raise.
+    const easiest = prey.reduce((best, m) => Math.min(best, this.aiNeed(fid, m)), Infinity);
+    const standing = Math.min(AI_ARMY_CEILING, AI_ARMY_PER_TOWN * e.owned(fid).length);
+    return this.aiMuster(fid, Math.max(standing, easiest <= AI_ARMY_CEILING ? easiest : 0));
   }
 
   /**
-   * A small, steady army for the wilds: a barracks in the capital, then company after company as the
-   * treasury allows, then better training. The computer realms' real war plans come with their own system.
+   * The standing army: a barracks in the capital, then company after company as the treasury allows,
+   * more barracks when the military limit is reached, then better training.
    */
   private aiMuster(fid: Id, need: number): boolean {
     const e = this.engine, f = e.state.factions[fid];
-    const armies = e.unitsOf(fid).filter((u) => u.kind === "army");
+    const armies = e.unitsOf(fid).filter((u) => u.kind === "army" && !u.contract && !u.lent);
     const idle = armies.filter((u) => !u.leg && !u.route.length && !u.inRaid);
     const total = armies.reduce((a, u) => a + e.armyPower(u), 0);
-    const home = e.owned(fid).find((c) => e.state.cities[c].buildings.includes("barracks")) ?? e.capitalCity(fid);
-    if (!home || f.projects.some((p) => p.kind === "company")) return false;
-    if (!e.state.cities[home].buildings.includes("barracks"))
-      return !e.hasProject(fid, home) && e.apply({ type: "build", faction: fid, city: home, building: "barracks" }).ok;
+    const hall = e.races.building(fid, "barracks");
+    const home = e.owned(fid).find((c) => e.state.cities[c].buildings.includes(hall)) ?? e.capitalCity(fid);
+    if (!home) return false;
+    if (!e.state.cities[home].buildings.includes(hall))
+      return !e.hasProject(fid, home) && e.apply({ type: "build", faction: fid, city: home, building: hall }).ok;
     // Tired and scattered troops go home first, where their ranks fill again.
     const away = idle.find((u) => u.at !== home && (e.ownerOf(u.at) !== fid || armies.length > 1));
     if (away) return e.apply({ type: "move", faction: fid, unit: away.id, city: home }).ok;
@@ -206,11 +222,27 @@ export class WildsSystem {
     for (const u of camp.slice(1)) for (let slot = 0; slot < (u.companies?.length ?? 0); slot++)
       if (e.apply({ type: "transferCompanies", faction: fid, source: u.id, target: camp[0].id, slots: [slot] }).ok) return true;
     const here = camp[0];
+    if (f.projects.some((p) => p.kind === "company")) return false;
     if (total >= need || ((e.monthlyBalance(fid).total.gold ?? 0) < AI_ARMY_INCOME && (f.resources.gold ?? 0) < AI_SAVINGS)) return false;
     if ((f.resources.gold ?? 0) < AI_WAR_CHEST) return false;
-    const room = here && (here.companies?.length ?? 0) >= AI_COMPANIES;
-    if (!room) for (const company of AI_ROSTER.slice((here?.companies?.length ?? 0) % 3).concat(AI_ROSTER))
-      if (e.apply({ type: "recruitCompany", faction: fid, city: home, company, army: here?.id }).ok) return true;
+    const military = e.militaryCapacity(fid);
+    if (military.used < military.limit) {
+      const room = here && (here.companies?.length ?? 0) < AI_COMPANIES ? here.id : undefined;
+      // Whatever its people can raise here, a few kinds taken in turn.
+      const roster = e.recruitableCompanies(fid).filter((c) => e.canRecruitCompany(fid, home, c.id).ok).slice(0, AI_KINDS);
+      const turn = (here?.companies?.length ?? 0) % Math.max(1, roster.length);
+      for (const company of [...roster.slice(turn), ...roster.slice(0, turn)]) {
+        if (room !== undefined && e.apply({ type: "recruitCompany", faction: fid, city: home, company: company.id, army: room }).ok) return true;
+        if (e.apply({ type: "recruitCompany", faction: fid, city: home, company: company.id }).ok) return true;
+      }
+    } else {
+      // The limit grows with barracks: one more, or a better one.
+      for (const city of e.owned(fid)) {
+        if (e.hasProject(fid, city)) continue;
+        if (e.apply({ type: "upgradeBuilding", faction: fid, city, building: hall }).ok) return true;
+        if (!e.state.cities[city].buildings.includes(hall) && e.apply({ type: "build", faction: fid, city, building: hall }).ok) return true;
+      }
+    }
     if (here) for (let slot = 0; slot < (here.companies?.length ?? 0); slot++)
       if (e.apply({ type: "trainCompany", faction: fid, army: here.id, slot }).ok) return true;
     return false;
