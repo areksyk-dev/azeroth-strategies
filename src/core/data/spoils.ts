@@ -130,6 +130,8 @@ export interface FoeState {
   absent?: Id[];
   roll?: number;
   veiled?: Id[];
+  /** Lairs close to a realm's first town: they stand at their listed strength, so a young realm can clear them. */
+  soft?: Id[];
   /** Hidden strengths the player has since seen. */
   known?: Id[];
   /** Neutrals that have turned red. */
@@ -163,7 +165,7 @@ export function livingFoes(foes: readonly MonsterDef[], state: FoeState | undefi
   const angry = new Set(state.angry), might = state.roll === undefined ? undefined : rules?.spawn?.might;
   return foes.filter((m) => !(state.absent && has(state.absent, m.id)) && !slain.has(m.id) && !state.beaten?.[m.id] && (!isElder(m) || awake.has(m.id))).map((m) => {
     const wound = state.wounds?.[m.id] ?? 0, wild = roused.has(m.id);
-    const drawn = might && !isElder(m) ? might[0] + (might[1] - might[0]) * noise(`${state.roll}:might:${m.id}`) : 1;
+    const drawn = might && !isElder(m) && !(state.soft && has(state.soft, m.id)) ? might[0] + (might[1] - might[0]) * noise(`${state.roll}:might:${m.id}`) : 1;
     const red = m.hostile || wild || angry.has(m.id);
     if (!wound && !wild && drawn === 1 && red === m.hostile) return m;
     return { ...m, hostile: red, strength: Math.max(10, Math.round(m.strength * drawn * (wild ? rules?.roused ?? 1.35 : 1) * (1 - wound))) };

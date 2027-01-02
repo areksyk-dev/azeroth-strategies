@@ -8,6 +8,7 @@ import { Icon } from "./Icon";
 import { RailWindow } from "./window/Window";
 import "./diplomacy.css";
 import "./trade.css";
+import { Picture } from "./Picture";
 
 type Tab = "market" | "deals" | "contracts";
 
@@ -227,7 +228,7 @@ function Side({ title, engine, giver, taker, items, months = 0, onChange }: {
         </div>;
       }
       if (item.kind === "relic") return <div className="trade-item" key={`relic:${item.relic}`} title={itemDef(engine.content, item.relic)?.text}>
-        <Icon name="crown" size={17} />
+        <Picture id={item.relic} size={28}><Icon name="crown" size={17} /></Picture>
         <span>{t.relicName(item.relic)}<small>relikt · {relicIncome(item.relic) || "bez dochodu"}</small></span>
         <button type="button" className="x" aria-label="Usuń z oferty" onClick={() => set(index, null)}><Icon name="close" size={11} /></button>
       </div>;

@@ -11,6 +11,7 @@ import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import { RailWindow } from "./window/Window";
 import "./fleet.css";
+import { Picture } from "./Picture";
 
 const ROLES: [ShipRole, string][] = [["transport", "Statki transportowe"], ["warship", "Okręty wojenne"]];
 const AIR: Record<ShipRole, string> = { transport: "Transport powietrzny", warship: "Sterowce bojowe" };
@@ -266,6 +267,7 @@ function Relics({ engine, data }: Props) {
     {items.map((own, i) => {
       const item = itemDef(data.content, own.id);
       return item && <article key={i} className={`leadership-card parchment fleet-relic rarity-${item.rarity}`}>
+        <Picture id={own.id} size={72} />
         <h4>{item.name}</h4>
         <small>{RARITY[item.rarity] ?? item.rarity} relikt{own.from ? ` · ${own.from}` : ""}</small>
         <p>{item.text}</p>

@@ -369,6 +369,7 @@ export interface AnomalyDef {
 
 export interface ContentDef {
   powers?: import("./powers").PowersDef;
+  governments?: import("./governments").GovernmentsDef;
   resources: ResourceDef[];
   terrains: TerrainDef[];
   settlementKinds: SettlementKindDef[];
@@ -454,6 +455,9 @@ export interface FactionDef {
   /** Places this realm may begin in; the first is the default. */
   startChoices?: StartChoice[];
   sleeping?: { armies: number; companies: Id[]; level: 1 | 2 | 3 | 4 | 5; heir?: Id;
+    /** Other peoples who count this power as their own. */
+    kinRaces?: Id[];
+   
     /** What the power sends its heir every month while it holds its capital. */
     allowance?: ResourceBag };
   /** Lore profile in content/diplomacy.json (bloc, ideology, traits). */
@@ -478,6 +482,14 @@ export interface ScenarioDef {
   seed: number;
   factions: FactionDef[];
   playerFaction: Id;
+  /** Realms begin among strangers: only their own people's old power is known, the rest needs a first contact. */
+  firstContact?: boolean;
+  /** Young realms get a government and a drawn lore name (content/governments.json). */
+  realmNames?: boolean;
+  /** Computer realms claim, offer treaties, wage wars and make peace. */
+  aiWars?: boolean;
+  /** The government and name the player chose on the start screen. */
+  playerRealm?: import("./governments").RealmName;
   /** The realm the scenario was written for, when the player chose another: it then plays itself. */
   originalPlayer?: Id;
 }

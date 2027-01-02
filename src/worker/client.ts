@@ -1,3 +1,4 @@
+import { nameRealms } from "../core/data/governments";
 import type { GameData } from "../core/data/types";
 import { Engine, type Command, type CommandResult } from "../core/sim/engine";
 import type { SaveFile } from "../core/sim/save";
@@ -37,6 +38,7 @@ export class GameClient {
   private onMessage(m: FromWorker) {
     switch (m.t) {
       case "snapshot":
+        nameRealms(this.data.scenario, m.state.factions);
         this.clock.update(m.state.tick, m.speed, this.data.content.rules.speedsMs[m.speed - 1] ?? 200, performance.now());
         this.state = m.state;
         this.view.state = m.state;

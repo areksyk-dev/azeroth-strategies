@@ -10,6 +10,7 @@ import { raidState } from "./raids/RaidPanel";
 import { RaidScene } from "./raids/RaidScene";
 import { DungeonCard } from "./DelvePanel";
 import "./wilds.css";
+import { Picture } from "./Picture";
 
 /** The map badge as a small picture, so the panel speaks the same visual language as the map. */
 export function Badge({ kind, power }: { kind: WildBadge; power?: number | "☠" }) {
@@ -78,6 +79,7 @@ export function WildsSection({ data, engine, city, onCommand, onOpenRaid }: { da
           <header><Badge kind={isElder(m) ? "elder" : m.pack ? "pack" : m.hostile ? "hostile" : "neutral"} power={hidden ? "☠" : m.strength} /><div><b>{m.name}</b><small>{
             isElder(m) ? (m.wakesAfter ? "pradawny" : "władca krainy") : m.pack ? "mniejszy przeciwnik · napada na każdą armię, która tu wejdzie" : `boss · ${m.hostile ? "wrogi: napada na armie, blokuje posterunek i osadników" : m.turns ? "neutralny · może poczerwienieć, gdy ktoś osiądzie obok albo zaatakuje go i przegra" : "neutralny: sam nie atakuje"}`
           }</small></div></header>
+          <Picture id={m.id} size={128} className="wild-portrait" />
           <p>{m.description}</p>
           <FoeState engine={engine} monster={m} />
           {m.pack
@@ -92,7 +94,7 @@ export function WildsSection({ data, engine, city, onCommand, onOpenRaid }: { da
         );
       })}
       {raids.map((r) => (
-        <article key={r.id} className="wild-card raid-card"><RaidScene theme={r.theme} still />
+        <article key={r.id} className="wild-card raid-card"><RaidScene theme={r.theme} raid={r.id} still />
           <header><Badge kind="raid" power={r.power} /><div><b>{r.name}</b><small>rajd dla armii · {raidState(engine, r).word}</small></div></header>
           <p>{r.tagline}</p>
           {onOpenRaid && <button type="button" className="action" onClick={() => onOpenRaid(r.id)}><span className="action-label">Otwórz okno rajdu</span><span className="action-cost">sugerowana moc na pierwszego bossa ⚔ {r.power}</span></button>}

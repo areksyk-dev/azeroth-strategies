@@ -215,44 +215,44 @@ Rób te arkusze od góry: na początku są te, które gracz spotyka najczęście
 
 | Zrobione | Plik | Co to | Wielkość | U ilu potworów |
 |---|---|---|---|---|
-| [ ] | `ghost.png` | Duchy i zjawy | 1,0 | 68 |
-| [ ] | `naga.png` | Nagi | 1,5 | 53 |
-| [ ] | `elemental.png` | Żywiołaki | 1,7 | 49 |
-| [ ] | `golem.png` | Golemy | 2,2 | 29 |
-| [ ] | `imp.png` | Impy | 0,6 | 28 |
-| [ ] | `harvester.png` | Maszyny żniwne | 1,8 | 28 |
-| [ ] | `whelp.png` | Smocze pisklęta | 0,8 | 24 |
-| [ ] | `ogre.png` | Ogry | 2,1 | 23 |
-| [ ] | `satyr.png` | Satyry | 1,2 | 22 |
-| [ ] | `drakonid.png` | Smocza straż | 1,8 | 20 |
-| [ ] | `troll.png` | Trolle | 1,35 | 19 |
-| [ ] | `drake.png` | Smoki | 3,6 | 17 |
-| [ ] | `bird.png` | Ptaki | 1,3 | 16 |
-| [ ] | `doomguard.png` | Wielkie demony | 2,6 | 15 |
-| [ ] | `crocolisk.png` | Krokodyle i bazyliszki | 1,8 | 15 |
-| [ ] | `serpent.png` | Węże wodne i głębinowe bestie | 2,4 | 15 |
-| [ ] | `treant.png` | Drzewce i żywe drewno | 2,6 | 14 |
-| [ ] | `stag.png` | Rogata zwierzyna | 1,7 | 12 |
-| [ ] | `ghoul.png` | Ghule | 1,0 | 11 |
-| [ ] | `cultist.png` | Kultyści i czarownicy | 1,0 | 11 |
-| [ ] | `bear.png` | Niedźwiedzie | 1,9 | 10 |
-| [ ] | `cat.png` | Wielkie koty | 1,4 | 10 |
-| [ ] | `turtle.png` | Żółwie i olbrzymie kraby | 2,2 | 9 |
-| [ ] | `giant.png` | Olbrzymy i kolosy | 3,6 | 9 |
-| [ ] | `chimaera.png` | Chimery, wiwerny, gryfy | 2,6 | 8 |
-| [ ] | `ooze.png` | Szlamy i smoła | 1,3 | 8 |
-| [ ] | `silithid.png` | Owady z roju | 1,5 | 8 |
-| [ ] | `devilsaur.png` | Wielkie gady i hydry | 3,8 | 7 |
-| [ ] | `quilboar.png` | Świnioludzie | 1,2 | 6 |
-| [ ] | `boar.png` | Dziki | 1,1 | 6 |
-| [ ] | `gorilla.png` | Goryle i yeti | 2,0 | 6 |
-| [ ] | `centaur.png` | Centaury | 1,8 | 5 |
-| [ ] | `raptor.png` | Raptory | 1,6 | 5 |
-| [ ] | `felhound.png` | Piekielne ogary | 1,3 | 4 |
-| [ ] | `abomination.png` | Zszytki | 2,3 | 4 |
-| [ ] | `trogg.png` | Troggi | 0,9 | 4 |
-| [ ] | `scorpion.png` | Skorpiony | 1,3 | 3 |
-| [ ] | `harpy.png` | Harpie | 1,2 | 2 |
+| [x] | `ghost.png` | Duchy i zjawy | 1,0 | 68 |
+| [x] | `naga.png` | Nagi | 1,5 | 53 |
+| [x] | `elemental.png` | Żywiołaki | 1,7 | 49 |
+| [x] | `golem.png` | Golemy | 2,2 | 29 |
+| [x] | `imp.png` | Impy | 0,6 | 28 |
+| [x] | `harvester.png` | Maszyny żniwne | 1,8 | 28 |
+| [x] | `whelp.png` | Smocze pisklęta | 0,8 | 24 |
+| [x] | `ogre.png` | Ogry | 2,1 | 23 |
+| [x] | `satyr.png` | Satyry | 1,2 | 22 |
+| [x] | `drakonid.png` | Smocza straż | 1,8 | 20 |
+| [x] | `troll.png` | Trolle | 1,35 | 19 |
+| [x] | `drake.png` | Smoki | 3,6 | 17 |
+| [x] | `bird.png` | Ptaki | 1,3 | 16 |
+| [x] | `doomguard.png` | Wielkie demony | 2,6 | 15 |
+| [x] | `crocolisk.png` | Krokodyle i bazyliszki | 1,8 | 15 |
+| [x] | `serpent.png` | Węże wodne i głębinowe bestie | 2,4 | 15 |
+| [x] | `treant.png` | Drzewce i żywe drewno | 2,6 | 14 |
+| [x] | `stag.png` | Rogata zwierzyna | 1,7 | 12 |
+| [x] | `ghoul.png` | Ghule | 1,0 | 11 |
+| [x] | `cultist.png` | Kultyści i czarownicy | 1,0 | 11 |
+| [x] | `bear.png` | Niedźwiedzie | 1,9 | 10 |
+| [x] | `cat.png` | Wielkie koty | 1,4 | 10 |
+| [x] | `turtle.png` | Żółwie i olbrzymie kraby | 2,2 | 9 |
+| [x] | `giant.png` | Olbrzymy i kolosy | 3,6 | 9 |
+| [x] | `chimaera.png` | Chimery, wiwerny, gryfy | 2,6 | 8 |
+| [x] | `ooze.png` | Szlamy i smoła | 1,3 | 8 |
+| [x] | `silithid.png` | Owady z roju | 1,5 | 8 |
+| [x] | `devilsaur.png` | Wielkie gady i hydry | 3,8 | 7 |
+| [x] | `quilboar.png` | Świnioludzie | 1,2 | 6 |
+| [x] | `boar.png` | Dziki | 1,1 | 6 |
+| [x] | `gorilla.png` | Goryle i yeti | 2,0 | 6 |
+| [x] | `centaur.png` | Centaury | 1,8 | 5 |
+| [x] | `raptor.png` | Raptory | 1,6 | 5 |
+| [x] | `felhound.png` | Piekielne ogary | 1,3 | 4 |
+| [x] | `abomination.png` | Zszytki | 2,3 | 4 |
+| [x] | `trogg.png` | Troggi | 0,9 | 4 |
+| [x] | `scorpion.png` | Skorpiony | 1,3 | 3 |
+| [x] | `harpy.png` | Harpie | 1,2 | 2 |
 
 ### ghost.png
 

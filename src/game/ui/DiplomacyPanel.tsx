@@ -1,9 +1,10 @@
+import { character } from "../../core/sim/strategist";
 import { useState, type ReactNode } from "react";
 import type { GameData, Id } from "../../core/data/types";
 import type { OneSidedAction, TreatyKind } from "../../core/data/diplomacy";
 import type { Command, Engine } from "../../core/sim/engine";
 import { formatDate } from "../../core/sim/engine";
-import { ATTITUDE_NAMES, type DiplomacyAct, type EnvoyTask, type Evaluation, type Line, type Pact, type PeaceTerm, type Proposal, type WarState } from "../../core/sim/diplomacy";
+import { ATTITUDE_NAMES, type DiplomacyAct, type EnvoyTask, type Stance, type Evaluation, type Line, type Pact, type PeaceTerm, type Proposal, type WarState } from "../../core/sim/diplomacy";
 import { Cost } from "./hud";
 import { Icon } from "./Icon";
 import { RailWindow } from "./window/Window";
@@ -13,7 +14,7 @@ import { SenateView } from "./alliance/SenateView";
 import "./diplomacy.css";
 import "./alliance/alliance.css";
 
-type Tab = "factions" | "wars" | "inbox" | "alliance" | "senate" | "realm";
+type Tab = "factions" | "strangers" | "wars" | "inbox" | "alliance" | "senate" | "realm";
 
 const ENVOY_TASKS: { id: EnvoyTask | ""; name: string; desc: string }[] = [
   { id: "", name: "Brak", desc: "Dyplomata wraca do stolicy." },
@@ -95,6 +96,7 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose, onTrade, init
   const d = engine.diplomacy;
   const me = engine.state.player;
   const contacts = d.contacts(me);
+  const strangers = d.strangers(me);
   const inbox = (engine.state.diplomacy?.proposals ?? []).filter((p) => p.to === me);
   const wars = d.wars().filter((w) => d.sideOf(w, me));
   const senate = d.senate.of(me);
@@ -108,13 +110,14 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose, onTrade, init
   return <RailWindow className="leadership-panel diplomacy-panel" bodyClass="dip-body" label="Dyplomacja" icon="dove" heading="Dyplomacja" closeLabel="Zamknij panel dyplomacji" onClose={onClose} color="#3f6a3a"
     chosen={tab} onChoose={(id) => setTab(id as Tab)} rail={[
       { id: "factions", icon: "people", title: "Frakcje", note: String(contacts.length) },
+      ...(strangers.length ? [{ id: "strangers", icon: "eye", title: "Pierwszy kontakt", note: String(strangers.length), attention: strangers.some((x) => !x.encounter?.envoys.includes(me)) }] : []),
       { id: "wars", icon: "sword", title: "Wojny", note: String(wars.length) },
       { id: "inbox", icon: "scroll", title: "Propozycje", note: String(inbox.length), attention: inbox.length > 0 },
       { id: "alliance", icon: "banner", title: "Sojusz" },
       { id: "senate", icon: "castle", title: senate ? d.senate.chamber(senate).name : "Senat", attention: awaited },
       { id: "realm", icon: "crown", title: "Nasza pozycja" },
     ]}
-    title={{ factions: "Frakcje", wars: "Wojny", inbox: "Propozycje", alliance: "Sojusz", senate: senate ? d.senate.chamber(senate).name : "Senat", realm: "Nasza pozycja" }[tab]}
+    title={{ factions: "Frakcje", strangers: "Pierwszy kontakt", wars: "Wojny", inbox: "Propozycje", alliance: "Sojusz", senate: senate ? d.senate.chamber(senate).name : "Senat", realm: "Nasza pozycja" }[tab]}
     stats={[{ label: "Znane frakcje", value: contacts.length }, { label: "Wojny", value: wars.length }, { label: "Czekające propozycje", value: inbox.length }]}>
       {tab === "factions" && (contacts.length ? <div className="dip-split">
         <ul className="dip-list">
@@ -133,13 +136,57 @@ export function DiplomacyPanel({ data, engine, onCommand, onClose, onTrade, init
           })}
         </ul>
         {selected && <FactionView data={data} engine={engine} target={selected} act={act} onCommand={onCommand} goWars={() => setTab("wars")} onTrade={onTrade} />}
-      </div> : <p className="dip-empty">Nie znamy jeszcze żadnej frakcji. Wyślij zwiadowców: kontakt nawiązuje się, gdy zobaczymy ich miasta, obóz lub oddziały.</p>)}
+      </div> : <p className="dip-empty">Nie znamy jeszcze żadnej frakcji. Wyślij zwiadowców, a gdy kogoś zobaczą, przydziel dyplomatę w zakładce „Pierwszy kontakt”.</p>)}
+      {tab === "strangers" && <StrangersView data={data} engine={engine} act={act} />}
       {tab === "wars" && <WarsView data={data} engine={engine} act={act} />}
       {tab === "inbox" && <InboxView data={data} engine={engine} act={act} />}
       {tab === "alliance" && <AllianceView data={data} engine={engine} act={act} />}
       {tab === "senate" && <SenateView data={data} engine={engine} act={act} />}
       {tab === "realm" && <RealmView data={data} engine={engine} act={act} />}
     </RailWindow>;
+}
+
+const STANCES: { id: Stance; name: string; desc: string }[] = [
+  { id: "friendly", name: "Przyjaźnie", desc: "Po poznaniu lepiej nas ocenią (+20 opinii)." },
+  { id: "cautious", name: "Ostrożnie", desc: "Bez wpływu na ich opinię." },
+  { id: "hostile", name: "Wrogo", desc: "Gorzej nas ocenią (-20), a my zyskamy w domu wpływy." },
+];
+
+/** Strangers our people have come across: a diplomat turns them into a known faction. */
+function StrangersView({ data, engine, act }: { data: GameData; engine: Engine; act: (a: DiplomacyAct) => void }) {
+  const d = engine.diplomacy;
+  const me = engine.state.player;
+  const rules = d.def.rules.firstContact;
+  const list = d.strangers(me);
+  if (!list.length) return <p className="dip-empty">Nie ma teraz nikogo nowego do poznania.</p>;
+  const seen = engine.seen(me);
+  return <div className="dip-inbox">{list.map(({ faction, encounter }) => {
+    const ours = !!encounter?.envoys.includes(me);
+    const stance = encounter?.stance?.[me] ?? "cautious";
+    const camp = engine.state.wilds?.camps[faction];
+    const town = [...seen].find((c) => engine.ownerOf(c) === faction) ?? (camp && seen.has(camp.city) ? camp.city : undefined);
+    const progress = encounter?.progress ?? 0;
+    const speed = rules.perEnvoy * (encounter?.envoys.length ?? 0);
+    const stage = progress < rules.need / 3 ? "Obserwacja" : progress < (rules.need * 2) / 3 ? "Tłumacze i posłańcy" : "Przygotowanie audiencji";
+    return <article key={faction} className="dip-proposal parchment">
+      <h4><Icon name="eye" size={15} /> Nieznana frakcja{town ? ` · widziana w ${engine.cityById.get(town)?.name}` : ""}</h4>
+      <p>{stage}: {Math.round(progress)} / {rules.need}{speed ? ` · jeszcze ok. ${Math.ceil((rules.need - progress) / speed)} mies.` : " · bez dyplomaty po naszej stronie nic się nie dzieje"}</p>
+      <progress value={progress} max={rules.need} style={{ width: "100%" }} aria-label="Postęp pierwszego kontaktu" />
+      {!ours && !!encounter?.envoys.length && <p className="pos">Ich wysłannik już próbuje się z nami porozumieć.</p>}
+      <label>Jak ich powitamy{" "}
+        <select value={stance} onChange={(e) => act({ kind: "firstContact", target: faction, envoy: ours, stance: e.currentTarget.value as Stance })}>
+          {STANCES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select>
+      </label>
+      <p className="muted">{STANCES.find((x) => x.id === stance)?.desc}</p>
+      <div className="dip-row">
+        <button type="button" className={ours ? "city-button dip-danger" : "city-button"} disabled={!ours && d.envoysUsed(me) >= d.envoys(me)}
+          onClick={() => act({ kind: "firstContact", target: faction, envoy: !ours })}>
+          {ours ? "Odwołaj dyplomatę" : `Wyślij dyplomatę (wolnych: ${d.envoys(me) - d.envoysUsed(me)})`}
+        </button>
+      </div>
+    </article>;
+  })}</div>;
 }
 
 function FactionView({ data, engine, target, act, goWars, onTrade, onCommand }: { onCommand: (command: Command) => void; data: GameData; engine: Engine; target: Id; act: (a: DiplomacyAct) => void; goWars: () => void; onTrade: (partner: Id) => void }) {
@@ -172,6 +219,7 @@ function FactionView({ data, engine, target, act, goWars, onTrade, onCommand }: 
         <p className="muted">{d.def.blocs[prof.bloc]?.name ?? prof.bloc}{prof.leader ? ` · przywódca: ${prof.leader}` : ""}{d.nomadic(target) ? " · koczownicy" : enclave ? " · neutralna enklawa" : ""}
           {lord ? ` · ${d.def.treaties[d.subjectPact(target)!.kind].name}: ${d.name(lord)}` : ""}{d.fed.of(target) ? ` · ${d.fed.of(target)!.name}` : ""}</p>
         {prof.desc && <p>{prof.desc}</p>}
+        {data.scenario.aiWars && !d.enclave(target) && <p><b>{character(engine, target).name}</b> <span className="muted">{character(engine, target).desc}</span></p>}
         <div className="dip-traits">
           {prof.traits.map((t) => <span key={t} className="dip-chip" title={d.def.traits[t]?.desc}>{d.def.traits[t]?.name ?? t}</span>)}
         </div>

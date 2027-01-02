@@ -104,3 +104,6 @@
 .delve-party-foot .bad, .delve-place .bad { color: #f0a091; }
 .parchment .delve-place .good { color: var(--paper-good); }
 .parchment .delve-place .bad { color: var(--paper-bad); }
+
+.gear-slot { overflow: hidden; }
+.gear-slot .sheet-picture { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }

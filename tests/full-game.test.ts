@@ -16,7 +16,12 @@ beforeAll(() => {
   vi.stubGlobal("location", { search: "" });
 });
 afterAll(() => vi.unstubAllGlobals());
-const load = (realm: string): Promise<GameData> => loadGameData(new URLSearchParams({ realm }));
+/** The systems here work between realms that already know each other (first contact has its own tests). */
+const load = async (realm: string): Promise<GameData> => {
+  const data = await loadGameData(new URLSearchParams({ realm }));
+  data.scenario.firstContact = false;
+  return data;
+};
 
 function army(e: Engine, city: string, n: number, more: Partial<Unit> = {}): Unit {
   const u: Unit = { id: e.state.nextId++, faction: e.state.player, kind: "army", name: "Testowa armia", companies: Array(n).fill("royal_guard"), companyLevels: Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 5])), at: city, route: [], ...more };

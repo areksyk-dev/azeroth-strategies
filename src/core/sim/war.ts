@@ -323,6 +323,9 @@ export class WarSystem {
     for (const u of units(w)) { const g = e.unitLeader(u); if (g) g.xp = (g.xp ?? 0) + 10 * (1 + e.bonus(u.faction, "experience")); }
     for (const u of units(l)) { const g = e.unitLeader(u); if (g) g.xp = (g.xp ?? 0) + 3; }
     const kept = (s: number) => armyPower(rec.sides[s].companies.map((c, i) => ({ company: this.company(c.id, c.level, c.kit)!, men: result.regiments.filter((g) => g.side === s)[i].men }))) / Math.max(1, power[s]);
+    // A computer realm learns what beat it, and does not throw the same army at it again.
+    if (winner.foe && !loser.foe && !rec.raid && loser.faction !== e.state.player)
+      (((e.state.ai ??= {})[loser.faction] ??= {}).beaten ??= {})[winner.foe] = { power: power[l], tick: e.state.tick };
     if (rec.raid) {
       this.remember(rec);
       e.raids.onBattle(rec, w === 0 ? 0 : kept(1), units(0));

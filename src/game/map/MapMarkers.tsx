@@ -11,6 +11,7 @@ import type { GameState } from "../../core/sim/state";
 import { RESEARCH_AREAS, RESEARCH_FIELDS } from "../../core/data/research";
 import { yieldsTexture } from "./meshes";
 import { outpostIcon, villageIcon } from "./markerArt";
+import { mapSymbol } from "../art/sheetArt";
 
 const KNOWN = "#ffffff";
 const UNKNOWN = "#a7aeb6";
@@ -31,6 +32,12 @@ interface Place {
   rank: number;
   settleable: boolean;
 }
+
+/** Which capital drawing belongs to which seat; other capitals are drawn as free cities. */
+const CAPITAL_ART: Record<string, string> = {
+  s_stormwind: "capital_human", s_ironforge: "capital_dwarf", s_orgrimmar: "capital_orc", s_thunder_bluff: "capital_tauren",
+  s_undercity: "capital_undead", s_silvermoon_city: "capital_bloodelf", s_darnassus: "capital_nightelf", s_the_exodar: "capital_draenei",
+};
 
 /**
  * The world map's markers, in the manner of a Stellaris galaxy map: a small dot for every place,
@@ -254,6 +261,16 @@ export function MapMarkers({ data, state, engine, visible, onOutpost }: Props) {
       ctx.fillStyle = "rgba(6,10,16,0.85)"; ctx.fill();
       ctx.beginPath(); ctx.arc(p.at[0], p.at[1], r, 0, 7);
       ctx.fillStyle = color; ctx.fill();
+    }
+
+    // The painted places themselves, under every name: capitals from afar, the rest once close.
+    for (const p of shown) {
+      const capital = p.s.kind === "capital";
+      if (!capital && (!p.known || zoom < 0.9)) continue;
+      const picture = mapSymbol(capital ? CAPITAL_ART[p.s.id] ?? "capital_free" : p.s.kind);
+      if (!picture) continue;
+      const side = capital ? THREE.MathUtils.clamp(zoom * 70, 30, 88) : THREE.MathUtils.clamp(zoom * 26, 22, 46);
+      ctx.drawImage(picture, p.at[0] - side / 2, p.at[1] - side * 0.72, side, side);
     }
 
     for (const p of shown) {
