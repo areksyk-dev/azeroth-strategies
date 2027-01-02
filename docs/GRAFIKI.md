@@ -50,7 +50,7 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 
 | Zrobione | Lista | Obrazów do wygenerowania | Co zawiera |
 |---|---|---|---|
-| [ ] | [Sceny rajdów](grafiki/12-sceny-rajdow.md) | 10 obrazów | |
+| [x] | [Sceny rajdów](grafiki/12-sceny-rajdow.md) | 10 obrazów | |
 | [ ] | [Lochy](grafiki/13-lochy.md) | 10 arkuszy | 84 lochy |
 | [ ] | [Herby i władcy](grafiki/18-frakcje.md) | 2 arkusze | 13 państw |
 | [ ] | [Klasy drużyn](grafiki/14-klasy-druzyn.md) | 2 arkusze | 9 klas, 16 specjalizacji |
