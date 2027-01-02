@@ -11,6 +11,8 @@ import { oddsWord } from "../WildsPanel";
 import { companies, days, daysLeft, giftLines, KIND_ICONS, knownPower, manpower, runStatus } from "./raidText";
 import { LOOKS, RaidScene } from "./RaidScene";
 import "./raids.css";
+import { Picture } from "../Picture";
+import { iconPicture } from "../../art/sheetArt";
 
 type Send = (c: Command) => void;
 
@@ -47,7 +49,7 @@ export function RaidPanel({ data, engine, initial, onCommand, onClose, onFocusCi
             const st = raidState(engine, r);
             return (
               <button key={r.id} type="button" className={`raid-tab ${st.tone}`} aria-pressed={!vault && r.id === raid.id} onClick={() => { setId(r.id); setVault(false); }} style={{ "--raid-glow": LOOKS[r.theme].glow } as React.CSSProperties}>
-                <RaidScene theme={r.theme} still /><span><b>{r.name}</b><small>{engine.cityById.get(r.city)?.name} · ⚔ {formatPower(r.power)}</small><small className="raid-state">{st.word}</small></span>
+                <RaidScene theme={r.theme} raid={r.id} still /><span><b>{r.name}</b><small>{engine.cityById.get(r.city)?.name} · ⚔ {formatPower(r.power)}</small><small className="raid-state">{st.word}</small></span>
               </button>
             );
           })}
@@ -96,6 +98,8 @@ function ArtifactChip({ data, engine, artifact: a }: { data: GameData; engine: E
 
 /** A small cut gem or seal, drawn from the artifact's id, so that each has a shape and a colour of its own. */
 export function Relic({ id, size = 34 }: { id: Id; size?: number }) {
+  const painted = iconPicture(id);
+  if (painted) return <img className="raid-relic" src={painted} width={size} height={size} alt="" loading="lazy" />;
   let h = 7;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const n = 5 + (h % 5), hue = (h >> 4) % 360, r2 = 7 + ((h >> 9) % 7);
@@ -136,7 +140,7 @@ function Descent({ engine, raid, run }: { engine: Engine; raid: RaidDef; run?: R
   const shown = open === undefined ? undefined : raid.bosses[open];
   return (
     <div className="raid-stage">
-      <RaidScene theme={raid.theme} depth={boss / raid.bosses.length} />
+      <RaidScene theme={raid.theme} raid={raid.id} depth={boss / raid.bosses.length} />
       <header className="raid-title"><h3>{raid.name}</h3><p>{raid.tagline}</p>{run && <span>{RAID_DIFFICULTIES[run.difficulty]} · {runStatus(engine, run)}</span>}</header>
       <svg className="raid-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d={line(all)} className="ahead" /><path d={line(all.slice(0, boss + 1))} className="walked" />
@@ -148,7 +152,7 @@ function Descent({ engine, raid, run }: { engine: Engine; raid: RaidDef; run?: R
           return (
             <li key={b.id} className={`${state}${last ? " last" : ""}${at[i][1] > 52 ? " low" : ""}`} style={{ left: `${at[i][0]}%`, top: `${at[i][1]}%` }}>
               <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? undefined : i)} title={b.name}>
-                <span className="raid-medal"><Icon name={KIND_ICONS[b.kind]} size={last ? 30 : 23} /></span>
+                <span className="raid-medal"><Picture id={b.id} size={last ? 64 : 48}><Icon name={KIND_ICONS[b.kind]} size={last ? 30 : 23} /></Picture></span>
                 <b>{b.name}</b>
                 <small>{state === "dead" ? "pokonany" : power !== undefined ? `⚔ ${formatPower(power)}` : "moc nieznana"}</small>
               </button>
@@ -316,7 +320,7 @@ function Vault({ data, engine, onCommand }: { data: GameData; engine: Engine; on
           const boss = raids.byId.get(def.raid)?.bosses.find((b) => b.id === def.boss);
           return (
             <article key={t.id} className={`raid-trophy${t.shown ? " shown" : ""}`}>
-              <span className="raid-medal"><Icon name={KIND_ICONS[boss?.kind ?? "beast"]} size={26} /></span>
+              <span className="raid-medal"><Picture id={t.id} size={48}><Icon name={KIND_ICONS[boss?.kind ?? "beast"]} size={26} /></Picture></span>
               <h4>{def.name}{t.heroic && <em>Heroic</em>}</h4><small>{boss?.name}</small><p>{def.text}</p>
               <ul>{giftLines(data.content, def, t.heroic ? HEROIC : 1).map((l) => <li key={l}>{l}</li>)}</ul>
               <button type="button" className="delve-small" disabled={!t.shown && shown >= room} onClick={() => onCommand({ type: "showTrophy", faction: me, trophy: t.id, shown: !t.shown })}>{t.shown ? "Zdejmij z wystawy" : "Wystaw"}</button>

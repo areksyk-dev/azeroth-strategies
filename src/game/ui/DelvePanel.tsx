@@ -11,6 +11,7 @@ import { RailWindow } from "./window/Window";
 import { HeroPortrait } from "./Portraits";
 import { chanceWord, StoryWindow } from "./StoryWindow";
 import "./delve-panel.css";
+import { Picture } from "./Picture";
 
 type Send = (c: Command) => void;
 type DelveView = "parties" | "dungeons" | "armoury" | "hire";
@@ -171,7 +172,7 @@ function HeroTile({ engine, hero, onOpen, children }: { engine: Engine; hero: He
         {SLOTS.map((s) => {
           const item = engine.delves.itemById.get(hero.gear[s] ?? "");
           return <span key={s} className={item ? `gear-slot ${item.rarity}` : "gear-slot none"} title={item ? `${SLOT_NAMES[s]}: ${item.name} (${statLine(item.stats)})` : `${SLOT_NAMES[s]}: puste`}>
-            <Icon name={SLOT_ICONS[s]} size={13} flat color={item ? RARITY_COLORS[item.rarity] : EMPTY} />
+            <Picture id={item?.id ?? ""} size={18}><Icon name={SLOT_ICONS[s]} size={13} flat color={item ? RARITY_COLORS[item.rarity] : EMPTY} /></Picture>
           </span>;
         })}
       </div>
@@ -264,7 +265,7 @@ function HeroSheet({ engine, hero, onCommand, onBack }: { engine: Engine; hero: 
           {SLOTS.map((s) => {
             const item = engine.delves.itemById.get(hero.gear[s] ?? "");
             return <button key={s} type="button" aria-pressed={slot === s} className={`delve-slot ${item?.rarity ?? "none"}`} onClick={() => setSlot(s)}>
-              <span className={`gear-slot ${item?.rarity ?? "none"}`}><Icon name={SLOT_ICONS[s]} size={22} color={item ? RARITY_COLORS[item.rarity] : EMPTY} /></span>
+              <span className={`gear-slot ${item?.rarity ?? "none"}`}><Picture id={item?.id ?? ""} size={40}><Icon name={SLOT_ICONS[s]} size={22} color={item ? RARITY_COLORS[item.rarity] : EMPTY} /></Picture></span>
               <span><small>{SLOT_NAMES[s]}{betterSpare(engine, hero, s) ? " · jest lepsze" : ""}</small><b>{item?.name ?? "puste"}</b></span>
             </button>;
           })}
@@ -285,7 +286,7 @@ function ItemCard({ item, compare, note, children }: { item: GearDef; compare?: 
   const stats = STATS.filter((s) => item.stats[s] || compare?.stats[s]);
   return (
     <article className={`parchment delve-item ${item.rarity}`}>
-      <span className={`gear-slot ${item.rarity}`}><Icon name={SLOT_ICONS[item.slot]} size={24} color={RARITY_COLORS[item.rarity]} /></span>
+      <span className={`gear-slot ${item.rarity}`}><Picture id={item.id} size={56}><Icon name={SLOT_ICONS[item.slot]} size={24} color={RARITY_COLORS[item.rarity]} /></Picture></span>
       <div>
         <b>{item.name}</b>
         <small>{RARITY_NAMES[item.rarity]} · poziom {item.level} · {SLOT_NAMES[item.slot].toLowerCase()}, {ROLE_NAMES[item.role]}{note ? ` · ${note}` : ""}</small>

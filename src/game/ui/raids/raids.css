@@ -15,7 +15,11 @@
 .raid-vault-tab { align-items: center; gap: 9px; min-height: 50px; background: linear-gradient(90deg, #4a3217, #21170f); }
 
 .raid-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.raid-scene svg { display: block; width: 100%; height: 100%; }
+.raid-scene svg, .raid-painting { display: block; width: 100%; height: 100%; }
+.raid-painting { object-fit: cover; }
+.raid-dusk { position: absolute; inset: 0; background: #000; }
+.raid-medal { overflow: hidden; }
+.raid-medal .sheet-picture { width: 100%; height: 100%; object-fit: cover; }
 .raid-light { animation: raid-breathe 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes raid-breathe { 50% { opacity: .65; transform: scale(1.06); } }
 .raid-sparks i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--raid-glow); box-shadow: 0 0 8px 2px var(--raid-glow); opacity: 0; animation: raid-rise 9s linear infinite; }

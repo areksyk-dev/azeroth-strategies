@@ -10,6 +10,7 @@ import { awaitsPlayer, companies, giftLines, KIND_ICONS, knownPower, manpower, r
 import { Bar, Relic, Twice } from "./RaidPanel";
 import { LOOKS, RaidScene } from "./RaidScene";
 import "./raids.css";
+import { Picture } from "../Picture";
 
 type Send = (c: Command) => void;
 
@@ -35,7 +36,7 @@ export function RaidWatch({ engine, onCommand, onOpen }: { engine: Engine; onCom
         const foe = knownPower(engine, run), cmd = { faction: me, raid: raid.id };
         return (
           <section key={raid.id} style={{ "--raid-glow": LOOKS[raid.theme].glow } as React.CSSProperties}>
-            <button type="button" className="raid-watch-head" onClick={() => onOpen(raid.id)} title="Otwórz okno rajdu"><RaidScene theme={raid.theme} still /><b>{raid.name}</b><small>{RAID_DIFFICULTIES[run.difficulty]}</small></button>
+            <button type="button" className="raid-watch-head" onClick={() => onOpen(raid.id)} title="Otwórz okno rajdu"><RaidScene theme={raid.theme} raid={raid.id} still /><b>{raid.name}</b><small>{RAID_DIFFICULTIES[run.difficulty]}</small></button>
             <div className="raid-pips" role="img" aria-label={`Pokonani bossowie: ${run.boss} z ${raid.bosses.length}`}>{raid.bosses.map((b, i) => <i key={b.id} className={i < run.boss ? "dead" : i === run.boss ? "next" : ""} />)}</div>
             <p>{runStatus(engine, run)}</p>
             <div className="raid-watch-row"><span>⚔ {formatPower(engine.raids.power(run))}</span><span>{run.boss < raid.bosses.length ? foe === undefined ? "boss: moc nieznana" : `boss: ⚔ ${formatPower(foe)}` : ""}</span></div>
@@ -58,7 +59,7 @@ export function RaidCallWindow({ data, engine, run, onCommand, onLater, onBattle
   const me = engine.state.player, raid = engine.raids.byId.get(run.raid)!;
   const seen = () => onCommand({ type: "raidSeen", faction: me, raid: raid.id });
   if (run.report) return <Report data={data} engine={engine} run={run} onSeen={seen} onBattle={onBattle} />;
-  const picture = <RaidScene theme={raid.theme} depth={run.boss / raid.bosses.length} />;
+  const picture = <RaidScene theme={raid.theme} raid={raid.id} depth={run.boss / raid.bosses.length} />;
   const meta = `${raid.name} · ${RAID_DIFFICULTIES[run.difficulty]} · droga do: ${raid.bosses[run.boss]?.name ?? "wyjścia"}`;
   if (run.answer) return <StoryWindow title={run.answer.title} meta={meta} picture={picture} text="" result={run.answer} options={[{ key: "on", label: "Idziemy dalej", onChoose: seen }]} />;
   const w = engine.raids.waiting(me, raid.id);
@@ -77,12 +78,12 @@ function Report({ data, engine, run, onSeen, onBattle }: { data: GameData; engin
   return (
     <div className="story-wrap">
       <section className={`raid-report wframe ${r.won ? "won" : "lost"}${r.cleared ? " cleared" : ""}`} role="dialog" aria-label={title} style={{ "--raid-glow": LOOKS[raid.theme].glow } as React.CSSProperties}>
-        <div className="raid-report-top"><RaidScene theme={raid.theme} depth={run.boss / raid.bosses.length} />
-          <span className="raid-medal big"><Icon name={KIND_ICONS[boss.kind]} size={54} /></span><h2>{title}</h2><p>{r.cleared ? raid.tagline : `boss ${r.boss + 1} z ${raid.bosses.length}`}</p></div>
+        <div className="raid-report-top"><RaidScene theme={raid.theme} raid={raid.id} depth={run.boss / raid.bosses.length} />
+          <span className="raid-medal big"><Picture id={boss.id} size={104}><Icon name={KIND_ICONS[boss.kind]} size={54} /></Picture></span><h2>{title}</h2><p>{r.cleared ? raid.tagline : `boss ${r.boss + 1} z ${raid.bosses.length}`}</p></div>
         <div className="raid-report-body">
           <p className="raid-fall">{r.won ? boss.fall : run.phase === "out" ? "Z tej armii nikt nie wrócił. Droga, którą otworzyła, zostaje otwarta, dopóki rajd się nie odnowi." : "Cofamy się pod drzwi. Możemy odpocząć, wezwać posiłki, spróbować jeszcze raz albo zawrócić."}</p>
           {artifact && <div className="raid-prize"><Relic id={artifact.id} size={92} /><div><small>Artefakt</small><b>{artifact.name}</b><p>{artifact.text}</p><p className="tiny">{artifact.active.name}: {giftLines(data.content, artifact.active, mul).join(", ")}</p></div></div>}
-          {trophy && <div className="raid-prize"><span className="raid-medal"><Icon name={KIND_ICONS[boss.kind]} size={34} /></span><div><small>Trofeum: {engine.raids.gallery(engine.state.player)?.name}</small><b>{trophy.name}</b><p>{trophy.text}</p><p className="tiny">{giftLines(data.content, trophy, mul).join(", ")}</p></div></div>}
+          {trophy && <div className="raid-prize"><span className="raid-medal"><Picture id={trophy.id} size={52}><Icon name={KIND_ICONS[boss.kind]} size={34} /></Picture></span><div><small>Trofeum: {engine.raids.gallery(engine.state.player)?.name}</small><b>{trophy.name}</b><p>{trophy.text}</p><p className="tiny">{giftLines(data.content, trophy, mul).join(", ")}</p></div></div>}
           <ul>{r.lines.map((l, i) => <li key={i} className={l.startsWith("-") ? "neg" : ""}>{l}</li>)}</ul>
           {r.won && !r.cleared && next && <p className="raid-next">Przed nami: <b>{next.name}</b>. Nikt nie wie, jak jest silny.</p>}
         </div>
