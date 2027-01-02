@@ -44,7 +44,7 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 | [x] | [Artefakty rajdowe](grafiki/4-artefakty-rajdowe.md) | 6 arkuszy | |
 | [x] | [Przedmioty unikalne](grafiki/2-przedmioty-unikalne.md) | 21 arkuszy | |
 | [x] | [Trofea rajdowe](grafiki/5-trofea-rajdowe.md) | 4 arkusze | |
-| [ ] | [Bossowie na mapie](grafiki/9-bossowie-na-mapie.md) | 33 arkusze | 18 z 33 arkuszy gotowych, następny boss-19.png |
+| [x] | [Bossowie na mapie](grafiki/9-bossowie-na-mapie.md) | 33 arkusze | 33 arkusze, z pominięciem pól orków i taurenów |
 
 ## C. Nowe: w grze nie ma na nie jeszcze miejsca
 
