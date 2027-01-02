@@ -1,4 +1,5 @@
 import type { Equipment, EquippedKit } from "../data/armory";
+import { drawRealms, nameRealms } from "../data/governments";
 import { strengthHidden } from "../data/spoils";
 import { checkKit, copyEquipment, equippedCompany, kitSummary } from "./armory";
 import type { FactionDef, BuildingDef, BuildingLevelDef, CompanyDef, ContentDef, GameData, Id, PointOfInterestDef, ResourceBag, ScenarioDef, SettlementDef, WorldDef } from "../data/types";
@@ -290,6 +291,7 @@ export class Engine {
     this.world = data.world;
     this.content = data.content;
     this.scenario = data.scenario;
+    nameRealms(data.scenario, state.factions);
     this.research = new ResearchSystem(data.content.research, data.scenario.seed, data.content, (faction) => raceOfFaction(data.content, data.scenario, faction));
     this.companyById = new Map([...DEFAULT_ENCLAVES.companies, ...(data.content.companies ?? [])].map((company) => [company.id, company]));
     this.state = state;
@@ -326,6 +328,16 @@ export class Engine {
   static newGame(data: GameData, seed = data.scenario.seed): Engine {
     const engine = new Engine(data, createInitialState(data.world, data.content, data.scenario));
     engine.spoils.scatter(seed);
+    const governments = data.content.governments;
+    if (data.scenario.realmNames && governments) {
+      let n = seed >>> 0;
+      const random = () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+      for (const [id, realm] of Object.entries(drawRealms(governments, data.scenario, random))) {
+        const f = engine.state.factions[id];
+        if (f) f.realm = realm;
+      }
+      nameRealms(data.scenario, engine.state.factions);
+    }
     // Old enemies and allies know each other from the first day.
     if (data.content.diplomacy?.start) void engine.diplomacy.state;
     return engine;
@@ -339,7 +351,16 @@ export class Engine {
     // Raid gifts name buildings by their shared role ("barracks"), whatever each race calls its own.
     const gift = target.startsWith("output:") ? `output:${this.races.role(target.slice(7))}` : target;
     return this.research.bonus(state, target) + this.races.bonus(faction, target) + this.raids.bonus(state, gift)
-      + (this.diplomacy?.senate.bonus(faction, target) ?? 0);
+      + (this.diplomacy?.senate.bonus(faction, target) ?? 0) + this.governmentBonus(faction, target);
+  }
+
+  government(faction: Id) {
+    const id = this.state.factions[faction]?.realm?.government;
+    return id ? this.content.governments?.governments.find((g) => g.id === id) : undefined;
+  }
+
+  private governmentBonus(faction: Id, target: BonusTarget) {
+    return this.government(faction)?.bonuses.reduce((sum, b) => sum + (b.target === target ? b.amount : 0), 0) ?? 0;
   }
 
   scoutNames(faction: Id): string[] {

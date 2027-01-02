@@ -108,6 +108,8 @@ export interface Unit {
 }
 
 export interface FactionState {
+  /** Government and drawn name, in campaigns that have them. */
+  realm?: import("../data/governments").RealmName;
   id: Id;
   /** Capital subregion of this campaign: the start chosen or drawn, or the old capital in saves older than the sleeping powers. */
   capital?: Id;

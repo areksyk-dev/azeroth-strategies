@@ -101,7 +101,7 @@
 }
 
 .game .emblem { min-width: 0; }
-.game .emblem-name { min-width: 0; max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
+.game .emblem-name { min-width: 0; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
 
 .game .resources {
   display: flex;
