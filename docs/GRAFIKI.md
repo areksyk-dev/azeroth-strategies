@@ -1,6 +1,6 @@
 # Lista grafik do wygenerowania
 
-Stan gry z 2026-12-28. Gra działa bez tych obrazów: pokazuje rysowane zastępniki, ikony albo nic. Razem 635 obrazów do wygenerowania (374 w części A, 100 w B, 161 w C).
+Gra korzysta z zastępników tam, gdzie brakuje grafik. Liczby w tabelach oznaczają rozmiar całego zestawu.
 
 ## Instrukcja dla ChatGPT
 
@@ -17,14 +17,21 @@ Obrazy ras mają nazwy `.webp` (może być też `.png` lub `.jpg` o tej samej na
 
 | Zrobione | Lista | Obrazów | Folder |
 |---|---|---|---|
+<<<<<<< Updated upstream
 | [ ] | [Posterunki i platformy obronne](grafiki/24-posterunki.md) — **zrób teraz** | 13 | `src/game/art/shared/outpost/` |
 | [ ] | [Panel osady: dzielnica handlowa](grafiki/25-panel-osady.md) — **zrób teraz** | 7 | `src/game/art/shared/buildings/`, `troll/`, `gnome/` |
 | [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 114 | `src/game/art/dwarf/` |
 | [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 113 | `src/game/art/orc/` |
 | [ ] | [Taureni](grafiki/rasa-taureni.md) | 112 | `src/game/art/tauren/` |
-| [ ] | [Ludzie (nowe rzeczy)](grafiki/rasa-ludzie.md) | 15 | `src/game/art/human/` |
+=======
+| [x] | [Posterunki i platformy obronne](grafiki/24-posterunki.md) | 13 | `src/game/art/shared/outpost/` |
+| [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 113 | `src/game/art/dwarf/` |
+| [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 112 | `src/game/art/orc/` |
+| [ ] | [Taureni](grafiki/rasa-taureni.md) | 111 | `src/game/art/tauren/` |
+>>>>>>> Stashed changes
+| [x] | [Ludzie (nowe rzeczy)](grafiki/rasa-ludzie.md) | 15 | `src/game/art/human/` |
 
-Krasnoludy (18/113) — gotowe wszystkie sceny i 15 kompanii. Następne są portrety bohaterów.
+Krasnoludy (113/114) — brakuje dw_district_trade.webp. Karty blackpowder, hook_bayonet i breech_loader mają symbole gildii.
 
 W każdej liście zacznij od scen, potem kompanie, bohaterowie, dzielnice i reszta.
 
@@ -34,17 +41,17 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 
 | Zrobione | Lista | Obrazów do wygenerowania | Co zawiera |
 |---|---|---|---|
-| [ ] | [Ikony na mapie](grafiki/10-ikony-na-mapie.md) | 4 arkusze | znaczki, surowce, osady, stolice |
-| [ ] | [Przedmioty podstawowe](grafiki/1-przedmioty-podstawowe.md) | 5 arkuszy | 72 ikony |
-| [ ] | [Mniejsi przeciwnicy](grafiki/8-mniejsi-przeciwnicy.md) | 3 arkusze | 43 grupy |
-| [ ] | [Przeciwnicy dodatkowi](grafiki/11-brakujacy-przeciwnicy.md) | 1 arkusz | 12 grup |
-| [ ] | [Bossowie rajdowi](grafiki/6-bossowie-rajdowi.md) | 8 arkuszy | |
-| [ ] | [Pradawni i władcy](grafiki/7-pradawni-i-wladcy.md) | 6 arkuszy | |
-| [ ] | [Relikty](grafiki/3-relikty.md) | 9 arkuszy | |
-| [ ] | [Artefakty rajdowe](grafiki/4-artefakty-rajdowe.md) | 6 arkuszy | |
-| [ ] | [Przedmioty unikalne](grafiki/2-przedmioty-unikalne.md) | 21 arkuszy | |
-| [ ] | [Trofea rajdowe](grafiki/5-trofea-rajdowe.md) | 4 arkusze | |
-| [ ] | [Bossowie na mapie](grafiki/9-bossowie-na-mapie.md) | 33 arkusze | 524 stworzenia, można na raty |
+| [x] | [Ikony na mapie](grafiki/10-ikony-na-mapie.md) | 4 arkusze | znaczki, surowce, osady, stolice |
+| [x] | [Przedmioty podstawowe](grafiki/1-przedmioty-podstawowe.md) | 5 arkuszy | 72 ikony |
+| [x] | [Mniejsi przeciwnicy](grafiki/8-mniejsi-przeciwnicy.md) | 3 arkusze | 43 grupy |
+| [x] | [Przeciwnicy dodatkowi](grafiki/11-brakujacy-przeciwnicy.md) | 1 arkusz | 12 grup |
+| [x] | [Bossowie rajdowi](grafiki/6-bossowie-rajdowi.md) | 8 arkuszy | |
+| [x] | [Pradawni i władcy](grafiki/7-pradawni-i-wladcy.md) | 6 arkuszy | |
+| [x] | [Relikty](grafiki/3-relikty.md) | 9 arkuszy | |
+| [x] | [Artefakty rajdowe](grafiki/4-artefakty-rajdowe.md) | 6 arkuszy | |
+| [x] | [Przedmioty unikalne](grafiki/2-przedmioty-unikalne.md) | 21 arkuszy | |
+| [x] | [Trofea rajdowe](grafiki/5-trofea-rajdowe.md) | 4 arkusze | |
+| [ ] | [Bossowie na mapie](grafiki/9-bossowie-na-mapie.md) | 33 arkusze | 14 z 33 arkuszy gotowych, następny boss-15.png |
 
 ## C. Nowe: w grze nie ma na nie jeszcze miejsca
 
@@ -61,7 +68,7 @@ Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-n
 | [x] | [Elementy map 2D](grafiki/20-elementy-map.md) | 69 obrazów | 548 elementów map (domy, drzewa, płoty, stragany, farmy, pola, detale) i 16 tekstur ziemi |
 | [ ] | [Poprawki elementów map](grafiki/21-poprawki-map.md) | 16 poprawek i 3 nowe arkusze | **Do zrobienia teraz:** budynki widziane z boku, płoty i bramy, łączona zabudowa i skromne chaty |
 | [ ] | [Style krain i ikoniczne miejsca](grafiki/22-krainy-i-ikony.md) | 4 arkusze i 27 budowli | Elwynn, Westfall, Duskwood; po poprawkach z listy 21 |
-| [ ] | [Żołnierze, przeciwnicy i potwory w bitwie](grafiki/23-zolnierze.md) — **potwory: zrób teraz** | 64 arkusze | zostało 38 rodzajów potworów |
+| [x] | [Żołnierze, przeciwnicy i potwory w bitwie](grafiki/23-zolnierze.md) | 64 arkusze | komplet 64 arkuszy |
 
 ## D. Czego nie generować w ChatGPT z tej listy
 
