@@ -17,18 +17,11 @@ Obrazy ras mają nazwy `.webp` (może być też `.png` lub `.jpg` o tej samej na
 
 | Zrobione | Lista | Obrazów | Folder |
 |---|---|---|---|
-<<<<<<< Updated upstream
-| [ ] | [Posterunki i platformy obronne](grafiki/24-posterunki.md) — **zrób teraz** | 13 | `src/game/art/shared/outpost/` |
+| [x] | [Posterunki i platformy obronne](grafiki/24-posterunki.md) | 13 | `src/game/art/shared/outpost/` |
 | [ ] | [Panel osady: dzielnica handlowa](grafiki/25-panel-osady.md) — **zrób teraz** | 7 | `src/game/art/shared/buildings/`, `troll/`, `gnome/` |
 | [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 114 | `src/game/art/dwarf/` |
 | [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 113 | `src/game/art/orc/` |
 | [ ] | [Taureni](grafiki/rasa-taureni.md) | 112 | `src/game/art/tauren/` |
-=======
-| [x] | [Posterunki i platformy obronne](grafiki/24-posterunki.md) | 13 | `src/game/art/shared/outpost/` |
-| [ ] | [Krasnoludy](grafiki/rasa-krasnoludy.md) | 113 | `src/game/art/dwarf/` |
-| [ ] | [Orkowie](grafiki/rasa-orkowie.md) | 112 | `src/game/art/orc/` |
-| [ ] | [Taureni](grafiki/rasa-taureni.md) | 111 | `src/game/art/tauren/` |
->>>>>>> Stashed changes
 | [x] | [Ludzie (nowe rzeczy)](grafiki/rasa-ludzie.md) | 15 | `src/game/art/human/` |
 
 Krasnoludy (113/114) — brakuje dw_district_trade.webp. Karty blackpowder, hook_bayonet i breech_loader mają symbole gildii.
