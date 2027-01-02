@@ -227,8 +227,9 @@ describe("Deadwind Pass", () => {
     expect(regions.every((region) => region.terrain === "barren")).toBe(true);
     const places = world.settlements.filter((place) => regions.some((region) => region.id === place.region));
     const graph = new CityGraph(world, content);
-    const route = ["s_ashen_ridge", "s_deadwind_crossroads", "s_karazhan_gate", "s_karazhan"];
-    expect(graph.path(route[0], route[3])?.cities).toEqual(route);
+    // The pass road runs over the ground of Beggar's Gallows, so the way leads through it.
+    const route = ["s_ashen_ridge", "s_deadwind_crossroads", "s_beggars_gallows", "s_karazhan_gate", "s_karazhan"];
+    expect(graph.path(route[0], route[4])?.cities).toEqual(route);
     expect(graph.neighbours(route[0]).find((edge) => edge.to === route[1])?.kind).toBe("pass");
     for (const place of places) {
       expect(graph.path("s_ashen_ridge", place.id), place.name).not.toBeNull();
@@ -236,7 +237,7 @@ describe("Deadwind Pass", () => {
     }
     const points = content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city));
     expect(points).toHaveLength(5);
-    expect(points).toContainEqual(expect.objectContaining({ id: "deadwind_karazhan_archive", city: route[3] }));
+    expect(points).toContainEqual(expect.objectContaining({ id: "deadwind_karazhan_archive", city: route[4] }));
   });
 });
 
@@ -281,9 +282,8 @@ describe("Redridge Mountains", () => {
     const graph = new CityGraph(world, content);
     for (const place of places) {
       expect(pointInRing(place.pos, lake.points), place.name).toBe(false);
-      // Three Corners also has the lane from Ridgepoint Tower; everything else is reached past the crossroads.
-      expect(graph.path("s_eastvale_logging_camp", place.id)?.cities[1], place.name)
-        .toBe(place.id === "s_three_corners" ? "s_ridgepoint_tower" : "s_lakeshire_crossroads");
+      // The east road forks on Ridgepoint Tower's ground: every way into Redridge leads past the tower.
+      expect(graph.path("s_eastvale_logging_camp", place.id)?.cities[1], place.name).toBe("s_ridgepoint_tower");
       if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
     }
     expect(graph.neighbours("s_everstill_landing").find((edge) => edge.to === "s_the_harborage")?.kind).toBe("pass");
@@ -357,7 +357,9 @@ describe("Blasted Lands", () => {
       expect(graph.path("s_the_vice", place.id), place.name).not.toBeNull();
       if (place.kind === "crossroads") expect(graph.neighbours(place.id).length).toBeGreaterThanOrEqual(3);
     }
-    expect(graph.neighbours("s_dark_portal").map((edge) => edge.to)).toEqual(expect.arrayContaining(["s_portal_crossroads", "s_red_reaches"]));
+    expect(graph.neighbours("s_dark_portal").map((edge) => edge.to)).toEqual(expect.arrayContaining(["s_portal_crossroads", "s_maldraz_shore"]));
+    // The road to the Red Reaches crosses other subregions, so it goes through their places.
+    expect(graph.path("s_dark_portal", "s_red_reaches")?.cities).toEqual(["s_dark_portal", "s_maldraz_shore", "s_felstorm_point", "s_red_reaches"]);
     expect(content.pointsOfInterest?.filter((point) => places.some((place) => place.id === point.city))).toHaveLength(7);
   });
 });

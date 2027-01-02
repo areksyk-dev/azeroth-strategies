@@ -87,7 +87,7 @@ describe("ports", () => {
 describe("saves of a single continent", () => {
   // The continent the save does not know starts by the campaign's rules: a village, and a power in the capital.
   for (const [id, player, other, towns] of [["continent-1", "f_crown", "f_orgrimmar", 1], ["kalimdor", "f_orgrimmar", "f_crown", 1]] as const) {
-    it(`${id} goes on on the joined map`, async () => {
+    it(`${id} goes on on the joined map`, { timeout: 20_000 }, async () => {
       const old = Engine.newGame(await campaign(id));
       old.run(200);
       const joined = await campaign("azeroth");

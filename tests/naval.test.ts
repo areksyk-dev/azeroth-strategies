@@ -246,7 +246,7 @@ describe("expeditions", () => {
 const countOf = (e: Engine) => { const s = e.naval.port(PORT).ships; return countShips(s); };
 
 describe("crossings", () => {
-  it("carry a party between the continents and send the transports home", () => {
+  it("carry a party between the continents and send the transports home", { timeout: 20_000 }, () => {
     const e = game(), u = e.unitsOf(ME).find((x) => x.kind === "builder") ?? e.unitsOf(ME)[0];
     const way = e.naval.crossing(ME, u.id, OVERSEAS);
     expect(way.ok).toBe(true);

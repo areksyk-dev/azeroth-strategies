@@ -1,21 +1,35 @@
 import type { ContentDef, Id, RegionDef, RoadDef, Vec2, WorldDef } from "../data/types";
-import { bbox, edgeKey, edgeOwners, pointInRegion, regionLabelPoint, regionRings } from "./geometry";
+import { bbox, edgeKey, edgeOwners, pointInRing, regionLabelPoint, regionRings } from "./geometry";
 
-/** Fast region lookup by point (bounding boxes first). */
+/** Fast region lookup by point (map squares, then bounding boxes). */
 export class RegionLocator {
-  private items: { r: RegionDef; box: [number, number, number, number] }[];
-  constructor(private world: WorldDef) {
-    this.items = world.regions.map((r) => ({ r, box: bbox(regionRings(world, r).flat()) }));
+  private squares = new Map<number, { r: RegionDef; rings: Vec2[][]; box: [number, number, number, number] }[]>();
+  private rings = new Map<RegionDef, Vec2[][]>();
+  constructor(world: WorldDef) {
+    for (const r of world.regions) {
+      const rings = regionRings(world, r), box = bbox(rings.flat());
+      this.rings.set(r, rings);
+      for (let x = Math.floor(box[0] / SQUARE); x <= Math.floor(box[2] / SQUARE); x++)
+        for (let y = Math.floor(box[1] / SQUARE); y <= Math.floor(box[3] / SQUARE); y++) {
+          const key = x * 65536 + y;
+          (this.squares.get(key) ?? this.squares.set(key, []).get(key)!).push({ r, rings, box });
+        }
+    }
   }
-  at(p: Vec2): RegionDef | undefined {
-    for (let i = this.items.length - 1; i >= 0; i--) {
-      const { r, box } = this.items[i];
+  /** `last` is tried first: neighbouring points mostly share a subregion. */
+  at(p: Vec2, last?: RegionDef): RegionDef | undefined {
+    if (last && this.rings.get(last)?.some((ring) => pointInRing(p, ring))) return last;
+    const items = this.squares.get(Math.floor(p[0] / SQUARE) * 65536 + Math.floor(p[1] / SQUARE)) ?? [];
+    for (let i = items.length - 1; i >= 0; i--) {
+      const { r, rings, box } = items[i];
       if (p[0] < box[0] || p[0] > box[2] || p[1] < box[1] || p[1] > box[3]) continue;
-      if (pointInRegion(this.world, r, p)) return r;
+      if (rings.some((ring) => pointInRing(p, ring))) return r;
     }
     return undefined;
   }
 }
+
+const SQUARE = 128;
 
 export function polylineLength(pts: Vec2[]): number {
   let s = 0;

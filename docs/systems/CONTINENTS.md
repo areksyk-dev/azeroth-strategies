@@ -20,6 +20,10 @@ Porty morskie i ich wielkość są w `public/data/content/naval.json` (`harbors`
 - Stolice mają stałe id (rasy i budynki miast mogą się na nich opierać): `s_stormwind`, `s_ironforge`, `s_undercity`, `s_silvermoon_city`, `s_orgrimmar`, `s_thunder_bluff`, `s_darnassus`, `s_the_exodar`.
 - Nowe tereny: śnieg, pustynia, sawanna, ziemie skażone zarazą, zaczarowany las.
 
+## Granice i drogi
+- Dwa miejsca są sąsiadami tylko wtedy, gdy droga między nimi biegnie po ich własnej ziemi. Jeśli wchodzi na cudzy podregion (rozwidlenie albo przejazd obok), trasa prowadzi przez tamto miejsce (`CityGraph`). Szlaki morskie zostają tak, jak są narysowane.
+- Granice układa `npx tsx scripts/reshape-borders.ts`: przy drogach i miejscach ziemia idzie do najbliższego odcinka drogi, dalej od nich zostaje po staremu, wybrzeże się nie zmienia. **Po dodaniu dróg albo miejsc uruchom skrypt ponownie.**
+
 ## Gęstość
 Każda kraina jest tak gęsta jak Elwynn (40) i Duskwood (30): zwykle 24–65 podregionów, mniej tylko na małych wyspach, w Gilneas City i na przełęczy Deadwind. Drugi podział zrobił `scripts/densify.ts` z arkuszy `scripts/zones/dense/*.txt` (nazwa, rodzaj, położenie, teren, opis). Stare miejsca zachowały id, położenie, id podregionu i potwory, więc scenariusze, porty i zapisy działają dalej; nowe miejsca w starym zapisie są niczyje.
 
