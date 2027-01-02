@@ -1,5 +1,6 @@
 {
  "rules": {
+  "firstContact": { "need": 100, "perEnvoy": 12, "hostileInfluence": 20 },
   "trustCapBase": 20,
   "trustDecay": 1,
   "reputationStart": 50,
@@ -1409,6 +1410,8 @@
   ]
  },
  "modifiers": {
+  "warmGreeting": { "name": "Serdeczne powitanie", "value": 20, "months": 60 },
+  "coldGreeting": { "name": "Wrogie powitanie", "value": -20, "months": 60 },
   "tradesWithEnemy": {
    "name": "Handlują z naszym wrogiem",
    "value": -10,

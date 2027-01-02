@@ -211,6 +211,8 @@ export interface DiplomacyRules {
   infamyDecayPeace: number;
   infamyDecayWar: number;
   envoys: number;
+  /** Campaigns that begin among strangers: progress a contact needs, what one diplomat adds a month, and what a cold greeting earns at home. */
+  firstContact: { need: number; perEnvoy: number; hostileInfluence: number };
   envoyOpinionStep: number;
   envoyOpinionMax: number;
   truceMonths: number;

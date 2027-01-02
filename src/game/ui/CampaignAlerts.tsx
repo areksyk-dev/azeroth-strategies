@@ -4,7 +4,7 @@ import type { Id } from "../../core/data/types";
 import type { Engine } from "../../core/sim/engine";
 import { Icon } from "./Icon";
 
-export type CampaignAlertTarget = { type: "research"; field: ResearchField; technology?: Id } | { type: "food" } | { type: "army" } | { type: "clans" } | { type: "senate" } | { type: "deeps"; city: Id };
+export type CampaignAlertTarget = { type: "research"; field: ResearchField; technology?: Id } | { type: "food" } | { type: "army" } | { type: "contact" } | { type: "clans" } | { type: "senate" } | { type: "deeps"; city: Id };
 
 export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (target: CampaignAlertTarget) => void }) {
   const researchId = useId();
@@ -31,7 +31,8 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
   const threshold = race?.deeps?.threshold ?? Infinity;
   const restless = engine.owned(faction.id).map((city) => ({ city, unrest: engine.races.deep(city)?.unrest ?? 0 }))
     .filter((deep) => deep.unrest >= threshold).sort((a, b) => b.unrest - a.unrest);
-  if (!idleResearch.length && !foodShortage && !unledArmies && !openMoot && !parliament && !motion && !custom && !restless.length) return null;
+  const unmet = engine.diplomacy.strangers(faction.id).filter((x) => !x.encounter?.envoys.includes(faction.id)).length;
+  if (!unmet && !idleResearch.length && !foodShortage && !unledArmies && !openMoot && !parliament && !motion && !custom && !restless.length) return null;
 
   const researchLabel = idleResearch.length === RESEARCH_AREAS.length ? "Brak aktywnych badań"
     : idleResearch.length === 1 ? "Bezczynna dziedzina badań" : "Bezczynne dziedziny badań";
@@ -61,6 +62,11 @@ export function CampaignAlerts({ engine, onOpen }: { engine: Engine; onOpen: (ta
       onClick={() => onOpen({ type: "food" })}>
       <Icon name="wheat" size={21} />
       <span aria-hidden="true">!</span>
+    </button>}
+    {unmet > 0 && <button type="button" className="campaign-alert" aria-label={`Pierwszy kontakt bez dyplomaty (${unmet})`}
+      title="Nieznajomi czekają na naszego dyplomatę" onClick={() => onOpen({ type: "contact" })}>
+      <Icon name="eye" size={21} />
+      <span aria-hidden="true">{unmet}</span>
     </button>}
     {unledArmies > 0 && <button type="button" className="campaign-alert campaign-alert-army"
       aria-label={`${armyLabel} (${unledArmies})`} title={armyLabel} onClick={() => onOpen({ type: "army" })}>

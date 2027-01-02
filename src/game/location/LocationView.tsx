@@ -655,7 +655,7 @@ function LocationScene(props: Live) {
   const monsters = useMemo(() => livingFoes(foesOf(props.data.content), props.state.wilds, props.data.content.spoils?.rules)
     .filter((m) => m.city === loc.place && props.seen.has(m.city)), [props.data, props.state, props.seen, loc.place]);
   const owner = props.state.cities[loc.place]?.owner;
-  const ownerName = props.data.scenario.factions.find((f) => f.id === owner)?.name;
+  const ownerName = owner ? props.engine.diplomacy.knownName(props.state.player, owner) : undefined;
   return (
     <div className="location-scene" ref={host}>
       {props.selectedUnits.some((id) => props.state.units.some((u) => u.id === id && u.faction === props.state.player && u.at === loc.place && !u.leg)) && (

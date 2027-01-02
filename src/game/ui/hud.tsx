@@ -155,6 +155,7 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
   const seen = engine.seen(me);
   const workforce = engine.workforce(id, me);
   const faction = (fid?: Id | null) => fid ? data.scenario.factions.find((f) => f.id === fid) : undefined;
+  const factionName = (fid?: Id | null) => fid ? engine.diplomacy.knownName(me, fid) : undefined;
   const held = new Map<Id, number>();
   for (const c of cities) {
     const o = engine.ownerOf(c.id);
@@ -165,7 +166,7 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
     ...cities.map((c) => ({
       id: c.id,
       title: seen.has(c.id) ? c.name : "Nieznane miejsce",
-      note: !seen.has(c.id) ? "poza zasięgiem" : faction(engine.ownerOf(c.id))?.name ?? (engine.isSurveyed(me, c.id) ? "niczyje · rozpoznane" : "niczyje"),
+      note: !seen.has(c.id) ? "poza zasięgiem" : factionName(engine.ownerOf(c.id)) ?? (engine.isSurveyed(me, c.id) ? "niczyje · rozpoznane" : "niczyje"),
       color: faction(engine.ownerOf(c.id))?.color,
     })),
   ];
@@ -186,7 +187,7 @@ export function RegionPanel({ data, state, engine, id, selectedCity, onClose, on
       ]}>
       <Module title="Kto trzyma ziemię">
         {held.size === 0 && <p className="muted">Ziemia niczyja.</p>}
-        {[...held].map(([fid, n]) => <p key={fid}><span className="chip" style={{ background: faction(fid)?.color }} /> {faction(fid)?.name} · miejsc: {n}</p>)}
+        {[...held].map(([fid, n]) => <p key={fid}><span className="chip" style={{ background: faction(fid)?.color }} /> {factionName(fid)} · miejsc: {n}</p>)}
         <p className="muted tiny">Każde zajęte miasto przejmuje własny kawałek podregionu.</p>
       </Module>
       <Module title="Kraina">
@@ -205,7 +206,8 @@ function CityBlock({ frame, enter, region, data, state, engine, city, main, know
   const cs = state.cities[city];
   const kind = data.content.settlementKinds.find((k) => k.id === def.kind);
   const have = state.factions[me].resources;
-  const owner = cs.owner ? data.scenario.factions.find((f) => f.id === cs.owner) : null;
+  const found = cs.owner ? data.scenario.factions.find((f) => f.id === cs.owner) : null;
+  const owner = found ? { ...found, name: engine.diplomacy.knownName(me, found.id) } : null;
   const surveyed = engine.isSurveyed(me, city);
   const mine = cs.owner === me;
   const crossroads = engine.isCrossroads(city);
@@ -495,9 +497,9 @@ export function Outliner({ data, state, engine, onFocus, onCommand, onOpenHeroes
             onFocus={() => onFocus(p.city)} onCancel={() => onCommand({ type: "cancel", faction: state.player, project: p.id })} />
         ))}
       </Section>
-      <Section id="rivals" title="Inne frakcje" count={state.factionOrder.length - 1}>
+      <Section id="rivals" title="Inne frakcje" count={engine.diplomacy.contacts(state.player).length}>
         {state.factionOrder
-          .filter((f) => f !== state.player)
+          .filter((f) => f !== state.player && engine.diplomacy.contact(state.player, f))
           .map((fid) => {
             const f = data.scenario.factions.find((x) => x.id === fid)!;
             const n = Object.values(state.cities).filter((c) => c.owner === fid).length;

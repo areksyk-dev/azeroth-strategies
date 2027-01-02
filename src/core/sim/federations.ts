@@ -113,17 +113,41 @@ export class FederationSystem {
     for (const [bloc, def] of Object.entries(this.d.def.blocs)) {
       if (!def.federation || s.federations.some((x) => x.bloc === bloc)) continue;
       const members = this.e.state.factionOrder.filter((f) => this.d.bloc(f) === bloc && !this.d.landless(f) && !this.e.sleeping(f));
-      if (members.length < 2) continue;
-      const tagged = members.find((f) => this.d.profileId(f) === def.federation!.leaderTag);
-      s.federations.push({
+      this.raise(bloc, members);
+    }
+  }
+
+  /** Swears a bloc's federation (the Alliance, the Horde) with these members. */
+  raise(bloc: Id, members: Id[]) {
+    const s = this.d.state, def = this.d.def.blocs[bloc];
+    members = members.filter((f) => !this.of(f));
+    if (!def?.federation || members.length < 2 || this.all().some((x) => x.bloc === bloc)) return;
+    const tagged = members.find((f) => this.d.profileId(f) === def.federation!.leaderTag);
+    (s.federations ??= []).push({
         id: this.e.state.nextId++, name: def.federation.name, bloc, type: def.federation.type, level: 2, experience: this.d.alliances.rules.levels[1],
         senate: emptySenate(this.d.alliances.rules.recessMonths), leader: tagged ?? members[0], members,
         centralization: def.federation.centralization, succession: def.federation.succession, warVote: def.federation.warVote,
         cohesion: 60, budget: 0, founded: { ...this.e.state.date },
         // The oath was sworn to this crown: a stronger member takes over only once the years pass, or by a challenge.
         ...(def.federation.succession === "strongest" ? { mandate: this.d.alliances.rules.mandateMonths } : {}),
-      });
+    });
+  }
+
+  /** Two realms of one bloc have just met: they raise its federation, or the newcomer is asked in. */
+  meet(a: Id, b: Id) {
+    const bloc = this.d.bloc(a), def = this.d.def.blocs[bloc]?.federation;
+    if (!def || bloc !== this.d.bloc(b) || [a, b].some((f) => this.d.landless(f) || this.e.sleeping(f))) return;
+    const x = this.all().find((y) => y.bloc === bloc);
+    const player = this.e.state.player;
+    if (!x) {
+      if (a !== player && b !== player) this.raise(bloc, [a, b]);
+      else if (!this.of(a) && !this.of(b)) this.d.ask({ kind: "fedFound", from: a === player ? b : a, to: player, bloc, name: def.name });
+      return;
     }
+    const newcomer = x.members.includes(a) ? b : x.members.includes(b) ? a : null;
+    if (!newcomer || this.of(newcomer)) return;
+    if (newcomer === player) this.d.ask({ kind: "fedFound", from: x.leader, to: player, federation: x.id, name: x.name });
+    else this.admit(x, newcomer);
   }
 
   /** The option of a law in force. */
