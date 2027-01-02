@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { RaidDef } from "../../../core/data/raids";
+import { raidPicture } from "../../art/sheetArt";
 
 type Theme = RaidDef["theme"];
 
@@ -51,11 +52,11 @@ export const LOOKS: Record<Theme, Look> = {
 };
 
 /** The stage of a raid. `depth` 0..1: the deeper the army stands, the darker the top and the stronger the light below. */
-export const RaidScene = memo(function RaidScene({ theme, depth = 0, still }: { theme: Theme; depth?: number; still?: boolean }) {
-  const l = LOOKS[theme], id = `rs-${theme}`;
+export const RaidScene = memo(function RaidScene({ theme, raid, depth = 0, still }: { theme: Theme; raid?: string; depth?: number; still?: boolean }) {
+  const l = LOOKS[theme], id = `rs-${theme}`, painted = raid ? raidPicture(raid) : undefined;
   return (
     <div className="raid-scene" aria-hidden="true" style={{ "--raid-glow": l.glow } as React.CSSProperties}>
-      <svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice">
+      {painted ? <><img className="raid-painting" src={painted} alt="" /><i className="raid-dusk" style={{ opacity: 0.18 + depth * 0.32 }} /></> : <svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id={`${id}-air`} x1="0" y1="0" x2="0" y2="1">{l.air.map((c, i) => <stop key={c} offset={i / 2} stopColor={c} />)}</linearGradient>
           <radialGradient id={`${id}-light`}><stop offset="0" stopColor={l.glow} stopOpacity=".75" /><stop offset=".35" stopColor={l.glow} stopOpacity=".28" /><stop offset="1" stopColor={l.glow} stopOpacity="0" /></radialGradient>
@@ -66,7 +67,7 @@ export const RaidScene = memo(function RaidScene({ theme, depth = 0, still }: { 
         <path d={l.farShape} fill={`url(#${id}-far)`} stroke={l.glow} strokeOpacity=".3" strokeWidth="1.5" />
         <path d={l.nearShape} fill={l.near} stroke={l.glow} strokeOpacity=".16" strokeWidth="1.5" />
         <rect width="1200" height="500" fill="#000" opacity={depth * 0.32} />
-      </svg>
+      </svg>}
       {!still && <div className={`raid-sparks ${l.sparks}`}>{Array.from({ length: 22 }, (_, i) => (
         <i key={i} style={{ left: `${(i * 37 + 11) % 100}%`, top: `${(i * 53 + 7) % 100}%`, animationDelay: `${-((i * 1.7) % 9)}s`, animationDuration: `${7 + (i * 5) % 7}s`, scale: String(0.5 + ((i * 7) % 10) / 9) }} />
       ))}</div>}

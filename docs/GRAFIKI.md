@@ -28,7 +28,7 @@ Krasnoludy (114/114). Karty blackpowder, hook_bayonet i breech_loader mają symb
 
 W każdej liście zacznij od scen, potem kompanie, bohaterowie, dzielnice i reszta.
 
-## B. Arkusze z gotową listą; w grze trzeba jeszcze dodać ich wczytywanie
+## B. Arkusze z gotową listą; po nowych lub poprawionych arkuszach uruchom `python3 tools/art/slice_sheets.py`
 
 Kolejność ma znaczenie: od najbardziej widocznych. `arkusze.json` i `arkusze-nowe.json` mówią, który kafelek to który element gry (dla programisty).
 

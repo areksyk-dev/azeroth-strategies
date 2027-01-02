@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { unitBadgeCanvas } from "./unitBadges";
 import { ICON_PATHS, LINE_ONLY, STROKED } from "../ui/Icon";
 import type { Vec2 } from "../../core/data/types";
+import { mapSymbol } from "../art/sheetArt";
 
 /** Map data (x, y) lies on the ground plane as world (X = x, Z = y), Y is height. */
 
@@ -510,7 +511,9 @@ const yieldTex = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>()
  * A deposit with no building yet keeps its badge but gets a grey dashed ring and a dimmer glyph.
  */
 export function yieldsTexture(items: { icon: string; color: string; value?: number; built?: boolean }[]): { tex: THREE.CanvasTexture; aspect: number } {
-  const key = items.map((i) => `${i.icon}${i.color}${i.value}${i.built ? 1 : 0}`).join("|");
+  /** "res-gold" is painted on the sheet as "gold". */
+  const painted = (icon: string) => mapSymbol(icon.replace(/^res-/, ""));
+  const key = items.map((i) => `${i.icon}${i.color}${i.value}${i.built ? 1 : 0}${painted(i.icon) ? 1 : 0}`).join("|");
   const hit = yieldTex.get(key);
   if (hit) return hit;
   const H = 96, R = 40, pillW = 44, gap = 6;
@@ -560,7 +563,9 @@ export function yieldsTexture(items: { icon: string; color: string; value?: numb
     ctx.globalAlpha = idle ? 0.6 : 1;
     ctx.translate(cx - ico / 2, cy - ico / 2);
     ctx.scale(ico / 24, ico / 24);
-    if (!paintResourceGlyph(ctx, it.icon)) {
+    const picture = painted(it.icon);
+    if (picture) ctx.drawImage(picture, 0, 0, 24, 24);
+    else if (!paintResourceGlyph(ctx, it.icon)) {
       const path = new Path2D(ICON_PATHS[it.icon] ?? ICON_PATHS.coin);
       const stroked = STROKED.has(it.icon), lineOnly = LINE_ONLY.has(it.icon);
       ctx.strokeStyle = "rgba(20,12,4,.95)"; ctx.lineWidth = stroked ? 4.4 : 3; ctx.stroke(path);

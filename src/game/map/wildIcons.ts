@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mapSymbol } from "../art/sheetArt";
 
 /**
  * Map badges for the wilds, in the manner of a space-strategy galaxy map: a dark round badge,
@@ -25,7 +26,8 @@ const RING: Record<WildBadge, string> = {
 const cache = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
 
 export function wildBadgeTexture(kind: WildBadge, power?: number | "☠"): { tex: THREE.CanvasTexture; aspect: number } {
-  const key = `${kind}:${power ?? ""}`;
+  const painted = mapSymbol(kind);
+  const key = `${kind}:${power ?? ""}:${painted ? 1 : 0}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const S = 128, pill = power != null ? 44 : 0;
@@ -55,7 +57,8 @@ export function wildBadgeTexture(kind: WildBadge, power?: number | "☠"): { tex
   const glyph = kind === "hostile" || kind === "camp" || kind === "pack" ? ring : kind === "anomaly" ? "#d9c6ff" : "#f4ead2";
   ctx.fillStyle = glyph;
   ctx.strokeStyle = glyph;
-  if (kind === "hostile") skull(ctx);
+  if (painted) ctx.drawImage(painted, -34, -34, 68, 68);
+  else if (kind === "hostile") skull(ctx);
   else if (kind === "elder") { ctx.scale(0.8, 0.8); ctx.translate(0, 9); skull(ctx); crown(ctx); }
   else if (kind === "pack") claws(ctx);
   else if (kind === "neutral") paw(ctx);

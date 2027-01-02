@@ -9,6 +9,7 @@ import { GameWindow, Module } from "./window/Window";
 import { StoryWindow } from "./StoryWindow";
 import { Badge } from "./WildsPanel";
 import "./hunt.css";
+import { Picture } from "./Picture";
 
 const RARITY = { common: "zwykły", rare: "rzadki", legendary: "legendarny" } as const;
 
@@ -54,6 +55,7 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
           const m = alive.get(x.id), dead = slain.has(x.id);
           return (
             <li key={x.id} className={dead ? "hunt-dead" : m ? "hunt-awake" : ""}>
+              {(m || dead) && <Picture id={x.id} size={56} />}
               {m && <Badge kind="elder" power={strengthHidden(engine.state.wilds, x.id) ? "☠" : m.strength} />}
               <div>
                 <b>{m || dead ? x.name : "Coś śpi głęboko"}</b>
@@ -76,6 +78,7 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
                 const now = alive.get(m.id);
                 return (
                   <li key={m.id} className={now ? "" : "hunt-dead"}>
+                    <Picture id={m.id} size={48} />
                     <div><b>{m.name}</b><small>{now ? (strengthHidden(engine.state.wilds, m.id) ? "moc ☠" : `⚔ ${now.strength}`) : "pokonany"} · <button type="button" className="hunt-link" onClick={() => onFocusCity(m.city)}>{cityName(m.city)}</button></small></div>
                   </li>
                 );
@@ -91,6 +94,7 @@ export function HuntPanel({ data, engine, onClose, onFocusCity }: { data: GameDa
           const def = itemDef(data.content, r.id);
           return def && (
             <li key={`${r.id}-${i}`} title={r.from}>
+              <Picture id={r.id} size={48} />
               <div><b>{def.name}</b><small>{RARITY[def.rarity]}{def.income ? ` · ${engine.wilds.bagText(def.income).map((t) => `${t}/mies.`).join(", ")}` : ""}</small><small>{def.text}</small></div>
             </li>
           );

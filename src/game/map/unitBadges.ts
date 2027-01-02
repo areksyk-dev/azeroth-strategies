@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mapSymbol } from "../art/sheetArt";
 
 /**
  * Map badges for parties (armies, scouts, builders, bandit bands), in the same manner as the
@@ -20,7 +21,7 @@ const cache = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
 
 /** Badge of a party; `power` (already formatted) adds the strength pill. */
 export function unitBadgeTexture(kind: UnitBadgeKind, color: string, power?: string): { tex: THREE.CanvasTexture; aspect: number } {
-  const key = `${kind}:${color}:${power ?? ""}`;
+  const key = `${kind}:${color}:${power ?? ""}:${mapSymbol(kind) ? 1 : 0}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const c = unitBadgeCanvas(kind, color, power);
@@ -90,7 +91,9 @@ export function unitBadgeCanvas(kind: UnitBadgeKind, color: string, power?: stri
   ctx.translate(cx, cy);
   ctx.fillStyle = kind === "raiders" ? ring : color === OWN ? OWN_GLYPH : GLYPH;
   ctx.strokeStyle = ctx.fillStyle;
-  if (kind === "army") shield(ctx, ring);
+  const painted = mapSymbol(kind);
+  if (painted) ctx.drawImage(painted, -33, -33, 66, 66);
+  else if (kind === "army") shield(ctx, ring);
   else if (kind === "scout") spyglass(ctx);
   else if (kind === "builder") hammer(ctx);
   else if (kind === "settlers") wagon(ctx);

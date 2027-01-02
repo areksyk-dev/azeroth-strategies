@@ -43,3 +43,6 @@
 .parchment .dig-next { color: var(--paper-muted); }
 .parchment .dig-raid { color: var(--paper-bad); }
 .parchment .wild-plundered { color: var(--paper-bad); }
+
+.wild-portrait { float: right; margin: 2px 0 6px 10px; border: 1px solid #7a5a32; border-radius: 4px; }
+.hunt-list .sheet-picture { flex: none; border-radius: 4px; }
