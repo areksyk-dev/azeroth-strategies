@@ -112,6 +112,7 @@ describe("the four thrones", () => {
     const data = await azeroth(ORCS);
     expect(validateAll(data.world, data.content, data.scenario).filter((i) => i.severity === "error")).toEqual([]);
     expect(playableSeats(data).map((s) => s.faction.id).sort()).toEqual([HUMANS, DWARVES, ORCS, TAUREN, "f_senjin", "f_gnomeregan"].sort());
+    data.scenario.firstContact = false; // old scores apply from the first meeting; here all have met
     const engine = Engine.newGame(data), d = engine.diplomacy;
     for (const ours of [ORCS, TAUREN]) for (const theirs of [HUMANS, DWARVES]) {
       expect(d.rel(ours, theirs).rival).toBe(true);

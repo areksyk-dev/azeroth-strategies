@@ -35,6 +35,10 @@ Postawa (etykieta dla UI i przyszłego AI): Przyjazna, Życzliwa, Obojętna, Nie
 
 Dyplomacja z frakcją jest możliwa po kontakcie: jej miasto, obóz lub oddział w zasięgu tego, co widzimy (rozpoznane i własne miasta oraz ich sąsiedzi), albo już łączy nas układ lub wojna.
 
+### Pierwszy kontakt (`scenario.firstContact`, kampania `azeroth`)
+
+Na start znamy tylko śpiące imperium swojego ludu (następcę albo tę samą rasę; `sleeping.kinRaces` dołącza trolle do Orgrimmaru i gnomy do Ironforge). Zobaczenie osady, obozu lub oddziału otwiera pierwszy kontakt. Dyplomata po jednej stronie dodaje `rules.firstContact.perEnvoy` punktów miesięcznie, potrzeba `need`; komputer przydziela go sam, śpiące imperia nie wysyłają nikogo. Gracz wybiera powitanie (przyjazne, ostrożne, wrogie). Po poznaniu (`DiplomacySystem.meet`) działają dawne spory i przyjaźnie z `start`, a członkowie jednego bloku zawiązują Przymierze albo Hordę; gracz dostaje zaproszenie. Wojna, układ lub propozycja też oznaczają, że strony się znają. Zapisy bez `diplomacy.met` działają po staremu: kontakt to zobaczenie.
+
 ## Układy
 
 Koszt jednorazowy i miesięczny w **Wpływach**. Każdy ma wymagane zaufanie i opinię (poniżej nich zgoda mocno spada), pułap i przyrost zaufania, premię do opinii, okres wypowiedzenia i cenę zdrady.

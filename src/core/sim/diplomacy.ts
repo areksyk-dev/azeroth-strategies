@@ -130,6 +130,8 @@ export interface Proposal {
   federation?: number;
   /** What kind of alliance they propose to found. */
   allianceType?: Id;
+  /** A bloc's federation (Alliance, Horde) they propose to raise. */
+  bloc?: Id;
   monthsLeft: number;
   date: GameDate;
 }
@@ -157,6 +159,22 @@ export interface DiplomacyState {
   operations?: Operation[];
   /** Bands paid to raid someone: band → target faction. */
   hired?: Record<Id, Id>;
+  /** Pairs that finished their first contact. Present only in campaigns that begin among strangers. */
+  met?: Record<string, true>;
+  /** First contacts under way, by pair. */
+  encounters?: Record<string, Encounter>;
+}
+
+export type Stance = "friendly" | "cautious" | "hostile";
+
+export interface Encounter {
+  a: Id;
+  b: Id;
+  progress: number;
+  /** Who has put a diplomat on it. */
+  envoys: Id[];
+  /** How each side means to greet the other. */
+  stance?: Record<Id, Stance>;
 }
 
 export type DiplomacyAct =
@@ -173,6 +191,8 @@ export type DiplomacyAct =
   | { kind: "operation"; target: Id; op: Id; third?: Id }
   | { kind: "hireRaiders"; band: Id; against: Id }
   | { kind: "mediate"; war: number }
+  /** Put a diplomat on a first contact (or take them off) and choose how to greet the strangers. */
+  | { kind: "firstContact"; target: Id; envoy: boolean; stance?: Stance }
   | ({ kind: "federation" } & FedAct)
   | ({ kind: "senate" } & SenateAct);
 
@@ -211,6 +231,7 @@ const MAX_TRUST = 100;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const round = (v: number) => Math.round(v * 10) / 10;
 const key = (a: Id, b: Id) => `${a}>${b}`;
+const pairKey = (a: Id, b: Id) => (a < b ? key(a, b) : key(b, a));
 
 const NO_PROFILE: ProfileDef = { name: "", bloc: "neutral", desc: "", ethos: {}, traits: [], ai: { aggression: .5, honor: .5, greed: .5, caution: .5, loyalty: .5 } };
 
@@ -232,8 +253,11 @@ export class DiplomacySystem {
     if (!s.diplomacy) {
       s.diplomacy = { relations: {}, pacts: [], wars: [], truces: [], claims: {}, reputation: {}, infamy: {}, proposals: [], tributes: [] };
       for (const fid of s.factionOrder) s.diplomacy.reputation[fid] = this.def.rules.reputationStart;
-      this.fed.initialize();
-      this.firstRelations();
+      if (this.engine.scenario.firstContact) Object.assign(s.diplomacy, { met: {}, federations: [] });
+      else {
+        this.fed.initialize();
+        this.firstRelations();
+      }
     }
     return s.diplomacy;
   }
@@ -319,14 +343,32 @@ export class DiplomacySystem {
     return this.engine.state.factionOrder.filter((x) => x !== f);
   }
 
-  /** Has A met B: seen one of its towns, its camp or its troops, or dealt with it. */
+  /**
+   * Has A met B. In campaigns that begin among strangers only the power of one's own kin is known at
+   * the start, and everyone else after a first contact; elsewhere seeing them is enough.
+   */
   contact(a: Id, b: Id): boolean {
+    if (a === b) return false;
+    const met = this.state.met;
+    if (!met) return this.sighted(a, b);
+    if (this.kin(a, b) || this.kin(b, a)) return true;
+    return !!met[pairKey(a, b)] || this.pactsBetween(a, b).length > 0 || this.atWar(a, b);
+  }
+
+  /** `power` is the sleeping realm of `f`'s own people. */
+  private kin(f: Id, power: Id) {
+    const s = this.engine.sleeping(power);
+    const race = this.factionDef(f)?.race;
+    return !!s && (s.heir === f || (!!race && (this.factionDef(power)?.race === race || !!s.kinRaces?.includes(race))));
+  }
+
+  /** Has A seen one of B's towns, its camp or its troops, or dealt with it. */
+  sighted(a: Id, b: Id, seen = this.engine.seen(a)): boolean {
     if (a === b) return false;
     if (this.pactsBetween(a, b).length || this.atWar(a, b) || this.senate.together(a, b)) return true;
     if (this.engine.state.diplomacy?.relations[key(a, b)]?.rival) return true;
     // A people always knows the power of its own kin.
     if (this.engine.sleeping(b)?.heir === a || this.engine.sleeping(a)?.heir === b) return true;
-    const seen = this.engine.seen(a);
     for (const c of seen) if (this.engine.ownerOf(c) === b) return true;
     const camp = this.engine.state.wilds?.camps[b];
     if (camp && seen.has(camp.city)) return true;
@@ -339,6 +381,103 @@ export class DiplomacySystem {
 
   contacts(a: Id) {
     return this.others(a).filter((b) => this.contact(a, b));
+  }
+
+  // ------------------------------------------------------------------- first contact
+
+  /** Strangers A has come across (or who have come across A), with how far the first contact has gone. */
+  strangers(a: Id): { faction: Id; encounter?: Encounter }[] {
+    if (!this.state.met) return [];
+    const seen = this.engine.seen(a);
+    return this.others(a).flatMap((b) => {
+      if (this.contact(a, b) || !this.alive(b)) return [];
+      const encounter = this.state.encounters?.[pairKey(a, b)];
+      return encounter || this.sighted(a, b, seen) ? [{ faction: b, encounter }] : [];
+    });
+  }
+
+  /** B's name as A knows it. */
+  knownName(a: Id, b: Id) {
+    return a === b || !this.state.met || this.contact(a, b) ? this.name(b) : "Nieznana frakcja";
+  }
+
+  private encounter(a: Id, b: Id): Encounter {
+    const [x, y] = a < b ? [a, b] : [b, a];
+    return ((this.state.encounters ??= {})[pairKey(a, b)] ??= { a: x, b: y, progress: 0, envoys: [] });
+  }
+
+  private setFirstContact(f: Id, target: Id, envoy: boolean, stance?: Stance): CommandResult {
+    if (!this.strangers(f).some((x) => x.faction === target)) return { ok: false, reason: "Nie ma tu kogo poznawać." };
+    const x = this.encounter(f, target);
+    const there = x.envoys.includes(f);
+    if (envoy && !there) {
+      if (this.envoysUsed(f) >= this.envoys(f)) return { ok: false, reason: `Wszyscy dyplomaci (${this.envoys(f)}) są zajęci.` };
+      x.envoys.push(f);
+    } else if (!envoy && there) x.envoys = x.envoys.filter((y) => y !== f);
+    if (stance) (x.stance ??= {})[f] = stance;
+    return { ok: true };
+  }
+
+  /** New sightings open a first contact; diplomats push it on; a finished one introduces the two. */
+  private encounterMonth() {
+    const s = this.state;
+    if (!s.met) return;
+    const e = this.engine;
+    // Blood, treaties and war need no introductions, and stay known after they end.
+    for (const w of s.wars) for (const a of w.attackers) for (const b of w.defenders) s.met[pairKey(a, b)] = true;
+    for (const p of s.pacts) s.met[pairKey(p.a, p.b)] = true;
+    for (const a of e.state.factionOrder) for (const b of e.state.factionOrder) if (a !== b && this.kin(a, b)) s.met[pairKey(a, b)] = true;
+    const realms = e.state.factionOrder.filter((f) => this.alive(f));
+    const seen = new Map(realms.map((f) => [f, e.seen(f)]));
+    // Sleeping powers send nobody out: others have to come to them.
+    for (const a of realms) if (!e.sleeping(a)) for (const b of realms) {
+      if (a === b || this.contact(a, b) || !this.sighted(a, b, seen.get(a))) continue;
+      // The Plague takes no envoys: whoever sees it knows it.
+      if (this.hasTrait(a, "noDiplomacy") || this.hasTrait(b, "noDiplomacy")) { this.meet(a, b); continue; }
+      const x = this.encounter(a, b);
+      if (!this.isPlayer(a)) {
+        if (!x.envoys.includes(a) && this.envoysUsed(a) < this.envoys(a)) x.envoys.push(a);
+      } else if (!x.stance?.[a]) {
+        (x.stance ??= {})[a] = "cautious";
+        this.notify(a, "Nieznajomi", "Nasi ludzie natknęli się na obcych. Wyślij dyplomatę w panelu Dyplomacji, aby nawiązać pierwszy kontakt.", []);
+      }
+    }
+    const r = this.def.rules.firstContact;
+    for (const x of Object.values(s.encounters ?? {})) {
+      if (!this.alive(x.a) || !this.alive(x.b)) { delete s.encounters![pairKey(x.a, x.b)]; continue; }
+      x.progress = Math.min(r.need, x.progress + r.perEnvoy * x.envoys.length);
+      if (x.progress >= r.need) this.meet(x.a, x.b);
+    }
+  }
+
+  /** The two now know each other: greetings, old scores and old friendships, and their bloc's alliance. */
+  meet(a: Id, b: Id) {
+    const s = this.state;
+    if (!s.met || s.met[pairKey(a, b)]) return;
+    const x = s.encounters?.[pairKey(a, b)];
+    delete s.encounters?.[pairKey(a, b)];
+    s.met[pairKey(a, b)] = true;
+    for (const [f, other] of [[a, b], [b, a]]) {
+      const stance = x?.stance?.[f] ?? "cautious";
+      if (stance === "friendly") this.addMod(other, f, "warmGreeting");
+      if (stance === "hostile") {
+        this.addMod(other, f, "coldGreeting");
+        addBag(this.engine.state.factions[f].resources, { influence: this.def.rules.firstContact.hostileInfluence }, 1);
+      }
+      this.notify(f, "Pierwszy kontakt", `Poznaliśmy: ${this.name(other)}.`, []);
+    }
+    const is = (f: Id, profile: Id) => this.profileId(f) === profile && !this.landless(f);
+    const listed = (list: [Id, Id][] = []) => list.some(([p, q]) => (is(a, p) && is(b, q)) || (is(a, q) && is(b, p)));
+    if (listed(this.def.start?.rivals)) for (const [f, foe] of [[a, b], [b, a]]) {
+      this.rel(f, foe).rival = true;
+      this.addMod(foe, f, "rival");
+    }
+    if (listed(this.def.start?.allies)) {
+      // The player decides about treaties themselves; their old friends only greet them warmly.
+      if (!this.isPlayer(a) && !this.isPlayer(b)) for (const kind of ["embassy", "nonAggression", "defensivePact", "alliance", "militaryAccess"] as const) this.signPact(kind, a, b);
+      for (const [f, friend] of [[a, b], [b, a]]) this.rel(f, friend).trust = 60;
+    }
+    this.fed.meet(a, b);
   }
 
   // ------------------------------------------------------------------- relation records
@@ -704,7 +843,8 @@ export class DiplomacySystem {
   }
 
   envoysUsed(f: Id) {
-    return this.others(f).filter((b) => this.peek(f, b)?.envoy).length;
+    return this.others(f).filter((b) => this.peek(f, b)?.envoy).length
+      + Object.values(this.engine.state.diplomacy?.encounters ?? {}).filter((x) => x.envoys.includes(f)).length;
   }
 
   // ------------------------------------------------------------------- claims
@@ -1233,6 +1373,7 @@ export class DiplomacySystem {
       }
       case "action": return this.act(f, act.target, act.action, act.gold, act.city);
       case "envoy": return this.setEnvoy(f, act.target, act.task);
+      case "firstContact": return this.setFirstContact(f, act.target, act.envoy, act.stance);
       case "declareWar": return this.declareWar(f, act.target, act.cb, act.goal, act.targets);
       case "peace": return this.offerPeace(f, act.war, act.terms);
       case "leaveWar": return this.leaveWar(f, act.war);
@@ -1260,6 +1401,8 @@ export class DiplomacySystem {
 
   /** A proposal to the player waits in the panel; anyone else answers by the acceptance rule. */
   ask(p: Omit<Proposal, "id" | "monthsLeft" | "date">): Proposal {
+    // Whoever writes to us has introduced themselves.
+    this.meet(p.from, p.to);
     const full: Proposal = { ...p, id: this.engine.state.nextId++, monthsLeft: this.def.rules.proposalMonths, date: { ...this.engine.state.date } };
     this.state.proposals.push(full);
     const title: Record<ProposalKind, string> = {
@@ -1787,6 +1930,7 @@ export class DiplomacySystem {
         if (!accept) { e.log(p.from, `${this.name(p.to)} nie przystępuje do sojuszu.`); return; }
         const x = p.federation ? this.fed.all().find((y) => y.id === p.federation) : undefined;
         if (x) this.fed.admit(x, p.to);
+        else if (p.bloc) this.fed.raise(p.bloc, [p.from, p.to]);
         else if (this.fed.canFound(p.from, p.to, p.allianceType).ok) this.fed.create(p.from, p.to, p.name, p.allianceType);
         return;
       }
@@ -2076,6 +2220,7 @@ export class DiplomacySystem {
     this.fed.monthly();
     this.spy.monthly();
     this.racketMonth();
+    this.encounterMonth();
   }
 
   private envoyMonth(a: Id, b: Id, task: EnvoyTask) {
